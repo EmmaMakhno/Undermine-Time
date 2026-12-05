@@ -371,6 +371,28 @@ A gate's height may exceed the height of the wall it sits in.
 
 **Access.** The owner opens and closes a gate. An open gate lets any unit pass, including enemy units, under the passing rule below. A closed gate blocks every unit. An open gate is therefore a route into the owner's territory as well as out of it.
 
+**Opening and closing time.** A gate opens fast and closes slowly. Closing time is set from unit speed so that an enemy unit following directly behind the owner's last outgoing unit can pass through before the gate shuts:
+
+\[
+T_{\mathrm{close}}=\frac{w+d}{v_0}
+\]
+
+\[
+T_{\mathrm{open}}=\frac{T_{\mathrm{close}}}{3}
+\]
+
+where:
+
+- \(w\) is the depth of the gate opening, which is the wall thickness.
+- \(d\) is the spacing between consecutive units in a moving column.
+- \(v_0\) is the normal speed of a single soldier.
+
+The target values are \(T_{\mathrm{open}}=1\) s and \(T_{\mathrm{close}}=3\) s. Tune \(w\), \(d\), and \(v_0\) together to reach them.
+
+A gate cannot close while any unit is inside the opening. Closing pauses and resumes once the opening is clear.
+
+Consequence: a defender cannot shut the gate behind a sortie in time to stop an enemy that follows it closely. An enemy unit standing in the opening holds the gate open until the defender kills or removes it. A slowed interim-sized unit stays in the opening longer, so it also keeps the gate open longer.
+
 **Cost.** A gate of height \(G\) costs the same as a tower of height \(G\), using the tower cost function from §4.2:
 
 \[
@@ -399,21 +421,21 @@ An interim unit therefore moves at normal speed only through a gate built for th
 **Ducking speed.** The largest unit that passes a gate of height \(G\) at normal speed has \(n_G\) soldiers, where \(n_1=1\) and \(n_G=3(G-1)\) for \(G\geq2\). A unit with \(k\) soldiers more than \(n_G\) passes at:
 
 \[
-v=v_0\cdot2^{-k}
+v=v_0\,e^{-k}
 \]
 
-where \(v_0\) is the unit's normal speed. One soldier over gives half speed. Two soldiers over gives a quarter speed. Three soldiers over raises the unit's height above \(G\), so the unit is blocked.
+where \(v_0\) is the unit's normal speed and \(e\approx2.718\). One soldier over gives about 37% speed. Two soldiers over gives about 14% speed. Three soldiers over raises the unit's height above \(G\), so the unit is blocked.
 
 | Soldiers combined | Unit height \(S(n)\) | Size class | Gate 1 | Gate 2 | Gate 3 |
 |---|---|---|---|---|---|
 | 1 | 1 | Full | Normal | Normal | Normal |
-| 2 | 1 | Interim | ½ speed | Normal | Normal |
+| 2 | 1 | Interim | 37% speed | Normal | Normal |
 | 3 | 2 | Full | Blocked | Normal | Normal |
-| 4 | 2 | Interim | Blocked | ½ speed | Normal |
-| 5 | 2 | Interim | Blocked | ¼ speed | Normal |
+| 4 | 2 | Interim | Blocked | 37% speed | Normal |
+| 5 | 2 | Interim | Blocked | 14% speed | Normal |
 | 6 | 3 | Full | Blocked | Blocked | Normal |
-| 7 | 3 | Interim | Blocked | Blocked | ½ speed |
-| 8 | 3 | Interim | Blocked | Blocked | ¼ speed |
+| 7 | 3 | Interim | Blocked | Blocked | 37% speed |
+| 8 | 3 | Interim | Blocked | Blocked | 14% speed |
 
 Consequence: merging trades mobility through the player's own fortifications for unit power. A unit made of one melee, one ranged, and one magic soldier has height 2 and cannot leave through a height-1 gate. A player who merges must build gates at least as tall as the largest combined unit, at tower cost per level, or that unit stays inside the walls. Interim-sized units clog narrow gates and slow every unit queued behind them.
 
@@ -1165,7 +1187,7 @@ The exact landing and terrain-collision rules need to be defined.
 
 A glider cannot pass over an enemy wall that is taller than the tower from which it launched.
 
-The relevant comparison is between the wall's height and the launching tower's height.
+The relevant comparison is between the wall's height and the launching tower's height. A gate counts as wall at its own height: where a gate is taller than its wall, the gate's height is the height the glider must clear at that point.
 
 A simplified clearance condition is:
 
@@ -1844,8 +1866,6 @@ The following details need to be settled before the specification becomes a fina
 - Must spoil be physically transported by workers, or can it be deposited in adjacent areas?
 - How does compaction change terrain volume and structural stability?
 - Can excavated terrain be refilled everywhere, or only where geological and structural conditions permit?
-- Does a gate taller than its wall count as wall height for glider clearance (§13.5)?
-- How long does a gate take to open or close?
 
 ## Water
 
