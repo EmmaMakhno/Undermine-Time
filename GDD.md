@@ -394,8 +394,10 @@ A gate cannot close while any unit is inside the opening. Closing pauses and res
 When the owner orders a gate to close, the owner's own units in the opening move out of it automatically. Each unit leaves toward one side:
 
 - A unit with an order to go out continues out.
-- Otherwise, if the owner's troops are under attack, the unit moves inward, into the owner's walled zone.
+- Otherwise, if the owner is under attack, the unit moves inward, into the owner's walled zone.
 - Otherwise, the unit continues in its current direction of travel.
+
+A player is under attack while any enemy unit has attacked any of that player's units or structures within the last 10 seconds. The same state triggers the attack alert (§18.8).
 
 Enemy units do not move aside. An enemy unit in the opening stops the gate closing until the defender kills or removes it.
 
@@ -1643,6 +1645,10 @@ Examples:
 
 The art should support the simulation rather than obscure it.
 
+## 18.8 Attack alert
+
+An alert sound plays when a player enters the under-attack state (§5.5): an enemy attacks one of the player's units or structures after 10 seconds with no enemy attacks. The sound does not repeat while attacks continue, so it marks the start of each engagement rather than every hit. The sound plays only for the attacked player.
+
 ---
 
 # 19. TECHNICAL ARCHITECTURE
@@ -1875,7 +1881,6 @@ The following details need to be settled before the specification becomes a fina
 - How does compaction change terrain volume and structural stability?
 - Can excavated terrain be refilled everywhere, or only where geological and structural conditions permit?
 
-- What counts as "under attack" when deciding which way units clear a closing gate: damage to the unit itself, damage to nearby friendly units, or enemies within a set distance, and over what time window?
 
 ## Water
 
