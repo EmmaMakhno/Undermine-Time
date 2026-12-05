@@ -954,19 +954,19 @@ A mixed dual:
 
 **Rule for any two units of equal size.** Count, for each unit, how many of its attacks hit a damage type the opponent does not resist. The unit with more unresisted attacks wins. Resistance \(r\) changes only how many hit points the winner keeps, not who wins. Example: Magic-magic against Melee-ranged. Both Magic-magic attacks deal magic damage, which Melee-ranged resists through its Melee soldier, so Magic-magic has 0 unresisted attacks. Melee-ranged's melee attack hits in full, and its ranged attack is resisted by Magic-magic, so Melee-ranged has 1 unresisted attack. Melee-ranged wins for every value of \(r\), and at \(r=0.5\) keeps 33% of its hit points.
 
-**Full matchup table** at \(r=0.5\). Each cell gives the row unit's result against the column unit: W with the percentage of hit points the winner keeps, or L. Closing distance is ignored. Column abbreviations: Rng = ranged, Mel = melee, Mag = magic.
+**Full matchup table** at \(r=0.5\). Each cell names the winner of the fight between the row unit and the column unit, and the percentage of hit points the winner keeps. Closing distance is ignored. Abbreviations: Rng = ranged, Mel = melee, Mag = magic.
 
-| | Ranged | Melee | Magic | Rng-rng | Mel-mel | Mag-mag | Mel-rng | Mel-mag | Mag-rng |
+| | vs Ranged | vs Melee | vs Magic | vs Rng-rng | vs Mel-mel | vs Mag-mag | vs Mel-rng | vs Mel-mag | vs Mag-rng |
 |---|---|---|---|---|---|---|---|---|---|
-| **Ranged** | – | W 50% | L | L | L | L | L | L | L |
-| **Melee** | L | – | W 50% | L | L | L | L | L | L |
-| **Magic** | W 50% | L | – | L | L | L | L | L | L |
-| **Ranged-ranged** | W 75% | W 88% | W 50% | – | W 50% | L | W 25% | L | L |
-| **Melee-melee** | W 50% | W 75% | W 88% | L | – | W 50% | L | W 25% | L |
-| **Magic-magic** | W 88% | W 50% | W 75% | W 50% | L | – | L | L | W 25% |
-| **Melee-ranged** | W 67% | W 88% | W 83% | L | W 50% | W 33% | – | W 33% | L |
-| **Melee-magic** | W 83% | W 67% | W 88% | W 33% | L | W 50% | L | – | W 33% |
-| **Magic-ranged** | W 88% | W 83% | W 67% | W 50% | W 33% | L | W 33% | L | – |
+| **Ranged** | – | **Ranged** 50% | **Magic** 50% | **Rng-rng** 75% | **Mel-mel** 50% | **Mag-mag** 88% | **Mel-rng** 67% | **Mel-mag** 83% | **Mag-rng** 88% |
+| **Melee** | **Ranged** 50% | – | **Melee** 50% | **Rng-rng** 88% | **Mel-mel** 75% | **Mag-mag** 50% | **Mel-rng** 88% | **Mel-mag** 67% | **Mag-rng** 83% |
+| **Magic** | **Magic** 50% | **Melee** 50% | – | **Rng-rng** 50% | **Mel-mel** 88% | **Mag-mag** 75% | **Mel-rng** 83% | **Mel-mag** 88% | **Mag-rng** 67% |
+| **Rng-rng** | **Rng-rng** 75% | **Rng-rng** 88% | **Rng-rng** 50% | – | **Rng-rng** 50% | **Mag-mag** 50% | **Rng-rng** 25% | **Mel-mag** 33% | **Mag-rng** 50% |
+| **Mel-mel** | **Mel-mel** 50% | **Mel-mel** 75% | **Mel-mel** 88% | **Rng-rng** 50% | – | **Mel-mel** 50% | **Mel-rng** 50% | **Mel-mel** 25% | **Mag-rng** 33% |
+| **Mag-mag** | **Mag-mag** 88% | **Mag-mag** 50% | **Mag-mag** 75% | **Mag-mag** 50% | **Mel-mel** 50% | – | **Mel-rng** 33% | **Mel-mag** 50% | **Mag-mag** 25% |
+| **Mel-rng** | **Mel-rng** 67% | **Mel-rng** 88% | **Mel-rng** 83% | **Rng-rng** 25% | **Mel-rng** 50% | **Mel-rng** 33% | – | **Mel-rng** 33% | **Mag-rng** 33% |
+| **Mel-mag** | **Mel-mag** 83% | **Mel-mag** 67% | **Mel-mag** 88% | **Mel-mag** 33% | **Mel-mel** 25% | **Mel-mag** 50% | **Mel-rng** 33% | – | **Mel-mag** 33% |
+| **Mag-rng** | **Mag-rng** 88% | **Mag-rng** 83% | **Mag-rng** 67% | **Mag-rng** 50% | **Mag-rng** 33% | **Mag-mag** 25% | **Mag-rng** 33% | **Mel-mag** 33% | – |
 
 Among the six duals, each mixed dual wins 3 and loses 2, and each same-type dual wins 2 and loses 3. No two different units tie.
 
