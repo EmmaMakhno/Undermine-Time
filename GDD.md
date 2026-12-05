@@ -458,7 +458,7 @@ A siege ladder lets units cross an enemy wall without a gate. There are no built
 
 Other siege brutes, such as 2 Melee · 1 Magic · 1 Ranged, keep their structure damage bonus but cannot become ladders.
 
-**Cost.** A siege brute costs timber on top of the food cost of its soldiers. The timber pays for its ladder.
+**Cost.** A siege brute costs timber on top of the food cost of its soldiers. The timber pays for its ladder. Siege brutes are forged only at the combining center (§11.2); merging units in the field cannot make one (§10.8).
 
 **Conversion.** A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly.
 
@@ -576,6 +576,20 @@ The same three brutes give either three ladders or one breach. The table lists t
 Consequence: a small raid of light units crosses by ladder, while a large army, an army of large units, or a tall wall favours a breach. A defender answers a breach by standing a strong unit in it and repairing it, and answers ladders by killing the brutes.
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
+
+## 5.8 Zone of control and victory
+
+A player's zone of control is the ground where that player can build and no enemy can build. City centers and the time tower (§15.7) anchor it.
+
+**Extent.** The zone spreads outward from each of the player's city centers and time towers and stops at the player's walls. Every area enclosed by the player's walls that contains a city center or a time tower lies in the zone. Ground outside every player's zone is neutral, and any player can build there.
+
+**Open zone.** A player with no city center and no time tower has no zone of control. The ground the zone covered becomes open: enemies can build there, inside that player's walls. The player can also still build there, so the player can restore the zone by building a city center or a time tower before an enemy acts.
+
+**Capture.** An enemy who builds both a city center and a time tower inside the walls of a player who has neither takes control of all that player's remaining buildings and infrastructure.
+
+**Victory.** A player who builds a time tower on the ruins of an enemy's time tower wins. The ruins lie in the enemy's zone, so this is possible only after the enemy has lost every city center and time tower.
+
+Consequence: city centers and the time tower are the structures a player must protect to stay in the game. Destroying them all opens the enemy's land to building, and the attacker then races the defender: the attacker to build on the time tower's ruins, the defender to rebuild a city center or time tower first. Mutants (§10.9) never strike enemy city centers or time towers, so they cannot be used for this.
 
 ---
 
@@ -1144,7 +1158,7 @@ Properties of the triples, at \(r=0.33\):
 
 Consequence: apart from Melee-magic-ranged, the choice of triple is a choice of counter, not of strength. Melee-magic-ranged is the strongest unit of three soldiers or fewer and has no counter at that size by design: it is meant to be powerful. Its limits are its cost of three soldiers in one body, and its height of 2, which needs height-2 gates and tunnels.
 
-**Units of 4 to 6 soldiers.** A unit holds at most 6 soldiers. Every mix of the three types is allowed: 15 mixes of 4 soldiers, 21 of 5, and 28 of 6, for 83 units in total across all sizes. The same rules apply at every size: hit points and attacks add up, and resistance stacks per soldier. A unit of 4 or 5 soldiers has height 2, and a unit of 6 soldiers has height 3 (§5.5). Large units are written by soldier count, for example 2 Melee · 2 Magic · 2 Ranged.
+**Units of 4 to 6 soldiers.** A controllable unit holds at most 6 soldiers. A merge of more than 6 soldiers makes a mutant (§10.9). Every mix of the three types is allowed: 15 mixes of 4 soldiers, 21 of 5, and 28 of 6, for 83 units in total across all sizes. The same rules apply at every size: hit points and attacks add up, and resistance stacks per soldier. A unit of 4 or 5 soldiers has height 2, and a unit of 6 soldiers has height 3 (§5.5). Large units are written by soldier count, for example 2 Melee · 2 Magic · 2 Ranged.
 
 **Counters can beat larger units.** Up to 3 soldiers, every larger unit beats every smaller unit. From 4 soldiers up, a smaller unit of the right counter type can beat a larger one, because stacked resistance cuts damage faster than extra soldiers add it. Each extra resisting soldier multiplies the damage let through by 0.67, while one extra attacking soldier adds only \(\frac1n\) more damage. Example: 6 Magic against Melee units of each size:
 
@@ -1263,6 +1277,45 @@ The recommendation uses one-on-one fight results. It does not account for terrai
 
 Consequence: the recommendation is only as correct as the player's sight. A defender who keeps troops in towers or underground shows a smaller or different army and leads the attacker's intelligence to recommend the wrong counter. A player improves the count with scouting, high observers, and spies.
 
+## 10.8 Field merging
+
+A player can select a group of units anywhere on the map and merge them into new units.
+
+**Rules.**
+
+- Merging takes twice as long as the combining center takes to forge the same new unit from fresh soldiers.
+- Merging units cannot attack. Enemies can attack them.
+- Each selected unit goes whole into one new unit. Merging never splits a unit.
+- Field merging cannot make a siege brute, a unit that holds at least one Melee, one Magic, and one Ranged soldier. Siege brutes are forged only at the combining center, with timber (§5.6, §11.2).
+
+**Merge interface.** When a group is selected, the interface lists every way to merge it into new units of at most 6 soldiers that are not siege brutes. Intelligence (§10.7) ranks the list. The best grouping is the one whose new units, each paired with a different counted enemy unit, beat the most counted enemy units. Ties go to the grouping that keeps the most hit points in those fights. The player either auto-merges, which applies the best grouping, or picks any grouping from the list. With an empty intelligence count, the list is not ranked.
+
+Example. The selected group is 2 Melee and 8 Magic single soldiers. The count holds 2 × 3 Ranged and 1 × 1 Melee · 1 Magic · 1 Ranged. The 161 allowed groupings include:
+
+| Rank | Grouping | Counted enemy units beaten |
+|---|---|---|
+| 1 | 3 Magic, 3 Magic, 2 Melee · 2 Magic | 3 of 3 |
+| 2 | 3 Magic, 1 Melee · 3 Magic, 1 Melee · 2 Magic | 3 of 3, fewer hit points kept |
+| — | 1 Melee · 4 Magic, 1 Melee · 4 Magic | 2 of 3 |
+
+Without siege brutes, the best field answer to 1 Melee · 1 Magic · 1 Ranged is 2 Melee · 2 Magic, which keeps 47% of its hit points. No field-merged unit beats 2 Melee · 2 Magic · 2 Ranged.
+
+Consequence: field merging lets an army reshape itself against what intelligence has seen, but the army stands unable to fight for twice the forging time, so merging in contact with the enemy is dangerous. Answers that need a siege brute must come from the combining center.
+
+## 10.9 Mutants
+
+A merge of more than 6 soldiers, in the field or at the combining center, makes a mutant instead of a unit. The maker loses all control of it, and it turns against its maker.
+
+**Path.**
+
+1. The mutant walks in a straight line to the maker's nearest city center and destroys it. It then walks to the next nearest city center, until the maker has none left.
+2. It then walks to the maker's time tower (§15.7), destroys it, and eats all the time crystals stored there.
+3. It then reverts into the units it was merged from, and they rejoin the maker.
+
+**Destruction.** The mutant kills every unit and smashes every structure in its path, of any player, except enemy city centers and enemy time towers, which it walks around. Each mutant hit removes 1/3 of a structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. A wall segment a mutant destroys leaves a breach that every unit passes at normal speed (§5.7). Against units, a mutant fights by the rules of §10.2 with the hit points and attacks of all its soldiers.
+
+Consequence: a mutant destroys its maker's city centers and time tower and eats the maker's crystals. That leaves the maker with no zone of control (§5.8) and open to defeat unless the maker kills the mutant first or rebuilds. A mutant made where its straight path home crosses enemy territory smashes enemy walls, towers, and buildings on the way, at that cost to its maker.
+
 ---
 
 # 11. PRODUCTION BUILDINGS AND THE COMBINING CENTER
@@ -1292,6 +1345,8 @@ The buildings must satisfy a defined spatial connection requirement, such as adj
 Production buildings can produce their base units without being connected to the combining center. They cannot participate in combination until the required arrangement exists.
 
 This creates a spatial investment and defensive trade-off.
+
+Siege brutes, units holding at least one soldier of each type, are forged only here, and they cost timber on top of food (§5.6). The combining center interface shows the intelligence recommendation (§10.7). A merge of more than 6 soldiers here also makes a mutant (§10.9).
 
 ## 11.3 University
 
@@ -1684,6 +1739,8 @@ Reversible world state includes:
 - Sluice gate states and held water.
 - Gate open or closed states.
 - Brute ladder positions and stacks, climbing units, and structure hit points.
+- Units in the middle of merging, and mutants with their path state.
+- City centers, time towers, and zones of control.
 - Building conversion.
 - Glider positions and flight states.
 - Launch preparation.
@@ -1740,6 +1797,10 @@ The server must resolve rewinds. Clients must not independently restore their ow
 
 Temporal architecture must be considered early because terrain, water, structures, units, and resources all need to support restoration.
 
+## 15.7 Time tower
+
+A player's time tower stores the player's time crystals. It anchors the player's zone of control together with city centers (§5.8). A mutant that reaches it destroys it and eats every crystal stored there (§10.9). A player who builds a time tower on the ruins of an enemy's time tower wins the match (§5.8).
+
 ---
 
 # 16. BUILDING AND INFRASTRUCTURE CATALOG
@@ -1754,7 +1815,9 @@ The following building categories are established or proposed by the current des
 | Melee production building | Produces Melee units |
 | Ranged production building | Produces Ranged units |
 | Magic production building | Produces Magic units |
-| Combining center | Produces combined units |
+| City center | Anchors the zone of control (§5.8) |
+| Time tower | Stores time crystals; anchors the zone of control; its ruins are the victory site (§5.8, §15.7) |
+| Combining center | Produces combined units; only place to forge siege brutes |
 | University | General technology research |
 | Melee research wing | Melee combat upgrades |
 | Ranged research wing | Ranged combat upgrades |
@@ -1968,7 +2031,8 @@ The following systems are proposed:
 - Military combat.
 - Line of sight, fog of war, and the black map.
 - Intelligence count and counter recommendation.
-- Unit merging.
+- Unit merging, field merging, and mutants.
+- Zone of control and victory.
 - Production and research.
 - Espionage and sabotage.
 - Temporary building conversion.
@@ -1995,7 +2059,10 @@ Potential components and classes include:
 - `UStructuralIntegrityComponent`: foundations, support, collapse.
 - `AUnit`: worker, soldier, spy, and glider-transported unit behavior.
 - `UUnitCombatComponent`: damage types, resistance, and combat calculations.
-- `UUnitMergeComponent`: unit combination.
+- `UUnitMergeComponent`: unit combination, field merge timing, grouping list ranked by intelligence, siege brute exclusion.
+- `UMutantComponent`: loss of control, straight-line path to the maker's city centers and time tower, one-third structure hits, crystal eating, reversion.
+- `UZoneOfControlComponent`: zone extent from city centers, time towers, and enclosing walls; open zones; capture; victory on time tower ruins.
+- `ACityCenter`, `ATimeTower`: zone anchors; the time tower stores crystals.
 - `UTowerWeaponComponent`: garrison-controlled firing and anti-air.
 - `UGliderComponent`: launch, altitude, flight duration, steering, landing.
 - `UResourceComponent`: resource costs and inventories.
@@ -2029,6 +2096,7 @@ The server should authoritatively resolve:
 - Combat.
 - Spy conversion.
 - Building appropriation.
+- Zone of control, capture, and victory.
 - Glider launch and flight.
 - Time Crystal expenditure.
 - Rewind resolution.
@@ -2071,6 +2139,7 @@ The temporal system should be designed early, even if implemented after the init
 - Implement gates: opening height, tower-equal cost, passing rule by unit height.
 - Implement brute ladders: conversion at the wall, stacking up to 13 levels, size limits, climbing time by unit height, fall damage.
 - Implement structure hit points, siege brutes, and wall breaches.
+- Implement city centers, the time tower, zones of control, open zones, capture, and victory.
 
 ## Phase 3 — Excavation and material conservation
 
@@ -2129,6 +2198,8 @@ The temporal system should be designed early, even if implemented after the init
 - Implement damage types and resistance.
 - Implement tower garrisons and firing.
 - Implement merging up to 6 soldiers per unit.
+- Implement field merging with the intelligence-ranked grouping list.
+- Implement mutants.
 - Implement combined-unit types.
 - Implement battlefield movement and combat.
 - Implement line of sight, fog of war, and the black map.
@@ -2225,6 +2296,13 @@ The following details need to be settled before the specification becomes a fina
 
 - What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
 - Can merged units split into their original units?
+- How long does the combining center take to forge each unit, which sets field merge time (§10.8)?
+- Can units move while they merge (§10.8)?
+- What happens to a mutant whose maker has no time tower, or no crystals (§10.9)?
+- Does a killed mutant leave anything, or are all its soldiers lost (§10.9)?
+- Do the units a mutant reverts into return at full hit points (§10.9)?
+- How does a mutant cross water, cliffs, and tunnels on its straight path (§10.9)?
+- Do crystals a mutant eats come back if the game is rewound (§10.9, §15.3)?
 - What are the exact combined-unit technology trees?
 - What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
 - Does the intelligence count start when the technology is researched, or does it include units seen before (§10.7)?
@@ -2271,7 +2349,11 @@ The following details need to be settled before the specification becomes a fina
 
 ## Victory
 
-- Is victory based on destruction, territorial control, economic elimination, or a combination?
+- How far does a zone of control reach from a city center or time tower that no wall encloses (§5.8)?
+- What do city centers do besides anchoring the zone, and what do they and the time tower cost?
+- May a player own more than one time tower?
+- In a match of more than two players, does building on one enemy's time tower ruins eliminate only that enemy?
+- What happens to a defeated player's units?
 - Will different match types use different victory conditions?
 
 ---
@@ -2301,7 +2383,9 @@ Its defining systems are interconnected:
 - Mining consumes finite deposits.
 - Recycling recovers materials with losses.
 - Production buildings and research wings determine military capabilities.
-- Combining centers create stronger hybrid units.
+- Combining centers create stronger hybrid units and are the only place to forge siege brutes.
+- Units merge in the field at twice the forging time, guided by intelligence. A merge of more than 6 soldiers makes a mutant that smashes its way home to destroy its maker's city centers and time tower.
+- City centers and the time tower anchor a zone of control. A player who loses them all opens their land to enemy building, and an enemy who builds a time tower on the ruins of theirs wins.
 - Three base types form a cycle: Ranged beats Melee, Melee beats Magic, Magic beats Ranged. Each type resists the damage of the type it beats.
 - Merged units of up to 6 soldiers add up hit points, attacks, and stacked resistances. Up to 3 soldiers the larger unit always wins; from 4 soldiers up a smaller counter unit can beat a larger one.
 - Spies pass as enemy workers, can even take the enemy's orders, see farther than workers, and infiltrate, convert, sabotage, and temporarily appropriate enemy production.
