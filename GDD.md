@@ -925,9 +925,9 @@ d(1-r)^k
 
 from an attack of damage \(d\) of that type, and full damage \(d\) from a type it does not resist. One Melee soldier takes 67% of magic damage, two take 45%, three take 30%.
 
-The winner of a base matchup wins because it resists the loser's damage. In a one-on-one fight between two single soldiers with equal hit points and damage, the winner keeps fraction \(r\), 33%, of its hit points.
+The winner of a base matchup wins because it resists the loser's damage. In a one-on-one fight between two single soldiers with equal hit points and damage, the winner keeps fraction \(r\), 33%, of its hit points. This ignores damage taken while closing distance (see §21).
 
-**Magic immunity outside melee range.** A unit takes no magic damage from an attacker outside melee range if the unit contains at least one Melee soldier. Inside melee range, magic damage applies with stacked resistance as above. Melee therefore closes any distance to a Magic unit without taking damage, and the 33% hit points it keeps are not reduced by the approach. Combined units inherit this immunity from their Melee soldiers.
+**Symmetry.** Every rule treats the three types the same way. Rotating the type names through the cycle (Ranged to Melee, Melee to Magic, Magic to Ranged) maps every fight to another fight with the same winner and the same remaining hit points. Any new rule must keep this property.
 
 **Why \(r=0.33\).** Resistance must stay below \(\frac13\) for every larger unit to beat every smaller unit. At \(r=\frac13\) each same-type triple ties with the same-type dual of the type that beats it, and above \(\frac13\) the dual wins: two stacked resistances outlast the triple's extra hit points.
 
@@ -1981,6 +1981,7 @@ The following details need to be settled before the specification becomes a fina
 - Melee-magic-ranged beats every unit of three soldiers or fewer (§10.3). What counters it: units of four or more soldiers, groups of smaller units, a cost or production limit, or a reduced resistance for diluted types?
 - Can merged units split into their original units?
 - What are the exact combined-unit technology trees?
+- How does Melee close distance to Magic without losing more than its 33% remaining hit points on the way in (§10.2)? The fix must keep the symmetry rule in §10.2.
 
 ## Production and research
 
