@@ -466,6 +466,32 @@ A siege ladder lets units cross an enemy wall without a gate. All values in this
 
 Consequence: a ladder is cheap, but each extra level of wall height adds climbing time under tower fire, and large combined units climb slowly. Tall walls defend by exposure, not by blocking ladders. Ladders favour many small units over a few large ones, the opposite of gates.
 
+**Siege brute ladders.** A siege brute (§5.7) can convert itself into a ladder placed across an enemy wall segment. Two brute types convert:
+
+- A 1 Melee · 1 Magic · 1 Ranged brute reaches 3 + 1 = 4 levels and lets units of up to 3 soldiers climb.
+- A 2 Melee · 2 Magic · 2 Ranged brute reaches 6 + 1 = 7 levels and lets units of up to 6 soldiers climb.
+
+Brutes stack on each other to reach higher. A stack of \(a\) brutes of 1 · 1 · 1 and \(b\) brutes of 2 · 2 · 2 reaches
+
+\[
+L=3a+6b+1
+\]
+
+levels. The smallest brute in the stack sets the size limit: a stack containing any 1 · 1 · 1 brute lets only units of up to 3 soldiers climb, and a stack of only 2 · 2 · 2 brutes lets units of up to 6 soldiers climb. Mixing the two types reaches the heights between the pure stacks.
+
+| Stack | Reach | Units that can climb |
+|---|---|---|
+| 1 · 1 · 1 | 4 | up to 3 soldiers |
+| 1 · 1 · 1 + 1 · 1 · 1 | 7 | up to 3 soldiers |
+| 2 · 2 · 2 | 7 | up to 6 soldiers |
+| 1 · 1 · 1 + 2 · 2 · 2 | 10 | up to 3 soldiers |
+| 1 · 1 · 1 × 3 | 10 | up to 3 soldiers |
+| 2 · 2 · 2 + 2 · 2 · 2 | 13 | up to 6 soldiers |
+
+The climbing rules above apply to brute ladders: one unit at a time, climbing time set by unit height, no attacks while climbing.
+
+Consequence: a 2 · 2 · 2 brute reaches the same height as two 1 · 1 · 1 brutes but lets the largest units over, so the attacker's choice of brute decides both how tall a wall it can cross and how large the units are that follow. A defender raises walls past the attacker's reach, which forces the attacker to commit more brutes to one ladder and take them out of the fight.
+
 ## 5.7 Destroying walls and towers
 
 Towers, walls, gates, and ladders are structures. A structure has hit points and moves through the structural states of §6.5 as it takes damage. Undermining (§6.5) and spy explosives (§12.4) are two ways to damage a structure. Direct attack by units is the third. All values in this section are provisional and need playtesting.
@@ -2023,6 +2049,11 @@ The following details need to be settled before the specification becomes a fina
 - What are the final values for ladder cost per level, climbing speed, ladder hit points, and fall damage (§5.6)?
 - What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (half damage) (§5.7)?
 - Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
+- In a stack of 1 · 1 · 1 and 2 · 2 · 2 brutes, does the smallest brute set the climbing size limit, as §5.6 currently states?
+- Is there a maximum number of brutes in one stack?
+- Can the other siege brutes (2 · 1 · 1, 2 · 2 · 1 and similar mixes) convert into ladders, and if so, how high do they reach?
+- How long does a brute take to convert into a ladder and back, can it attack while converted, and does it keep its half damage from towers?
+- Do timber ladders stay alongside brute ladders, or do brute ladders replace them?
 - Are towers and walls exempt from the flat-terrain building rule?
 - Is wall height derived from endpoint towers or independently selected?
 - How deep can underground walls extend?
@@ -2114,7 +2145,7 @@ Its defining systems are interconnected:
 - Towers create vertical fortifications, housing capacity, firing range, and aerial launch platforms.
 - Walls connect towers into defensive networks above and below ground.
 - Gates limit which combined units can leave a fortification, and cost as much as towers of equal height.
-- Siege ladders let units climb over walls one at a time under tower fire.
+- Siege ladders let units climb over walls one at a time under tower fire. Siege brutes can convert into ladders and stack for height.
 - Siege brutes, units with one soldier of each type, break walls and towers and shrug off tower fire.
 - Excavation creates tunnels but also produces displaced material.
 - Spoil changes the surface and must be managed.
