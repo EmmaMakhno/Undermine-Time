@@ -899,59 +899,86 @@ The final handling of excess population remains open.
 
 ## 10.1 Three base unit types
 
-The military begins with three basic unit archetypes.
+The military has three base unit types: Melee, Ranged, and Magic.
 
-Their relationships follow a transitive rock-paper-scissors cycle:
+Each type defeats one other type and loses to the third, in a cycle:
 
-- Type A defeats Type B.
-- Type B defeats Type C.
-- Type C defeats Type A.
+- Ranged defeats Melee.
+- Melee defeats Magic.
+- Magic defeats Ranged.
 
-The exact names and attributes remain undecided.
+## 10.2 Matchup score
 
-Warrior, Archer, and Mage are possible illustrative names, not locked choices.
+A matchup score states which of two units has the advantage and how strong that advantage is. For one soldier against one soldier, a win scores \(+1\), a loss \(-1\), and the same type \(0\).
 
-## 10.2 Combat relationships
+A combined unit inherits the matchups of every soldier in it. The score of unit \(X\) against unit \(Y\) is the average over every pairing of a soldier in \(X\) with a soldier in \(Y\):
 
-The RPS system determines relative combat effectiveness.
+\[
+s(X,Y)=\frac{1}{n_Xn_Y}\sum_{x\in X}\sum_{y\in Y}s(x,y)
+\]
 
-The final system must define:
+where \(n_X\) and \(n_Y\) are the soldier counts. Example: Melee-ranged against Magic pairs Melee with Magic (\(+1\)) and Ranged with Magic (\(-1\)), so the score is \(0\) and the matchup is even.
 
-- Damage multipliers.
-- Defense multipliers.
-- Range.
-- Attack speed.
-- Movement speed.
-- Special abilities.
-- Interactions with combined units.
+The one rule covers every unit size and mix, so no separate table is needed for large merges.
 
-The system should be easy to understand but allow tactical composition and positioning to matter.
+## 10.3 Unit merging and hybrids
 
-## 10.3 Unit merging
+Friendly units can merge into one stronger combined unit. Merging exchanges unit count for individual power.
 
-Friendly units can merge to create stronger combined units.
+**Dual hybrids.** Two soldiers of different types merge into one of three hybrids:
 
-Merging exchanges unit count for individual power.
+- Melee-ranged.
+- Magic-ranged.
+- Melee-magic.
 
-Advantages:
+Two soldiers of the same type keep that type's matchups and gain only strength.
 
-- Greater individual combat effectiveness.
-- Potential hybrid abilities.
-- More powerful tower garrisons.
-- Better performance in selected matchups.
+**Matchups.** The scores from §10.2 for the base types and dual hybrids:
 
-Disadvantages:
+| | vs Ranged | vs Melee | vs Magic | vs Melee-ranged | vs Melee-magic | vs Magic-ranged |
+|---|---|---|---|---|---|---|
+| **Ranged** | – | wins (+1) | loses (−1) | wins (+½) | even (0) | loses (−½) |
+| **Melee** | loses (−1) | – | wins (+1) | loses (−½) | wins (+½) | even (0) |
+| **Magic** | wins (+1) | loses (−1) | – | even (0) | loses (−½) | wins (+½) |
+| **Melee-ranged** | loses (−½) | wins (+½) | even (0) | – | wins (+¼) | loses (−¼) |
+| **Melee-magic** | even (0) | loses (−½) | wins (+½) | loses (−¼) | – | wins (+¼) |
+| **Magic-ranged** | wins (+½) | even (0) | loses (−½) | wins (+¼) | loses (−¼) | – |
+
+Properties of this table:
+
+- The hybrids form their own cycle in the same direction as the base cycle: Melee-ranged defeats Melee-magic, Melee-magic defeats Magic-ranged, and Magic-ranged defeats Melee-ranged.
+- Every unit type wins 2 matchups, loses 2, and has 1 even matchup, so no type is strictly better than another.
+- A hybrid beats the type that its winning part beats, loses to that winning part, and is even with the third base type. Example: in Melee-ranged, Ranged is the winning part because Ranged defeats Melee. Melee-ranged beats Melee, loses to Ranged, and is even with Magic.
+- Hybrid matchups are softer: base against base scores \(\pm1\), hybrid against base \(\pm\frac12\), and hybrid against hybrid \(\pm\frac14\).
+- A unit with one soldier of each type has score \(0\) against everything: no counter and no advantage.
+
+**Fight strength.** A unit's strength in a fight is:
+
+\[
+P=n\,b^{\,s}
+\]
+
+where \(n\) is its soldier count, \(s\) is its matchup score against the opponent, and \(b\) is the counter base. The working value is \(b=1.5\).
+
+A dual hybrid beats any single soldier, including its counter, only if \(b<2\). Its worst case is against its winning part: \(2b^{-1/2}>b^{1/2}\) holds exactly when \(b<2\). At \(b=1.5\):
+
+| Fight | Strength | Winner |
+|---|---|---|
+| Melee-ranged vs one Ranged | 1.63 vs 1.22 | Melee-ranged |
+| Melee-ranged vs one Magic | 2.00 vs 1.00 | Melee-ranged |
+| Melee-ranged vs one Melee | 2.45 vs 0.82 | Melee-ranged |
+| Melee-ranged vs two separate Ranged | 1.63 vs 2.45 | the two Ranged |
+| Ranged vs Melee | 1.50 vs 0.67 | Ranged |
+
+Consequence: every dual hybrid is stronger than every single soldier. The counter still holds when soldier counts are equal, so two single soldiers of a hybrid's counter type defeat it. Raising \(b\) to 2 or above breaks the first property, so the tuning range for \(b\) is \(1<b<2\).
+
+**Costs of merging:**
 
 - Fewer individual units.
 - Less territorial coverage.
 - Fewer towers can be garrisoned.
 - Reduced ability to flank or occupy multiple positions.
-
-Merging also raises unit height by 1 for every 3 soldiers combined. Taller units need taller gates to leave the player's fortifications (§5.5).
-
-The exact combination matrix remains undecided.
-
-Possible approaches include identical-type combinations, mixed-type combinations, or both.
+- Unit height rises by 1 for every 3 soldiers combined. Taller units need taller gates and tunnels (§5.5).
 
 ## 10.4 Tower garrisons
 
@@ -979,9 +1006,9 @@ Each base unit type has its own production building.
 
 The production architecture includes:
 
-1. Type A production building.
-2. Type B production building.
-3. Type C production building.
+1. Melee production building.
+2. Ranged production building.
+3. Magic production building.
 4. Combining center.
 5. University.
 
@@ -1023,9 +1050,9 @@ The combining center also needs a research wing to unlock upgrades for combined 
 | Building | Research function |
 |---|---|
 | University | General technology |
-| Type A research wing | Type A combat technology |
-| Type B research wing | Type B combat technology |
-| Type C research wing | Type C combat technology |
+| Melee research wing | Melee combat technology |
+| Ranged research wing | Ranged combat technology |
+| Magic research wing | Magic combat technology |
 | Combining-center research wing | Combined-unit combat technology |
 
 The university does not automatically grant all unit-specific combat upgrades.
@@ -1453,14 +1480,14 @@ The following building categories are established or proposed by the current des
 | Tower | Defense, range, worker housing, garrison, glider launch |
 | Wall | Surface and underground fortification |
 | Gate | Opening in a wall; its height limits which unit sizes pass and at what speed; costs as much as a tower of equal height |
-| Type A production building | Produces Type A units |
-| Type B production building | Produces Type B units |
-| Type C production building | Produces Type C units |
+| Melee production building | Produces Melee units |
+| Ranged production building | Produces Ranged units |
+| Magic production building | Produces Magic units |
 | Combining center | Produces combined units |
 | University | General technology research |
-| Type A research wing | Type A combat upgrades |
-| Type B research wing | Type B combat upgrades |
-| Type C research wing | Type C combat upgrades |
+| Melee research wing | Melee combat upgrades |
+| Ranged research wing | Ranged combat upgrades |
+| Magic research wing | Magic combat upgrades |
 | Combining research wing | Combined-unit upgrades |
 | Farm | Produces food |
 | Granary | Agricultural upgrades and food storage |
@@ -1555,9 +1582,9 @@ Avoid featureless blobs. Use distinctive silhouettes, colors, equipment, and ani
 
 Examples:
 
-- Type A: broad, heavy silhouette.
-- Type B: narrow silhouette with a visible ranged weapon.
-- Type C: distinctive headpiece, staff, or energy effect.
+- Melee: broad, heavy silhouette.
+- Ranged: narrow silhouette with a visible ranged weapon.
+- Magic: distinctive headpiece, staff, or energy effect.
 - Combined units: recognizable combinations of their component types.
 - Workers: visibly distinct from soldiers.
 - Spies: visually disguised as ordinary faction units to enemy observers.
@@ -1692,7 +1719,7 @@ Potential components and classes include:
 - `ASluiceGate`: open or closed state, flow by head difference, held volume.
 - `UStructuralIntegrityComponent`: foundations, support, collapse.
 - `AUnit`: worker, soldier, spy, and glider-transported unit behavior.
-- `UUnitCombatComponent`: combat and RPS calculations.
+- `UUnitCombatComponent`: combat and matchup score calculations.
 - `UUnitMergeComponent`: unit combination.
 - `UTowerWeaponComponent`: garrison-controlled firing and anti-air.
 - `UGliderComponent`: launch, altitude, flight duration, steering, landing.
@@ -1818,7 +1845,7 @@ The temporal system should be designed early, even if implemented after the init
 ## Phase 8 — Military
 
 - Implement three base unit types.
-- Implement RPS combat.
+- Implement matchup scores and fight strength.
 - Implement tower garrisons and firing.
 - Implement merging.
 - Implement combined-unit types.
@@ -1908,9 +1935,9 @@ The following details need to be settled before the specification becomes a fina
 
 ## Military
 
-- What are the names and exact attributes of the three base unit types?
-- What are the RPS damage multipliers?
-- Which unit combinations are permitted?
+- What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
+- What does fight strength \(P\) (§10.3) change in combat: damage dealt, damage taken, or both?
+- Does a merged unit count as exactly its soldier count \(n\), or receive a merge bonus? A merge bonus allows \(b\) above 2 while keeping duals stronger than single soldiers.
 - Can merged units split into their original units?
 - What are the exact combined-unit technology trees?
 
