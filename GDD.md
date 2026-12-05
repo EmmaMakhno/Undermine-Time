@@ -1039,7 +1039,7 @@ In this table, "A beats B" refers to the base cycle: Ranged beats Melee, Melee b
 - **2 Melee · 2 Magic · 2 Ranged beats every other unit of every size.** It plays the role at size 6 that Melee-magic-ranged plays at size 3, which beats every unit of 3 soldiers or fewer but no larger unit.
 - **A unit of one type is the weakest of its size**, because it resists only one damage type.
 
-**Fight cards.** One card per unit lists every fight it wins and loses, with the hit points the winner keeps:
+**Fight reference.** `docs/matchups.html` lists every fight between all 83 units of 1 to 6 soldiers, with the hit points the winner keeps. Open it in a browser; GitHub shows only its source. The cards below cover units of 1 to 3 soldiers:
 
 - [Singles](docs/cards-singles.svg)
 - [Duals](docs/cards-duals.svg)
@@ -2081,6 +2081,8 @@ Its defining systems are interconnected:
 - Recycling recovers materials with losses.
 - Production buildings and research wings determine military capabilities.
 - Combining centers create stronger hybrid units.
+- Three base types form a cycle: Ranged beats Melee, Melee beats Magic, Magic beats Ranged. Each type resists the damage of the type it beats.
+- Merged units of up to 6 soldiers add up hit points, attacks, and stacked resistances. Up to 3 soldiers the larger unit always wins; from 4 soldiers up a smaller counter unit can beat a larger one.
 - Spies infiltrate, convert, sabotage, and temporarily appropriate enemy production.
 - Gliders provide aerial deployment, but require tower investment and are vulnerable to sufficiently tall enemy towers.
 - Time Crystals allow players to reverse events, while opponents can contest those reversals.
