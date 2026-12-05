@@ -310,11 +310,11 @@ Specialization should emerge from resource allocation and garrison choices rathe
 
 ## 5.1 Wall construction
 
-Walls are straight segments connecting two existing towers.
+Walls are straight segments connecting two existing nodes. A node is a tower or a gate (§5.5).
 
 Players cannot construct arbitrary free-standing wall segments in open terrain.
 
-Towers act as nodes and walls as edges in a geometric network.
+Towers and gates act as nodes and walls as edges in a geometric network.
 
 The result is a system of connected fortifications that can form polygons and enclosed areas.
 
@@ -362,6 +362,15 @@ If a tower fails, connected wall sections may become compromised. However, the g
 
 A gate is an opening in a wall through which units move. Gate height \(G\) is the height of the opening, in elevation units.
 
+**Placement.** A player can build a gate in two ways:
+
+- Insert it into an existing wall segment.
+- Build it first as a standalone node, then connect walls to it, in the same way walls connect to towers (§5.1).
+
+A gate's height may exceed the height of the wall it sits in.
+
+**Access.** The owner opens and closes a gate. An open gate lets any unit pass, including enemy units, under the passing rule below. A closed gate blocks every unit. An open gate is therefore a route into the owner's territory as well as out of it.
+
 **Cost.** A gate of height \(G\) costs the same as a tower of height \(G\), using the tower cost function from §4.2:
 
 \[
@@ -387,15 +396,24 @@ Height rises by 1 for every 3 soldiers combined. A size of 1, or a size that is 
 
 An interim unit therefore moves at normal speed only through a gate built for the next full size.
 
+**Ducking speed.** The largest unit that passes a gate of height \(G\) at normal speed has \(n_G\) soldiers, where \(n_1=1\) and \(n_G=3(G-1)\) for \(G\geq2\). A unit with \(k\) soldiers more than \(n_G\) passes at:
+
+\[
+v=v_0\cdot2^{-k}
+\]
+
+where \(v_0\) is the unit's normal speed. One soldier over gives half speed. Two soldiers over gives a quarter speed. Three soldiers over raises the unit's height above \(G\), so the unit is blocked.
+
 | Soldiers combined | Unit height \(S(n)\) | Size class | Gate 1 | Gate 2 | Gate 3 |
 |---|---|---|---|---|---|
 | 1 | 1 | Full | Normal | Normal | Normal |
-| 2 | 1 | Interim | Slowed | Normal | Normal |
+| 2 | 1 | Interim | ½ speed | Normal | Normal |
 | 3 | 2 | Full | Blocked | Normal | Normal |
-| 4 | 2 | Interim | Blocked | Slowed | Normal |
-| 5 | 2 | Interim | Blocked | Slowed | Normal |
+| 4 | 2 | Interim | Blocked | ½ speed | Normal |
+| 5 | 2 | Interim | Blocked | ¼ speed | Normal |
 | 6 | 3 | Full | Blocked | Blocked | Normal |
-| 7 | 3 | Interim | Blocked | Blocked | Slowed |
+| 7 | 3 | Interim | Blocked | Blocked | ½ speed |
+| 8 | 3 | Interim | Blocked | Blocked | ¼ speed |
 
 Consequence: merging trades mobility through the player's own fortifications for unit power. A unit made of one melee, one ranged, and one magic soldier has height 2 and cannot leave through a height-1 gate. A player who merges must build gates at least as tall as the largest combined unit, at tower cost per level, or that unit stays inside the walls. Interim-sized units clog narrow gates and slow every unit queued behind them.
 
@@ -418,6 +436,8 @@ Workers can excavate tunnels to:
 Tunnel dimensions should influence cost and capacity.
 
 Narrow tunnels can be cheaper and suitable for individual units. Wider tunnels can accommodate multiple units and supplies but require more excavation.
+
+Tunnel height limits which units can use a tunnel. The gate passing rule and ducking speed (§5.5) apply with tunnel height in place of gate height. A large combined unit needs a taller tunnel, which costs more excavation and produces more spoil.
 
 ## 6.2 Excavation costs
 
@@ -1333,6 +1353,7 @@ Reversible world state includes:
 - Water movement and flooding.
 - Channel states.
 - Sluice gate states and held water.
+- Gate open or closed states.
 - Building conversion.
 - Glider positions and flight states.
 - Launch preparation.
@@ -1660,6 +1681,7 @@ The server should authoritatively resolve:
 - Spoil deposition.
 - Water movement.
 - Sluice gate operation.
+- Gate opening and closing, and unit passage through gates and tunnels.
 - Building placement.
 - Structural collapse.
 - Unit movement.
@@ -1822,11 +1844,8 @@ The following details need to be settled before the specification becomes a fina
 - Must spoil be physically transported by workers, or can it be deposited in adjacent areas?
 - How does compaction change terrain volume and structural stability?
 - Can excavated terrain be refilled everywhere, or only where geological and structural conditions permit?
-- How much does ducking slow an interim-sized unit at a gate?
-- Is a gate built into an existing wall segment, or placed when the wall is built?
-- Can enemy units pass through an open gate, or does a gate open only for its owner's units?
-- Can gate height exceed the height of the wall it sits in?
-- Does the unit-height rule also limit which units fit through tunnels (§6.1)?
+- Does a gate taller than its wall count as wall height for glider clearance (§13.5)?
+- How long does a gate take to open or close?
 
 ## Water
 
