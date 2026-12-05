@@ -449,35 +449,26 @@ Consequence: merging trades mobility through the player's own fortifications for
 
 ## 5.6 Siege ladders
 
-A siege ladder lets units cross an enemy wall without a gate. All values in this section are provisional and need playtesting.
+A siege ladder lets units cross an enemy wall without a gate. There are no built ladders: the only ladders are balanced siege brutes (§5.7) that convert themselves into ladders. All timing and damage values in this section are provisional and need playtesting.
 
-**Placement.** A ladder is an A-frame placed across a wall segment, reaching both sides. It cannot be placed against a tower or a gate. Its height \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\).
-
-**Cost.** A ladder costs timber in proportion to its height, \(C_L=c_L L\). This is linear, while wall cost grows exponentially with height (§4.2), so a ladder is always cheaper than the wall it crosses. The defender's counter to cheap ladders is the exposure of climbing units, described below.
-
-**Climbing.**
-
-- One unit climbs a ladder at a time. Units queue at its foot.
-- A unit climbs at 1 level per second divided by its height \(S(n)\) (§5.5). A climb over a wall of height \(H\) takes \(H\,S(n)\) seconds up and the same time down the other side.
-- A climbing unit cannot attack.
-- A climbing unit is a target for every tower that has it in range (§4.3).
-
-**Knocking down a ladder.** A ladder is a structure with low hit points. Defenders destroy it with ordinary attacks. A unit on a destroyed ladder falls and loses 10% of its maximum hit points for each level it falls.
-
-Consequence: a ladder is cheap, but each extra level of wall height adds climbing time under tower fire, and large combined units climb slowly. Tall walls defend by exposure, not by blocking ladders. Ladders favour many small units over a few large ones, the opposite of gates.
-
-**Siege brute ladders.** A siege brute (§5.7) can convert itself into a ladder placed across an enemy wall segment. Two brute types convert:
+**Which brutes convert.** Only the two balanced brutes convert:
 
 - A 1 Melee · 1 Magic · 1 Ranged brute reaches 3 + 1 = 4 levels and lets units of up to 3 soldiers climb.
 - A 2 Melee · 2 Magic · 2 Ranged brute reaches 6 + 1 = 7 levels and lets units of up to 6 soldiers climb.
 
-Brutes stack on each other to reach higher. A stack of \(a\) brutes of 1 · 1 · 1 and \(b\) brutes of 2 · 2 · 2 reaches
+Other siege brutes, such as 2 Melee · 1 Magic · 1 Ranged, keep their structure damage bonus but cannot become ladders.
+
+**Cost.** A siege brute costs timber on top of the food cost of its soldiers. The timber pays for its ladder.
+
+**Conversion.** A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly.
+
+**Stacking.** Brutes stack on each other to reach higher. A stack of \(a\) brutes of 1 · 1 · 1 and \(b\) brutes of 2 · 2 · 2 reaches
 
 \[
 L=3a+6b+1
 \]
 
-levels. The mix of brutes in the stack sets the size limit:
+levels. A stack holds at most the equivalent of two 2 · 2 · 2 brutes, 12 brute soldiers in total (\(3a+6b\leq12\)), so the highest reach is 13 levels. The mix of brutes in the stack sets the size limit:
 
 - Only 1 · 1 · 1 brutes: units of up to 3 soldiers climb.
 - Both 1 · 1 · 1 and 2 · 2 · 2 brutes: units of up to 5 soldiers climb.
@@ -492,11 +483,21 @@ A mixed stack reaches the heights between the pure stacks and passes the unit si
 | 2 · 2 · 2 | 7 | up to 6 soldiers |
 | 1 · 1 · 1 + 2 · 2 · 2 | 10 | up to 5 soldiers |
 | 1 · 1 · 1 × 3 | 10 | up to 3 soldiers |
+| 1 · 1 · 1 × 2 + 2 · 2 · 2 | 13 | up to 5 soldiers |
+| 1 · 1 · 1 × 4 | 13 | up to 3 soldiers |
 | 2 · 2 · 2 + 2 · 2 · 2 | 13 | up to 6 soldiers |
 
-The climbing rules above apply to brute ladders: one unit at a time, climbing time set by unit height, no attacks while climbing.
+**Climbing.**
 
-Consequence: a 2 · 2 · 2 brute reaches the same height as two 1 · 1 · 1 brutes but lets the largest units over, so the attacker's choice of brute decides both how tall a wall it can cross and how large the units are that follow. A defender raises walls past the attacker's reach, which forces the attacker to commit more brutes to one ladder and take them out of the fight.
+- One unit climbs a ladder at a time. Units queue at its foot.
+- A unit climbs at 1 level per second divided by its height \(S(n)\) (§5.5). A climb over a wall of height \(H\) takes \(H\,S(n)\) seconds up and the same time down the other side.
+- A climbing unit cannot attack.
+- A climbing unit is a target for every tower that has it in range (§4.3).
+
+**Breaking a ladder.** A brute ladder has its brute's hit points. Defenders break it by killing the brute. A unit on a broken ladder falls and loses 10% of its maximum hit points for each level it falls.
+
+
+Consequence: a 2 · 2 · 2 brute reaches the same height as two 1 · 1 · 1 brutes but lets the largest units over, so the attacker's choice of brute decides both how tall a wall it can cross and how large the units are that follow. A defender raises walls past the attacker's reach, which forces the attacker to commit more brutes to one ladder and take them out of the fight. A wall taller than 13 levels cannot be climbed; it must be breached (§5.7), undermined, or crossed by glider from a tall enough tower.
 
 ## 5.7 Destroying walls and towers
 
@@ -1558,7 +1559,7 @@ Reversible world state includes:
 - Channel states.
 - Sluice gate states and held water.
 - Gate open or closed states.
-- Ladder positions, climbing units, and structure hit points.
+- Brute ladder positions and stacks, climbing units, and structure hit points.
 - Building conversion.
 - Glider positions and flight states.
 - Launch preparation.
@@ -1641,7 +1642,6 @@ The following building categories are established or proposed by the current des
 | Smelter | Processes ore and provides mining and metal upgrades |
 | Forestry farm or managed forest | Renewable timber production |
 | Sluice gate | Controls flow through a channel cell; holds water upstream when closed |
-| Siege ladder | A-frame across an enemy wall segment; lets units climb over one at a time |
 
 Other infrastructure may include:
 
@@ -1859,7 +1859,7 @@ Potential components and classes include:
 - `AWall`: geometry, integrity, support connections.
 - `AConstructionNode`: tower connection points.
 - `AGate`: opening height, cost, passing rule by unit size, queue flow.
-- `ASiegeLadder`: height, hit points, climbing queue, fall damage.
+- `USiegeLadderComponent`: brute conversion, stacking, reach, size limit, climbing queue, fall damage.
 - `UStructureDamageComponent`: structure hit points, ordinary and siege brute damage, breaches.
 - `ATerrainManager`: terrain elevation and material state.
 - `UExcavationComponent`: excavation operations.
@@ -1939,7 +1939,7 @@ The temporal system should be designed early, even if implemented after the init
 - Implement tower-to-tower walls.
 - Implement underground wall construction.
 - Implement gates: opening height, tower-equal cost, passing rule by unit height.
-- Implement siege ladders: placement, climbing time by unit height, knock-down and fall damage.
+- Implement brute ladders: conversion at the wall, stacking up to 13 levels, size limits, climbing time by unit height, fall damage.
 - Implement structure hit points, siege brutes, and wall breaches.
 
 ## Phase 3 — Excavation and material conservation
@@ -2052,13 +2052,10 @@ The following details need to be settled before the specification becomes a fina
 
 ## Terrain and construction
 
-- What are the final values for ladder cost per level, climbing speed, ladder hit points, and fall damage (§5.6)?
+- What are the final values for brute timber cost, climbing speed, and fall damage (§5.6)?
 - What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (half damage) (§5.7)?
 - Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
-- Is there a maximum number of brutes in one stack?
-- Can the other siege brutes (2 · 1 · 1, 2 · 2 · 1 and similar mixes) convert into ladders, and if so, how high do they reach?
-- How long does a brute take to convert into a ladder and back, can it attack while converted, and does it keep its half damage from towers?
-- Do timber ladders stay alongside brute ladders, or do brute ladders replace them?
+- Can a brute attack while it is a ladder, and does it keep its half damage from towers (§5.7)?
 - Are towers and walls exempt from the flat-terrain building rule?
 - Is wall height derived from endpoint towers or independently selected?
 - How deep can underground walls extend?
@@ -2150,7 +2147,7 @@ Its defining systems are interconnected:
 - Towers create vertical fortifications, housing capacity, firing range, and aerial launch platforms.
 - Walls connect towers into defensive networks above and below ground.
 - Gates limit which combined units can leave a fortification, and cost as much as towers of equal height.
-- Siege ladders let units climb over walls one at a time under tower fire. Siege brutes can convert into ladders and stack for height.
+- Balanced siege brutes convert into ladders and stack up to 13 levels; units climb over one at a time under tower fire.
 - Siege brutes, units with one soldier of each type, break walls and towers and shrug off tower fire.
 - Excavation creates tunnels but also produces displaced material.
 - Spoil changes the surface and must be managed.
