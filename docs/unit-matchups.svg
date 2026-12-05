@@ -1,64 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1060" viewBox="0 0 900 1060" font-family="Helvetica, Arial, sans-serif">
-<rect width="900" height="1060" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1250" viewBox="0 0 900 1250" font-family="Helvetica, Arial, sans-serif">
+<rect width="900" height="1250" fill="#ffffff"/>
 <defs>
-<marker id="mpure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker>
-<marker id="mhyb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e44ad"/></marker>
+<marker id="msingle" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker>
 <marker id="msame" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0e8a8a"/></marker>
-<marker id="mctr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d35400"/></marker>
+<marker id="mmixed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e44ad"/></marker>
+<marker id="ms2m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d35400"/></marker>
+<marker id="mm2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f8c8d"/></marker>
+<marker id="mtier" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker>
 </defs>
 <text x="450.0" y="40" text-anchor="middle" font-size="24" font-weight="bold" fill="#222">Undermine Time — unit matchups</text>
-<path d="M509.7,105.1 A350,350 0 0 1 778.5,570.7" fill="none" stroke="#0e8a8a" stroke-width="3.5" marker-end="url(#msame)"/>
-<path d="M718.8,674.1 A350,350 0 0 1 181.2,674.1" fill="none" stroke="#0e8a8a" stroke-width="3.5" marker-end="url(#msame)"/>
-<path d="M121.5,570.7 A350,350 0 0 1 390.3,105.1" fill="none" stroke="#0e8a8a" stroke-width="3.5" marker-end="url(#msame)"/>
-<line x1="479.0" y1="300.2" x2="593.2" y2="498.0" stroke="#222222" stroke-width="3.5"  marker-end="url(#mpure)"/>
-<line x1="565.2" y1="550.0" x2="336.8" y2="550.0" stroke="#222222" stroke-width="3.5"  marker-end="url(#mpure)"/>
-<line x1="305.8" y1="499.8" x2="420.0" y2="302.0" stroke="#222222" stroke-width="3.5"  marker-end="url(#mpure)"/>
-<line x1="594.2" y1="400.2" x2="480.0" y2="598.0" stroke="#8e44ad" stroke-width="3.5"  marker-end="url(#mhyb)"/>
-<line x1="421.0" y1="599.8" x2="306.8" y2="402.0" stroke="#8e44ad" stroke-width="3.5"  marker-end="url(#mhyb)"/>
-<line x1="334.8" y1="350.0" x2="563.2" y2="350.0" stroke="#8e44ad" stroke-width="3.5"  marker-end="url(#mhyb)"/>
-<line x1="483.0" y1="147.7" x2="589.0" y2="300.7" stroke="#d35400" stroke-width="3.5" stroke-dasharray="9,6" marker-end="url(#mctr)"/>
-<line x1="695.3" y1="629.8" x2="509.8" y2="645.1" stroke="#d35400" stroke-width="3.5" stroke-dasharray="9,6" marker-end="url(#mctr)"/>
-<line x1="171.7" y1="572.6" x2="251.2" y2="404.3" stroke="#d35400" stroke-width="3.5" stroke-dasharray="9,6" marker-end="url(#mctr)"/>
-<circle cx="450.0" cy="250.0" r="52" fill="#1e8449" stroke="#222" stroke-width="2"/>
-<text x="450.0" y="256.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#fff">Ranged</text>
-<path d="M571.2,350.0 A52,52 0 0 1 675.2,350.0 Z" fill="#c0392b"/>
-<path d="M571.2,350.0 A52,52 0 0 0 675.2,350.0 Z" fill="#1e8449"/>
-<circle cx="623.2" cy="350.0" r="52" fill="none" stroke="#222" stroke-width="2"/>
-<text x="623.2" y="344.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Melee-</text>
-<text x="623.2" y="364.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">ranged</text>
-<circle cx="623.2" cy="550.0" r="52" fill="#c0392b" stroke="#222" stroke-width="2"/>
-<text x="623.2" y="556.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#fff">Melee</text>
-<path d="M398.0,650.0 A52,52 0 0 1 502.0,650.0 Z" fill="#c0392b"/>
-<path d="M398.0,650.0 A52,52 0 0 0 502.0,650.0 Z" fill="#2e5fb8"/>
-<circle cx="450.0" cy="650.0" r="52" fill="none" stroke="#222" stroke-width="2"/>
-<text x="450.0" y="644.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Melee-</text>
-<text x="450.0" y="664.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">magic</text>
-<circle cx="276.8" cy="550.0" r="52" fill="#2e5fb8" stroke="#222" stroke-width="2"/>
-<text x="276.8" y="556.0" text-anchor="middle" font-size="17" font-weight="bold" fill="#fff">Magic</text>
-<path d="M224.8,350.0 A52,52 0 0 1 328.8,350.0 Z" fill="#2e5fb8"/>
-<path d="M224.8,350.0 A52,52 0 0 0 328.8,350.0 Z" fill="#1e8449"/>
-<circle cx="276.8" cy="350.0" r="52" fill="none" stroke="#222" stroke-width="2"/>
-<text x="276.8" y="344.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Magic-</text>
-<text x="276.8" y="364.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">ranged</text>
-<circle cx="450.0" cy="100.0" r="52" fill="#1e8449" stroke="#222" stroke-width="2"/>
-<circle cx="450.0" cy="100.0" r="45" fill="none" stroke="#fff" stroke-width="2"/>
-<text x="450.0" y="94.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Ranged-</text>
-<text x="450.0" y="114.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">ranged</text>
-<circle cx="753.1" cy="625.0" r="52" fill="#c0392b" stroke="#222" stroke-width="2"/>
-<circle cx="753.1" cy="625.0" r="45" fill="none" stroke="#fff" stroke-width="2"/>
-<text x="753.1" y="619.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Melee-</text>
-<text x="753.1" y="639.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">melee</text>
-<circle cx="146.9" cy="625.0" r="52" fill="#2e5fb8" stroke="#222" stroke-width="2"/>
-<circle cx="146.9" cy="625.0" r="45" fill="none" stroke="#fff" stroke-width="2"/>
-<text x="146.9" y="619.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Magic-</text>
-<text x="146.9" y="639.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">magic</text>
-<line x1="40" y1="880" x2="100" y2="880" stroke="#222222" stroke-width="3.5"  marker-end="url(#mpure)"/>
-<text x="114" y="885" font-size="15" fill="#222">Single beats single. The winner resists the loser’s damage type.</text>
-<line x1="40" y1="910" x2="100" y2="910" stroke="#0e8a8a" stroke-width="3.5"  marker-end="url(#msame)"/>
-<text x="114" y="915" font-size="15" fill="#222">Same-type dual beats same-type dual (same cycle as singles).</text>
-<line x1="40" y1="940" x2="100" y2="940" stroke="#8e44ad" stroke-width="3.5"  marker-end="url(#mhyb)"/>
-<text x="114" y="945" font-size="15" fill="#222">Mixed dual beats mixed dual. The winner resists both of the loser’s damage types.</text>
-<line x1="40" y1="970" x2="100" y2="970" stroke="#d35400" stroke-width="3.5" stroke-dasharray="9,6" marker-end="url(#mctr)"/>
-<text x="114" y="975" font-size="15" fill="#222">Counter: two soldiers of this type, merged or separate, beat the mixed dual.</text>
-<text x="40" y="1006" font-size="15" fill="#222">Every dual, mixed or same-type, beats every single soldier one-on-one while resistance r is below 75%.</text>
+<text x="450.0" y="64" text-anchor="middle" font-size="15" fill="#555">Every arrow points from the winner to the loser.</text>
+<rect x="250" y="80" width="400" height="270" rx="18" fill="#f4f4f4" stroke="#bbb"/>
+<text x="268" y="106" font-size="16" font-weight="bold" fill="#444">Singles (1 soldier)</text>
+<rect x="60" y="430" width="780" height="650" rx="18" fill="#f4f4f4" stroke="#bbb"/>
+<text x="80" y="458" font-size="16" font-weight="bold" fill="#444">Duals (2 soldiers, double hit points)</text>
+<line x1="450" y1="428" x2="450" y2="358" stroke="#444444" stroke-width="10" marker-end="url(#mtier)"/>
+<text x="492" y="400" font-size="16" font-weight="bold" fill="#222">Every dual beats every single, one-on-one</text>
+<line x1="473.5" y1="185.7" x2="502.9" y2="236.7" stroke="#222222" stroke-width="3.5"  marker-end="url(#msingle)"/>
+<line x1="480.9" y1="280.0" x2="422.1" y2="280.0" stroke="#222222" stroke-width="3.5"  marker-end="url(#msingle)"/>
+<line x1="395.6" y1="239.3" x2="425.0" y2="188.3" stroke="#222222" stroke-width="3.5"  marker-end="url(#msingle)"/>
+<line x1="480.5" y1="542.8" x2="651.8" y2="839.6" stroke="#0e8a8a" stroke-width="3.5"  marker-end="url(#msame)"/>
+<line x1="622.8" y1="895.0" x2="280.2" y2="895.0" stroke="#0e8a8a" stroke-width="3.5"  marker-end="url(#msame)"/>
+<line x1="246.7" y1="842.2" x2="418.0" y2="545.4" stroke="#0e8a8a" stroke-width="3.5"  marker-end="url(#msame)"/>
+<line x1="653.3" y1="677.8" x2="482.0" y2="974.6" stroke="#8e44ad" stroke-width="3.5"  marker-end="url(#mmixed)"/>
+<line x1="419.5" y1="977.2" x2="248.2" y2="680.4" stroke="#8e44ad" stroke-width="3.5"  marker-end="url(#mmixed)"/>
+<line x1="277.2" y1="625.0" x2="619.8" y2="625.0" stroke="#8e44ad" stroke-width="3.5"  marker-end="url(#mmixed)"/>
+<line x1="502.8" y1="520.5" x2="628.4" y2="593.0" stroke="#d35400" stroke-width="3.5" stroke-dasharray="9,6" marker-end="url(#ms2m)"/>
+<line x1="631.0" y1="925.5" x2="505.4" y2="998.0" stroke="#d35400" stroke-width="3.5" stroke-dasharray="9,6" marker-end="url(#ms2m)"/>
+<line x1="216.2" y1="834.0" x2="216.2" y2="689.0" stroke="#d35400" stroke-width="3.5" stroke-dasharray="9,6" marker-end="url(#ms2m)"/>
+<line x1="683.8" y1="686.0" x2="683.8" y2="831.0" stroke="#7f8c8d" stroke-width="3.5" stroke-dasharray="3,5" marker-end="url(#mm2s)"/>
+<line x1="397.2" y1="999.5" x2="271.6" y2="927.0" stroke="#7f8c8d" stroke-width="3.5" stroke-dasharray="3,5" marker-end="url(#mm2s)"/>
+<line x1="269.0" y1="594.5" x2="394.6" y2="522.0" stroke="#7f8c8d" stroke-width="3.5" stroke-dasharray="3,5" marker-end="url(#mm2s)"/>
+<path d="M450.0,969.0 Q510.0,761.5 450.0,554.0" fill="none" stroke="#7f8c8d" stroke-width="3.5" stroke-dasharray="3,5" marker-end="url(#mm2s)"/>
+<path d="M631.0,655.5 Q421.3,707.3 271.6,863.0" fill="none" stroke="#7f8c8d" stroke-width="3.5" stroke-dasharray="3,5" marker-end="url(#mm2s)"/>
+<path d="M269.0,655.5 Q418.7,811.2 628.4,863.0" fill="none" stroke="#7f8c8d" stroke-width="3.5" stroke-dasharray="3,5" marker-end="url(#mm2s)"/>
+<circle cx="450.0" cy="145.0" r="42" fill="#1e8449" stroke="#222" stroke-width="2"/>
+<text x="450.0" y="151.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Ranged</text>
+<circle cx="527.9" cy="280.0" r="42" fill="#c0392b" stroke="#222" stroke-width="2"/>
+<text x="527.9" y="286.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Melee</text>
+<circle cx="372.1" cy="280.0" r="42" fill="#2e5fb8" stroke="#222" stroke-width="2"/>
+<text x="372.1" y="286.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Magic</text>
+<circle cx="450.0" cy="490.0" r="56" fill="#1e8449" stroke="#222" stroke-width="2"/>
+<circle cx="450.0" cy="490.0" r="49" fill="none" stroke="#fff" stroke-width="2"/>
+<text x="450.0" y="484.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">Ranged-</text>
+<text x="450.0" y="505.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">ranged</text>
+<path d="M627.8,625.0 A56,56 0 0 1 739.8,625.0 Z" fill="#c0392b"/>
+<path d="M627.8,625.0 A56,56 0 0 0 739.8,625.0 Z" fill="#1e8449"/>
+<circle cx="683.8" cy="625.0" r="56" fill="none" stroke="#222" stroke-width="2"/>
+<text x="683.8" y="619.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">Melee-</text>
+<text x="683.8" y="640.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">ranged</text>
+<circle cx="683.8" cy="895.0" r="56" fill="#c0392b" stroke="#222" stroke-width="2"/>
+<circle cx="683.8" cy="895.0" r="49" fill="none" stroke="#fff" stroke-width="2"/>
+<text x="683.8" y="889.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">Melee-</text>
+<text x="683.8" y="910.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">melee</text>
+<path d="M394.0,1030.0 A56,56 0 0 1 506.0,1030.0 Z" fill="#c0392b"/>
+<path d="M394.0,1030.0 A56,56 0 0 0 506.0,1030.0 Z" fill="#2e5fb8"/>
+<circle cx="450.0" cy="1030.0" r="56" fill="none" stroke="#222" stroke-width="2"/>
+<text x="450.0" y="1024.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">Melee-</text>
+<text x="450.0" y="1045.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">magic</text>
+<circle cx="216.2" cy="895.0" r="56" fill="#2e5fb8" stroke="#222" stroke-width="2"/>
+<circle cx="216.2" cy="895.0" r="49" fill="none" stroke="#fff" stroke-width="2"/>
+<text x="216.2" y="889.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">Magic-</text>
+<text x="216.2" y="910.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">magic</text>
+<path d="M160.2,625.0 A56,56 0 0 1 272.2,625.0 Z" fill="#2e5fb8"/>
+<path d="M160.2,625.0 A56,56 0 0 0 272.2,625.0 Z" fill="#1e8449"/>
+<circle cx="216.2" cy="625.0" r="56" fill="none" stroke="#222" stroke-width="2"/>
+<text x="216.2" y="619.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">Magic-</text>
+<text x="216.2" y="640.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">ranged</text>
+<line x1="70" y1="1110" x2="130" y2="1110" stroke="#222222" stroke-width="3.5"  marker-end="url(#msingle)"/>
+<text x="144" y="1115" font-size="15" fill="#222">Single beats single.</text>
+<line x1="70" y1="1137" x2="130" y2="1137" stroke="#0e8a8a" stroke-width="3.5"  marker-end="url(#msame)"/>
+<text x="144" y="1142" font-size="15" fill="#222">Same-type dual beats same-type dual.</text>
+<line x1="70" y1="1164" x2="130" y2="1164" stroke="#8e44ad" stroke-width="3.5"  marker-end="url(#mmixed)"/>
+<text x="144" y="1169" font-size="15" fill="#222">Mixed dual beats mixed dual.</text>
+<line x1="70" y1="1191" x2="130" y2="1191" stroke="#d35400" stroke-width="3.5" stroke-dasharray="9,6" marker-end="url(#ms2m)"/>
+<text x="144" y="1196" font-size="15" fill="#222">Same-type dual beats the mixed dual that does not resist its damage.</text>
+<line x1="70" y1="1218" x2="130" y2="1218" stroke="#7f8c8d" stroke-width="3.5" stroke-dasharray="3,5" marker-end="url(#mm2s)"/>
+<text x="144" y="1223" font-size="15" fill="#222">Mixed dual beats a same-type dual whose damage it resists.</text>
 </svg>
