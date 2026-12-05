@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="5388" viewBox="0 0 720 5388" font-family="Helvetica, Arial, sans-serif">
 <rect width="720" height="5388" fill="#ffffff"/>
 <text x="360.0" y="44" text-anchor="middle" font-size="30" font-weight="bold" fill="#222">Duals: every fight</text>
-<text x="360.0" y="78" text-anchor="middle" font-size="20" fill="#555">Resistance 33% per soldier · closing distance ignored</text>
+<text x="360.0" y="78" text-anchor="middle" font-size="20" fill="#555">Resistance 33% per soldier, stacking</text>
 <rect x="12" y="96" width="696" height="862" rx="16" fill="#f6f6f6" stroke="#ccc"/>
 <path d="M68,152 L68.0,116.0 A36,36 0 0 1 68.0,188.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1.5"/>
 <path d="M68,152 L68.0,188.0 A36,36 0 0 1 68.0,116.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1.5"/>
