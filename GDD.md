@@ -907,19 +907,19 @@ Each type defeats one other type and loses to the third, in a cycle:
 - Melee defeats Magic.
 - Magic defeats Ranged.
 
-## 10.2 Matchup score
+## 10.2 Damage types and resistance
 
-A matchup score states which of two units has the advantage and how strong that advantage is. For one soldier against one soldier, a win scores \(+1\), a loss \(-1\), and the same type \(0\).
+Each base type deals one damage type and resists the damage type of the type it defeats:
 
-A combined unit inherits the matchups of every soldier in it. The score of unit \(X\) against unit \(Y\) is the average over every pairing of a soldier in \(X\) with a soldier in \(Y\):
+| Type | Deals | Resists |
+|---|---|---|
+| Ranged | Ranged damage | Melee damage |
+| Melee | Melee damage | Magic damage |
+| Magic | Magic damage | Ranged damage |
 
-\[
-s(X,Y)=\frac{1}{n_Xn_Y}\sum_{x\in X}\sum_{y\in Y}s(x,y)
-\]
+Resistance \(r\) is the fraction of incoming damage of a resisted type that is blocked, with \(0<r<1\). A unit takes damage \(d(1-r)\) from a resisted type and full damage \(d\) from any other type.
 
-where \(n_X\) and \(n_Y\) are the soldier counts. Example: Melee-ranged against Magic pairs Melee with Magic (\(+1\)) and Ranged with Magic (\(-1\)), so the score is \(0\) and the matchup is even.
-
-The one rule covers every unit size and mix, so no separate table is needed for large merges.
+The winner of a base matchup wins because it resists the loser's damage. Melee defeats Magic because Melee's magic resistance lets it close any distance and kill the Magic unit while keeping part of its hit points. In a one-on-one fight between two single soldiers with equal hit points and damage, the winner keeps fraction \(r\) of its hit points. Damage taken while closing distance lowers that fraction, so \(r\) must be tuned high enough that the winner still survives the approach.
 
 ## 10.3 Unit merging and hybrids
 
@@ -927,50 +927,45 @@ Friendly units can merge into one stronger combined unit. Merging exchanges unit
 
 **Dual hybrids.** Two soldiers of different types merge into one of three hybrids:
 
-- Melee-ranged.
-- Magic-ranged.
-- Melee-magic.
+| Hybrid | Deals | Resists | Weak to |
+|---|---|---|---|
+| Melee-ranged | Melee and ranged damage | Magic and melee damage | Ranged damage |
+| Melee-magic | Melee and magic damage | Magic and ranged damage | Melee damage |
+| Magic-ranged | Magic and ranged damage | Ranged and melee damage | Magic damage |
 
-Two soldiers of the same type keep that type's matchups and gain only strength.
+A dual hybrid:
 
-**Matchups.** The scores from §10.2 for the base types and dual hybrids:
+- Has double the hit points of a single soldier.
+- Keeps both resistances of the two soldiers it is made from.
+- Keeps the attacks of both soldiers, so it deals both damage types.
 
-| | vs Ranged | vs Melee | vs Magic | vs Melee-ranged | vs Melee-magic | vs Magic-ranged |
-|---|---|---|---|---|---|---|
-| **Ranged** | – | wins (+1) | loses (−1) | wins (+½) | even (0) | loses (−½) |
-| **Melee** | loses (−1) | – | wins (+1) | loses (−½) | wins (+½) | even (0) |
-| **Magic** | wins (+1) | loses (−1) | – | even (0) | loses (−½) | wins (+½) |
-| **Melee-ranged** | loses (−½) | wins (+½) | even (0) | – | wins (+¼) | loses (−¼) |
-| **Melee-magic** | even (0) | loses (−½) | wins (+½) | loses (−¼) | – | wins (+¼) |
-| **Magic-ranged** | wins (+½) | even (0) | loses (−½) | wins (+¼) | loses (−¼) | – |
+Two soldiers of the same type merge into a unit with double hit points, two attacks of that type, and that type's single resistance.
 
-Properties of this table:
+**Matchups.** The cycles that follow from resistance are shown in the diagram below.
 
-- The hybrids form their own cycle in the same direction as the base cycle: Melee-ranged defeats Melee-magic, Melee-magic defeats Magic-ranged, and Magic-ranged defeats Melee-ranged.
-- Every unit type wins 2 matchups, loses 2, and has 1 even matchup, so no type is strictly better than another.
-- A hybrid beats the type that its winning part beats, loses to that winning part, and is even with the third base type. Example: in Melee-ranged, Ranged is the winning part because Ranged defeats Melee. Melee-ranged beats Melee, loses to Ranged, and is even with Magic.
-- Hybrid matchups are softer: base against base scores \(\pm1\), hybrid against base \(\pm\frac12\), and hybrid against hybrid \(\pm\frac14\).
-- A unit with one soldier of each type has score \(0\) against everything: no counter and no advantage.
+![Unit matchup cycles](docs/unit-matchups.svg)
 
-**Fight strength.** A unit's strength in a fight is:
+- **Base cycle:** Ranged defeats Melee, Melee defeats Magic, Magic defeats Ranged.
+- **Hybrid cycle:** Melee-ranged defeats Melee-magic, Melee-magic defeats Magic-ranged, Magic-ranged defeats Melee-ranged. In each of these fights the winner resists both of the loser's damage types and the loser resists only one of the winner's.
+- **Dual against single:** every dual hybrid defeats every single soldier one-on-one, because it has double hit points and resists two of the three damage types.
+- **Counter:** each dual hybrid lacks resistance to exactly one damage type. Two single soldiers of that type defeat it. Ranged counters Melee-ranged, Melee counters Melee-magic, and Magic counters Magic-ranged. Against two single soldiers of either other type, the dual hybrid still wins.
 
-\[
-P=n\,b^{\,s}
-\]
+Fight results at \(r=0.5\), as the fraction of hit points the winner keeps (closing distance ignored):
 
-where \(n\) is its soldier count, \(s\) is its matchup score against the opponent, and \(b\) is the counter base. The working value is \(b=1.5\).
-
-A dual hybrid beats any single soldier, including its counter, only if \(b<2\). Its worst case is against its winning part: \(2b^{-1/2}>b^{1/2}\) holds exactly when \(b<2\). At \(b=1.5\):
-
-| Fight | Strength | Winner |
+| Fight | Winner | Winner keeps |
 |---|---|---|
-| Melee-ranged vs one Ranged | 1.63 vs 1.22 | Melee-ranged |
-| Melee-ranged vs one Magic | 2.00 vs 1.00 | Melee-ranged |
-| Melee-ranged vs one Melee | 2.45 vs 0.82 | Melee-ranged |
-| Melee-ranged vs two separate Ranged | 1.63 vs 2.45 | the two Ranged |
-| Ranged vs Melee | 1.50 vs 0.67 | Ranged |
+| Ranged vs Melee | Ranged | 50% |
+| Melee-ranged vs one Ranged | Melee-ranged | 67% |
+| Melee-ranged vs one Magic | Melee-ranged | 83% |
+| Melee-ranged vs one Melee | Melee-ranged | 88% |
+| Melee-ranged vs two Ranged | the two Ranged | 25% |
+| Melee-ranged vs two Magic | Melee-ranged | 33% |
+| Melee-ranged vs two Melee | Melee-ranged | 50% |
+| Melee-ranged vs Melee-magic | Melee-ranged | 33% |
 
-Consequence: every dual hybrid is stronger than every single soldier. The counter still holds when soldier counts are equal, so two single soldiers of a hybrid's counter type defeat it. Raising \(b\) to 2 or above breaks the first property, so the tuning range for \(b\) is \(1<b<2\).
+The other two hybrids give the same numbers against their own counterparts, because the three damage types are symmetric.
+
+Consequence: a player answers an enemy dual hybrid by fielding two single soldiers of the one damage type it does not resist, or a dual hybrid that defeats it in the hybrid cycle. Single soldiers of the other two types lose to it even two at a time.
 
 **Costs of merging:**
 
@@ -1719,7 +1714,7 @@ Potential components and classes include:
 - `ASluiceGate`: open or closed state, flow by head difference, held volume.
 - `UStructuralIntegrityComponent`: foundations, support, collapse.
 - `AUnit`: worker, soldier, spy, and glider-transported unit behavior.
-- `UUnitCombatComponent`: combat and matchup score calculations.
+- `UUnitCombatComponent`: damage types, resistance, and combat calculations.
 - `UUnitMergeComponent`: unit combination.
 - `UTowerWeaponComponent`: garrison-controlled firing and anti-air.
 - `UGliderComponent`: launch, altitude, flight duration, steering, landing.
@@ -1845,7 +1840,7 @@ The temporal system should be designed early, even if implemented after the init
 ## Phase 8 — Military
 
 - Implement three base unit types.
-- Implement matchup scores and fight strength.
+- Implement damage types and resistance.
 - Implement tower garrisons and firing.
 - Implement merging.
 - Implement combined-unit types.
@@ -1936,8 +1931,9 @@ The following details need to be settled before the specification becomes a fina
 ## Military
 
 - What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
-- What does fight strength \(P\) (§10.3) change in combat: damage dealt, damage taken, or both?
-- Does a merged unit count as exactly its soldier count \(n\), or receive a merge bonus? A merge bonus allows \(b\) above 2 while keeping duals stronger than single soldiers.
+- What is the resistance fraction \(r\) (§10.2)? It sets how many hit points the winner of a base matchup keeps.
+- A unit with one soldier of each type resists all three damage types, so every attack against it is reduced. Is a triple combination allowed, and if so, what limits it?
+- Do units of 4 or more soldiers stack resistance when they contain two soldiers of the same type, or does each damage type's resistance count once?
 - Can merged units split into their original units?
 - What are the exact combined-unit technology trees?
 
