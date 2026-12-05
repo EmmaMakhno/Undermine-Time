@@ -1314,7 +1314,7 @@ A merge of more than 6 soldiers, in the field or at the combining center, makes 
 4. If the maker has no time tower at all, the mutant instead walks to the nearest enemy time tower, destroys it, and eats the crystals stored there.
 5. Once it has eaten the number it needs, it reverts into the units it was merged from, at full hit points, and they rejoin the maker.
 
-**Crystals needed.** A mutant needs one crystal for each second between its making and its arrival at the time tower it targets. If it finds crystals in a city center first, the count stops there: it needs one crystal for each second between its making and the moment it first reaches stored crystals. One crystal also buys one second of rewind (§15.4). A mutant that eats its full need at a city center reverts there. A mutant made far from its target, or slowed on the way, needs more crystals, so it is more likely to empty the tower and go on destroying.
+**Crystals needed.** A mutant needs one crystal for each second between its making and its arrival at the time tower it targets. Crystals it eats at city centers on the way count toward that number. At a city center, the number is the seconds since its making plus the seconds it would still take to walk on to the time tower along its path, at its speed; if it has eaten that many, it reverts there. One crystal also buys one second of rewind (§15.4). A mutant made far from its target, or slowed on the way, needs more crystals, so it is more likely to empty the tower and go on destroying.
 
 **Movement.** No terrain stops a mutant. It walks over ground, swims through water, and climbs cliffs and walls, at 50% of normal walking speed on every terrain.
 
