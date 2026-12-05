@@ -542,7 +542,22 @@ As a ladder, a 1 · 1 · 1 brute under fire from two single-soldier garrisons st
 
 Consequence: a defender cannot hold a wall against brutes with towers alone. Heavy tower garrisons shorten a brute's survival, so they force the attacker to bring larger brutes or more of them, but the decisive defence is units that kill the brutes at the wall.
 
-**Breaches.** A destroyed wall segment leaves a breach that any unit can pass, whatever its size. The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it can be recovered by recycling (§8.7). A tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless the structural support rules of §5.4 say otherwise.
+**Breaches.** A destroyed wall segment leaves a breach: an opening one unit wide, so units pass through it in single file. The breach's size \(m\) is the number of soldiers in the largest siege brute that damaged the segment. A unit of \(n\) soldiers passes the breach:
+
+- \(n\leq m\): at normal speed.
+- \(n=m+k\) with \(k=1\) or \(2\): at \(v_0\,e^{-k}\), the ducking speed of §5.5, about 37% for 1 soldier over and 14% for 2 over. Units queued behind it wait.
+- \(n\geq m+3\): blocked.
+
+| Unit soldiers | 1 · 1 · 1 breach (\(m=3\)) | 4-soldier brute breach | 5-soldier brute breach | 2 · 2 · 2 breach (\(m=6\)) |
+|---|---|---|---|---|
+| 1–3 | Normal | Normal | Normal | Normal |
+| 4 | 37% speed | Normal | Normal | Normal |
+| 5 | 14% speed | 37% speed | Normal | Normal |
+| 6 | Blocked | 14% speed | 37% speed | Normal |
+
+Consequence: a 1 · 1 · 1 breach lets 4- and 5-soldier units in slowly, which a 1 · 1 · 1 ladder never does, but a 6-soldier unit needs a breach made with a 6-soldier brute or a 2 · 2 · 2 ladder. One squeezed unit slows every unit queued behind it.
+
+The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it can be recovered by recycling (§8.7). A tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless the structural support rules of §5.4 say otherwise.
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
@@ -2084,6 +2099,7 @@ The following details need to be settled before the specification becomes a fina
 - What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (10% damage) (§5.7)?
 - Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
 - What are wall hit points per level, set against the breach table in §5.7?
+- Which levers set the balance between breaching a wall and laddering over it (§5.7)?
 - Are towers and walls exempt from the flat-terrain building rule?
 - Is wall height derived from endpoint towers or independently selected?
 - How deep can underground walls extend?
