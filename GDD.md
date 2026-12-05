@@ -447,6 +447,44 @@ where \(v_0\) is the unit's normal speed and \(e\approx2.718\). One soldier over
 
 Consequence: merging trades mobility through the player's own fortifications for unit power. A unit made of one melee, one ranged, and one magic soldier has height 2 and cannot leave through a height-1 gate. A player who merges must build gates at least as tall as the largest combined unit, at tower cost per level, or that unit stays inside the walls. Interim-sized units clog narrow gates and slow every unit queued behind them.
 
+## 5.6 Siege ladders
+
+A siege ladder lets units cross an enemy wall without a gate. All values in this section are provisional and need playtesting.
+
+**Placement.** A ladder is an A-frame placed across a wall segment, reaching both sides. It cannot be placed against a tower or a gate. Its height \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\).
+
+**Cost.** A ladder costs timber in proportion to its height, \(C_L=c_L L\). This is linear, while wall cost grows exponentially with height (§4.2), so a ladder is always cheaper than the wall it crosses. The defender's counter to cheap ladders is the exposure of climbing units, described below.
+
+**Climbing.**
+
+- One unit climbs a ladder at a time. Units queue at its foot.
+- A unit climbs at 1 level per second divided by its height \(S(n)\) (§5.5). A climb over a wall of height \(H\) takes \(H\,S(n)\) seconds up and the same time down the other side.
+- A climbing unit cannot attack.
+- A climbing unit is a target for every tower that has it in range (§4.3).
+
+**Knocking down a ladder.** A ladder is a structure with low hit points. Defenders destroy it with ordinary attacks. A unit on a destroyed ladder falls and loses 10% of its maximum hit points for each level it falls.
+
+Consequence: a ladder is cheap, but each extra level of wall height adds climbing time under tower fire, and large combined units climb slowly. Tall walls defend by exposure, not by blocking ladders. Ladders favour many small units over a few large ones, the opposite of gates.
+
+## 5.7 Destroying walls and towers
+
+Towers, walls, gates, and ladders are structures. A structure has hit points and moves through the structural states of §6.5 as it takes damage. Undermining (§6.5) and spy explosives (§12.4) are two ways to damage a structure. Direct attack by units is the third. All values in this section are provisional and need playtesting.
+
+**Structure hit points.** A structure's hit points are proportional to the resources invested in it, so a taller tower or wall takes longer to destroy.
+
+**Ordinary units against structures.** Structures do not have damage-type resistances. Instead, every unit deals 25% of its normal damage to a structure. A wall of soldiers attacking a wall is slow.
+
+**Siege brutes.** A unit containing at least one Melee, one Magic, and one Ranged soldier is a siege brute. Melee-magic-ranged is the smallest siege brute. 2 Melee · 2 Magic · 2 Ranged is the largest. A siege brute:
+
+- Deals full damage to structures, 4 times what an ordinary unit of the same size deals.
+- Takes half the damage of tower fire after its resistances apply. Tower fire is the tower garrison's damage type (§4.5).
+
+These bonuses apply only against structures. Against units, a siege brute fights by the rules of §10.
+
+**Breaches.** A destroyed wall segment leaves a breach that any unit can pass, whatever its size. The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it can be recovered by recycling (§8.7). A tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless the structural support rules of §5.4 say otherwise.
+
+Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. A defender answers siege brutes with units, not towers: towers do only half damage to them, and siege brutes have no advantage over units.
+
 ---
 
 # 6. EXCAVATION AND UNDERGROUND SYSTEMS
@@ -1488,6 +1526,7 @@ Reversible world state includes:
 - Channel states.
 - Sluice gate states and held water.
 - Gate open or closed states.
+- Ladder positions, climbing units, and structure hit points.
 - Building conversion.
 - Glider positions and flight states.
 - Launch preparation.
@@ -1570,6 +1609,7 @@ The following building categories are established or proposed by the current des
 | Smelter | Processes ore and provides mining and metal upgrades |
 | Forestry farm or managed forest | Renewable timber production |
 | Sluice gate | Controls flow through a channel cell; holds water upstream when closed |
+| Siege ladder | A-frame across an enemy wall segment; lets units climb over one at a time |
 
 Other infrastructure may include:
 
@@ -1787,6 +1827,8 @@ Potential components and classes include:
 - `AWall`: geometry, integrity, support connections.
 - `AConstructionNode`: tower connection points.
 - `AGate`: opening height, cost, passing rule by unit size, queue flow.
+- `ASiegeLadder`: height, hit points, climbing queue, fall damage.
+- `UStructureDamageComponent`: structure hit points, ordinary and siege brute damage, breaches.
 - `ATerrainManager`: terrain elevation and material state.
 - `UExcavationComponent`: excavation operations.
 - `USpoilComponent`: displaced material and deposition.
@@ -1865,6 +1907,8 @@ The temporal system should be designed early, even if implemented after the init
 - Implement tower-to-tower walls.
 - Implement underground wall construction.
 - Implement gates: opening height, tower-equal cost, passing rule by unit height.
+- Implement siege ladders: placement, climbing time by unit height, knock-down and fall damage.
+- Implement structure hit points, siege brutes, and wall breaches.
 
 ## Phase 3 — Excavation and material conservation
 
@@ -1976,6 +2020,9 @@ The following details need to be settled before the specification becomes a fina
 
 ## Terrain and construction
 
+- What are the final values for ladder cost per level, climbing speed, ladder hit points, and fall damage (§5.6)?
+- What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (half damage) (§5.7)?
+- Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
 - Are towers and walls exempt from the flat-terrain building rule?
 - Is wall height derived from endpoint towers or independently selected?
 - How deep can underground walls extend?
@@ -2067,6 +2114,8 @@ Its defining systems are interconnected:
 - Towers create vertical fortifications, housing capacity, firing range, and aerial launch platforms.
 - Walls connect towers into defensive networks above and below ground.
 - Gates limit which combined units can leave a fortification, and cost as much as towers of equal height.
+- Siege ladders let units climb over walls one at a time under tower fire.
+- Siege brutes, units with one soldier of each type, break walls and towers and shrug off tower fire.
 - Excavation creates tunnels but also produces displaced material.
 - Spoil changes the surface and must be managed.
 - Water follows gravity through channels and tunnels.
