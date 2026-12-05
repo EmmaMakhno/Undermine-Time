@@ -358,6 +358,47 @@ Structural support should account for actual connections and foundations.
 
 If a tower fails, connected wall sections may become compromised. However, the game should not automatically destroy every connected wall. The extent of damage should depend on actual structural support relationships.
 
+## 5.5 Gates
+
+A gate is an opening in a wall through which units move. Gate height \(G\) is the height of the opening, in elevation units.
+
+**Cost.** A gate of height \(G\) costs the same as a tower of height \(G\), using the tower cost function from §4.2:
+
+\[
+R_{\mathrm{gate}}(G)=C\left(e^{(G-H_0)/a}-1\right)
+\]
+
+Each additional level of opening height therefore costs more than the previous level.
+
+**Unit height.** A unit made of \(n\) combined soldiers (§10.3) has height:
+
+\[
+S(n)=1+\left\lfloor\frac{n}{3}\right\rfloor
+\]
+
+Height rises by 1 for every 3 soldiers combined. A size of 1, or a size that is a multiple of 3, is a full size. Every other size is an interim size.
+
+**Passing rule.** A unit of size \(n\) at a gate of height \(G\):
+
+- \(G<S(n)\): the unit cannot pass.
+- \(G=S(n)\) and full size: the unit passes at normal speed.
+- \(G=S(n)\) and interim size: the unit ducks and passes at reduced speed. Units queued behind it wait, so the flow of units through the gate drops.
+- \(G>S(n)\): the unit passes at normal speed.
+
+An interim unit therefore moves at normal speed only through a gate built for the next full size.
+
+| Soldiers combined | Unit height \(S(n)\) | Size class | Gate 1 | Gate 2 | Gate 3 |
+|---|---|---|---|---|---|
+| 1 | 1 | Full | Normal | Normal | Normal |
+| 2 | 1 | Interim | Slowed | Normal | Normal |
+| 3 | 2 | Full | Blocked | Normal | Normal |
+| 4 | 2 | Interim | Blocked | Slowed | Normal |
+| 5 | 2 | Interim | Blocked | Slowed | Normal |
+| 6 | 3 | Full | Blocked | Blocked | Normal |
+| 7 | 3 | Interim | Blocked | Blocked | Slowed |
+
+Consequence: merging trades mobility through the player's own fortifications for unit power. A unit made of one melee, one ranged, and one magic soldier has height 2 and cannot leave through a height-1 gate. A player who merges must build gates at least as tall as the largest combined unit, at tower cost per level, or that unit stays inside the walls. Interim-sized units clog narrow gates and slow every unit queued behind them.
+
 ---
 
 # 6. EXCAVATION AND UNDERGROUND SYSTEMS
@@ -853,6 +894,8 @@ Disadvantages:
 - Less territorial coverage.
 - Fewer towers can be garrisoned.
 - Reduced ability to flank or occupy multiple positions.
+
+Merging also raises unit height by 1 for every 3 soldiers combined. Taller units need taller gates to leave the player's fortifications (§5.5).
 
 The exact combination matrix remains undecided.
 
@@ -1356,6 +1399,7 @@ The following building categories are established or proposed by the current des
 |---|---|
 | Tower | Defense, range, worker housing, garrison, glider launch |
 | Wall | Surface and underground fortification |
+| Gate | Opening in a wall; its height limits which unit sizes pass and at what speed; costs as much as a tower of equal height |
 | Type A production building | Produces Type A units |
 | Type B production building | Produces Type B units |
 | Type C production building | Produces Type C units |
@@ -1583,6 +1627,7 @@ Potential components and classes include:
 - `ATower`: height, health, housing, garrison, launch state.
 - `AWall`: geometry, integrity, support connections.
 - `AConstructionNode`: tower connection points.
+- `AGate`: opening height, cost, passing rule by unit size, queue flow.
 - `ATerrainManager`: terrain elevation and material state.
 - `UExcavationComponent`: excavation operations.
 - `USpoilComponent`: displaced material and deposition.
@@ -1659,6 +1704,7 @@ The temporal system should be designed early, even if implemented after the init
 - Implement tower housing and garrison.
 - Implement tower-to-tower walls.
 - Implement underground wall construction.
+- Implement gates: opening height, tower-equal cost, passing rule by unit height.
 
 ## Phase 3 — Excavation and material conservation
 
@@ -1776,6 +1822,11 @@ The following details need to be settled before the specification becomes a fina
 - Must spoil be physically transported by workers, or can it be deposited in adjacent areas?
 - How does compaction change terrain volume and structural stability?
 - Can excavated terrain be refilled everywhere, or only where geological and structural conditions permit?
+- How much does ducking slow an interim-sized unit at a gate?
+- Is a gate built into an existing wall segment, or placed when the wall is built?
+- Can enemy units pass through an open gate, or does a gate open only for its owner's units?
+- Can gate height exceed the height of the wall it sits in?
+- Does the unit-height rule also limit which units fit through tunnels (§6.1)?
 
 ## Water
 
@@ -1861,6 +1912,7 @@ Its defining systems are interconnected:
 
 - Towers create vertical fortifications, housing capacity, firing range, and aerial launch platforms.
 - Walls connect towers into defensive networks above and below ground.
+- Gates limit which combined units can leave a fortification, and cost as much as towers of equal height.
 - Excavation creates tunnels but also produces displaced material.
 - Spoil changes the surface and must be managed.
 - Water follows gravity through channels and tunnels.
