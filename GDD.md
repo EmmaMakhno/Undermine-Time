@@ -925,7 +925,7 @@ The winner of a base matchup wins because it resists the loser's damage. Melee d
 
 Friendly units can merge into one stronger combined unit. Merging exchanges unit count for individual power.
 
-**Dual hybrids.** Two soldiers of different types merge into one of three hybrids:
+**Mixed duals.** Two soldiers of different types merge into one of three hybrids:
 
 | Hybrid | Deals | Resists | Weak to |
 |---|---|---|---|
@@ -933,13 +933,13 @@ Friendly units can merge into one stronger combined unit. Merging exchanges unit
 | Melee-magic | Melee and magic damage | Magic and ranged damage | Melee damage |
 | Magic-ranged | Magic and ranged damage | Ranged and melee damage | Magic damage |
 
-A dual hybrid:
+A mixed dual:
 
 - Has double the hit points of a single soldier.
 - Keeps both resistances of the two soldiers it is made from.
 - Keeps the attacks of both soldiers, so it deals both damage types.
 
-Two soldiers of the same type merge into a unit with double hit points, two attacks of that type, and that type's single resistance.
+**Same-type duals.** Two soldiers of the same type merge into Ranged-ranged, Melee-melee, or Magic-magic. A same-type dual has double hit points, two attacks of its type, and its type's one resistance. It fights exactly as two single soldiers of that type fighting together, held in one body.
 
 **Matchups.** The cycles that follow from resistance are shown in the diagram below.
 
@@ -947,8 +947,10 @@ Two soldiers of the same type merge into a unit with double hit points, two atta
 
 - **Base cycle:** Ranged defeats Melee, Melee defeats Magic, Magic defeats Ranged.
 - **Hybrid cycle:** Melee-ranged defeats Melee-magic, Melee-magic defeats Magic-ranged, Magic-ranged defeats Melee-ranged. In each of these fights the winner resists both of the loser's damage types and the loser resists only one of the winner's.
-- **Dual against single:** every dual hybrid defeats every single soldier one-on-one, because it has double hit points and resists two of the three damage types.
-- **Counter:** each dual hybrid lacks resistance to exactly one damage type. Two single soldiers of that type defeat it. Ranged counters Melee-ranged, Melee counters Melee-magic, and Magic counters Magic-ranged. Against two single soldiers of either other type, the dual hybrid still wins.
+- **Same-type dual cycle:** Ranged-ranged defeats Melee-melee, Melee-melee defeats Magic-magic, Magic-magic defeats Ranged-ranged, following the base cycle.
+- **Dual against single:** every dual, mixed or same-type, defeats every single soldier one-on-one while \(r<0.75\). A same-type dual against a single soldier of its counter type is the closest fight. Example: Melee-melee deals \(2d(1-r)\) to a Ranged soldier and takes \(d\). At \(r=0.75\) the fight is a tie, and above it the single Ranged soldier wins.
+- **Counter:** each mixed dual lacks resistance to exactly one damage type. Two soldiers of that type defeat it, either as two singles or as one same-type dual. Ranged counters Melee-ranged, Melee counters Melee-magic, and Magic counters Magic-ranged. Against two soldiers of either other type, the mixed dual still wins.
+- **Same-type dual against mixed dual:** a same-type dual defeats only the mixed dual it counters and loses to the other two. Ranged-ranged defeats Melee-ranged and loses to Melee-magic and Magic-ranged.
 
 Fight results at \(r=0.5\), as the fraction of hit points the winner keeps (closing distance ignored):
 
@@ -965,7 +967,19 @@ Fight results at \(r=0.5\), as the fraction of hit points the winner keeps (clos
 
 The other two hybrids give the same numbers against their own counterparts, because the three damage types are symmetric.
 
-Consequence: a player answers an enemy dual hybrid by fielding two single soldiers of the one damage type it does not resist, or a dual hybrid that defeats it in the hybrid cycle. Single soldiers of the other two types lose to it even two at a time.
+Same-type dual results at \(r=0.5\):
+
+| Fight | Winner | Winner keeps |
+|---|---|---|
+| Melee-melee vs one Ranged | Melee-melee | 50% |
+| Melee-melee vs one Melee | Melee-melee | 75% |
+| Melee-melee vs one Magic | Melee-melee | 88% |
+| Melee-melee vs two Ranged | the two Ranged | 50% |
+| Melee-melee vs Melee-magic | Melee-melee | 25% |
+| Melee-melee vs Melee-ranged | Melee-ranged | 50% |
+| Melee-melee vs Magic-ranged | Magic-ranged | 33% |
+
+Consequence: a mixed dual beats more matchups than a same-type dual, and a same-type dual is the merged answer to one specific mixed dual. A player answers an enemy mixed dual with two soldiers of the one damage type it does not resist, as singles or as a same-type dual, or with the mixed dual that defeats it in the hybrid cycle.
 
 **Costs of merging:**
 
@@ -1931,7 +1945,7 @@ The following details need to be settled before the specification becomes a fina
 ## Military
 
 - What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
-- What is the resistance fraction \(r\) (§10.2)? It sets how many hit points the winner of a base matchup keeps.
+- What is the resistance fraction \(r\) (§10.2)? It sets how many hit points the winner of a base matchup keeps. It must stay below 0.75, or a single soldier defeats a same-type dual of the type it counters.
 - A unit with one soldier of each type resists all three damage types, so every attack against it is reduced. Is a triple combination allowed, and if so, what limits it?
 - Do units of 4 or more soldiers stack resistance when they contain two soldiers of the same type, or does each damage type's resistance count once?
 - Can merged units split into their original units?
