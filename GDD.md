@@ -501,7 +501,7 @@ Consequence: a 2 · 2 · 2 brute reaches the same height as two 1 · 1 · 1 brut
 
 ## 5.7 Destroying walls and towers
 
-Towers, walls, gates, and ladders are structures. A structure has hit points and moves through the structural states of §6.5 as it takes damage. Undermining (§6.5) and spy explosives (§12.4) are two ways to damage a structure. Direct attack by units is the third. All values in this section are provisional and need playtesting.
+Towers, walls, and gates are structures. A structure has hit points and moves through the structural states of §6.5 as it takes damage. Undermining (§6.5) and spy explosives (§12.4) are two ways to damage a structure. Direct attack by units is the third. All values in this section are provisional and need playtesting.
 
 **Structure hit points.** A structure's hit points are proportional to the resources invested in it, so a taller tower or wall takes longer to destroy.
 
