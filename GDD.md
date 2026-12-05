@@ -477,14 +477,20 @@ Brutes stack on each other to reach higher. A stack of \(a\) brutes of 1 · 1 ·
 L=3a+6b+1
 \]
 
-levels. The smallest brute in the stack sets the size limit: a stack containing any 1 · 1 · 1 brute lets only units of up to 3 soldiers climb, and a stack of only 2 · 2 · 2 brutes lets units of up to 6 soldiers climb. Mixing the two types reaches the heights between the pure stacks.
+levels. The mix of brutes in the stack sets the size limit:
+
+- Only 1 · 1 · 1 brutes: units of up to 3 soldiers climb.
+- Both 1 · 1 · 1 and 2 · 2 · 2 brutes: units of up to 5 soldiers climb.
+- Only 2 · 2 · 2 brutes: units of up to 6 soldiers climb.
+
+A mixed stack reaches the heights between the pure stacks and passes the unit sizes between them.
 
 | Stack | Reach | Units that can climb |
 |---|---|---|
 | 1 · 1 · 1 | 4 | up to 3 soldiers |
 | 1 · 1 · 1 + 1 · 1 · 1 | 7 | up to 3 soldiers |
 | 2 · 2 · 2 | 7 | up to 6 soldiers |
-| 1 · 1 · 1 + 2 · 2 · 2 | 10 | up to 3 soldiers |
+| 1 · 1 · 1 + 2 · 2 · 2 | 10 | up to 5 soldiers |
 | 1 · 1 · 1 × 3 | 10 | up to 3 soldiers |
 | 2 · 2 · 2 + 2 · 2 · 2 | 13 | up to 6 soldiers |
 
@@ -2049,7 +2055,6 @@ The following details need to be settled before the specification becomes a fina
 - What are the final values for ladder cost per level, climbing speed, ladder hit points, and fall damage (§5.6)?
 - What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (half damage) (§5.7)?
 - Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
-- In a stack of 1 · 1 · 1 and 2 · 2 · 2 brutes, does the smallest brute set the climbing size limit, as §5.6 currently states?
 - Is there a maximum number of brutes in one stack?
 - Can the other siege brutes (2 · 1 · 1, 2 · 2 · 1 and similar mixes) convert into ladders, and if so, how high do they reach?
 - How long does a brute take to convert into a ladder and back, can it attack while converted, and does it keep its half damage from towers?
