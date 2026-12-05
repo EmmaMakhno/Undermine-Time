@@ -917,9 +917,19 @@ Each base type deals one damage type and resists the damage type of the type it 
 | Melee | Melee damage | Magic damage |
 | Magic | Magic damage | Ranged damage |
 
-Resistance \(r\) is the fraction of incoming damage of a resisted type that is blocked, with \(0<r<1\). A unit takes damage \(d(1-r)\) from a resisted type and full damage \(d\) from any other type.
+Resistance \(r=0.33\) is the fraction of incoming damage of a resisted type that each resisting soldier blocks. Resistance stacks: a unit with \(k\) soldiers that resist a damage type takes
 
-The winner of a base matchup wins because it resists the loser's damage. Melee defeats Magic because Melee's magic resistance lets it close any distance and kill the Magic unit while keeping part of its hit points. In a one-on-one fight between two single soldiers with equal hit points and damage, the winner keeps fraction \(r\) of its hit points. Damage taken while closing distance lowers that fraction, so \(r\) must be tuned high enough that the winner still survives the approach.
+\[
+d(1-r)^k
+\]
+
+from an attack of damage \(d\) of that type, and full damage \(d\) from a type it does not resist. One Melee soldier takes 67% of magic damage, two take 45%, three take 30%.
+
+The winner of a base matchup wins because it resists the loser's damage. In a one-on-one fight between two single soldiers with equal hit points and damage, the winner keeps fraction \(r\), 33%, of its hit points.
+
+**Magic immunity outside melee range.** A unit takes no magic damage from an attacker outside melee range if the unit contains at least one Melee soldier. Inside melee range, magic damage applies with stacked resistance as above. Melee therefore closes any distance to a Magic unit without taking damage, and the 33% hit points it keeps are not reduced by the approach. Combined units inherit this immunity from their Melee soldiers.
+
+**Why \(r=0.33\).** Resistance must stay below \(\frac13\) for every larger unit to beat every smaller unit. At \(r=\frac13\) each same-type triple ties with the same-type dual of the type that beats it, and above \(\frac13\) the dual wins: two stacked resistances outlast the triple's extra hit points.
 
 ## 10.3 Unit merging and hybrids
 
@@ -939,7 +949,7 @@ A mixed dual:
 - Keeps both resistances of the two soldiers it is made from.
 - Keeps the attacks of both soldiers, so it deals both damage types.
 
-**Same-type duals.** Two soldiers of the same type merge into Ranged-ranged, Melee-melee, or Magic-magic. A same-type dual has double hit points, two attacks of its type, and its type's one resistance. It fights exactly as two single soldiers of that type fighting together, held in one body.
+**Same-type duals.** Two soldiers of the same type merge into Ranged-ranged, Melee-melee, or Magic-magic. A same-type dual has double hit points, two attacks of its type, and its type's resistance twice, stacked. It fights exactly as two single soldiers of that type fighting together, held in one body.
 
 **Matchups.** The cycles that follow from resistance are shown in the diagram below.
 
@@ -948,25 +958,25 @@ A mixed dual:
 - **Base cycle:** Ranged defeats Melee, Melee defeats Magic, Magic defeats Ranged.
 - **Hybrid cycle:** Melee-ranged defeats Melee-magic, Melee-magic defeats Magic-ranged, Magic-ranged defeats Melee-ranged. In each of these fights the winner resists both of the loser's damage types and the loser resists only one of the winner's.
 - **Same-type dual cycle:** Ranged-ranged defeats Melee-melee, Melee-melee defeats Magic-magic, Magic-magic defeats Ranged-ranged, following the base cycle.
-- **Dual against single:** every dual, mixed or same-type, defeats every single soldier one-on-one while \(r<0.75\). A same-type dual against a single soldier of its counter type is the closest fight. Example: Melee-melee deals \(2d(1-r)\) to a Ranged soldier and takes \(d\). At \(r=0.75\) the fight is a tie, and above it the single Ranged soldier wins.
+- **Dual against single:** every dual, mixed or same-type, defeats every single soldier one-on-one. A same-type dual against a single soldier of its counter type is the closest fight. Example: Melee-melee deals \(2d(1-r)\) to a Ranged soldier and takes \(d\), and keeps 63% of its hit points.
 - **Counter:** each mixed dual lacks resistance to exactly one damage type. Two soldiers of that type defeat it, either as two singles or as one same-type dual. Ranged counters Melee-ranged, Melee counters Melee-magic, and Magic counters Magic-ranged. Against two soldiers of either other type, the mixed dual still wins.
 - **Same-type dual against mixed dual:** a same-type dual defeats only the mixed dual it counters and loses to the other two. Ranged-ranged defeats Melee-ranged and loses to Melee-magic and Magic-ranged.
 
-**Rule for any two units of equal size.** Count, for each unit, how many of its attacks hit a damage type the opponent does not resist. The unit with more unresisted attacks wins. Resistance \(r\) changes only how many hit points the winner keeps, not who wins. Example: Magic-magic against Melee-ranged. Both Magic-magic attacks deal magic damage, which Melee-ranged resists through its Melee soldier, so Magic-magic has 0 unresisted attacks. Melee-ranged's melee attack hits in full, and its ranged attack is resisted by Magic-magic, so Melee-ranged has 1 unresisted attack. Melee-ranged wins for every value of \(r\), and at \(r=0.5\) keeps 33% of its hit points.
+**Rule for any two units of equal size.** Add up the damage each unit deals per attack round after the opponent's stacked resistance. The unit with the higher total wins, because both have equal hit points. Example: Magic-magic against Melee-ranged. Magic-magic deals two magic attacks, each reduced once by the Melee soldier's resistance: \(2(1-r)=1.34d\). Melee-ranged deals one melee attack in full and one ranged attack reduced twice by Magic-magic's two resistances: \(d+(1-r)^2d=1.45d\). Melee-ranged wins and keeps 8% of its hit points.
 
-**Full matchup list** at \(r=0.5\). Each row lists every unit that the row's unit beats, with the percentage of hit points it keeps after the fight, and every unit it loses to. Closing distance is ignored.
+**Full matchup list** at \(r=0.33\). Each row lists every unit that the row's unit beats, with the percentage of hit points it keeps after the fight, and every unit it loses to. Closing distance is ignored.
 
 | Unit | Beats (hit points the unit keeps) | Loses to |
 |---|---|---|
-| **Ranged** | Melee (50%) | Magic, every dual, and every triple |
-| **Melee** | Magic (50%) | Ranged, every dual, and every triple |
-| **Magic** | Ranged (50%) | Melee, every dual, and every triple |
-| **Ranged-ranged** | Ranged (75%), Melee (88%), Magic (50%), Melee-melee (50%), Melee-ranged (25%) | Magic-magic, Melee-magic, Magic-ranged, and every triple |
-| **Melee-melee** | Ranged (50%), Melee (75%), Magic (88%), Magic-magic (50%), Melee-magic (25%) | Ranged-ranged, Melee-ranged, Magic-ranged, and every triple |
-| **Magic-magic** | Ranged (88%), Melee (50%), Magic (75%), Ranged-ranged (50%), Magic-ranged (25%) | Melee-melee, Melee-ranged, Melee-magic, and every triple |
-| **Melee-ranged** | Ranged (67%), Melee (88%), Magic (83%), Melee-melee (50%), Magic-magic (33%), Melee-magic (33%) | Ranged-ranged, Magic-ranged, and every triple |
-| **Melee-magic** | Ranged (83%), Melee (67%), Magic (88%), Ranged-ranged (33%), Magic-magic (50%), Magic-ranged (33%) | Melee-melee, Melee-ranged, and every triple |
-| **Magic-ranged** | Ranged (88%), Melee (83%), Magic (67%), Ranged-ranged (50%), Melee-melee (33%), Melee-ranged (33%) | Magic-magic, Melee-magic, and every triple |
+| **Ranged** | Melee (33%) | Magic, every dual, and every triple |
+| **Melee** | Magic (33%) | Ranged, every dual, and every triple |
+| **Magic** | Ranged (33%) | Melee, every dual, and every triple |
+| **Ranged-ranged** | Ranged (75%), Melee (89%), Magic (63%), Melee-melee (55%), Melee-ranged (28%) | Magic-magic, Melee-magic, Magic-ranged, and every triple |
+| **Melee-melee** | Ranged (63%), Melee (75%), Magic (89%), Magic-magic (55%), Melee-magic (28%) | Ranged-ranged, Melee-ranged, Magic-ranged, and every triple |
+| **Magic-magic** | Ranged (89%), Melee (63%), Magic (75%), Ranged-ranged (55%), Magic-ranged (28%) | Melee-melee, Melee-ranged, Melee-magic, and every triple |
+| **Melee-ranged** | Ranged (70%), Melee (83%), Magic (80%), Melee-melee (33%), Magic-magic (8%), Melee-magic (20%) | Ranged-ranged, Magic-ranged, and every triple |
+| **Melee-magic** | Ranged (80%), Melee (70%), Magic (83%), Ranged-ranged (8%), Magic-magic (33%), Magic-ranged (20%) | Melee-melee, Melee-ranged, and every triple |
+| **Magic-ranged** | Ranged (83%), Melee (80%), Magic (70%), Ranged-ranged (33%), Melee-melee (8%), Melee-ranged (20%) | Magic-magic, Melee-magic, and every triple |
 
 Among the six duals, each mixed dual wins 3 and loses 2, and each same-type dual wins 2 and loses 3. No two different units tie.
 
@@ -980,30 +990,29 @@ Consequence: a mixed dual beats more matchups than a same-type dual, and a same-
 - Two of one type and one of another: Melee-melee-magic, Melee-melee-ranged, Melee-magic-magic, Magic-magic-ranged, Melee-ranged-ranged, Magic-ranged-ranged.
 - One of each type: Melee-magic-ranged.
 
-A triple has triple the hit points of a single soldier, keeps the attacks of all three soldiers, and has every resistance its soldiers have. A resistance counts once even when two soldiers provide it. A triple has height 2 (§5.5), so it cannot pass a height-1 gate.
+A triple has triple the hit points of a single soldier, keeps the attacks of all three soldiers, and has every resistance its soldiers have, stacked per soldier: Magic-magic-ranged resists ranged damage twice and melee damage once. A triple has height 2 (§5.5), so it cannot pass a height-1 gate.
 
 Every triple beats every single soldier and every dual. Among triples, each triple beats every triple not listed in its Loses to column:
 
 | Triple | Resists | Loses to |
 |---|---|---|
-| **Magic-magic-magic** | ranged | Melee-melee-melee, Melee-magic-magic, Melee-melee-magic, Melee-melee-ranged, Melee-ranged-ranged, Melee-magic-ranged |
-| **Melee-melee-melee** | magic | Ranged-ranged-ranged, Magic-magic-ranged, Magic-ranged-ranged, Melee-melee-ranged, Melee-ranged-ranged, Melee-magic-ranged |
-| **Ranged-ranged-ranged** | melee | Magic-magic-magic, Magic-magic-ranged, Magic-ranged-ranged, Melee-magic-magic, Melee-melee-magic, Melee-magic-ranged |
-| **Magic-magic-ranged** | melee, ranged | Magic-magic-magic, Melee-magic-magic, Melee-melee-magic, Melee-magic-ranged |
-| **Magic-ranged-ranged** | melee, ranged | Magic-magic-magic, Magic-magic-ranged, Melee-magic-magic, Melee-melee-magic, Melee-magic-ranged |
-| **Melee-magic-magic** | magic, ranged | Melee-melee-melee, Melee-melee-magic, Melee-melee-ranged, Melee-ranged-ranged, Melee-magic-ranged |
-| **Melee-melee-magic** | magic, ranged | Melee-melee-melee, Melee-melee-ranged, Melee-ranged-ranged, Melee-magic-ranged |
-| **Melee-melee-ranged** | magic, melee | Ranged-ranged-ranged, Magic-magic-ranged, Magic-ranged-ranged, Melee-ranged-ranged, Melee-magic-ranged |
-| **Melee-ranged-ranged** | magic, melee | Ranged-ranged-ranged, Magic-magic-ranged, Magic-ranged-ranged, Melee-magic-ranged |
+| **Magic-magic-magic** | ranged ×3 | Melee-melee-melee, Melee-magic-magic, Melee-melee-magic, Melee-melee-ranged, Melee-magic-ranged |
+| **Melee-melee-melee** | magic ×3 | Ranged-ranged-ranged, Magic-ranged-ranged, Melee-melee-ranged, Melee-ranged-ranged, Melee-magic-ranged |
+| **Ranged-ranged-ranged** | melee ×3 | Magic-magic-magic, Magic-magic-ranged, Magic-ranged-ranged, Melee-magic-magic, Melee-magic-ranged |
+| **Magic-magic-ranged** | melee, ranged ×2 | Magic-magic-magic, Melee-melee-melee, Melee-magic-magic, Melee-melee-magic, Melee-magic-ranged |
+| **Magic-ranged-ranged** | melee ×2, ranged | Magic-magic-magic, Magic-magic-ranged, Melee-magic-magic, Melee-melee-magic, Melee-magic-ranged |
+| **Melee-magic-magic** | magic, ranged ×2 | Melee-melee-melee, Melee-melee-magic, Melee-melee-ranged, Melee-ranged-ranged, Melee-magic-ranged |
+| **Melee-melee-magic** | magic ×2, ranged | Melee-melee-melee, Ranged-ranged-ranged, Melee-melee-ranged, Melee-ranged-ranged, Melee-magic-ranged |
+| **Melee-melee-ranged** | magic ×2, melee | Ranged-ranged-ranged, Magic-magic-ranged, Magic-ranged-ranged, Melee-ranged-ranged, Melee-magic-ranged |
+| **Melee-ranged-ranged** | magic, melee ×2 | Magic-magic-magic, Ranged-ranged-ranged, Magic-magic-ranged, Magic-ranged-ranged, Melee-magic-ranged |
 | **Melee-magic-ranged** | magic, melee, ranged | nothing |
 
-Properties of the triples, at \(r=0.5\):
+Properties of the triples, at \(r=0.33\):
 
-- **Melee-magic-ranged loses to nothing** of three soldiers or fewer. It resists all three damage types, so every attack against it is reduced, and it deals all three damage types, so every opponent takes at least two unresisted attacks.
-- **Three of one type** wins 3 of its 9 fights against other triples. It plays the base cycle: Ranged-ranged-ranged beats Melee-melee-melee, Melee-melee-melee beats Magic-magic-magic, and Magic-magic-magic beats Ranged-ranged-ranged.
-- **Two of one type and one of another** resists two damage types. The version with two of the pair's winning type is stronger. Magic beats Ranged, so Magic-magic-ranged wins 5 of 9 and Magic-ranged-ranged wins 4 of 9.
+- **Melee-magic-ranged loses to nothing** of three soldiers or fewer. It resists all three damage types, so every attack against it is reduced, and it deals all three damage types.
+- **Every other triple** beats 4 of the other 9 triples and loses to 5, one of which is Melee-magic-ranged. Stacked resistance makes the second and third soldier of a type add a resistance as well as an attack, so no shape of triple is stronger than another.
 
-Consequence: Melee-magic-ranged is the strongest unit of three soldiers or fewer and has no counter at that size. Its limits are its cost of three soldiers in one body, and its height of 2, which needs height-2 gates and tunnels.
+Consequence: apart from Melee-magic-ranged, the choice of triple is a choice of counter, not of strength. Melee-magic-ranged is the strongest unit of three soldiers or fewer and has no counter at that size. Its limits are its cost of three soldiers in one body, and its height of 2, which needs height-2 gates and tunnels.
 
 **Costs of merging:**
 
@@ -1969,9 +1978,7 @@ The following details need to be settled before the specification becomes a fina
 ## Military
 
 - What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
-- What is the resistance fraction \(r\) (§10.2)? It sets how many hit points the winner of a base matchup keeps. It must stay below 0.75, or a single soldier defeats a same-type dual of the type it counters.
 - Melee-magic-ranged beats every unit of three soldiers or fewer (§10.3). What counters it: units of four or more soldiers, groups of smaller units, a cost or production limit, or a reduced resistance for diluted types?
-- Resistance currently counts once per damage type even when two soldiers provide it. Should a second soldier of the same type stack resistance?
 - Can merged units split into their original units?
 - What are the exact combined-unit technology trees?
 
