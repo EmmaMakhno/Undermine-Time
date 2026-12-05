@@ -1,0 +1,1883 @@
+# UNDERMINE TIME
+## Comprehensive Game Design Document
+**Version:** Consolidated working specification  
+**Genre:** Real-time strategy / base-building / tactical combat / terrain engineering  
+**Primary mode:** Competitive multiplayer  
+**Core premise:** A shared, physically modifiable battlefield in which players build upward, excavate downward, redirect water, manage finite resources, infiltrate enemy infrastructure, and manipulate time.
+
+---
+
+# 1. GAME CONCEPT
+
+## 1.1 Overview
+
+Undermine Time is a real-time strategy game centered on the construction and destruction of interconnected fortifications and infrastructure.
+
+Players establish an economy, construct towers and walls, produce workers and military units, research technologies, and expand their territory. They defend against conventional attacks while using excavation, water engineering, espionage, and temporal manipulation to overcome enemy defenses.
+
+The battlefield is not static. Players can change its geometry, elevation, material composition, and water distribution.
+
+They can build towers upward, extend walls underground, dig tunnels beneath enemy structures, move excavated material to reshape the surface, divert water into enemy tunnels, and establish water channels that improve transportation. Those channels can also be exploited by the opponent.
+
+Military forces include three basic unit types that follow a transitive rock-paper-scissors combat relationship. Units can merge into stronger combined units. Towers can be garrisoned by soldiers, and their height determines both weapon range and other strategic capabilities.
+
+Spies can infiltrate enemy territory, disguise themselves as friendly units, convert enemy troops, sabotage buildings, and coordinate to temporarily appropriate enemy production facilities.
+
+Time Crystals allow players to rewind the shared game timeline. An opponent can counter the rewind by spending their own crystals.
+
+Gliders provide aerial transportation. Any eligible unit can launch from the top of a tower using a purchased glider. Tower height determines flight duration and the ability to clear enemy walls. Towers can also engage gliders flying at or below their own height.
+
+The game is designed around the interaction of these systems rather than around isolated mechanics.
+
+## 1.2 Four primary dimensions of warfare
+
+**Fortification**
+
+Players build towers, walls, production facilities, research buildings, and infrastructure. Towers provide range, housing, garrison positions, and aerial launch platforms. Walls connect towers into geometric defensive networks.
+
+**Undermining**
+
+Players excavate tunnels to bypass walls, infiltrate enemy territory, reach underground deposits, and remove the terrain supporting enemy structures. Excavation produces displaced material that must be transported, stored, or deposited.
+
+**Temporal warfare**
+
+Players use Time Crystals to rewind the shared timeline. This can reverse construction, combat, excavation, flooding, sabotage, and other events. Opponents can contest the rewind by spending crystals.
+
+**Espionage**
+
+Spies infiltrate enemy territory, disguise themselves, convert enemy units, plant explosives, and coordinate to temporarily convert enemy production buildings.
+
+## 1.3 The fifth strategic dimension: resource and land management
+
+The economy is not merely a collection of resource counters.
+
+Land fertility, finite mineral deposits, timber regeneration, recycling losses, spoil disposal, and water transportation all influence long-term economic capacity.
+
+Players must consider the future consequences of their development decisions.
+
+Intensive farming can produce more food immediately but degrade the soil. Sustainable farming produces a more persistent yield. Mining provides finite resources. Recycling recovers some materials but loses a portion each cycle. Water channels improve transport but can be used or sabotaged by opponents.
+
+The environment is part of the strategy.
+
+---
+
+# 2. DESIGN PRINCIPLES
+
+## 2.1 No arbitrary construction caps where resource scaling can do the job
+
+Tower height should not have a fixed gameplay maximum.
+
+Instead, the resource cost of additional height increases progressively. This permits theoretically unbounded construction while making extreme investment increasingly expensive.
+
+The same principle can be applied to other systems when appropriate.
+
+## 2.2 Physical consequences
+
+Actions should have understandable consequences in the shared world.
+
+Excavation displaces material. Depositing material changes terrain elevation. Water flows downhill. Foundations lose support when underlying material is removed. Buildings require suitable ground. Channels alter transportation and can become liabilities.
+
+Avoid mechanics that make important physical consequences disappear into abstract counters without a clear reason.
+
+## 2.3 Multiple viable strategies
+
+The game should not require one universal strategy.
+
+Players should be able to specialize in:
+
+- Tall towers and long-range defense.
+- Dense wall networks.
+- Underground infiltration and undermining.
+- Water engineering and logistics.
+- Sustainable economic development.
+- Military specialization.
+- Combined-unit development.
+- Espionage.
+- Aerial deployment.
+- Temporal counterplay.
+
+These strategies should interact and counter one another.
+
+## 2.4 Readability
+
+The game contains many interacting systems. Players must be able to understand the battlefield quickly.
+
+Visual presentation, interface design, and simulation feedback should make the state of structures, terrain, water, units, and resources immediately legible.
+
+## 2.5 Shared authoritative simulation
+
+In multiplayer, the world must have one authoritative state.
+
+Both players experience the same terrain, water, building, unit, and temporal state. Clients must not independently determine important simulation outcomes.
+
+---
+
+# 3. WORLD GEOMETRY AND TERRAIN
+
+## 3.1 Vertical world structure
+
+The terrain system has 15 discrete elevation levels:
+
+\[
+Z\in\{-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7\}
+\]
+
+Zero represents the nominal ground surface.
+
+Positive levels represent terrain above the reference surface. Negative levels represent terrain below it, including excavated areas, tunnels, underground chambers, and deposits.
+
+Terrain elevation and building height are separate properties.
+
+For example, a tower can stand on terrain at elevation +2 and extend several additional levels above it. A tunnel can exist at elevation -3 beneath terrain whose surface is at +1.
+
+The terrain has a bounded vertical range. Structures and gliders may need to extend above the terrain's +7 limit; whether the structural coordinate system is allowed to extend beyond the terrain range is an implementation decision. The recommended approach is to keep terrain elevation bounded while allowing structures and airborne units to occupy higher world coordinates.
+
+## 3.2 Terrain representation
+
+The underlying world should use a discrete spatial representation for terrain modification and simulation.
+
+Each terrain cell should track relevant properties:
+
+- Elevation.
+- Material composition.
+- Soil fertility.
+- Water volume or depth.
+- Excavation state.
+- Structural support.
+- Surface condition.
+- Occupancy by buildings, tunnels, channels, or other structures.
+- Potentially, movement cost and geological difficulty.
+
+The rendered terrain can appear smooth, but the underlying simulation should remain discrete and deterministic where practical.
+
+## 3.3 Flat-terrain building requirements
+
+Ordinary buildings can only be constructed on flat terrain.
+
+A basic placement condition is:
+
+\[
+\max(Z_i)-\min(Z_i)=0
+\]
+
+where \(Z_i\) is the elevation of each terrain cell beneath the building footprint.
+
+If the footprint is uneven, the player must prepare the site through excavation, fill deposition, or other earthworks.
+
+This gives terrain preparation an economic and logistical role.
+
+**Provisional distinction:** Production buildings, research buildings, farms, granaries, mines, smelters, and other ordinary buildings should require flat terrain. Towers and walls may have separate placement rules because they form the primary fortification system.
+
+## 3.4 Terrain and building separation
+
+Terrain elevation must not be confused with structure height.
+
+A tower's height is measured from its foundation. A wall has its own geometry and height. A glider has an airborne altitude. These are related to the terrain coordinate system but are not the same variable.
+
+This distinction is important for:
+
+- Tower scaling.
+- Wall clearance.
+- Glider flight.
+- Anti-air combat.
+- Water flow.
+- Structural support.
+- Building placement.
+
+---
+
+# 4. TOWERS
+
+## 4.1 Tower purpose
+
+Towers are the primary nodes of the fortification network.
+
+They provide:
+
+- Elevated firing positions.
+- Weapon range.
+- One active soldier position.
+- Worker housing in lower levels.
+- Population capacity.
+- Glider launch platforms.
+- Aerial deployment capability.
+- Potential observation and defensive advantages.
+
+Tower height is therefore a major strategic investment.
+
+## 4.2 Tower height scaling
+
+Tower height has no fixed gameplay maximum. Resource cost becomes the limiting factor.
+
+The proposed resource-to-height function is:
+
+\[
+H(R)=H_0+a\ln\left(1+\frac{R}{C}\right)
+\]
+
+where:
+
+- \(H\) is tower height.
+- \(H_0\) is initial height.
+- \(R\) is the resource investment.
+- \(a\) controls the rate of height increase.
+- \(C\) controls the investment scale.
+
+The inverse function gives the cost of reaching a desired height:
+
+\[
+R(H)=C\left(e^{(H-H_0)/a}-1\right)
+\]
+
+The result is unbounded but diminishing height growth. Each additional increment requires progressively greater resource investment.
+
+The parameters must be tuned through simulation and playtesting.
+
+## 4.3 Tower range
+
+Tower range is directly proportional to height:
+
+\[
+D=D_0+\alpha(H-H_0)
+\]
+
+where:
+
+- \(D\) is effective range.
+- \(D_0\) is initial range.
+- \(\alpha\) is the range gained per unit of height.
+
+There is no separate diminishing-return range formula. The logarithmic height function already produces diminishing range returns as resources increase.
+
+## 4.4 Tower population and housing
+
+Each tower has:
+
+- Exactly one active soldier position at the top.
+- Worker housing in the lower levels.
+
+The top position determines the tower's weapon behavior. Without a soldier in this position, the tower cannot fire.
+
+Lower levels house workers only.
+
+Tower height therefore increases the player's worker housing capacity and population cap.
+
+A provisional discrete housing function is:
+
+\[
+P_{\mathrm{tower}}=\max(0,\lfloor H-1\rfloor)
+\]
+
+The exact floor-count convention must be defined alongside the construction units and initial tower height.
+
+Total worker housing capacity is the sum of eligible tower housing capacity, plus any additional capacity introduced by other buildings.
+
+If a tower is destroyed, its housing capacity is lost. A proposed rule is that existing workers remain alive but the player cannot recruit additional workers while population exceeds the new cap.
+
+## 4.5 Tower weapons
+
+A soldier in the top position controls the tower's weapon.
+
+The soldier's type and combination tier determine:
+
+- Projectile type.
+- Damage.
+- Attack behavior.
+- Special effects.
+- Combat matchup modifiers.
+
+Tower height determines weapon range.
+
+This separates the defensive value of tower construction from the tactical value of its garrison.
+
+## 4.6 Tower specialization
+
+Because height affects weapon range, housing, glider flight, wall clearance, and anti-air engagement, players may choose to specialize towers.
+
+Potential roles include:
+
+- Defensive firing tower.
+- High-capacity worker housing tower.
+- Glider launch tower.
+- Anti-air tower.
+- General-purpose fortification tower.
+
+Specialization should emerge from resource allocation and garrison choices rather than requiring completely separate tower classes.
+
+---
+
+# 5. WALLS AND FORTIFICATION NETWORKS
+
+## 5.1 Wall construction
+
+Walls are straight segments connecting two existing towers.
+
+Players cannot construct arbitrary free-standing wall segments in open terrain.
+
+Towers act as nodes and walls as edges in a geometric network.
+
+The result is a system of connected fortifications that can form polygons and enclosed areas.
+
+## 5.2 Wall height and cost
+
+Walls use the same general height-scaling approach as towers, but cost less.
+
+A proposed relationship is:
+
+\[
+C_{\mathrm{wall}}=\beta C_{\mathrm{tower}}
+\]
+
+where \(0<\beta<1\).
+
+The exact cost fraction is undecided.
+
+A previous proposal was to set wall height using the average height of the two endpoint towers:
+
+\[
+H_{\mathrm{wall}}=\frac{H_A+H_B}{2}
+\]
+
+This remains provisional. Other possibilities include independent wall upgrades or using the lower endpoint height.
+
+## 5.3 Underground walls
+
+Walls can also be extended underground.
+
+Underground walls protect against tunneling and undermining. They can block underground movement and create deeper defensive barriers.
+
+The cost of deeper construction should reflect the amount of excavation and material required.
+
+Deep foundations and underground wall extensions should make structures more resistant to undermining, but not invulnerable.
+
+## 5.4 Structural connections
+
+Walls and towers form a connected network.
+
+Structural support should account for actual connections and foundations.
+
+If a tower fails, connected wall sections may become compromised. However, the game should not automatically destroy every connected wall. The extent of damage should depend on actual structural support relationships.
+
+---
+
+# 6. EXCAVATION AND UNDERGROUND SYSTEMS
+
+## 6.1 Tunnels
+
+Workers can excavate tunnels to:
+
+- Bypass surface walls.
+- Approach enemy foundations.
+- Move spies and military units.
+- Connect underground facilities.
+- Reach resource deposits.
+- Redirect water.
+- Undermine structures.
+
+Tunnel dimensions should influence cost and capacity.
+
+Narrow tunnels can be cheaper and suitable for individual units. Wider tunnels can accommodate multiple units and supplies but require more excavation.
+
+## 6.2 Excavation costs
+
+A basic excavation cost model is:
+
+\[
+C_{\mathrm{excavation}}=L C_m M_g
+\]
+
+where:
+
+- \(L\) is excavation length.
+- \(C_m\) is the base excavation cost per unit.
+- \(M_g\) is a geological difficulty multiplier.
+
+Different materials should have different excavation costs and structural characteristics.
+
+## 6.3 Material conservation and spoil
+
+Excavated terrain must be deposited somewhere.
+
+It cannot simply disappear.
+
+The material balance is:
+
+\[
+V_{\mathrm{excavated}}=
+V_{\mathrm{deposited}}+
+V_{\mathrm{stored}}+
+V_{\mathrm{used}}
+\]
+
+Excavated material can be:
+
+- Deposited as spoil heaps.
+- Used to raise low ground.
+- Compacted into earthworks.
+- Used as fill beneath building platforms.
+- Used for defensive berms.
+- Stored for future construction.
+
+Loose spoil occupies more volume than compacted fill. The game should track material quantity separately from the volume it occupies in its current state.
+
+Spoil must be transported, deposited, stored, or used. This creates a logistical cost for extensive excavation.
+
+## 6.4 Spoil and terrain interaction
+
+Spoil changes the surface environment.
+
+It can:
+
+- Raise terrain.
+- Block or redirect watercourses.
+- Obstruct movement.
+- Create elevated positions.
+- Cover channel entrances.
+- Alter building placement options.
+- Provide fill for construction platforms.
+
+A player who digs extensively may create new strategic opportunities but also new surface obstacles.
+
+## 6.5 Undermining
+
+Excavation beneath or near a building removes structural support.
+
+The game should calculate stability using foundation geometry, ground strength, structural load, and damage.
+
+A conceptual function is:
+
+\[
+S=f(G,F,L,D)
+\]
+
+where:
+
+- \(G\) is ground support.
+- \(F\) is foundation strength.
+- \(L\) is structural load.
+- \(D\) is structural damage.
+
+Buildings move through structural states:
+
+1. Stable.
+2. Compromised.
+3. Critical.
+4. Collapsing.
+5. Destroyed.
+
+Undermining can cause towers, walls, and other buildings to collapse without direct attacks on their visible structure.
+
+Defensive countermeasures can include deeper foundations, underground walls, repairs, backfilling, and counter-excavation.
+
+---
+
+# 7. WATERCOURSES, CHANNELS, AND FLOODING
+
+## 7.1 Gravity-driven water
+
+Water follows ordinary gravitational principles.
+
+Sources may include:
+
+- Streams.
+- Springs.
+- Ponds.
+- Reservoirs.
+- Other defined water sources.
+
+Players can construct, deepen, redirect, connect, and block water channels.
+
+Water can flow across the surface and through connected underground spaces.
+
+The relevant physical principle is hydraulic head:
+
+\[
+H=z+\frac{p}{\rho g}
+\]
+
+where:
+
+- \(z\) is elevation.
+- \(p\) is pressure.
+- \(\rho\) is water density.
+- \(g\) is gravitational acceleration.
+
+Water flows from higher hydraulic head toward lower hydraulic head.
+
+The initial game implementation should use a simplified discrete simulation. Water moves through connected terrain cells, accumulates in depressions, and fills connected underground spaces.
+
+Water must have finite volume. Diverting water into one channel reduces the amount available elsewhere.
+
+## 7.2 Channel construction and control
+
+Players can create channels to transport water and improve logistics.
+
+Channels can connect water sources to:
+
+- Farms.
+- Production facilities.
+- Settlements.
+- Reservoirs.
+- Other channels.
+- Underground spaces.
+
+Players can redirect or block channels through earthworks and channel construction.
+
+Water infrastructure should be physically represented in the world.
+
+## 7.3 Water transport advantage
+
+Water channels provide a substantial transportation advantage.
+
+The intended advantage is either:
+
+\[
+v_{\mathrm{water}}=2v_{\mathrm{land}}
+\]
+
+or:
+
+\[
+Q_{\mathrm{water}}=2Q_{\mathrm{land}}
+\]
+
+where:
+
+- \(v\) is transport speed.
+- \(Q\) is carrying capacity.
+
+The intended design allows water-channel transport to be twice as fast as land transport or to carry twice as much material per trip.
+
+Whether the final system uses one advantage or both remains open.
+
+Water transport may use dedicated boats, floating platforms, or another transport mechanism. The exact implementation is not yet fixed.
+
+## 7.4 Enemy use of channels
+
+Channels are not automatically exclusive to the player who constructed them.
+
+An opponent can use a functioning water channel.
+
+This creates a strategic vulnerability. A player may invest heavily in a transportation network that later provides logistical advantages to the enemy.
+
+Players should be able to defend, block, redirect, drain, or otherwise control channels, subject to the physical rules of the water system.
+
+## 7.5 Draining channels and mud
+
+An enemy can drain a water channel.
+
+After draining, the channel becomes temporarily muddy.
+
+Movement speed in the muddy channel is:
+
+\[
+v_{\mathrm{mud}}=0.5v_{\mathrm{land}}
+\]
+
+This makes a drained channel temporarily worse than ordinary land for movement.
+
+The mud state persists for a defined period or until environmental conditions allow the channel to recover.
+
+The exact recovery mechanism remains open.
+
+Channel states:
+
+| State | Movement and transport |
+|---|---|
+| Filled with water | 2× transport speed or 2× carrying capacity |
+| Drained and muddy | ½ normal land movement speed |
+| Dry and recovered | Normal land movement, subject to channel geometry |
+
+## 7.6 Flooding tunnels
+
+Water channels can connect to tunnel networks.
+
+Players can divert water into enemy tunnels and potentially flood:
+
+- Tunnels.
+- Underground production facilities.
+- Underground resource deposits.
+- Underground defensive structures.
+- Underground infiltration routes.
+
+Flooded tunnels may become difficult or impossible to use depending on water depth and flow.
+
+Drainage channels, pumps, barriers, and other engineering countermeasures may be introduced as technologies.
+
+## 7.7 Earthworks and water interaction
+
+Earthworks and water must share the same terrain model.
+
+Examples:
+
+- Spoil deposited into a channel may block it.
+- Digging beneath a stream may connect it to a tunnel.
+- Raising ground may redirect surface drainage.
+- Excavating a depression may create a reservoir.
+- Building a berm may protect a base from flooding.
+- Draining a channel may create a muddy movement obstacle.
+- Redirecting water may improve or damage transportation networks.
+
+Earthworks and water channeling can therefore have major economic and military effects.
+
+## 7.8 Sluice gates
+
+A sluice gate is a building on a channel cell that opens or closes water flow through that cell. The owner changes channel routing with one action instead of earthwork (§7.2).
+
+- An open sluice passes water at a rate set by the hydraulic head difference across it (§7.1). The rate function is NOT DERIVED.
+- A closed sluice stops flow through its cell and holds water on its upstream side. Held water remains part of the finite volume (§7.1), so closing a gate moves water without creating or removing it.
+- A sluice is a structure with a structural state (§6.5) and can be destroyed. Destroying a closed sluice releases the held water at once. The released water flows along hydraulic head toward the lowest connected cells (§7.6).
+- Gate state (open or closed, held volume) is world state and is recorded for rewind with the other channel states (§15.2).
+
+Consequence: the owner can send water to farms or production sites, or divert it away from enemy tunnels, in one action. A closed gate turns the upstream water into a flood threat that an enemy triggers by destroying the gate, so the gate's protection becomes a defensive priority.
+
+---
+
+# 8. RESOURCE ECONOMY AND SUSTAINABILITY
+
+## 8.1 Resource categories
+
+Proposed ordinary resources:
+
+- Food.
+- Timber.
+- Stone.
+- Metal.
+
+Special resources:
+
+- Time Crystals.
+- Explosives, supplied as part of spy production rather than a general resource inventory.
+
+Resources should have distinct acquisition and regeneration characteristics.
+
+## 8.2 Agriculture
+
+Farms produce food.
+
+Agricultural land has a fertility value that changes according to farming intensity and management.
+
+Two primary strategies are available.
+
+**Intensive farming**
+
+- Can produce up to twice normal output.
+- Depletes soil fertility faster.
+- Can leave land barren.
+- Barren land may become unreplantable or recover only very slowly.
+
+**Sustainable farming**
+
+- Produces less immediate output.
+- Preserves soil fertility.
+- Uses upgrades and agricultural practices to reduce depletion.
+- Can maintain long-term productivity.
+
+Permaculture-style upgrades should improve long-term sustainability through reduced depletion and improved soil recovery.
+
+A proposed fertility model is:
+
+\[
+F_{t+1}=F_t-R_{\mathrm{depletion}}+R_{\mathrm{recovery}}
+\]
+
+where:
+
+- \(F\) is soil fertility.
+- \(R_{\mathrm{depletion}}\) depends on farming intensity.
+- \(R_{\mathrm{recovery}}\) depends on farming method and technology.
+
+Farm output can be modeled as:
+
+\[
+Y=Y_{\max}F M_{\mathrm{technology}}
+\]
+
+where \(M_{\mathrm{technology}}\) represents upgrades.
+
+## 8.3 Granaries
+
+The granary is the agricultural technology building.
+
+Granary upgrades can improve:
+
+- Farm output.
+- Food storage.
+- Food preservation.
+- Sustainable cultivation.
+- Soil management.
+- Permaculture practices.
+
+Intensive and sustainable farming should remain distinct strategic approaches rather than one simply replacing the other.
+
+## 8.4 Timber and forestry
+
+Timber is renewable through replanting.
+
+Players can harvest existing forests and establish managed forestry areas.
+
+Replanting creates a renewable supply, but growth takes time.
+
+The distinction is between unmanaged extraction and managed forestry.
+
+## 8.5 Stone and mining
+
+Stone is obtained from finite deposits.
+
+Mines extract raw materials. Deposits have finite quantities.
+
+Mining upgrades can improve extraction efficiency, reduce waste, or provide access to deeper deposits.
+
+Stone can be recovered through recycling, but not without loss.
+
+## 8.6 Metal and smelting
+
+Metal is obtained from ore through processing.
+
+The smelter is the technology building associated with mining and metal production.
+
+Smelter upgrades can improve:
+
+- Ore recovery.
+- Processing efficiency.
+- Fuel efficiency.
+- Metal quality.
+- Recycling recovery.
+
+Metal deposits are finite, but metal can be recovered from destroyed or dismantled buildings.
+
+## 8.7 Recycling
+
+Metal and stone can be recycled, but each cycle loses some material.
+
+A basic model is:
+
+\[
+M_{n+1}=rM_n
+\]
+
+where \(r\) is the recovery fraction and \(0<r<1\).
+
+For example, at 80% recovery, recycling 100 units returns 80. Recycling those 80 units again returns 64.
+
+Metal and stone should have different recovery rates.
+
+Technology can improve recovery, but recycling should never create an infinite material loop.
+
+---
+
+# 9. POPULATION AND WORKERS
+
+## 9.1 Worker population
+
+Workers perform the economic and construction tasks.
+
+Their functions include:
+
+- Gathering resources.
+- Transporting resources.
+- Constructing buildings.
+- Repairing structures.
+- Excavating tunnels.
+- Moving spoil.
+- Depositing fill.
+- Maintaining infrastructure.
+- Supporting agricultural and mining operations.
+
+## 9.2 Housing
+
+Lower tower levels house workers.
+
+Each tower contributes to the player's population cap according to its height and housing rule.
+
+The top tower position is reserved for one active soldier.
+
+## 9.3 Population loss and capacity
+
+Destroying a tower reduces population capacity.
+
+The recommended initial rule is that existing workers do not automatically die when capacity is reduced. Instead, recruitment is disabled until population returns below the cap.
+
+The final handling of excess population remains open.
+
+---
+
+# 10. MILITARY UNITS AND COMBAT
+
+## 10.1 Three base unit types
+
+The military begins with three basic unit archetypes.
+
+Their relationships follow a transitive rock-paper-scissors cycle:
+
+- Type A defeats Type B.
+- Type B defeats Type C.
+- Type C defeats Type A.
+
+The exact names and attributes remain undecided.
+
+Warrior, Archer, and Mage are possible illustrative names, not locked choices.
+
+## 10.2 Combat relationships
+
+The RPS system determines relative combat effectiveness.
+
+The final system must define:
+
+- Damage multipliers.
+- Defense multipliers.
+- Range.
+- Attack speed.
+- Movement speed.
+- Special abilities.
+- Interactions with combined units.
+
+The system should be easy to understand but allow tactical composition and positioning to matter.
+
+## 10.3 Unit merging
+
+Friendly units can merge to create stronger combined units.
+
+Merging exchanges unit count for individual power.
+
+Advantages:
+
+- Greater individual combat effectiveness.
+- Potential hybrid abilities.
+- More powerful tower garrisons.
+- Better performance in selected matchups.
+
+Disadvantages:
+
+- Fewer individual units.
+- Less territorial coverage.
+- Fewer towers can be garrisoned.
+- Reduced ability to flank or occupy multiple positions.
+
+The exact combination matrix remains undecided.
+
+Possible approaches include identical-type combinations, mixed-type combinations, or both.
+
+## 10.4 Tower garrisons
+
+One soldier occupies the top position of each tower.
+
+The soldier determines the tower's weapon behavior.
+
+Workers occupy lower tower levels.
+
+## 10.5 Military movement
+
+Units can travel by land, through tunnels, through water channels where appropriate, and by glider.
+
+Movement must account for terrain state.
+
+Ordinary land, muddy channels, flooded tunnels, and water transport have different movement characteristics.
+
+---
+
+# 11. PRODUCTION BUILDINGS AND THE COMBINING CENTER
+
+## 11.1 Production buildings
+
+Each base unit type has its own production building.
+
+The production architecture includes:
+
+1. Type A production building.
+2. Type B production building.
+3. Type C production building.
+4. Combining center.
+5. University.
+
+Each base production building produces its associated unit type.
+
+## 11.2 Combining center
+
+The combining center produces combined units.
+
+To use the combination system, players must construct the base-type production buildings around the combining center.
+
+The buildings must satisfy a defined spatial connection requirement, such as adjacency, a construction radius, or a valid building connection.
+
+Production buildings can produce their base units without being connected to the combining center. They cannot participate in combination until the required arrangement exists.
+
+This creates a spatial investment and defensive trade-off.
+
+## 11.3 University
+
+The university provides general technology research.
+
+Its technology tree can cover general improvements to:
+
+- Construction.
+- Economy.
+- Infrastructure.
+- Resource processing.
+- Transportation.
+- Agriculture.
+- Mining.
+- Other global systems.
+
+## 11.4 Research wings
+
+Each base production building needs a research wing to unlock the combat technology tree for its unit type.
+
+The combining center also needs a research wing to unlock upgrades for combined units.
+
+| Building | Research function |
+|---|---|
+| University | General technology |
+| Type A research wing | Type A combat technology |
+| Type B research wing | Type B combat technology |
+| Type C research wing | Type C combat technology |
+| Combining-center research wing | Combined-unit combat technology |
+
+The university does not automatically grant all unit-specific combat upgrades.
+
+The appropriate research wing must be physically constructed as part of or attached to the relevant building.
+
+This creates a physical relationship between production specialization and research investment.
+
+---
+
+# 12. SPIES AND ESPIONAGE
+
+## 12.1 Spy population cap
+
+The maximum spy population is three.
+
+Spies are specialized infiltration units rather than ordinary frontline combat units.
+
+## 12.2 Disguise
+
+The proposed disguise system is that enemy players see a spy as one of their own troops.
+
+The spy appears to belong to the faction being infiltrated.
+
+Other spies can recognize the spy's true identity.
+
+This allows infiltration without automatic detection merely from entering enemy territory.
+
+Other detection methods remain to be defined.
+
+## 12.3 Unit conversion
+
+Spies can convert enemy units.
+
+Conversion requires contact or proximity and should take time rather than happening instantaneously.
+
+A converted unit changes allegiance while retaining its original unit type and combat characteristics.
+
+Whether conversion is permanent, temporary, or reversible through counter-espionage remains open.
+
+## 12.4 Explosive sabotage
+
+Each newly produced spy starts with exactly three explosive charges.
+
+Each sabotage explosion consumes one charge.
+
+Charges cannot be replenished.
+
+When a spy has used all three charges, it cannot perform further explosive sabotage. Producing another spy is the way to obtain another set of three charges.
+
+Explosives are used to sabotage enemy buildings, reducing their structural integrity to critical damage rather than necessarily destroying them outright.
+
+This is especially effective when combined with undermining.
+
+For example, a spy can reduce a tower to critical condition while an underground force removes its supporting terrain. The combined effects can cause collapse.
+
+## 12.5 Three-spy building conversion
+
+Three spies can coordinate and use Time Crystals to temporarily convert an enemy building.
+
+The converted building changes allegiance and can produce units for the infiltrating player.
+
+The intended sequence is:
+
+1. The player has three spies available.
+2. The spies coordinate around an enemy building.
+3. The player spends Time Crystals.
+4. The target building is temporarily converted.
+5. The infiltrating player can produce units from that building.
+6. The conversion eventually ends or is interrupted.
+
+The building retains its original production type.
+
+The infiltrating player should provide the resources required for production rather than automatically drawing from the enemy's resource inventory.
+
+The building retains its normal production rate and capacity. Conversion does not create unlimited or instantaneous production.
+
+The building's underlying technology state remains associated with its original owner unless a separate rule grants access to it.
+
+The exact crystal cost, conversion duration, detection rules, and early termination conditions remain open.
+
+---
+
+# 13. GLIDERS AND AERIAL DEPLOYMENT
+
+## 13.1 Core concept
+
+Flying units use hang-glider-style equipment.
+
+A glider must be launched from the top of a tower. Units cannot launch gliders from arbitrary ground locations.
+
+Any eligible unit can be transported using a glider, including workers and military units.
+
+Each launched unit requires a glider, which has a resource cost.
+
+Gliders allow players to cross walls, bypass ground defenses, reach distant locations, and deploy units behind enemy fortifications.
+
+## 13.2 Tower height determines flight duration
+
+A glider launches from the top of a tower and initially travels at an altitude one elevation unit above the tower's height.
+
+It remains at that altitude for a defined period \(T\).
+
+The duration \(T\) is exactly the time required for a glider to travel from one edge of the map to the opposite edge along the shortest possible path.
+
+After this period, the glider drops one elevation unit and continues gliding for another period \(T\).
+
+This sequence repeats until the glider lands or exhausts its available altitude.
+
+Thus, tower height determines the number of altitude segments and total flight time.
+
+A simplified model is:
+
+\[
+T_{\mathrm{total}}=N_H T
+\]
+
+where:
+
+- \(N_H\) is the number of usable altitude segments determined by tower height.
+- \(T\) is the edge-to-edge flight duration.
+
+The exact convention for counting the first and final altitude segments must be fixed in implementation.
+
+## 13.3 Horizontal movement
+
+The horizontal distance covered in each segment is:
+
+\[
+D_{\mathrm{segment}}=v_gT
+\]
+
+where \(v_g\) is horizontal glider speed.
+
+The initial segment is calibrated so that:
+
+\[
+v_gT=D_{\mathrm{map}}
+\]
+
+where \(D_{\mathrm{map}}\) is the shortest edge-to-edge map distance.
+
+The initial flight segment can therefore cross the map in the absence of obstacles.
+
+Each additional altitude segment provides another interval of horizontal gliding.
+
+## 13.4 Flight trajectory
+
+A simplified altitude function is:
+
+\[
+Z(t)=Z_{\mathrm{launch}}+1-
+\left\lfloor\frac{t}{T}\right\rfloor
+\]
+
+where:
+
+- \(Z(t)\) is glider altitude.
+- \(Z_{\mathrm{launch}}\) is tower launch height.
+- \(T\) is the duration of each altitude segment.
+
+The glider descends one elevation unit at each segment boundary.
+
+The flight ends when it reaches a valid landing surface or its available altitude is exhausted.
+
+The exact landing and terrain-collision rules need to be defined.
+
+## 13.5 Wall clearance
+
+A glider cannot pass over an enemy wall that is taller than the tower from which it launched.
+
+The relevant comparison is between the wall's height and the launching tower's height.
+
+A simplified clearance condition is:
+
+\[
+H_{\mathrm{wall}}\leq H_{\mathrm{launch}}
+\]
+
+If the wall is taller than the launch tower, the glider cannot clear it.
+
+This makes tower height strategically important for aerial deployment.
+
+Players may invest heavily in at least one exceptionally tall tower to create an aerial launch capability that can overcome taller enemy fortifications.
+
+## 13.6 Glider cost
+
+Every launched unit requires a glider.
+
+The glider has a resource cost that must be paid for each deployment.
+
+For the initial implementation, a fixed cost per glider is recommended.
+
+The cost may later vary by unit size or weight if those characteristics are introduced.
+
+Whether a glider is recovered after landing remains undecided.
+
+## 13.7 Launch rate and launchpads
+
+Towers have a limited rate of glider launches.
+
+They cannot launch unlimited numbers of units in rapid succession.
+
+Each tower has a launch preparation interval or cooldown.
+
+This creates an incentive to construct multiple launch towers.
+
+One very tall tower provides greater flight duration and wall clearance, but it does not necessarily provide sufficient launch throughput for a large force.
+
+Multiple towers provide greater aggregate launch capacity.
+
+If each tower can launch one glider every \(C\) seconds, then \(N\) operational launch towers have a theoretical launch rate:
+
+\[
+R_{\mathrm{launch}}=\frac{N}{C}
+\]
+
+This assumes the towers have available units and gliders.
+
+## 13.8 Tower weapon lockout during launch
+
+A tower cannot shoot while powering up to launch a glider.
+
+The launch preparation state temporarily disables its normal firing capability.
+
+This creates a direct tactical trade-off:
+
+- Keep the tower active as a defensive weapon.
+- Prepare it to launch a glider.
+- Sacrifice defensive firepower to deploy a unit elsewhere.
+
+The launch preparation state should be visually clear to both players.
+
+The precise preparation duration and whether the tower remains unable to fire during the entire launch interval remain to be balanced.
+
+## 13.9 Aerial steering
+
+The detailed steering model remains open.
+
+A recommended implementation is to allow directional steering while limiting turning speed, so gliders have momentum and cannot make instantaneous course changes.
+
+This preserves player control while maintaining the character of hang-glider movement.
+
+## 13.10 Glider interaction with other systems
+
+Gliders must use the same underlying world coordinate system as towers, walls, terrain, and other units.
+
+They interact with:
+
+- Tower height.
+- Wall height.
+- Terrain elevation.
+- Structure collision.
+- Unit transport.
+- Spy disguise and infiltration.
+- Anti-air fire.
+- Temporal rewind.
+
+Glider position, altitude, launch preparation, and flight state should all be reversible world state.
+
+---
+
+# 14. ANTI-AIR COMBAT
+
+## 14.1 Tower engagement rule
+
+Towers can shoot at gliders flying at an altitude equal to or lower than the tower's height.
+
+Towers cannot shoot at gliders flying higher than themselves.
+
+The altitude condition is:
+
+\[
+Z_{\mathrm{glider}}\leq H_{\mathrm{tower}}
+\]
+
+where:
+
+- \(Z_{\mathrm{glider}}\) is the glider's current altitude.
+- \(H_{\mathrm{tower}}\) is the tower's height.
+
+A glider above the tower's height cannot be engaged by that tower.
+
+A glider at the same height or lower can be engaged, subject to ordinary firing conditions.
+
+## 14.2 Complete engagement conditions
+
+A tower can engage a glider only if:
+
+1. The glider is at or below the tower's height.
+2. The glider is within effective weapon range.
+3. The tower has an active soldier.
+4. The tower is not powering up for a glider launch.
+5. The tower has a valid line of sight.
+
+## 14.3 Strategic implications
+
+Tall towers provide both aerial launch capability and anti-air coverage.
+
+Shorter towers cannot engage gliders flying above them.
+
+As gliders descend through their flight profile, they become vulnerable to more towers.
+
+High-altitude flight therefore provides temporary protection, not complete immunity.
+
+A player may attempt to pass above shorter towers and descend only after clearing the enemy's defensive network.
+
+A defender can invest in tall towers to protect the airspace above important facilities.
+
+## 14.4 Height as a central strategic investment
+
+Tower height now influences:
+
+- Weapon range.
+- Worker housing capacity.
+- Glider launch altitude.
+- Glider flight duration.
+- Ability to clear enemy walls.
+- Ability to engage enemy gliders.
+
+This makes tower height one of the game's most important investment decisions.
+
+---
+
+# 15. TIME CRYSTALS AND TEMPORAL WARFARE
+
+## 15.1 Time Crystals
+
+Time Crystals are a special resource.
+
+The fundamental rule is:
+
+**One Time Crystal provides one second of rewind.**
+
+Players can spend stored crystals to rewind the shared game timeline.
+
+They can use this to reverse the consequences of a siege, failed attack, building collapse, excavation, flooding, or other events.
+
+## 15.2 Shared timeline
+
+Rewind affects the shared world, not only the player initiating it.
+
+Reversible world state includes:
+
+- Tower construction and destruction.
+- Wall construction and destruction.
+- Excavation.
+- Spoil deposition.
+- Building damage.
+- Structural collapse.
+- Unit positions.
+- Unit health.
+- Worker assignments.
+- Ordinary resource inventories.
+- Spy identities and conversions.
+- Projectile positions.
+- Water movement and flooding.
+- Channel states.
+- Sluice gate states and held water.
+- Building conversion.
+- Glider positions and flight states.
+- Launch preparation.
+- Other reversible simulation changes.
+
+Both players must see the same restored world.
+
+## 15.3 Persistent crystal expenditure
+
+Time Crystal expenditure should be recorded outside the reversible world state.
+
+Otherwise, rewinding could restore the crystals used to initiate the rewind, allowing repeated use without a real temporal cost.
+
+The crystal expenditure ledger must persist across rewinds within the match.
+
+## 15.4 Opponent counterplay
+
+One proposed counter-rewind model is:
+
+- The initiating player requests a rewind of \(X\) seconds and pays \(X\) crystals.
+- The opponent receives a response opportunity.
+- The opponent spends crystals to cancel some of the requested rewind.
+- One crystal cancels one second.
+- The remaining rewind is the requested duration minus the canceled duration.
+
+Example:
+
+- Player A requests 15 seconds and spends 15 crystals.
+- Player B spends 10 crystals to counter.
+- The game rewinds 5 seconds.
+
+The exact resolution rules remain open, including ties, simultaneous requests, and whether a fully countered rewind still consumes the initiating player's crystals.
+
+## 15.5 Crystal acquisition
+
+Time Crystals are scarce and separate from ordinary construction materials.
+
+Potential sources include:
+
+- Rare underground deposits.
+- Special temporal resource sites.
+- Control objectives.
+- Specialized structures.
+
+The final acquisition and regeneration rules are undecided.
+
+## 15.6 Temporal architecture
+
+The simulation needs authoritative state restoration.
+
+A deterministic simulation with event history, state snapshots, or a hybrid approach should be considered.
+
+The server must resolve rewinds. Clients must not independently restore their own world state.
+
+Temporal architecture must be considered early because terrain, water, structures, units, and resources all need to support restoration.
+
+---
+
+# 16. BUILDING AND INFRASTRUCTURE CATALOG
+
+The following building categories are established or proposed by the current design.
+
+| Building | Primary function |
+|---|---|
+| Tower | Defense, range, worker housing, garrison, glider launch |
+| Wall | Surface and underground fortification |
+| Type A production building | Produces Type A units |
+| Type B production building | Produces Type B units |
+| Type C production building | Produces Type C units |
+| Combining center | Produces combined units |
+| University | General technology research |
+| Type A research wing | Type A combat upgrades |
+| Type B research wing | Type B combat upgrades |
+| Type C research wing | Type C combat upgrades |
+| Combining research wing | Combined-unit upgrades |
+| Farm | Produces food |
+| Granary | Agricultural upgrades and food storage |
+| Mine | Extracts finite mineral deposits |
+| Smelter | Processes ore and provides mining and metal upgrades |
+| Forestry farm or managed forest | Renewable timber production |
+| Sluice gate | Controls flow through a channel cell; holds water upstream when closed |
+
+Other infrastructure may include:
+
+- Water channels.
+- Reservoirs.
+- Drainage channels.
+- Underground passages.
+- Underground chambers.
+- Spoil storage areas.
+- Earthworks.
+- Pumps or other water-management structures if introduced.
+
+All ordinary buildings must satisfy the flat-terrain placement requirement unless explicitly exempted.
+
+---
+
+# 17. LOGISTICS AND TRANSPORTATION
+
+## 17.1 Land transport
+
+Land transport is the baseline transportation system.
+
+It is affected by terrain and surface conditions.
+
+Ordinary ground has the baseline movement and carrying characteristics.
+
+Mud reduces movement speed to half the normal land value.
+
+## 17.2 Water transport
+
+Water channels provide a transportation advantage of twice land speed or twice land carrying capacity.
+
+They also create a vulnerability because opponents can use or drain them.
+
+## 17.3 Underground transport
+
+Tunnels provide concealed movement and access routes.
+
+Their capacity depends on tunnel dimensions.
+
+Flooding can obstruct or disable underground transport.
+
+## 17.4 Aerial transport
+
+Gliders transport individual units from tower launch platforms.
+
+Each unit requires a glider, and towers have limited launch rates.
+
+Flight duration and altitude depend on tower height.
+
+Gliders can cross walls only when the wall is not taller than the launch tower.
+
+They become vulnerable to towers when at or below tower height.
+
+## 17.5 Logistics as a strategic system
+
+Transportation networks should be an important economic investment.
+
+The player must choose between:
+
+- Land transport.
+- Water transport.
+- Underground routes.
+- Aerial deployment.
+
+Each has different costs, capacity, vulnerabilities, and tactical applications.
+
+---
+
+# 18. GRAPHICS AND VISUAL DIRECTION
+
+## 18.1 Recommended style
+
+The recommended art direction is stylized 3D with restrained cel shading and simplified, highly readable units.
+
+The game contains many interacting systems. A highly realistic visual style would increase production costs and make it harder to communicate the state of the battlefield at typical RTS camera distances.
+
+A stylized visual language can communicate information efficiently.
+
+## 18.2 Units
+
+Units should be simple but identifiable.
+
+Avoid featureless blobs. Use distinctive silhouettes, colors, equipment, and animation.
+
+Examples:
+
+- Type A: broad, heavy silhouette.
+- Type B: narrow silhouette with a visible ranged weapon.
+- Type C: distinctive headpiece, staff, or energy effect.
+- Combined units: recognizable combinations of their component types.
+- Workers: visibly distinct from soldiers.
+- Spies: visually disguised as ordinary faction units to enemy observers.
+
+At normal RTS zoom levels, silhouette and color are more important than detailed faces or clothing.
+
+## 18.3 Buildings
+
+Buildings should use a consistent modular architectural language.
+
+Their shapes should communicate function.
+
+Towers should clearly show height and garrison state.
+
+Walls should visibly connect tower nodes.
+
+Production buildings should have distinct profiles for their unit types.
+
+The combining center should be recognizable as the center of a production complex.
+
+Research wings should appear as visible additions to their associated buildings.
+
+Resource buildings should communicate their purpose through their shape and surrounding activity.
+
+Sluice gates should show their open or closed state and the water level on each side.
+
+## 18.4 Terrain
+
+Terrain should use a stylized material system with clearly distinguishable states:
+
+- Ordinary ground.
+- Soil.
+- Rock.
+- Excavated soil.
+- Spoil heaps.
+- Compacted fill.
+- Fertile farmland.
+- Depleted farmland.
+- Water.
+- Mud.
+
+The player should be able to recognize terrain changes without relying entirely on interface labels.
+
+## 18.5 Underground visibility
+
+The camera should be able to reveal underground activity through terrain cutaways or controlled transparency.
+
+The underground view should show:
+
+- Tunnel connections.
+- Underground walls.
+- Water levels.
+- Flooded passages.
+- Foundations.
+- Excavated support areas.
+
+The surface and underground views must remain spatially aligned.
+
+## 18.6 Water and surface-state feedback
+
+Water flow direction should be visible.
+
+Channel state should be recognizable:
+
+- Filled with water.
+- Drained.
+- Muddy.
+- Recovered.
+
+Flooding should be visually clear, particularly when it affects tunnels and underground facilities.
+
+## 18.7 Combat and structural effects
+
+Visual effects should communicate game state.
+
+Examples:
+
+- Cracks and deformation indicate structural damage.
+- Dust and falling debris indicate support failure.
+- Rising water indicates flooding.
+- Mud coloration indicates reduced movement.
+- Temporal distortion indicates rewind.
+- Launch preparation effects indicate that a tower cannot fire.
+- Glider altitude and trajectory should be readable.
+
+The art should support the simulation rather than obscure it.
+
+---
+
+# 19. TECHNICAL ARCHITECTURE
+
+## 19.1 Core simulation systems
+
+The following systems are proposed:
+
+- Terrain representation.
+- Elevation and excavation.
+- Material conservation and spoil.
+- Water flow and flooding.
+- Sluice gate state and held volume.
+- Structural support and collapse.
+- Building placement.
+- Unit movement.
+- Land, water, underground, and aerial transport.
+- Resource production and processing.
+- Military combat.
+- Unit merging.
+- Production and research.
+- Espionage and sabotage.
+- Temporary building conversion.
+- Temporal history and rewind.
+- Multiplayer authority.
+
+## 19.2 Suggested Unreal Engine architecture
+
+Unreal Engine 5 is a possible engine choice for the 3D world, modular buildings, terrain, visual effects, and large-scale rendering.
+
+Potential components and classes include:
+
+- `ATower`: height, health, housing, garrison, launch state.
+- `AWall`: geometry, integrity, support connections.
+- `AConstructionNode`: tower connection points.
+- `ATerrainManager`: terrain elevation and material state.
+- `UExcavationComponent`: excavation operations.
+- `USpoilComponent`: displaced material and deposition.
+- `UWaterSimulationComponent`: water volume, flow, flooding, drainage.
+- `ASluiceGate`: open or closed state, flow by head difference, held volume.
+- `UStructuralIntegrityComponent`: foundations, support, collapse.
+- `AUnit`: worker, soldier, spy, and glider-transported unit behavior.
+- `UUnitCombatComponent`: combat and RPS calculations.
+- `UUnitMergeComponent`: unit combination.
+- `UTowerWeaponComponent`: garrison-controlled firing and anti-air.
+- `UGliderComponent`: launch, altitude, flight duration, steering, landing.
+- `UResourceComponent`: resource costs and inventories.
+- `UPopulationComponent`: population and housing capacity.
+- `UTerritoryGraphComponent`: tower-wall network.
+- `UProductionComponent`: unit production.
+- `UResearchComponent`: technology trees and research wings.
+- `UEspionageComponent`: disguise, conversion, sabotage, building appropriation.
+- `UTemporalSimulationComponent`: history, snapshots, rewind.
+- `URTSSelectionComponent`: selection and commands.
+- `UProjectileComponent`: projectile behavior.
+
+These are suggested divisions of responsibility rather than mandatory class names.
+
+## 19.3 Determinism and multiplayer
+
+The server should authoritatively resolve:
+
+- Terrain modification.
+- Excavation.
+- Spoil deposition.
+- Water movement.
+- Sluice gate operation.
+- Building placement.
+- Structural collapse.
+- Unit movement.
+- Combat.
+- Spy conversion.
+- Building appropriation.
+- Glider launch and flight.
+- Time Crystal expenditure.
+- Rewind resolution.
+
+Clients should not independently determine important world outcomes.
+
+A deterministic simulation, event-driven updates, spatial queries, instanced rendering, and simplified distant simulation can help manage performance.
+
+Water and terrain updates should avoid unnecessary high-frequency calculations. A discrete simulation with appropriate update intervals may be sufficient.
+
+## 19.4 Temporal compatibility
+
+All systems must record enough state to support rewind.
+
+This includes terrain changes, water state, structures, units, production, resources, gliders, spy states, and building allegiance.
+
+The temporal system should be designed early, even if implemented after the initial construction, economy, and combat prototypes.
+
+---
+
+# 20. DEVELOPMENT ROADMAP
+
+## Phase 1 — World geometry
+
+- Implement terrain cells.
+- Implement the 15 elevation levels.
+- Implement terrain materials.
+- Implement building flatness checks.
+- Implement surface and underground camera views.
+
+## Phase 2 — Construction and fortification
+
+- Implement towers.
+- Implement logarithmic height scaling.
+- Implement height-derived weapon range.
+- Implement tower housing and garrison.
+- Implement tower-to-tower walls.
+- Implement underground wall construction.
+
+## Phase 3 — Excavation and material conservation
+
+- Implement tunnels.
+- Implement excavation costs.
+- Implement displaced material.
+- Implement spoil transport and deposition.
+- Implement fill and compaction.
+- Implement spoil effects on building placement and water flow.
+
+## Phase 4 — Water and transportation
+
+- Implement water sources.
+- Implement gravity-driven surface flow.
+- Implement channels.
+- Implement water redirection.
+- Implement sluice gates: open and closed state, flow by head difference, release of held volume on destruction.
+- Implement underground flooding.
+- Implement water transport.
+- Implement channel draining and mud.
+- Implement channel access and enemy exploitation.
+
+## Phase 5 — Structural integrity
+
+- Implement foundations.
+- Implement support calculations.
+- Implement structural damage states.
+- Implement undermining.
+- Implement collapse.
+- Implement repairs and countermeasures.
+
+## Phase 6 — Economy
+
+- Implement food, timber, stone, and metal.
+- Implement farms and soil fertility.
+- Implement sustainable farming upgrades.
+- Implement forestry and replanting.
+- Implement finite mining deposits.
+- Implement smelting.
+- Implement recycling losses.
+- Implement granary and smelter upgrades.
+
+## Phase 7 — Production and research
+
+- Implement three base production buildings.
+- Implement combining center.
+- Implement production-complex spatial requirements.
+- Implement university.
+- Implement unit-specific research wings.
+- Implement combined-unit research.
+- Implement production queues and costs.
+
+## Phase 8 — Military
+
+- Implement three base unit types.
+- Implement RPS combat.
+- Implement tower garrisons and firing.
+- Implement merging.
+- Implement combined-unit types.
+- Implement battlefield movement and combat.
+
+## Phase 9 — Gliders and aerial combat
+
+- Implement tower launch platforms.
+- Implement glider cost.
+- Implement launch cooldowns.
+- Implement tower weapon lockout during launch preparation.
+- Implement altitude segments.
+- Implement edge-to-edge flight calibration.
+- Implement wall clearance.
+- Implement landing.
+- Implement altitude-based anti-air engagement.
+
+## Phase 10 — Espionage
+
+- Implement spy disguise.
+- Implement spy detection.
+- Implement unit conversion.
+- Implement three-charge explosive inventory.
+- Implement sabotage.
+- Implement three-spy coordinated building conversion.
+- Implement temporary enemy-building production.
+
+## Phase 11 — Temporal warfare
+
+- Implement state history and snapshots.
+- Implement one-second-per-crystal rewind.
+- Implement persistent crystal expenditure.
+- Implement shared timeline restoration.
+- Implement opponent counter-rewind.
+- Test interactions with terrain, water, structures, units, gliders, and espionage.
+
+## Phase 12 — Multiplayer and balancing
+
+- Implement authoritative multiplayer simulation.
+- Optimize terrain and water updates.
+- Test large fortification networks.
+- Test extensive excavation.
+- Test flooding and water transport.
+- Test aerial deployment and anti-air.
+- Test temporal exploits.
+- Balance costs, production rates, combat, and logistics.
+
+---
+
+# 21. OPEN DESIGN DECISIONS
+
+The following details need to be settled before the specification becomes a final implementation contract.
+
+## Terrain and construction
+
+- Are towers and walls exempt from the flat-terrain building rule?
+- Is wall height derived from endpoint towers or independently selected?
+- How deep can underground walls extend?
+- Must spoil be physically transported by workers, or can it be deposited in adjacent areas?
+- How does compaction change terrain volume and structural stability?
+- Can excavated terrain be refilled everywhere, or only where geological and structural conditions permit?
+
+## Water
+
+- Does water transport provide twice the speed, twice the carrying capacity, or both?
+- What transport units or vessels use channels?
+- How long do drained channels remain muddy?
+- How does mud recover?
+- Which water sources are renewable?
+- Can players pump water uphill?
+- How are water volume and flow rate balanced?
+- What is the flow-rate function of hydraulic head difference across a sluice gate?
+- Does the flat-terrain placement rule (§3.3) apply to the channel cell a sluice gate occupies?
+- Can an enemy operate a sluice gate it did not build, or can it only destroy the gate?
+- How many structural hit points does a sluice gate have, and can undermining collapse one?
+- Can spies convert a sluice gate? Unit conversion (§12.3) and building conversion (§12.5) do not state whether they cover infrastructure.
+
+## Economy
+
+- What are the exact farm production and depletion rates?
+- What are the sustainable farming and permaculture upgrades?
+- How quickly does soil recover?
+- What are timber growth rates?
+- How large are mining deposits?
+- What are the metal and stone recycling recovery fractions?
+
+## Military
+
+- What are the names and exact attributes of the three base unit types?
+- What are the RPS damage multipliers?
+- Which unit combinations are permitted?
+- Can merged units split into their original units?
+- What are the exact combined-unit technology trees?
+
+## Production and research
+
+- What is the exact spatial requirement for base production buildings around the combining center?
+- Must all three base production buildings be connected, or can the combining center operate with a subset?
+- Are research wings built as attached modules or separate adjacent structures?
+- What are the university's general technology categories?
+
+## Spies
+
+- Must three spies remain separate or physically merge during building conversion?
+- What is the Time Crystal cost?
+- How long does building conversion last?
+- Can the operation be interrupted?
+- Does the converted building use its original owner's research?
+- Is unit conversion permanent or reversible?
+- What happens to the three spies after a successful building conversion?
+
+## Gliders
+
+- What is the exact glider cost?
+- Are gliders recovered after landing?
+- Can gliders be steered during flight, and how quickly can they turn?
+- What happens if a glider encounters a wall taller than its launch tower?
+- Can a glider land on an enemy tower or only on suitable terrain?
+- Does a glider carry one unit regardless of unit type?
+- How long is tower launch preparation?
+- Does the tower remain unable to fire during the entire launch cooldown?
+- How are gliders affected by weather, if weather is introduced?
+
+## Temporal warfare
+
+- What are the exact opponent counter-rewind rules?
+- Does a fully countered rewind still consume the initiating player's crystals?
+- How are simultaneous requests resolved?
+- What is the maximum rewind duration?
+- How are actions handled when their consequences have already affected the opponent?
+
+## Victory
+
+- Is victory based on destruction, territorial control, economic elimination, or a combination?
+- Will different match types use different victory conditions?
+
+---
+
+# 22. GAME IDENTITY AND DESIGN SUMMARY
+
+Undermine Time is a strategy game about the consequences of modifying a shared physical world.
+
+Its defining systems are interconnected:
+
+- Towers create vertical fortifications, housing capacity, firing range, and aerial launch platforms.
+- Walls connect towers into defensive networks above and below ground.
+- Excavation creates tunnels but also produces displaced material.
+- Spoil changes the surface and must be managed.
+- Water follows gravity through channels and tunnels.
+- Sluice gates let the owner route water in one action and hold water upstream when closed.
+- Water channels improve logistics but can be exploited by opponents.
+- Drained channels create temporary muddy terrain.
+- Undermining removes structural support and can collapse buildings.
+- Farms can be intensified at the cost of long-term soil fertility.
+- Forestry can provide renewable timber.
+- Mining consumes finite deposits.
+- Recycling recovers materials with losses.
+- Production buildings and research wings determine military capabilities.
+- Combining centers create stronger hybrid units.
+- Spies infiltrate, convert, sabotage, and temporarily appropriate enemy production.
+- Gliders provide aerial deployment, but require tower investment and are vulnerable to sufficiently tall enemy towers.
+- Time Crystals allow players to reverse events, while opponents can contest those reversals.
+
+The battlefield is not a static board. It is an evolving system of terrain, structures, materials, water, logistics, units, and time.
+
+**The central premise of Undermine Time is that players do not merely fight over territory. They engineer the conditions under which territory can be occupied, defended, supplied, attacked, and ultimately transformed.**
