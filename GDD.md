@@ -444,8 +444,6 @@ where \(v_0\) is the unit's normal speed and \(e\approx2.718\). One soldier over
 | 4 | 2 | Interim | Blocked | 37% speed | Normal |
 | 5 | 2 | Interim | Blocked | 14% speed | Normal |
 | 6 | 3 | Full | Blocked | Blocked | Normal |
-| 7 | 3 | Interim | Blocked | Blocked | 37% speed |
-| 8 | 3 | Interim | Blocked | Blocked | 14% speed |
 
 Consequence: merging trades mobility through the player's own fortifications for unit power. A unit made of one melee, one ranged, and one magic soldier has height 2 and cannot leave through a height-1 gate. A player who merges must build gates at least as tall as the largest combined unit, at tower cost per level, or that unit stays inside the walls. Interim-sized units clog narrow gates and slow every unit queued behind them.
 
@@ -929,7 +927,7 @@ The winner of a base matchup wins because it resists the loser's damage. In a on
 
 **Symmetry.** Every rule treats the three types the same way. Rotating the type names through the cycle (Ranged to Melee, Melee to Magic, Magic to Ranged) maps every fight to another fight with the same winner and the same remaining hit points. Any new rule must keep this property.
 
-**Why \(r=0.33\).** Resistance must stay below \(\frac13\) for every larger unit to beat every smaller unit. At \(r=\frac13\) each same-type triple ties with the same-type dual of the type that beats it, and above \(\frac13\) the dual wins: two stacked resistances outlast the triple's extra hit points.
+**Why \(r=0.33\).** Resistance must stay below \(\frac13\) for every unit of 2 or 3 soldiers to beat every smaller unit. At \(r=\frac13\) each same-type triple ties with the same-type dual of the type that beats it, and above \(\frac13\) the dual wins: two stacked resistances outlast the triple's extra hit points.
 
 ## 10.3 Unit merging and hybrids
 
@@ -1013,6 +1011,33 @@ Properties of the triples, at \(r=0.33\):
 - **Every other triple** beats 4 of the other 9 triples and loses to 5, one of which is Melee-magic-ranged. Stacked resistance makes the second and third soldier of a type add a resistance as well as an attack, so no shape of triple is stronger than another.
 
 Consequence: apart from Melee-magic-ranged, the choice of triple is a choice of counter, not of strength. Melee-magic-ranged is the strongest unit of three soldiers or fewer and has no counter at that size. Its limits are its cost of three soldiers in one body, and its height of 2, which needs height-2 gates and tunnels.
+
+**Units of 4 to 6 soldiers.** A unit holds at most 6 soldiers. Every mix of the three types is allowed: 15 mixes of 4 soldiers, 21 of 5, and 28 of 6, for 83 units in total across all sizes. The same rules apply at every size: hit points and attacks add up, and resistance stacks per soldier. A unit of 4 or 5 soldiers has height 2, and a unit of 6 soldiers has height 3 (§5.5). Large units are written by soldier count, for example 2 Melee · 2 Magic · 2 Ranged.
+
+**Counters can beat larger units.** Up to 3 soldiers, every larger unit beats every smaller unit. From 4 soldiers up, a smaller unit of the right counter type can beat a larger one, because stacked resistance cuts damage faster than extra soldiers add it. Each extra resisting soldier multiplies the damage let through by 0.67, while one extra attacking soldier adds only \(\frac1n\) more damage. Example: 6 Magic against Melee units of each size:
+
+| 6 Magic vs | Magic damage let through | Winner | Winner keeps |
+|---|---|---|---|
+| 3 Melee | 30% | 6 Magic | 17% |
+| 4 Melee | 20% | 4 Melee | 55% |
+| 5 Melee | 13.5% | 5 Melee | 81% |
+
+Across all sizes, a smaller unit beats a larger one in 195 of the fights between different sizes: 9 at 4 vs 3, 3 at 5 vs 3, 45 at 5 vs 4, 12 at 6 vs 4, and 126 at 6 vs 5. No smaller unit beats a larger unit that is twice its size or more.
+
+Consequence: size alone does not decide a fight between large units. A player facing a large unit of one type answers it with a smaller unit stacked with resistance to that type. A large unit of one type is close to immune to the damage type it resists: 6 Melee take 9% of incoming magic damage.
+
+**Records within each size.** Wins against the other units of the same size:
+
+In this table, "A beats B" refers to the base cycle: Ranged beats Melee, Melee beats Magic, Magic beats Ranged.
+
+| Size | Wins against the other units of the same size |
+|---|---|
+| 4 (14 opponents) | 8: one soldier of each type plus one extra, or 3 of a type plus 1 of the type that beats it. 7: 2 + 2 of two types. 6: 4 of one type, or 3 of a type plus 1 of the type it beats. |
+| 5 (20 opponents) | 13: 2 · 2 · 1 of all three types. 11: 3 of a type plus 2 of the type that beats it. 10: the other mixes. 8: 5 of one type, or 4 of a type plus 1 of the type it beats. |
+| 6 (27 opponents) | 27: 2 Melee · 2 Magic · 2 Ranged. 15 to 17: 3 · 2 · 1 of all three types. 11 to 14: the other mixes. 10: 6 of one type. |
+
+- **2 Melee · 2 Magic · 2 Ranged beats every other unit of every size.** It plays the role at size 6 that Melee-magic-ranged plays at size 3, which beats every unit of 3 soldiers or fewer but no larger unit.
+- **A unit of one type is the weakest of its size**, because it resists only one damage type.
 
 **Fight cards.** One card per unit lists every fight it wins and loses, with the hit points the winner keeps:
 
@@ -1895,7 +1920,7 @@ The temporal system should be designed early, even if implemented after the init
 - Implement three base unit types.
 - Implement damage types and resistance.
 - Implement tower garrisons and firing.
-- Implement merging.
+- Implement merging up to 6 soldiers per unit.
 - Implement combined-unit types.
 - Implement battlefield movement and combat.
 
@@ -1987,6 +2012,7 @@ The following details need to be settled before the specification becomes a fina
 - Melee-magic-ranged beats every unit of three soldiers or fewer (§10.3). What counters it: units of four or more soldiers, groups of smaller units, a cost or production limit, or a reduced resistance for diluted types?
 - Can merged units split into their original units?
 - What are the exact combined-unit technology trees?
+- 2 Melee · 2 Magic · 2 Ranged beats every other unit (§10.3). What counters it?
 - How does Melee close distance to Magic without losing more than its 33% remaining hit points on the way in (§10.2)? The fix must keep the symmetry rule in §10.2.
 
 ## Production and research
