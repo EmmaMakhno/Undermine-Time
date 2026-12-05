@@ -1308,13 +1308,13 @@ A merge of more than 6 soldiers, in the field or at the combining center, makes 
 
 **Path.**
 
-1. The mutant walks in a straight line to the maker's nearest city center and destroys it. It then walks to the next nearest city center, until the maker has none left.
+1. The mutant walks in a straight line to the maker's nearest city center, destroys it, and eats the crystals stored there, up to the number it needs (§15.7). It then walks to the next nearest city center, until the maker has none left.
 2. It then walks to the maker's time tower (§15.7), its prime target, destroys it, and eats the time crystals stored there, up to the number it needs.
 3. If the time tower held fewer crystals than it needs, the mutant eats them all and goes on destroying the maker's remaining structures, nearest first, until it has eaten the rest or is killed. If the maker later stores crystals in a rebuilt time tower, the mutant goes there, destroys the tower, and eats them.
 4. If the maker has no time tower at all, the mutant instead walks to the nearest enemy time tower, destroys it, and eats the crystals stored there.
 5. Once it has eaten the number it needs, it reverts into the units it was merged from, at full hit points, and they rejoin the maker.
 
-**Crystals needed.** A mutant needs one crystal for each second between its making and its arrival at the time tower it targets. One crystal also buys one second of rewind (§15.4). A mutant made far from its target, or slowed on the way, needs more crystals, so it is more likely to empty the tower and go on destroying.
+**Crystals needed.** A mutant needs one crystal for each second between its making and its arrival at the time tower it targets. If it finds crystals in a city center first, the count stops there: it needs one crystal for each second between its making and the moment it first reaches stored crystals. One crystal also buys one second of rewind (§15.4). A mutant that eats its full need at a city center reverts there. A mutant made far from its target, or slowed on the way, needs more crystals, so it is more likely to empty the tower and go on destroying.
 
 **Movement.** No terrain stops a mutant. It walks over ground, swims through water, and climbs cliffs and walls, at 50% of normal walking speed on every terrain.
 
@@ -1829,8 +1829,11 @@ Each player has at most one time tower. It stores the player's time crystals.
 
 **Crystal storage.**
 
-- Time crystals are stored only in the time tower. When the time tower is destroyed, its crystals stay in the ruins.
-- A player with no time tower stores crystals in city centers until there are enough to build one. City centers together hold at most the crystal cost of a time tower. It anchors the player's zone of control together with city centers (§5.8). A mutant that reaches it destroys it and eats every crystal stored there (§10.9). A player who builds a time tower on the ruins of an enemy's time tower wins the match (§5.8).
+- Time crystals are stored only in the time tower. When the time tower is destroyed, its crystals stay in the ruins. The owner can still use or recover them.
+- An enemy who builds a time tower on the ruins of a player's time tower wins those crystals along with the elimination (§5.8).
+- A player with no time tower stores crystals in city centers until there are enough to build one. City centers together hold at most the crystal cost of a time tower.
+- A player with no time tower cannot rewind or counter a rewind (§15.4). Crystals in city centers serve only to build the time tower.
+- A mutant that destroys a city center eats the crystals stored there, up to the number it needs (§10.9). It anchors the player's zone of control together with city centers (§5.8). A mutant that reaches it destroys it and eats every crystal stored there (§10.9). A player who builds a time tower on the ruins of an enemy's time tower wins the match (§5.8).
 
 ---
 
@@ -2329,8 +2332,6 @@ The following details need to be settled before the specification becomes a fina
 - How long does the combining center take to forge each unit, which sets field merge time (§10.8)?
 - Derive the mutant's damage taken (25% provisional) from a target, such as the share of mutants that reach the maker's time tower against a given defence (§10.9).
 - What is the crystal cost of a time tower, which also caps crystal storage in city centers (§15.7)?
-- Can the owner use or recover crystals left in the ruins of its time tower, and does an enemy who builds a time tower on those ruins take them (§15.7, §5.8)?
-- Can crystals stored in a city center be spent on rewinds, and does a mutant eat them when it destroys the city center (§10.9, §15.7)?
 - What are the exact combined-unit technology trees?
 - What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
 - Does the intelligence count start when the technology is researched, or does it include units seen before (§10.7)?
