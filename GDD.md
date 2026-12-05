@@ -201,7 +201,7 @@ They provide:
 - Population capacity.
 - Glider launch platforms.
 - Aerial deployment capability.
-- Potential observation and defensive advantages.
+- Sight: each level of elevation adds one cell of sight radius (§10.6).
 
 Tower height is therefore a major strategic investment.
 
@@ -558,6 +558,22 @@ Consequence: a defender cannot hold a wall against brutes with towers alone. Hea
 Consequence: a 1 · 1 · 1 breach lets 4- and 5-soldier units in slowly, which a 1 · 1 · 1 ladder never does, but a 6-soldier unit needs a breach made with a 6-soldier brute or a 2 · 2 · 2 ladder. One squeezed unit slows every unit queued behind it.
 
 The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it can be recovered by recycling (§8.7). A tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless the structural support rules of §5.4 say otherwise.
+
+**Breach and ladder balance.** Ladders suit raids and breaches suit full assaults. A breach passes units at walking speed whatever the wall height, lets units attack while they pass, exposes each unit to tower fire for about 1.5 s instead of a whole climb, and stays open for reinforcement and retreat while its brutes move on to the next target. A ladder converts instantly and can stand anywhere along a wall. Four rules hold the two in balance:
+
+1. **Wall hit points.** A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three 1 · 1 · 1 brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 · 2 · 2 brutes break a 7-level segment (9,800 hit points) in 54 s. Three 1 · 1 · 1 brutes survive 75 s against two towers of 3 soldiers each, so they break the segment first. Against two towers of 6 soldiers each they survive 37 s, so the attacker needs more or larger brutes.
+2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit. Ladders can stand anywhere along the wall, so they cannot all be blocked the same way.
+3. **Repair.** Defender workers rebuild a breached segment from the rubble on site, at the segment's normal build cost. Repair takes longer than the breach took to make: provisionally twice as long. Repair cannot proceed while an enemy unit stands in the breach.
+4. **No hidden breaching.** The first brute strike on a wall puts the defender in the under-attack state and plays the attack alert (§18.8), and the brutes then stand at one segment for about a minute. A ladder converts the moment its brute reaches the wall, so ladders are the tool for surprise.
+
+The same three brutes give either three ladders or one breach. The table lists the army size from which the breach gets the whole army inside sooner, assuming a single file passes a breach at one unit per 1.5 s:
+
+| Wall | Brutes | Army of 1-soldier units | Army of 3-soldier units | Army of 6-soldier units |
+|---|---|---|---|---|
+| 4 levels | 1 · 1 · 1 | 53 units | 16 units | Cannot climb or pass |
+| 7 levels | 2 · 2 · 2 | 17 units | 7 units | 4 units |
+
+Consequence: a small raid of light units crosses by ladder, while a large army, an army of large units, or a tall wall favours a breach. A defender answers a breach by standing a strong unit in it and repairing it, and answers ladders by killing the brutes.
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
@@ -1185,6 +1201,68 @@ Movement must account for terrain state.
 
 Ordinary land, muddy channels, flooded tunnels, and water transport have different movement characteristics.
 
+## 10.6 Line of sight and fog of war
+
+Line of sight decides what a player can see of the enemy. An enemy unit or structure appears on a player's map only while it lies within the sight radius of one of the player's units or structures and the straight line between them is not blocked.
+
+**Sight radius.** An observer sees out to
+
+\[
+R_{\mathrm{sight}}=R_0+h
+\]
+
+map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on. Each level of elevation adds one cell of sight radius.
+
+**Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
+
+**Hidden positions.**
+
+- Units inside a structure, such as workers and troops in a tower's lower levels, are not visible. The enemy sees only the structure. A tower's top soldier is visible.
+- Units underground are not visible from the surface. An underground observer sees along open tunnel only.
+
+**Map states.** For each player, every cell of the surface and of the underground layer is in one of three states:
+
+| State | Meaning | What the player sees |
+|---|---|---|
+| Black | Never seen | Nothing, not even terrain |
+| Fog | Seen before, not in sight now | Terrain and structures as they were when last seen; no units |
+| Visible | In sight now | Everything |
+
+The map starts black for every player except the cells in sight of the player's starting units and structures.
+
+**Towers fire only at what their owner sees.** Tower range grows by \(\alpha\) cells per level (§4.3) and tower sight by 1 cell per level. If \(\alpha>1\), a tall tower outranges its own sight and reaches full range only when another unit or structure sees the target. \(R_0\) for towers and \(\alpha\) are tuned together for this.
+
+Consequence: height buys sight as well as range, so towers and hills serve as observation posts. Troops inside towers and underground are invisible to the enemy, so a player can hide the size and make-up of an army. Intelligence (§10.7) counts only what a player has seen.
+
+## 10.7 Intelligence
+
+Intelligence technology, researched at the university (§11.3), counts the enemy units a player has seen and recommends a counter army in the combining center interface (§11.2).
+
+**Counting.**
+
+- Each enemy unit is counted once, the first time it enters the player's sight, under its composition, such as 2 Melee · 1 Ranged. Seeing the same unit again does not add to the count.
+- A counted unit leaves the count when the player sees it die, or sees it merge into a larger unit. The larger unit is then counted as a new unit.
+- A unit that dies, merges, or is converted out of the player's sight stays in the count.
+- Only enemy soldiers are counted. Workers, and spies disguised as workers (§12.2), are not.
+- Units seen through the player's spies are counted (§12.2).
+- Each count entry shows how long ago a unit of that composition was last seen.
+
+**Recommendation.** For each counted enemy unit, the recommendation picks the unit with the fewest soldiers that beats it in the fight model of §10.2, with ties broken by the most hit points kept. No unit beats 2 Melee · 2 Magic · 2 Ranged, and one of its own kind only ties it, so the recommendation answers it with two of its own kind. The interface lists the recommended units and their numbers, the total Melee, Magic, and Ranged soldiers they need, and which counted enemy units each one answers.
+
+Example. The count holds 4 × 3 Ranged, 2 × 1 Melee · 1 Magic · 1 Ranged, and 1 × 2 Melee · 2 Magic · 2 Ranged. The recommendation is:
+
+| Counted enemy unit | Recommended answer | Hit points kept |
+|---|---|---|
+| 3 Ranged × 4 | 3 Magic × 4 | 70% |
+| 1 Melee · 1 Magic · 1 Ranged × 2 | 2 Melee · 1 Magic · 1 Ranged × 2 | 50% |
+| 2 Melee · 2 Magic · 2 Ranged × 1 | 2 Melee · 2 Magic · 2 Ranged × 2 | — |
+
+Soldiers needed: 8 Melee, 18 Magic, and 6 Ranged.
+
+The recommendation uses one-on-one fight results. It does not account for terrain, towers, or units fighting together.
+
+Consequence: the recommendation is only as correct as the player's sight. A defender who keeps troops in towers or underground shows a smaller or different army and leads the attacker's intelligence to recommend the wrong counter. A player improves the count with scouting, high observers, and spies.
+
 ---
 
 # 11. PRODUCTION BUILDINGS AND THE COMBINING CENTER
@@ -1262,15 +1340,18 @@ Spies are specialized infiltration units rather than ordinary frontline combat u
 
 ## 12.2 Disguise
 
-The proposed disguise system is that enemy players see a spy as one of their own troops.
+The enemy sees a spy as one of the enemy's own workers. Other spies recognise the spy's true identity. A spy can therefore enter enemy territory and stay in the enemy base without being detected.
 
-The spy appears to belong to the faction being infiltrated.
+**Sight.** A spy has a larger sight radius than a worker (§10.6). The spy's owner sees through the spy at the spy's full sight radius. The enemy, who takes the spy for a worker, sees through it only at a worker's sight radius. Enemy units the spy sees are counted in its owner's intelligence (§10.7).
 
-Other spies can recognize the spy's true identity.
+**Enemy control.** The spy's owner switches enemy control on or off for each spy:
 
-This allows infiltration without automatic detection merely from entering enemy territory.
+- On: the enemy can select the spy and give it worker orders, and the spy carries them out as a worker would. The spy's owner cannot give it orders.
+- Off: the spy's owner controls the spy, and the spy ignores the enemy's orders.
 
-Other detection methods remain to be defined.
+With enemy control on, the spy can stay in the enemy base indefinitely, behaving as an ordinary worker under the enemy's own commands, while its owner watches through it. A worker that ignores orders is a sign of a spy with enemy control off; this is one way to detect spies. Other detection methods remain to be defined.
+
+Consequence: a spy's larger sight makes it the best source of intelligence inside an enemy base, where troops hidden from outside observers can be seen and counted.
 
 ## 12.3 Unit conversion
 
@@ -1885,6 +1966,8 @@ The following systems are proposed:
 - Land, water, underground, and aerial transport.
 - Resource production and processing.
 - Military combat.
+- Line of sight, fog of war, and the black map.
+- Intelligence count and counter recommendation.
 - Unit merging.
 - Production and research.
 - Espionage and sabotage.
@@ -1920,7 +2003,10 @@ Potential components and classes include:
 - `UTerritoryGraphComponent`: tower-wall network.
 - `UProductionComponent`: unit production.
 - `UResearchComponent`: technology trees and research wings.
-- `UEspionageComponent`: disguise, conversion, sabotage, building appropriation.
+- `UVisionComponent`: sight radius from elevation, blocking by terrain and structures, hidden positions.
+- `AFogOfWarManager`: per-player black, fog, and visible state for each surface and underground cell, last-seen copies of structures.
+- `UIntelligenceComponent`: count of seen enemy units by identity and composition, counter-army recommendation for the combining center interface.
+- `UEspionageComponent`: worker disguise, spy sight, enemy control switch, conversion, sabotage, building appropriation.
 - `UTemporalSimulationComponent`: history, snapshots, rewind.
 - `URTSSelectionComponent`: selection and commands.
 - `UProjectileComponent`: projectile behavior.
@@ -1946,8 +2032,9 @@ The server should authoritatively resolve:
 - Glider launch and flight.
 - Time Crystal expenditure.
 - Rewind resolution.
+- What each player sees.
 
-Clients should not independently determine important world outcomes.
+Clients should not independently determine important world outcomes. The server sends each client only what that player sees, with fogged cells as last seen, so a modified client cannot reveal hidden units.
 
 A deterministic simulation, event-driven updates, spatial queries, instanced rendering, and simplified distant simulation can help manage performance.
 
@@ -1957,7 +2044,7 @@ Water and terrain updates should avoid unnecessary high-frequency calculations. 
 
 All systems must record enough state to support rewind.
 
-This includes terrain changes, water state, structures, units, production, resources, gliders, spy states, and building allegiance.
+This includes terrain changes, water state, structures, units, production, resources, gliders, spy states, building allegiance, map sight states, and intelligence counts.
 
 The temporal system should be designed early, even if implemented after the initial construction, economy, and combat prototypes.
 
@@ -2044,6 +2131,8 @@ The temporal system should be designed early, even if implemented after the init
 - Implement merging up to 6 soldiers per unit.
 - Implement combined-unit types.
 - Implement battlefield movement and combat.
+- Implement line of sight, fog of war, and the black map.
+- Implement the intelligence count and counter recommendation.
 
 ## Phase 9 — Gliders and aerial combat
 
@@ -2059,7 +2148,8 @@ The temporal system should be designed early, even if implemented after the init
 
 ## Phase 10 — Espionage
 
-- Implement spy disguise.
+- Implement spy disguise as an enemy worker.
+- Implement spy sight and the enemy control switch.
 - Implement spy detection.
 - Implement unit conversion.
 - Implement three-charge explosive inventory.
@@ -2098,8 +2188,7 @@ The following details need to be settled before the specification becomes a fina
 - What are the final values for brute timber cost, climbing speed, and fall damage (§5.6)?
 - What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (10% damage) (§5.7)?
 - Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
-- What are wall hit points per level, set against the breach table in §5.7?
-- Which levers set the balance between breaching a wall and laddering over it (§5.7)?
+- Are 1,400 hit points per wall level and a repair time of twice the breach time right (§5.7)?
 - Are towers and walls exempt from the flat-terrain building rule?
 - Is wall height derived from endpoint towers or independently selected?
 - How deep can underground walls extend?
@@ -2137,6 +2226,9 @@ The following details need to be settled before the specification becomes a fina
 - What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
 - Can merged units split into their original units?
 - What are the exact combined-unit technology trees?
+- What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
+- Does the intelligence count start when the technology is researched, or does it include units seen before (§10.7)?
+- Does the intelligence technology have upgrades, such as counting units in fogged cells or showing estimated numbers?
 
 ## Production and research
 
@@ -2154,6 +2246,8 @@ The following details need to be settled before the specification becomes a fina
 - Does the converted building use its original owner's research?
 - Is unit conversion permanent or reversible?
 - What happens to the three spies after a successful building conversion?
+- Does work done by a spy under enemy control count for the enemy (§12.2)?
+- Can a spy inside an enemy base see the units inside enemy towers and buildings (§10.6)?
 
 ## Gliders
 
@@ -2192,7 +2286,9 @@ Its defining systems are interconnected:
 - Walls connect towers into defensive networks above and below ground.
 - Gates limit which combined units can leave a fortification, and cost as much as towers of equal height.
 - Balanced siege brutes convert into ladders and stack up to 13 levels; units climb over one at a time under tower fire.
-- Siege brutes, units with one soldier of each type, break walls and towers and shrug off tower fire.
+- Siege brutes, units with one soldier of each type, break walls and towers and shrug off tower fire. Ladders suit raids; breaches, sized by the brute that made them, suit full assaults.
+- Sight grows by one cell per level of elevation. The map starts black, and fog shows only what was last seen.
+- Intelligence counts each enemy unit a player has seen and recommends a counter army, so hidden troops lead it to wrong answers.
 - Excavation creates tunnels but also produces displaced material.
 - Spoil changes the surface and must be managed.
 - Water follows gravity through channels and tunnels.
@@ -2208,7 +2304,7 @@ Its defining systems are interconnected:
 - Combining centers create stronger hybrid units.
 - Three base types form a cycle: Ranged beats Melee, Melee beats Magic, Magic beats Ranged. Each type resists the damage of the type it beats.
 - Merged units of up to 6 soldiers add up hit points, attacks, and stacked resistances. Up to 3 soldiers the larger unit always wins; from 4 soldiers up a smaller counter unit can beat a larger one.
-- Spies infiltrate, convert, sabotage, and temporarily appropriate enemy production.
+- Spies pass as enemy workers, can even take the enemy's orders, see farther than workers, and infiltrate, convert, sabotage, and temporarily appropriate enemy production.
 - Gliders provide aerial deployment, but require tower investment and are vulnerable to sufficiently tall enemy towers.
 - Time Crystals allow players to reverse events, while opponents can contest those reversals.
 
