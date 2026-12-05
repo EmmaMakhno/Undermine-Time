@@ -494,7 +494,7 @@ A mixed stack reaches the heights between the pure stacks and passes the unit si
 - A climbing unit cannot attack.
 - A climbing unit is a target for every tower that has it in range (§4.3).
 
-**Breaking a ladder.** A brute ladder has its brute's hit points. Defenders break it by killing the brute. A unit on a broken ladder falls and loses 10% of its maximum hit points for each level it falls.
+**Breaking a ladder.** A brute ladder has its brute's hit points and cannot attack. Defenders break it by killing the brute; towers deal it only 10% damage (§5.7), so units are the main way to break it. A unit on a broken ladder falls and loses 10% of its maximum hit points for each level it falls.
 
 
 Consequence: a 2 · 2 · 2 brute reaches the same height as two 1 · 1 · 1 brutes but lets the largest units over, so the attacker's choice of brute decides both how tall a wall it can cross and how large the units are that follow. A defender raises walls past the attacker's reach, which forces the attacker to commit more brutes to one ladder and take them out of the fight. A wall taller than 13 levels cannot be climbed; it must be breached (§5.7), undermined, or crossed by glider from a tall enough tower.
@@ -510,13 +510,41 @@ Towers, walls, and gates are structures. A structure has hit points and moves th
 **Siege brutes.** A unit containing at least one Melee, one Magic, and one Ranged soldier is a siege brute. Melee-magic-ranged is the smallest siege brute. 2 Melee · 2 Magic · 2 Ranged is the largest. A siege brute:
 
 - Deals full damage to structures, 4 times what an ordinary unit of the same size deals.
-- Takes half the damage of tower fire after its resistances apply. Tower fire is the tower garrison's damage type (§4.5).
+- Takes 10% of tower fire after its resistances apply. Tower fire is the tower garrison's damage type (§4.5). This protection applies whether the brute is attacking or standing as a ladder.
 
 These bonuses apply only against structures. Against units, a siege brute fights by the rules of §10.
 
+**Tower protection targets.** The 10% value is set to meet two targets:
+
+1. **Breach:** three brutes attacking the same wall segment survive the fire of the two towers at its ends long enough to destroy the segment.
+2. **Ladder:** a brute ladder survives long enough for many units to cross.
+
+The survival time of a brute under fire from two towers is
+
+\[
+T_s=\frac{H_b}{2\,t\,D_g\,(1-r)^k}
+\]
+
+where \(H_b\) is the brute's hit points, \(t=0.1\) is the tower damage fraction, \(D_g\) is the damage per second of one tower's garrison, \(r=0.33\), and \(k\) is the number of brute soldiers resisting the garrison's damage type (1 for a 1 · 1 · 1 brute, 2 for a 2 · 2 · 2 brute). Three brutes breach a segment within that time if the segment's hit points are at most \(3\,D_b\,T_s\), where \(D_b\) is one brute's damage per second against structures.
+
+Example with soldiers of 100 hit points dealing 10 damage per second:
+
+| Brute | Each tower's garrison | Brute survives | Wall hit points 3 brutes can breach |
+|---|---|---|---|
+| 1 · 1 · 1 | 1 soldier | 224 s | 20,000 |
+| 1 · 1 · 1 | 3 soldiers | 75 s | 6,700 |
+| 1 · 1 · 1 | 6 soldiers | 37 s | 3,400 |
+| 2 · 2 · 2 | 1 soldier | 668 s | 120,000 |
+| 2 · 2 · 2 | 3 soldiers | 223 s | 40,000 |
+| 2 · 2 · 2 | 6 soldiers | 111 s | 20,000 |
+
+As a ladder, a 1 · 1 · 1 brute under fire from two single-soldier garrisons stands for 224 s. Single soldiers crossing a 4-level wall take 8 s each, so 28 of them cross before it falls. Wall hit points per level must be set against this table so that a segment the attacker can climb is also one three brutes can breach.
+
+Consequence: a defender cannot hold a wall against brutes with towers alone. Heavy tower garrisons shorten a brute's survival, so they force the attacker to bring larger brutes or more of them, but the decisive defence is units that kill the brutes at the wall.
+
 **Breaches.** A destroyed wall segment leaves a breach that any unit can pass, whatever its size. The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it can be recovered by recycling (§8.7). A tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless the structural support rules of §5.4 say otherwise.
 
-Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only half damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
+Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
 ---
 
@@ -2053,9 +2081,9 @@ The following details need to be settled before the specification becomes a fina
 ## Terrain and construction
 
 - What are the final values for brute timber cost, climbing speed, and fall damage (§5.6)?
-- What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (half damage) (§5.7)?
+- What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (10% damage) (§5.7)?
 - Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
-- Can a brute attack while it is a ladder, and does it keep its half damage from towers (§5.7)?
+- What are wall hit points per level, set against the breach table in §5.7?
 - Are towers and walls exempt from the flat-terrain building rule?
 - Is wall height derived from endpoint towers or independently selected?
 - How deep can underground walls extend?
