@@ -589,7 +589,7 @@ A player's zone of control is the ground where that player can build and no enem
 
 **Victory.** A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. The ruins lie in the enemy's zone, so this is possible only after the enemy has lost every city center and time tower. In a match of two players, eliminating the enemy wins. In a match of more than two, it eliminates only that enemy, and the last player not eliminated wins.
 
-Consequence: city centers and the time tower are the structures a player must protect to stay in the game. Destroying them all opens the enemy's land to building, and the attacker then races the defender: the attacker to build on the time tower's ruins, the defender to rebuild a city center or time tower first. Mutants (§10.9) never strike enemy city centers, and strike an enemy time tower only when their maker has no time tower or no crystals.
+Consequence: city centers and the time tower are the structures a player must protect to stay in the game. Destroying them all opens the enemy's land to building, and the attacker then races the defender: the attacker to build on the time tower's ruins, the defender to rebuild a city center or time tower first. Mutants (§10.9) never strike enemy city centers, and strike an enemy time tower only when their maker has no time tower.
 
 ---
 
@@ -1284,9 +1284,9 @@ A player can select a group of units anywhere on the map and regroup its soldier
 **Rules.**
 
 - Merging takes twice as long as the combining center takes to forge the same new unit from fresh soldiers.
-- A unit can be split into any smaller units made of its soldiers.
+- A unit can be split into any smaller units made of its soldiers. Splitting takes half as long as merging the same unit in the field, which equals the time the combining center takes to forge it.
 - Units that are merging or splitting cannot move or attack. Enemies can attack them.
-- Field regrouping cannot make a siege brute, a unit that holds at least one Melee, one Magic, and one Ranged soldier. Siege brutes are forged only at the combining center, with timber (§5.6, §11.2). A siege brute can be split, but none of its parts can be a siege brute.
+- Field regrouping cannot make a siege brute, a unit that holds at least one Melee, one Magic, and one Ranged soldier. Siege brutes are forged only at the combining center, with timber (§5.6, §11.2). Splitting a 2 Melee · 2 Magic · 2 Ranged brute can make two 1 Melee · 1 Magic · 1 Ranged brutes, because the larger brute's timber already pays for both.
 
 **Merge interface.** When a group is selected, the interface lists every way to regroup its soldiers into new units of at most 6 soldiers that are not siege brutes. Intelligence (§10.7) ranks the list. The best grouping is the one whose new units, each paired with a different counted enemy unit, beat the most counted enemy units. Ties go to the grouping that keeps the most hit points in those fights. The player either auto-merges, which applies the best grouping, or picks any grouping from the list. With an empty intelligence count, the list is not ranked.
 
@@ -1309,10 +1309,12 @@ A merge of more than 6 soldiers, in the field or at the combining center, makes 
 **Path.**
 
 1. The mutant walks in a straight line to the maker's nearest city center and destroys it. It then walks to the next nearest city center, until the maker has none left.
-2. It then walks to the maker's time tower (§15.7), destroys it, and eats all the time crystals stored there. If the maker has no time tower, or the time tower holds no crystals, the mutant instead walks to the nearest enemy time tower, destroys it, and eats the crystals stored there.
-3. It then reverts into the units it was merged from, at full hit points, and they rejoin the maker.
+2. It then walks to the maker's time tower (§15.7), its prime target, destroys it, and eats all the time crystals stored there.
+3. If the time tower held no crystals, the mutant goes on destroying the maker's remaining structures, nearest first, until it eats crystals or is killed. If the maker later stores crystals in a rebuilt time tower, the mutant goes there, destroys the tower, and eats them.
+4. If the maker has no time tower at all, the mutant instead walks to the nearest enemy time tower, destroys it, and eats the crystals stored there.
+5. Once it has eaten crystals, it reverts into the units it was merged from, at full hit points, and they rejoin the maker.
 
-**Movement.** No terrain stops a mutant. It walks over ground, swims through water, and climbs cliffs and walls, slowly when swimming or climbing.
+**Movement.** No terrain stops a mutant. It walks over ground, swims through water, and climbs cliffs and walls, at 50% of normal walking speed on every terrain.
 
 **Strength.**
 
@@ -1330,9 +1332,9 @@ With soldiers of 100 hit points dealing 10 damage per second:
 
 A mutant of mixed types beats every unit one-on-one and takes several of the strongest units to kill. A mutant of one type still loses to a 6-soldier unit of its counter type.
 
-**Destruction.** The mutant kills every unit and smashes every structure in its path, of any player, except enemy city centers and enemy time towers, which it walks around. Each mutant hit removes 1/3 of a structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. A wall segment a mutant destroys leaves a breach that every unit passes at normal speed (§5.7). Against units, a mutant fights by the rules of §10.2 with the hit points and attacks of all its soldiers.
+**Destruction.** The mutant kills every unit and smashes every structure in its path, of any player, except enemy city centers and enemy time towers, which it walks around unless an enemy time tower is its target. It hits every structure that stands in its path. Each mutant hit removes 1/3 of a structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. A wall segment a mutant destroys leaves a breach that every unit passes at normal speed (§5.7). Against units, a mutant fights by the rules of §10.2 with the hit points and attacks of all its soldiers.
 
-Consequence: a mutant destroys its maker's city centers and time tower and eats the maker's crystals. That leaves the maker with no zone of control (§5.8) and open to defeat unless the maker kills the mutant first or rebuilds. A mutant made where its straight path home crosses enemy territory smashes enemy walls, towers, and buildings on the way, at that cost to its maker. A maker who has spent every crystal before making a mutant sends it, after the maker's own city centers, against the nearest enemy time tower.
+Consequence: a mutant destroys its maker's city centers and time tower and eats the maker's crystals. That leaves the maker with no zone of control (§5.8) and open to defeat unless the maker kills the mutant first or rebuilds. A mutant made where its straight path home crosses enemy territory smashes enemy walls, towers, and buildings on the way, at that cost to its maker. A maker with an empty time tower loses every structure the mutant reaches until the maker kills it or stores new crystals for it to eat.
 
 **Rewind.** Crystals a mutant eats return only if the game is rewound to a time before the mutant was made (§15.3).
 
@@ -2318,10 +2320,9 @@ The following details need to be settled before the specification becomes a fina
 
 - What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
 - How long does the combining center take to forge each unit, which sets field merge time (§10.8)?
-- How long does splitting a unit take (§10.8)?
-- Is 25% damage taken the right mutant resistance (§10.9)?
-- How slow is a mutant when swimming and climbing, and how often does it hit structures (§10.9)?
-- When its maker's time tower is empty, does a mutant leave that tower standing (§10.9)?
+- Derive the mutant's damage taken (25% provisional) from a target, such as the share of mutants that reach the maker's time tower against a given defence (§10.9).
+- Does a mutant need a minimum number of crystals to revert, for example in proportion to its soldiers (§10.9)?
+- Where does a player with no time tower keep newly gained crystals (§15.7)?
 - What are the exact combined-unit technology trees?
 - What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
 - Does the intelligence count start when the technology is researched, or does it include units seen before (§10.7)?
