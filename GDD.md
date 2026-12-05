@@ -391,7 +391,15 @@ The target values are \(T_{\mathrm{open}}=1\) s and \(T_{\mathrm{close}}=3\) s. 
 
 A gate cannot close while any unit is inside the opening. Closing pauses and resumes once the opening is clear.
 
-Consequence: a defender cannot shut the gate behind a sortie in time to stop an enemy that follows it closely. An enemy unit standing in the opening holds the gate open until the defender kills or removes it. A slowed interim-sized unit stays in the opening longer, so it also keeps the gate open longer.
+When the owner orders a gate to close, the owner's own units in the opening move out of it automatically. Each unit leaves toward one side:
+
+- A unit with an order to go out continues out.
+- Otherwise, if the owner's troops are under attack, the unit moves inward, into the owner's walled zone.
+- Otherwise, the unit continues in its current direction of travel.
+
+Enemy units do not move aside. An enemy unit in the opening stops the gate closing until the defender kills or removes it.
+
+Consequence: a defender cannot shut the gate behind a sortie in time to stop an enemy that follows it closely. The owner's own units never hold a gate open against a close order, but a slowed interim-sized unit takes longer to clear the opening and so delays the close. Under attack, units default to retreating inside, so a player who wants a unit to stay outside must order it out.
 
 **Cost.** A gate of height \(G\) costs the same as a tower of height \(G\), using the tower cost function from §4.2:
 
@@ -1866,6 +1874,8 @@ The following details need to be settled before the specification becomes a fina
 - Must spoil be physically transported by workers, or can it be deposited in adjacent areas?
 - How does compaction change terrain volume and structural stability?
 - Can excavated terrain be refilled everywhere, or only where geological and structural conditions permit?
+
+- What counts as "under attack" when deciding which way units clear a closing gate: damage to the unit itself, damage to nearby friendly units, or enemies within a set distance, and over what time window?
 
 ## Water
 
