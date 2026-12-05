@@ -1014,6 +1014,12 @@ Properties of the triples, at \(r=0.33\):
 
 Consequence: apart from Melee-magic-ranged, the choice of triple is a choice of counter, not of strength. Melee-magic-ranged is the strongest unit of three soldiers or fewer and has no counter at that size. Its limits are its cost of three soldiers in one body, and its height of 2, which needs height-2 gates and tunnels.
 
+**Fight cards.** One card per unit lists every fight it wins and loses, with the hit points the winner keeps:
+
+- [Singles](docs/cards-singles.svg)
+- [Duals](docs/cards-duals.svg)
+- [Triples](docs/cards-triples.svg)
+
 **Costs of merging:**
 
 - Fewer individual units.

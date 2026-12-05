@@ -1,0 +1,419 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="2742" viewBox="0 0 720 2742" font-family="Helvetica, Arial, sans-serif">
+<rect width="720" height="2742" fill="#ffffff"/>
+<text x="360.0" y="44" text-anchor="middle" font-size="30" font-weight="bold" fill="#222">Singles: every fight</text>
+<text x="360.0" y="78" text-anchor="middle" font-size="20" fill="#555">Resistance 33% per soldier · closing distance ignored</text>
+<rect x="12" y="96" width="696" height="862" rx="16" fill="#f6f6f6" stroke="#ccc"/>
+<circle cx="68" cy="152" r="36" fill="#1e8449" stroke="#222" stroke-width="2"/>
+<text x="122" y="146" font-size="30" font-weight="bold" fill="#222">Ranged</text>
+<text x="122" y="180" font-size="21" fill="#555">1 soldier · resists melee</text>
+<text x="36" y="234" font-size="23" font-weight="bold" fill="#1e8449">Beats <tspan font-weight="normal" fill="#666" font-size="19">(hit points it keeps)</tspan></text>
+<circle cx="52" cy="268" r="14" fill="#c0392b" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="276" font-size="22" fill="#222">Melee</text>
+<rect x="392" y="256" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="256" width="75.9" height="24" rx="5" fill="#1e8449"/>
+<text x="694" y="276" font-size="22" font-weight="bold" text-anchor="end" fill="#222">33%</text>
+<text x="36" y="314" font-size="23" font-weight="bold" fill="#c0392b">Loses to <tspan font-weight="normal" fill="#666" font-size="19">(hit points the winner keeps)</tspan></text>
+<circle cx="52" cy="348" r="14" fill="#2e5fb8" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="356" font-size="22" fill="#222">Magic</text>
+<rect x="392" y="336" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="336" width="75.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="356" font-size="22" font-weight="bold" text-anchor="end" fill="#222">33%</text>
+<path d="M52,384 L52.0,370.0 A14,14 0 0 1 52.0,398.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,384 L52.0,398.0 A14,14 0 0 1 52.0,370.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="384" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="392" font-size="22" fill="#222">Ranged-ranged</text>
+<rect x="392" y="372" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="372" width="172.5" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="392" font-size="22" font-weight="bold" text-anchor="end" fill="#222">75%</text>
+<path d="M52,420 L52.0,406.0 A14,14 0 0 1 52.0,434.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,420 L52.0,434.0 A14,14 0 0 1 52.0,406.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="420" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="428" font-size="22" fill="#222">Melee-melee</text>
+<rect x="392" y="408" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="408" width="144.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="428" font-size="22" font-weight="bold" text-anchor="end" fill="#222">63%</text>
+<path d="M52,456 L52.0,442.0 A14,14 0 0 1 52.0,470.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,456 L52.0,470.0 A14,14 0 0 1 52.0,442.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="456" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="464" font-size="22" fill="#222">Magic-magic</text>
+<rect x="392" y="444" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="444" width="204.7" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="464" font-size="22" font-weight="bold" text-anchor="end" fill="#222">89%</text>
+<path d="M52,492 L52.0,478.0 A14,14 0 0 1 52.0,506.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,492 L52.0,506.0 A14,14 0 0 1 52.0,478.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="492" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="500" font-size="22" fill="#222">Melee-ranged</text>
+<rect x="392" y="480" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="480" width="161.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="500" font-size="22" font-weight="bold" text-anchor="end" fill="#222">70%</text>
+<path d="M52,528 L52.0,514.0 A14,14 0 0 1 52.0,542.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,528 L52.0,542.0 A14,14 0 0 1 52.0,514.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="528" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="536" font-size="22" fill="#222">Melee-magic</text>
+<rect x="392" y="516" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="516" width="184.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="536" font-size="22" font-weight="bold" text-anchor="end" fill="#222">80%</text>
+<path d="M52,564 L52.0,550.0 A14,14 0 0 1 52.0,578.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,564 L52.0,578.0 A14,14 0 0 1 52.0,550.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="564" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="572" font-size="22" fill="#222">Magic-ranged</text>
+<rect x="392" y="552" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="552" width="190.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="572" font-size="22" font-weight="bold" text-anchor="end" fill="#222">83%</text>
+<path d="M52,600 L52.0,586.0 A14,14 0 0 1 64.1,607.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,600 L64.1,607.0 A14,14 0 0 1 39.9,607.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,600 L39.9,607.0 A14,14 0 0 1 52.0,586.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="600" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="608" font-size="22" fill="#222">Magic-magic-magic</text>
+<rect x="392" y="588" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="588" width="223.1" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="608" font-size="22" font-weight="bold" text-anchor="end" fill="#222">97%</text>
+<path d="M52,636 L52.0,622.0 A14,14 0 0 1 64.1,643.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,636 L64.1,643.0 A14,14 0 0 1 39.9,643.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,636 L39.9,643.0 A14,14 0 0 1 52.0,622.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="636" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="644" font-size="22" fill="#222">Melee-melee-melee</text>
+<rect x="392" y="624" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="624" width="190.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="644" font-size="22" font-weight="bold" text-anchor="end" fill="#222">83%</text>
+<path d="M52,672 L52.0,658.0 A14,14 0 0 1 64.1,679.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,672 L64.1,679.0 A14,14 0 0 1 39.9,679.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,672 L39.9,679.0 A14,14 0 0 1 52.0,658.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="672" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="680" font-size="22" fill="#222">Ranged-ranged-ranged</text>
+<rect x="392" y="660" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="660" width="204.7" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="680" font-size="22" font-weight="bold" text-anchor="end" fill="#222">89%</text>
+<path d="M52,708 L52.0,694.0 A14,14 0 0 1 64.1,715.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,708 L64.1,715.0 A14,14 0 0 1 39.9,715.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,708 L39.9,715.0 A14,14 0 0 1 52.0,694.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="708" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="716" font-size="22" fill="#222">Magic-magic-ranged</text>
+<rect x="392" y="696" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="696" width="218.5" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="716" font-size="22" font-weight="bold" text-anchor="end" fill="#222">95%</text>
+<path d="M52,744 L52.0,730.0 A14,14 0 0 1 64.1,751.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,744 L64.1,751.0 A14,14 0 0 1 39.9,751.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,744 L39.9,751.0 A14,14 0 0 1 52.0,730.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="744" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="752" font-size="22" fill="#222">Magic-ranged-ranged</text>
+<rect x="392" y="732" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="732" width="213.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="752" font-size="22" font-weight="bold" text-anchor="end" fill="#222">93%</text>
+<path d="M52,780 L52.0,766.0 A14,14 0 0 1 64.1,787.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,780 L64.1,787.0 A14,14 0 0 1 39.9,787.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,780 L39.9,787.0 A14,14 0 0 1 52.0,766.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="780" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="788" font-size="22" fill="#222">Melee-magic-magic</text>
+<rect x="392" y="768" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="768" width="216.2" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="788" font-size="22" font-weight="bold" text-anchor="end" fill="#222">94%</text>
+<path d="M52,816 L52.0,802.0 A14,14 0 0 1 64.1,823.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,816 L64.1,823.0 A14,14 0 0 1 39.9,823.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,816 L39.9,823.0 A14,14 0 0 1 52.0,802.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="816" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="824" font-size="22" fill="#222">Melee-melee-magic</text>
+<rect x="392" y="804" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="804" width="207.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="824" font-size="22" font-weight="bold" text-anchor="end" fill="#222">90%</text>
+<path d="M52,852 L52.0,838.0 A14,14 0 0 1 64.1,859.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,852 L64.1,859.0 A14,14 0 0 1 39.9,859.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,852 L39.9,859.0 A14,14 0 0 1 52.0,838.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="852" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="860" font-size="22" fill="#222">Melee-melee-ranged</text>
+<rect x="392" y="840" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="840" width="197.8" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="860" font-size="22" font-weight="bold" text-anchor="end" fill="#222">86%</text>
+<path d="M52,888 L52.0,874.0 A14,14 0 0 1 64.1,895.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,888 L64.1,895.0 A14,14 0 0 1 39.9,895.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,888 L39.9,895.0 A14,14 0 0 1 52.0,874.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="888" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="896" font-size="22" fill="#222">Melee-ranged-ranged</text>
+<rect x="392" y="876" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="876" width="202.4" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="896" font-size="22" font-weight="bold" text-anchor="end" fill="#222">88%</text>
+<path d="M52,924 L52.0,910.0 A14,14 0 0 1 64.1,931.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,924 L64.1,931.0 A14,14 0 0 1 39.9,931.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,924 L39.9,931.0 A14,14 0 0 1 52.0,910.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="924" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="932" font-size="22" fill="#222">Melee-magic-ranged</text>
+<rect x="392" y="912" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="912" width="211.6" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="932" font-size="22" font-weight="bold" text-anchor="end" fill="#222">92%</text>
+<rect x="12" y="978" width="696" height="862" rx="16" fill="#f6f6f6" stroke="#ccc"/>
+<circle cx="68" cy="1034" r="36" fill="#c0392b" stroke="#222" stroke-width="2"/>
+<text x="122" y="1028" font-size="30" font-weight="bold" fill="#222">Melee</text>
+<text x="122" y="1062" font-size="21" fill="#555">1 soldier · resists magic</text>
+<text x="36" y="1116" font-size="23" font-weight="bold" fill="#1e8449">Beats <tspan font-weight="normal" fill="#666" font-size="19">(hit points it keeps)</tspan></text>
+<circle cx="52" cy="1150" r="14" fill="#2e5fb8" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1158" font-size="22" fill="#222">Magic</text>
+<rect x="392" y="1138" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1138" width="75.9" height="24" rx="5" fill="#1e8449"/>
+<text x="694" y="1158" font-size="22" font-weight="bold" text-anchor="end" fill="#222">33%</text>
+<text x="36" y="1196" font-size="23" font-weight="bold" fill="#c0392b">Loses to <tspan font-weight="normal" fill="#666" font-size="19">(hit points the winner keeps)</tspan></text>
+<circle cx="52" cy="1230" r="14" fill="#1e8449" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1238" font-size="22" fill="#222">Ranged</text>
+<rect x="392" y="1218" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1218" width="75.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1238" font-size="22" font-weight="bold" text-anchor="end" fill="#222">33%</text>
+<path d="M52,1266 L52.0,1252.0 A14,14 0 0 1 52.0,1280.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,1266 L52.0,1280.0 A14,14 0 0 1 52.0,1252.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1266" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1274" font-size="22" fill="#222">Ranged-ranged</text>
+<rect x="392" y="1254" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1254" width="204.7" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1274" font-size="22" font-weight="bold" text-anchor="end" fill="#222">89%</text>
+<path d="M52,1302 L52.0,1288.0 A14,14 0 0 1 52.0,1316.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1302 L52.0,1316.0 A14,14 0 0 1 52.0,1288.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1302" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1310" font-size="22" fill="#222">Melee-melee</text>
+<rect x="392" y="1290" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1290" width="172.5" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1310" font-size="22" font-weight="bold" text-anchor="end" fill="#222">75%</text>
+<path d="M52,1338 L52.0,1324.0 A14,14 0 0 1 52.0,1352.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1338 L52.0,1352.0 A14,14 0 0 1 52.0,1324.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1338" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1346" font-size="22" fill="#222">Magic-magic</text>
+<rect x="392" y="1326" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1326" width="144.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1346" font-size="22" font-weight="bold" text-anchor="end" fill="#222">63%</text>
+<path d="M52,1374 L52.0,1360.0 A14,14 0 0 1 52.0,1388.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1374 L52.0,1388.0 A14,14 0 0 1 52.0,1360.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1374" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1382" font-size="22" fill="#222">Melee-ranged</text>
+<rect x="392" y="1362" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1362" width="190.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1382" font-size="22" font-weight="bold" text-anchor="end" fill="#222">83%</text>
+<path d="M52,1410 L52.0,1396.0 A14,14 0 0 1 52.0,1424.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1410 L52.0,1424.0 A14,14 0 0 1 52.0,1396.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1410" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1418" font-size="22" fill="#222">Melee-magic</text>
+<rect x="392" y="1398" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1398" width="161.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1418" font-size="22" font-weight="bold" text-anchor="end" fill="#222">70%</text>
+<path d="M52,1446 L52.0,1432.0 A14,14 0 0 1 52.0,1460.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1446 L52.0,1460.0 A14,14 0 0 1 52.0,1432.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1446" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1454" font-size="22" fill="#222">Magic-ranged</text>
+<rect x="392" y="1434" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1434" width="184.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1454" font-size="22" font-weight="bold" text-anchor="end" fill="#222">80%</text>
+<path d="M52,1482 L52.0,1468.0 A14,14 0 0 1 64.1,1489.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1482 L64.1,1489.0 A14,14 0 0 1 39.9,1489.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1482 L39.9,1489.0 A14,14 0 0 1 52.0,1468.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1482" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1490" font-size="22" fill="#222">Magic-magic-magic</text>
+<rect x="392" y="1470" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1470" width="190.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1490" font-size="22" font-weight="bold" text-anchor="end" fill="#222">83%</text>
+<path d="M52,1518 L52.0,1504.0 A14,14 0 0 1 64.1,1525.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1518 L64.1,1525.0 A14,14 0 0 1 39.9,1525.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1518 L39.9,1525.0 A14,14 0 0 1 52.0,1504.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1518" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1526" font-size="22" fill="#222">Melee-melee-melee</text>
+<rect x="392" y="1506" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1506" width="204.7" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1526" font-size="22" font-weight="bold" text-anchor="end" fill="#222">89%</text>
+<path d="M52,1554 L52.0,1540.0 A14,14 0 0 1 64.1,1561.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,1554 L64.1,1561.0 A14,14 0 0 1 39.9,1561.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,1554 L39.9,1561.0 A14,14 0 0 1 52.0,1540.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1554" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1562" font-size="22" fill="#222">Ranged-ranged-ranged</text>
+<rect x="392" y="1542" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1542" width="223.1" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1562" font-size="22" font-weight="bold" text-anchor="end" fill="#222">97%</text>
+<path d="M52,1590 L52.0,1576.0 A14,14 0 0 1 64.1,1597.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1590 L64.1,1597.0 A14,14 0 0 1 39.9,1597.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1590 L39.9,1597.0 A14,14 0 0 1 52.0,1576.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1590" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1598" font-size="22" fill="#222">Magic-magic-ranged</text>
+<rect x="392" y="1578" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1578" width="207.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1598" font-size="22" font-weight="bold" text-anchor="end" fill="#222">90%</text>
+<path d="M52,1626 L52.0,1612.0 A14,14 0 0 1 64.1,1633.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1626 L64.1,1633.0 A14,14 0 0 1 39.9,1633.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,1626 L39.9,1633.0 A14,14 0 0 1 52.0,1612.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1626" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1634" font-size="22" fill="#222">Magic-ranged-ranged</text>
+<rect x="392" y="1614" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1614" width="216.2" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1634" font-size="22" font-weight="bold" text-anchor="end" fill="#222">94%</text>
+<path d="M52,1662 L52.0,1648.0 A14,14 0 0 1 64.1,1669.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1662 L64.1,1669.0 A14,14 0 0 1 39.9,1669.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1662 L39.9,1669.0 A14,14 0 0 1 52.0,1648.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1662" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1670" font-size="22" fill="#222">Melee-magic-magic</text>
+<rect x="392" y="1650" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1650" width="197.8" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1670" font-size="22" font-weight="bold" text-anchor="end" fill="#222">86%</text>
+<path d="M52,1698 L52.0,1684.0 A14,14 0 0 1 64.1,1705.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1698 L64.1,1705.0 A14,14 0 0 1 39.9,1705.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1698 L39.9,1705.0 A14,14 0 0 1 52.0,1684.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1698" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1706" font-size="22" fill="#222">Melee-melee-magic</text>
+<rect x="392" y="1686" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1686" width="202.4" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1706" font-size="22" font-weight="bold" text-anchor="end" fill="#222">88%</text>
+<path d="M52,1734 L52.0,1720.0 A14,14 0 0 1 64.1,1741.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1734 L64.1,1741.0 A14,14 0 0 1 39.9,1741.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1734 L39.9,1741.0 A14,14 0 0 1 52.0,1720.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1734" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1742" font-size="22" fill="#222">Melee-melee-ranged</text>
+<rect x="392" y="1722" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1722" width="213.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1742" font-size="22" font-weight="bold" text-anchor="end" fill="#222">93%</text>
+<path d="M52,1770 L52.0,1756.0 A14,14 0 0 1 64.1,1777.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1770 L64.1,1777.0 A14,14 0 0 1 39.9,1777.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,1770 L39.9,1777.0 A14,14 0 0 1 52.0,1756.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1770" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1778" font-size="22" fill="#222">Melee-ranged-ranged</text>
+<rect x="392" y="1758" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1758" width="218.5" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1778" font-size="22" font-weight="bold" text-anchor="end" fill="#222">95%</text>
+<path d="M52,1806 L52.0,1792.0 A14,14 0 0 1 64.1,1813.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,1806 L64.1,1813.0 A14,14 0 0 1 39.9,1813.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,1806 L39.9,1813.0 A14,14 0 0 1 52.0,1792.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="1806" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="1814" font-size="22" fill="#222">Melee-magic-ranged</text>
+<rect x="392" y="1794" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="1794" width="211.6" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="1814" font-size="22" font-weight="bold" text-anchor="end" fill="#222">92%</text>
+<rect x="12" y="1860" width="696" height="862" rx="16" fill="#f6f6f6" stroke="#ccc"/>
+<circle cx="68" cy="1916" r="36" fill="#2e5fb8" stroke="#222" stroke-width="2"/>
+<text x="122" y="1910" font-size="30" font-weight="bold" fill="#222">Magic</text>
+<text x="122" y="1944" font-size="21" fill="#555">1 soldier · resists ranged</text>
+<text x="36" y="1998" font-size="23" font-weight="bold" fill="#1e8449">Beats <tspan font-weight="normal" fill="#666" font-size="19">(hit points it keeps)</tspan></text>
+<circle cx="52" cy="2032" r="14" fill="#1e8449" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2040" font-size="22" fill="#222">Ranged</text>
+<rect x="392" y="2020" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2020" width="75.9" height="24" rx="5" fill="#1e8449"/>
+<text x="694" y="2040" font-size="22" font-weight="bold" text-anchor="end" fill="#222">33%</text>
+<text x="36" y="2078" font-size="23" font-weight="bold" fill="#c0392b">Loses to <tspan font-weight="normal" fill="#666" font-size="19">(hit points the winner keeps)</tspan></text>
+<circle cx="52" cy="2112" r="14" fill="#c0392b" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2120" font-size="22" fill="#222">Melee</text>
+<rect x="392" y="2100" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2100" width="75.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2120" font-size="22" font-weight="bold" text-anchor="end" fill="#222">33%</text>
+<path d="M52,2148 L52.0,2134.0 A14,14 0 0 1 52.0,2162.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,2148 L52.0,2162.0 A14,14 0 0 1 52.0,2134.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2148" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2156" font-size="22" fill="#222">Ranged-ranged</text>
+<rect x="392" y="2136" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2136" width="144.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2156" font-size="22" font-weight="bold" text-anchor="end" fill="#222">63%</text>
+<path d="M52,2184 L52.0,2170.0 A14,14 0 0 1 52.0,2198.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2184 L52.0,2198.0 A14,14 0 0 1 52.0,2170.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2184" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2192" font-size="22" fill="#222">Melee-melee</text>
+<rect x="392" y="2172" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2172" width="204.7" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2192" font-size="22" font-weight="bold" text-anchor="end" fill="#222">89%</text>
+<path d="M52,2220 L52.0,2206.0 A14,14 0 0 1 52.0,2234.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2220 L52.0,2234.0 A14,14 0 0 1 52.0,2206.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2220" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2228" font-size="22" fill="#222">Magic-magic</text>
+<rect x="392" y="2208" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2208" width="172.5" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2228" font-size="22" font-weight="bold" text-anchor="end" fill="#222">75%</text>
+<path d="M52,2256 L52.0,2242.0 A14,14 0 0 1 52.0,2270.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2256 L52.0,2270.0 A14,14 0 0 1 52.0,2242.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2256" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2264" font-size="22" fill="#222">Melee-ranged</text>
+<rect x="392" y="2244" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2244" width="184.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2264" font-size="22" font-weight="bold" text-anchor="end" fill="#222">80%</text>
+<path d="M52,2292 L52.0,2278.0 A14,14 0 0 1 52.0,2306.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2292 L52.0,2306.0 A14,14 0 0 1 52.0,2278.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2292" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2300" font-size="22" fill="#222">Melee-magic</text>
+<rect x="392" y="2280" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2280" width="190.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2300" font-size="22" font-weight="bold" text-anchor="end" fill="#222">83%</text>
+<path d="M52,2328 L52.0,2314.0 A14,14 0 0 1 52.0,2342.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2328 L52.0,2342.0 A14,14 0 0 1 52.0,2314.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2328" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2336" font-size="22" fill="#222">Magic-ranged</text>
+<rect x="392" y="2316" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2316" width="161.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2336" font-size="22" font-weight="bold" text-anchor="end" fill="#222">70%</text>
+<path d="M52,2364 L52.0,2350.0 A14,14 0 0 1 64.1,2371.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2364 L64.1,2371.0 A14,14 0 0 1 39.9,2371.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2364 L39.9,2371.0 A14,14 0 0 1 52.0,2350.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2364" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2372" font-size="22" fill="#222">Magic-magic-magic</text>
+<rect x="392" y="2352" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2352" width="204.7" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2372" font-size="22" font-weight="bold" text-anchor="end" fill="#222">89%</text>
+<path d="M52,2400 L52.0,2386.0 A14,14 0 0 1 64.1,2407.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2400 L64.1,2407.0 A14,14 0 0 1 39.9,2407.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2400 L39.9,2407.0 A14,14 0 0 1 52.0,2386.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2400" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2408" font-size="22" fill="#222">Melee-melee-melee</text>
+<rect x="392" y="2388" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2388" width="223.1" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2408" font-size="22" font-weight="bold" text-anchor="end" fill="#222">97%</text>
+<path d="M52,2436 L52.0,2422.0 A14,14 0 0 1 64.1,2443.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,2436 L64.1,2443.0 A14,14 0 0 1 39.9,2443.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,2436 L39.9,2443.0 A14,14 0 0 1 52.0,2422.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2436" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2444" font-size="22" fill="#222">Ranged-ranged-ranged</text>
+<rect x="392" y="2424" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2424" width="190.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2444" font-size="22" font-weight="bold" text-anchor="end" fill="#222">83%</text>
+<path d="M52,2472 L52.0,2458.0 A14,14 0 0 1 64.1,2479.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2472 L64.1,2479.0 A14,14 0 0 1 39.9,2479.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2472 L39.9,2479.0 A14,14 0 0 1 52.0,2458.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2472" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2480" font-size="22" fill="#222">Magic-magic-ranged</text>
+<rect x="392" y="2460" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2460" width="202.4" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2480" font-size="22" font-weight="bold" text-anchor="end" fill="#222">88%</text>
+<path d="M52,2508 L52.0,2494.0 A14,14 0 0 1 64.1,2515.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2508 L64.1,2515.0 A14,14 0 0 1 39.9,2515.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,2508 L39.9,2515.0 A14,14 0 0 1 52.0,2494.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2508" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2516" font-size="22" fill="#222">Magic-ranged-ranged</text>
+<rect x="392" y="2496" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2496" width="197.8" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2516" font-size="22" font-weight="bold" text-anchor="end" fill="#222">86%</text>
+<path d="M52,2544 L52.0,2530.0 A14,14 0 0 1 64.1,2551.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2544 L64.1,2551.0 A14,14 0 0 1 39.9,2551.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2544 L39.9,2551.0 A14,14 0 0 1 52.0,2530.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2544" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2552" font-size="22" fill="#222">Melee-magic-magic</text>
+<rect x="392" y="2532" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2532" width="213.9" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2552" font-size="22" font-weight="bold" text-anchor="end" fill="#222">93%</text>
+<path d="M52,2580 L52.0,2566.0 A14,14 0 0 1 64.1,2587.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2580 L64.1,2587.0 A14,14 0 0 1 39.9,2587.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2580 L39.9,2587.0 A14,14 0 0 1 52.0,2566.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2580" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2588" font-size="22" fill="#222">Melee-melee-magic</text>
+<rect x="392" y="2568" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2568" width="218.5" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2588" font-size="22" font-weight="bold" text-anchor="end" fill="#222">95%</text>
+<path d="M52,2616 L52.0,2602.0 A14,14 0 0 1 64.1,2623.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2616 L64.1,2623.0 A14,14 0 0 1 39.9,2623.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2616 L39.9,2623.0 A14,14 0 0 1 52.0,2602.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2616" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2624" font-size="22" fill="#222">Melee-melee-ranged</text>
+<rect x="392" y="2604" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2604" width="216.2" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2624" font-size="22" font-weight="bold" text-anchor="end" fill="#222">94%</text>
+<path d="M52,2652 L52.0,2638.0 A14,14 0 0 1 64.1,2659.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2652 L64.1,2659.0 A14,14 0 0 1 39.9,2659.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<path d="M52,2652 L39.9,2659.0 A14,14 0 0 1 52.0,2638.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2652" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2660" font-size="22" fill="#222">Melee-ranged-ranged</text>
+<rect x="392" y="2640" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2640" width="207.0" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2660" font-size="22" font-weight="bold" text-anchor="end" fill="#222">90%</text>
+<path d="M52,2688 L52.0,2674.0 A14,14 0 0 1 64.1,2695.0 Z" fill="#c0392b" stroke="#fff" stroke-width="1"/>
+<path d="M52,2688 L64.1,2695.0 A14,14 0 0 1 39.9,2695.0 Z" fill="#2e5fb8" stroke="#fff" stroke-width="1"/>
+<path d="M52,2688 L39.9,2695.0 A14,14 0 0 1 52.0,2674.0 Z" fill="#1e8449" stroke="#fff" stroke-width="1"/>
+<circle cx="52" cy="2688" r="14" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="76" y="2696" font-size="22" fill="#222">Melee-magic-ranged</text>
+<rect x="392" y="2676" width="230" height="24" rx="5" fill="#e2e2e2"/>
+<rect x="392" y="2676" width="211.6" height="24" rx="5" fill="#c0392b"/>
+<text x="694" y="2696" font-size="22" font-weight="bold" text-anchor="end" fill="#222">92%</text>
+</svg>
