@@ -952,32 +952,25 @@ A mixed dual:
 - **Counter:** each mixed dual lacks resistance to exactly one damage type. Two soldiers of that type defeat it, either as two singles or as one same-type dual. Ranged counters Melee-ranged, Melee counters Melee-magic, and Magic counters Magic-ranged. Against two soldiers of either other type, the mixed dual still wins.
 - **Same-type dual against mixed dual:** a same-type dual defeats only the mixed dual it counters and loses to the other two. Ranged-ranged defeats Melee-ranged and loses to Melee-magic and Magic-ranged.
 
-Fight results at \(r=0.5\), as the fraction of hit points the winner keeps (closing distance ignored):
+**Rule for any two units of equal size.** Count, for each unit, how many of its attacks hit a damage type the opponent does not resist. The unit with more unresisted attacks wins. Resistance \(r\) changes only how many hit points the winner keeps, not who wins. Example: Magic-magic against Melee-ranged. Both Magic-magic attacks deal magic damage, which Melee-ranged resists through its Melee soldier, so Magic-magic has 0 unresisted attacks. Melee-ranged's melee attack hits in full, and its ranged attack is resisted by Magic-magic, so Melee-ranged has 1 unresisted attack. Melee-ranged wins for every value of \(r\), and at \(r=0.5\) keeps 33% of its hit points.
 
-| Fight | Winner | Winner keeps |
-|---|---|---|
-| Ranged vs Melee | Ranged | 50% |
-| Melee-ranged vs one Ranged | Melee-ranged | 67% |
-| Melee-ranged vs one Magic | Melee-ranged | 83% |
-| Melee-ranged vs one Melee | Melee-ranged | 88% |
-| Melee-ranged vs two Ranged | the two Ranged | 25% |
-| Melee-ranged vs two Magic | Melee-ranged | 33% |
-| Melee-ranged vs two Melee | Melee-ranged | 50% |
-| Melee-ranged vs Melee-magic | Melee-ranged | 33% |
+**Full matchup table** at \(r=0.5\). Each cell gives the row unit's result against the column unit: W with the percentage of hit points the winner keeps, or L. Closing distance is ignored. Column abbreviations: Rng = ranged, Mel = melee, Mag = magic.
 
-The other two hybrids give the same numbers against their own counterparts, because the three damage types are symmetric.
+| | Ranged | Melee | Magic | Rng-rng | Mel-mel | Mag-mag | Mel-rng | Mel-mag | Mag-rng |
+|---|---|---|---|---|---|---|---|---|---|
+| **Ranged** | – | W 50% | L | L | L | L | L | L | L |
+| **Melee** | L | – | W 50% | L | L | L | L | L | L |
+| **Magic** | W 50% | L | – | L | L | L | L | L | L |
+| **Ranged-ranged** | W 75% | W 88% | W 50% | – | W 50% | L | W 25% | L | L |
+| **Melee-melee** | W 50% | W 75% | W 88% | L | – | W 50% | L | W 25% | L |
+| **Magic-magic** | W 88% | W 50% | W 75% | W 50% | L | – | L | L | W 25% |
+| **Melee-ranged** | W 67% | W 88% | W 83% | L | W 50% | W 33% | – | W 33% | L |
+| **Melee-magic** | W 83% | W 67% | W 88% | W 33% | L | W 50% | L | – | W 33% |
+| **Magic-ranged** | W 88% | W 83% | W 67% | W 50% | W 33% | L | W 33% | L | – |
 
-Same-type dual results at \(r=0.5\):
+Among the six duals, each mixed dual wins 3 and loses 2, and each same-type dual wins 2 and loses 3. No two different units tie.
 
-| Fight | Winner | Winner keeps |
-|---|---|---|
-| Melee-melee vs one Ranged | Melee-melee | 50% |
-| Melee-melee vs one Melee | Melee-melee | 75% |
-| Melee-melee vs one Magic | Melee-melee | 88% |
-| Melee-melee vs two Ranged | the two Ranged | 50% |
-| Melee-melee vs Melee-magic | Melee-melee | 25% |
-| Melee-melee vs Melee-ranged | Melee-ranged | 50% |
-| Melee-melee vs Magic-ranged | Magic-ranged | 33% |
+A mixed dual defeats the two same-type duals whose damage it resists, and loses to the one whose damage it does not resist. A same-type dual defeats the mixed dual that does not resist its damage type, and the same-type dual it beats in the base cycle.
 
 Consequence: a mixed dual beats more matchups than a same-type dual, and a same-type dual is the merged answer to one specific mixed dual. A player answers an enemy mixed dual with two soldiers of the one damage type it does not resist, as singles or as a same-type dual, or with the mixed dual that defeats it in the hybrid cycle.
 
