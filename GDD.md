@@ -584,6 +584,7 @@ A player's zone of control is the ground where that player can build and no enem
 **City centers.** Besides anchoring the zone, a city center:
 
 - Trains workers.
+- Carries out research until the player has a university (§11.3).
 - Is the drop-off point for every gathered resource. Workers carry resources to the nearest city center.
 - Houses population and raises the population cap (§9.2), so a player with no towers yet can support a starting population.
 
@@ -1387,6 +1388,8 @@ Siege brutes, units holding at least one soldier of each type, are forged only h
 The university is the only research building. It is not a separate building: it stacks on top of the combining center (§11.2). There are no research wings.
 
 **Building research.** Every building type except the city center must be researched at the university before a player can build it. The tech tree therefore holds one research item for each building type: tower, wall, gate, each barracks, combining center, farm, granary, mine, smelter, forestry, sluice gate, time tower, and any later building.
+
+**City centers research first.** Until a player has a university, the player's city centers carry out research. Once a university stands, research moves to the university. A new player researches the combining center at a city center, builds it, and puts the university on top.
 
 Its technology tree can cover general improvements to:
 
@@ -2372,7 +2375,8 @@ The following details need to be settled before the specification becomes a fina
 
 ## Production and research
 
-- The university stacks on the combining center, but the combining center needs research before it can be built. Which buildings are available without research, besides the city center, so a player can reach a university (§11.3)?
+- Do players start with resources to pay for the first research and buildings (§11.3)?
+- Does a player who loses the university go back to researching at city centers?
 - What does the university research besides building types? Upgrades that change one type's hit points or damage would break the fight balance of §10; upgrades to training and merging speed, sight, movement, or cost do not.
 
 ## Spies
