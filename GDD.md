@@ -1364,7 +1364,7 @@ The combining center produces combined units.
 
 The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Magic · 2 Ranged (§18.2). Each of its six faces connects by a tube to one barracks (§11.1). The center has slots for two barracks of each type: two Melee, two Ranged, and two Magic. Any face takes any type. A full center therefore connects six barracks in the proportions of 2 · 2 · 2.
 
-**Feeding.** Connected barracks produce their units and feed them through their tubes into the combining center. The center also makes combined units from units that walk in from the field or arrive from any other source. Unconnected barracks still produce their base units into the field.
+**Feeding.** Connected barracks produce their units and feed them through their tubes into the combining center. The center also makes combined units from units that walk in from the field or arrive from any other source. Unconnected barracks still produce their base units into the field. Every barracks produces at the same default rate, so two barracks of one type produce twice as many units per unit of time.
 
 **Types it can combine.** The center combines only the soldiers it has received, from its barracks or from any other source. A center with Melee and Ranged barracks but no Magic barracks can still make units that hold Magic soldiers once Magic units walk in, but not before. A siege brute needs the center to have received at least one soldier of each type.
 
@@ -2390,7 +2390,6 @@ The following details need to be settled before the specification becomes a fina
 
 ## Production and research
 
-- Does a second barracks of the same type on one center make that type faster to produce or combine?
 - What are the university's general technology categories?
 
 ## Spies
