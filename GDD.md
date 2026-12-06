@@ -581,6 +581,12 @@ Consequence: a player who wants to break a fortification needs siege brutes, whi
 
 A player's zone of control is the ground where that player can build and no enemy can build. City centers and the time tower (§15.7) anchor it.
 
+**City centers.** Besides anchoring the zone, a city center:
+
+- Trains workers.
+- Is the drop-off point for every gathered resource. Workers carry resources to the nearest city center.
+- Houses population and raises the population cap (§9.2), so a player with no towers yet can support a starting population.
+
 **Extent.** The zone spreads outward from each of the player's city centers and time towers and stops at the player's walls. Every area enclosed by the player's walls that contains a city center or a time tower lies in the zone. A city center or time tower that no wall encloses gives a zone out to 5 cells around it. Ground outside every player's zone is neutral, and any player can build there.
 
 **Open zone.** A player with no city center and no time tower has no zone of control. The ground the zone covered becomes open: enemies can build there, inside that player's walls. The player can also still build there, so the player can restore the zone by building a city center or a time tower before an enemy acts.
@@ -1021,11 +1027,13 @@ Their functions include:
 
 ## 9.2 Housing
 
-Lower tower levels house workers.
+City centers house population (§5.8), so a new settlement can grow before it has towers. Lower tower levels house workers.
 
 Each tower contributes to the player's population cap according to its height and housing rule.
 
 The top tower position is reserved for one active soldier.
+
+**Population count.** Every soldier and worker counts as one toward the population cap. A combined unit counts as the number of soldiers it is made of, so a 2 Melee · 2 Magic · 2 Ranged unit counts as 6. Merging and splitting never change a player's population. A mutant still counts its soldiers against its maker's cap until it reverts or dies.
 
 ## 9.3 Population loss and capacity
 
@@ -2398,7 +2406,7 @@ The following details need to be settled before the specification becomes a fina
 
 ## Victory
 
-- What do city centers do besides anchoring the zone, and what do they and the time tower cost?
+- What do city centers and the time tower cost, and how much population does a city center house?
 - What happens to a defeated player's units?
 - Will different match types use different victory conditions?
 
