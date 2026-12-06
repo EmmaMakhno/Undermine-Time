@@ -596,7 +596,7 @@ A player's zone of control is the ground where that player can build and no enem
 
 **Victory.** A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. The ruins lie in the enemy's zone, so this is possible only after the enemy has lost every city center and time tower. In a match of two players, eliminating the enemy wins. In a match of more than two, it eliminates only that enemy, and the last player not eliminated wins.
 
-Consequence: city centers and the time tower are the structures a player must protect to stay in the game. Destroying them all opens the enemy's land to building, and the attacker then races the defender: the attacker to build on the time tower's ruins, the defender to rebuild a city center or time tower first. Mutants (§10.9) never strike enemy city centers, and strike an enemy time tower only when their maker has no time tower.
+Consequence: city centers and the time tower are the structures a player must protect to stay in the game. Destroying them all opens the enemy's land to building, and the attacker then races the defender: the attacker to build on the time tower's ruins, the defender to rebuild a city center or time tower first. Mutants (§10.10) never strike enemy city centers, and strike an enemy time tower only when their maker has no time tower.
 
 ---
 
@@ -905,6 +905,15 @@ Resources should have distinct acquisition and regeneration characteristics.
 
 Wild sources pay for a player's first research at the city center (§11.3).
 
+**Resource buildings and storage.** Each ordinary resource has a pair of buildings: one that produces or extracts it and one that processes it. Every one of these buildings has a storage maximum, and a player's storage for a resource is the sum of the maxima of the buildings that hold it.
+
+| Resource | Buildings | Section |
+|---|---|---|
+| Food | Granary | §8.3 |
+| Metal | Mine and smelter | §8.6 |
+| Stone | Quarry and lapidary | §8.5 |
+| Timber | Sawmill and lumberyard | §8.4 |
+
 **Managed production is researched.** Farming, replanting forestry, and the other managed ways of producing resources are research items that unlock their capabilities and buildings (§11.3). Until a player researches them, the player depends on wild sources.
 
 ## 8.2 Agriculture
@@ -953,7 +962,7 @@ where \(M_{\mathrm{technology}}\) represents upgrades.
 
 ## 8.3 Granaries
 
-The granary is the agricultural technology building.
+The granary is the agricultural technology building. It stores food up to its storage maximum (§8.1).
 
 Granary upgrades can improve:
 
@@ -976,11 +985,13 @@ Replanting creates a renewable supply, but growth takes time.
 
 The distinction is between unmanaged extraction and managed forestry.
 
+The sawmill cuts timber and the lumberyard stores it; each has a storage maximum (§8.1).
+
 ## 8.5 Stone and mining
 
-Stone is obtained from finite deposits.
+Stone is obtained from finite deposits. The quarry extracts stone and the lapidary cuts and dresses it; each has a storage maximum (§8.1).
 
-Mines extract raw materials. Deposits have finite quantities.
+Mines extract metal ore (§8.6). Deposits have finite quantities.
 
 Mining upgrades can improve extraction efficiency, reduce waste, or provide access to deeper deposits.
 
@@ -990,7 +1001,7 @@ Stone can be recovered through recycling, but not without loss.
 
 Metal is obtained from ore through processing.
 
-The smelter is the technology building associated with mining and metal production.
+The mine extracts ore and the smelter processes it into metal; each has a storage maximum (§8.1). The smelter is the technology building associated with mining and metal production.
 
 Smelter upgrades can improve:
 
@@ -1181,7 +1192,7 @@ Properties of the triples, at \(r=0.33\):
 
 Consequence: apart from Melee-magic-ranged, the choice of triple is a choice of counter, not of strength. Melee-magic-ranged is the strongest unit of three soldiers or fewer and has no counter at that size by design: it is meant to be powerful. Its limits are its cost of three soldiers in one body, and its height of 2, which needs height-2 gates and tunnels.
 
-**Units of 4 to 6 soldiers.** A controllable unit holds at most 6 soldiers. A merge of more than 6 soldiers makes a mutant (§10.9). Every mix of the three types is allowed: 15 mixes of 4 soldiers, 21 of 5, and 28 of 6, for 83 units in total across all sizes. The same rules apply at every size: hit points and attacks add up, and resistance stacks per soldier. A unit of 4 or 5 soldiers has height 2, and a unit of 6 soldiers has height 3 (§5.5). Large units are written by soldier count, for example 2 Melee · 2 Magic · 2 Ranged.
+**Units of 4 to 6 soldiers.** A controllable unit holds at most 6 soldiers. A merge of more than 6 soldiers makes a mutant (§10.10). Every mix of the three types is allowed: 15 mixes of 4 soldiers, 21 of 5, and 28 of 6, for 83 units in total across all sizes. The same rules apply at every size: hit points and attacks add up, and resistance stacks per soldier. A unit of 4 or 5 soldiers has height 2, and a unit of 6 soldiers has height 3 (§5.5). Large units are written by soldier count, for example 2 Melee · 2 Magic · 2 Ranged.
 
 **Counters can beat larger units.** Up to 3 soldiers, every larger unit beats every smaller unit. From 4 soldiers up, a smaller unit of the right counter type can beat a larger one, because stacked resistance cuts damage faster than extra soldiers add it. Each extra resisting soldier multiplies the damage let through by 0.67, while one extra attacking soldier adds only \(\frac1n\) more damage. Example: 6 Magic against Melee units of each size:
 
@@ -1325,7 +1336,16 @@ Without siege brutes, the best field answer to 1 Melee · 1 Magic · 1 Ranged is
 
 Consequence: field merging lets an army reshape itself against what intelligence has seen, but the army stands unable to fight for twice the forging time, so merging in contact with the enemy is dangerous. Answers that need a siege brute must come from the combining center.
 
-## 10.9 Mutants
+## 10.9 Healing
+
+Damage to units stays until healed. Two things heal units:
+
+- **Hospital.** A building that heals units inside it.
+- **Spy as field medic.** A spy can heal units in the field (§12.6).
+
+Healing rates remain to be set.
+
+## 10.10 Mutants
 
 A merge of more than 6 soldiers, in the field or at the combining center, makes a mutant instead of a unit. The maker loses all control of it, and it turns against its maker.
 
@@ -1395,7 +1415,7 @@ The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Mag
 
 This creates a spatial investment and defensive trade-off.
 
-Siege brutes, units holding at least one soldier of each type, are forged only here, and they cost timber on top of food (§5.6). The combining center interface shows the intelligence recommendation (§10.7). A merge of more than 6 soldiers here also makes a mutant (§10.9).
+Siege brutes, units holding at least one soldier of each type, are forged only here, and they cost timber on top of food (§5.6). The combining center interface shows the intelligence recommendation (§10.7). A merge of more than 6 soldiers here also makes a mutant (§10.10).
 
 ## 11.3 University
 
@@ -1428,7 +1448,9 @@ Spies are specialized infiltration units rather than ordinary frontline combat u
 
 ## 12.2 Disguise
 
-The enemy sees a spy as one of the enemy's own workers. Other spies recognise the spy's true identity. A spy can therefore enter enemy territory and stay in the enemy base without being detected.
+The enemy sees a spy as one of the enemy's own workers. A spy can therefore enter enemy territory and stay in the enemy base without being detected.
+
+**Detection mode.** A spy set to detection mode inspects people one by one and recognises any spy it inspects. It walks up to each person in turn, either along the shortest route that visits them all or under the player's manual control. Spies are the only units that can recognise spies.
 
 **Sight.** A spy has a larger sight radius than a worker (§10.6). The spy's owner sees through the spy at the spy's full sight radius. The enemy, who takes the spy for a worker, sees through it only at a worker's sight radius. Enemy units the spy sees are counted in its owner's intelligence (§10.7).
 
@@ -1453,13 +1475,15 @@ Whether conversion is permanent, temporary, or reversible through counter-espion
 
 ## 12.4 Explosive sabotage
 
-Each newly produced spy starts with exactly three explosive charges.
+Each newly produced spy starts with a fixed volume of explosive, \(V_0\) cubic units. The spy divides it into charges of any size it chooses. The total of all charges a spy ever sets cannot exceed \(V_0\), and the explosive cannot be replenished: a new spy is the only way to get more.
 
-Each sabotage explosion consumes one charge.
+A charge is set in one of three ways:
 
-Charges cannot be replenished.
+- **Timed mine:** explodes after a delay the player sets.
+- **Proximity mine:** explodes when a unit comes within range.
+- **Instant detonation:** explodes at once.
 
-When a spy has used all three charges, it cannot perform further explosive sabotage. Producing another spy is the way to obtain another set of three charges.
+A larger charge does more damage. One large charge can bring a structure down at once; several small charges spread over more targets or more time.
 
 Explosives are used to sabotage enemy buildings, reducing their structural integrity to critical damage rather than necessarily destroying them outright.
 
@@ -1491,6 +1515,10 @@ The building retains its normal production rate and capacity. Conversion does no
 The building's underlying technology state remains associated with its original owner unless a separate rule grants access to it.
 
 The exact crystal cost, conversion duration, detection rules, and early termination conditions remain open.
+
+## 12.6 Field medic
+
+A spy can act as a field medic and heal units in the field (§10.9).
 
 ---
 
@@ -1791,7 +1819,7 @@ Otherwise, rewinding could restore the crystals used to initiate the rewind, all
 
 The crystal expenditure ledger must persist across rewinds within the match.
 
-Crystals a mutant eats (§10.9) count as spent, except that a rewind to a time before the mutant was made restores them.
+Crystals a mutant eats (§10.10) count as spent, except that a rewind to a time before the mutant was made restores them.
 
 ## 15.4 Opponent counterplay
 
@@ -1848,7 +1876,7 @@ Each player has at most one time tower. It stores the player's time crystals.
 - An enemy who builds a time tower on the ruins of a player's time tower wins those crystals along with the elimination (§5.8).
 - A player with no time tower stores crystals in city centers until there are enough to build one. City centers together hold at most the crystal cost of a time tower.
 - A player with no time tower cannot rewind or counter a rewind (§15.4). Crystals in city centers serve only to build the time tower.
-- A mutant that destroys a city center eats the crystals stored there, up to the number it needs (§10.9). It anchors the player's zone of control together with city centers (§5.8). A mutant that reaches it destroys it and eats every crystal stored there (§10.9). A player who builds a time tower on the ruins of an enemy's time tower wins the match (§5.8).
+- A mutant that destroys a city center eats the crystals stored there, up to the number it needs (§10.10). It anchors the player's zone of control together with city centers (§5.8). A mutant that reaches it destroys it and eats every crystal stored there (§10.10). A player who builds a time tower on the ruins of an enemy's time tower wins the match (§5.8).
 
 ---
 
@@ -1871,9 +1899,14 @@ The following building categories are established or proposed by the current des
 | University | The only research building; trains spies; stacks on top of the combining center (§11.3, §12.1) |
 | Glider launchpad top | Built on top of a tower; lets the tower build, store, and launch gliders, one stored per level of height (§13.6) |
 | Farm | Produces food |
-| Granary | Agricultural upgrades and food storage |
-| Mine | Extracts finite mineral deposits |
-| Smelter | Processes ore and provides mining and metal upgrades |
+| Granary | Agricultural upgrades; food storage up to its maximum |
+| Mine | Extracts finite metal ore deposits; storage maximum |
+| Quarry | Extracts stone; storage maximum |
+| Lapidary | Cuts and dresses stone; storage maximum |
+| Sawmill | Cuts timber; storage maximum |
+| Lumberyard | Stores timber; storage maximum |
+| Hospital | Heals units (§10.9) |
+| Smelter | Processes ore into metal; mining and metal upgrades; storage maximum |
 | Forestry farm or managed forest | Renewable timber production |
 | Sluice gate | Controls flow through a channel cell; holds water upstream when closed |
 
@@ -1984,7 +2017,7 @@ h(n)=1+0.4\,(n-1)
 
 for a unit of \(n\) soldiers, with the whole figure scaled to match, so the torso symbol grows too. Values are 1, 1.4, 1.8, 2.2, 2.6, and 3.0 levels for 1 to 6 soldiers. The step of 0.4 levels per soldier is provisional and needs testing at normal camera distance. The heights agree with the gate rule of §5.5: a unit whose figure fits under a gate passes at normal speed, and a taller one ducks or is blocked. A 6-soldier figure is exactly 3 levels tall and fits a height-3 gate.
 
-**Mutants.** A mutant (§10.9) is a naked, flesh-coloured, deformed figure, bristling with veins and lumps. It has no torso symbol and no player-coloured sleeves, because no player controls it. Its size follows \(h(n)\), so a mutant is taller than any controllable unit.
+**Mutants.** A mutant (§10.10) is a naked, flesh-coloured, deformed figure, bristling with veins and lumps. It has no torso symbol and no player-coloured sleeves, because no player controls it. Its size follows \(h(n)\), so a mutant is taller than any controllable unit.
 
 **Symbol colour.** The three base types are the paint primaries:
 
@@ -2313,7 +2346,9 @@ The temporal system should be designed early, even if implemented after the init
 - Implement spy sight and the enemy control switch.
 - Implement spy detection.
 - Implement unit conversion.
-- Implement three-charge explosive inventory.
+- Implement the spy explosive volume, charge sizes, and timed, proximity, and instant charges.
+- Implement spy detection mode and field medic healing.
+- Implement hospitals.
 - Implement sabotage.
 - Implement three-spy coordinated building conversion.
 - Implement temporary enemy-building production.
@@ -2386,7 +2421,7 @@ The following details need to be settled before the specification becomes a fina
 
 - What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
 - How long does the combining center take to forge each unit, which sets field merge time (§10.8)?
-- Derive the mutant's damage taken (25% provisional) from a target, such as the share of mutants that reach the maker's time tower against a given defence (§10.9).
+- Derive the mutant's damage taken (25% provisional) from a target, such as the share of mutants that reach the maker's time tower against a given defence (§10.10).
 - What is the crystal cost of a time tower, which also caps crystal storage in city centers (§15.7)?
 - What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
 - Does the intelligence count start when the technology is researched, or does it include units seen before (§10.7)?
@@ -2395,6 +2430,10 @@ The following details need to be settled before the specification becomes a fina
 ## Production and research
 
 - How much does each wild source hold, and does any of it regrow (§8.1)?
+- What is each resource building's storage maximum, and where are resources stored before a player has any of them (§8.1)?
+- Do workers still drop all resources at a city center, or at the resource's own buildings (§5.8, §8.1)?
+- What is a spy's explosive volume \(V_0\), and how does charge size set damage (§12.4)?
+- How fast do hospitals and field medics heal (§10.9)?
 - Does a player who loses the university go back to researching at city centers?
 - What does the university research besides building types? Upgrades that change one type's hit points or damage would break the fight balance of §10; upgrades to training and merging speed, sight, movement, or cost do not.
 
