@@ -1356,17 +1356,15 @@ The production architecture includes:
 4. Combining center.
 5. University.
 
-Each base production building produces its associated unit type.
+Each base production building produces its associated unit type. A base production building is a barracks tube: a tube-shaped building that can connect to a face of the combining center (§11.2).
 
 ## 11.2 Combining center
 
 The combining center produces combined units.
 
-To use the combination system, players must construct the base-type production buildings around the combining center.
+The combining center is a hexagon. Each of its six faces takes one barracks tube (§11.1), connected directly to that face. The center has slots for two tubes of each type: two Melee, two Ranged, and two Magic. A full center therefore holds six tubes in the proportions of 2 Melee · 2 Magic · 2 Ranged, the unit whose symbol is the same black hexagon (§18.2).
 
-The buildings must satisfy a defined spatial connection requirement, such as adjacency, a construction radius, or a valid building connection.
-
-Production buildings can produce their base units without being connected to the combining center. They cannot participate in combination until the required arrangement exists.
+Barracks tubes can produce their base units without being connected to the combining center. A tube's soldiers can be combined only while the tube is connected to a face.
 
 This creates a spatial investment and defensive trade-off.
 
@@ -1848,12 +1846,12 @@ The following building categories are established or proposed by the current des
 | Tower | Defense, range, worker housing, garrison, glider launch |
 | Wall | Surface and underground fortification |
 | Gate | Opening in a wall; its height limits which unit sizes pass and at what speed; costs as much as a tower of equal height |
-| Melee production building | Produces Melee units |
-| Ranged production building | Produces Ranged units |
-| Magic production building | Produces Magic units |
+| Melee barracks tube | Produces Melee units; connects to a combining center face |
+| Ranged barracks tube | Produces Ranged units; connects to a combining center face |
+| Magic barracks tube | Produces Magic units; connects to a combining center face |
 | City center | Anchors the zone of control (§5.8) |
 | Time tower | Stores time crystals; anchors the zone of control; its ruins are the victory site (§5.8, §15.7) |
-| Combining center | Produces combined units; only place to forge siege brutes |
+| Combining center | Hexagon with six faces, each taking one barracks tube, two of each type; produces combined units; only place to forge siege brutes |
 | University | General technology research |
 | Melee research wing | Melee combat upgrades |
 | Ranged research wing | Ranged combat upgrades |
@@ -2268,7 +2266,7 @@ The temporal system should be designed early, even if implemented after the init
 
 - Implement three base production buildings.
 - Implement combining center.
-- Implement production-complex spatial requirements.
+- Implement the hexagonal combining center with six barracks-tube faces, two of each type.
 - Implement university.
 - Implement unit-specific research wings.
 - Implement combined-unit research.
@@ -2387,7 +2385,9 @@ The following details need to be settled before the specification becomes a fina
 
 ## Production and research
 
-- What is the exact spatial requirement for base production buildings around the combining center?
+- Is each face of the combining center fixed to one type, for example alternating Melee, Magic, Ranged around the hexagon, or can any face take any type up to two of each (§11.2)?
+- Does a second tube of the same type on one center make that type faster to produce or combine?
+- Where does the combining-center research wing attach when all six faces hold tubes (§11.4)?
 - Must all three base production buildings be connected, or can the combining center operate with a subset?
 - Are research wings built as attached modules or separate adjacent structures?
 - What are the university's general technology categories?
