@@ -1852,21 +1852,21 @@ Each player has at most one time tower. It stores the player's time crystals.
 
 # 16. BUILDING AND INFRASTRUCTURE CATALOG
 
-The following building categories are established or proposed by the current design.
+The following building categories are established or proposed by the current design. Every type except the city center must be researched before it can be built (§11.3).
 
 | Building | Primary function |
 |---|---|
-| Tower | Defense, range, worker housing, garrison, glider launch |
+| Tower | Defense, range, sight, garrison, glider launch; houses population of its height plus one (§4.4) |
 | Wall | Surface and underground fortification |
 | Gate | Opening in a wall; its height limits which unit sizes pass and at what speed; costs as much as a tower of equal height |
 | Melee barracks | Yellow square building; produces Melee units |
 | Ranged barracks | Cyan triangular building; produces Ranged units |
 | Magic barracks | Magenta circular building; produces Magic units |
 | Tube | Passage connecting a barracks to a combining center face; carries units into the center |
-| City center | Anchors the zone of control (§5.8) |
+| City center | Anchors the zone of control; trains workers; drop-off point for all resources; houses population; stores crystals before a time tower exists; researches until a university exists; the only building that needs no research (§5.8, §11.3) |
 | Time tower | Stores time crystals; anchors the zone of control; its ruins are the victory site (§5.8, §15.7) |
 | Combining center | Black hexagon; each face connects by a tube to one barracks, two of each type; university stacks on top; produces combined units; only place to forge siege brutes |
-| University | General technology research |
+| University | The only research building; stacks on top of the combining center (§11.3) |
 | Farm | Produces food |
 | Granary | Agricultural upgrades and food storage |
 | Mine | Extracts finite mineral deposits |
