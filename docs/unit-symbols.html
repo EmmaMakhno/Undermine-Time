@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit colour and shape key</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap">
+<style>
+/* VOICE: plain game-design reference, read on a phone.
+   IDEA: a colour-mixing triangle, like a painter's mixing chart.
+   PICTURE: all 28 six-soldier units placed by their mix, corners Melee / Magic / Ranged.
+   COLOUR and TYPE: warm grey ground so white brutes read; Rubik.
+   LAYOUT: title, big triangle, rule, then the smaller sizes in a wrapping row. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5e0,#16161a);--ink:light-dark(#17171b,#ecebe8);--mute:light-dark(#55534f,#a9a7a2);--panel:light-dark(#f6f4f1,#202026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 8px}
+p{margin:6px 0;max-width:68ch}
+.mute{color:var(--mute);font-size:14px}
+.fig{position:relative;width:100%;aspect-ratio:1/0.92;max-width:640px;margin:8px auto 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:var(--panel);border-radius:10px;padding:10px 10px 6px}
+.card .fig{aspect-ratio:1/0.92;margin:0}
+.card b{font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:12px}
+.rules div{background:var(--panel);border-radius:10px;padding:12px 14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.seg button.sz{min-width:44px;padding:0}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid #0a7cff;outline-offset:2px}
+body:not(.cmy) .m-cmy,body:not(.sets) .m-sets,body:not(.light) .m-light,body.light .m-hex{display:none}
+body.cmy .m-rgb{display:none}
+.chip{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;border:1px solid var(--ink)}
+</style>
+</head>
+<body class="cmy">
+<div class="band">
+<h1>Colour and shape show what a unit is made of</h1>
+<p><span class="m-cmy">Melee is a yellow diamond (a square standing on its corner), Magic a magenta circle, Ranged a cyan triangle pointing down.</span><span class="m-rgb">Melee is a red diamond (a square standing on its corner), Magic a blue circle, Ranged a green triangle pointing down.</span> The buttons switch between colour systems. A combined unit mixes the colours and shapes in proportion to its soldiers. Each unit sits at its mix in the triangle; labels read Melee · Magic · Ranged.</p>
+<div class="seg" role="group" aria-label="Colour system"><button id="bCmy" aria-pressed="true">Paint: CMY mains</button><button id="bSets" aria-pressed="false">Light, black centre</button><button id="bLight" aria-pressed="false">Light, white centre</button></div>
+<div class="seg" role="group" aria-label="Soldiers per unit"><button class="sz" data-n="1" aria-pressed="false">1</button><button class="sz" data-n="2" aria-pressed="false">2</button><button class="sz" data-n="3" aria-pressed="false">3</button><button class="sz" data-n="4" aria-pressed="false">4</button><button class="sz" data-n="5" aria-pressed="false">5</button><button class="sz" data-n="6" aria-pressed="true">6</button></div>
+<h2 id="cap" style="margin-top:14px">6 soldiers: 28 units</h2>
+<div class="fig"><svg id="big" role="img" aria-label="Triangle of units of the chosen size"></svg></div>
+
+<div class="rules">
+<div><b>Colour</b><p class="m-cmy">Cyan, magenta and yellow mixed like paint in the soldiers' proportions: each type removes one colour of light. Two types give the in-between colour: <span class="chip" style="background:#0f0"></span> Melee-ranged green, <span class="chip" style="background:#f00"></span> Melee-magic red, <span class="chip" style="background:#00f"></span> Magic-ranged blue. All three give black, so complete Melee-Magic-Ranged sets darken a unit by the paint rule itself, and 1·1·1 and 2·2·2 are black.</p><p class="m-rgb">Red, green and blue light mixed in the soldiers' proportions. Two types give the in-between colour: <span class="chip" style="background:#ff0"></span> Melee-ranged yellow, <span class="chip" style="background:#f0f"></span> Melee-magic magenta, <span class="chip" style="background:#0ff"></span> Magic-ranged cyan. <span class="m-light">All three give white, so every siege brute is pale.</span><span class="m-sets">The soldiers that form complete Melee-Magic-Ranged sets darken the colour; the rest set the hue. A unit made only of complete sets, 1·1·1 or 2·2·2, is black, and every siege brute is dark.</span></p></div>
+<div><b>Shape</b><p>The Melee-to-Ranged share sets the outline from diamond to downward triangle, through a kite: the left and right points rise as Ranged grows, while the top and bottom points stay fixed. The Magic share rounds that outline toward a circle.<span class="m-hex"> The share of soldiers in complete sets pulls the outline toward a hexagon, so 1·1·1 and 2·2·2 are hexagons.</span></p></div>
+<div><b>Who beats whom</b><p>On the colour wheel red → yellow → green → cyan → blue → magenta, each colour beats the one a third of the wheel behind it.</p><p class="m-cmy">Singles: cyan Ranged beats yellow Melee, yellow Melee beats magenta Magic, magenta Magic beats cyan Ranged. Duals: green beats red, red beats blue, blue beats green.</p><p class="m-rgb">Singles: green Ranged beats red Melee, red Melee beats blue Magic, blue Magic beats green Ranged. Duals: yellow beats magenta, magenta beats cyan, cyan beats yellow.</p></div>
+</div>
+
+<h2>All sizes</h2>
+<p class="mute">Same triangle for each size; tap one to show it large above. Size is shown here by scale; in the game it is the unit's height.</p>
+<div class="row" id="small"></div>
+</div>
+
+<script>
+{
+const T=[['Melee',[1,0,0]],['Magic',[0,0,1]],['Ranged',[0,1,0]]];
+let mode='cmy';
+function split(m,g,r){const k=Math.min(m,g,r),n=m+g+r;return mode!='light'?{b:3*k/n,m:m-k,g:g-k,r:r-k}:{b:0,m,g,r}}
+function colour(m,g,r){if(mode=='cmy'){const mx=Math.max(m,g,r),c=[1-r/mx,1-g/mx,1-m/mx].map(v=>Math.max(18,Math.round(255*v)));return `rgb(${c[0]},${c[1]},${c[2]})`}const q=split(m,g,r);if(q.b>=1)return 'rgb(18,18,20)';const mx=Math.max(q.m,q.g,q.r),f=255*(1-q.b);const c=[q.m/mx,q.r/mx,q.g/mx].map(v=>Math.round(f*v));return `rgb(${c[0]},${c[1]},${c[2]})`}
+function colourOld(m,g,r){const mx=Math.max(m,g,r);const c=[m/mx,r/mx,g/mx].map(v=>Math.round(255*v));return `rgb(${c[0]},${c[1]},${c[2]})`}
+function outline(m0,g0,r0){
+  const q=split(m0,g0,r0), hb=q.b, sum=q.m+q.g+q.r;
+  const m=sum?q.m:1,g=sum?q.g:1,r=sum?q.r:1;
+  const w=(m+r)?m/(m+r):0.5, ys=1-w;
+  const P=[[0,1],[1,ys],[0,-1],[-1,ys]];
+  const t=g/(m+g+r), R=1.08, pts=[];
+  for(let i=0;i<72;i++){
+    const a=i/72*2*Math.PI, dx=Math.cos(a), dy=Math.sin(a); let best=9;
+    for(let k=0;k<P.length;k++){
+      const [x1,y1]=P[k],[x2,y2]=P[(k+1)%P.length], ex=x2-x1, ey=y2-y1, den=dx*ey-dy*ex;
+      if(Math.abs(den)<1e-9)continue;
+      const s=(x1*ey-y1*ex)/den, u=(x1*dy-y1*dx)/den;
+      if(s>0&&u>=-1e-9&&u<=1+1e-9&&s<best)best=s;
+    }
+    let rr=(1-t)*best+t*R;
+    if(hb>0){const Rh=1.12,ap=Rh*Math.cos(Math.PI/6),d=a-Math.PI/2,ph=((d%(Math.PI/3))+Math.PI/3)%(Math.PI/3)-Math.PI/6;rr=(1-hb)*rr+hb*ap/Math.cos(ph)}
+    pts.push([rr*dx,-rr*dy]);
+  }
+  return pts;
+}
+function path(m,g,r,cx,cy,sz){return 'M'+outline(m,g,r).map(([x,y])=>`${(cx+x*sz).toFixed(1)},${(cy+y*sz).toFixed(1)}`).join('L')+'Z'}
+function units(n){const u=[];for(let m=n;m>=0;m--)for(let g=n-m;g>=0;g--)u.push([m,g,n-m-g]);return u}
+function tri(svg,n,opt){
+  const W=svg.clientWidth,H=svg.clientHeight; if(!W)return;
+  const pad=W*0.08, step=(W-2*pad)/Math.max(n,1);
+  const sz=(opt.labels?step*0.3:Math.min(step*0.3,W*0.06))*(opt.scale||1);
+  const fs=W<480?10:12, bot=H-sz-(opt.labels?fs+10:8), top=sz+6;
+  const L=[pad,bot],Rt=[W-pad,bot],Tp=[W/2,top];
+  let s='';
+  if(opt.labels)s+=`<path d="M${L}L${Rt}L${Tp}Z" fill="none" stroke="currentColor" stroke-opacity=".18"/>`;
+  for(const [m,g,r] of units(n)){
+    const x=(m*L[0]+r*Rt[0]+g*Tp[0])/n, y=(m*L[1]+r*Rt[1]+g*Tp[1])/n;
+    s+=`<path d="${path(m,g,r,x,y,sz)}" fill="${colour(m,g,r)}" stroke="currentColor" stroke-width="1.3"><title>${m} Melee · ${g} Magic · ${r} Ranged</title></path>`;
+    if(opt.labels){
+      const name=m==n?n+' Melee':r==n?n+' Ranged':g==n?n+' Magic':`${m}·${g}·${r}`;
+      const lx=g==n?x+sz*1.25:x, ly=g==n?y+4:y+sz+fs+2, an=g==n?'start':'middle';
+      s+=`<text x="${lx}" y="${ly}" text-anchor="${an}" font-size="${fs}" font-weight="${name.length>6?600:400}" fill="currentColor" opacity=".8">${name}</text>`;
+    }
+  }
+  svg.innerHTML=s;
+}
+const big=document.getElementById('big');
+let N=6;
+const drawAll=()=>{tri(big,N,{labels:true});for(let n=1;n<=6;n++){const e=document.getElementById('t'+n);if(e)tri(e,n,{scale:0.55+0.09*n})}};
+const ro=new ResizeObserver(()=>tri(big,N,{labels:true}));ro.observe(big);
+const bS=document.getElementById('bSets'),bL=document.getElementById('bLight'),bC=document.getElementById('bCmy');
+const setMode=v=>{mode=v;document.body.className=v;bS.setAttribute('aria-pressed',v=='sets');bC.setAttribute('aria-pressed',v=='cmy');bL.setAttribute('aria-pressed',v=='light');drawAll()};
+bS.addEventListener('click',()=>setMode('sets'));bC.addEventListener('click',()=>setMode('cmy'));bL.addEventListener('click',()=>setMode('light'));
+const box=document.getElementById('small');
+box.innerHTML=[1,2,3,4,5,6].map(n=>`<div class="card" data-n="${n}" role="button" tabindex="0" style="cursor:pointer"><b>${n} soldier${n>1?'s':''}</b><div class="fig"><svg id="t${n}" role="img" aria-label="${n}-soldier units"></svg></div></div>`).join('');
+const ro2=new ResizeObserver(()=>{for(let n=1;n<=6;n++)tri(document.getElementById('t'+n),n,{scale:0.55+0.09*n})});
+for(let n=1;n<=6;n++)ro2.observe(document.getElementById('t'+n));
+const cnt=n=>(n+1)*(n+2)/2, cap=document.getElementById('cap');
+const pick=(n,scroll)=>{N=n;cap.textContent=`${n} soldier${n>1?'s':''}: ${cnt(n)} units`;for(const b of document.querySelectorAll('.sz'))b.setAttribute('aria-pressed',b.dataset.n==n);tri(big,N,{labels:true});if(scroll)cap.scrollIntoView({behavior:'smooth'})};
+for(const b of document.querySelectorAll('.sz'))b.addEventListener('click',()=>pick(+b.dataset.n));
+for(const c of document.querySelectorAll('.card')){c.addEventListener('click',()=>pick(+c.dataset.n,true));c.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(+c.dataset.n,true)}})}
+}
+</script>
+</body>
+</html>

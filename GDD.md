@@ -1957,9 +1957,39 @@ Examples:
 - Magic: distinctive headpiece, staff, or energy effect.
 - Combined units: recognizable combinations of their component types.
 - Workers: visibly distinct from soldiers.
-- Spies: visually disguised as ordinary faction units to enemy observers.
+- Spies: seen by the enemy as the enemy's own workers (§12.2).
 
 At normal RTS zoom levels, silhouette and color are more important than detailed faces or clothing.
+
+**Type symbol.** Every soldier unit is a human figure that carries a symbol on the front and the back of its torso, drawn as large as the torso allows. The symbol's colour and shape state the unit's make-up, so a player reads any of the 83 units at a glance. Every symbol has a dark outline. Workers carry no symbol, so a spy passing as a worker carries none either.
+
+**Symbol colour.** The three base types are the paint primaries:
+
+| Type | Colour | Shape |
+|---|---|---|
+| Melee | Yellow | Diamond: a square standing on a corner, with points up, down, left, and right |
+| Magic | Magenta | Circle |
+| Ranged | Cyan | Triangle pointing down |
+
+A combined unit mixes the colours as paint mixes: each type removes one colour of light. With \(m\), \(g\), and \(r\) the numbers of Melee, Magic, and Ranged soldiers and \(M\) the largest of the three, the symbol's red, green, and blue light levels, from 0 to 1, are
+
+\[
+\text{red}=1-\frac{r}{M},\qquad \text{green}=1-\frac{g}{M},\qquad \text{blue}=1-\frac{m}{M}
+\]
+
+Two types give the colour between them: Melee-ranged green, Melee-magic red, Magic-ranged blue. All three give black, so 1 · 1 · 1 and 2 · 2 · 2 are black and every siege brute is dark.
+
+The colour wheel then shows who beats whom: each colour beats the colour one third of the wheel behind it, on the wheel red, yellow, green, cyan, blue, magenta. Cyan Ranged beats yellow Melee, yellow Melee beats magenta Magic, and magenta Magic beats cyan Ranged. Among duals, green beats red, red beats blue, and blue beats green.
+
+Melee and Ranged, which counter each other, differ along the blue-yellow direction, which red-green colour blindness preserves.
+
+**Symbol shape.** The shape is built in three steps. First remove the complete Melee-Magic-Ranged sets: \(k\) is the smallest of \(m\), \(g\), and \(r\), and \(m'=m-k\), \(g'=g-k\), \(r'=r-k\) are the soldiers left over.
+
+1. **Kite.** The leftover Melee and Ranged soldiers set a four-pointed outline with points at \((0,1)\), \((1,y)\), \((0,-1)\), and \((-1,y)\), where \(y=r'/(m'+r')\). All Melee gives the diamond (\(y=0\)); all Ranged gives the downward triangle (\(y=1\)); a mix gives a kite whose side points rise as Ranged grows.
+2. **Rounding.** The leftover Magic share \(t=g'/(m'+g'+r')\) moves the outline toward a circle: in every direction from the centre, the outline's distance is \((1-t)\) times the kite's distance plus \(t\) times the circle's.
+3. **Hexagon.** The share of soldiers in complete sets, \(h=3k/(m+g+r)\), moves the outline the same way toward a regular hexagon with points up and down. 1 · 1 · 1 and 2 · 2 · 2 have \(h=1\) and are perfect hexagons.
+
+So Melee-ranged units are kites, Melee-magic units rounded diamonds, Magic-ranged units rounded triangles, and siege brutes lean toward the hexagon. Colour and shape both come from three soldier counts through two formulas, so all 83 symbols need no hand-drawn art. `docs/unit-symbols.html` draws every symbol by size; open it in a browser, where its first colour system is this one.
 
 ## 18.3 Buildings
 
@@ -1983,7 +2013,9 @@ Sluice gates should show their open or closed state and the water level on each 
 
 ## 18.4 Terrain
 
-Terrain should use a stylized material system with clearly distinguishable states:
+**Ground is greyscale by elevation.** The ground's lightness states its elevation: darkest grey at the lowest level, \(Z=-7\), and lightest grey at the highest, \(Z=+7\), in 15 even steps (§3.1). Neither end is pure black or white. Hue is left to the unit symbols, so coloured symbols stand out on any ground, and their dark outlines keep them readable on light ground.
+
+Within that grey, terrain should use a stylized material system with clearly distinguishable states, shown by surface pattern rather than hue:
 
 - Ordinary ground.
 - Soil.
@@ -2384,6 +2416,14 @@ The following details need to be settled before the specification becomes a fina
 - What happens to a defeated player's units?
 - Will different match types use different victory conditions?
 
+## Graphics
+
+- How is each player's identity shown, now that symbol colour shows unit type? One option is the figure's body or clothing in the player's colour behind the torso symbol.
+- 1 Melee and 2 Melee have the same symbol and the same height (§5.5). Does the figure's build grow with its soldier count so they can be told apart?
+- Are both 1 · 1 · 1 and 2 · 2 · 2 perfect hexagons, or only 2 · 2 · 2 (§18.2)?
+- What do mutants look like (§10.9)?
+- Does water keep a colour on greyscale ground, or show only by pattern and shine (§18.4)?
+
 ---
 
 # 22. GAME IDENTITY AND DESIGN SUMMARY
@@ -2412,6 +2452,7 @@ Its defining systems are interconnected:
 - Recycling recovers materials with losses.
 - Production buildings and research wings determine military capabilities.
 - Combining centers create stronger hybrid units and are the only place to forge siege brutes.
+- Each soldier unit wears a torso symbol whose paint-mixed colour and blended shape state its make-up, on greyscale ground that grows lighter with elevation.
 - Units merge in the field at twice the forging time, guided by intelligence. Units also split. A merge of more than 6 soldiers makes a hard-to-kill mutant that crosses any terrain and smashes its way home to destroy its maker's city centers and time tower.
 - City centers and the time tower anchor a zone of control. A player who loses them all opens their land to enemy building, and an enemy who builds a time tower on the ruins of theirs eliminates them.
 - Three base types form a cycle: Ranged beats Melee, Melee beats Magic, Magic beats Ranged. Each type resists the damage of the type it beats.
