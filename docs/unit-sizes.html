@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit size steps</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap">
+<style>
+/* VOICE: plain test sheet for one visual decision.
+   IDEA: a line-up wall, figures standing against level marks.
+   PICTURE: units of 1 to 6 soldiers side by side on grey ground, at three camera distances.
+   COLOUR and TYPE: greyscale ground and page, colour only on symbols and sleeves; Rubik.
+   LAYOUT: controls, then one band per camera distance. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5e0,#16161a);--ink:light-dark(#17171b,#ecebe8);--mute:light-dark(#55534f,#a9a7a2);--panel:light-dark(#f6f4f1,#202026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,4vw,44px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:20px;line-height:1.2;margin:0 0 6px}
+.pin{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0 2px}
+.seg.one{margin:0;gap:6px}.seg.one button{padding:0 10px}
+#normal .stage{margin-top:4px;padding:6px}
+#info{margin:4px 0 0;font-size:13px}
+h2{font-size:19px;margin:22px 0 4px}
+p{margin:6px 0;max-width:68ch}
+.mute{color:var(--mute);font-size:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.seg span{font-weight:600;font-size:15px;min-width:5.5em}
+.seg button{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid #0a7cff;outline-offset:2px}
+.stage{background:var(--panel);border-radius:10px;padding:10px;margin-top:6px;overflow-x:auto}
+.stage svg{display:block}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Can you tell each size from the next?</h1>
+<div class="pin">
+<div class="seg one" role="group" aria-label="Growth"></div>
+<div id="normal"></div>
+<p id="info" class="mute"></p>
+</div>
+<div class="seg" role="group" aria-label="Unit type"><span>Type</span></div>
+<div class="seg" role="group" aria-label="Arrangement"><span>Order</span></div>
+<div id="out"></div>
+<p>Every option keeps three rules. The 1-soldier figure starts at the height on the button. The 2-soldier figure is taller by exactly one of its own heads (0.24 of its height, so h(2) = h(1)/0.76). The 6-soldier figure is exactly 3 levels tall, the gate height, and every jump after that is at least 11%. The red dashed lines over figures 1 and 2 mark the top of the 1-soldier head and one 2-soldier head above it.</p>
+<p>From soldier 2 on, the percentage jumps fall by an equal amount at each step and end at exactly 11% for 5→6. A taller start leaves less height to share among those four jumps. The rules allow starts up to 1.50; this page shows 1.27 to 1.35 in steps of 0.02.</p>
+<p class="mute">Camera distances are illustrative: 46, 34, and 20 screen pixels per wall level before the camera's tilt shortens heights to 82%.</p>
+</div>
+<script>
+{
+const pw=p=>n=>1+2*(n**p-1)/(6**p-1);
+const sat=(g)=>n=>1+2*(1-g(n-1))/(1-g(5));
+const Hn=n=>{let t=0;for(let i=1;i<=n;i++)t+=1/i;return t};
+const PHI=(1+Math.sqrt(5))/2;
+const efit=h1=>{const h2=h1/0.76,d=h2-h1,r=(3-h1)/d;let lo=0.05,hi=5;const f=x=>1+x+x*x+x**3+x**4-r;for(let k=0;k<200;k++){const m=(lo+hi)/2;if(f(lo)*f(m)<=0)hi=m;else lo=m}const x=(lo+hi)/2,b=d/(x-1),a=h1-b;return n=>a+b*x**(n-1)};
+const fit=h1=>{const h2=h1/0.76,t=3/h2,P=c=>(1.11+3*c)*(1.11+2*c)*(1.11+c)*1.11-t;let lo=0,hi=1;for(let k=0;k<200;k++){const m=(lo+hi)/2;if(P(lo)*P(m)<=0)hi=m;else lo=m}const c=P(0)<0?(lo+hi)/2:0,h=[h1,h2];for(const r of [1.11+3*c,1.11+2*c,1.11+c,1.11])h.push(h[h.length-1]*r);return n=>h[n-1]};
+const steps=[1.28].map(h1=>['Start '+h1.toFixed(2),fit(h1)]), types=[['Melee',[1,0,0]],['Magic',[0,1,0]],['Ranged',[0,0,1]],['Brute',[1,1,1]]];
+const zooms=[['Close',46],['Far',20]];
+let step=0, type=0, order='line';
+function colour(m,g,r){const M=Math.max(m,g,r);const c=[1-r/M,1-g/M,1-m/M].map(v=>Math.max(18,Math.round(255*v)));return `rgb(${c})`}
+function outline(m0,g0,r0){
+  const k=Math.min(m0,g0,r0),n=m0+g0+r0,hb=3*k/n;let m=m0-k,g=g0-k,r=r0-k;if(!(m+g+r)){m=g=r=1}
+  const w=(m+r)?m/(m+r):0.5,ys=1-w,P=[[0,1],[1,ys],[0,-1],[-1,ys]],t=g/(m+g+r),pts=[];
+  for(let i=0;i<48;i++){const a=i/48*2*Math.PI,dx=Math.cos(a),dy=Math.sin(a);let best=9;
+    for(let j=0;j<4;j++){const[x1,y1]=P[j],[x2,y2]=P[(j+1)%4],ex=x2-x1,ey=y2-y1,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)continue;
+      const s=(x1*ey-y1*ex)/den,u=(x1*dy-y1*dx)/den;if(s>0&&u>=-1e-9&&u<=1+1e-9&&s<best)best=s}
+    let rr=(1-t)*best+t*1.08;
+    if(hb>0){const ap=1.12*Math.cos(Math.PI/6),d=a-Math.PI/2,ph=((d%(Math.PI/3))+Math.PI/3)%(Math.PI/3)-Math.PI/6;rr=(1-hb)*rr+hb*ap/Math.cos(ph)}
+    pts.push([rr*dx,-rr*dy])}
+  return pts}
+function comp(n){const b=types[type][1];if(type<3)return b.map(v=>v*n);const k=Math.floor(n/3),x=n-3*k;return [k+(x>0),k+(x>1),k]}
+function face(x,y,r,st,sw){
+  const k=r/10;let f='';
+  f+=`<ellipse cx="${x-r*0.98}" cy="${y+k}" rx="${k*1.6}" ry="${k*2.6}" fill="#c9a58a" stroke="${st}" stroke-width="${sw*0.6}"/>`;
+  f+=`<ellipse cx="${x+r*0.98}" cy="${y+k}" rx="${k*1.6}" ry="${k*2.6}" fill="#c9a58a" stroke="${st}" stroke-width="${sw*0.6}"/>`;
+  f+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#d9b89a" stroke="${st}" stroke-width="${sw}"/>`;
+  f+=`<path d="M${x-r*0.98},${y-k*1.5} Q${x-r*0.9},${y-r*1.15} ${x},${y-r*1.08} Q${x+r*0.9},${y-r*1.15} ${x+r*0.98},${y-k*1.5} Q${x+r*0.5},${y-k*6.2} ${x-k*1},${y-k*5.4} Q${x-r*0.6},${y-k*5.6} ${x-r*0.98},${y-k*1.5}Z" fill="#3b2a1f"/>`;
+  for(const sx of [-1,1]){const ex=x+sx*k*3.6,ey=y-k*0.6;
+    f+=`<path d="M${ex-k*2},${ey-k*2.6} Q${ex},${ey-k*3.6} ${ex+k*2},${ey-k*2.4}" fill="none" stroke="#2a1d14" stroke-width="${k*0.9}" stroke-linecap="round"/>`;
+    f+=`<ellipse cx="${ex}" cy="${ey}" rx="${k*1.9}" ry="${k*1.25}" fill="#fff" stroke="${st}" stroke-width="${k*0.3}"/>`;
+    f+=`<circle cx="${ex}" cy="${ey}" r="${k*0.95}" fill="#3d6e8f"/><circle cx="${ex}" cy="${ey}" r="${k*0.45}" fill="#111"/><circle cx="${ex+k*0.35}" cy="${ey-k*0.35}" r="${k*0.22}" fill="#fff"/>`;
+    f+=`<circle cx="${x+sx*k*5}" cy="${y+k*3}" r="${k*1.4}" fill="#e08f80" opacity=".45"/>`}
+  f+=`<path d="M${x},${y-k*0.4} L${x-k*1.1},${y+k*2.6} Q${x},${y+k*3.2} ${x+k*0.9},${y+k*2.7}" fill="none" stroke="#9b6e52" stroke-width="${k*0.5}" stroke-linecap="round"/>`;
+  f+=`<path d="M${x-k*2.8},${y+k*5} Q${x},${y+k*6.6} ${x+k*2.8},${y+k*5}" fill="#8a3b33" stroke="#5a2620" stroke-width="${k*0.4}"/>`;
+  f+=`<path d="M${x-k*2.2},${y+k*5.3} Q${x},${y+k*5.8} ${x+k*2.2},${y+k*5.3}" fill="none" stroke="#fff" stroke-width="${k*0.5}"/>`;
+  return f}
+function figure(x,base,h,L,cnt){
+  const H=h*L*0.82,u=H/10,cx=x;let s='';const sl='#d0421b',skin='#c9b8a6',stroke='#17171b',sw=Math.max(0.6,u*0.12);
+  const leg=4.2*u,tor=3.6*u,head=1.2*u,tw=3.4*u;
+  const ty=base-leg-tor;
+  s+=`<rect x="${cx-tw*0.42}" y="${base-leg}" width="${tw*0.36}" height="${leg}" rx="${u*0.4}" fill="${sl}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  s+=`<rect x="${cx+tw*0.06}" y="${base-leg}" width="${tw*0.36}" height="${leg}" rx="${u*0.4}" fill="${sl}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  s+=`<rect x="${cx-tw/2-u*1.1}" y="${ty+u*0.3}" width="${u*1.1}" height="${tor*0.95}" rx="${u*0.5}" fill="${sl}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  s+=`<rect x="${cx+tw/2}" y="${ty+u*0.3}" width="${u*1.1}" height="${tor*0.95}" rx="${u*0.5}" fill="${sl}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  s+=`<rect x="${cx-tw/2}" y="${ty}" width="${tw}" height="${tor}" rx="${u*0.5}" fill="#8f8a84" stroke="${stroke}" stroke-width="${sw}"/>`;
+  s+=face(cx,ty-head,head,stroke,sw);
+  const [m,g,r]=cnt,sz=Math.min(tw,tor)*0.42,sy=ty+tor/2;
+  s+=`<path d="M${outline(m,g,r).map(([a,b])=>`${(cx+a*sz).toFixed(1)},${(sy+b*sz).toFixed(1)}`).join('L')}Z" fill="${colour(m,g,r)}" stroke="${stroke}" stroke-width="${Math.max(0.8,sw*1.4)}"/>`;
+  return `<ellipse cx="${cx}" cy="${base}" rx="${tw*0.8}" ry="${tw*0.3}" fill="#000" opacity=".28"/>`+s}
+function scene(L){
+  const f=steps[step][1], hs=[1,2,3,4,5,6].map(f), gap=L*0.3, v=0.82;
+  const seq=order=='line'?[1,2,3,4,5,6]:[4,1,6,3,5,2];
+  const ws=seq.map(n=>hs[n-1]*L*0.5); const W=Math.max(ws.reduce((a,b)=>a+b,0)+gap*7, 320);
+  const maxH=Math.max(...hs,3)*L*v, wallBase=maxH+L*0.35+22, base=wallBase+L*0.12, Hs=base+L*0.75;
+  let s='';
+  // ground: isometric diamond grid
+  const D=L*1.1; s+=`<rect x="0" y="${wallBase}" width="${W}" height="${Hs-wallBase}" fill="#7a7a7a"/>`;
+  for(let i=-Math.ceil(Hs/D)*2;i<W/D+Hs/D*2;i++){const x0=i*D;s+=`<line x1="${x0}" y1="${wallBase}" x2="${x0+(Hs-wallBase)*2}" y2="${Hs}" stroke="#8c8c8c"/><line x1="${x0}" y1="${wallBase}" x2="${x0-(Hs-wallBase)*2}" y2="${Hs}" stroke="#8c8c8c"/>`}
+  // stepped wall: 1, 2, 3 levels
+  const seg=W/3, th=L*0.35;
+  [1,2,3].forEach((lv,i)=>{const x=i*seg,h=lv*L*v;
+    s+=`<rect x="${x}" y="${wallBase-h-th}" width="${seg}" height="${th}" fill="#b4b4b4" stroke="#17171b" stroke-width="1"/>`;
+    s+=`<rect x="${x}" y="${wallBase-h}" width="${seg}" height="${h}" fill="#5c5c5c" stroke="#17171b" stroke-width="1"/>`;
+    s+=`<text x="${x+seg-6}" y="${wallBase-h-th-5}" text-anchor="end" font-size="12" fill="currentColor">${lv} level${lv>1?'s':''}</text>`});
+  let x=gap*1.5;const X={};
+  for(const n of seq){const w=hs[n-1]*L*0.5;x+=w/2;X[n]=[x-w/2,x+w/2];s+=figure(x,base,hs[n-1],L,comp(n));s+=`<text x="${x}" y="${base+L*0.55}" text-anchor="middle" font-size="12" fill="#fff">${n}</text>`;x+=w/2+gap}
+  if(order=='line'){const y0=base-1.02*hs[0]*L*v,y=y0-0.24*hs[1]*L*v;
+    s+=`<line x1="${X[1][0]}" y1="${y0}" x2="${X[2][1]+4}" y2="${y0}" stroke="#ff3b30" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    s+=`<line x1="${X[1][0]}" y1="${y}" x2="${X[2][1]+4}" y2="${y}" stroke="#ff3b30" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    s+=`<text x="${X[1][0]}" y="${y-4}" font-size="11" fill="#ff3b30">1 head</text>`}
+  return `<svg width="${W}" height="${Hs}" viewBox="0 0 ${W} ${Hs}" role="img" aria-label="Units of 1 to 6 soldiers in an angled top view">${s}</svg>`}
+function draw(){const f=steps[step][1],h=[1,2,3,4,5,6].map(f);document.getElementById('info').textContent=steps[step][0]+' at normal RTS distance. Heights: '+h.map(x=>x.toFixed(2)).join(', ')+' levels. Jumps: '+h.slice(1).map((x,i)=>'+'+Math.round(100*(x/h[i]-1))+'%').join(', ')+'.';document.getElementById('normal').innerHTML=`<div class="stage">${scene(34)}</div>`;document.getElementById('out').innerHTML=zooms.map(([t,L])=>`<h2>${t}</h2><div class="stage">${scene(L)}</div>`).join('')}
+function seg(i,items,get,set){const g=document.querySelectorAll('.seg')[i];
+  items.forEach((it,j)=>{const b=document.createElement('button');b.textContent=it[0];b.addEventListener('click',()=>{set(it[1]);[...g.querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});b.setAttribute('aria-pressed',get()===it[1]);g.appendChild(b)})}
+seg(0,steps.map((v,i)=>[v[0],i]),()=>step,v=>step=v);
+seg(1,types.map((t,i)=>[t[0],i]),()=>type,v=>type=v);
+seg(2,[['In a line','line'],['Mixed up','mix']],()=>order,v=>order=v);
+draw();
+}
+</script>
+</body>
+</html>

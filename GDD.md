@@ -2051,15 +2051,22 @@ At normal RTS zoom levels, silhouette and color are more important than detailed
 
 **Player colour.** A unit's arm and leg sleeves are its player's colour. The torso symbol states the unit's type and the sleeves state its owner, so the two never compete for one colour.
 
-**Figure size.** Each soldier added to a unit makes its figure clearly larger than a unit with one soldier fewer, so units of the same type and neighbouring sizes are easy to tell apart side by side. The figure's height, in wall levels, is
+**Figure size.** Each soldier added to a unit makes its figure clearly larger than a unit with one soldier fewer, so units of the same type and neighbouring sizes are easy to tell apart side by side. The whole figure scales with its height, so the head and the torso symbol grow too. A head is 0.24 of the figure's height. The height \(h(n)\) of a unit of \(n\) soldiers, in wall levels, follows three rules, chosen by comparing drawn figures at normal camera distance:
 
-\[
-h(n)=1+0.4\,(n-1)
-\]
+- A 1-soldier figure is 1.28 levels tall. Smaller figures were too small to read.
+- The 2-soldier figure is taller than the 1-soldier figure by exactly one of its own heads: \(h(2)=h(1)/0.76\). A larger first jump made the smallest unit look too small beside the next one.
+- The 6-soldier figure is exactly 3 levels tall, the height of a height-3 gate. Every jump is at least 11%, because a smaller jump makes neighbouring sizes look the same.
 
-for a unit of \(n\) soldiers, with the whole figure scaled to match, so the torso symbol grows too. Values are 1, 1.4, 1.8, 2.2, 2.6, and 3.0 levels for 1 to 6 soldiers. The step of 0.4 levels per soldier is provisional and needs testing at normal camera distance. The heights agree with the gate rule of §5.5: a unit whose figure fits under a gate passes at normal speed, and a taller one ducks or is blocked. A 6-soldier figure is exactly 3 levels tall and fits a height-3 gate.
+From 2 soldiers on, the percentage jump falls by the same 3.05 points at each step and ends at exactly 11% for 5 to 6 soldiers:
 
-**Mutants.** A mutant (§10.10) is a naked, flesh-coloured, deformed figure, bristling with veins and lumps. It has no torso symbol and no player-coloured sleeves, because no player controls it. Its size follows \(h(n)\), so a mutant is taller than any controllable unit.
+| Soldiers | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Height \(h(n)\), levels | 1.28 | 1.68 | 2.02 | 2.37 | 2.70 | 3.00 |
+| Jump from \(n-1\) | | +31.6% | +20.2% | +17.1% | +14.1% | +11.0% |
+
+Consequence: a 1-soldier figure (1.28 levels) is drawn taller than a height-1 gate it passes at normal speed, and a 3-soldier figure (2.02 levels) is drawn slightly taller than a height-2 gate it passes at normal speed. Passage follows the soldier-count rule of §5.5, not the drawn height. How gates and tunnels are drawn so that these units do not look as if they pass through solid wall is an open question (§21). A 6-soldier figure fits a height-3 gate exactly.
+
+**Mutants.** A mutant (§10.10) is a naked, flesh-coloured, deformed figure, bristling with veins and lumps. It has no torso symbol and no player-coloured sleeves, because no player controls it. A mutant is taller than any controllable unit. Its height for more than 6 soldiers is an open question (§21).
 
 **Symbol colour.** The three base types are the paint primaries:
 
@@ -2520,7 +2527,8 @@ The following details need to be settled before the specification becomes a fina
 
 ## Graphics
 
-- What size step per soldier is easy to see at normal camera distance (0.4 levels provisional, §18.2)?
+- How are gates and tunnels drawn so that a 1-soldier figure (1.28 levels) and a 3-soldier figure (2.02 levels) do not look taller than the height-1 and height-2 openings they pass at normal speed (§18.2)?
+- How tall is a mutant of more than 6 soldiers (§18.2)?
 
 ---
 
