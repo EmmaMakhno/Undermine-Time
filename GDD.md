@@ -2064,7 +2064,23 @@ From 2 soldiers on, the percentage jump falls by the same 3.05 points at each st
 | Height \(h(n)\), levels | 1.28 | 1.68 | 2.02 | 2.37 | 2.70 | 3.00 |
 | Jump from \(n-1\) | | +31.6% | +20.2% | +17.1% | +14.1% | +11.0% |
 
-Consequence: a 1-soldier figure (1.28 levels) is drawn taller than a height-1 gate it passes at normal speed, and a 3-soldier figure (2.02 levels) is drawn slightly taller than a height-2 gate it passes at normal speed. Passage follows the soldier-count rule of §5.5, not the drawn height. How gates and tunnels are drawn so that these units do not look as if they pass through solid wall is an open question (§21). A 6-soldier figure fits a height-3 gate exactly.
+**Gate and tunnel openings.** An opening of rated height \(G\) is drawn
+
+\[
+D(G)=0.6+0.8\,G
+\]
+
+levels tall: 1.4, 2.2 and 3.0 levels for gates of height 1, 2 and 3. Walls, towers and terrain are drawn at their rated heights, so gates of height 1 and 2 stand taller than a wall of the same height, as §5.5 allows. The rule applies to tunnels too, with tunnel height in place of \(G\).
+
+Drawing every opening at exactly its rated height fails: a 1-soldier figure (1.28 levels) would stand taller than the height-1 gate it passes at normal speed, and a 3-soldier figure (2.02 levels) taller than the height-2 gate it passes at normal speed. No uniform enlargement of the level fixes both, because gate 1 needs openings at least 1.28 times rated height and gate 2 needs less than 1.185 times. With \(D(G)\), every unit that passes at normal speed fits under the opening, and every unit that ducks or is blocked reaches above it:
+
+| Gate | Opening | Fits (normal speed) | Too tall (ducks or blocked) |
+|---|---|---|---|
+| 1 | 1.4 | 1 soldier, 1.28 | 2 soldiers, 1.68 |
+| 2 | 2.2 | 3 soldiers, 2.02 | 4 soldiers, 2.37 |
+| 3 | 3.0 | 6 soldiers, 3.00 | none |
+
+Passage itself still follows the soldier-count rule of §5.5; the drawing only makes it visible.
 
 **Mutants.** A mutant (§10.10) is a naked, flesh-coloured, deformed figure, bristling with veins and lumps. It has no torso symbol and no player-coloured sleeves, because no player controls it. A mutant is taller than any controllable unit. Its height for more than 6 soldiers is an open question (§21).
 
@@ -2527,7 +2543,6 @@ The following details need to be settled before the specification becomes a fina
 
 ## Graphics
 
-- How are gates and tunnels drawn so that a 1-soldier figure (1.28 levels) and a 3-soldier figure (2.02 levels) do not look taller than the height-1 and height-2 openings they pass at normal speed (§18.2)?
 - How tall is a mutant of more than 6 soldiers (§18.2)?
 
 ---
