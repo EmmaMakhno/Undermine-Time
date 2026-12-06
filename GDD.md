@@ -585,7 +585,7 @@ A player's zone of control is the ground where that player can build and no enem
 
 - Trains workers.
 - Carries out research until the player has a university (§11.3).
-- Is the drop-off point for every gathered resource. Workers carry resources to the nearest city center.
+- Accepts every gathered resource and stores a bare minimum of each, far less than the resource buildings (§8.1).
 - Houses population and raises the population cap (§9.2), so a player with no towers yet can support a starting population.
 
 **Extent.** The zone spreads outward from each of the player's city centers and time towers and stops at the player's walls. Every area enclosed by the player's walls that contains a city center or a time tower lies in the zone. A city center or time tower that no wall encloses gives a zone out to 5 cells around it. Ground outside every player's zone is neutral, and any player can build there.
@@ -914,6 +914,10 @@ Wild sources pay for a player's first research at the city center (§11.3).
 | Stone | Quarry and lapidary | §8.5 |
 | Timber | Sawmill and lumberyard | §8.4 |
 
+City centers also store every resource, but only a bare minimum of each, enough to start a settlement before it has resource buildings.
+
+**Drop-off.** A worker carries what it gathers to the nearest building that stores that resource: a city center or one of the resource's own buildings. If that building is full, the worker goes on to the next nearest, and so on.
+
 **Managed production is researched.** Farming, replanting forestry, and the other managed ways of producing resources are research items that unlock their capabilities and buildings (§11.3). Until a player researches them, the player depends on wild sources.
 
 ## 8.2 Agriculture
@@ -1030,6 +1034,21 @@ For example, at 80% recovery, recycling 100 units returns 80. Recycling those 80
 Metal and stone should have different recovery rates.
 
 Technology can improve recovery, but recycling should never create an infinite material loop.
+
+## 8.8 Market
+
+A market lets a player trade resources.
+
+**Trade between players.** Two players who each have a market can make trade deals with each other: any exchange of resources both agree to. A deal between players has no slippage; its terms are whatever the two players accept.
+
+**Trade with the nonplayer market.** A market can also trade with a nonplayer market at prices that move with every trade. Each resource \(i\) has a price \(p_i\). Selling a resource lowers its price and buying one raises it, exponentially in the amount traded:
+
+- Selling \(x\) units of resource \(A\) returns a value of \(\dfrac{p_A\left(1-e^{-\lambda x}\right)}{\lambda}\), and its price falls to \(p_A e^{-\lambda x}\).
+- Spending that value \(V\) on resource \(B\) buys \(y=\dfrac{1}{\lambda}\ln\!\left(1+\dfrac{\lambda V}{p_B}\right)\) units, and its price rises to \(p_B e^{\lambda y}\).
+
+\(\lambda\) sets how fast prices move. Each unit in a trade is priced after the units before it, so a large trade gets a worse average rate than a small one: this is the slippage. Trading wood for metal lowers the price of wood and raises the price of metal for the next trade.
+
+Consequence: the nonplayer market converts a surplus into a shortage at a falling rate, so repeated one-way trades get steadily worse. Trade between players has no such loss, which rewards making deals.
 
 ---
 
@@ -1452,6 +1471,12 @@ The enemy sees a spy as one of the enemy's own workers. A spy can therefore ente
 
 **Detection mode.** A spy set to detection mode inspects people one by one and recognises any spy it inspects. It walks up to each person in turn, either along the shortest route that visits them all or under the player's manual control. Spies are the only units that can recognise spies.
 
+**Automatic detection.** A spy also recognises, without inspecting, any spy that comes within one cell of it.
+
+**Spy against spy.** A spy that attacks another spy has a strong advantage inside its own player's zone of control (§5.8), an even match outside every zone, and a disadvantage inside the other spy's zone. Provisionally, a spy deals double damage to spies in its own zone and half damage to spies in the enemy's zone.
+
+**Cloaking and phasing.** A spy can cloak, becoming invisible, and phase through walls. Both spend time crystals while in use.
+
 **Sight.** A spy has a larger sight radius than a worker (§10.6). The spy's owner sees through the spy at the spy's full sight radius. The enemy, who takes the spy for a worker, sees through it only at a worker's sight radius. Enemy units the spy sees are counted in its owner's intelligence (§10.7).
 
 **Enemy control.** The spy's owner switches enemy control on or off for each spy:
@@ -1482,6 +1507,8 @@ A charge is set in one of three ways:
 - **Timed mine:** explodes after a delay the player sets.
 - **Proximity mine:** explodes when a unit comes within range.
 - **Instant detonation:** explodes at once.
+
+**Stasis bombs.** A spy can also make stasis bombs, which spend time crystals. A stasis bomb stops time in an area for a duration: everything inside is held in place.
 
 A larger charge does more damage. One large charge can bring a structure down at once; several small charges spread over more targets or more time.
 
@@ -1906,6 +1933,7 @@ The following building categories are established or proposed by the current des
 | Sawmill | Cuts timber; storage maximum |
 | Lumberyard | Stores timber; storage maximum |
 | Hospital | Heals units (§10.9) |
+| Market | Trades resources with other players' markets and with the nonplayer market (§8.8) |
 | Smelter | Processes ore into metal; mining and metal upgrades; storage maximum |
 | Forestry farm or managed forest | Renewable timber production |
 | Sluice gate | Controls flow through a channel cell; holds water upstream when closed |
@@ -2347,8 +2375,9 @@ The temporal system should be designed early, even if implemented after the init
 - Implement spy detection.
 - Implement unit conversion.
 - Implement the spy explosive volume, charge sizes, and timed, proximity, and instant charges.
-- Implement spy detection mode and field medic healing.
+- Implement spy detection mode, automatic detection within one cell, spy duels by zone, cloaking, phasing, stasis bombs, and field medic healing.
 - Implement hospitals.
+- Implement markets, player trade deals, and nonplayer trade with exponential prices.
 - Implement sabotage.
 - Implement three-spy coordinated building conversion.
 - Implement temporary enemy-building production.
@@ -2430,8 +2459,12 @@ The following details need to be settled before the specification becomes a fina
 ## Production and research
 
 - How much does each wild source hold, and does any of it regrow (§8.1)?
-- What is each resource building's storage maximum, and where are resources stored before a player has any of them (§8.1)?
-- Do workers still drop all resources at a city center, or at the resource's own buildings (§5.8, §8.1)?
+- What is each resource building's storage maximum, and the city center's bare minimum (§8.1)?
+- What is the nonplayer market's price-movement rate \(\lambda\), do prices drift back over time, and do all players share one set of nonplayer prices (§8.8)?
+- How many crystals per second do cloaking and phasing cost, and how many does a stasis bomb cost (§12.2, §12.4)?
+- What does stasis hold: can units inside be damaged, and do structures and water stop too (§12.4)?
+- Can a spy spend crystals with no time tower, given that crystals in city centers serve only to build one (§15.7)?
+- Does automatic detection within one cell reveal a cloaked spy (§12.2)?
 - What is a spy's explosive volume \(V_0\), and how does charge size set damage (§12.4)?
 - How fast do hospitals and field medics heal (§10.9)?
 - Does a player who loses the university go back to researching at city centers?
