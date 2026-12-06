@@ -1356,19 +1356,19 @@ The production architecture includes:
 4. Combining center.
 5. University.
 
-Each base production building produces its associated unit type. A base production building is a barracks tube: a tube-shaped building that can connect to a face of the combining center (§11.2). A tube's cross-section is its type's symbol in its type's colour (§18.2): Melee a yellow square, Magic a magenta circle, Ranged a cyan triangle.
+Each base production building produces its associated unit type. A base production building is a barracks. A barracks is shaped as its type's symbol in its type's colour (§18.2): the Melee barracks a yellow square building, the Magic barracks a magenta circular building, the Ranged barracks a cyan triangular building. A barracks can connect to a face of the combining center through a tube, a physical passage that carries its units into the center (§11.2).
 
 ## 11.2 Combining center
 
 The combining center produces combined units.
 
-The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Magic · 2 Ranged (§18.2). Each of its six faces takes one barracks tube (§11.1), connected directly to that face. Any face takes any type, up to two tubes of each type: two Melee, two Ranged, and two Magic. A full center therefore holds six tubes in the proportions of 2 · 2 · 2.
+The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Magic · 2 Ranged (§18.2). Each of its six faces connects by a tube to one barracks (§11.1). The center has slots for two barracks of each type: two Melee, two Ranged, and two Magic. Any face takes any type. A full center therefore connects six barracks in the proportions of 2 · 2 · 2.
 
-**Feeding.** Connected barracks tubes produce their units and feed them into the combining center. The center also combines units fed into it from any other source, such as units that walk in from the field. Unconnected tubes still produce their base units into the field.
+**Feeding.** Connected barracks produce their units and feed them through their tubes into the combining center. The center also makes combined units from units that walk in from the field or arrive from any other source. Unconnected barracks still produce their base units into the field.
 
-**Types it can combine.** The center combines only the soldiers it has received, from its tubes or from any other source. A center with Melee and Ranged tubes but no Magic tube can still make units that hold Magic soldiers once Magic units walk in, but not before. A siege brute needs the center to have received at least one soldier of each type.
+**Types it can combine.** The center combines only the soldiers it has received, from its barracks or from any other source. A center with Melee and Ranged barracks but no Magic barracks can still make units that hold Magic soldiers once Magic units walk in, but not before. A siege brute needs the center to have received at least one soldier of each type.
 
-**Stacking.** The combining-center research wing stacks on top of the combining center, and the university stacks on top of that (§11.3, §11.4).
+**Stacking.** The combining-center research wing stacks on top of the combining center, and the university stacks on top of that (§11.3, §11.4). Undermining the combining center (§6.5) destroys the whole stack: center, research wing, and university.
 
 This creates a spatial investment and defensive trade-off.
 
@@ -1405,7 +1405,7 @@ The combining center also needs a research wing to unlock upgrades for combined 
 
 The university does not automatically grant all unit-specific combat upgrades.
 
-Each research wing stacks on top of its building: a Melee research wing on top of a Melee barracks tube, and so on, and the combining-center research wing on top of the combining center.
+Each research wing stacks on top of its building: a Melee research wing on top of a Melee barracks, and so on, and the combining-center research wing on top of the combining center.
 
 This creates a physical relationship between production specialization and research investment.
 
@@ -1850,12 +1850,13 @@ The following building categories are established or proposed by the current des
 | Tower | Defense, range, worker housing, garrison, glider launch |
 | Wall | Surface and underground fortification |
 | Gate | Opening in a wall; its height limits which unit sizes pass and at what speed; costs as much as a tower of equal height |
-| Melee barracks tube | Produces Melee units; connects to a combining center face |
-| Ranged barracks tube | Produces Ranged units; connects to a combining center face |
-| Magic barracks tube | Produces Magic units; connects to a combining center face |
+| Melee barracks | Yellow square building; produces Melee units |
+| Ranged barracks | Cyan triangular building; produces Ranged units |
+| Magic barracks | Magenta circular building; produces Magic units |
+| Tube | Passage connecting a barracks to a combining center face; carries units into the center |
 | City center | Anchors the zone of control (§5.8) |
 | Time tower | Stores time crystals; anchors the zone of control; its ruins are the victory site (§5.8, §15.7) |
-| Combining center | Hexagon with six faces, each taking one barracks tube, two of each type; produces combined units; only place to forge siege brutes |
+| Combining center | Black hexagon; each face connects by a tube to one barracks, two of each type; university and research wing stack on top; produces combined units; only place to forge siege brutes |
 | University | General technology research |
 | Melee research wing | Melee combat upgrades |
 | Ranged research wing | Ranged combat upgrades |
@@ -2015,7 +2016,7 @@ Towers should clearly show height and garrison state.
 
 Walls should visibly connect tower nodes.
 
-Production buildings take the shape and colour of their type's symbol (§18.2): barracks tubes are yellow square, magenta circular, and cyan triangular tubes, and the combining center is a black hexagon. Research wings and the university stack on top of the buildings they belong to.
+Production buildings take the shape and colour of their type's symbol (§18.2): barracks are yellow square, magenta circular, and cyan triangular buildings, connected by tubes to the faces of the combining center, a black hexagon. Research wings and the university stack on top of the buildings they belong to.
 
 The combining center should be recognizable as the center of a production complex.
 
@@ -2270,7 +2271,7 @@ The temporal system should be designed early, even if implemented after the init
 
 - Implement three base production buildings.
 - Implement combining center.
-- Implement the hexagonal combining center with six barracks-tube faces, two of each type, unit feeding, type limits, and the stacked research wing and university.
+- Implement the hexagonal combining center with six faces connected by tubes to barracks, two of each type, unit feeding, type limits, and the stacked research wing and university.
 - Implement university.
 - Implement unit-specific research wings.
 - Implement combined-unit research.
@@ -2389,8 +2390,7 @@ The following details need to be settled before the specification becomes a fina
 
 ## Production and research
 
-- Does a second tube of the same type on one center make that type faster to produce or combine?
-- Does undermining or destroying a combining center bring down the research wing and university stacked on it (§6.5)?
+- Does a second barracks of the same type on one center make that type faster to produce or combine?
 - What are the university's general technology categories?
 
 ## Spies
