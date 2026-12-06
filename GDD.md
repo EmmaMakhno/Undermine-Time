@@ -986,24 +986,59 @@ Timber is renewable through planting. The lumber mill cuts and stores timber, up
 
 **Planting.** Workers assigned to a lumber mill plant trees on the empty cells nearest the mill and work outward from it.
 
-**Growth.** Tree growth is slow and follows real forests, with one game minute standing for one year. The timber on a cell follows the Chapman–Richards curve, a standard forestry growth model:
+**Growth.** Tree growth is slow and follows real plantations, with one game minute standing for one year. The timber on a cell follows the Chapman–Richards curve, a standard forestry growth model:
 
 \[
-B(t)=B_{\max}\left(1-e^{-kt}\right)^3,\qquad k=0.04\ \text{per minute}
+B(t)=B_{\max}\left(1-e^{-k\,t}\right)^3,\qquad k=\frac{G}{30}\ \text{per minute}
 \]
 
-where \(t\) is the minutes since planting and \(B_{\max}\) is the most timber one cell can hold, which is open (§21).
+where \(t\) is the minutes since planting, \(B_{\max}\) is the most timber one cell can hold (open, §21), and \(G\) is the player's growth multiplier from forestry research, 1 with none. A cell can be cut once \(k\,t\geq1\), so the harvest age is
+
+\[
+t_h=\frac{30}{G}\ \text{minutes}
+\]
+
+With \(G=1\):
 
 | Minutes since planting | Timber, share of \(B_{\max}\) |
 |---|---|
-| 25 | 25%: harvestable from here |
-| 27 | 30%: growth is fastest |
-| 50 | 65% |
-| 100 | 95% |
+| 30 | 25%: harvestable from here |
+| 33 | 30%: growth is fastest |
+| 57 | 62%: most timber per minute of growth |
+| 60 | 65% |
+| 100 | 90% |
 
-A planted cell cannot be cut before 25 minutes, about the age at which softwood plantations are commonly harvested. Timber keeps accumulating after that and approaches \(B_{\max}\) slowly, as forest biomass does. Wild forest follows the same curve, so old wild forest holds close to \(B_{\max}\).
+Wild forest follows the same curve with \(G=1\), so old wild forest holds close to \(B_{\max}\).
 
-Consequence: cutting at 25 minutes gives timber soonest, but a stand cut at about 48 minutes gives the most timber per minute of growth, with 62% of \(B_{\max}\) on the cell. Letting it grow longer gives more timber per cell at a lower rate. Wild forest is a large stock that planting replaces only slowly.
+**Real basis.** The base harvest age of 30 years matches the usual rotation of radiata pine plantations in southern Australia [1]. Fully intensive eucalyptus plantations in Brazil are cut after about 8 to 10 years [2], which the research below approaches when all of it is combined.
+
+**Forestry research.** Each item multiplies \(G\). A larger \(G\) shortens the harvest age and speeds growth along the whole curve; \(B_{\max}\) is unchanged.
+
+| Research | Multiplies \(G\) by | Real basis |
+|---|---|---|
+| Fertilization | 1.39 | Unfertilized Brazilian eucalyptus stands grew about 28% less than stands under operational fertilization, 33 versus 46 m³/ha/yr [3] |
+| Irrigation | 1.3 | Irrigation raised growth by about 30% across eight Brazilian sites [3] |
+| Improved trees: orchard seed | 1.2 | Improved seed gives 10–30% more volume than unimproved stock [4] |
+| Improved trees: clones (replaces orchard seed) | 1.4 | Clonal and full-sib deployment adds a further 10–40% [5] |
+
+Irrigation acts only on cells beside channel water (§7.2), so it links forestry to water engineering.
+
+| Research held | \(G\) | Harvest age |
+|---|---|---|
+| None | 1 | 30 min |
+| Fertilization | 1.39 | 21.6 min |
+| Fertilization, irrigation | 1.81 | 16.6 min |
+| Fertilization, irrigation, orchard seed | 2.17 | 13.8 min |
+| Fertilization, irrigation, clones | 2.53 | 11.9 min |
+
+Consequence: cutting at the harvest age gives timber soonest, and cutting at about 1.9 times it gives the most timber per minute of growth. Research shortens both. Wild forest is a large stock that planting replaces only slowly until forestry research is in place.
+
+Sources:
+[1] FAO, Australian plantation rotations: https://www.fao.org/4/ac121e/ac121e03.htm
+[2] FAO, eucalypt rotations by country: https://www.fao.org/4/x8423e/X8423E08.htm
+[3] Stape et al. 2010, The Brazil Eucalyptus Potential Productivity Project: https://www.fs.usda.gov/rm/pubs_other/rmrs_2010_stape_j001.pdf
+[4] Deployment of genetically improved loblolly pine, Journal of Forestry 2003, as summarised by Auburn University
+[5] Loblolly pine genetic gain studies, USDA Forest Service: https://research.fs.usda.gov/download/treesearch/62931.pdf
 
 ## 8.5 Stone and mining
 
