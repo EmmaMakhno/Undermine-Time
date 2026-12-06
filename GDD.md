@@ -1037,8 +1037,11 @@ Sources:
 [1] FAO, Australian plantation rotations: https://www.fao.org/4/ac121e/ac121e03.htm
 [2] FAO, eucalypt rotations by country: https://www.fao.org/4/x8423e/X8423E08.htm
 [3] Stape et al. 2010, The Brazil Eucalyptus Potential Productivity Project: https://www.fs.usda.gov/rm/pubs_other/rmrs_2010_stape_j001.pdf
-[4] Deployment of genetically improved loblolly pine, Journal of Forestry 2003, as summarised by Auburn University
+[4] Deployment of genetically improved loblolly pine, Journal of Forestry 2003: https://htmlscript.auburn.edu/ws-test-subdomain/nurserycoop/membersonly/meetings/ShortCourse/2015/13-Forest%20Genetics/Deployment%20of%20Genetically%20Improved%20-%20J.For.%202003.pdf
 [5] Loblolly pine genetic gain studies, USDA Forest Service: https://research.fs.usda.gov/download/treesearch/62931.pdf
+[6] McKeand, success of tree breeding in the southern US: https://bioresources.cnr.ncsu.edu/BioRes_10/BioRes_10_01_McKeand_Editorial_Success_Tree_Breeding_South_US_6490.pdf
+
+The multipliers come from summaries of these papers, not full readings. A separate single-site Brazilian study found irrigation raised growth by 52%, so the 1.3 irrigation factor is the lower, multi-site figure. The source of the 10–40% clone gain was not confirmed. Recheck all four multipliers against the full papers before final balancing.
 
 ## 8.5 Stone and mining
 
@@ -1488,6 +1491,8 @@ Siege brutes, units holding at least one soldier of each type, are forged only h
 The university is the only research building. It is not a separate building: it stacks on top of the combining center (§11.2). There are no research wings.
 
 **Building research.** Every building type except the city center must be researched at the university before a player can build it. The tech tree therefore holds one research item for each building type: tower, wall, gate, each barracks, combining center, granary, mine, quarry, lumber mill, sluice gate, pump, hospital, market, time tower, and any later building.
+
+**Production research.** Besides building types, the tree holds the managed-production items of §8: the three farming methods (§8.2), and the forestry items fertilization, irrigation, orchard seed, and clones (§8.4). Each lumber mill a player owns adds one parallel slot for forestry research, by the parallel research rule below.
 
 **City centers research first.** Until a player builds a first university, the player's city centers carry out the early research. A new player researches the combining center at a city center, builds it, and puts the university on top. From then on all research happens in a university. A player whose university is destroyed cannot research at all until it builds another one, on a combining center.
 
