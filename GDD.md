@@ -2082,7 +2082,7 @@ Drawing every opening at exactly its rated height fails: a 1-soldier figure (1.2
 
 Passage itself still follows the soldier-count rule of §5.5; the drawing only makes it visible.
 
-**Mutants.** A mutant (§10.10) is a naked, flesh-coloured, deformed figure, bristling with veins and lumps. It has no torso symbol and no player-coloured sleeves, because no player controls it. A mutant is taller than any controllable unit. Its height for more than 6 soldiers is an open question (§21).
+**Mutants.** A mutant (§10.10) is a naked, flesh-coloured, deformed figure, bristling with veins and lumps. It has no torso symbol and no player-coloured sleeves, because no player controls it. A mutant is drawn at twice the height of a 6-soldier figure, 6 levels, whatever number of soldiers it holds, so it stands twice as tall as any controllable unit.
 
 **Symbol colour.** The three base types are the paint primaries:
 
@@ -2540,10 +2540,6 @@ The following details need to be settled before the specification becomes a fina
 - What do city centers and the time tower cost, and how much population does a city center house?
 - What happens to a defeated player's units?
 - Will different match types use different victory conditions?
-
-## Graphics
-
-- How tall is a mutant of more than 6 soldiers (§18.2)?
 
 ---
 
