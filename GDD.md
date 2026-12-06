@@ -55,7 +55,7 @@ Land fertility, finite mineral deposits, timber regeneration, recycling losses, 
 
 Players must consider the future consequences of their development decisions.
 
-Intensive farming can produce more food immediately but degrade the soil. Sustainable farming produces a more persistent yield. Mining provides finite resources. Recycling recovers some materials but loses a portion each cycle. Water channels improve transport but can be used or sabotaged by opponents.
+Intensive farming can produce more food immediately but degrade the soil. Permaculture starts lower and builds the soil up. Mining provides finite resources. Recycling recovers some materials but loses a portion each cycle. Water channels improve transport but can be used or sabotaged by opponents.
 
 The environment is part of the strategy.
 
@@ -166,7 +166,7 @@ If the footprint is uneven, the player must prepare the site through excavation,
 
 This gives terrain preparation an economic and logistical role.
 
-**Provisional distinction:** Production buildings, research buildings, farms, granaries, mines, smelters, and other ordinary buildings should require flat terrain. Towers and walls may have separate placement rules because they form the primary fortification system.
+**Towers and walls are exempt.** Production buildings, research buildings, farms, granaries, mines, and other ordinary buildings require flat terrain. Towers and walls do not: a tower levels its own foundation, and a wall follows the ground between its two nodes. Consequence: hills, which add sight (§10.6), can be fortified without earthwork.
 
 ## 3.4 Terrain and building separation
 
@@ -346,7 +346,7 @@ Walls can also be extended underground.
 
 Underground walls protect against tunneling and undermining. They can block underground movement and create deeper defensive barriers.
 
-The cost of deeper construction should reflect the amount of excavation and material required.
+An underground wall can extend down to the lowest terrain level, −7. Each level of depth costs more than the level above it, on the same curve as tower height (§4.2): a wall extended \(D\) levels deep costs \(C\left(e^{D/a}-1\right)\) on top of its surface cost. Consequence: deep walls are possible but expensive, so players protect key structures deeply and leave the rest shallow.
 
 Deep foundations and underground wall extensions should make structures more resistant to undermining, but not invulnerable.
 
@@ -584,7 +584,7 @@ A player's zone of control is the ground where that player can build and no enem
 **City centers.** Besides anchoring the zone, a city center:
 
 - Trains workers.
-- Carries out research until the player has a university (§11.3).
+- Carries out the player's early research, until the player builds a first university (§11.3).
 - Accepts every gathered resource and stores a bare minimum of each, far less than the resource buildings (§8.1).
 - Houses population and raises the population cap (§9.2), so a player with no towers yet can support a starting population.
 
@@ -595,6 +595,8 @@ A player's zone of control is the ground where that player can build and no enem
 **Capture.** An enemy who builds both a city center and a time tower inside the walls of a player who has neither takes control of all that player's remaining buildings and infrastructure.
 
 **Victory.** A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. The ruins lie in the enemy's zone, so this is possible only after the enemy has lost every city center and time tower. In a match of two players, eliminating the enemy wins. In a match of more than two, it eliminates only that enemy, and the last player not eliminated wins.
+
+**Defeated players' units.** When a player is eliminated, that player's units stay on the map as neutral units that defend themselves when attacked. Spies convert them faster than other units; the factor is open (§21).
 
 Consequence: city centers and the time tower are the structures a player must protect to stay in the game. Destroying them all opens the enemy's land to building, and the attacker then races the defender: the attacker to build on the time tower's ruins, the defender to rebuild a city center or time tower first. Mutants (§10.10) never strike enemy city centers, and strike an enemy time tower only when their maker has no time tower.
 
@@ -655,14 +657,18 @@ Excavated material can be:
 
 - Deposited as spoil heaps.
 - Used to raise low ground.
-- Compacted into earthworks.
+- Built into earthworks.
 - Used as fill beneath building platforms.
 - Used for defensive berms.
 - Stored for future construction.
 
-Loose spoil occupies more volume than compacted fill. The game should track material quantity separately from the volume it occupies in its current state.
+Excavated material keeps its volume. A block dug out occupies the same volume wherever it is put, so the game has no loose or compacted state and no compaction step.
 
-Spoil must be transported, deposited, stored, or used. This creates a logistical cost for extensive excavation.
+**Moving spoil.** Workers carry spoil out of a tunnel through its mouth. They may drop it on the cells beside the mouth, or carry it to spoil sites that the player assigns. A worker carrying spoil through a filled channel moves at the water speed (§7.3).
+
+Consequence: heaps beside a tunnel mouth show anyone who sees them that a tunnel exists. To hide a tunnel, a player assigns a spoil site away from it and pays the extra carrying time.
+
+**Refilling.** Any cell that can be excavated can be filled. Backfilling a tunnel or an undermined foundation restores the ground there (§6.5).
 
 ## 6.4 Spoil and terrain interaction
 
@@ -750,6 +756,8 @@ The initial game implementation should use a simplified discrete simulation. Wat
 
 Water must have finite volume. Diverting water into one channel reduces the amount available elsewhere.
 
+**Renewal.** Springs and streams add water at a fixed inflow per second that the map sets. Ponds and reservoirs hold only the water that flows into them. Whether a map's water is scarce or abundant is a map trait chosen by the map's designer.
+
 ## 7.2 Channel construction and control
 
 Players can create channels to transport water and improve logistics.
@@ -769,30 +777,15 @@ Water infrastructure should be physically represented in the world.
 
 ## 7.3 Water transport advantage
 
-Water channels provide a substantial transportation advantage.
-
-The intended advantage is either:
+A filled water channel doubles movement speed:
 
 \[
 v_{\mathrm{water}}=2v_{\mathrm{land}}
 \]
 
-or:
+Carrying capacity is unchanged. Units and workers float in a filled channel and move along it at that speed. There are no boats or other vessels, so no unit is ever loaded into anything.
 
-\[
-Q_{\mathrm{water}}=2Q_{\mathrm{land}}
-\]
-
-where:
-
-- \(v\) is transport speed.
-- \(Q\) is carrying capacity.
-
-The intended design allows water-channel transport to be twice as fast as land transport or to carry twice as much material per trip.
-
-Whether the final system uses one advantage or both remains open.
-
-Water transport may use dedicated boats, floating platforms, or another transport mechanism. The exact implementation is not yet fixed.
+Consequence: a channel is a fast route for armies as well as goods, and the enemy can use it the same way (§7.4).
 
 ## 7.4 Enemy use of channels
 
@@ -818,15 +811,15 @@ v_{\mathrm{mud}}=0.5v_{\mathrm{land}}
 
 This makes a drained channel temporarily worse than ordinary land for movement.
 
-The mud state persists for a defined period or until environmental conditions allow the channel to recover.
+**Drying.** Mud dries from the banks inward over 90 s. Each mud cell dries at a time proportional to its distance from the nearer bank, so the cells beside the banks dry first and the centre line dries last, 90 s after draining. A worker dries a mud cell at once by laying spoil on it.
 
-The exact recovery mechanism remains open.
+Consequence: a drained channel becomes passable along its edges first. A defender who needs a crossing sooner lays spoil across it.
 
 Channel states:
 
 | State | Movement and transport |
 |---|---|
-| Filled with water | 2× transport speed or 2× carrying capacity |
+| Filled with water | 2× movement speed; units float |
 | Drained and muddy | ½ normal land movement speed |
 | Dry and recovered | Normal land movement, subject to channel geometry |
 
@@ -866,12 +859,26 @@ Earthworks and water channeling can therefore have major economic and military e
 
 A sluice gate is a building on a channel cell that opens or closes water flow through that cell. The owner changes channel routing with one action instead of earthwork (§7.2).
 
-- An open sluice passes water at a rate set by the hydraulic head difference across it (§7.1). The rate function is NOT DERIVED.
+- An open sluice passes water the way an opening under a head difference does in nature, by the orifice equation:
+
+\[
+Q=C_d\,A\sqrt{2g\,\Delta h}
+\]
+
+  where \(Q\) is the flow rate, \(A\) is the open area of the sluice, \(\Delta h\) is the difference between the upstream and downstream water levels, \(g\) is gravitational acceleration, and \(C_d\approx0.6\) is the discharge coefficient of a sharp-edged opening. Flow slows as the two levels approach each other and stops when they are equal.
 - A closed sluice stops flow through its cell and holds water on its upstream side. Held water remains part of the finite volume (§7.1), so closing a gate moves water without creating or removing it.
-- A sluice is a structure with a structural state (§6.5) and can be destroyed. Destroying a closed sluice releases the held water at once. The released water flows along hydraulic head toward the lowest connected cells (§7.6).
+- **Placement.** A sluice spans a channel between two bank cells, like a dam. The two bank cells must be at the same elevation. The channel bed between them may slope.
+- **Operation.** The owner opens and closes a sluice. An enemy spy that stands at it inside the owner's zone of control (§5.8) and has not been detected can also open or close it (§12.2). Any other enemy can only destroy it.
+- A sluice is a structure with a structural state (§6.5) and can be destroyed. Its hit points come from the resources invested in it, at the same rate as walls (§5.7). Undermining can collapse it. Destroying a closed sluice releases the held water at once. The released water flows along hydraulic head toward the lowest connected cells (§7.6), which is often the tunnel that undermined it.
 - Gate state (open or closed, held volume) is world state and is recorded for rewind with the other channel states (§15.2).
 
-Consequence: the owner can send water to farms or production sites, or divert it away from enemy tunnels, in one action. A closed gate turns the upstream water into a flood threat that an enemy triggers by destroying the gate, so the gate's protection becomes a defensive priority.
+Consequence: the owner can send water to farms or production sites, or divert it away from enemy tunnels, in one action. A closed gate turns the upstream water into a flood threat that an enemy triggers by destroying the gate, or a spy triggers by opening it, so the gate's protection and spy detection near it become defensive priorities.
+
+## 7.9 Pumps
+
+A pump is a building that lifts water from its cell to any higher level. Its flow rate is open (§21). A pump is a structure and can be destroyed, which stops the lift.
+
+Consequence: water can reach high ground and be lifted out of flooded tunnels, and every pump that does so is a target.
 
 ---
 
@@ -905,97 +912,106 @@ Resources should have distinct acquisition and regeneration characteristics.
 
 Wild sources pay for a player's first research at the city center (§11.3).
 
-**Resource buildings and storage.** Each ordinary resource has a pair of buildings: one that produces or extracts it and one that processes it. Every one of these buildings has a storage maximum, and a player's storage for a resource is the sum of the maxima of the buildings that hold it.
+**Resource buildings and storage.** Each ordinary resource has one building that extracts it, processes it, and stores it. There are no separate processing or storage buildings. Every resource building has a storage maximum, and a player's storage for a resource is the sum of the maxima of the buildings that hold it.
 
-| Resource | Buildings | Section |
+| Resource | Building | Section |
 |---|---|---|
 | Food | Granary | §8.3 |
-| Metal | Mine and smelter | §8.6 |
-| Stone | Quarry and lapidary | §8.5 |
-| Timber | Sawmill and lumberyard | §8.4 |
+| Metal | Mine, which also smelts | §8.6 |
+| Stone | Quarry, which also cuts and dresses | §8.5 |
+| Timber | Lumber mill, which also cuts and stores | §8.4 |
 
 City centers also store every resource, but only a bare minimum of each, enough to start a settlement before it has resource buildings.
 
 **Drop-off.** A worker carries what it gathers to the nearest building that stores that resource: a city center or one of the resource's own buildings. If that building is full, the worker goes on to the next nearest, and so on.
 
-**Managed production is researched.** Farming, replanting forestry, and the other managed ways of producing resources are research items that unlock their capabilities and buildings (§11.3). Until a player researches them, the player depends on wild sources.
+**Managed production is researched.** Farming, tree planting, and the other managed ways of producing resources are research items that unlock their capabilities and buildings (§11.3). Until a player researches them, the player depends on wild sources.
 
 ## 8.2 Agriculture
 
-Farms produce food.
-
-Agricultural land has a fertility value that changes according to farming intensity and management.
-
-Two primary strategies are available.
-
-**Intensive farming**
-
-- Can produce up to twice normal output.
-- Depletes soil fertility faster.
-- Can leave land barren.
-- Barren land may become unreplantable or recover only very slowly.
-
-**Sustainable farming**
-
-- Produces less immediate output.
-- Preserves soil fertility.
-- Uses upgrades and agricultural practices to reduce depletion.
-- Can maintain long-term productivity.
-
-Permaculture-style upgrades should improve long-term sustainability through reduced depletion and improved soil recovery.
-
-A proposed fertility model is:
+Farms produce food. Each farm cell has a fertility \(F\), which is 1 on fresh land. A farm's yield is
 
 \[
-F_{t+1}=F_t-R_{\mathrm{depletion}}+R_{\mathrm{recovery}}
+Y=Y_{\max}\,m\,F
 \]
 
-where:
+where \(Y_{\max}\) is the yield of a standard farm on fresh land and \(m\) is the method's yield factor. The player chooses one of three methods for each farm:
 
-- \(F\) is soil fertility.
-- \(R_{\mathrm{depletion}}\) depends on farming intensity.
-- \(R_{\mathrm{recovery}}\) depends on farming method and technology.
+| Method | Yield factor \(m\) | Fertility over \(t\) minutes |
+|---|---|---|
+| Standard | 1 | \(F_0e^{-0.01t}\): falls 1% per minute |
+| Intensive | 2 | \(F_0e^{-0.02t}\): falls 2% per minute |
+| Permaculture | 0.6, with yield capped at \(2Y_{\max}\) | \(F_0e^{+0.02t}\): rises 2% per minute |
 
-Farm output can be modeled as:
+\(F_0\) is the fertility when the method starts. All three methods change fertility by a fixed percentage per minute, so fertility follows an exponential curve.
 
-\[
-Y=Y_{\max}F M_{\mathrm{technology}}
-\]
+**Fresh land, compared.** Yields as a multiple of a standard farm on fresh land:
 
-where \(M_{\mathrm{technology}}\) represents upgrades.
+| Minutes | Standard | Intensive | Permaculture |
+|---|---|---|---|
+| 0 | 1.00 | 2.00 | 0.60 |
+| 17 | 0.84 | 1.42 | 0.84 |
+| 30 | 0.74 | 1.10 | 1.09 |
+| 60 | 0.55 | 0.60 | 2.00 (cap) |
+| 69 | 0.50 | 0.50 | 2.00 |
+
+- Permaculture overtakes a standard farm at 17 minutes, is well above it at 30 minutes, and at 60 minutes reaches the yield of an intensive farm on fresh land. It then stays at that cap.
+- Intensive farming yields more than standard farming for the first 69 minutes.
+- Land is barren when its fertility falls to 0.1. Intensive farming makes fresh land barren after 115 minutes, standard farming after 230 minutes.
+
+**Restoring land.** Permaculture restores depleted land. Its fertility rises 2% per minute from whatever level it was depleted to, barren land from 0.1. Until fertility has risen enough, the yield stays at permaculture's lower factor of 0.6: land depleted to 0.2 yields 0.12 at first and reaches the cap after 141 minutes.
+
+**Timber bonus.** A permaculture farm also yields a small amount of timber every 15 minutes. The amount is open (§21).
+
+Consequence: intensive farming suits a short match or a rush, standard farming a middle course, and permaculture a long match. Permaculture costs early food for later abundance and is the only way to bring depleted land back.
 
 ## 8.3 Granaries
 
-The granary is the agricultural technology building. It stores food up to its storage maximum (§8.1).
+The granary is the food building: farms are worked from it, and it stores food up to its storage maximum (§8.1). It is also the agricultural technology building.
 
 Granary upgrades can improve:
 
 - Farm output.
 - Food storage.
 - Food preservation.
-- Sustainable cultivation.
+- Permaculture.
 - Soil management.
 - Permaculture practices.
 
-Intensive and sustainable farming should remain distinct strategic approaches rather than one simply replacing the other.
+The three farming methods remain distinct strategic choices; no upgrade makes one replace another.
 
 ## 8.4 Timber and forestry
 
-Timber is renewable through replanting.
+Timber is renewable through planting. The lumber mill cuts and stores timber, up to its storage maximum (§8.1).
 
-Players can harvest existing forests and establish managed forestry areas.
+**Planting.** Workers assigned to a lumber mill plant trees on the empty cells nearest the mill and work outward from it.
 
-Replanting creates a renewable supply, but growth takes time.
+**Growth.** Tree growth is slow and follows real forests, with one game minute standing for one year. The timber on a cell follows the Chapman–Richards curve, a standard forestry growth model:
 
-The distinction is between unmanaged extraction and managed forestry.
+\[
+B(t)=B_{\max}\left(1-e^{-kt}\right)^3,\qquad k=0.04\ \text{per minute}
+\]
 
-The sawmill cuts timber and the lumberyard stores it; each has a storage maximum (§8.1).
+where \(t\) is the minutes since planting and \(B_{\max}\) is the most timber one cell can hold, which is open (§21).
+
+| Minutes since planting | Timber, share of \(B_{\max}\) |
+|---|---|
+| 25 | 25%: harvestable from here |
+| 27 | 30%: growth is fastest |
+| 50 | 65% |
+| 100 | 95% |
+
+A planted cell cannot be cut before 25 minutes, about the age at which softwood plantations are commonly harvested. Timber keeps accumulating after that and approaches \(B_{\max}\) slowly, as forest biomass does. Wild forest follows the same curve, so old wild forest holds close to \(B_{\max}\).
+
+Consequence: cutting at 25 minutes gives timber soonest, but a stand cut at about 48 minutes gives the most timber per minute of growth, with 62% of \(B_{\max}\) on the cell. Letting it grow longer gives more timber per cell at a lower rate. Wild forest is a large stock that planting replaces only slowly.
 
 ## 8.5 Stone and mining
 
-Stone is obtained from finite deposits. The quarry extracts stone and the lapidary cuts and dresses it; each has a storage maximum (§8.1).
+Stone is obtained from finite deposits. The quarry extracts, cuts, dresses, and stores stone, up to its storage maximum (§8.1).
 
 Mines extract metal ore (§8.6). Deposits have finite quantities.
+
+**Deposit size.** Deposits are small at the surface and grow geometrically with depth. A deposit at level \(-d\) holds \(S_0\,2^{d}\), so one at −7 holds 128 times a surface deposit. \(S_0\) and the ratio of 2 per level are provisional. Consequence: deep mining pays, at the cost of excavation, spoil, and flooding risk (§6, §7.6).
 
 Mining upgrades can improve extraction efficiency, reduce waste, or provide access to deeper deposits.
 
@@ -1005,9 +1021,9 @@ Stone can be recovered through recycling, but not without loss.
 
 Metal is obtained from ore through processing.
 
-The mine extracts ore and the smelter processes it into metal; each has a storage maximum (§8.1). The smelter is the technology building associated with mining and metal production.
+The mine extracts ore, smelts it into metal, and stores the metal, up to its storage maximum (§8.1). It is the technology building for mining and metal.
 
-Smelter upgrades can improve:
+Mine upgrades can improve:
 
 - Ore recovery.
 - Processing efficiency.
@@ -1019,21 +1035,15 @@ Metal deposits are finite, but metal can be recovered from destroyed or dismantl
 
 ## 8.7 Recycling
 
-Metal and stone can be recycled, but each cycle loses some material.
-
-A basic model is:
+Metal and stone can be recycled, but each cycle loses some material. Both recover the same fraction:
 
 \[
-M_{n+1}=rM_n
+M_{n+1}=rM_n,\qquad r=1-\frac1e\approx0.632
 \]
 
-where \(r\) is the recovery fraction and \(0<r<1\).
+Recycling 100 units returns 63. Recycling those 63 again returns 40. Each cycle loses the fraction \(1/e\), the same share that any exponential decay in the game loses in one time constant.
 
-For example, at 80% recovery, recycling 100 units returns 80. Recycling those 80 units again returns 64.
-
-Metal and stone should have different recovery rates.
-
-Technology can improve recovery, but recycling should never create an infinite material loop.
+Technology can improve recovery, but recycling never creates an infinite material loop.
 
 ## 8.8 Market
 
@@ -1046,9 +1056,11 @@ A market lets a player trade resources.
 - Selling \(x\) units of resource \(A\) returns a value of \(\dfrac{p_A\left(1-e^{-\lambda x}\right)}{\lambda}\), and its price falls to \(p_A e^{-\lambda x}\).
 - Spending that value \(V\) on resource \(B\) buys \(y=\dfrac{1}{\lambda}\ln\!\left(1+\dfrac{\lambda V}{p_B}\right)\) units, and its price rises to \(p_B e^{\lambda y}\).
 
-\(\lambda\) sets how fast prices move. Each unit in a trade is priced after the units before it, so a large trade gets a worse average rate than a small one: this is the slippage. Trading wood for metal lowers the price of wood and raises the price of metal for the next trade.
+\(\lambda\) sets how fast prices move; its value is open (§21). Each unit in a trade is priced after the units before it, so a large trade gets a worse average rate than a small one: this is the slippage. Trading wood for metal lowers the price of wood and raises the price of metal for the next trade.
 
-Consequence: the nonplayer market converts a surplus into a shortage at a falling rate, so repeated one-way trades get steadily worse. Trade between players has no such loss, which rewards making deals.
+**Shared prices, no drift.** Every player who has a market sees and trades at one shared set of nonplayer prices. Prices change only through trades. They never drift back toward a starting value.
+
+Consequence: the nonplayer market converts a surplus into a shortage at a falling rate, so repeated one-way trades get steadily worse. A resource one player dumps stays cheap for every player until someone buys it back up. Trade between players has no such loss, which rewards making deals.
 
 ---
 
@@ -1284,7 +1296,7 @@ map cells, where \(R_0\) is the base sight radius of the observer's type and \(h
 
 **Hidden positions.**
 
-- Units inside a structure, such as workers and troops in a tower's lower levels, are not visible. The enemy sees only the structure. A tower's top soldier is visible.
+- Units inside a structure, such as workers and troops in a tower's lower levels, are not visible. The enemy sees only the structure. A tower's top soldier is visible. A spy inside an enemy structure is the exception (§12.2).
 - Units underground are not visible from the surface. An underground observer sees along open tunnel only.
 
 **Map states.** For each player, every cell of the surface and of the underground layer is in one of three states:
@@ -1311,7 +1323,7 @@ Intelligence technology, researched at the university (§11.3), counts the enemy
 - A counted unit leaves the count when the player sees it die, or sees it merge into a larger unit. The larger unit is then counted as a new unit.
 - A unit that dies, merges, or is converted out of the player's sight stays in the count.
 - Only enemy soldiers are counted. Workers, and spies disguised as workers (§12.2), are not.
-- Units seen through the player's spies are counted (§12.2).
+- Before the player researches intelligence, only the player's spies record what they see. When the research finishes, everything the spies recorded enters the count. From then on, every unit, building, and tower of the player reports what it sees to the count, spies included (§12.2).
 - Each count entry shows how long ago a unit of that composition was last seen.
 
 **Recommendation.** For each counted enemy unit, the recommendation picks the unit with the fewest soldiers that beats it in the fight model of §10.2, with ties broken by the most hit points kept. No unit beats 2 Melee · 2 Magic · 2 Ranged, and one of its own kind only ties it, so the recommendation answers it with two of its own kind. The interface lists the recommended units and their numbers, the total Melee, Magic, and Ranged soldiers they need, and which counted enemy units each one answers.
@@ -1362,7 +1374,7 @@ Damage to units stays until healed. Two things heal units:
 - **Hospital.** A building that heals units inside it.
 - **Spy as field medic.** A spy can heal units in the field (§12.6).
 
-Healing rates remain to be set.
+**Healing time.** A unit heals from any damage to full hit points in 90% of the time it takes to produce a new unit of the same composition, so healing is 10% faster than replacing. A hospital heals every unit inside it at once, up to its capacity, which is open (§21). A field medic heals one unit at a time.
 
 ## 10.10 Mutants
 
@@ -1440,9 +1452,15 @@ Siege brutes, units holding at least one soldier of each type, are forged only h
 
 The university is the only research building. It is not a separate building: it stacks on top of the combining center (§11.2). There are no research wings.
 
-**Building research.** Every building type except the city center must be researched at the university before a player can build it. The tech tree therefore holds one research item for each building type: tower, wall, gate, each barracks, combining center, farm, granary, mine, smelter, forestry, sluice gate, time tower, and any later building.
+**Building research.** Every building type except the city center must be researched at the university before a player can build it. The tech tree therefore holds one research item for each building type: tower, wall, gate, each barracks, combining center, granary, mine, quarry, lumber mill, sluice gate, pump, hospital, market, time tower, and any later building.
 
-**City centers research first.** Until a player has a university, the player's city centers carry out research. Once a university stands, research moves to the university. A new player researches the combining center at a city center, builds it, and puts the university on top.
+**City centers research first.** Until a player builds a first university, the player's city centers carry out the early research. A new player researches the combining center at a city center, builds it, and puts the university on top. From then on all research happens in a university. A player whose university is destroyed cannot research at all until it builds another one, on a combining center.
+
+**One tech tree.** Every research item, of every kind, is in the university's tech tree window.
+
+**Parallel research.** Each resource building a player owns lets the university research one item related to that building's resource at the same time. A player with 3 mines can research 3 metal items at once, and with 2 granaries 2 food items. Research not related to a resource building runs one item at a time.
+
+Consequence: undermining the combining center, which destroys the university stacked on it (§11.2), stops the player's research until it rebuilds both. Economic expansion also speeds up research in the matching branch.
 
 Its technology tree can cover general improvements to:
 
@@ -1465,6 +1483,16 @@ The maximum spy population is three. Spies are trained at the university (§11.3
 
 Spies are specialized infiltration units rather than ordinary frontline combat units.
 
+**Combo spies.** Two or three spies can combine into one combo spy. To every other player, a combo spy looks like one ordinary worker. A combo of \(n\) spies converts units and buildings \(e^{\,n-1}\) times as fast as one spy (§12.3, §12.5) and works \(n+1\) times as fast as a worker (§12.2):
+
+| Spies | Conversion speed | Work rate under disguise |
+|---|---|---|
+| 1 | 1× | 2× a worker |
+| 2 | \(e\approx2.7\)× | 3× |
+| 3 | \(e^2\approx7.4\)× | 4× |
+
+A combo spy counts as its number of spies toward the cap of three.
+
 ## 12.2 Disguise
 
 The enemy sees a spy as one of the enemy's own workers. A spy can therefore enter enemy territory and stay in the enemy base without being detected.
@@ -1472,6 +1500,8 @@ The enemy sees a spy as one of the enemy's own workers. A spy can therefore ente
 **Detection mode.** A spy set to detection mode inspects people one by one and recognises any spy it inspects. It walks up to each person in turn, either along the shortest route that visits them all or under the player's manual control. Spies are the only units that can recognise spies.
 
 **Automatic detection.** A spy also recognises, without inspecting, any spy that comes within one cell of it.
+
+**Active spies are visible to spies.** A spy sees every enemy spy within its sight that is converting a unit or a building. A spy that is not converting is recognised only by inspection or within one cell.
 
 **Spy against spy.** A spy that attacks another spy has a strong advantage inside its own player's zone of control (§5.8), an even match outside every zone, and a disadvantage inside the other spy's zone. Provisionally, a spy deals double damage to spies in its own zone and half damage to spies in the enemy's zone.
 
@@ -1500,7 +1530,16 @@ A cloaked spy is fully invisible to every enemy, including enemy spies: neither 
 
 With enemy control on, the spy can stay in the enemy base indefinitely, behaving as an ordinary worker under the enemy's own commands, while its owner watches through it. A worker that ignores orders is a sign of a spy with enemy control off; this is one way to detect spies. Other detection methods remain to be defined.
 
-Consequence: a spy's larger sight makes it the best source of intelligence inside an enemy base, where troops hidden from outside observers can be seen and counted.
+**Inside structures.** A spy inside any building sees the enemy units inside that building. A spy inside a tower also gives its owner that tower's sight.
+
+**Work under disguise.** A spy that works as a worker in enemy territory gathers twice as fast as a worker, and what it gathers goes to the enemy, as a worker's would. A combo spy works faster still (§12.1). Two researches change this:
+
+- **Sabotage.** The spy works but destroys what it gathers, so nothing reaches the enemy's economy.
+- **Black market.** Once researched, what a sabotaging spy gathers builds up as stock that the spy's owner can buy at the nonplayer market price (§8.8) with no slippage. The stock stays available while that spy lives and keeps working in the enemy's zone.
+
+**Sluices.** A spy inside an enemy's zone of control that has not been detected can open and close the enemy's sluice gates (§7.8).
+
+Consequence: a spy's larger sight makes it the best source of intelligence inside an enemy base, where troops hidden from outside observers can be seen and counted. A spy housed in an enemy tower sees its garrison and its view. Until sabotage is researched, a hidden spy pays for its cover by boosting the enemy's economy.
 
 ## 12.3 Unit conversion
 
@@ -1510,11 +1549,13 @@ Conversion requires contact or proximity and should take time rather than happen
 
 A converted unit changes allegiance while retaining its original unit type and combat characteristics.
 
-Whether conversion is permanent, temporary, or reversible through counter-espionage remains open.
+A combo spy converts faster, by the factor \(e^{\,n-1}\) (§12.1). The base time for one spy is open (§21).
+
+A converted unit stays converted until an enemy spy converts it back.
 
 ## 12.4 Explosive sabotage
 
-Each newly produced spy starts with a fixed volume of explosive, \(V_0\) cubic units. The spy divides it into charges of any size it chooses. The total of all charges a spy ever sets cannot exceed \(V_0\), and the explosive cannot be replenished: a new spy is the only way to get more.
+Each newly produced spy starts with a fixed volume of explosive, \(V_0=7^3=343\) blast cubes. One blast cube is the volume of one map cell. The spy divides it into charges of any size it chooses. The total of all charges a spy ever sets cannot exceed \(V_0\), and the explosive cannot be replenished: a new spy is the only way to get more.
 
 A charge is set in one of three ways:
 
@@ -1524,38 +1565,37 @@ A charge is set in one of three ways:
 
 **Stasis bombs.** A spy can also make stasis bombs. A stasis bomb stops time for every unit within its radius for a duration: troops, workers, spies, and mutants alike are held in place. Units held in stasis can still be damaged, so a stasis bomb holds enemies still while other units attack them. It costs 1 time crystal per second per cell of area, drawn from the time tower through the spy's crystal link (§12.2): a stasis covering \(A\) cells for \(T\) seconds costs \(A\,T\) crystals.
 
-A larger charge does more damage. One large charge can bring a structure down at once; several small charges spread over more targets or more time.
+**Blast size.** A charge of \(v\) blast cubes destroys a cube of the world \(\sqrt[3]{v}\) cells on a side, centred on the charge. Terrain inside it caves in and becomes rubble (§6.3). Each structure loses the part of it inside the blast, and the structural support rules (§6.5) then decide whether the rest stands. A spy's full 343 cubes clear a block 7 cells wide, 7 deep, and 7 high: enough to bring down the largest structure and cave in a whole area. A charge of 1 cube clears one cell.
 
-Explosives are used to sabotage enemy buildings, reducing their structural integrity to critical damage rather than necessarily destroying them outright.
+A spy can spend its explosive as one large charge or many small ones.
 
 This is especially effective when combined with undermining.
 
 For example, a spy can reduce a tower to critical condition while an underground force removes its supporting terrain. The combined effects can cause collapse.
 
-## 12.5 Three-spy building conversion
+## 12.5 Building conversion
 
-Three spies can coordinate and use Time Crystals to temporarily convert an enemy building.
+Spies can temporarily convert an enemy building. The converted building changes allegiance and produces for the converting player.
 
-The converted building changes allegiance and can produce units for the infiltrating player.
+**Who converts.** One spy can convert a building, or a combo spy of two or three. A combo converts \(e^{\,n-1}\) times as fast as one spy (§12.1): 1×, 2.7×, or 7.4×. The time one spy takes is open (§21).
 
-The intended sequence is:
+**Cost and duration.** The converting player chooses at the start how long the building stays converted and pays 1 time crystal per second of it, up front, through the spy's crystal link (§12.2).
 
-1. The player has three spies available.
-2. The spies coordinate around an enemy building.
-3. The player spends Time Crystals.
-4. The target building is temporarily converted.
-5. The infiltrating player can produce units from that building.
-6. The conversion eventually ends or is interrupted.
+**Interrupting.** Killing the converting spy stops the conversion only while it is still in progress. Once the conversion has taken hold, killing spies no longer ends it. The owner can then end it in two ways:
 
-The building retains its original production type.
+- Convert the building back with the owner's own spies and crystals.
+- Destroy the building.
 
-The infiltrating player should provide the resources required for production rather than automatically drawing from the enemy's resource inventory.
+**Production.** The building keeps its production type, rate, and capacity. The converting player pays for what it produces. The building produces with the better of the two players' research for that building type.
 
-The building retains its normal production rate and capacity. Conversion does not create unlimited or instantaneous production.
+**Research capture.** When a building changes hands by conversion, the player who takes it keeps that building type's research level permanently, whenever it is higher than the player's own. If the owner converts the building back while the converter's level is higher, the owner gains the converter's level in the same way.
 
-The building's underlying technology state remains associated with its original owner unless a separate rule grants access to it.
+**After the conversion.** The converting player chooses what the spies do:
 
-The exact crystal cost, conversion duration, detection rules, and early termination conditions remain open.
+- **Stay inside.** The spies stay inside the building and block it from being converted back, unless a conversion by more spies than those inside succeeds. Those spies then die inside. Destroying the building also kills them.
+- **Leave.** The spies leave, still disguised and free.
+
+Consequence: conversion is a crystal-for-time trade decided up front. The defender must catch the spy before the conversion takes hold; after that, only counter-conversion or demolition works. Conversion can also steal technology in both directions.
 
 ## 12.6 Field medic
 
@@ -1645,7 +1685,7 @@ The glider descends one elevation unit at each segment boundary.
 
 The flight ends when it reaches a valid landing surface or its available altitude is exhausted.
 
-The exact landing and terrain-collision rules need to be defined.
+A glider lands on terrain or on top of a tower (§13.11). A land command brings it down where it is (§13.9).
 
 ## 13.5 Wall clearance
 
@@ -1665,19 +1705,17 @@ This makes tower height strategically important for aerial deployment.
 
 Players may invest heavily in at least one exceptionally tall tower to create an aerial launch capability that can overcome taller enemy fortifications.
 
+**Hitting a wall.** A glider that flies into a wall taller than its launch tower falls to the ground at the wall's foot. Its unit loses 5% of its maximum hit points for each level it falls, and the glider is ruined, good only as scrap (§13.6). The player controls the glider, so before reaching the wall the player can instead search along it for a lower crossing, turn back, fly elsewhere, or land.
+
 ## 13.6 Glider cost
 
 Every launched unit requires a glider.
 
-**Building gliders.** Only a tower with a glider launchpad top builds and launches gliders. The launchpad top is built onto the top of a tower. While the tower is not shooting, it builds gliders and stores them: at most one glider per level of the tower's height. The tower also holds a launch queue of as many units as it has stored gliders, so a tower of height \(H\) stores up to \(H\) gliders and queues up to \(H\) units to launch.
+**Cost.** A glider costs 25 timber, 25 food, and 25 metal for each soldier in the unit it is built for. A glider for a worker or a spy costs the same as one for a single soldier.
 
-The glider has a resource cost that must be paid for each deployment.
+**Building gliders.** Only a tower with a glider launchpad top builds and launches gliders. The launchpad top is built onto the top of a tower. The tower stores at most one glider per level of its height, and holds a launch queue of as many units as it has stored gliders: a tower of height \(H\) stores up to \(H\) gliders and queues up to \(H\) units. A tower cannot fire while it builds a glider (§13.8).
 
-For the initial implementation, a fixed cost per glider is recommended.
-
-The cost may later vary by unit size or weight if those characteristics are introduced.
-
-Whether a glider is recovered after landing remains undecided.
+**Reuse and salvage.** A glider that lands safely can fly again, carrying a unit of the size it was built for or smaller, from any launchpad tower. A ruined or unwanted glider can be scavenged by any player's worker for the recycling fraction of its resources, \(1-1/e\approx63\%\) (§8.7).
 
 ## 13.7 Launch rate and launchpads
 
@@ -1685,7 +1723,7 @@ Towers have a limited rate of glider launches.
 
 They cannot launch unlimited numbers of units in rapid succession.
 
-Each tower has a launch preparation interval or cooldown.
+Launching itself is quick, about 1 s (provisional), so queued units launch back to back. The real limit on launches is the time the tower takes to build the gliders (§13.6).
 
 This creates an incentive to construct multiple launch towers.
 
@@ -1701,29 +1739,22 @@ R_{\mathrm{launch}}=\frac{N}{C}
 
 This assumes the towers have available units and gliders.
 
-## 13.8 Tower weapon lockout during launch
+## 13.8 Tower weapon lockout during glider building
 
-A tower cannot shoot while powering up to launch a glider.
-
-The launch preparation state temporarily disables its normal firing capability.
+A tower cannot fire while it builds a glider. Launching a stored glider does not stop the tower firing.
 
 This creates a direct tactical trade-off:
 
-- Keep the tower active as a defensive weapon.
-- Prepare it to launch a glider.
-- Sacrifice defensive firepower to deploy a unit elsewhere.
+- Keep the tower firing.
+- Stop firing to build gliders for a later launch.
 
-The launch preparation state should be visually clear to both players.
-
-The precise preparation duration and whether the tower remains unable to fire during the entire launch interval remain to be balanced.
+Glider building should be visually clear to both players.
 
 ## 13.9 Aerial steering
 
-The detailed steering model remains open.
+A glider flies in one of four headings, at right angles to each other. Each 90° turn costs one level of altitude. A land command brings the glider down where it is, in a short smooth arc.
 
-A recommended implementation is to allow directional steering while limiting turning speed, so gliders have momentum and cannot make instantaneous course changes.
-
-This preserves player control while maintaining the character of hang-glider movement.
+Consequence: a glider that turns often lands sooner, so long flights must be planned in straight lines.
 
 ## 13.10 Glider interaction with other systems
 
@@ -1740,7 +1771,20 @@ They interact with:
 - Anti-air fire.
 - Temporal rewind.
 
-Glider position, altitude, launch preparation, and flight state should all be reversible world state.
+Glider position, altitude, glider building, and flight state should all be reversible world state.
+
+## 13.11 Landing on towers
+
+A glider can land on top of any tower, an enemy's included. A unit that lands on an enemy tower chooses one of two actions:
+
+- **Relaunch.** It launches again from the tower's top, and its flight starts over as if launched from that tower (§13.2).
+- **Take the tower.** It fights the tower's top soldier by the rules of §10. If it wins, it goes inside and controls the tower, its weapon included, until the enemy retakes it.
+
+**Retaking a tower.** The owner sends units into the tower. The fight inside starts 10 s after the first of them enters, so the owner can bring in several. It is fought by the rules of §10, with the hit points and attacks of all the defenders added together.
+
+**The glider on top.** The raiding unit leaves its glider on the tower's top. It can go back out to the glider and fly away. If the enemy retakes the tower first, the enemy can use the glider.
+
+Consequence: tall enemy towers become stepping stones for deep raids, and a lightly held tower can be captured from the air.
 
 ---
 
@@ -1774,7 +1818,7 @@ A tower can engage a glider only if:
 1. The glider is at or below the tower's height.
 2. The glider is within effective weapon range.
 3. The tower has an active soldier.
-4. The tower is not powering up for a glider launch.
+4. The tower is not building a glider.
 5. The tower has a valid line of sight.
 
 ## 14.3 Strategic implications
@@ -1847,8 +1891,10 @@ Reversible world state includes:
 - City centers, time towers, and zones of control.
 - Building conversion.
 - Glider positions and flight states.
-- Launch preparation.
+- Glider building.
 - Other reversible simulation changes.
+
+Each player's map knowledge (the black, fog, and visible states of §10.6) and intelligence count (§10.7) are part of the rewound state: they return to what they were at the rewind point. Players keep only what they remember themselves.
 
 Both players must see the same restored world.
 
@@ -1864,13 +1910,7 @@ Crystals a mutant eats (§10.10) count as spent, except that a rewind to a time 
 
 ## 15.4 Opponent counterplay
 
-One proposed counter-rewind model is:
-
-- The initiating player requests a rewind of \(X\) seconds and pays \(X\) crystals.
-- The opponent receives a response opportunity.
-- The opponent spends crystals to cancel some of the requested rewind.
-- One crystal cancels one second.
-- The remaining rewind is the requested duration minus the canceled duration.
+**Request and response.** A player requests a rewind of \(X\) seconds and pays \(X\) crystals. The game pauses for up to 5 s, and every opponent sees the request. Each opponent may cancel any number of the requested seconds at 1 crystal per second. The world then rewinds \(X\) minus all cancelled seconds, counted back from the moment of the request.
 
 Example:
 
@@ -1878,9 +1918,15 @@ Example:
 - Player B spends 10 crystals to counter.
 - The game rewinds 5 seconds.
 
+**Crystals stay spent.** Every crystal spent on a request or a counter stays spent, even when the counter cancels the whole request.
+
+**No cap.** A rewind has no maximum length; crystals are the only limit (§2.1). A rewind longer than 5 minutes opens time worms (§15.8).
+
 A player with no time tower can neither request a rewind nor counter one (§15.7).
 
-The exact resolution rules remain open, including ties, simultaneous requests, and whether a fully countered rewind still consumes the initiating player's crystals.
+Simultaneous requests are an open question (§21).
+
+Consequence: rewinding against a crystal-rich opponent is a gamble, because a full counter wastes every crystal of the request.
 
 ## 15.5 Crystal acquisition
 
@@ -1921,6 +1967,16 @@ Each player has at most one time tower. It stores the player's time crystals.
 
 ---
 
+
+## 15.8 Time worms
+
+A rewind longer than 5 minutes tears the timeline. Time worms come out of a wormhole and move at random across the map, and every cell a worm touches gets a portal. A unit that touches a portal teleports to a random other portal.
+
+The portals last 100 s. The first 60 s are a grace period: crossing is harmless. After that, a unit that crosses loses 1% of its maximum hit points for each second since the grace period ended, so a crossing 30 s after the grace period costs 30% and the last crossings cost close to 40%.
+
+The number and speed of the worms are open (§21).
+
+Consequence: a very long rewind throws both armies around the map for almost two minutes, which a player can exploit or must survive.
 # 16. BUILDING AND INFRASTRUCTURE CATALOG
 
 The following building categories are established or proposed by the current design. Every type except the city center must be researched before it can be built (§11.3).
@@ -1939,18 +1995,15 @@ The following building categories are established or proposed by the current des
 | Combining center | Black hexagon; each face connects by a tube to one barracks, two of each type; university stacks on top; produces combined units; only place to forge siege brutes |
 | University | The only research building; trains spies; stacks on top of the combining center (§11.3, §12.1) |
 | Glider launchpad top | Built on top of a tower; lets the tower build, store, and launch gliders, one stored per level of height (§13.6) |
-| Farm | Produces food |
-| Granary | Agricultural upgrades; food storage up to its maximum |
-| Mine | Extracts finite metal ore deposits; storage maximum |
-| Quarry | Extracts stone; storage maximum |
-| Lapidary | Cuts and dresses stone; storage maximum |
-| Sawmill | Cuts timber; storage maximum |
-| Lumberyard | Stores timber; storage maximum |
+| Farm | Field worked from a granary; standard, intensive, or permaculture (§8.2) |
+| Granary | Food building: works farms, stores food, agricultural upgrades; storage maximum |
+| Mine | Extracts metal ore, smelts it, stores metal; mining and metal upgrades; storage maximum |
+| Quarry | Extracts, cuts, and stores stone; storage maximum |
+| Lumber mill | Cuts and stores timber; its workers plant trees around it (§8.4); storage maximum |
 | Hospital | Heals units (§10.9) |
 | Market | Trades resources with other players' markets and with the nonplayer market (§8.8) |
-| Smelter | Processes ore into metal; mining and metal upgrades; storage maximum |
-| Forestry farm or managed forest | Renewable timber production |
-| Sluice gate | Controls flow through a channel cell; holds water upstream when closed |
+| Pump | Lifts water to any higher level (§7.9) |
+| Sluice gate | Controls flow through a channel; holds water upstream when closed; spans two level bank cells |
 
 Other infrastructure may include:
 
@@ -1981,7 +2034,7 @@ Mud reduces movement speed to half the normal land value.
 
 ## 17.2 Water transport
 
-Water channels provide a transportation advantage of twice land speed or twice land carrying capacity.
+Water channels double movement speed. Units and workers float in them without vessels.
 
 They also create a vulnerability because opponents can use or drain them.
 
@@ -2144,7 +2197,7 @@ Within that grey, terrain should use a stylized material system with clearly dis
 - Rock.
 - Excavated soil.
 - Spoil heaps.
-- Compacted fill.
+- Filled ground.
 - Fertile farmland.
 - Depleted farmland.
 - Water.
@@ -2191,7 +2244,7 @@ Examples:
 - Rising water indicates flooding.
 - Mud coloration indicates reduced movement.
 - Temporal distortion indicates rewind.
-- Launch preparation effects indicate that a tower cannot fire.
+- Glider-building effects indicate that a tower cannot fire.
 - Glider altitude and trajectory should be readable.
 
 The art should support the simulation rather than obscure it.
@@ -2365,12 +2418,12 @@ The temporal system should be designed early, even if implemented after the init
 
 - Implement food, timber, stone, and metal.
 - Implement farms and soil fertility.
-- Implement sustainable farming upgrades.
-- Implement forestry and replanting.
+- Implement standard, intensive, and permaculture farming.
+- Implement tree planting and forest growth.
 - Implement finite mining deposits.
 - Implement smelting.
 - Implement recycling losses.
-- Implement granary and smelter upgrades.
+- Implement granary and mine upgrades.
 
 ## Phase 7 — Production and research
 
@@ -2398,7 +2451,7 @@ The temporal system should be designed early, even if implemented after the init
 - Implement tower launch platforms.
 - Implement glider cost.
 - Implement launch cooldowns.
-- Implement tower weapon lockout during launch preparation.
+- Implement tower weapon lockout during glider building.
 - Implement altitude segments.
 - Implement edge-to-edge flight calibration.
 - Implement wall clearance.
@@ -2416,7 +2469,7 @@ The temporal system should be designed early, even if implemented after the init
 - Implement hospitals.
 - Implement markets, player trade deals, and nonplayer trade with exponential prices.
 - Implement sabotage.
-- Implement three-spy coordinated building conversion.
+- Implement building conversion by single and combo spies.
 - Implement temporary enemy-building production.
 
 ## Phase 11 — Temporal warfare
@@ -2451,94 +2504,55 @@ The following details need to be settled before the specification becomes a fina
 - What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (10% damage) (§5.7)?
 - Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
 - Are 1,400 hit points per wall level and a repair time of twice the breach time right (§5.7)?
-- Are towers and walls exempt from the flat-terrain building rule?
 - Is wall height derived from endpoint towers or independently selected?
-- How deep can underground walls extend?
-- Must spoil be physically transported by workers, or can it be deposited in adjacent areas?
-- How does compaction change terrain volume and structural stability?
-- Can excavated terrain be refilled everywhere, or only where geological and structural conditions permit?
-
 
 ## Water
 
-- Does water transport provide twice the speed, twice the carrying capacity, or both?
-- What transport units or vessels use channels?
-- How long do drained channels remain muddy?
-- How does mud recover?
-- Which water sources are renewable?
-- Can players pump water uphill?
-- How are water volume and flow rate balanced?
-- What is the flow-rate function of hydraulic head difference across a sluice gate?
-- Does the flat-terrain placement rule (§3.3) apply to the channel cell a sluice gate occupies?
-- Can an enemy operate a sluice gate it did not build, or can it only destroy the gate?
-- How many structural hit points does a sluice gate have, and can undermining collapse one?
-- Can spies convert a sluice gate? Unit conversion (§12.3) and building conversion (§12.5) do not state whether they cover infrastructure.
+- Can spies convert a sluice gate, or is operating it undetected (§7.8) the only spy action on one?
+- What is a pump's flow rate, and does it depend on the height it lifts (§7.9)?
 
 ## Economy
 
-- What are the exact farm production and depletion rates?
-- What are the sustainable farming and permaculture upgrades?
-- How quickly does soil recover?
-- What are timber growth rates?
-- How large are mining deposits?
-- What are the metal and stone recycling recovery fractions?
+- What are the granary's upgrades (§8.3)?
+- How much timber does a permaculture farm yield every 15 minutes (§8.2)?
+- Does unfarmed land recover fertility on its own, or only under permaculture (§8.2)?
+- How much timber can one cell hold, \(B_{\max}\) (§8.4)?
+- How large is a surface deposit, \(S_0\), and is doubling per level of depth the right ratio (§8.5)?
 
 ## Military
 
 - What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
-- How long does the combining center take to forge each unit, which sets field merge time (§10.8)?
+- How long does the combining center take to forge each unit, which sets field merge time (§10.8) and healing time (§10.9)?
 - Derive the mutant's damage taken (25% provisional) from a target, such as the share of mutants that reach the maker's time tower against a given defence (§10.10).
 - What is the crystal cost of a time tower, which also caps crystal storage in city centers (§15.7)?
 - What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
-- Does the intelligence count start when the technology is researched, or does it include units seen before (§10.7)?
 - Does the intelligence technology have upgrades, such as counting units in fogged cells or showing estimated numbers?
+- How many units does a hospital hold (§10.9)?
 
 ## Production and research
 
 - How much does each wild source hold, and does any of it regrow (§8.1)?
 - What is each resource building's storage maximum, and the city center's bare minimum (§8.1)?
-- What is the nonplayer market's price-movement rate \(\lambda\), do prices drift back over time, and do all players share one set of nonplayer prices (§8.8)?
-- What is a spy's explosive volume \(V_0\), and how does charge size set damage (§12.4)?
-- How fast do hospitals and field medics heal (§10.9)?
-- Does a player who loses the university go back to researching at city centers?
-- What does the university research besides building types? Upgrades that change one type's hit points or damage would break the fight balance of §10; upgrades to training and merging speed, sight, movement, or cost do not.
+- What is the nonplayer market's price-movement rate \(\lambda\) (§8.8)?
 
 ## Spies
 
-- Must three spies remain separate or physically merge during building conversion?
-- What is the Time Crystal cost?
-- How long does building conversion last?
-- Can the operation be interrupted?
-- Does the converted building use its original owner's research?
-- Is unit conversion permanent or reversible?
-- What happens to the three spies after a successful building conversion?
-- Does work done by a spy under enemy control count for the enemy (§12.2)?
-- Can a spy inside an enemy base see the units inside enemy towers and buildings (§10.6)?
+- How long does one spy take to convert a unit, and a building (§12.3, §12.5)?
+- How much faster do spies convert a defeated player's neutral units (§5.8)?
 
 ## Gliders
 
-- What is the exact glider cost?
-- Are gliders recovered after landing?
-- Can gliders be steered during flight, and how quickly can they turn?
-- What happens if a glider encounters a wall taller than its launch tower?
-- Can a glider land on an enemy tower or only on suitable terrain?
-- Does a glider carry one unit regardless of unit type?
-- How long is tower launch preparation?
-- Does the tower remain unable to fire during the entire launch cooldown?
-- How are gliders affected by weather, if weather is introduced?
+- Does a glider carry one unit regardless of unit type and size?
 
 ## Temporal warfare
 
-- What are the exact opponent counter-rewind rules?
-- Does a fully countered rewind still consume the initiating player's crystals?
-- How are simultaneous requests resolved?
-- What is the maximum rewind duration?
-- How are actions handled when their consequences have already affected the opponent?
+- How are simultaneous rewind requests resolved?
+- Is the 5-minute time-worm threshold measured on one rewind or on a player's total rewinds in a match (§15.8)?
+- How many time worms appear, and how fast do they move (§15.8)?
 
 ## Victory
 
 - What do city centers and the time tower cost, and how much population does a city center house?
-- What happens to a defeated player's units?
 - Will different match types use different victory conditions?
 
 ---
