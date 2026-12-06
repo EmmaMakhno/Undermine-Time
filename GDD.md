@@ -893,6 +893,20 @@ Special resources:
 
 Resources should have distinct acquisition and regeneration characteristics.
 
+**Wild sources.** Players start with no resource stock. Workers gather from wild sources on the map, with no building and no research, and carry what they gather to a city center (§5.8):
+
+| Wild source | Resource |
+|---|---|
+| Foraging | Food |
+| Wild forest | Timber |
+| Stone outcroppings | Stone |
+| Metal outcroppings | Metal |
+| Time crystal outcroppings | Time crystals |
+
+Wild sources pay for a player's first research at the city center (§11.3).
+
+**Managed production is researched.** Farming, replanting forestry, and the other managed ways of producing resources are research items that unlock their capabilities and buildings (§11.3). Until a player researches them, the player depends on wild sources.
+
 ## 8.2 Agriculture
 
 Farms produce food.
@@ -1801,7 +1815,9 @@ The exact resolution rules remain open, including ties, simultaneous requests, a
 
 Time Crystals are scarce and separate from ordinary construction materials.
 
-Potential sources include:
+Time crystal outcroppings are the first source: workers gather them with no building and no research (§8.1).
+
+Other potential sources include:
 
 - Rare underground deposits.
 - Special temporal resource sites.
@@ -2375,7 +2391,7 @@ The following details need to be settled before the specification becomes a fina
 
 ## Production and research
 
-- Do players start with resources to pay for the first research and buildings (§11.3)?
+- How much does each wild source hold, and does any of it regrow (§8.1)?
 - Does a player who loses the university go back to researching at city centers?
 - What does the university research besides building types? Upgrades that change one type's hit points or damage would break the fight balance of §10; upgrades to training and merging speed, sight, movement, or cost do not.
 
