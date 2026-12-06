@@ -1422,7 +1422,7 @@ Its technology tree can cover general improvements to:
 
 ## 12.1 Spy population cap
 
-The maximum spy population is three.
+The maximum spy population is three. Spies are trained at the university (§11.3), provisionally.
 
 Spies are specialized infiltration units rather than ordinary frontline combat units.
 
@@ -1599,6 +1599,8 @@ Players may invest heavily in at least one exceptionally tall tower to create an
 ## 13.6 Glider cost
 
 Every launched unit requires a glider.
+
+**Building gliders.** Only a tower with a glider launchpad top builds and launches gliders. The launchpad top is built onto the top of a tower. While the tower is not shooting, it builds gliders and stores them: at most one glider per level of the tower's height. The tower also holds a launch queue of as many units as it has stored gliders, so a tower of height \(H\) stores up to \(H\) gliders and queues up to \(H\) units to launch.
 
 The glider has a resource cost that must be paid for each deployment.
 
@@ -1856,7 +1858,7 @@ The following building categories are established or proposed by the current des
 
 | Building | Primary function |
 |---|---|
-| Tower | Defense, range, sight, garrison, glider launch; houses population of its height plus one (§4.4) |
+| Tower | Defense, range, sight, garrison; with a launchpad top, builds, stores, and launches gliders (§13.6); houses population of its height plus one (§4.4) |
 | Wall | Surface and underground fortification |
 | Gate | Opening in a wall; its height limits which unit sizes pass and at what speed; costs as much as a tower of equal height |
 | Melee barracks | Yellow square building; produces Melee units |
@@ -1866,7 +1868,8 @@ The following building categories are established or proposed by the current des
 | City center | Anchors the zone of control; trains workers; drop-off point for all resources; houses population; stores crystals before a time tower exists; researches until a university exists; the only building that needs no research (§5.8, §11.3) |
 | Time tower | Stores time crystals; anchors the zone of control; its ruins are the victory site (§5.8, §15.7) |
 | Combining center | Black hexagon; each face connects by a tube to one barracks, two of each type; university stacks on top; produces combined units; only place to forge siege brutes |
-| University | The only research building; stacks on top of the combining center (§11.3) |
+| University | The only research building; trains spies; stacks on top of the combining center (§11.3, §12.1) |
+| Glider launchpad top | Built on top of a tower; lets the tower build, store, and launch gliders, one stored per level of height (§13.6) |
 | Farm | Produces food |
 | Granary | Agricultural upgrades and food storage |
 | Mine | Extracts finite mineral deposits |
