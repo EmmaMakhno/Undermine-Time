@@ -1475,7 +1475,18 @@ The enemy sees a spy as one of the enemy's own workers. A spy can therefore ente
 
 **Spy against spy.** A spy that attacks another spy has a strong advantage inside its own player's zone of control (§5.8), an even match outside every zone, and a disadvantage inside the other spy's zone. Provisionally, a spy deals double damage to spies in its own zone and half damage to spies in the enemy's zone.
 
-**Cloaking and phasing.** A spy can cloak, becoming invisible, and phase through walls. Both spend time crystals while in use.
+**Cloaking and phasing.** A spy can cloak, becoming invisible, and phase through walls and other solids. Both spend time crystals while in use:
+
+- **Cloaking** costs 1 crystal per second.
+- **Phasing** costs 1 crystal for the first second inside a solid, 2 for the second, 3 for the third, and so on: \(t(t+1)/2\) crystals for \(t\) seconds. The cost is counted separately for each solid the spy passes through and for each spy.
+
+**Crystal link.** Cloaking, phasing, and stasis bombs (§12.4) are each researched. A spy draws the crystals for them from its player's time tower, the only place crystals are kept (§15.7), through crystal it carries:
+
+- Once an ability is researched, each new spy costs one time crystal on top of its other resources for each researched ability, and holds those crystals.
+- A spy holding 1 crystal can cloak, 2 can also phase, and 3 can also set stasis bombs.
+- The held crystals link the spy to the time tower's supply, and every crystal its abilities spend comes from that supply.
+
+A player with no time tower has no supply, so its spies cannot use these abilities.
 
 **Sight.** A spy has a larger sight radius than a worker (§10.6). The spy's owner sees through the spy at the spy's full sight radius. The enemy, who takes the spy for a worker, sees through it only at a worker's sight radius. Enemy units the spy sees are counted in its owner's intelligence (§10.7).
 
@@ -1508,7 +1519,7 @@ A charge is set in one of three ways:
 - **Proximity mine:** explodes when a unit comes within range.
 - **Instant detonation:** explodes at once.
 
-**Stasis bombs.** A spy can also make stasis bombs, which spend time crystals. A stasis bomb stops time in an area for a duration: everything inside is held in place.
+**Stasis bombs.** A spy can also make stasis bombs. A stasis bomb stops time in an area for a duration: everything inside is held in place. It costs 1 time crystal per second per cell of area, drawn from the time tower through the spy's crystal link (§12.2): a stasis covering \(A\) cells for \(T\) seconds costs \(A\,T\) crystals.
 
 A larger charge does more damage. One large charge can bring a structure down at once; several small charges spread over more targets or more time.
 
@@ -2461,9 +2472,8 @@ The following details need to be settled before the specification becomes a fina
 - How much does each wild source hold, and does any of it regrow (§8.1)?
 - What is each resource building's storage maximum, and the city center's bare minimum (§8.1)?
 - What is the nonplayer market's price-movement rate \(\lambda\), do prices drift back over time, and do all players share one set of nonplayer prices (§8.8)?
-- How many crystals per second do cloaking and phasing cost, and how many does a stasis bomb cost (§12.2, §12.4)?
 - What does stasis hold: can units inside be damaged, and do structures and water stop too (§12.4)?
-- Can a spy spend crystals with no time tower, given that crystals in city centers serve only to build one (§15.7)?
+- Must cloaking, phasing, and stasis be researched in that order, and is a spy's held crystal lost when it dies (§12.2)?
 - Does automatic detection within one cell reveal a cloaked spy (§12.2)?
 - What is a spy's explosive volume \(V_0\), and how does charge size set damage (§12.4)?
 - How fast do hospitals and field medics heal (§10.9)?
