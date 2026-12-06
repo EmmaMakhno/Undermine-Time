@@ -1368,7 +1368,7 @@ The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Mag
 
 **Types it can combine.** The center combines only the soldiers it has received, from its barracks or from any other source. A center with Melee and Ranged barracks but no Magic barracks can still make units that hold Magic soldiers once Magic units walk in, but not before. A siege brute needs the center to have received at least one soldier of each type.
 
-**Stacking.** The combining-center research wing stacks on top of the combining center, and the university stacks on top of that (§11.3, §11.4). Undermining the combining center (§6.5) destroys the whole stack: center, research wing, and university.
+**Stacking.** The university stacks on top of the combining center (§11.3). Undermining the combining center (§6.5) destroys the whole stack: center and university.
 
 This creates a spatial investment and defensive trade-off.
 
@@ -1376,7 +1376,7 @@ Siege brutes, units holding at least one soldier of each type, are forged only h
 
 ## 11.3 University
 
-The university provides general technology research. It is not a separate building: it stacks on top of the combining center (§11.2).
+The university is the only research building. It is not a separate building: it stacks on top of the combining center (§11.2). There are no research wings.
 
 Its technology tree can cover general improvements to:
 
@@ -1388,26 +1388,6 @@ Its technology tree can cover general improvements to:
 - Agriculture.
 - Mining.
 - Other global systems.
-
-## 11.4 Research wings
-
-Each base production building needs a research wing to unlock the combat technology tree for its unit type.
-
-The combining center also needs a research wing to unlock upgrades for combined units.
-
-| Building | Research function |
-|---|---|
-| University | General technology |
-| Melee research wing | Melee combat technology |
-| Ranged research wing | Ranged combat technology |
-| Magic research wing | Magic combat technology |
-| Combining-center research wing | Combined-unit combat technology |
-
-The university does not automatically grant all unit-specific combat upgrades.
-
-Each research wing stacks on top of its building: a Melee research wing on top of a Melee barracks, and so on, and the combining-center research wing on top of the combining center.
-
-This creates a physical relationship between production specialization and research investment.
 
 ---
 
@@ -1856,12 +1836,8 @@ The following building categories are established or proposed by the current des
 | Tube | Passage connecting a barracks to a combining center face; carries units into the center |
 | City center | Anchors the zone of control (§5.8) |
 | Time tower | Stores time crystals; anchors the zone of control; its ruins are the victory site (§5.8, §15.7) |
-| Combining center | Black hexagon; each face connects by a tube to one barracks, two of each type; university and research wing stack on top; produces combined units; only place to forge siege brutes |
+| Combining center | Black hexagon; each face connects by a tube to one barracks, two of each type; university stacks on top; produces combined units; only place to forge siege brutes |
 | University | General technology research |
-| Melee research wing | Melee combat upgrades |
-| Ranged research wing | Ranged combat upgrades |
-| Magic research wing | Magic combat upgrades |
-| Combining research wing | Combined-unit upgrades |
 | Farm | Produces food |
 | Granary | Agricultural upgrades and food storage |
 | Mine | Extracts finite mineral deposits |
@@ -2016,11 +1992,10 @@ Towers should clearly show height and garrison state.
 
 Walls should visibly connect tower nodes.
 
-Production buildings take the shape and colour of their type's symbol (§18.2): barracks are yellow square, magenta circular, and cyan triangular buildings, connected by tubes to the faces of the combining center, a black hexagon. Research wings and the university stack on top of the buildings they belong to.
+Production buildings take the shape and colour of their type's symbol (§18.2): barracks are yellow square, magenta circular, and cyan triangular buildings, connected by tubes to the faces of the combining center, a black hexagon. The university stacks on top of the combining center.
 
 The combining center should be recognizable as the center of a production complex.
 
-Research wings should appear as visible additions to their associated buildings.
 
 Resource buildings should communicate their purpose through their shape and surrounding activity.
 
@@ -2154,7 +2129,7 @@ Potential components and classes include:
 - `UPopulationComponent`: population and housing capacity.
 - `UTerritoryGraphComponent`: tower-wall network.
 - `UProductionComponent`: unit production.
-- `UResearchComponent`: technology trees and research wings.
+- `UResearchComponent`: the university's technology tree.
 - `UVisionComponent`: sight radius from elevation, blocking by terrain and structures, hidden positions.
 - `AFogOfWarManager`: per-player black, fog, and visible state for each surface and underground cell, last-seen copies of structures.
 - `UIntelligenceComponent`: count of seen enemy units by identity and composition, counter-army recommendation for the combining center interface.
@@ -2271,10 +2246,8 @@ The temporal system should be designed early, even if implemented after the init
 
 - Implement three base production buildings.
 - Implement combining center.
-- Implement the hexagonal combining center with six faces connected by tubes to barracks, two of each type, unit feeding, type limits, and the stacked research wing and university.
+- Implement the hexagonal combining center with six faces connected by tubes to barracks, two of each type, unit feeding, type limits, and the stacked university.
 - Implement university.
-- Implement unit-specific research wings.
-- Implement combined-unit research.
 - Implement production queues and costs.
 
 ## Phase 8 — Military
@@ -2383,14 +2356,13 @@ The following details need to be settled before the specification becomes a fina
 - How long does the combining center take to forge each unit, which sets field merge time (§10.8)?
 - Derive the mutant's damage taken (25% provisional) from a target, such as the share of mutants that reach the maker's time tower against a given defence (§10.9).
 - What is the crystal cost of a time tower, which also caps crystal storage in city centers (§15.7)?
-- What are the exact combined-unit technology trees?
 - What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
 - Does the intelligence count start when the technology is researched, or does it include units seen before (§10.7)?
 - Does the intelligence technology have upgrades, such as counting units in fogged cells or showing estimated numbers?
 
 ## Production and research
 
-- What are the university's general technology categories?
+- What does the university research? Upgrades that change one type's hit points or damage would break the fight balance of §10; upgrades to training and merging speed, sight, movement, or cost do not.
 
 ## Spies
 
@@ -2460,7 +2432,7 @@ Its defining systems are interconnected:
 - Forestry can provide renewable timber.
 - Mining consumes finite deposits.
 - Recycling recovers materials with losses.
-- Production buildings and research wings determine military capabilities.
+- Barracks, the combining center, and the university stacked on it determine military capabilities.
 - Combining centers create stronger hybrid units and are the only place to forge siege brutes.
 - Each soldier unit wears a torso symbol whose paint-mixed colour and blended shape state its make-up, on greyscale ground that grows lighter with elevation.
 - Units merge in the field at twice the forging time, guided by intelligence. Units also split. A merge of more than 6 soldiers makes a hard-to-kill mutant that crosses any terrain and smashes its way home to destroy its maker's city centers and time tower.
