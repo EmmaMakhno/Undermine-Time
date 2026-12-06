@@ -1484,7 +1484,7 @@ The enemy sees a spy as one of the enemy's own workers. A spy can therefore ente
 
 - Once an ability is researched, each new spy costs one time crystal on top of its other resources for each researched ability, and holds those crystals.
 - The abilities are researched in order: cloaking, then phasing, then stasis bombs. A spy holding 1 crystal can cloak, 2 can also phase, and 3 can also set stasis bombs.
-- When a spy dies, the crystals it held drop where it died and can be scavenged.
+- When a spy dies, the crystals it held drop where it died, and any player's workers can scavenge them.
 - The held crystals link the spy to the time tower's supply, and every crystal its abilities spend comes from that supply.
 
 A player with no time tower has no supply, so its spies cannot use these abilities.
@@ -1522,7 +1522,7 @@ A charge is set in one of three ways:
 - **Proximity mine:** explodes when a unit comes within range.
 - **Instant detonation:** explodes at once.
 
-**Stasis bombs.** A spy can also make stasis bombs. A stasis bomb stops time for every unit within its radius for a duration: troops, workers, spies, and mutants alike are held in place. It costs 1 time crystal per second per cell of area, drawn from the time tower through the spy's crystal link (§12.2): a stasis covering \(A\) cells for \(T\) seconds costs \(A\,T\) crystals.
+**Stasis bombs.** A spy can also make stasis bombs. A stasis bomb stops time for every unit within its radius for a duration: troops, workers, spies, and mutants alike are held in place. Units held in stasis can still be damaged, so a stasis bomb holds enemies still while other units attack them. It costs 1 time crystal per second per cell of area, drawn from the time tower through the spy's crystal link (§12.2): a stasis covering \(A\) cells for \(T\) seconds costs \(A\,T\) crystals.
 
 A larger charge does more damage. One large charge can bring a structure down at once; several small charges spread over more targets or more time.
 
@@ -2475,8 +2475,6 @@ The following details need to be settled before the specification becomes a fina
 - How much does each wild source hold, and does any of it regrow (§8.1)?
 - What is each resource building's storage maximum, and the city center's bare minimum (§8.1)?
 - What is the nonplayer market's price-movement rate \(\lambda\), do prices drift back over time, and do all players share one set of nonplayer prices (§8.8)?
-- Can units held in stasis be damaged (§12.4)?
-- Who can scavenge a dead spy's crystals, and how (§12.2)?
 - What is a spy's explosive volume \(V_0\), and how does charge size set damage (§12.4)?
 - How fast do hospitals and field medics heal (§10.9)?
 - Does a player who loses the university go back to researching at city centers?
