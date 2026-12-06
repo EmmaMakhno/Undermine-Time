@@ -1366,7 +1366,7 @@ The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Mag
 
 **Feeding.** Connected barracks tubes produce their units and feed them into the combining center. The center also combines units fed into it from any other source, such as units that walk in from the field. Unconnected tubes still produce their base units into the field.
 
-**Types it can combine.** The center combines only the types it is producing, meaning the types of its connected tubes. A center with Melee and Ranged tubes but no Magic tube cannot make any unit that holds a Magic soldier, even from Magic units that walk in. A siege brute therefore needs a center with at least one tube of each type.
+**Types it can combine.** The center combines only the soldiers it has received, from its tubes or from any other source. A center with Melee and Ranged tubes but no Magic tube can still make units that hold Magic soldiers once Magic units walk in, but not before. A siege brute needs the center to have received at least one soldier of each type.
 
 **Stacking.** The combining-center research wing stacks on top of the combining center, and the university stacks on top of that (§11.3, §11.4).
 
