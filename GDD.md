@@ -1321,7 +1321,7 @@ A merge of more than 6 soldiers, in the field or at the combining center, makes 
 **Strength.**
 
 - Its attacks are the attacks of all its soldiers under the fight model of §10.2, as for any unit: a 3 Melee · 3 Magic · 3 Ranged mutant deals 3 attacks of each damage type.
-- Its resistances are the stacked resistances of all its soldiers (§10.2). On top of them it takes only 25% of all damage, from units and towers alike. This replaces the 10% tower protection of siege brutes.
+- Its look is described in §18.2. Its resistances are the stacked resistances of all its soldiers (§10.2). On top of them it takes only 25% of all damage, from units and towers alike. This replaces the 10% tower protection of siege brutes.
 - Killing a mutant kills all its soldiers; nothing reverts.
 
 With soldiers of 100 hit points dealing 10 damage per second:
@@ -1963,6 +1963,18 @@ At normal RTS zoom levels, silhouette and color are more important than detailed
 
 **Type symbol.** Every soldier unit is a human figure that carries a symbol on the front and the back of its torso, drawn as large as the torso allows. The symbol's colour and shape state the unit's make-up, so a player reads any of the 83 units at a glance. Every symbol has a dark outline. Workers carry no symbol, so a spy passing as a worker carries none either.
 
+**Player colour.** A unit's arm and leg sleeves are its player's colour. The torso symbol states the unit's type and the sleeves state its owner, so the two never compete for one colour.
+
+**Figure size.** Each soldier added to a unit makes its figure clearly larger than a unit with one soldier fewer, so units of the same type and neighbouring sizes are easy to tell apart side by side. The figure's height, in wall levels, is
+
+\[
+h(n)=1+0.4\,(n-1)
+\]
+
+for a unit of \(n\) soldiers, with the whole figure scaled to match, so the torso symbol grows too. Values are 1, 1.4, 1.8, 2.2, 2.6, and 3.0 levels for 1 to 6 soldiers. The step of 0.4 levels per soldier is provisional and needs testing at normal camera distance. The heights agree with the gate rule of §5.5: a unit whose figure fits under a gate passes at normal speed, and a taller one ducks or is blocked. A 6-soldier figure is exactly 3 levels tall and fits a height-3 gate.
+
+**Mutants.** A mutant (§10.9) is a naked, flesh-coloured, deformed figure, bristling with veins and lumps. It has no torso symbol and no player-coloured sleeves, because no player controls it. Its size follows \(h(n)\), so a mutant is taller than any controllable unit.
+
 **Symbol colour.** The three base types are the paint primaries:
 
 | Type | Colour | Shape |
@@ -2014,6 +2026,8 @@ Sluice gates should show their open or closed state and the water level on each 
 ## 18.4 Terrain
 
 **Ground is greyscale by elevation.** The ground's lightness states its elevation: darkest grey at the lowest level, \(Z=-7\), and lightest grey at the highest, \(Z=+7\), in 15 even steps (§3.1). Neither end is pure black or white. Hue is left to the unit symbols, so coloured symbols stand out on any ground, and their dark outlines keep them readable on light ground.
+
+Water is crystal clear, like spring water over limestone or sea over a white sand beach: the grey ground beneath shows through, and the water itself shows by surface shine, ripples, and flow (§18.6).
 
 Within that grey, terrain should use a stylized material system with clearly distinguishable states, shown by surface pattern rather than hue:
 
@@ -2418,11 +2432,7 @@ The following details need to be settled before the specification becomes a fina
 
 ## Graphics
 
-- How is each player's identity shown, now that symbol colour shows unit type? One option is the figure's body or clothing in the player's colour behind the torso symbol.
-- 1 Melee and 2 Melee have the same symbol and the same height (§5.5). Does the figure's build grow with its soldier count so they can be told apart?
-- Are both 1 · 1 · 1 and 2 · 2 · 2 perfect hexagons, or only 2 · 2 · 2 (§18.2)?
-- What do mutants look like (§10.9)?
-- Does water keep a colour on greyscale ground, or show only by pattern and shine (§18.4)?
+- What size step per soldier is easy to see at normal camera distance (0.4 levels provisional, §18.2)?
 
 ---
 
