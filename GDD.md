@@ -262,13 +262,13 @@ Lower levels house workers only.
 
 Tower height therefore increases the player's worker housing capacity and population cap.
 
-A provisional discrete housing function is:
+Each tower level houses one unit of population, and every tower adds one more:
 
 \[
-P_{\mathrm{tower}}=\max(0,\lfloor H-1\rfloor)
+P_{\mathrm{tower}}=H+1
 \]
 
-The exact floor-count convention must be defined alongside the construction units and initial tower height.
+where \(H\) is the tower's height in levels. A tower 7 levels tall raises the population cap by 8. Population counts one per soldier and one per worker (§9.2).
 
 Total worker housing capacity is the sum of eligible tower housing capacity, plus any additional capacity introduced by other buildings.
 
@@ -1386,6 +1386,8 @@ Siege brutes, units holding at least one soldier of each type, are forged only h
 
 The university is the only research building. It is not a separate building: it stacks on top of the combining center (§11.2). There are no research wings.
 
+**Building research.** Every building type except the city center must be researched at the university before a player can build it. The tech tree therefore holds one research item for each building type: tower, wall, gate, each barracks, combining center, farm, granary, mine, smelter, forestry, sluice gate, time tower, and any later building.
+
 Its technology tree can cover general improvements to:
 
 - Construction.
@@ -2370,7 +2372,8 @@ The following details need to be settled before the specification becomes a fina
 
 ## Production and research
 
-- What does the university research? Upgrades that change one type's hit points or damage would break the fight balance of §10; upgrades to training and merging speed, sight, movement, or cost do not.
+- The university stacks on the combining center, but the combining center needs research before it can be built. Which buildings are available without research, besides the city center, so a player can reach a university (§11.3)?
+- What does the university research besides building types? Upgrades that change one type's hit points or damage would break the fight balance of §10; upgrades to training and merging speed, sight, movement, or cost do not.
 
 ## Spies
 
