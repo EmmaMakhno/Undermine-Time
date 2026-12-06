@@ -1798,6 +1798,8 @@ Example:
 - Player B spends 10 crystals to counter.
 - The game rewinds 5 seconds.
 
+A player with no time tower can neither request a rewind nor counter one (§15.7).
+
 The exact resolution rules remain open, including ties, simultaneous requests, and whether a fully countered rewind still consumes the initiating player's crystals.
 
 ## 15.5 Crystal acquisition
