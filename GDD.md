@@ -1356,15 +1356,19 @@ The production architecture includes:
 4. Combining center.
 5. University.
 
-Each base production building produces its associated unit type. A base production building is a barracks tube: a tube-shaped building that can connect to a face of the combining center (§11.2).
+Each base production building produces its associated unit type. A base production building is a barracks tube: a tube-shaped building that can connect to a face of the combining center (§11.2). A tube's cross-section is its type's symbol in its type's colour (§18.2): Melee a yellow square, Magic a magenta circle, Ranged a cyan triangle.
 
 ## 11.2 Combining center
 
 The combining center produces combined units.
 
-The combining center is a hexagon. Each of its six faces takes one barracks tube (§11.1), connected directly to that face. The center has slots for two tubes of each type: two Melee, two Ranged, and two Magic. A full center therefore holds six tubes in the proportions of 2 Melee · 2 Magic · 2 Ranged, the unit whose symbol is the same black hexagon (§18.2).
+The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Magic · 2 Ranged (§18.2). Each of its six faces takes one barracks tube (§11.1), connected directly to that face. Any face takes any type, up to two tubes of each type: two Melee, two Ranged, and two Magic. A full center therefore holds six tubes in the proportions of 2 · 2 · 2.
 
-Barracks tubes can produce their base units without being connected to the combining center. A tube's soldiers can be combined only while the tube is connected to a face.
+**Feeding.** Connected barracks tubes produce their units and feed them into the combining center. The center also combines units fed into it from any other source, such as units that walk in from the field. Unconnected tubes still produce their base units into the field.
+
+**Types it can combine.** The center combines only the types it is producing, meaning the types of its connected tubes. A center with Melee and Ranged tubes but no Magic tube cannot make any unit that holds a Magic soldier, even from Magic units that walk in. A siege brute therefore needs a center with at least one tube of each type.
+
+**Stacking.** The combining-center research wing stacks on top of the combining center, and the university stacks on top of that (§11.3, §11.4).
 
 This creates a spatial investment and defensive trade-off.
 
@@ -1372,7 +1376,7 @@ Siege brutes, units holding at least one soldier of each type, are forged only h
 
 ## 11.3 University
 
-The university provides general technology research.
+The university provides general technology research. It is not a separate building: it stacks on top of the combining center (§11.2).
 
 Its technology tree can cover general improvements to:
 
@@ -1401,7 +1405,7 @@ The combining center also needs a research wing to unlock upgrades for combined 
 
 The university does not automatically grant all unit-specific combat upgrades.
 
-The appropriate research wing must be physically constructed as part of or attached to the relevant building.
+Each research wing stacks on top of its building: a Melee research wing on top of a Melee barracks tube, and so on, and the combining-center research wing on top of the combining center.
 
 This creates a physical relationship between production specialization and research investment.
 
@@ -2011,7 +2015,7 @@ Towers should clearly show height and garrison state.
 
 Walls should visibly connect tower nodes.
 
-Production buildings should have distinct profiles for their unit types.
+Production buildings take the shape and colour of their type's symbol (§18.2): barracks tubes are yellow square, magenta circular, and cyan triangular tubes, and the combining center is a black hexagon. Research wings and the university stack on top of the buildings they belong to.
 
 The combining center should be recognizable as the center of a production complex.
 
@@ -2266,7 +2270,7 @@ The temporal system should be designed early, even if implemented after the init
 
 - Implement three base production buildings.
 - Implement combining center.
-- Implement the hexagonal combining center with six barracks-tube faces, two of each type.
+- Implement the hexagonal combining center with six barracks-tube faces, two of each type, unit feeding, type limits, and the stacked research wing and university.
 - Implement university.
 - Implement unit-specific research wings.
 - Implement combined-unit research.
@@ -2385,11 +2389,8 @@ The following details need to be settled before the specification becomes a fina
 
 ## Production and research
 
-- Is each face of the combining center fixed to one type, for example alternating Melee, Magic, Ranged around the hexagon, or can any face take any type up to two of each (§11.2)?
 - Does a second tube of the same type on one center make that type faster to produce or combine?
-- Where does the combining-center research wing attach when all six faces hold tubes (§11.4)?
-- Must all three base production buildings be connected, or can the combining center operate with a subset?
-- Are research wings built as attached modules or separate adjacent structures?
+- Does undermining or destroying a combining center bring down the research wing and university stacked on it (§6.5)?
 - What are the university's general technology categories?
 
 ## Spies
