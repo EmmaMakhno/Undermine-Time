@@ -395,7 +395,7 @@ When the owner orders a gate to close, the owner's own units in the opening move
 - Otherwise, if the owner is under attack, the unit moves inward, into the owner's walled zone.
 - Otherwise, the unit continues in its current direction of travel.
 
-A player is under attack while any enemy unit has attacked any of that player's units or structures, or the player has seen an enemy ladder raised against one of its walls (§5.6), within the last 10 seconds. An attack on a wall counts only if one of the player's units or a structure with sight sees it (§5.1). The same state triggers the attack alert (§18.8).
+A player is under attack while any enemy unit has attacked any of that player's units or structures, or the player has seen an enemy ladder raised against one of its walls (§5.6), within the last 10 seconds. An attack on a wall counts only if one of the player's units or a structure with sight sees it (§5.1). The same state triggers the attack alert (§18.9).
 
 Enemy units do not move aside. An enemy unit in the opening stops the gate closing until the defender kills or removes it.
 
@@ -460,7 +460,7 @@ Other siege brutes, such as 2 Melee · 1 Magic · 1 Ranged, keep their structure
 
 **Conversion.** A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. A unit climbing it can step off onto the wall top instead of climbing down the far side, and fight and move along the wall (§5.1). Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly, once no unit is on the ladder, and walks away as an ordinary siege brute. It can then be split into smaller units by the field rules of §10.8.
 
-**Detection.** A ladder raised where any of the defender's units or structures can see it (§10.6) counts as an attack: it puts the defender in the under-attack state and plays the attack alert (§18.8). A ladder raised out of every defender's sight sets off nothing until a defender sees it or a unit crossing it attacks.
+**Detection.** A ladder raised where any of the defender's units or structures can see it (§10.6) counts as an attack: it puts the defender in the under-attack state and plays the attack alert (§18.9). A ladder raised out of every defender's sight sets off nothing until a defender sees it or a unit crossing it attacks.
 
 **Stacking.** Brutes stack on each other to reach higher. A stack of \(a\) brutes of 1 · 1 · 1 and \(b\) brutes of 2 · 2 · 2 reaches
 
@@ -566,7 +566,7 @@ The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it 
 1. **Wall hit points.** A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three 1 · 1 · 1 brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 · 2 · 2 brutes break a 7-level segment (9,800 hit points) in 54 s.
 2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit.
 3. **Repair.** Defender workers rebuild a breached segment from the rubble on site, at the segment's normal build cost. Repair takes provisionally twice as long as the breach took to make, and cannot proceed while an enemy unit stands in the breach.
-4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.8). A wall has no sight of its own (§5.1), so brutes at an unwatched segment break it without warning.
+4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.9). A wall has no sight of its own (§5.1), so brutes at an unwatched segment break it without warning.
 
 **Ladders against breaches.** The two follow the two ways real armies took walled places. Escalade, going over the wall by ladder, was fast and could surprise a garrison, but the attackers climbed one at a time, could not fight while climbing, and reached the top in small numbers that the defenders could kill before the rest arrived. A breach, made by battering or mining, took long work in plain view, so the defenders knew where the attack would come and gathered there; but once open, the attackers could pour through in strength, fighting as they went.
 
@@ -643,6 +643,10 @@ Tunnel height limits which units can use a tunnel. The gate passing rule and duc
 
 **One cube per trip.** A cube is the volume of one cell. A worker carries one cube at a time: dug soil to a spoil site (§6.3), a mined cube to the nearest building that stores it (§8.1).
 
+**Human chains.** Workers moving cubes along one route either each carry their own cube the whole way, or stand in a line one cell apart and pass each cube from hand to hand. The game uses whichever moves more cubes per second with the workers assigned. A chain needs one worker per cell of the route and passes one cube every 0.5 s (provisional), 2 cubes per second however long it is. Carrying, at 2 cells/s, moves \(N/L\) cubes per second for \(N\) workers on a route of \(L\) cells. Example: 20 workers on a 20-cell route carry 1 cube per second, or chain 2; on a 40-cell route they cannot form a chain and carry 0.5. Several chains can run side by side, because workers pass each other in tunnels (§6.1).
+
+Consequence: a long haul needs many workers before a chain pays, and a big dig with a short haul to its spoil site moves fastest as a chain.
+
 Consequence: tunnels run through soil. A route blocked by stone, ore, or crystal is either mined through slowly, which pays out the resource on the way, or dug around. Geology is hidden until a tunnel reaches it (§18.5), so a player does not know in advance whether a planned route is soil.
 
 ## 6.3 Material conservation and spoil
@@ -671,13 +675,15 @@ Excavated material can be:
 
 Excavated material keeps its volume. A block dug out occupies the same volume wherever it is put, so the game has no loose or compacted state and no compaction step.
 
-**Moving spoil.** Workers carry spoil out of a tunnel through its mouth. They may drop it on the cells beside the mouth, or carry it to spoil sites that the player assigns. A worker carrying spoil through a filled channel moves at the water speed (§7.3).
+**Moving spoil.** Workers carry spoil out of a tunnel through its mouth to a spoil site. A worker carrying spoil through a filled channel moves at the water speed (§7.3).
 
 **Piles.** Deposited soil piles up. It stands at most 1 level higher than any cell next to it (provisional); soil above that slides to the lowest neighbouring cell, and keeps sliding until every slope meets the limit. A pile therefore spreads as it grows: a pile 3 levels high covers a square 5 cells wide.
 
-**Covered buildings collapse.** A building whose cell receives sliding or deposited soil collapses and is destroyed (§6.5).
+**Covered buildings collapse.** Soil piled against a building does it no harm. A building collapses and is destroyed (§6.5) only when the soil covers it: when the pile rises above the building's roof and soil comes to rest on top of it. Towers and walls never collapse from soil, however deep.
 
-Consequence: a spoil site needs free ground around it, and a growing heap can bury the owner's own buildings. A player can also bury enemy buildings by piling soil beside them.
+**Spoil sites.** By default the workers choose the spoil site: the nearest place where the pile, at its full size for the job, can never cover one of the player's own buildings. The player can instead click a spoil site. If a pile there could cover one of the player's own buildings, a warning shows which ones; the player must confirm the warning to use that site.
+
+Consequence: a player never buries its own buildings by accident. A player can bury enemy buildings deliberately, by piling soil next to them until it covers them, which takes a pile taller than the building and wide enough to reach it.
 
 Consequence: heaps beside a tunnel mouth show anyone who sees them that a tunnel exists. To hide a tunnel, a player assigns a spoil site away from it and pays the extra carrying time.
 
@@ -2413,7 +2419,19 @@ Examples:
 
 The art should support the simulation rather than obscure it.
 
-## 18.8 Attack alert
+## 18.8 Drawing walls, tunnels, and excavations
+
+Long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by cell. Every drawing tool shows a ghost of the result before the player confirms it, labelled with its dimensions, its number of cubes or wall levels, its resource cost, and its spoil site with the pile it will make. Cells the order cannot use show red. Cells whose geology is still unknown (§18.5) show as unknown, and the cost covers only the cells that are known. Holding Shift adds the shape to the end of the worker queue instead of replacing it. Escape cancels; Backspace removes the last point placed.
+
+**Walls.** The player clicks points along the line the wall should follow. Each click places a node (§5.1): a tower, or a gate if the player holds G while clicking. Clicking an existing node connects to it instead of placing one. Walls join the nodes in order. Clicking the first node closes the loop; Enter or a double click ends an open line. While drawing, the mouse wheel sets the height of the segment being drawn, and the wheel with Ctrl sets its depth underground (§5.3). Each segment keeps its own height (§5.2), which the player can change afterwards by selecting segments and using the wheel again.
+
+**Tunnels.** The player first sets the tunnel's width and height with the bracket keys; the preview shows which unit sizes fit through it (§6.1). The player then clicks the start, on the surface for a new mouth or on an existing tunnel, and clicks points along the route. The number keys (§18.5) set the level of the next point; between two points at different levels the tunnel slopes evenly. Enter ends the tunnel.
+
+**Excavation volumes.** In a level view, the player drags a rectangle on the cut level to set the \(x\) and \(y\) size, then moves the mouse up or down, or uses the wheel, to set the depth \(z\) in levels downward from the cut. The ghost is labelled with its size and volume, for example 8 × 5 × 3 = 120 cubes. Workers dig every soil cell in the volume. Stone, ore, and crystal cells are left in place unless the player turns on mining for the order (§6.2), in which case the workers mine them and the cubes go to storage. The same tool, with F held, fills a volume with spoil instead (§6.3).
+
+Consequence: a player can lay out a ring of walls, a tunnel to an enemy foundation, or a basement for an underground building (§6.6) in one action, and sees its full cost and spoil before committing a worker.
+
+## 18.9 Attack alert
 
 An alert sound plays when a player enters the under-attack state (§5.5): an enemy attacks one of the player's units or structures, or the player sees an enemy ladder raised against one of its walls, after 10 seconds with neither. An attack on a wall counts only if the player sees it (§5.1). The sound does not repeat while attacks continue, so it marks the start of each engagement rather than every hit. The sound plays only for the attacked player.
 
@@ -2612,7 +2630,9 @@ Two checks remain that only a licensed porting company can make, and they are th
 
 - Implement tunnels.
 - Implement digging of soil, slow mining of stone, ore and crystals, and one-cube worker trips.
-- Implement soil piles that slide to their slope limit and collapse covered buildings.
+- Implement soil piles that slide to their slope limit and collapse buildings they cover.
+- Implement automatic safe spoil sites, manual sites with the burial warning, and human chains.
+- Implement the drawing tools for walls, tunnels, and excavation volumes (§18.8).
 - Implement underground buildings, flooding damage to them, and unit escape from flooding.
 - Implement displaced material.
 - Implement spoil transport and deposition.
@@ -2750,6 +2770,7 @@ None open.
 - Number and speed of time worms (§15.8).
 - Time to dig a cube of soil and to mine a cube of stone, ore, and crystal (§6.2).
 - Soil pile slope, 1 level per cell (§6.3).
+- Human chain passing time, 0.5 s per cube (§6.2).
 - Swimming speed of units escaping a flooded tunnel (§7.6).
 - Cost of city centers and the time tower, and the population a city center houses (§5.8, §15.7).
 
