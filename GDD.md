@@ -1398,9 +1398,9 @@ Combat buildings keep their own rules: a manned tower sees its full \(6+h\), bey
 **Hidden positions.**
 
 - Units inside a structure, such as workers and troops in a tower's lower levels, are not visible. The enemy sees only the structure. A tower's top soldier is visible. A spy inside an enemy structure is the exception (§12.2).
-- Units underground are not visible from the surface. An underground observer sees along open tunnel only.
+- Units underground are not visible from the surface. An underground observer sees along open tunnel only. An underground cell's material and deposit become known when an open cell beside it is in sight (§18.5).
 
-**Map states.** For each player, every cell of the surface and of the underground layer is in one of three states:
+**Map states.** For each player, every cell of the surface and every cell of each underground level is in one of three states:
 
 | State | Meaning | What the player sees |
 |---|---|---|
@@ -2309,11 +2309,55 @@ Within that grey, terrain should use a stylized material system with clearly dis
 
 The player should be able to recognize terrain changes without relying entirely on interface labels.
 
-## 18.5 Underground visibility
+## 18.5 Underground and level views
 
-The camera should be able to reveal underground activity through terrain cutaways or controlled transparency.
+The views let a player watch and command the underground and the inside of structures without losing track of the surface. Every view obeys sight (§10.6): it never shows a cell, unit or material that the player's map state hides.
 
-The underground view should show:
+**Surface view.** The default view shows the world from above, with ground opaque except where the see-through setting below makes it transparent.
+
+**See-through ground.** Ground above underground cells that the player has seen is drawn partly transparent, so tunnels, chambers and the units in them show through the surface. The player switches between three settings:
+
+| Setting | Where the ground is see-through |
+|---|---|
+| Graded (default) | Above every underground cell the player has seen, own or enemy. Most transparent above visible cells, where units show; less transparent above fogged cells, where units do not show. |
+| In sight only | Only above underground cells that are visible now. |
+| Off | Nowhere. |
+
+Black cells never show through in any setting.
+
+Consequence: a player can follow a tunnel raid and a surface fight on one screen. An enemy tunnel shows through only once the player has seen it.
+
+**Level views.** A level view cuts the world horizontally at one elevation and removes everything above the cut. The cut level is drawn sharp, with the cell grid shown. The player picks the cut with the number keys:
+
+- **1 to 7** cut at level −1 to −7.
+- **Holding U with 1 to 7** cuts at level +1 to +7.
+- **0** returns to the surface view.
+
+The player switches between three styles of level view:
+
+| Style | What shows |
+|---|---|
+| Cut with faded depth (default) | The cut level sharp; levels below it faded, deeper ones darker. Surface units and buildings show as outlines. |
+| Cut level only | The cut level and nothing else. |
+| All levels | Every open underground cell at once, with no cut. Ground colour (§18.4) tells the depths apart. Overlapping tunnels at different depths cover each other. |
+
+A level view above ground cuts through towers and other structures. Inside its own structures the player sees the units on each level. An enemy structure shows only its outside, because units inside structures are hidden (§10.6), except where a spy inside sees them (§12.2).
+
+**Commands in level views.** Selection and orders work in every view. Digging orders and underground wall placement apply to cells of the cut level. A unit ordered to a cell on another level finds its own path through tunnel mouths and ramps.
+
+**Selected units.** The view never changes by itself when the player selects a unit. One key switches to a level view cut at the level of the selected unit, and switches back.
+
+**What the cut level shows.** Each underground cell is drawn by its map state:
+
+- **Visible:** its material, any deposit, open space, water, walls, foundations and units.
+- **Fog:** its material, deposit, open space and structures as last seen; no units.
+- **Black:** a plain dark fill, the same for every material.
+
+**Geology is discovered by digging.** An underground cell's material and any deposit in it become known when an open cell beside it is in sight of one of the player's units. Before that, the cell is black, even directly under the player's own base. Consequence: where to dig is a guess until scouting tunnels reach the area. A player cannot see in advance whether rock (§6.2) or a large deep deposit (§8.5) lies ahead.
+
+**Spatial alignment.** All views share one camera position and one cell grid, so a cell stays at the same place on screen when the player changes view.
+
+The level view shows:
 
 - Tunnel connections.
 - Underground walls.
@@ -2322,7 +2366,7 @@ The underground view should show:
 - Foundations.
 - Excavated support areas.
 
-The surface and underground views must remain spatially aligned.
+**Key layout.** Every key is rebindable. The number keys are taken by level views, so control groups need other default keys (§21).
 
 ## 18.6 Water and surface-state feedback
 
@@ -2533,7 +2577,7 @@ Two checks remain that only a licensed porting company can make, and they are th
 - Implement the 15 elevation levels.
 - Implement terrain materials.
 - Implement building flatness checks.
-- Implement surface and underground camera views.
+- Implement the surface view, see-through ground, and level views with their key controls (§18.5).
 
 ## Phase 2 — Construction and fortification
 
@@ -2689,6 +2733,8 @@ None open.
 - Cost of city centers and the time tower, and the population a city center houses (§5.8, §15.7).
 
 ## Technical decisions
+
+- Default keys for control groups, since the number keys select view levels (§18.5).
 
 - Network library and online platform services: matchmaking, accounts, store integration (§19.6, Phase 12).
 
