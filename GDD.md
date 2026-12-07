@@ -235,19 +235,17 @@ The parameters must be tuned through simulation and playtesting.
 
 ## 4.3 Tower range
 
-Tower range is directly proportional to height:
+A tower fires exactly as far as it sees. Its range equals its sight radius (§10.6):
 
 \[
-D=D_0+\alpha(H-H_0)
+D=R_0+h
 \]
 
-where:
+where \(R_0=6\) is the sight of the one soldier on top (§10.4) and \(h\) is that soldier's elevation in levels above the map's base ground level: terrain height plus tower height. Each level of height adds one cell of range and one of sight.
 
-- \(D\) is effective range.
-- \(D_0\) is initial range.
-- \(\alpha\) is the range gained per unit of height.
+The logarithmic height function (§4.2) makes each further level cost more, so range also has diminishing returns on the resources invested.
 
-There is no separate diminishing-return range formula. The logarithmic height function already produces diminishing range returns as resources increase.
+Consequence: a tower never needs another unit to spot for it, and never sees an enemy it cannot hit. Units see 1 cell beyond their range (§10.6), so a tower on flat ground at height 0 would see exactly as far as a lone soldier and outrange it by 1 cell; every level of height adds one more.
 
 ## 4.4 Tower population and housing
 
@@ -503,7 +501,7 @@ Towers, walls, and gates are structures. A structure has hit points and moves th
 
 **Siege brutes.** A unit containing at least one Melee, one Magic, and one Ranged soldier is a siege brute. Melee-magic-ranged is the smallest siege brute. 2 Melee · 2 Magic · 2 Ranged is the largest. A siege brute:
 
-- Deals full damage to structures, 4 times what an ordinary unit of the same size deals.
+- Deals full damage to structures with the soldiers that form complete Melee-Magic-Ranged sets, 4 times what ordinary soldiers deal. Leftover soldiers outside a complete set deal the ordinary 25%. A 1 · 1 · 1 brute deals 30 per second to a structure, 2 Melee · 1 Magic · 1 Ranged deals 30 + 2.5 = 32.5, and 2 Melee · 2 Magic · 2 Ranged, with two complete sets, deals 60.
 - Takes 10% of tower fire after its resistances apply. Tower fire is the tower garrison's damage type (§4.5). This protection applies whether the brute is attacking or standing as a ladder.
 
 These bonuses apply only against structures. Against units, a siege brute fights by the rules of §10.
@@ -1010,7 +1008,33 @@ With \(G=1\):
 
 Trees planted on depleted farmland grow more slowly. The cell's fertility \(F\) multiplies the growth rate exactly as it multiplies a farm's yield, so with \(G=1\) the harvest age is 30 minutes on fresh land, 60 minutes at \(F=0.5\), and 300 minutes on barren land (\(F=0.1\)). Growing trees do not change \(F\).
 
-**Slash and burn.** Forest restores land only when it is burned instead of cut. A player can burn a forest cell once it has reached its harvest age. Burning yields no timber and raises the cell's fertility; how much is open (§21). Cutting the forest for timber leaves fertility unchanged.
+**Slash and burn.** Forest restores land only when it is burned instead of cut. Slash and burn is a forestry research item (§11.3). With it, a player can burn any forest cell that has reached its harvest age, including wild forest. Burning yields no timber. The ash raises the cell's fertility in proportion to the timber burned, scaled so that a forest burned exactly at harvest age gives fresh land:
+
+\[
+F_{\mathrm{burn}}=\frac{B}{B_h},\qquad B_h=B_{\max}(1-e^{-1})^3\approx0.25\,B_{\max}
+\]
+
+where \(B\) is the timber on the cell when it burns and \(B_h\) is the timber any cell holds at harvest age. The cell's fertility becomes \(F_{\mathrm{burn}}\), or stays at its old value if that is higher. Cutting the forest for timber leaves fertility unchanged.
+
+| Forest age when burned | Timber, share of \(B_{\max}\) | Fertility after burning |
+|---|---|---|
+| Harvest age | 25% | 1.0, fresh land |
+| 1.5 × harvest age | 47% | 1.9 |
+| 2 × harvest age | 65% | 2.6 |
+| 3 × harvest age | 86% | 3.4 |
+| Wild old forest | about 100% | about 4.0 |
+
+Age is counted in multiples of the harvest age because the curve is the same at every growth rate: a cell on barren land with no research reaches harvest age after 300 minutes and then gives fresh land like any other.
+
+**Farming burned land.** Fertility above 1 falls under farming by the rates of §8.2, so a burned wild forest gives a boost that farming uses up:
+
+| Method on burned wild forest (\(F=4.0\)) | Yield at first | Back to the yield of fresh land | Barren |
+|---|---|---|---|
+| Standard | 4.0× | after 139 min | after 369 min |
+| Intensive | 8.0× | after 69 min (\(F=1\), 2×) | after 184 min |
+| Permaculture | 2.0×, the cap, at once | never: fertility keeps rising | never |
+
+Consequence: the starting wild forest is a choice between a large timber stock and a large food boost. Burning it early lets a player start farming at up to four times fresh fertility, and intensive farming then burns through that boost at the highest yield in the game. Replanted forest burned at harvest age only restores land to fresh; letting it grow two or three times longer before burning stores more fertility, at the cost of that time.
 
 Wild forest follows the same curve with \(G=1\), so old wild forest holds close to \(B_{\max}\).
 
@@ -1176,15 +1200,15 @@ from an attack of damage \(d\) of that type, and full damage \(d\) from a type i
 
 The winner of a base matchup wins because it resists the loser's damage. In a one-on-one fight between two single soldiers with equal hit points and damage, the winner keeps fraction \(r\), 33%, of its hit points.
 
-**Range and movement.** A one-soldier unit has an attack range of 5 cells and moves 2 cells per second. Melee soldiers fight with whips that reach as far as the other types' weapons, so all three types share one range. Range grows by 0.5 cells for each soldier beyond the first:
+**Range and movement.** A one-soldier unit has an attack range of 5 cells and moves 2 cells per second. Melee soldiers fight with whips that reach as far as the other types' weapons, so all three types share one range. Range grows by 0.4 cells for each soldier beyond the first:
 
 \[
-R_{\mathrm{attack}}(n)=4.5+0.5\,n
+R_{\mathrm{attack}}(n)=4.6+0.4\,n
 \]
 
-5 cells for 1 soldier, 6 for 3, 7.5 for 6. Range is a straight-line distance between unit centres, so half cells need no rounding: a target is in range when its centre lies within that distance. Every unit moves at the same speed whatever its size. Going uphill a unit moves at 90% of that speed and going downhill at 110% (§10.5).
+5 cells for 1 soldier, 5.8 for 3, 7 for 6. Range is a straight-line distance between unit centres, so half cells need no rounding: a target is in range when its centre lies within that distance. Every unit moves at the same speed whatever its size. Going uphill a unit moves at 90% of that speed and going downhill at 110% (§10.5).
 
-**Range head start.** When a smaller unit walks up to a larger one, the larger unit fires first, for the range difference divided by the walking speed: 0.25 s per soldier of difference. Fights between equal sizes run as the one-on-one exchange described here, and the hit points the winner keeps are the hit points it has after the fight. The head start changes 3 of the 195 fights in which a smaller unit beats a larger one (§10.3): each is a 5-soldier unit against a 6-soldier unit, such as 3 Magic · 2 Ranged against 2 Magic · 4 Ranged, which the 6-soldier unit then wins. The 0.5-cell step keeps these head starts short; a 1-cell step would change 9 of the 195.
+**Range head start.** When a smaller unit walks up to a larger one, the larger unit fires first, for the range difference divided by the speed at which the smaller one approaches: 0.2 s per soldier of difference on flat ground. Fights between equal sizes run as the one-on-one exchange described here, and the hit points the winner keeps are the hit points it has after the fight. The step of 0.4 cells is set so that the head start changes none of the 195 fights in which a smaller unit beats a larger one (§10.3). The closest of them are three 5-soldier against 6-soldier fights, such as 3 Magic · 2 Ranged against 2 Magic · 4 Ranged, which the smaller unit wins by 0.217 s. On flat ground any step up to 0.43 cells keeps all 195; at 0.5 cells these three flip, and at 1 cell nine flip. The limit scales with approach speed: a unit approaching uphill (90% speed) keeps them only up to 0.39 cells, and through mud (50%) only up to 0.22, so at 0.4 these three fights can flip when the smaller unit attacks uphill or through mud.
 
 **Symmetry.** Every rule treats the three types the same way. Rotating the type names through the cycle (Ranged to Melee, Melee to Magic, Magic to Ranged) maps every fight to another fight with the same winner and the same remaining hit points. Any new rule must keep this property.
 
@@ -1283,7 +1307,7 @@ Consequence: apart from Melee-magic-ranged, the choice of triple is a choice of 
 | 4 Melee | 20% | 4 Melee | 55% |
 | 5 Melee | 13.5% | 5 Melee | 81% |
 
-Across all sizes, standing still from the start of the fight, a smaller unit beats a larger one in 195 of the fights between different sizes (192 when it must first walk into range, §10.2): 9 at 4 vs 3, 3 at 5 vs 3, 45 at 5 vs 4, 12 at 6 vs 4, and 126 at 6 vs 5. No smaller unit beats a larger unit that is twice its size or more.
+Across all sizes, standing still from the start of the fight, a smaller unit beats a larger one in 195 of the fights between different sizes (all 195 also when it must first walk into range on flat ground, §10.2): 9 at 4 vs 3, 3 at 5 vs 3, 45 at 5 vs 4, 12 at 6 vs 4, and 126 at 6 vs 5. No smaller unit beats a larger unit that is twice its size or more.
 
 Consequence: size alone does not decide a fight between large units. A player facing a large unit of one type answers it with a smaller unit stacked with resistance to that type. A large unit of one type is close to immune to the damage type it resists: 6 Melee take 9% of incoming magic damage.
 
@@ -1344,7 +1368,7 @@ R_{\mathrm{sight}}=R_0+h
 
 map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on. Each level of elevation adds one cell of sight radius.
 
-**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.5+0.5\,n\), 6 for 1 soldier, 7 for 3, 8.5 for 6. The sight of structures is open (§21).
+**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). The sight of buildings that do not fire is open (§21).
 
 **Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
 
@@ -1363,7 +1387,7 @@ map cells, where \(R_0\) is the base sight radius of the observer's type and \(h
 
 The map starts black for every player except the cells in sight of the player's starting units and structures.
 
-**Towers fire only at what their owner sees.** Tower range grows by \(\alpha\) cells per level (§4.3) and tower sight by 1 cell per level. If \(\alpha>1\), a tall tower outranges its own sight and reaches full range only when another unit or structure sees the target. \(R_0\) for towers and \(\alpha\) are tuned together for this.
+**Towers fire exactly as far as they see.** A tower's range equals its sight, \(6+h\) (§4.3).
 
 Consequence: height buys sight as well as range, so towers and hills serve as observation posts. Troops inside towers and underground are invisible to the enemy, so a player can hide the size and make-up of an army. Intelligence (§10.7) counts only what a player has seen.
 
@@ -1511,7 +1535,7 @@ The university is the only research building. It is not a separate building: it 
 
 **Building research.** Every building type except the city center must be researched at the university before a player can build it. The tech tree therefore holds one research item for each building type: tower, wall, gate, each barracks, combining center, granary, mine, quarry, lumber mill, sluice gate, pump, hospital, market, time tower, and any later building.
 
-**Production research.** Besides building types, the tree holds the managed-production items of §8: the three farming methods (§8.2), and the forestry items fertilization, irrigation, orchard seed, and clones (§8.4). Each lumber mill a player owns adds one parallel slot for forestry research, by the parallel research rule below.
+**Production research.** Besides building types, the tree holds the managed-production items of §8: the three farming methods (§8.2), and the forestry items fertilization, irrigation, orchard seed, clones, and slash and burn (§8.4). Each lumber mill a player owns adds one parallel slot for forestry research, by the parallel research rule below.
 
 **City centers research first.** Until a player builds a first university, the player's city centers carry out the early research. A new player researches the combining center at a city center, builds it, and puts the university on top. From then on all research happens in a university. A player whose university is destroyed cannot research at all until it builds another one, on a combining center.
 
@@ -2561,10 +2585,9 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-- Does a siege brute holding two full Melee-Magic-Ranged sets get a structure damage bonus beyond its doubled attacks (§5.7)?
-- How much does burning a mature forest raise a cell's fertility (§8.4)?
-- What do structures see: do towers see 1 cell beyond their range like units, and how far do buildings that do not fire see (§4.3, §10.6)?
-- With equal climbing speed for every unit, ladders beat breaches on 4-level walls for any army size. Is that intended (§5.7)?
+- How far do buildings that do not fire see (§10.6)?
+- How should ladders and breaches be balanced so that each passes a reasonable number of units at a reasonable rate, with different advantages (§5.7)?
+- Should the range step per soldier be lowered so the closest counter fights also hold when the smaller unit attacks uphill or through mud (§10.2)?
 
 ## Playtesting values
 
