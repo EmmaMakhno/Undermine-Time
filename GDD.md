@@ -2441,7 +2441,7 @@ The split has three consequences:
 - Godot never decides an outcome. It only draws the state it receives and turns player input into commands. A modified client therefore cannot change the result of a fight or reveal hidden units (§19.6).
 - If godot-rust ever stops working on a platform, only the thin layer between Godot and Rust changes. The rules and their tests stay (§19.8).
 
-**Versions.** The project pins one Godot version, one godot-rust version, and one Rust compiler version together. At the start these are Godot 4.6, godot-rust 0.5 and the Rust stable release current at that time. godot-rust publishes a minor release about every 6 months and supports each Godot version for 1–2 years. Upgrades happen together, at most once per godot-rust minor release, and only after the full test suite passes on the new versions. godot-rust occasionally changes its interface between minor releases and publishes a migration guide for each change, so an upgrade is a planned task, not a routine update.
+**Versions.** The project pins one Godot version, one godot-rust version, and one Rust compiler version together. At the start these are Godot 4.7, godot-rust 0.5 and the Rust stable release current at that time. godot-rust publishes a minor release about every 6 months and supports each Godot version for 1–2 years. Upgrades happen together, at most once per godot-rust minor release, and only after the full test suite passes on the new versions. godot-rust occasionally changes its interface between minor releases and publishes a migration guide for each change, so an upgrade is a planned task, not a routine update.
 
 ## 19.3 Code layout
 

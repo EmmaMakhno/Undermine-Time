@@ -62,6 +62,23 @@ Eight questions were put to the owner before the rest of this plan was written. 
 | 7 | How the first playable version is played | Both: a scripted computer opponent, and two humans over the internet | Milestone `PP5` builds both. Part 6 gives the content. |
 | 8 | Public versions before the full release. The facts put to the owner: [S22][S23][S24]. | Full release only | No Early Access and no public test. The only public version before 1.0 is a demo, if the owner wants one (`Q-07`). Balance data come from automated matches between computer players and from testers the owner recruits. |
 
+**Decisions of the same day, second round.**
+
+| # | Subject | Owner's answer | What the plan does |
+|---|---|---|---|
+| 9 | What the owner is asked | "Stop asking about this … focus on making the specs and game … I don't need you to concern yourself with anything but making coherent plan, specs and game." | Sessions ask the owner only about game rules and about what the owner sees or hears in the game. For every question about money, subscriptions, stores, hosting, legal form and tools, a session takes the option that costs nothing and records it in `docs/decisions/`. Such an option stays open to a later decision of the owner. |
+| 10 | Art and sound (`Q-01`, `Q-08`) | "You make the art or we get free art or have models create it with tools. I do music. Sound effects come from generated sounds or free sample packs." | Claude makes pictures by code, takes free licensed art, or produces art with generation tools. The owner makes the music, so the game has music. Sound effects are generated or come from free sample packs. Every outside file is recorded with its licence (`GP-10`). |
+| 11 | Engine version (`Q-03`) | Godot 4.7 | The project starts on Godot 4.7 and godot-rust 0.5.6. §19.2 of the GDD states 4.7. |
+| 12 | Test computers (`Q-04`) | A Windows PC | The Windows PC is the reference machine for every frame-rate threshold. `PP2-04` records its processor, graphics card and memory by a program. The owner tests no macOS and no Linux build by hand. |
+
+Defaults taken under decision 9, each open to a later decision of the owner:
+
+- `Q-02`: the plan's implementation of decision 5 stands as written below.
+- `Q-05`: automated builds stay inside the amount GitHub includes without payment. Linux runs on every change. Windows and macOS run as often as that amount allows. `PP1-16` measures the minutes and sets the frequency.
+- `Q-11`: version 1.0 is released for Windows. Builds for Linux and macOS exist for the determinism check of §19.7 and are released only if the owner decides so.
+- `Q-15`: not asked again. `PP1-17` reports the measured sessions per week.
+- `PP0-05` (second copy of the repository) and `PP0-10` (§20 of the GDD as a pointer to this plan) are not performed. Part 3 of this plan replaces the order of §20 without a change to the GDD.
+
 **How the plan implements decision 5.** Three points are not in the wording of the question, and the owner can overrule each (`Q-02`).
 
 1. **Two kinds of code are written before the specification is accepted.** The engine foundation of §20 Phase 0 holds no game rule: numbers, the tick loop, snapshots, the server, the bridge to Godot, the automated build. Throwaway prototypes are deleted once their measurement is recorded. Both are needed during the specification: the choice of the water rule (§7.1), the largest map (§3.2) and the update interval (§19.4) rest on measurements that only running code supplies.
@@ -1598,6 +1615,7 @@ Each question states what the GDD or this plan says, the options with their prac
 ## 10.1 Questions needed before or during `PP0`
 
 **`Q-01` Which art and sound work do you make by hand?** Needed by `PP2-07`.
+**Answered on 2026-12-07: Part 0, decision 10.**
 Your answer to the question about other people was "Nobody else, Diy". Claude produces terrain, buildings, unit symbols, effects and panels as code. Claude does not reliably produce animated human figures, recorded sound or music (`GP-03`, `GP-07`, `GP-08`).
 
 - **(a) Nothing by hand at first — recommended.** Claude makes everything by code, and the art test `PP2-07` shows you the result. You then decide what you make yourself. Reason: the test costs no money and no hours of yours, and every other option stays open after it.
@@ -1606,21 +1624,25 @@ Your answer to the question about other people was "Nobody else, Diy". Claude pr
 - (d) Both (b) and (c).
 
 **`Q-02` Do you agree to how the plan implements "complete specification first"?** Needed by `PP0-09`.
+**Not asked (Part 0, decision 9). Option (a) is in force.**
 Part 0 states three points that are not in the wording of the question you answered: the rule-free foundation and throwaway prototypes are programmed before the specification is accepted; the first playable version is built first; a playtest can still change a specified rule.
 
 - **(a) As planned — recommended.** Reason: the water rule, the largest map and the update interval are open in §21 and are chosen by measured speed, and only running code measures speed.
 - (b) Nothing is programmed before acceptance. Files `W2`, `W7`, `F2` and `U2` are then written on assumed speeds and corrected after the measurements, and the prototypes move behind `PP4`.
 
 **`Q-03` Which engine version does the project start on?** Needed by `PP0-03`.
+**Answered on 2026-12-07: option (a), Part 0, decision 11.**
 §19.2 pins Godot 4.6 and godot-rust 0.5 "at the start". On 2026-12-07 the newest stable Godot is 4.7.2, and godot-rust 0.5.6 supports it. Godot 4.6 still receives full support. Godot 4.5, two releases back, receives security fixes only. Godot 4.8 is in its second release candidate [S7][S8].
 
 - **(a) Godot 4.7 and godot-rust 0.5.6 — recommended.** No code exists yet, so the newer version costs nothing now, and the first upgrade task comes one Godot release later. §19.2 needs one changed sentence, which you approve.
 - (b) Godot 4.6, as the GDD states. No change to the GDD. Once Godot 4.8 is released, 4.6 is expected to receive security fixes only, and an upgrade task follows early in the build.
 
 **`Q-04` On which computers do you test?** Needed by `PP2-04`.
+**Answered on 2026-12-07: a Windows PC, Part 0, decision 12.**
 Risk `RT-05` measures 60 frames per second at 1920 × 1080 "on the owner's PC". The plan does not know your machines. Please state each computer you will test on: operating system, processor, graphics card, memory. The slowest of them becomes the reference machine for every frame-rate threshold. No recommendation: this is a fact about your equipment.
 
 **`Q-05` Where do the automated builds run?** Needed by `PP0-04` and `PP1-16`.
+**Not asked (Part 0, decision 9). The default of Part 0 is in force.**
 §19.7 requires the determinism check on Windows, macOS and Linux "on every change". On a private repository GitHub charges $0.006 per minute on Linux, $0.010 on Windows and $0.062 on macOS, with $12 per month included [S14]. Assumed 10 minutes per system and 30 changes per day, that is about $500 per month.
 
 - **(a) Your own computers run the builds — recommended if you have a Windows PC and a Mac that can stay switched on.** No cost, and §19.7 is met in full. A Linux build can run on GitHub within the included $12.
@@ -1629,6 +1651,8 @@ Risk `RT-05` measures 60 frames per second at 1920 × 1080 "on the owner's PC". 
 - (d) Make the repository public: no cost on any system [S14]. The GDD, this plan and all code become readable by anyone before release.
 
 ## 10.2 Questions needed later
+
+Under decision 9 of Part 0 the owner is not asked `Q-06`, `Q-09`, `Q-10` and `Q-12`. The session that needs the answer takes the recommended option that costs nothing and records it.
 
 **`Q-06` Who runs the server of an online match?** Needed by `PR8`. Decided with the measurements of `AL3`.
 §19.6 makes the server the only authority, so a modified client cannot reveal hidden units. The GDD does not say whose computer runs the server of an online match (`GO-01`).
@@ -1646,6 +1670,7 @@ You chose no public version before the full release except a demo. A game may jo
 - (d) Fix October 2027 now.
 
 **`Q-08` Does the game have music?** Needed by `PR9`.
+**Answered on 2026-12-07: yes, the owner makes the music (Part 0, decision 10).**
 The GDD defines one sound, the attack alert (§18.8), and no music.
 
 - **(a) Decide at the sound test in `PR9`, with no music planned until then — recommended.** Reason: music is a purchase or your own work, and decision 2 of Part 0 defers purchases to the moment they are due.
@@ -1664,6 +1689,7 @@ A game called "UnderMine" has been sold on Steam since 2019 and on three console
 - (c) Keep the name without a search. Risk `RB-01` stays open.
 
 **`Q-11` Is version 1.0 released for macOS?** Needed by `BE4`.
+**Not asked (Part 0, decision 9). Default: Windows only.**
 §19.8 lists macOS as supported. Selling for macOS needs Apple's notarization, which needs the Apple Developer Program at 99 USD per year [S18][S32]. The determinism check runs on macOS in every case (§19.7).
 
 - **(a) Yes, if you own a Mac to test on (`Q-04`) — recommended in that case.** The GDD lists the platform, and the cost is 99 USD per year.
@@ -1689,6 +1715,7 @@ The GDD states none. Godot supports translation files, plural forms and right-to
 - (b) English and further languages at release. Please list them.
 
 **`Q-15` Which Claude subscription?** Needed now.
+**Not asked (Part 0, decision 9).**
 The subscription at $200 per month has 10 times the weekly limit of the smallest paid plan. The one at $100 has 5 times. On both, the higher-priced model may use at most half of the weekly limit. Usage beyond a limit is billed per token: about $16 or $9 per session under the assumptions of Part 8 [S3][S4].
 
 - **(a) $200 per month — recommended.** Reason: with 30 or more hours of yours per week, the usage limit sets the speed of the whole project (Part 0, decision 1). Twice the limit for $100 more per month roughly halves the calendar time. `PP1-17` measures how much of the limit is used. You change to the smaller plan if half stays unused.
