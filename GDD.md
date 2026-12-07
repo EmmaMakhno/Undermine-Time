@@ -2053,13 +2053,7 @@ The final acquisition and regeneration rules are undecided.
 
 ## 15.6 Temporal architecture
 
-The simulation needs authoritative state restoration.
-
-A deterministic simulation with event history, state snapshots, or a hybrid approach should be considered.
-
-The server must resolve rewinds. Clients must not independently restore their own world state.
-
-Temporal architecture must be considered early because terrain, water, structures, units, and resources all need to support restoration.
+The server resolves every rewind by restoring a snapshot and replaying the recorded commands (§19.5). Clients never restore their own world state. Every system's state must be part of the reversible state from the start, because a system added without it cannot be rewound.
 
 ## 15.7 Time tower
 
@@ -2392,50 +2386,7 @@ The following systems are proposed:
 - Temporal history and rewind.
 - Multiplayer authority.
 
-## 19.2 Suggested Unreal Engine architecture
-
-Unreal Engine 5 is a possible engine choice for the 3D world, modular buildings, terrain, visual effects, and large-scale rendering.
-
-Potential components and classes include:
-
-- `ATower`: height, health, housing, garrison, launch state.
-- `AWall`: geometry, integrity, support connections.
-- `AConstructionNode`: tower connection points.
-- `AGate`: opening height, cost, passing rule by unit size, queue flow.
-- `USiegeLadderComponent`: brute conversion, stacking, reach, size limit, climbing queue, fall damage.
-- `UStructureDamageComponent`: structure hit points, ordinary and siege brute damage, breaches.
-- `ATerrainManager`: terrain elevation and material state.
-- `UExcavationComponent`: excavation operations.
-- `USpoilComponent`: displaced material and deposition.
-- `UWaterSimulationComponent`: water volume, flow, flooding, drainage.
-- `ASluiceGate`: open or closed state, flow by head difference, held volume.
-- `UStructuralIntegrityComponent`: foundations, support, collapse.
-- `AUnit`: worker, soldier, spy, and glider-transported unit behavior.
-- `UUnitCombatComponent`: damage types, resistance, and combat calculations.
-- `UUnitMergeComponent`: unit combination, splitting, field merge timing, grouping list ranked by intelligence, siege brute exclusion.
-- `UMutantComponent`: loss of control, straight-line path to the maker's city centers and time tower, one-third structure hits, crystal eating, reversion.
-- `UZoneOfControlComponent`: zone extent from city centers, time towers, and enclosing walls; open zones; capture; victory on time tower ruins.
-- `ACityCenter`, `ATimeTower`: zone anchors; the time tower stores crystals.
-- `UTowerWeaponComponent`: garrison-controlled firing and anti-air.
-- `UGliderComponent`: launch, altitude, flight duration, steering, landing.
-- `UResourceComponent`: resource costs and inventories.
-- `UPopulationComponent`: population and housing capacity.
-- `UTerritoryGraphComponent`: tower-wall network.
-- `UProductionComponent`: unit production.
-- `UResearchComponent`: the university's technology tree.
-- `UVisionComponent`: sight radius from elevation, blocking by terrain and structures, hidden positions.
-- `AFogOfWarManager`: per-player black, fog, and visible state for each surface and underground cell, last-seen copies of structures.
-- `UIntelligenceComponent`: count of seen enemy units by identity and composition, counter-army recommendation for the combining center interface.
-- `UEspionageComponent`: worker disguise, spy sight, enemy control switch, conversion, sabotage, building appropriation.
-- `UTemporalSimulationComponent`: history, snapshots, rewind.
-- `URTSSelectionComponent`: selection and commands.
-- `UProjectileComponent`: projectile behavior.
-
-These are suggested divisions of responsibility rather than mandatory class names.
-
-## 19.3 Determinism and multiplayer
-
-The server should authoritatively resolve:
+The server resolves:
 
 - Terrain modification.
 - Excavation.
@@ -2455,23 +2406,126 @@ The server should authoritatively resolve:
 - Rewind resolution.
 - What each player sees.
 
-Clients should not independently determine important world outcomes. The server sends each client only what that player sees, with fogged cells as last seen, so a modified client cannot reveal hidden units.
+## 19.2 Engine and language
 
-A deterministic simulation, event-driven updates, spatial queries, instanced rendering, and simplified distant simulation can help manage performance.
+The game uses Godot for everything the player sees and hears, and Rust for every rule that decides an outcome. The Rust rules live in a library that has no dependency on Godot. Godot calls that library through godot-rust (also called gdext), a maintained project that lets Rust code register classes and functions that Godot calls directly.
 
-Water and terrain updates should avoid unnecessary high-frequency calculations. A discrete simulation with appropriate update intervals may be sufficient.
+The split has three consequences:
 
-## 19.4 Temporal compatibility
+- The rules run without Godot, so the same code serves as the game's simulation, the headless multiplayer server, and the automated tests. Claude can build and test the rules in a cloud session that has no graphics.
+- Godot never decides an outcome. It only draws the state it receives and turns player input into commands. A modified client therefore cannot change the result of a fight or reveal hidden units (§19.6).
+- If godot-rust ever stops working on a platform, only the thin layer between Godot and Rust changes. The rules and their tests stay (§19.8).
 
-All systems must record enough state to support rewind.
+**Versions.** The project pins one Godot version, one godot-rust version, and one Rust compiler version together. At the start these are Godot 4.6, godot-rust 0.5 and the Rust stable release current at that time. godot-rust publishes a minor release about every 6 months and supports each Godot version for 1–2 years. Upgrades happen together, at most once per godot-rust minor release, and only after the full test suite passes on the new versions. godot-rust occasionally changes its interface between minor releases and publishes a migration guide for each change, so an upgrade is a planned task, not a routine update.
 
-This includes terrain changes, water state, structures, units, production, resources, gliders, spy states, building allegiance, map sight states, and intelligence counts.
+## 19.3 Code layout
 
-The temporal system should be designed early, even if implemented after the initial construction, economy, and combat prototypes.
+The repository holds one Rust workspace and one Godot project:
+
+| Part | Kind | Contents | Depends on |
+|---|---|---|---|
+| `crates/sim` | Rust library, no standard library | Every game rule: terrain, excavation, water, structures, units, combat, sight, economy, research, espionage, gliders, zones, victory, rewind. | Nothing outside the Rust core language, memory allocation, and other libraries that also need no standard library. |
+| `crates/protocol` | Rust library, no standard library | The command and view message types that pass between server and client, and their encoding. | `sim` |
+| `crates/server` | Rust program | The headless match server: runs `sim`, receives commands, sends each player its view, keeps the snapshots of §19.5. | `sim`, `protocol`, a network library |
+| `crates/godot-bridge` | Rust library loaded by Godot | Godot classes that connect to a server, send commands, and hand each received view to Godot scripts. Runs an in-process server for single-player and local matches. | `protocol`, `server`, godot-rust |
+| `crates/sim-ffi` | Rust library with a C interface | About ten C functions over `sim`: create a match, apply a command, step a tick, save a snapshot, restore a snapshot, read a player's view. Unused on PC; kept compiling for the console path of §19.8. | `sim` |
+| `godot/` | Godot project | Scenes, meshes, materials, shaders, animation, audio, user interface, camera, input. Scripts in GDScript. | `godot-bridge` |
+
+**The simulation needs no standard library.** Rust's standard library is the part of Rust that calls the operating system for files, threads, clocks and networking. `crates/sim` is written without it. Rust calls such code `no_std`: it uses only the core language and memory allocation. This costs little, because a deterministic simulation must not read the clock, the operating system's random source, or the file system anyway. The library gets each of the four things it would otherwise take from the operating system as follows:
+
+- **Memory:** the program that embeds the library supplies the allocator.
+- **Time:** the simulation counts ticks (§19.4) and never reads a clock.
+- **Randomness:** a seeded random generator whose state is part of the world state, so a replay from a snapshot draws the same numbers.
+- **Parallel work:** the simulation splits a tick's work into independent jobs and asks the embedding program to run them (§19.4).
+
+Consequence: `crates/sim` compiles for any processor that Rust's compiler supports, with or without an operating system, which keeps consoles open (§19.8).
+
+**Godot scripts hold no rules.** GDScript, Godot's own scripting language, is used for scene logic: which mesh to show, which animation to play, which panel to open. Any number that decides an outcome — a range, a cost, a damage value, a timer — lives in `crates/sim` and reaches Godot only as part of a view. Consequence: a balance change is a change to Rust code and its tests, never to a scene file.
+
+## 19.4 Simulation tick and determinism
+
+**Tick.** The simulation advances in fixed steps called ticks, 20 per second of game time (provisional). Every timer, speed and rate in this document converts to whole ticks or to amounts per tick: a unit at 2 cells/s moves 0.1 cell per tick, and the 10 s forging time is 200 ticks. Godot draws at the display's frame rate and places each object between its positions at the last two ticks, so motion looks smooth at any frame rate.
+
+**Determinism.** The same starting state and the same commands always produce the same state, bit for bit, on every machine. Determinism is required for three things: a rewind restores a snapshot and replays the recorded commands (§19.5), a match recording replays exactly, and a test that passes once passes always. The simulation achieves determinism with four rules:
+
+- **No floating-point numbers in the rules.** Floating-point results can differ between processors and compiler settings. The simulation uses fixed-point numbers: integers that count fixed fractions of a unit, for example 1/65,536 of a cell. Functions such as the exponentials in tower cost (§4.2), market prices and spy conversion speed are computed by fixed-point routines in `crates/sim` or read from precomputed tables. Godot converts positions to floating point only for drawing.
+- **Ordered collections only.** The rules iterate over lists and ordered maps, never over hash maps, whose order of iteration can differ between runs.
+- **Commands are stamped with a tick.** The server applies each command at the start of its tick, in a fixed order by player and arrival, so simultaneous commands resolve the same way on replay. Simultaneous rewind requests (§15.4) follow from this rule.
+- **Parallel jobs write separate data.** A job — for example the water flow of one map region — reads the state of the previous tick and writes only its own region. The results merge in a fixed order. The outcome is therefore the same with 1 thread or 16, and the embedding program chooses the thread count.
+
+**Speed requirement.** The server must step the simulation at least 20 times faster than real time with no rendering. A rewind replays up to 10 s of recorded game time from the nearest snapshot (§19.5), which then takes at most 0.5 s.
+
+**Slow systems.** Water flow and terrain settling may update every few ticks instead of every tick, on a fixed schedule, so they stay deterministic. The interval is set by measurement in Phase 4 (§20).
+
+## 19.5 Rewind: snapshots and replay
+
+The world state is split into two parts:
+
+- **Reversible state:** everything §15.2 lists, including each player's map knowledge and intelligence count, and the random generator's state.
+- **Ledger:** what a rewind must not undo — the crystal expenditure record (§15.3), the match clock that counts real time played (§15.8), and the time-worm window. The ledger is stored apart from the reversible state and only moves forward.
+
+The server keeps every command the players gave, stamped with its tick, for the whole match. It saves a snapshot of the reversible state every 10 s for the last 10 minutes and every 60 s before that (provisional). Each snapshot stores only what changed since the previous one. To rewind to tick \(t\), the server restores the last snapshot at or before \(t\) and replays the recorded commands up to \(t\). Commands after \(t\) are discarded, because the players act again from the restored world.
+
+Rewinds have no cap (§15.4), so snapshots cover the whole match. A rewind more than 10 minutes back replays up to 60 s of game time, at most 3 s at the required speed. The server begins this replay during the pause of up to 5 s while opponents decide their counters (§15.4), from the snapshot before the longest possible target.
+
+Consequence: rewind needs no separate undo code in each system. Every system is rewindable as long as its state is part of the reversible state and its rules are deterministic, which the tests of §19.7 check.
+
+## 19.6 Multiplayer
+
+The server is the only authority (§19.1). Each client sends commands and receives a view: the part of the world that its player sees, with fogged cells as last seen and black cells empty (§10.6). A client never receives the full world. Consequence: a modified client cannot reveal hidden units, troops inside towers, or tunnels, because their data never reaches it. A design where each client runs the full simulation from shared commands, common in other strategy games, would send every player the whole world and is therefore not used.
+
+The client does not predict outcomes ahead of the server. It draws the last two views it received and moves smoothly between them, and a command takes effect one round trip after the player gives it. In a real-time strategy game, a delay of about 0.1 s between order and visible response is common and accepted.
+
+Single-player and local matches run the same server inside the game process, through `godot-bridge`, so there is one code path for every kind of match.
+
+The network library and the online platform services (matchmaking, accounts) are chosen in Phase 12 (§20, §21).
+
+## 19.7 Tests
+
+`crates/sim` carries the tests. Every number this document states as a result of its rules becomes a test, so a rule change that alters a stated result fails a test that cites the section. Examples:
+
+- **Range head start (§10.5):** all 195 fights in which a smaller unit beats a larger one on flat ground keep their winner.
+- **Siege brute damage (§5.7):** 1 · 1 · 1 deals 30/s, 2 Melee · 1 Magic · 1 Ranged 32.5/s, 2 · 2 · 2 60/s.
+- **Ladders (§5.6):** a unit crosses a 4-level ladder in 4.0 s and a 7-level ladder in 7.1 s; 55 units cross a 4-level ladder before its brute falls.
+- **Forging (§10.8):** a 6-soldier unit merges in 120 s and splits in 60 s.
+- **Burning (§8.4):** burning at harvest age gives fertility 1.0, at twice harvest age 2.6, wild forest about 4.0.
+- **Rewind (§15):** stepping a match, rewinding to tick \(t\) and comparing with a saved copy of tick \(t\) gives identical reversible state, and the ledger is unchanged; simultaneous requests resolve to the longest; time worms open after more than 5 minutes of rewinds within 10 minutes.
+
+Two further tests run on every change:
+
+- **Determinism:** the same recorded match runs on Windows, macOS and Linux, and the state at every tick compares equal across all three.
+- **No standard library:** `crates/sim` and `crates/protocol` compile for `aarch64-unknown-none`, a 64-bit ARM processor with no operating system. Any code that needs the standard library fails this build on the day it is added (§19.8).
+
+The automated build also starts the Godot project with no window and runs a short scripted match, which checks that the bridge loads and that views reach Godot.
+
+## 19.8 Platforms
+
+| Platform | Path | Status |
+|---|---|---|
+| Windows, macOS, Linux | Godot export with `godot-bridge` | Supported by Godot and godot-rust. |
+| PlayStation, Xbox, Switch | Port by a Godot console porting company | Needs checking under a console licence. |
+| Web, Android, iOS | — | Not targets. godot-rust support there is experimental. |
+
+**Consoles.** Console development tools are confidential, so whether godot-rust runs on them cannot be confirmed publicly; godot-rust's documentation says it cannot support consoles without access to those tools. The two possible obstacles and their answers:
+
+- **Rust's standard library may not exist for a console.** `crates/sim` does not use it (§19.3). It needs only Rust's compiler to produce code for the console's processor: PlayStation 5 and Xbox Series use 64-bit x86, the same family as PC, and Switch uses 64-bit ARM. The networking in `crates/server` does use the standard library and would be rewritten over the console's own network interface.
+- **A console may not load libraries at runtime**, and godot-rust is loaded at runtime. The answer is `crates/sim-ffi`: it is compiled into a static library, and a small C++ Godot module calls its C functions. A module is compiled into the engine itself, and console porting companies build Godot from source, so the module needs no runtime loading.
+
+Two checks remain that only a licensed porting company can make, and they are the first task of a console port: whether Rust compiler output links with each console's toolkit, and whether the company compiles custom modules into its Godot build. If Rust proved impossible on one console, only `crates/sim` would need translating to C++; the tests, the protocol and the Godot project stay.
+
+**Web, Android and iOS** remain possible later by the same module path, because Rust's own support for those platforms is established; only godot-rust's is experimental.
 
 ---
 
 # 20. DEVELOPMENT ROADMAP
+
+## Phase 0 — Engine foundation
+
+- Create the Rust workspace and Godot project of §19.3, with Godot, godot-rust and Rust versions pinned.
+- Implement the tick loop, fixed-point numbers, the seeded random generator, and tick-stamped commands.
+- Implement snapshot save and restore, command replay, and the ledger, on a minimal world of one unit on flat ground.
+- Implement the in-process server and the view sent to Godot; draw the one unit moving.
+- Set up the automated build: tests, the three-platform determinism check, the no-standard-library build, and the headless Godot match.
 
 ## Phase 1 — World geometry
 
@@ -2490,7 +2544,7 @@ The temporal system should be designed early, even if implemented after the init
 - Implement tower-to-tower walls.
 - Implement underground wall construction.
 - Implement gates: opening height, tower-equal cost, passing rule by unit height.
-- Implement brute ladders: conversion at the wall, stacking up to 13 levels, size limits, climbing time by unit height, fall damage.
+- Implement brute ladders: conversion at the wall, stacking up to 13 levels, size limits, climbing at hill speed, stepping off onto wall tops, conversion back to soldiers, fall damage.
 - Implement structure hit points, siege brutes, and wall breaches.
 - Implement city centers, the time tower, zones of control, open zones, capture, and victory.
 
@@ -2593,7 +2647,8 @@ The temporal system should be designed early, even if implemented after the init
 
 ## Phase 12 — Multiplayer and balancing
 
-- Implement authoritative multiplayer simulation.
+- Choose the network library and online platform services.
+- Implement the networked server and per-player views over the network.
 - Optimize terrain and water updates.
 - Test large fortification networks.
 - Test extensive excavation.
@@ -2632,6 +2687,16 @@ None open.
 - How much faster spies convert a defeated player's neutral units (§5.8).
 - Number and speed of time worms (§15.8).
 - Cost of city centers and the time tower, and the population a city center houses (§5.8, §15.7).
+
+## Technical decisions
+
+- Network library and online platform services: matchmaking, accounts, store integration (§19.6, Phase 12).
+
+## Technical values
+
+- Tick rate, 20 per second (§19.4).
+- Snapshot intervals, 10 s for the last 10 minutes and 60 s before that (§19.5).
+- Water and terrain update interval (§19.4).
 
 ---
 
