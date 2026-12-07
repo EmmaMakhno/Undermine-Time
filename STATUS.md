@@ -11,7 +11,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 | `PP0-01` | Write `CLAUDE.md` from Part 9, `STATUS.md` with one line per task of Part 4, and the template of a task file | waiting for the owner (check O) | this commit | 1 |
-| `PP0-02` | Create `spec/`: README with the file template and identifier rules of Part 5, `questions.md`, `changes.md`. Build the tool that writes `spec/index.md` and fails on a duplicate identifier, a rule without identifier, or a number that `params.toml` lacks | open | | |
+| `PP0-02` | Create `spec/`: README with the file template and identifier rules of Part 5, `questions.md`, `changes.md`. Build the tool that writes `spec/index.md` and fails on a duplicate identifier, a rule without identifier, or a number that `params.toml` lacks | waiting for review (T passed: 12 tests) | this commit | 1 |
 | `PP0-03` | Setup script for the session machine: pinned Rust, the Godot program, export files (`GJ-09`) | open | | |
 | `PP0-04` | First automated build: runs `tools/spec-index` on every push | open | | |
 | `PP0-05` | Second copy of the repository, updated daily. The owner creates the second location (`GJ-04`) | not performed (Part 0, decision 9) | | |

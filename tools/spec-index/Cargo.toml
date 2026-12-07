@@ -1,0 +1,9 @@
+[package]
+name = "spec-index"
+version = "0.1.0"
+edition = "2021"
+description = "Reads spec/*.md and spec/params.toml, checks rule identifiers and parameter references, and writes spec/index.md"
+publish = false
+
+[dependencies]
+toml = "0.8"
