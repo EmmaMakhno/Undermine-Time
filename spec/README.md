@@ -157,11 +157,63 @@ range  = ["4", "8"]         # limits for balance searches; absent for decided va
 
 The parameter identifier is the name of the table, here `tower.range_base`. It consists of parts joined by dots. Each part consists of small letters, digits and underscores.
 
+An entry has these keys:
+
+| Key | Required | Content |
+|---|---|---|
+| `value` | one of three, see below | The number, as exact decimal text in a string. A value that `GDD.md` states in percent is stored in percent, and `unit` says so |
+| `value_missing` | one of three | `true`: `GDD.md` states no value yet. The entry has no `value`. No session invents a value |
+| `formula_only` | one of three | `true`: the row of GDD §23 states a formula or a definition and holds no number of its own. The entry has no `value` and has the key `formula` |
+| `unit` | yes | The unit of the value. The text `not stated in GDD` where `GDD.md` gives no unit |
+| `status` | yes | `decided`, `provisional` or `set` |
+| `gdd` | yes | The GDD section that defines the number |
+| `gdd_rows` | for every entry that comes from GDD §23 | The rows of GDD §23 the entry belongs to (section 5.3) |
+| `formula` | no | The formula in which the number is a constant, as plain text. Every constant of a formula has its own entry, and each of these entries repeats the formula text |
+| `rules` | no | The rule identifiers that use the number |
+| `range` | no | Limits for balance searches |
+| `note` | no | One or two sentences that a reader needs to use the number correctly |
+
+Every entry has exactly one of `value`, `value_missing = true` and `formula_only = true`.
+
+The tool `tools/spec-index` counts a table as a parameter only if it has the key `value` (section 7). A rule file therefore cannot cite an entry with `value_missing = true` or `formula_only = true`: the tool reports the citation as a parameter that `params.toml` lacks. A rule that needs a missing value waits for the owner's answer to the open question. A rule that needs a formula states the formula and cites the entries of its constants.
+
 ### 5.2 Parameter references in rule files
 
 A rule file refers to a parameter by the text `param:` followed directly by the parameter identifier, with no space: `param:tower.range_base`. Rule text cites the parameter in this way and never repeats the number. The section "Parameters" of a rule file lists every parameter the file uses in the same way.
 
 The reference ends at the first character that is not a small letter, a digit, an underscore or a dot. A dot at the end of the reference is read as the end of a sentence and is not part of the identifier.
+
+### 5.3 Link between `params.toml` and GDD §23
+
+GDD §23 is the table of numbers for readers. `params.toml` is the file the code reads. A test compares the two, so they cannot differ.
+
+**Linking method.** Every entry that comes from §23 has the key `gdd_rows`. It is an array of strings. Each string is the exact text of the first cell of one row of §23, the cell in the column "Parameter". The strings are TOML literal strings in single quotes, so the backslashes of a formula such as `\(C_d\)` stay unchanged:
+
+```toml
+[sluice.discharge_coefficient]
+value = "0.6"
+unit = "none"
+status = "decided"
+gdd = "§7.8"
+gdd_rows = ['Sluice discharge coefficient \(C_d\)']
+formula = 'Q = C_d * A * sqrt(2 * g * delta_h)'
+```
+
+One row can have several entries, for example one per constant of a formula. One entry can belong to several rows when §23 lists the same number twice. If the text of a first cell changes in `GDD.md`, the same change is made in `gdd_rows`.
+
+**The test.** `tools/spec-index/tests/params_gdd23.rs` reads `GDD.md` and `spec/params.toml`. It runs with `cargo test --manifest-path tools/spec-index/Cargo.toml`. The rows of §23 are the table rows between the heading `# 23.` and the next heading of level 1. The test fails in these cases:
+
+1. A row of §23 has no entry that cites it, or two rows have the same first cell.
+2. An entry cites a row that §23 does not have.
+3. The key `gdd` of an entry differs from the cell "Section" of a row it cites.
+4. The status differs. A row with the status `settled` needs `decided`. A row with the status `provisional` or `open` needs `provisional` or `set`. A status cell with any other text, for example `settled form; \(C\), \(a\), \(H_0\) open`, is not compared.
+5. A row has the value `—` and an entry that cites it lacks `value_missing = true`; or an entry has `value_missing = true` and neither the value cell nor the status cell of the row contains the word "open".
+6. The `value` of an entry is not one of the numbers written in the value cell of a row it cites. This proves that no value was invented.
+7. The value cell of a row holds exactly one number outside its formulas, and no entry that cites the row has that value.
+8. The value cell of a row holds a formula, and no entry that cites the row has the key `formula`.
+9. An entry does not have exactly one of `value`, `value_missing = true` and `formula_only = true`; or `unit`, `status` or `gdd` is missing; or `value` is not decimal text.
+
+A formula in a cell is the text between `\(` and `\)`. A number in a cell is a run of digits, with an optional decimal part. `1,400` is read as 1400. The minus sign `−` before a number makes it negative. Digits after `_` are a subscript and are not a number. Numbers written as words ("one cube") are not read.
 
 ## 6. `questions.md` and `changes.md`
 
