@@ -16,7 +16,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP0-04` | First automated build: runs `tools/spec-index` on every push | open | | |
 | `PP0-05` | Second copy of the repository, updated daily. The owner creates the second location (`GJ-04`) | not performed (Part 0, decision 9) | | |
 | `PP0-06` | Try to obtain a picture from Godot in a cloud session by drawing without a screen into a file; record the method or the failure (`RP-05`) | open | | |
-| `PP0-07` | Glossary, first version: every term the GDD defines, with its section | open | | |
+| `PP0-07` | Glossary, first version: every term the GDD defines, with its section | waiting for review and for the owner (340 entries) | this commit | 1 |
 | `PP0-08` | `params.toml`, first version: one entry per row of §23 with identifier, value, unit, status and section. A test proves that every row of §23 has an entry | open | | |
 | `PP0-09` | Record the 8 decisions of Part 0 and the answers to `Q-01`–`Q-05` as dated entries | done | this commit | 1 |
 | `PP0-10` | Change §20 of the GDD into a pointer to this plan, if the owner approves | not performed (Part 0, decision 9) | | |
