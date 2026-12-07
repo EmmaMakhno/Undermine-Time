@@ -230,7 +230,7 @@ Tower height is therefore a major strategic investment.
 
 ## 4.2 Tower height scaling
 
-Tower height has no fixed gameplay maximum. Resource cost becomes the limiting factor.
+Tower height has no fixed gameplay maximum. Resource cost becomes the limiting factor. Towers, walls, and gates are built of stone, which is finite (§9.2). Whether they also need other resources is open (§21).
 
 Height bought with resources follows:
 
@@ -574,7 +574,7 @@ The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it 
 
 1. **Wall hit points.** A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three 1 · 1 · 1 brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 · 2 · 2 brutes break a 7-level segment (9,800 hit points) in 54 s.
 2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit.
-3. **Repair.** Defender workers rebuild a breached segment from the rubble on site, at the segment's normal build cost. Repair takes provisionally twice as long as the breach took to make, and cannot proceed while an enemy unit stands in the breach.
+3. **Repair.** Defender workers rebuild a breached segment from the rubble on site. The rubble returns the recycling fraction \(q\approx63\%\) of the segment's stone (§8.7); the remaining 37% comes from the player's stock. Repair takes provisionally twice as long as the breach took to make, and cannot proceed while an enemy unit stands in the breach.
 4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.8). A wall has no sight of its own (§5.1), so brutes at an unwatched segment break it without warning.
 
 **Ladders against breaches.** The two follow the two ways real armies took walled places. Escalade, going over the wall by ladder, was fast and could surprise a garrison, but the attackers climbed one at a time, could not fight while climbing, and reached the top in small numbers that the defenders could kill before the rest arrived. A breach, made by battering or mining, took long work in plain view, so the defenders knew where the attack would come and gathered there; but once open, the attackers could pour through in strength, fighting as they went.
@@ -615,6 +615,10 @@ A player's zone of control is the ground where that player can build and no enem
 **Capture.** An enemy who builds both a city center and a time tower inside the walls of a player who has neither takes control of all that player's remaining buildings and infrastructure.
 
 **Victory.** A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. The ruins lie in the enemy's zone, so this is possible only after the enemy has lost every city center and time tower. In a match of two players, eliminating the enemy wins. In a match of more than two, it eliminates only that enemy, and the last player not eliminated wins.
+
+**Players.** A match has 2 to 8 players.
+
+**Match speed.** Match setup offers a match speed that scales every economic and construction timer together: farm fertility rates, tree growth, digging, mining, building, and production times. The default speed uses the timings in this document, which suit matches of 1.5 to 3 hours. Faster speeds divide those timers by a fixed factor. Combat, movement, and crystal costs are the same at every speed. The speeds offered and their factors are open (§21).
 
 **Victory conditions.** Match setup offers two victory conditions. **Standard** is the rule above. **Annihilation** eliminates a player whose every unit and building has been destroyed.
 
@@ -1170,9 +1174,13 @@ City centers house population (§5.8), so a new settlement can grow before it ha
 
 Each tower contributes to the player's population cap according to its height and housing rule.
 
-The top tower position is reserved for one active soldier.
+The top tower position holds one unit, which is housed there (§4.4).
 
 **Population count.** Every soldier and worker counts as one toward the population cap. A combined unit counts as the number of soldiers it is made of, so a 2 Melee · 2 Magic · 2 Ranged unit counts as 6. Merging and splitting never change a player's population. A mutant still counts its soldiers against its maker's cap until it reverts or dies.
+
+**No fixed population cap.** Population is limited only by housing, and housing comes from towers and city centers. Towers, walls, and gates are built of stone (§4.2), and stone is finite: deposits run out (§8.5) and recycling loses 37% each time (§8.7). The stone on the map therefore limits every player's population and the length and height of walls together. A player chooses how to split its stone between towers, which house population, and walls, which enclose territory.
+
+Consequence: a base cannot grow without end. As walls are broken and rebuilt from their rubble, stone is lost, so late in a long match a player can afford less wall than before and its borders draw in. The map's total stone sets the largest possible population, so map generation (§21) sets it too, and the server's performance must be designed for that number.
 
 ## 9.3 Population loss and capacity
 
@@ -2692,6 +2700,9 @@ The following details need to be settled before the specification becomes a fina
 
 - Largest cavity span a roof can carry, as a function of roof thickness and structure weight (§6.5); and how much a destroyed tower weakens the wall segments joined to it (§5.4).
 - Further time crystal sources beyond outcroppings and underground deposits, and whether any source regrows (§15.5).
+- Match speeds offered and the factor each divides economic and construction timers by (§5.8).
+- Map sizes and generation; the map's total stone, which sets the largest population (§9.2).
+- Whether towers, walls, and gates cost resources besides stone (§4.2).
 - Research items beyond building types, farming methods, forestry, and spy abilities, including agricultural and mining items (§8.3, §8.6, §11.3).
 - Whether there are further ways to detect spies (§12.2).
 
