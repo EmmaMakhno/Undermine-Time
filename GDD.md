@@ -65,25 +65,23 @@ The environment is part of the strategy.
 
 ## 2.1 No arbitrary construction caps where resource scaling can do the job
 
-Tower height should not have a fixed gameplay maximum.
+Tower height has no fixed gameplay maximum.
 
 Instead, the resource cost of additional height increases progressively. This permits theoretically unbounded construction while making extreme investment increasingly expensive.
 
-The same principle can be applied to other systems when appropriate.
+The same principle applies to wall height (§5.2), wall depth (§5.3), and rewind length (§15.4).
 
 ## 2.2 Physical consequences
 
-Actions should have understandable consequences in the shared world.
+Every action has a physical consequence in the shared world that players can see and understand.
 
 Excavation displaces material. Depositing material changes terrain elevation. Water flows downhill. Foundations lose support when underlying material is removed. Buildings require suitable ground. Channels alter transportation and can become liabilities.
 
-Avoid mechanics that make important physical consequences disappear into abstract counters without a clear reason.
+No mechanic turns a physical consequence into an abstract counter without a stated reason.
 
 ## 2.3 Multiple viable strategies
 
-The game should not require one universal strategy.
-
-Players should be able to specialize in:
+No single strategy wins every match. Players can specialize in:
 
 - Tall towers and long-range defense.
 - Dense wall networks.
@@ -96,13 +94,13 @@ Players should be able to specialize in:
 - Aerial deployment.
 - Temporal counterplay.
 
-These strategies should interact and counter one another.
+Each strategy has counters among the others.
 
 ## 2.4 Readability
 
 The game contains many interacting systems. Players must be able to understand the battlefield quickly.
 
-Visual presentation, interface design, and simulation feedback should make the state of structures, terrain, water, units, and resources immediately legible.
+Visual presentation, interface design, and simulation feedback show the state of structures, terrain, water, units, and resources at a glance (§18).
 
 ## 2.5 Shared authoritative simulation
 
@@ -130,25 +128,26 @@ Terrain elevation and building height are separate properties.
 
 For example, a tower can stand on terrain at elevation +2 and extend several additional levels above it. A tunnel can exist at elevation -3 beneath terrain whose surface is at +1.
 
-The terrain has a bounded vertical range. Structures and gliders may need to extend above the terrain's +7 limit; whether the structural coordinate system is allowed to extend beyond the terrain range is an implementation decision. The recommended approach is to keep terrain elevation bounded while allowing structures and airborne units to occupy higher world coordinates.
+Terrain elevation is bounded to −7 through +7. Structures, the units on them, and gliders occupy heights above +7 without limit, because tower and wall height has no maximum (§4.2, §5.2).
 
 ## 3.2 Terrain representation
 
-The underlying world should use a discrete spatial representation for terrain modification and simulation.
+The simulation divides the world into cells: square columns of the map, each split into the 15 levels of §3.1. A cube is the volume of one cell at one level (§6.2).
 
-Each terrain cell should track relevant properties:
+Each cell holds, for each level:
 
-- Elevation.
-- Material composition.
-- Soil fertility.
-- Water volume or depth.
-- Excavation state.
-- Structural support.
-- Surface condition.
-- Occupancy by buildings, tunnels, channels, or other structures.
-- Potentially, movement cost and geological difficulty.
+- Material: soil, stone, metal ore, time crystal, spoil, or open space (§6.2).
+- Deposit size, for resource materials (§8.5).
+- Water volume (§7.1).
+- Structural support (§6.5).
+- Occupancy by a building, wall, tunnel, or channel.
+- Each player's map state: black, fog, or visible (§10.6).
 
-The rendered terrain can appear smooth, but the underlying simulation should remain discrete and deterministic where practical.
+Each surface cell also holds its fertility (§8.2), timber stock (§8.4), and surface condition: ordinary, farmland, mud (§7.5), or channel.
+
+Movement speed follows from slope (§10.5), mud, and water (§7.3), so cells store no separate movement cost.
+
+Godot draws the terrain smoothed. The simulation stays discrete and deterministic (§19.4).
 
 ## 3.3 Flat-terrain building requirements
 
@@ -209,7 +208,7 @@ Tower height is therefore a major strategic investment.
 
 Tower height has no fixed gameplay maximum. Resource cost becomes the limiting factor.
 
-The proposed resource-to-height function is:
+Height bought with resources follows:
 
 \[
 H(R)=H_0+a\ln\left(1+\frac{R}{C}\right)
@@ -270,37 +269,25 @@ where \(H\) is the tower's height in levels. A tower 7 levels tall raises the po
 
 Total worker housing capacity is the sum of eligible tower housing capacity, plus any additional capacity introduced by other buildings.
 
-If a tower is destroyed, its housing capacity is lost. A proposed rule is that existing workers remain alive but the player cannot recruit additional workers while population exceeds the new cap.
+If a tower is destroyed, its housing capacity is lost. Existing workers and soldiers stay alive, and the player cannot recruit while population exceeds the new cap (§9.3).
 
 ## 4.5 Tower weapons
 
 A soldier in the top position controls the tower's weapon.
 
-The soldier's type and combination tier determine:
-
-- Projectile type.
-- Damage.
-- Attack behavior.
-- Special effects.
-- Combat matchup modifiers.
-
-Tower height determines weapon range.
+The tower fires the attacks of the unit in its top position, with that unit's damage types and damage (§10.2), at the tower's range (§4.3). Tower height decides only the range.
 
 This separates the defensive value of tower construction from the tactical value of its garrison.
 
 ## 4.6 Tower specialization
 
-Because height affects weapon range, housing, glider flight, wall clearance, and anti-air engagement, players may choose to specialize towers.
-
-Potential roles include:
+There are no tower classes. Height affects weapon range, housing, glider flight, wall clearance, and anti-air engagement, so a player specializes a tower by its height, its top unit, and whether it carries a launchpad top (§13.7). Roles that result:
 
 - Defensive firing tower.
 - High-capacity worker housing tower.
 - Glider launch tower.
 - Anti-air tower.
 - General-purpose fortification tower.
-
-Specialization should emerge from resource allocation and garrison choices rather than requiring completely separate tower classes.
 
 ---
 
@@ -346,15 +333,13 @@ Underground walls protect against tunneling and undermining. They can block unde
 
 An underground wall can extend down to the lowest terrain level, −7. Each level of depth costs more than the level above it, on the same curve as tower height (§4.2): a wall extended \(D\) levels deep costs \(C\left(e^{D/a}-1\right)\) on top of its surface cost. Consequence: deep walls are possible but expensive, so players protect key structures deeply and leave the rest shallow.
 
-Deep foundations and underground wall extensions should make structures more resistant to undermining, but not invulnerable.
+Deep foundations and underground wall extensions raise a structure's resistance to undermining (§6.5) but never make it immune.
 
 ## 5.4 Structural connections
 
 Walls and towers form a connected network.
 
-Structural support should account for actual connections and foundations.
-
-If a tower fails, connected wall sections may become compromised. However, the game should not automatically destroy every connected wall. The extent of damage should depend on actual structural support relationships.
+A destroyed tower does not automatically destroy the walls connected to it. Each wall segment's state follows from its own support (§6.5). How much a failed tower weakens the segments joined to it is part of the open support model (§21).
 
 ## 5.5 Gates
 
@@ -395,7 +380,7 @@ When the owner orders a gate to close, the owner's own units in the opening move
 - Otherwise, if the owner is under attack, the unit moves inward, into the owner's walled zone.
 - Otherwise, the unit continues in its current direction of travel.
 
-A player is under attack while any enemy unit has attacked any of that player's units or structures, or the player has seen an enemy ladder raised against one of its walls (§5.6), within the last 10 seconds. An attack on a wall counts only if one of the player's units or a structure with sight sees it (§5.1). The same state triggers the attack alert (§18.9).
+A player is under attack while any enemy unit has attacked any of that player's units or structures, or the player has seen an enemy ladder raised against one of its walls (§5.6), within the last 10 seconds. An attack on a wall counts only if one of the player's units or a structure with sight sees it (§5.1). The same state triggers the attack alert (§18.8).
 
 Enemy units do not move aside. An enemy unit in the opening stops the gate closing until the defender kills or removes it.
 
@@ -460,7 +445,7 @@ Other siege brutes, such as 2 Melee · 1 Magic · 1 Ranged, keep their structure
 
 **Conversion.** A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. A unit climbing it can step off onto the wall top instead of climbing down the far side, and fight and move along the wall (§5.1). Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly, once no unit is on the ladder, and walks away as an ordinary siege brute. It can then be split into smaller units by the field rules of §10.8.
 
-**Detection.** A ladder raised where any of the defender's units or structures can see it (§10.6) counts as an attack: it puts the defender in the under-attack state and plays the attack alert (§18.9). A ladder raised out of every defender's sight sets off nothing until a defender sees it or a unit crossing it attacks.
+**Detection.** A ladder raised where any of the defender's units or structures can see it (§10.6) counts as an attack: it puts the defender in the under-attack state and plays the attack alert (§18.8). A ladder raised out of every defender's sight sets off nothing until a defender sees it or a unit crossing it attacks.
 
 **Stacking.** Brutes stack on each other to reach higher. A stack of \(a\) brutes of 1 · 1 · 1 and \(b\) brutes of 2 · 2 · 2 reaches
 
@@ -566,7 +551,7 @@ The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it 
 1. **Wall hit points.** A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three 1 · 1 · 1 brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 · 2 · 2 brutes break a 7-level segment (9,800 hit points) in 54 s.
 2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit.
 3. **Repair.** Defender workers rebuild a breached segment from the rubble on site, at the segment's normal build cost. Repair takes provisionally twice as long as the breach took to make, and cannot proceed while an enemy unit stands in the breach.
-4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.9). A wall has no sight of its own (§5.1), so brutes at an unwatched segment break it without warning.
+4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.8). A wall has no sight of its own (§5.1), so brutes at an unwatched segment break it without warning.
 
 **Ladders against breaches.** The two follow the two ways real armies took walled places. Escalade, going over the wall by ladder, was fast and could surprise a garrison, but the attackers climbed one at a time, could not fight while climbing, and reached the top in small numbers that the defenders could kill before the rest arrived. A breach, made by battering or mining, took long work in plain view, so the defenders knew where the attack would come and gathered there; but once open, the attackers could pour through in strength, fighting as they went.
 
@@ -629,9 +614,7 @@ Workers can excavate tunnels to:
 - Redirect water.
 - Undermine structures.
 
-Tunnel dimensions should influence cost and capacity.
-
-Narrow tunnels can be cheaper and suitable for individual units. Wider tunnels can accommodate multiple units and supplies but require more excavation.
+A tunnel's cost is the cubes dug to make it: length × width × height (§6.2). Its width is the number of units that can stand side by side in it.
 
 **Workers in tunnels.** Workers pass each other in a tunnel of any width, so a narrow tunnel never blocks digging or hauling.
 
@@ -703,7 +686,7 @@ It can:
 - Alter building placement options.
 - Provide fill for construction platforms.
 
-A player who digs extensively may create new strategic opportunities but also new surface obstacles.
+Consequence: extensive digging changes the surface for both players, as an opportunity and as an obstacle.
 
 **Ramps onto walls.** Soil piled against a wall up to the wall's height is a ramp. Units walk up it at hill speed (§10.5) and step onto the wall top, as from a tower (§5.1). The ramp's slope follows the pile rule of §6.3, so a ramp to a wall of height \(H\) reaches \(H\) cells out from the wall.
 
@@ -713,9 +696,7 @@ Consequence: a ramp is a fourth way across a wall, beside gates, ladders (§5.6)
 
 Excavation beneath or near a building removes structural support.
 
-The game should calculate stability using foundation geometry, ground strength, structural load, and damage.
-
-A conceptual function is:
+A structure's stability depends on foundation geometry, ground strength, structural load, and damage. The function is open (§21):
 
 \[
 S=f(G,F,L,D)
@@ -738,7 +719,7 @@ Buildings move through structural states:
 
 Undermining can cause towers, walls, and other buildings to collapse without direct attacks on their visible structure.
 
-Defensive countermeasures can include deeper foundations, underground walls, repairs, backfilling, and counter-excavation.
+Countermeasures are deeper foundations, underground walls (§5.3), repairs, backfilling (§6.3), and counter-excavation to intercept the enemy's tunnel.
 
 ## 6.6 Underground buildings
 
@@ -756,13 +737,7 @@ Consequence: underground buildings are hidden from the surface (§10.6) and safe
 
 Water follows ordinary gravitational principles.
 
-Sources may include:
-
-- Streams.
-- Springs.
-- Ponds.
-- Reservoirs.
-- Other defined water sources.
+Map water sources are streams, springs, ponds, and reservoirs.
 
 Players can construct, deepen, redirect, connect, and block water channels.
 
@@ -783,7 +758,7 @@ where:
 
 Water flows from higher hydraulic head toward lower hydraulic head.
 
-The initial game implementation should use a simplified discrete simulation. Water moves through connected terrain cells, accumulates in depressions, and fills connected underground spaces.
+The simulation is discrete: water moves between neighbouring cells toward lower hydraulic head, collects in depressions, and fills connected underground spaces. The exact cell-to-cell flow rule is open (§21) and is chosen by measured speed in Phase 4 (§20).
 
 Water must have finite volume. Diverting water into one channel reduces the amount available elsewhere.
 
@@ -804,7 +779,7 @@ Channels can connect water sources to:
 
 Players can redirect or block channels through earthworks and channel construction.
 
-Water infrastructure should be physically represented in the world.
+Every channel, reservoir, and sluice is part of the terrain and follows the same physical rules as the rest of it.
 
 ## 7.3 Water transport advantage
 
@@ -824,9 +799,9 @@ Channels are not automatically exclusive to the player who constructed them.
 
 An opponent can use a functioning water channel.
 
-This creates a strategic vulnerability. A player may invest heavily in a transportation network that later provides logistical advantages to the enemy.
+Consequence: a channel network a player builds for its own logistics also carries the enemy.
 
-Players should be able to defend, block, redirect, drain, or otherwise control channels, subject to the physical rules of the water system.
+A player controls channels only by physical means: blocking them with spoil, redirecting them, draining them, or closing sluice gates (§7.8).
 
 ## 7.5 Draining channels and mud
 
@@ -858,7 +833,7 @@ Channel states:
 
 Water channels can connect to tunnel networks.
 
-Players can divert water into enemy tunnels and potentially flood:
+Players can divert water into enemy tunnels and flood:
 
 - Tunnels.
 - Underground production facilities.
@@ -866,7 +841,7 @@ Players can divert water into enemy tunnels and potentially flood:
 - Underground defensive structures.
 - Underground infiltration routes.
 
-Flooded tunnels may become difficult or impossible to use depending on water depth and flow.
+A flooded cell is passable only by swimming.
 
 **Underground buildings** that flood lose 20% of their maximum hit points and stop working until drained and repaired (§6.6).
 
@@ -876,7 +851,7 @@ The loss is a fixed 10 hit points per second, not a share of the unit's hit poin
 
 Consequence: flooding kills small units and workers far from an exit, while large units usually survive to reach air. A player who floods a tunnel wins most by trapping units deep inside a long tunnel with few exits.
 
-Drainage channels, pumps, barriers, and other engineering countermeasures may be introduced as technologies.
+Countermeasures are pumps (§7.9), sluice gates (§7.8), underground walls (§5.3), and drainage channels dug to lower ground.
 
 ## 7.7 Earthworks and water interaction
 
@@ -884,13 +859,13 @@ Earthworks and water must share the same terrain model.
 
 Examples:
 
-- Spoil deposited into a channel may block it.
-- Digging beneath a stream may connect it to a tunnel.
-- Raising ground may redirect surface drainage.
-- Excavating a depression may create a reservoir.
-- Building a berm may protect a base from flooding.
-- Draining a channel may create a muddy movement obstacle.
-- Redirecting water may improve or damage transportation networks.
+- Spoil deposited into a channel can block it.
+- Digging beneath a stream can connect it to a tunnel.
+- Raising ground can redirect surface drainage.
+- Excavating a depression can create a reservoir.
+- Building a berm can protect a base from flooding.
+- Draining a channel can create a muddy movement obstacle.
+- Redirecting water can improve or damage transportation networks.
 
 Earthworks and water channeling can therefore have major economic and military effects.
 
@@ -925,7 +900,7 @@ Consequence: water can reach high ground and be lifted out of flooded tunnels, a
 
 ## 8.1 Resource categories
 
-Proposed ordinary resources:
+Ordinary resources:
 
 - Food.
 - Timber.
@@ -936,8 +911,6 @@ Special resources:
 
 - Time Crystals.
 - Explosives, supplied as part of spy production rather than a general resource inventory.
-
-Resources should have distinct acquisition and regeneration characteristics.
 
 **Wild sources.** Players start with no resource stock. Workers gather from wild sources on the map, with no building and no research, and carry what they gather to a city center (§5.8):
 
@@ -1205,9 +1178,7 @@ The top tower position is reserved for one active soldier.
 
 Destroying a tower reduces population capacity.
 
-The recommended initial rule is that existing workers do not automatically die when capacity is reduced. Instead, recruitment is disabled until population returns below the cap.
-
-The final handling of excess population remains open.
+Existing workers and soldiers do not die when capacity falls. Recruitment of workers and soldiers stops until population is back under the cap.
 
 ---
 
@@ -1677,7 +1648,7 @@ Consequence: a spy's larger sight makes it the best source of intelligence insid
 
 Spies can convert enemy units.
 
-Conversion requires contact or proximity and should take time rather than happening instantaneously.
+Conversion requires the spy to stay next to the target and takes time.
 
 A converted unit changes allegiance while retaining its original unit type and combat characteristics.
 
@@ -1835,7 +1806,7 @@ If the wall is taller than the launch tower, the glider cannot clear it.
 
 This makes tower height strategically important for aerial deployment.
 
-Players may invest heavily in at least one exceptionally tall tower to create an aerial launch capability that can overcome taller enemy fortifications.
+Consequence: a player facing tall walls invests in at least one exceptionally tall launch tower.
 
 **Hitting a wall.** A glider that flies into a wall taller than its launch tower falls to the ground at the wall's foot. Its unit loses 5% of its maximum hit points for each level it falls, and the glider is ruined, good only as scrap (§13.6). The player controls the glider, so before reaching the wall the player can instead search along it for a lower crossing, turn back, fly elsewhere, or land.
 
@@ -1880,7 +1851,7 @@ This creates a direct tactical trade-off:
 - Keep the tower firing.
 - Stop firing to build gliders for a later launch.
 
-Glider building should be visually clear to both players.
+Both players see when a tower is building a glider (§18.7).
 
 ## 13.9 Aerial steering
 
@@ -1890,7 +1861,7 @@ Consequence: a glider that turns often lands sooner, so long flights must be pla
 
 ## 13.10 Glider interaction with other systems
 
-Gliders must use the same underlying world coordinate system as towers, walls, terrain, and other units.
+Gliders use the same world coordinates as towers, walls, terrain, and units.
 
 They interact with:
 
@@ -1903,7 +1874,7 @@ They interact with:
 - Anti-air fire.
 - Temporal rewind.
 
-Glider position, altitude, glider building, and flight state should all be reversible world state.
+Glider position, altitude, glider building, and flight state are reversible world state (§15.2).
 
 ## 13.11 Landing on towers and walls
 
@@ -1965,7 +1936,7 @@ As gliders descend through their flight profile, they become vulnerable to more 
 
 High-altitude flight therefore provides temporary protection, not complete immunity.
 
-A player may attempt to pass above shorter towers and descend only after clearing the enemy's defensive network.
+Consequence: an attacker flies high over the outer towers and descends only after clearing the defensive network.
 
 A defender can invest in tall towers to protect the airspace above important facilities.
 
@@ -2034,7 +2005,7 @@ Both players must see the same restored world.
 
 ## 15.3 Persistent crystal expenditure
 
-Time Crystal expenditure should be recorded outside the reversible world state.
+Time Crystal expenditure is recorded outside the reversible world state, in the ledger (§19.5).
 
 Otherwise, rewinding could restore the crystals used to initiate the rewind, allowing repeated use without a real temporal cost.
 
@@ -2068,14 +2039,7 @@ Time Crystals are scarce and separate from ordinary construction materials.
 
 Time crystal outcroppings are the first source: workers gather them with no building and no research (§8.1).
 
-Other potential sources include:
-
-- Rare underground deposits.
-- Special temporal resource sites.
-- Control objectives.
-- Specialized structures.
-
-The final acquisition and regeneration rules are undecided.
+Time crystal also occurs underground and is mined there (§6.2). Whether there are further sources, such as map objectives or a crystal-producing structure, and whether any source regrows, is open (§21).
 
 ## 15.6 Temporal architecture
 
@@ -2109,7 +2073,7 @@ The number and speed of the worms are open (§21).
 Consequence: a very long rewind throws both armies around the map for almost two minutes, which a player can exploit or must survive.
 # 16. BUILDING AND INFRASTRUCTURE CATALOG
 
-The following building categories are established or proposed by the current design. Every type except the city center must be researched before it can be built (§11.3).
+The building types are: Every type except the city center must be researched before it can be built (§11.3).
 
 | Building | Primary function |
 |---|---|
@@ -2135,18 +2099,15 @@ The following building categories are established or proposed by the current des
 | Pump | Lifts water to any higher level (§7.9) |
 | Sluice gate | Controls flow through a channel; holds water upstream when closed; spans two level bank cells |
 
-Other infrastructure may include:
+Other built features, which are terrain rather than buildings:
 
-- Water channels.
-- Reservoirs.
-- Drainage channels.
-- Underground passages.
-- Underground chambers.
-- Spoil storage areas.
-- Earthworks.
-- Pumps or other water-management structures if introduced.
+- Water channels and drainage channels (§7.2).
+- Reservoirs (§7.7).
+- Tunnels and underground chambers (§6.1).
+- Spoil sites (§6.3).
+- Earthworks: berms and ramps (§6.4).
 
-All ordinary buildings must satisfy the flat-terrain placement requirement unless explicitly exempted.
+Every ordinary building needs flat terrain (§3.3). Towers and walls are exempt.
 
 ---
 
@@ -2190,8 +2151,6 @@ They become vulnerable to towers when at or below tower height.
 
 ## 17.5 Logistics as a strategic system
 
-Transportation networks should be an important economic investment.
-
 The player must choose between:
 
 - Land transport.
@@ -2205,9 +2164,9 @@ Each has different costs, capacity, vulnerabilities, and tactical applications.
 
 # 18. GRAPHICS AND VISUAL DIRECTION
 
-## 18.1 Recommended style
+## 18.1 Style
 
-The recommended art direction is stylized 3D with restrained cel shading and simplified, highly readable units.
+The art direction is stylized 3D with restrained cel shading and simplified, highly readable units.
 
 The game contains many interacting systems. A highly realistic visual style would increase production costs and make it harder to communicate the state of the battlefield at typical RTS camera distances.
 
@@ -2215,7 +2174,7 @@ A stylized visual language can communicate information efficiently.
 
 ## 18.2 Units
 
-Units should be simple but identifiable.
+Units are simple but identifiable.
 
 Avoid featureless blobs. Use distinctive silhouettes, colors, equipment, and animation.
 
@@ -2297,22 +2256,18 @@ So Melee-ranged units are kites, Melee-magic units rounded diamonds, Magic-range
 
 ## 18.3 Buildings
 
-Buildings should use a consistent modular architectural language.
+Buildings use a consistent modular architectural language, and their shapes show their function.
 
-Their shapes should communicate function.
-
-Towers should clearly show height and garrison state.
-
-Walls should visibly connect tower nodes.
+Towers show their height and garrison state. Walls visibly connect their nodes.
 
 Production buildings take the shape and colour of their type's symbol (§18.2): barracks are yellow square, magenta circular, and cyan triangular buildings, connected by tubes to the faces of the combining center, a black hexagon. The university stacks on top of the combining center.
 
-The combining center should be recognizable as the center of a production complex.
+The combining center reads as the center of a production complex.
 
 
-Resource buildings should communicate their purpose through their shape and surrounding activity.
+Resource buildings show their purpose by their shape and the activity around them.
 
-Sluice gates should show their open or closed state and the water level on each side.
+Sluice gates show their open or closed state and the water level on each side.
 
 ## 18.4 Terrain
 
@@ -2320,7 +2275,7 @@ Sluice gates should show their open or closed state and the water level on each 
 
 Water is crystal clear, like spring water over limestone or sea over a white sand beach: the grey ground beneath shows through, and the water itself shows by surface shine, ripples, and flow (§18.6).
 
-Within that grey, terrain should use a stylized material system with clearly distinguishable states, shown by surface pattern rather than hue:
+Within that grey, terrain uses a stylized material system with clearly distinguishable states, shown by surface pattern rather than hue:
 
 - Ordinary ground.
 - Soil.
@@ -2333,7 +2288,7 @@ Within that grey, terrain should use a stylized material system with clearly dis
 - Water.
 - Mud.
 
-The player should be able to recognize terrain changes without relying entirely on interface labels.
+A player recognizes terrain changes without interface labels.
 
 ## 18.5 Underground and level views
 
@@ -2396,22 +2351,18 @@ The level view shows:
 
 ## 18.6 Water and surface-state feedback
 
-Water flow direction should be visible.
-
-Channel state should be recognizable:
+Water flow direction is visible. Each channel state has its own look:
 
 - Filled with water.
 - Drained.
 - Muddy.
 - Recovered.
 
-Flooding should be visually clear, particularly when it affects tunnels and underground facilities.
+Flooding is clearly visible, in tunnels and underground buildings as well as on the surface.
 
 ## 18.7 Combat and structural effects
 
-Visual effects should communicate game state.
-
-Examples:
+Visual effects show game state:
 
 - Cracks and deformation indicate structural damage.
 - Dust and falling debris indicate support failure.
@@ -2419,11 +2370,15 @@ Examples:
 - Mud coloration indicates reduced movement.
 - Temporal distortion indicates rewind.
 - Glider-building effects indicate that a tower cannot fire.
-- Glider altitude and trajectory should be readable.
+- Glider altitude and trajectory are readable.
 
-The art should support the simulation rather than obscure it.
+No effect hides simulation state.
 
-## 18.8 Drawing walls, tunnels, and excavations
+## 18.8 Attack alert
+
+An alert sound plays when a player enters the under-attack state (§5.5): an enemy attacks one of the player's units or structures, or the player sees an enemy ladder raised against one of its walls, after 10 seconds with neither. An attack on a wall counts only if the player sees it (§5.1). The sound does not repeat while attacks continue, so it marks the start of each engagement rather than every hit. The sound plays only for the attacked player.
+
+## 18.9 Drawing walls, tunnels, and excavations
 
 Long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by cell. Every drawing tool shows a ghost of the result before the player confirms it, labelled with its dimensions, its number of cubes or wall levels, its resource cost, and its spoil site with the pile it will make. Cells the order cannot use show red. Cells whose geology is still unknown (§18.5) show as unknown, and the cost covers only the cells that are known. Holding Shift adds the shape to the end of the worker queue instead of replacing it. Escape cancels; Backspace removes the last point placed.
 
@@ -2435,17 +2390,13 @@ Long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by ce
 
 Consequence: a player can lay out a ring of walls, a tunnel to an enemy foundation, or a basement for an underground building (§6.6) in one action, and sees its full cost and spoil before committing a worker.
 
-## 18.9 Attack alert
-
-An alert sound plays when a player enters the under-attack state (§5.5): an enemy attacks one of the player's units or structures, or the player sees an enemy ladder raised against one of its walls, after 10 seconds with neither. An attack on a wall counts only if the player sees it (§5.1). The sound does not repeat while attacks continue, so it marks the start of each engagement rather than every hit. The sound plays only for the attacked player.
-
 ---
 
 # 19. TECHNICAL ARCHITECTURE
 
 ## 19.1 Core simulation systems
 
-The following systems are proposed:
+The simulation consists of these systems:
 
 - Terrain representation.
 - Elevation and excavation.
@@ -2636,7 +2587,7 @@ Two checks remain that only a licensed porting company can make, and they are th
 - Implement digging of soil, slow mining of stone, ore and crystals, and one-cube worker trips.
 - Implement soil piles that slide to their slope limit and collapse buildings they cover.
 - Implement automatic safe spoil sites, manual sites with the burial warning, and human chains.
-- Implement the drawing tools for walls, tunnels, and excavation volumes (§18.8).
+- Implement the drawing tools for walls, tunnels, and excavation volumes (§18.9).
 - Implement underground buildings, flooding damage to them, and unit escape from flooding.
 - Implement displaced material.
 - Implement spoil transport and deposition.
@@ -2751,7 +2702,9 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-None open.
+- Structural support model: the stability function of §6.5, and how much a destroyed tower weakens the wall segments joined to it (§5.4).
+- Further time crystal sources beyond outcroppings and underground deposits, and whether any source regrows (§15.5).
+- How units on a wall top get down on the far side when there is no tower, ladder, or ramp there (§5.1, §6.4).
 
 ## Playtesting values
 
@@ -2779,6 +2732,8 @@ None open.
 - Cost of city centers and the time tower, and the population a city center houses (§5.8, §15.7).
 
 ## Technical decisions
+
+- Cell-to-cell water flow rule, chosen by measured speed in Phase 4 (§7.1).
 
 - Default keys for control groups, since the number keys select view levels (§18.5).
 
