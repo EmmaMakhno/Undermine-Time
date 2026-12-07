@@ -484,7 +484,7 @@ A mixed stack reaches the heights between the pure stacks and passes the unit si
 **Climbing.**
 
 - One unit climbs a ladder at a time. Units queue at its foot.
-- A unit climbs at 1 level per second divided by its height \(S(n)\) (§5.5). A climb over a wall of height \(H\) takes \(H\,S(n)\) seconds up and the same time down the other side.
+- A unit climbs a ladder at the same speed as it climbs a hill (§10.5): 90% of normal speed going up and 110% going down, with one level counted as one cell of distance. Every unit size climbs at the same speed. At 2 cells per second, a climb over a wall of height \(H\) takes \(H/1.8\) s up and \(H/2.2\) s down: 4.0 s over a 4-level wall and 7.1 s over a 7-level wall.
 - A climbing unit cannot attack.
 - A climbing unit is a target for every tower that has it in range (§4.3).
 
@@ -532,7 +532,7 @@ Example with soldiers of 100 hit points dealing 10 damage per second:
 | 2 · 2 · 2 | 3 soldiers | 223 s | 40,000 |
 | 2 · 2 · 2 | 6 soldiers | 111 s | 20,000 |
 
-As a ladder, a 1 · 1 · 1 brute under fire from two single-soldier garrisons stands for 224 s. Single soldiers crossing a 4-level wall take 8 s each, so 28 of them cross before it falls. Wall hit points per level must be set against this table so that a segment the attacker can climb is also one three brutes can breach.
+As a ladder, a 1 · 1 · 1 brute under fire from two single-soldier garrisons stands for 224 s. Units crossing a 4-level wall take 4.0 s each, so 55 of them cross before it falls. Wall hit points per level must be set against this table so that a segment the attacker can climb is also one three brutes can breach.
 
 Consequence: a defender cannot hold a wall against brutes with towers alone. Heavy tower garrisons shorten a brute's survival, so they force the attacker to bring larger brutes or more of them, but the decisive defence is units that kill the brutes at the wall.
 
@@ -562,12 +562,14 @@ The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it 
 
 The same three brutes give either three ladders or one breach. The table lists the army size from which the breach gets the whole army inside sooner, assuming a single file passes a breach at one unit per 1.5 s:
 
-| Wall | Brutes | Army of 1-soldier units | Army of 3-soldier units | Army of 6-soldier units |
+| Wall | Brutes | Three ladders pass | Breach passes | Breach gets the army in sooner from |
 |---|---|---|---|---|
-| 4 levels | 1 · 1 · 1 | 53 units | 16 units | Cannot climb or pass |
-| 7 levels | 2 · 2 · 2 | 17 units | 7 units | 4 units |
+| 4 levels | 1 · 1 · 1 | 0.74 units per second at once | 0.67 units per second after 62 s | Never |
+| 7 levels | 2 · 2 · 2 | 0.42 units per second at once | 0.67 units per second after 54 s | 64 units |
 
-Consequence: a small raid of light units crosses by ladder, while a large army, an army of large units, or a tall wall favours a breach. A defender answers a breach by standing a strong unit in it and repairing it, and answers ladders by killing the brutes.
+Every unit climbs at the same speed (§10.5), so unit size no longer changes this comparison; it only sets which ladders and breaches a unit can use.
+
+Consequence: on walls of 4 levels, ladders pass units faster than a breach for any army size, so a breach is worth making there only for its other advantages: units attack while passing, stay under tower fire for 1.5 s instead of 4 s, and keep a route for reinforcement and retreat. On walls of 7 levels or more, a breach gets an army of 64 units or more inside sooner. Whether this balance is intended is open (§21). A defender answers a breach by standing a strong unit in it and repairing it, and answers ladders by killing the brutes.
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
@@ -590,7 +592,7 @@ A player's zone of control is the ground where that player can build and no enem
 
 **Victory.** A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. The ruins lie in the enemy's zone, so this is possible only after the enemy has lost every city center and time tower. In a match of two players, eliminating the enemy wins. In a match of more than two, it eliminates only that enemy, and the last player not eliminated wins.
 
-**Victory conditions.** Match setup offers several victory conditions, as standard real-time strategy games do. The rule above is the standard condition. Which other conditions are offered is open (§21).
+**Victory conditions.** Match setup offers two victory conditions. **Standard** is the rule above. **Annihilation** eliminates a player whose every unit and building has been destroyed.
 
 **Defeated players' units.** When a player is eliminated, that player's units stay on the map as neutral units that defend themselves when attacked. Spies convert them faster than other units; the factor is open (§21).
 
@@ -955,7 +957,7 @@ where \(Y_{\max}\) is the yield of a standard farm on fresh land and \(m\) is th
 - Intensive farming yields more than standard farming for the first 69 minutes.
 - Land is barren when its fertility falls to 0.1. Intensive farming makes fresh land barren after 115 minutes, standard farming after 230 minutes.
 
-**No natural recovery.** Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture restores it. Depleted land also slows the growth of trees planted on it (§8.4); the exact relation is open (§21).
+**No natural recovery.** Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture restores it. Depleted land also slows trees planted on it by the same factor \(F\) that scales a farm's yield (§8.4).
 
 **Restoring land.** Permaculture restores depleted land. Its fertility rises 2% per minute from whatever level it was depleted to, barren land from 0.1. Until fertility has risen enough, the yield stays at permaculture's lower factor of 0.6: land depleted to 0.2 yields 0.12 at first and reaches the cap after 141 minutes.
 
@@ -987,13 +989,13 @@ Timber is renewable through planting. The lumber mill cuts and stores timber, up
 **Growth.** Tree growth is slow and follows real plantations, with one game minute standing for one year. The timber on a cell follows the Chapman–Richards curve, a standard forestry growth model:
 
 \[
-B(t)=B_{\max}\left(1-e^{-k\,t}\right)^3,\qquad k=\frac{G}{30}\ \text{per minute}
+B(t)=B_{\max}\left(1-e^{-k\,t}\right)^3,\qquad k=\frac{G\,F}{30}\ \text{per minute}
 \]
 
-where \(t\) is the minutes since planting, \(B_{\max}\) is the most timber one cell can hold (open, §21), and \(G\) is the player's growth multiplier from forestry research, 1 with none. A cell can be cut once \(k\,t\geq1\), so the harvest age is
+where \(t\) is the minutes since planting, \(B_{\max}\) is the most timber one cell can hold (open, §21), \(G\) is the player's growth multiplier from forestry research, 1 with none, and \(F\) is the cell's fertility (§8.2), 1 on fresh land and wild forest. A cell can be cut once \(k\,t\geq1\), so the harvest age is
 
 \[
-t_h=\frac{30}{G}\ \text{minutes}
+t_h=\frac{30}{G\,F}\ \text{minutes}
 \]
 
 With \(G=1\):
@@ -1006,7 +1008,9 @@ With \(G=1\):
 | 60 | 65% |
 | 100 | 90% |
 
-Trees planted on depleted farmland grow more slowly (§8.2).
+Trees planted on depleted farmland grow more slowly. The cell's fertility \(F\) multiplies the growth rate exactly as it multiplies a farm's yield, so with \(G=1\) the harvest age is 30 minutes on fresh land, 60 minutes at \(F=0.5\), and 300 minutes on barren land (\(F=0.1\)). Growing trees do not change \(F\).
+
+**Slash and burn.** Forest restores land only when it is burned instead of cut. A player can burn a forest cell once it has reached its harvest age. Burning yields no timber and raises the cell's fertility; how much is open (§21). Cutting the forest for timber leaves fertility unchanged.
 
 Wild forest follows the same curve with \(G=1\), so old wild forest holds close to \(B_{\max}\).
 
@@ -1172,7 +1176,15 @@ from an attack of damage \(d\) of that type, and full damage \(d\) from a type i
 
 The winner of a base matchup wins because it resists the loser's damage. In a one-on-one fight between two single soldiers with equal hit points and damage, the winner keeps fraction \(r\), 33%, of its hit points.
 
-**Melee reach.** Melee soldiers fight with whips that reach as far as the target is. A Melee soldier hits its target from the start of a fight, at any distance, so no unit spends time closing distance while taking damage. Every fight therefore runs as the one-on-one exchange described here, and the hit points the winner keeps are the hit points it has after the fight.
+**Range and movement.** A one-soldier unit has an attack range of 5 cells and moves 2 cells per second. Melee soldiers fight with whips that reach as far as the other types' weapons, so all three types share one range. Range grows by 0.5 cells for each soldier beyond the first:
+
+\[
+R_{\mathrm{attack}}(n)=4.5+0.5\,n
+\]
+
+5 cells for 1 soldier, 6 for 3, 7.5 for 6. Range is a straight-line distance between unit centres, so half cells need no rounding: a target is in range when its centre lies within that distance. Every unit moves at the same speed whatever its size. Going uphill a unit moves at 90% of that speed and going downhill at 110% (§10.5).
+
+**Range head start.** When a smaller unit walks up to a larger one, the larger unit fires first, for the range difference divided by the walking speed: 0.25 s per soldier of difference. Fights between equal sizes run as the one-on-one exchange described here, and the hit points the winner keeps are the hit points it has after the fight. The head start changes 3 of the 195 fights in which a smaller unit beats a larger one (§10.3): each is a 5-soldier unit against a 6-soldier unit, such as 3 Magic · 2 Ranged against 2 Magic · 4 Ranged, which the 6-soldier unit then wins. The 0.5-cell step keeps these head starts short; a 1-cell step would change 9 of the 195.
 
 **Symmetry.** Every rule treats the three types the same way. Rotating the type names through the cycle (Ranged to Melee, Melee to Magic, Magic to Ranged) maps every fight to another fight with the same winner and the same remaining hit points. Any new rule must keep this property.
 
@@ -1271,7 +1283,7 @@ Consequence: apart from Melee-magic-ranged, the choice of triple is a choice of 
 | 4 Melee | 20% | 4 Melee | 55% |
 | 5 Melee | 13.5% | 5 Melee | 81% |
 
-Across all sizes, a smaller unit beats a larger one in 195 of the fights between different sizes: 9 at 4 vs 3, 3 at 5 vs 3, 45 at 5 vs 4, 12 at 6 vs 4, and 126 at 6 vs 5. No smaller unit beats a larger unit that is twice its size or more.
+Across all sizes, standing still from the start of the fight, a smaller unit beats a larger one in 195 of the fights between different sizes (192 when it must first walk into range, §10.2): 9 at 4 vs 3, 3 at 5 vs 3, 45 at 5 vs 4, 12 at 6 vs 4, and 126 at 6 vs 5. No smaller unit beats a larger unit that is twice its size or more.
 
 Consequence: size alone does not decide a fight between large units. A player facing a large unit of one type answers it with a smaller unit stacked with resistance to that type. A large unit of one type is close to immune to the damage type it resists: 6 Melee take 9% of incoming magic damage.
 
@@ -1314,6 +1326,8 @@ Workers occupy lower tower levels.
 
 Units can travel by land, through tunnels, through water channels where appropriate, and by glider.
 
+Every unit moves 2 cells per second on flat ground, whatever its size, 90% of that going uphill and 110% going downhill. Climbing a wall by ladder counts as going uphill (§5.6).
+
 Movement must account for terrain state.
 
 Ordinary land, muddy channels, flooded tunnels, and water transport have different movement characteristics.
@@ -1330,7 +1344,7 @@ R_{\mathrm{sight}}=R_0+h
 
 map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on. Each level of elevation adds one cell of sight radius.
 
-**Base sight radii.** Workers have \(R_0=5\), one-soldier units 6, and spies 10, twice a worker's. The sight of merged units and of structures is open (§21).
+**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.5+0.5\,n\), 6 for 1 soldier, 7 for 3, 8.5 for 6. The sight of structures is open (§21).
 
 **Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
 
@@ -2015,7 +2029,7 @@ Each player has at most one time tower. It stores the player's time crystals.
 
 ## 15.8 Time worms
 
-Time worms open when the rewinds made within the last 10 minutes of the match add up to more than 5 minutes. Rewinds spread out over a match are safe; a burst of rewinding tears the timeline. Whether the sum counts one player's rewinds or every player's, and whether the 10 minutes run on the match clock or the game timeline, is open (§21).
+Time worms open when the rewinds made within the last 10 minutes of the match add up to more than 5 minutes. Rewinds spread out over a match are safe; a burst of rewinding tears the timeline. The sum counts every player's rewinds together, because the timeline is shared (§15.2). The 10 minutes run on the match clock, which counts real time played and only moves forward, so rewinding cannot remove earlier rewinds from the window.
 
 When the timeline tears, time worms come out of a wormhole and move at random across the map, and every cell a worm touches gets a portal. A unit that touches a portal teleports to a random other portal.
 
@@ -2548,17 +2562,13 @@ The following details need to be settled before the specification becomes a fina
 ## Design decisions
 
 - Does a siege brute holding two full Melee-Magic-Ranged sets get a structure damage bonus beyond its doubled attacks (§5.7)?
-- What are a one-soldier unit's attack range and movement speed (§10.2)?
-- How do movement speed, attack range, and sight change as soldiers merge into larger units (§10.3, §10.6)?
-- How much does depleted land slow tree growth (§8.2, §8.4)?
-- Do growing trees restore a cell's fertility (§8.2, §8.4)?
-- What are the base sight radii of structures (§10.6)?
-- Which victory conditions besides the standard one does match setup offer (§5.8)?
-- Does the time-worm sum count one player's rewinds or every player's, and do the 10 minutes run on the match clock or the game timeline (§15.8)?
+- How much does burning a mature forest raise a cell's fertility (§8.4)?
+- What do structures see: do towers see 1 cell beyond their range like units, and how far do buildings that do not fire see (§4.3, §10.6)?
+- With equal climbing speed for every unit, ladders beat breaches on 4-level walls for any army size. Is that intended (§5.7)?
 
 ## Playtesting values
 
-- Brute timber cost, climbing speed, and fall damage (§5.6).
+- Brute timber cost and fall damage (§5.6).
 - Structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and brute protection from towers (10%) (§5.7).
 - Wall hit points per level (1,400) and repair time (2× the breach time) (§5.7).
 - Pump flow rate, and whether it depends on the lift height (§7.9).
