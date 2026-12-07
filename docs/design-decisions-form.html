@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design decisions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a working form for one designer, answered on a phone.
+   IDEA: one card per open question, the question always in view while answering.
+   PICTURE: stacked cards, four tappable answers and a write-in box, a sticky progress bar.
+   COLOUR and TYPE: greyscale page, one accent for chosen answers; Rubik.
+   LAYOUT: sticky bar, then groups of cards. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5e0,#16161a);--ink:light-dark(#17171b,#ecebe8);--mute:light-dark(#55534f,#a9a7a2);--panel:light-dark(#f6f4f1,#202026);--line:light-dark(#cfcac2,#3a3a42);--acc:light-dark(#0b57d0,#8ab4ff);--accbg:light-dark(#e3ecfb,#1d2a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:0 max(4vw,12px) 40vh}
+h1{font-size:21px;line-height:1.2;margin:18px 0 4px}
+.lede{color:var(--mute);font-size:14px;margin:0 0 10px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.count{font-weight:600;font-size:15px;margin-right:auto}
+.meter{height:6px;border-radius:3px;background:var(--line);margin:6px 0 0;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);width:0}
+button.b{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.b[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,textarea:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+#now{display:none;margin-top:6px;font-size:14px;line-height:1.35;background:var(--panel);border-left:3px solid var(--acc);padding:6px 8px;border-radius:4px;max-height:5.4em;overflow:auto}
+#now.on{display:block}
+#status{font-size:12px;color:var(--mute);margin-top:4px}
+h2{font-size:17px;margin:26px 0 6px}
+.card{background:var(--panel);border-radius:12px;padding:12px 12px 10px;margin:10px 0;border:1.5px solid transparent;scroll-margin-top:110px}
+.card.done{border-color:var(--line)}
+.qid{font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.02em;display:flex;justify-content:space-between}
+.qt{font-weight:600;font-size:16px;margin:2px 0 8px}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+label.o:has(input:checked){border-color:var(--acc);background:var(--accbg)}
+label.o input{position:absolute;opacity:0;width:1px;height:1px}
+.l{flex:none;width:26px;height:26px;border-radius:13px;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+label.o:has(input:checked) .l{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.ot{font-weight:500;font-size:15px;line-height:1.35}
+.od{color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:2px}
+.chip{display:inline-block;font-size:11px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 6px;margin-left:6px;vertical-align:1px}
+textarea{display:block;width:100%;font:inherit;font-size:15px;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;resize:vertical;min-height:2.6em}
+.note{display:none}
+.card.picked .note{display:block}
+.saved{font-weight:500}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Undermine Time: design decisions</h1>
+<p class="lede">These are the 10 design decisions left in GDD §21. Pick one of the four answers, or write your own in box E. Each answer is saved as you go, so you can stop and come back. A is my suggestion; it is listed first and marked.</p>
+<div class="bar">
+<div class="row"><span class="count" id="count"></span><button class="b" id="next" type="button">Next unanswered</button><button class="b" id="only" type="button" aria-pressed="false">Unanswered only</button><button class="b" id="copy" type="button">Copy all</button></div>
+<div class="meter"><i id="meter"></i></div>
+<div id="now" aria-live="polite"></div>
+<div id="status"></div>
+</div>
+<div id="list"></div>
+</main>
+<script>
+{
+const DATA=[["Design decisions", [["d1", "Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2·2·2 counts double (§5.7)?", [["No extra bonus", "A 2·2·2 already deals twice a 1·1·1's structure damage because it has twice the attacks. Doubling again would let three 2·2·2 brutes break a 7-level wall in 27 s instead of 54 s, breaking the one-minute siege balance."], ["Yes: structure damage × number of complete sets", "A 2·2·2 deals 4× a 1·1·1's structure damage; tall walls need more hit points to keep sieges near one minute."], ["Only soldiers in complete sets deal full damage; extra soldiers deal the ordinary 25%", "2 Melee · 1 Magic · 1 Ranged deals 3 full attacks plus one quarter attack. Balanced brutes become the best breachers as well as the only ladders."], ["Sets lower tower damage instead: 1 set takes 10%, 2 sets take 5%", "A 2·2·2 survives twice as long under tower fire but breaks walls at the same rate per soldier."]]], ["d2", "Is wall height derived from endpoint towers or independently selected (§5.2)?", [["Chosen per segment, at most the height of the lower of its two end nodes", "Players pick cheap low walls or tall ones; towers stay the highest points, so a tower's top soldier never stands below its wall. Gates may still exceed their wall (§5.5)."], ["Average of the two end towers, rounded down", "No separate decision: raising a tower raises its walls and their cost."], ["Height of the lower end node", "A line of wall is only as tall as its weakest tower."], ["Fully independent, any height", "A wall can stand taller than its towers, blocking their sight and stopping gliders the towers could not."]]], ["d3", "Does unfarmed land recover fertility on its own, or only under permaculture (§8.2)?", [["Yes, 1% per minute, up to fresh fertility (1) and no higher", "Leaving a field idle heals it at half permaculture's rate. Permaculture stays better: it restores twice as fast, produces food meanwhile, and raises fertility above fresh."], ["No: only permaculture restores fertility", "Depleted land stays depleted until a player commits it to permaculture."], ["Yes, 2% per minute up to 1, as fast as permaculture", "Permaculture's only advantages are producing food while it restores and going above fresh fertility."], ["Yes, 0.5% per minute up to 1, but barren land (0.1) never recovers on its own", "Overfarming to barren is a real loss that only permaculture undoes."]]], ["d4", "What are the attack range and movement speed of soldiers (§10.2)? Hit points (100) and damage (10 per second) are already set, and all three types must be identical.", [["Range 5 cells, speed 2 cells per second", "A middle setting: towers outrange soldiers once they are a few levels tall."], ["Range 8, speed 2", "Fights start farther apart; towers need more height to outrange units."], ["Range 3, speed 3", "Fast, close fights; walls and gates shape combat more."], ["Range 5; speed 2 divided by unit height (6-soldier units move at 0.67)", "Merging costs speed as well as gate access; matches the climbing rule, which also divides by height."]]], ["d5", "How long does the combining center take to forge each unit? This sets field merge time (§10.8) and healing time (§10.9).", [["10 s per soldier beyond the first: dual 10 s, triple 20 s, 6-soldier 50 s", "Field merging doubles it (6-soldier 100 s); splitting equals it; healing a 6-soldier unit takes 90% of its full production time."], ["10 s per soldier: 6-soldier 60 s", "Simple."], ["5 s × soldiers squared: dual 20 s, triple 45 s, 6-soldier 180 s", "Large units take much longer, slowing a rush to 2·2·2 and making their healing slow."], ["5 s per soldier: 6-soldier 30 s", "Fast merging; field regrouping is less risky."]]], ["d6", "What are the base sight radii R0 of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?", [["Soldiers 6 (one more than weapon range 5), workers 4, spies 8 (twice a worker), city centers and time towers 8, other buildings 3, towers 4 plus height", "Soldiers see what they shoot; spies see twice as far as the worker they pretend to be."], ["Soldiers 5, workers 3, spies 6, buildings 3, towers 5 plus height", "Tighter fog; scouting matters more."], ["Soldiers 8, workers 6, spies 12, buildings 4, towers 6 plus height", "Open maps; less hiding."], ["Everything 5, spies 10", "Simplest."]]], ["d7", "Does the intelligence technology have upgrades, such as counting units in fogged cells or showing estimated numbers (§10.7)?", [["No upgrades", "The count stays exact and limited to sight; better intelligence comes from scouting, height, and spies."], ["Estimates: a ± range for units likely in fogged cells near recent sightings", "Helps against hidden armies at the cost of exactness."], ["Garrison tracking: units seen entering an enemy tower or tunnel are listed as inside it", "Partly counters hiding in towers."], ["Both B and C, as two research items", "More depth for intelligence players."]]], ["d8", "How are simultaneous rewind requests resolved (§15.4)? A request already pauses the game for up to 5 s.", [["Requests in the same server tick: the longest resolves and the others are cancelled and refunded; during the pause, other players can only counter, not request", "After a rewind, the world a second request referred to no longer exists, so only one request is live at a time."], ["During the pause, other players can add seconds to the rewind at 1 crystal each", "Allies can deepen a rewind; opponents still counter."], ["Requests in the same tick: the longest wins and every requester pays", "Clashing requests are punished."], ["Requests resolve in order of arrival; a later one waits until the earlier one finishes", "Rewinds can chain, each from the restored world."]]], ["d9", "Is the 5-minute time-worm threshold measured on one rewind or on a player's total rewinds in a match (§15.8)?", [["A player's total: every 5 minutes of rewinding a player does in a match opens time worms", "Worms become a recurring cost of heavy rewinding, which matches 'if a player does more than 5 minutes of rewind'."], ["One rewind longer than 5 minutes", "Worms appear only after a single huge rewind, which costs over 300 crystals."], ["All players' rewinds together: every 5 minutes of combined rewinding opens worms", "The shared timeline wears out; any player's rewinding brings the next worms closer."], ["Rewinds within the last 10 minutes of play add up; over 5 minutes in that window opens worms", "Only a burst of rewinding tears the timeline; spaced-out rewinds are safe."]]], ["d10", "Will different match types use different victory conditions (§5.8)?", [["No: one condition everywhere", "Every system points at the same goal: build a time tower on the enemy's time tower ruins."], ["Add a team mode: a team is out when all its members' time towers are built over", "Same rule extended to teams."], ["Add a timed mode: after 60 minutes, the most crystals spent plus stored wins", "Ends long matches."], ["Add a domination mode: hold every crystal outcropping for 5 minutes", "A faster objective."]]]]]];
+const KEY='ut-design-decisions-v2';
+const L='ABCD';
+const Q=[];DATA.forEach(([g,qs])=>qs.forEach(([id,t,o])=>Q.push({id,g,t,o})));
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+const get=id=>st[id]||(st[id]={c:-1,w:'',n:'',t:0});
+const answered=id=>{const s=st[id];return !!s&&((s.c>=0&&s.c<4)||(s.c===4&&s.w.trim()!==''))};
+let onlyOpen=false,db=null,dbOk=null;
+const list=document.getElementById('list'),statusEl=document.getElementById('status'),now=document.getElementById('now');
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const cards={};
+function build(){
+  DATA.forEach(([g,qs])=>{
+    const h=el('h2',null,g);list.appendChild(h);
+    qs.forEach(([id,t,o])=>{
+      const c=el('section','card');c.id='q-'+id;
+      const head=el('div','qid');head.appendChild(el('span',null,id.toUpperCase()+' · '+g));const sv=el('span','saved');head.appendChild(sv);c.appendChild(head);
+      c.appendChild(el('div','qt',t));
+      const radios=[];
+      o.forEach(([ti,de],k)=>{
+        const lab=el('label','o');const inp=document.createElement('input');inp.type='radio';inp.name='r-'+id;inp.value=k;radios.push(inp);
+        lab.appendChild(inp);lab.appendChild(el('span','l',L[k]));
+        const box=el('span');const tt=el('div','ot',ti);if(k===0)tt.appendChild(el('span','chip','Suggested'));box.appendChild(tt);box.appendChild(el('div','od',de));lab.appendChild(box);c.appendChild(lab);
+        inp.addEventListener('change',()=>{const s=get(id);s.c=k;changed(id,true)});
+      });
+      const lab=el('label','o');const inp=document.createElement('input');inp.type='radio';inp.name='r-'+id;inp.value=4;radios.push(inp);
+      lab.appendChild(inp);lab.appendChild(el('span','l','E'));const box=el('span');box.style.flex='1';box.appendChild(el('div','ot','Write my own'));
+      const ta=document.createElement('textarea');ta.rows=2;ta.placeholder='Your answer';ta.setAttribute('aria-label','Your own answer to '+id.toUpperCase());box.appendChild(ta);lab.appendChild(box);c.appendChild(lab);
+      inp.addEventListener('change',()=>{const s=get(id);s.c=4;changed(id,true);ta.focus()});
+      ta.addEventListener('input',()=>{const s=get(id);s.w=ta.value;if(s.c!==4){s.c=4;inp.checked=true}changed(id,false)});
+      const note=document.createElement('textarea');note.className='note';note.rows=1;note.placeholder='Note or tweak to this answer (optional)';note.setAttribute('aria-label','Note for '+id.toUpperCase());c.appendChild(note);
+      note.addEventListener('input',()=>{get(id).n=note.value;changed(id,false)});
+      [ta,note].forEach(x=>{x.addEventListener('focus',()=>{now.textContent=id.toUpperCase()+': '+t;now.classList.add('on')});x.addEventListener('blur',()=>now.classList.remove('on'))});
+      list.appendChild(c);cards[id]={c,radios,ta,note,sv};
+    });
+  });
+}
+function paint(id){const s=st[id],k=cards[id];if(!k)return;const v=s?s.c:-1;
+  k.radios.forEach((r,i)=>r.checked=(i===v));
+  if(document.activeElement!==k.ta)k.ta.value=s?s.w:'';
+  if(document.activeElement!==k.note)k.note.value=s?s.n:'';
+  k.c.classList.toggle('picked',v>=0&&v<4);k.c.classList.toggle('done',answered(id));
+  k.c.classList.toggle('hide',onlyOpen&&answered(id)&&!k.c.contains(document.activeElement))}
+function totals(){const n=Q.filter(q=>answered(q.id)).length;document.getElementById('count').textContent=n+' of '+Q.length+' answered';document.getElementById('meter').style.width=(100*n/Q.length)+'%'}
+const timers={},busy={},again={};
+function changed(id,immediate){const s=get(id);s.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  paint(id);totals();cards[id].sv.textContent='Saving…';
+  clearTimeout(timers[id]);timers[id]=setTimeout(()=>push(id),immediate?50:900)}
+async function push(id){
+  if(!db){cards[id].sv.textContent=dbOk===false?'Saved on this device':'Saved on this device';return}
+  if(busy[id]){again[id]=true;return}
+  busy[id]=true;
+  const s=st[id],q=Q.find(x=>x.id===id);
+  const body={id,group:q.g,question:q.t,c:s.c,choice:s.c>=0&&s.c<4?L[s.c]:(s.c===4?'write-in':'none'),answer:s.c>=0&&s.c<4?q.o[s.c][0]:(s.c===4?s.w:''),w:s.w,n:s.n,t:s.t};
+  try{await db.collection('answers').doc(id).set(body);cards[id].sv.textContent='Saved'}
+  catch(e){cards[id].sv.textContent='Saved on this device';statusEl.textContent='Could not reach page storage; answers are kept on this device. Use Copy all to send them.'}
+  busy[id]=false;if(again[id]){again[id]=false;push(id)}}
+document.getElementById('next').addEventListener('click',()=>{const q=Q.find(q=>!answered(q.id));if(!q){statusEl.textContent='Every question has an answer.';return}const c=cards[q.id].c;c.classList.remove('hide');c.scrollIntoView({behavior:'smooth',block:'start'});const r=cards[q.id].radios[0];setTimeout(()=>r.focus({preventScroll:true}),400)});
+document.getElementById('only').addEventListener('click',e=>{onlyOpen=!onlyOpen;e.currentTarget.setAttribute('aria-pressed',onlyOpen);Q.forEach(q=>paint(q.id));document.querySelectorAll('h2').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.tagName!=='H2'){if(!n.classList.contains('hide'))any=true;n=n.nextElementSibling}h.classList.toggle('hide',!any)})});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const lines=Q.map(q=>{const s=st[q.id];let a='(no answer)';if(s&&s.c>=0&&s.c<4)a=L[s.c]+': '+q.o[s.c][0];else if(s&&s.c===4&&s.w.trim())a='Own: '+s.w.trim();if(s&&s.n&&s.n.trim()&&s.c<4)a+=' | Note: '+s.n.trim();return q.id.toUpperCase()+' '+q.t+'\n→ '+a});
+  const txt=lines.join('\n\n');
+  try{await navigator.clipboard.writeText(txt);statusEl.textContent='Copied all answers.'}
+  catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');statusEl.textContent='Copied all answers.'}catch(_){statusEl.textContent='Copy was blocked by the browser.'}t.remove()}});
+build();Q.forEach(q=>paint(q.id));totals();
+statusEl.textContent='Connecting to page storage…';
+(async()=>{
+  const cl=window.claude;if(!cl||!cl.use){dbOk=false;statusEl.textContent='Answers are saved on this device only.';return}
+  let d=null;try{d=await cl.use('db')}catch(e){d=null}
+  if(!d){dbOk=false;statusEl.textContent='Answers are saved on this device only. Use Copy all to send them.';return}
+  const tm=setTimeout(()=>{statusEl.textContent='Page storage is slow to answer; answers are kept on this device meanwhile.'},10000);
+  try{const snap=await d.collection('answers').get();clearTimeout(tm);db=d;dbOk=true;
+    snap.docs.forEach(doc=>{const v=doc.data();if(!v||!cards[doc.id])return;const s=get(doc.id);if((v.t||0)>(s.t||0)){s.c=typeof v.c==='number'?v.c:-1;s.w=typeof v.w==='string'?v.w:'';s.n=typeof v.n==='string'?v.n:'';s.t=v.t||0;paint(doc.id)}});
+    totals();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+    statusEl.textContent='Answers save to this page as you go. Claude can read them.';
+    Q.forEach(q=>{const s=st[q.id];if(s&&s.t&&answered(q.id))push(q.id)});
+  }catch(e){clearTimeout(tm);dbOk=false;statusEl.textContent='Could not reach page storage; answers are kept on this device. Use Copy all to send them.'}
+})();
+}
+</script>
+</body>
+</html>
