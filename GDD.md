@@ -320,25 +320,19 @@ The result is a system of connected fortifications that can form polygons and en
 
 ## 5.2 Wall height and cost
 
-Walls use the same general height-scaling approach as towers, but cost less.
-
-A proposed relationship is:
+Walls use the same height-scaling approach as towers (§4.2) but cost less:
 
 \[
-C_{\mathrm{wall}}=\beta C_{\mathrm{tower}}
+C_{\mathrm{wall}}(H)=\beta\,C_{\mathrm{tower}}(H)
 \]
 
-where \(0<\beta<1\).
+where \(0<\beta<1\). The value of \(\beta\) is open (§21).
 
-The exact cost fraction is undecided.
+**Height is chosen per segment.** A player builds each wall segment at any height, independent of the towers or gates at its ends.
 
-A previous proposal was to set wall height using the average height of the two endpoint towers:
+**Raising a wall.** A player can add levels to a standing wall later and pays only the difference, \(C_{\mathrm{wall}}(H+1)-C_{\mathrm{wall}}(H)\) for each level added. A wall built low and raised later costs the same in total as one built tall at once.
 
-\[
-H_{\mathrm{wall}}=\frac{H_A+H_B}{2}
-\]
-
-This remains provisional. Other possibilities include independent wall upgrades or using the lower endpoint height.
+Consequence: a player can enclose a large perimeter cheaply early and raise the threatened segments later. A wall may stand taller than the towers it joins, so it can block those towers' sight (§10.6) and stop gliders (§13.5) that the towers alone could not.
 
 ## 5.3 Underground walls
 
@@ -595,6 +589,8 @@ A player's zone of control is the ground where that player can build and no enem
 **Capture.** An enemy who builds both a city center and a time tower inside the walls of a player who has neither takes control of all that player's remaining buildings and infrastructure.
 
 **Victory.** A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. The ruins lie in the enemy's zone, so this is possible only after the enemy has lost every city center and time tower. In a match of two players, eliminating the enemy wins. In a match of more than two, it eliminates only that enemy, and the last player not eliminated wins.
+
+**Victory conditions.** Match setup offers several victory conditions, as standard real-time strategy games do. The rule above is the standard condition. Which other conditions are offered is open (§21).
 
 **Defeated players' units.** When a player is eliminated, that player's units stay on the map as neutral units that defend themselves when attacked. Spies convert them faster than other units; the factor is open (§21).
 
@@ -959,6 +955,8 @@ where \(Y_{\max}\) is the yield of a standard farm on fresh land and \(m\) is th
 - Intensive farming yields more than standard farming for the first 69 minutes.
 - Land is barren when its fertility falls to 0.1. Intensive farming makes fresh land barren after 115 minutes, standard farming after 230 minutes.
 
+**No natural recovery.** Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture restores it. Depleted land also slows the growth of trees planted on it (§8.4); the exact relation is open (§21).
+
 **Restoring land.** Permaculture restores depleted land. Its fertility rises 2% per minute from whatever level it was depleted to, barren land from 0.1. Until fertility has risen enough, the yield stays at permaculture's lower factor of 0.6: land depleted to 0.2 yields 0.12 at first and reaches the cap after 141 minutes.
 
 **Timber bonus.** A permaculture farm also yields a small amount of timber every 15 minutes. The amount is open (§21).
@@ -1007,6 +1005,8 @@ With \(G=1\):
 | 57 | 62%: most timber per minute of growth |
 | 60 | 65% |
 | 100 | 90% |
+
+Trees planted on depleted farmland grow more slowly (§8.2).
 
 Wild forest follows the same curve with \(G=1\), so old wild forest holds close to \(B_{\max}\).
 
@@ -1330,6 +1330,8 @@ R_{\mathrm{sight}}=R_0+h
 
 map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on. Each level of elevation adds one cell of sight radius.
 
+**Base sight radii.** Workers have \(R_0=5\), one-soldier units 6, and spies 10, twice a worker's. The sight of merged units and of structures is open (§21).
+
 **Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
 
 **Hidden positions.**
@@ -1353,7 +1355,7 @@ Consequence: height buys sight as well as range, so towers and hills serve as ob
 
 ## 10.7 Intelligence
 
-Intelligence technology, researched at the university (§11.3), counts the enemy units a player has seen and recommends a counter army in the combining center interface (§11.2).
+Intelligence technology, researched at the university (§11.3), counts the enemy units a player has seen and recommends a counter army in the combining center interface (§11.2). It has no upgrades: the count stays exact and covers only what the player has seen.
 
 **Counting.**
 
@@ -1386,8 +1388,9 @@ A player can select a group of units anywhere on the map and regroup its soldier
 
 **Rules.**
 
+- The combining center forges a unit in 10 s per soldier in it: a dual in 20 s, a triple in 30 s, a 6-soldier unit in 60 s (§11.2).
 - Merging takes twice as long as the combining center takes to forge the same new unit from fresh soldiers.
-- A unit can be split into any smaller units made of its soldiers. Splitting takes half as long as merging the same unit in the field, which equals the time the combining center takes to forge it.
+- A unit can be split into any smaller units made of its soldiers. Splitting takes half as long as merging the same unit in the field, which equals the time the combining center takes to forge it. A 6-soldier unit takes 120 s to merge in the field and 60 s to split.
 - Units that are merging or splitting cannot move or attack. Enemies can attack them.
 - Field regrouping cannot make a siege brute, a unit that holds at least one Melee, one Magic, and one Ranged soldier. Siege brutes are forged only at the combining center, with timber (§5.6, §11.2). Splitting a 2 Melee · 2 Magic · 2 Ranged brute can make two 1 Melee · 1 Magic · 1 Ranged brutes, because the larger brute's timber already pays for both.
 
@@ -1478,6 +1481,8 @@ The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Mag
 
 **Feeding.** Connected barracks produce their units and feed them through their tubes into the combining center. The center also makes combined units from units that walk in from the field or arrive from any other source. Unconnected barracks still produce their base units into the field. Every barracks produces at the same default rate, so two barracks of one type produce twice as many units per unit of time.
 
+**Forging time.** The center forges a combined unit in 10 s per soldier in it: 20 s for a dual, 60 s for a 6-soldier unit. Field merging takes twice as long and splitting as long (§10.8).
+
 **Types it can combine.** The center combines only the soldiers it has received, from its barracks or from any other source. A center with Melee and Ranged barracks but no Magic barracks can still make units that hold Magic soldiers once Magic units walk in, but not before. A siege brute needs the center to have received at least one soldier of each type.
 
 **Stacking.** The university stacks on top of the combining center (§11.3). Undermining the combining center (§6.5) destroys the whole stack: center and university.
@@ -1561,7 +1566,7 @@ A player with no time tower has no supply, so its spies cannot use these abiliti
 
 A cloaked spy is fully invisible to every enemy, including enemy spies: neither automatic detection within one cell nor detection mode finds it. Cloaking is therefore the counter to spy detection, at 1 crystal per second.
 
-**Sight.** A spy has a larger sight radius than a worker (§10.6). The spy's owner sees through the spy at the spy's full sight radius. The enemy, who takes the spy for a worker, sees through it only at a worker's sight radius. Enemy units the spy sees are counted in its owner's intelligence (§10.7).
+**Sight.** A spy has base sight radius 10, twice a worker's 5 (§10.6). The spy's owner sees through the spy at the spy's full sight radius. The enemy, who takes the spy for a worker, sees through it only at a worker's sight radius. Enemy units the spy sees are counted in its owner's intelligence (§10.7).
 
 **Enemy control.** The spy's owner switches enemy control on or off for each spy:
 
@@ -1960,11 +1965,11 @@ Example:
 
 **Crystals stay spent.** Every crystal spent on a request or a counter stays spent, even when the counter cancels the whole request.
 
-**No cap.** A rewind has no maximum length; crystals are the only limit (§2.1). A rewind longer than 5 minutes opens time worms (§15.8).
+**No cap.** A rewind has no maximum length; crystals are the only limit (§2.1). Too much rewinding within 10 minutes opens time worms (§15.8).
 
 A player with no time tower can neither request a rewind nor counter one (§15.7).
 
-Simultaneous requests are an open question (§21).
+**Simultaneous requests.** Requests that arrive in the same server tick resolve as one: the longest request goes ahead, and the others are cancelled and their crystals refunded. Of equally long requests, one is picked at random. During the pause of up to 5 s, other players can only counter the pending request, not make a new one. Only one request is live at a time because, after a rewind, the world that a second request referred to no longer exists.
 
 Consequence: rewinding against a crystal-rich opponent is a gamble, because a full counter wastes every crystal of the request.
 
@@ -2010,7 +2015,9 @@ Each player has at most one time tower. It stores the player's time crystals.
 
 ## 15.8 Time worms
 
-A rewind longer than 5 minutes tears the timeline. Time worms come out of a wormhole and move at random across the map, and every cell a worm touches gets a portal. A unit that touches a portal teleports to a random other portal.
+Time worms open when the rewinds made within the last 10 minutes of the match add up to more than 5 minutes. Rewinds spread out over a match are safe; a burst of rewinding tears the timeline. Whether the sum counts one player's rewinds or every player's, and whether the 10 minutes run on the match clock or the game timeline, is open (§21).
+
+When the timeline tears, time worms come out of a wormhole and move at random across the map, and every cell a worm touches gets a portal. A unit that touches a portal teleports to a random other portal.
 
 The portals last 100 s. The first 60 s are a grace period: crossing is harmless. After that, a unit that crosses loses 1% of its maximum hit points for each second since the grace period ended, so a crossing 30 s after the grace period costs 30% and the last crossings cost close to 40%.
 
@@ -2540,16 +2547,14 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-- Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double (§5.7)?
-- Is wall height derived from endpoint towers or independently selected (§5.2)?
-- Does unfarmed land recover fertility on its own, or only under permaculture (§8.2)?
-- What are the attack range and movement speed of soldiers? Hit points and damage are set at 100 and 10 per second by the tables of §5.7 and §10, and all three types must be identical (§10.2).
-- How long does the combining center take to forge each unit? This sets field merge time (§10.8) and healing time (§10.9).
-- What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
-- Does the intelligence technology have upgrades, such as counting units in fogged cells or showing estimated numbers (§10.7)?
-- How are simultaneous rewind requests resolved (§15.4)?
-- Is the 5-minute time-worm threshold measured on one rewind or on a player's total rewinds in a match (§15.8)?
-- Will different match types use different victory conditions (§5.8)?
+- Does a siege brute holding two full Melee-Magic-Ranged sets get a structure damage bonus beyond its doubled attacks (§5.7)?
+- What are a one-soldier unit's attack range and movement speed (§10.2)?
+- How do movement speed, attack range, and sight change as soldiers merge into larger units (§10.3, §10.6)?
+- How much does depleted land slow tree growth (§8.2, §8.4)?
+- Do growing trees restore a cell's fertility (§8.2, §8.4)?
+- What are the base sight radii of structures (§10.6)?
+- Which victory conditions besides the standard one does match setup offer (§5.8)?
+- Does the time-worm sum count one player's rewinds or every player's, and do the 10 minutes run on the match clock or the game timeline (§15.8)?
 
 ## Playtesting values
 
@@ -2563,6 +2568,7 @@ The following details need to be settled before the specification becomes a fina
 - Mutant damage taken (25%), derived from a target such as the share of mutants that reach the maker's time tower against a given defence (§10.10).
 - Crystal cost of a time tower, which also caps crystal storage in city centers (§15.7).
 - Hospital capacity (§10.9).
+- Wall cost fraction \(\beta\) of tower cost (§5.2).
 - How much each wild source holds, and whether any of it regrows (§8.1).
 - Storage maximum of each resource building, and the city center's bare minimum (§8.1).
 - Nonplayer market price-movement rate \(\lambda\) (§8.8).
@@ -2600,11 +2606,11 @@ Its defining systems are interconnected:
 - Barracks, the combining center, and the university stacked on it determine military capabilities.
 - Combining centers create stronger hybrid units and are the only place to forge siege brutes.
 - Each soldier unit wears a torso symbol whose paint-mixed colour and blended shape state its make-up, on greyscale ground that grows lighter with elevation.
-- Units merge in the field at twice the forging time, guided by intelligence. Units also split. A merge of more than 6 soldiers makes a hard-to-kill mutant that crosses any terrain and smashes its way home to destroy its maker's city centers and time tower.
+- Units merge in the field at twice the forging time of 10 s per soldier, guided by intelligence. Units also split. A merge of more than 6 soldiers makes a hard-to-kill mutant that crosses any terrain and smashes its way home to destroy its maker's city centers and time tower.
 - City centers and the time tower anchor a zone of control. A player who loses them all opens their land to enemy building, and an enemy who builds a time tower on the ruins of theirs eliminates them.
 - Three base types form a cycle: Ranged beats Melee, Melee beats Magic, Magic beats Ranged. Each type resists the damage of the type it beats.
 - Merged units of up to 6 soldiers add up hit points, attacks, and stacked resistances. Up to 3 soldiers the larger unit always wins; from 4 soldiers up a smaller counter unit can beat a larger one.
-- Spies pass as enemy workers, can even take the enemy's orders, see farther than workers, and infiltrate, convert, sabotage, and temporarily appropriate enemy production.
+- Spies pass as enemy workers, can even take the enemy's orders, see twice as far as workers, and infiltrate, convert, sabotage, and temporarily appropriate enemy production.
 - Gliders provide aerial deployment, but require tower investment and are vulnerable to sufficiently tall enemy towers.
 - Time Crystals allow players to reverse events, while opponents can contest those reversals.
 
