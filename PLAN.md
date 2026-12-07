@@ -1457,6 +1457,14 @@ The base number of sessions is counted from the task lists of Part 4 under E2. T
 
 **Reading the table.** At 30 owner hours per week the owner's hours amount to 18 to 27 weeks, less than the calendar time, so decision 1 of Part 0 stays valid: the usage limit sets the speed. If E1 proves to be 15 sessions per week, pre-production takes 25 to 29 weeks and the whole plan about twice the time shown. Post-release support is not estimated. `RL1-03` plans its first 3 months.
 
+**What the calendar time is computed from.** No working time of a human programmer enters any number. The calendar time of a stage before beta is its number of sessions divided by E1. Three quantities therefore set the total, and the speed of Claude changes only the first.
+
+- **Claude's usage limit (E1).** If the limit allows more sessions per week than E1 assumes, the stages before beta shorten until the owner's hours limit them.
+- **The owner's hours (E5).** Reading specification files, checking tasks, answering questions and playing test matches take about 460 to 670 hours outside beta. Those are 15 to 22 weeks at 30 hours per week, and 10 to 15 weeks at 45 hours per week. No number of sessions shortens them.
+- **Waiting periods outside the project.** Beta takes 6 to 10 weeks, whatever the other two quantities are.
+
+With a usage limit that is never reached, the total is about 21 to 32 weeks at 30 owner hours per week, and about 16 to 25 weeks at 45. A shorter time than that requires fewer owner hours per task: fewer test matches, a faster match speed in tests (§5.8), or fewer tasks with check O.
+
 **The date.** With a start in December 2026 the range gives a release between June and October 2027. The owner sets no date before `PP6-07` (Part 0, decision 3).
 
 ## 8.3 Claude usage costs between $600 and $15,000, depending on the way of paying
