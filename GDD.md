@@ -1725,7 +1725,7 @@ Glider altitude is an elevation, counted in levels on the same scale as terrain:
 
 It remains at that altitude for a defined period \(T\).
 
-The duration \(T\) is exactly the time required for a glider to travel from one edge of the map to the opposite edge along the shortest possible path.
+The duration \(T\) is exactly the time a glider takes to fly the map's longer side, from one edge to the opposite edge.
 
 After this period, the glider drops one level and continues gliding for another period \(T\).
 
@@ -1762,9 +1762,9 @@ The initial segment is calibrated so that:
 v_gT=D_{\mathrm{map}}
 \]
 
-where \(D_{\mathrm{map}}\) is the shortest edge-to-edge map distance: the smaller of the map's width and height (§3.2).
+where \(D_{\mathrm{map}}\) is the larger of the map's width and height (§3.2).
 
-The initial flight segment can therefore cross the map in the absence of obstacles.
+The initial flight segment can therefore cross the map in either direction, along its longer side included, in the absence of obstacles.
 
 Each additional altitude segment provides another interval of horizontal gliding.
 
