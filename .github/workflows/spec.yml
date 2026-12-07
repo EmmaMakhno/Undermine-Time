@@ -1,0 +1,52 @@
+# Task PP0-04. Runs on every push to `main`:
+# 1. the tests of `tools/spec-index`;
+# 2. the tool on `spec/`;
+# 3. a comparison of the `spec/index.md` the tool wrote with the committed one.
+name: spec
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  spec-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # The key changes when the dependencies or the pinned Rust version change.
+      # `rust-toolchain.toml` may be absent; then it adds nothing to the key.
+      - name: Restore the cargo cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            tools/spec-index/target
+          key: spec-index-${{ runner.os }}-${{ hashFiles('tools/spec-index/Cargo.lock', 'rust-toolchain.toml') }}
+
+      - name: Show the Rust version
+        run: cargo --version
+
+      - name: Run the tests of tools/spec-index
+        run: cargo test --locked --manifest-path tools/spec-index/Cargo.toml
+
+      - name: Run tools/spec-index on spec/
+        run: cargo run --locked --manifest-path tools/spec-index/Cargo.toml -- spec
+
+      - name: Fail if the committed spec/index.md is out of date
+        run: |
+          if ! git diff --exit-code spec/index.md; then
+            echo "::error file=spec/index.md::spec/index.md is out of date. Run: cargo run --manifest-path tools/spec-index/Cargo.toml -- spec, and commit the result."
+            exit 1
+          fi

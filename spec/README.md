@@ -175,7 +175,7 @@ An entry has these keys:
 
 Every entry has exactly one of `value`, `value_missing = true` and `formula_only = true`.
 
-The tool `tools/spec-index` counts a table as a parameter only if it has the key `value` (section 7). A rule file therefore cannot cite an entry with `value_missing = true` or `formula_only = true`: the tool reports the citation as a parameter that `params.toml` lacks. A rule that needs a missing value waits for the owner's answer to the open question. A rule that needs a formula states the formula and cites the entries of its constants.
+The tool `tools/spec-index` counts a table as a parameter if it has the key `value`, the key `value_missing = true` or the key `formula_only = true` (section 7). A rule file can therefore cite every entry of `params.toml`. `index.md` shows for each parameter which of the three kinds it is. A rule that cites an entry with `value_missing = true` cannot be programmed until the owner answers the open question and the entry receives a value. A rule that cites an entry with `formula_only = true` also cites the entries of the constants of the formula.
 
 ### 5.2 Parameter references in rule files
 
@@ -236,12 +236,16 @@ The argument is the specification directory. Without an argument the tool uses `
 
 1. **Duplicate identifier.** Two rule headings, in one file or in two files, have the same identifier.
 2. **Rule without identifier.** A heading of level 3 inside the section "Rules" is not a rule identifier as section 3 defines it; or text stands inside the section "Rules" before the first rule heading.
-3. **Parameter that `params.toml` lacks.** A rule file contains `param:<identifier>`, and `params.toml` has no table of that name with the key `value`. The check covers every section of a rule file, not only the section "Rules". The text `param:` without an identifier directly after it is also this error.
+3. **Parameter that `params.toml` lacks.** A rule file contains `param:<identifier>`, and `params.toml` has no parameter of that name. A parameter is a table with the key `value`, the key `value_missing = true` or the key `formula_only = true`. The check covers every section of a rule file, not only the section "Rules". The text `param:` without an identifier directly after it is also this error.
 4. **`params.toml` cannot be read as TOML.**
 
 **What it writes.** If no check fails, the tool writes `index.md` into the directory and ends with exit code 0. If a check fails, the tool prints every error with file name and line number, does not write `index.md`, and ends with exit code 1. If a file cannot be read or written, the tool ends with exit code 2.
 
-**Format of `index.md`.** Three count lines, then one table with one row per rule. The rows are sorted by system identifier and then by number.
+**Format of `index.md`.** Six count lines, then the section "Rules" with one table, then the section "Parameters" with one table.
+
+The six count lines state the number of rules, of rule files, of parameters in `params.toml`, of parameters with a value, of parameters with a missing value, and of parameters that are formula only. The last three numbers add up to the third.
+
+The table of the section "Rules" has one row per rule. The rows are sorted by system identifier and then by number.
 
 | Column | Content |
 |---|---|
@@ -249,9 +253,17 @@ The argument is the specification directory. Without an argument the tool uses `
 | Status | "active" or "withdrawn" |
 | Stated in | The rule file and the line number of the rule heading |
 | Origin | The text of the rule's `Origin:` line |
-| Parameters | The parameters that the text of the rule refers to |
+| Parameters | The parameters that the text of the rule refers to. A parameter without a value is followed by its kind in brackets: `(value missing)` or `(formula only)` |
 | Tests | The tests that prove the rule. Always `-` in this version of the tool (section 9) |
 | Source files | The source files that implement the rule. Always `-` in this version of the tool (section 9) |
+
+The table of the section "Parameters" has one row per parameter of `params.toml`. The rows are sorted by parameter identifier.
+
+| Column | Content |
+|---|---|
+| Parameter | The parameter identifier |
+| Kind | `value`: the entry has the key `value`. `value missing`: the entry has `value_missing = true`. `formula only`: the entry has `formula_only = true` |
+| Rules | The rules whose text refers to the parameter |
 
 An empty cell is written as `-`. The file contains no date, so two runs on the same input write the same file.
 
@@ -261,12 +273,12 @@ An empty cell is written as `-`. The file contains no date, so two runs on the s
 2. The number of a rule identifier has at least three digits (section 3).
 3. The origin of a rule is a line that starts with `Origin:`. The status of a withdrawn rule is the line `Status: withdrawn`, and the decision is a line that starts with `Withdrawn by:` (section 4).
 4. A parameter reference is `param:` followed by the identifier (section 5.2).
-5. A table of `params.toml` is a parameter if it has the key `value` (section 7).
+5. A table of `params.toml` is a parameter if it has the key `value`, the key `value_missing = true` or the key `formula_only = true` (section 7). If a table has several of these keys, the tool reads `value` first and `value_missing` second; the test of section 5.3 fails for such a table.
 6. The section headings of a rule file carry their number: `## 4. Rules`. The tool also accepts `## Rules`.
 7. The header of a rule file is a list of five lines (section 2).
 8. The seven files named in section 1 are not scanned.
 9. The tool ignores fenced code blocks in rule files.
-10. `index.md` is one Markdown table (section 7).
+10. `index.md` has two Markdown tables, one of rules and one of parameters (section 7).
 11. An entry of `questions.md` and a line of `changes.md` have the formats those files state.
 
 ## 9. What the tool does not do yet

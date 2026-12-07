@@ -18,11 +18,15 @@ fn main() -> ExitCode {
     match spec_index::run(&dir) {
         Ok(summary) => {
             println!(
-                "spec-index: wrote {} ({} rules, {} rule files, {} parameters)",
+                "spec-index: wrote {} ({} rules, {} rule files, {} parameters: \
+                 {} with a value, {} with a missing value, {} formula only)",
                 dir.join("index.md").display(),
                 summary.rules,
                 summary.rule_files,
-                summary.parameters
+                summary.parameters.total(),
+                summary.parameters.with_value,
+                summary.parameters.value_missing,
+                summary.parameters.formula_only
             );
             ExitCode::SUCCESS
         }

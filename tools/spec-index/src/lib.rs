@@ -7,6 +7,10 @@
 //! 1. two rules have the same identifier;
 //! 2. a rule has no identifier;
 //! 3. a rule file refers to a parameter that `spec/params.toml` lacks.
+//!
+//! A parameter is an entry of `spec/params.toml` with a value, with
+//! `value_missing = true` or with `formula_only = true`. A rule file may
+//! refer to all three kinds.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -26,6 +30,54 @@ pub const NON_RULE_FILES: [&str; 7] = [
 
 /// The marker that starts a parameter reference in a rule file.
 const PARAM_MARKER: &str = "param:";
+
+/// What an entry of `params.toml` holds in place of a number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ParameterKind {
+    /// The entry has the key `value`.
+    Value,
+    /// The entry has `value_missing = true`: `GDD.md` states no value yet.
+    ValueMissing,
+    /// The entry has `formula_only = true`: it holds a formula and no number.
+    FormulaOnly,
+}
+
+impl ParameterKind {
+    /// The text that `index.md` shows for the kind.
+    pub fn label(self) -> &'static str {
+        match self {
+            ParameterKind::Value => "value",
+            ParameterKind::ValueMissing => "value missing",
+            ParameterKind::FormulaOnly => "formula only",
+        }
+    }
+}
+
+/// Number of parameters of each kind.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ParameterCounts {
+    pub with_value: usize,
+    pub value_missing: usize,
+    pub formula_only: usize,
+}
+
+impl ParameterCounts {
+    pub fn total(&self) -> usize {
+        self.with_value + self.value_missing + self.formula_only
+    }
+
+    fn of(parameters: &BTreeMap<String, ParameterKind>) -> Self {
+        let mut counts = ParameterCounts::default();
+        for kind in parameters.values() {
+            match kind {
+                ParameterKind::Value => counts.with_value += 1,
+                ParameterKind::ValueMissing => counts.value_missing += 1,
+                ParameterKind::FormulaOnly => counts.formula_only += 1,
+            }
+        }
+        counts
+    }
+}
 
 /// One rule found in a rule file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -99,7 +151,9 @@ impl fmt::Display for CheckError {
 pub struct Index {
     pub rules: Vec<Rule>,
     pub rule_files: usize,
-    pub parameters: usize,
+    /// Every parameter of `params.toml` with its kind, sorted by identifier.
+    pub parameters: BTreeMap<String, ParameterKind>,
+    pub parameter_counts: ParameterCounts,
     /// The complete text of `index.md`.
     pub text: String,
 }
@@ -125,23 +179,43 @@ pub fn is_rule_identifier(text: &str) -> bool {
         && number.bytes().all(|b| b.is_ascii_digit())
 }
 
-/// Reads the text of `params.toml` and returns the parameter identifiers.
-/// A parameter is a table that has the key `value`. Its identifier is the
-/// dotted path of the table, for example `tower.range_base`.
-pub fn parameter_identifiers(params_toml: &str) -> Result<BTreeSet<String>, CheckError> {
+/// Reads the text of `params.toml` and returns every parameter with its kind.
+/// A parameter is a table that has the key `value`, the key
+/// `value_missing = true` or the key `formula_only = true`. Its identifier is
+/// the dotted path of the table, for example `tower.range_base`.
+pub fn parameters(params_toml: &str) -> Result<BTreeMap<String, ParameterKind>, CheckError> {
     let table: toml::Table = params_toml.parse().map_err(|e: toml::de::Error| {
         CheckError::InvalidParamsFile {
             message: e.to_string(),
         }
     })?;
-    let mut found = BTreeSet::new();
+    let mut found = BTreeMap::new();
     collect_parameters(&table, "", &mut found);
     Ok(found)
 }
 
-fn collect_parameters(table: &toml::Table, path: &str, found: &mut BTreeSet<String>) {
-    if !path.is_empty() && table.contains_key("value") {
-        found.insert(path.to_string());
+/// The kind of the parameter that `table` states, or `None` if the table is
+/// not a parameter. The test `tests/params_gdd23.rs` proves that an entry
+/// has exactly one of the three keys; if a table has several, `value` is
+/// read first and `value_missing` second.
+fn parameter_kind(table: &toml::Table) -> Option<ParameterKind> {
+    let flag = |key: &str| table.get(key).and_then(toml::Value::as_bool) == Some(true);
+    if table.contains_key("value") {
+        Some(ParameterKind::Value)
+    } else if flag("value_missing") {
+        Some(ParameterKind::ValueMissing)
+    } else if flag("formula_only") {
+        Some(ParameterKind::FormulaOnly)
+    } else {
+        None
+    }
+}
+
+fn collect_parameters(table: &toml::Table, path: &str, found: &mut BTreeMap<String, ParameterKind>) {
+    if !path.is_empty() {
+        if let Some(kind) = parameter_kind(table) {
+            found.insert(path.to_string(), kind);
+        }
     }
     for (key, value) in table {
         if let toml::Value::Table(inner) = value {
@@ -209,7 +283,7 @@ enum Place {
 fn scan_file(
     name: &str,
     text: &str,
-    parameters: &BTreeSet<String>,
+    parameters: &BTreeMap<String, ParameterKind>,
     rules: &mut Vec<Rule>,
     errors: &mut Vec<CheckError>,
 ) {
@@ -277,7 +351,7 @@ fn scan_file(
         }
 
         for param in parameter_references(line) {
-            if !parameters.contains(&param) {
+            if !parameters.contains_key(&param) {
                 errors.push(CheckError::UndefinedParameter {
                     param: param.clone(),
                     file: name.to_string(),
@@ -304,11 +378,11 @@ fn sort_key(id: &str) -> (String, u64) {
 /// of `params.toml`; an empty text means the file has no parameter.
 pub fn build_index(files: &[(String, String)], params_toml: &str) -> Result<Index, Vec<CheckError>> {
     let mut errors = Vec::new();
-    let parameters = match parameter_identifiers(params_toml) {
+    let parameters = match parameters(params_toml) {
         Ok(found) => found,
         Err(error) => {
             errors.push(error);
-            BTreeSet::new()
+            BTreeMap::new()
         }
     };
 
@@ -344,11 +418,13 @@ pub fn build_index(files: &[(String, String)], params_toml: &str) -> Result<Inde
     }
 
     rules.sort_by_key(|rule| sort_key(&rule.id));
-    let text = render(&rules, rule_files.len(), parameters.len());
+    let parameter_counts = ParameterCounts::of(&parameters);
+    let text = render(&rules, rule_files.len(), &parameters, parameter_counts);
     Ok(Index {
         rules,
         rule_files: rule_files.len(),
-        parameters: parameters.len(),
+        parameters,
+        parameter_counts,
         text,
     })
 }
@@ -362,7 +438,21 @@ fn cell(text: &str) -> String {
     }
 }
 
-fn render(rules: &[Rule], rule_files: usize, parameters: usize) -> String {
+/// A parameter as a cell shows it: the identifier, and the kind in
+/// brackets if the parameter has no value.
+fn parameter_text(id: &str, parameters: &BTreeMap<String, ParameterKind>) -> String {
+    match parameters.get(id) {
+        Some(ParameterKind::Value) | None => format!("`{id}`"),
+        Some(kind) => format!("`{id}` ({})", kind.label()),
+    }
+}
+
+fn render(
+    rules: &[Rule],
+    rule_files: usize,
+    parameters: &BTreeMap<String, ParameterKind>,
+    counts: ParameterCounts,
+) -> String {
     let mut out = String::new();
     out.push_str("# Rule index\n\n");
     out.push_str(
@@ -371,14 +461,18 @@ fn render(rules: &[Rule], rule_files: usize, parameters: usize) -> String {
     );
     out.push_str(&format!("- Rules: {}\n", rules.len()));
     out.push_str(&format!("- Rule files: {rule_files}\n"));
-    out.push_str(&format!("- Parameters in `params.toml`: {parameters}\n\n"));
+    out.push_str(&format!("- Parameters in `params.toml`: {}\n", counts.total()));
+    out.push_str(&format!("- Parameters with a value: {}\n", counts.with_value));
+    out.push_str(&format!("- Parameters with a missing value: {}\n", counts.value_missing));
+    out.push_str(&format!("- Parameters that are formula only: {}\n\n", counts.formula_only));
+    out.push_str("## Rules\n\n");
     out.push_str("| Rule | Status | Stated in | Origin | Parameters | Tests | Source files |\n");
     out.push_str("|---|---|---|---|---|---|---|\n");
     for rule in rules {
         let params = rule
             .params
             .iter()
-            .map(|p| format!("`{p}`"))
+            .map(|p| parameter_text(p, parameters))
             .collect::<Vec<_>>()
             .join(", ");
         out.push_str(&format!(
@@ -391,6 +485,19 @@ fn render(rules: &[Rule], rule_files: usize, parameters: usize) -> String {
             cell(&params),
         ));
     }
+    out.push_str("\n## Parameters\n\n");
+    out.push_str("| Parameter | Kind | Rules |\n");
+    out.push_str("|---|---|---|\n");
+    for (id, kind) in parameters {
+        // `rules` is sorted, so the identifiers of a cell are sorted too.
+        let citing = rules
+            .iter()
+            .filter(|rule| rule.params.contains(id))
+            .map(|rule| format!("`{}`", rule.id))
+            .collect::<Vec<_>>()
+            .join(", ");
+        out.push_str(&format!("| `{id}` | {} | {} |\n", kind.label(), cell(&citing)));
+    }
     out
 }
 
@@ -399,7 +506,7 @@ fn render(rules: &[Rule], rule_files: usize, parameters: usize) -> String {
 pub struct Summary {
     pub rules: usize,
     pub rule_files: usize,
-    pub parameters: usize,
+    pub parameters: ParameterCounts,
 }
 
 /// Why a run did not write `index.md`.
@@ -449,7 +556,7 @@ pub fn run(dir: &Path) -> Result<Summary, RunError> {
     Ok(Summary {
         rules: index.rules.len(),
         rule_files: index.rule_files,
-        parameters: index.parameters,
+        parameters: index.parameter_counts,
     })
 }
 
@@ -464,6 +571,26 @@ unit   = "cells"
 status = "decided"
 gdd    = "§4.3"
 rules  = ["S-TOWER.007"]
+
+[unit.swim_speed]
+value_missing = true
+unit   = "cells per second"
+status = "provisional"
+gdd    = "§7.6"
+
+[water.pressure]
+formula_only = true
+unit   = "not stated in GDD"
+status = "decided"
+gdd    = "§7.2"
+formula = 'p = rho * g * h'
+
+[water]
+note = "a table without one of the three keys is not a parameter"
+
+[unit.not_a_parameter]
+value_missing = false
+unit = "none"
 "#;
 
     fn file(name: &str, text: &str) -> (String, String) {
@@ -565,6 +692,58 @@ rules  = ["S-TOWER.007"]
     }
 
     #[test]
+    fn all_three_kinds_of_parameter_are_read_and_counted() {
+        let found = parameters(PARAMS).unwrap();
+        assert_eq!(
+            found.into_iter().collect::<Vec<_>>(),
+            vec![
+                ("tower.range_base".to_string(), ParameterKind::Value),
+                ("unit.swim_speed".to_string(), ParameterKind::ValueMissing),
+                ("water.pressure".to_string(), ParameterKind::FormulaOnly),
+            ]
+        );
+        let index = build_index(&[], PARAMS).unwrap();
+        assert_eq!(
+            index.parameter_counts,
+            ParameterCounts { with_value: 1, value_missing: 1, formula_only: 1 }
+        );
+        assert_eq!(index.parameter_counts.total(), 3);
+        assert!(index.text.contains(
+            "- Parameters in `params.toml`: 3\n- Parameters with a value: 1\n\
+             - Parameters with a missing value: 1\n- Parameters that are formula only: 1\n"
+        ));
+    }
+
+    #[test]
+    fn reference_to_parameter_without_value_is_accepted_and_shown() {
+        let text = rule_file(
+            "### S-TOWER.007\n\nRange param:tower.range_base, speed param:unit.swim_speed.\n\n\
+             ### W-WATER.001\n\nPressure is param:water.pressure.\n",
+        );
+        let index = build_index(&[file("S2-towers.md", &text)], PARAMS).unwrap();
+        assert!(index.text.contains(
+            "| `S-TOWER.007` | active | `S2-towers.md` line 9 | - | `tower.range_base`, `unit.swim_speed` (value missing) | - | - |"
+        ));
+        assert!(index.text.contains(
+            "| `W-WATER.001` | active | `S2-towers.md` line 13 | - | `water.pressure` (formula only) | - | - |"
+        ));
+        assert!(index.text.ends_with(
+            "| Parameter | Kind | Rules |\n|---|---|---|\n\
+             | `tower.range_base` | value | `S-TOWER.007` |\n\
+             | `unit.swim_speed` | value missing | `S-TOWER.007` |\n\
+             | `water.pressure` | formula only | `W-WATER.001` |\n"
+        ));
+    }
+
+    #[test]
+    fn reference_to_table_without_one_of_the_three_keys_fails() {
+        let text = "## Rules\n\n### S-TOWER.007\n\nparam:water and param:unit.not_a_parameter.\n";
+        let errors = build_index(&[file("S2-towers.md", text)], PARAMS).unwrap_err();
+        assert_eq!(errors.len(), 2);
+        assert!(errors.iter().all(|e| matches!(e, CheckError::UndefinedParameter { line: 5, .. })));
+    }
+
+    #[test]
     fn parameter_reference_fails_when_params_file_is_empty() {
         let text = "## Rules\n\n### S-TOWER.007\n\nRange is param:tower.range_base.\n";
         let errors = build_index(&[file("S2-towers.md", text)], "").unwrap_err();
@@ -589,7 +768,9 @@ rules  = ["S-TOWER.007"]
         let index = build_index(&[], "").unwrap();
         assert!(index.rules.is_empty());
         assert!(index.text.contains("- Rules: 0\n"));
-        assert!(index.text.ends_with("|---|---|---|---|---|---|---|\n"));
+        assert!(index.text.contains("- Parameters in `params.toml`: 0\n"));
+        assert!(index.text.contains("|---|---|---|---|---|---|---|\n\n## Parameters\n"));
+        assert!(index.text.ends_with("| Parameter | Kind | Rules |\n|---|---|---|\n"));
     }
 
     #[test]
@@ -606,7 +787,7 @@ rules  = ["S-TOWER.007"]
         fs::write(dir.join("README.md"), "# Readme\n").unwrap();
         fs::write(dir.join("F1-numbers-time-jobs.md"), "## 4. Rules\n\n### F-FIX.001\n\nText.\n").unwrap();
         let summary = run(&dir).unwrap();
-        assert_eq!(summary, Summary { rules: 1, rule_files: 1, parameters: 0 });
+        assert_eq!(summary, Summary { rules: 1, rule_files: 1, parameters: ParameterCounts::default() });
         let written = fs::read_to_string(dir.join("index.md")).unwrap();
         assert!(written.contains("`F-FIX.001`"));
 
