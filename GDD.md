@@ -318,6 +318,8 @@ The result is a system of connected fortifications that can form polygons and en
 
 **Walking on walls.** Units walk along the tops of walls. They reach a wall top from a tower it connects to: the units manning a tower, the soldier at its top and troops in its lower levels, can step out onto its walls to fight and patrol, and go back in. A unit on a wall stands at the wall's height, so it sees farther (§10.6) and looks over the ground on both sides. A tower whose top soldier has stepped out cannot fire until a soldier takes the top position again (§4.4).
 
+**Wall-top traffic.** A wall top is one unit wide and fits a unit of any size. Units of the same team pass each other on it. Units of enemy teams cannot pass each other, so an enemy unit on a wall top blocks it until killed. Units also walk over gates, from the wall on one side to the wall on the other. Besides towers, units reach a wall top by stepping off a ladder (§5.6) or by landing a glider on it (§13.11).
+
 **Walls do not watch.** A wall has no sight of its own and does not report attacks on it. An attack on a wall counts as an attack, and sets off the alert, only if one of the defender's units or a structure with sight sees it (§5.5, §10.6). Units patrolling the wall top are how a defender watches a long wall between towers.
 
 ## 5.2 Wall height and cost
@@ -456,7 +458,7 @@ Other siege brutes, such as 2 Melee · 1 Magic · 1 Ranged, keep their structure
 
 **Cost.** A siege brute costs timber on top of the food cost of its soldiers. The timber pays for its ladder. Siege brutes are forged only at the combining center (§11.2); merging units in the field cannot make one (§10.8).
 
-**Conversion.** A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly, once no unit is on the ladder, and walks away as an ordinary siege brute. It can then be split into smaller units by the field rules of §10.8.
+**Conversion.** A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. A unit climbing it can step off onto the wall top instead of climbing down the far side, and fight and move along the wall (§5.1). Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly, once no unit is on the ladder, and walks away as an ordinary siege brute. It can then be split into smaller units by the field rules of §10.8.
 
 **Detection.** A ladder raised where any of the defender's units or structures can see it (§10.6) counts as an attack: it puts the defender in the under-attack state and plays the attack alert (§18.8). A ladder raised out of every defender's sight sets off nothing until a defender sees it or a unit crossing it attacks.
 
@@ -597,7 +599,7 @@ A player's zone of control is the ground where that player can build and no enem
 - Accepts every gathered resource and stores a bare minimum of each, far less than the resource buildings (§8.1).
 - Houses population and raises the population cap (§9.2), so a player with no towers yet can support a starting population.
 
-**Extent.** The zone spreads outward from each of the player's city centers and time towers and stops at the player's walls. Every area enclosed by the player's walls that contains a city center or a time tower lies in the zone. A city center or time tower that no wall encloses gives a zone out to 5 cells around it. Ground outside every player's zone is neutral, and any player can build there.
+**Extent.** The zone spreads outward from each of the player's city centers and time towers and stops at the player's walls. Every area enclosed by the player's walls that contains a city center or a time tower lies in the zone. The zone is therefore everywhere between a player's walls and its city centers and time tower. A city center or time tower that no wall encloses gives a zone out to 5 cells around it. Ground outside every player's zone is neutral, and any player can build there.
 
 **Open zone.** A player with no city center and no time tower has no zone of control. The ground the zone covered becomes open: enemies can build there, inside that player's walls. The player can also still build there, so the player can restore the zone by building a city center or a time tower before an enemy acts.
 
@@ -1383,7 +1385,7 @@ R_{\mathrm{sight}}=R_0+h
 
 map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on. Each level of elevation adds one cell of sight radius.
 
-**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). Buildings that do not fire see 5 cells, as far as the workers who staff them. A building or tower has sight only while it is occupied by workers or units, or while it lies inside its owner's zone of control (§5.8); an empty one outside the zone sees nothing. Walls never have sight (§5.1).
+**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). Buildings that do not fire see 5 cells, as far as the workers who staff them. A building has sight only while it is occupied by workers or units, or while it lies inside its owner's zone of control (§5.8), and its sight covers only cells inside that zone: it never sees past the player's walls. A manned tower is the exception: it sees its full \(6+h\) beyond the walls. An unmanned tower sees like a building. Walls never have sight (§5.1).
 
 **Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
 
@@ -1871,9 +1873,11 @@ They interact with:
 
 Glider position, altitude, glider building, and flight state should all be reversible world state.
 
-## 13.11 Landing on towers
+## 13.11 Landing on towers and walls
 
-A glider can land on top of any tower, an enemy's included. A unit that lands on an enemy tower chooses one of two actions:
+**Walls.** A glider can land on the top of any wall or gate, friendly or enemy, if it reaches the wall no lower than the wall's height. The unit then stands on the wall top and moves and fights by the rules of §5.1. Its glider stays where it landed.
+
+**Towers.** A glider can land on top of any tower, an enemy's included. A unit that lands on an enemy tower chooses one of two actions:
 
 - **Relaunch.** It launches again from the tower's top, and its flight starts over as if launched from that tower (§13.2).
 - **Take the tower.** It fights the tower's top soldier by the rules of §10. If it wins, it goes inside and controls the tower, its weapon included, until the enemy retakes it.
@@ -1882,7 +1886,7 @@ A glider can land on top of any tower, an enemy's included. A unit that lands on
 
 **The glider on top.** The raiding unit leaves its glider on the tower's top. It can go back out to the glider and fly away. If the enemy retakes the tower first, the enemy can use the glider.
 
-Consequence: tall enemy towers become stepping stones for deep raids, and a lightly held tower can be captured from the air.
+Consequence: tall enemy towers become stepping stones for deep raids, and a lightly held tower can be captured from the air. A glider that reaches an enemy wall high enough can land on it instead of crossing, and its unit can fight along the wall top toward the towers.
 
 ---
 
@@ -2600,9 +2604,7 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-- Which unit sizes fit on a wall top, and can units pass each other there (§5.1)?
-- Can attackers step from a ladder onto the wall top and fight along it, instead of only crossing (§5.6)?
-- Do gates connect wall tops, so units can walk from a wall over a gate to the next wall (§5.1, §5.5)?
+- Does an occupied building outside every zone of control see at all, and if so how far (§10.6)?
 
 ## Playtesting values
 
