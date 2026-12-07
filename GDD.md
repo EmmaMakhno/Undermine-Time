@@ -633,23 +633,17 @@ Tunnel dimensions should influence cost and capacity.
 
 Narrow tunnels can be cheaper and suitable for individual units. Wider tunnels can accommodate multiple units and supplies but require more excavation.
 
+**Workers in tunnels.** Workers pass each other in a tunnel of any width, so a narrow tunnel never blocks digging or hauling.
+
 Tunnel height limits which units can use a tunnel. The gate passing rule and ducking speed (§5.5) apply with tunnel height in place of gate height. A large combined unit needs a taller tunnel, which costs more excavation and produces more spoil.
 
-## 6.2 Excavation costs
+## 6.2 Digging and mining
 
-A basic excavation cost model is:
+**Only soil is dug.** Workers dig soil: ordinary ground, farmland, spoil, and fill. Stone, metal ore, and time crystals cannot be dug. A worker removes a cube of them only by mining it, under that resource's gathering rules (§8.1, §8.5), and mining one full cube takes much longer than digging a cube of soil. A mined cube becomes the resource, not spoil. The time to dig a cube of soil and to mine a cube of each resource are open (§21).
 
-\[
-C_{\mathrm{excavation}}=L C_m M_g
-\]
+**One cube per trip.** A cube is the volume of one cell. A worker carries one cube at a time: dug soil to a spoil site (§6.3), a mined cube to the nearest building that stores it (§8.1).
 
-where:
-
-- \(L\) is excavation length.
-- \(C_m\) is the base excavation cost per unit.
-- \(M_g\) is a geological difficulty multiplier.
-
-Different materials should have different excavation costs and structural characteristics.
+Consequence: tunnels run through soil. A route blocked by stone, ore, or crystal is either mined through slowly, which pays out the resource on the way, or dug around. Geology is hidden until a tunnel reaches it (§18.5), so a player does not know in advance whether a planned route is soil.
 
 ## 6.3 Material conservation and spoil
 
@@ -678,6 +672,12 @@ Excavated material can be:
 Excavated material keeps its volume. A block dug out occupies the same volume wherever it is put, so the game has no loose or compacted state and no compaction step.
 
 **Moving spoil.** Workers carry spoil out of a tunnel through its mouth. They may drop it on the cells beside the mouth, or carry it to spoil sites that the player assigns. A worker carrying spoil through a filled channel moves at the water speed (§7.3).
+
+**Piles.** Deposited soil piles up. It stands at most 1 level higher than any cell next to it (provisional); soil above that slides to the lowest neighbouring cell, and keeps sliding until every slope meets the limit. A pile therefore spreads as it grows: a pile 3 levels high covers a square 5 cells wide.
+
+**Covered buildings collapse.** A building whose cell receives sliding or deposited soil collapses and is destroyed (§6.5).
+
+Consequence: a spoil site needs free ground around it, and a growing heap can bury the owner's own buildings. A player can also bury enemy buildings by piling soil beside them.
 
 Consequence: heaps beside a tunnel mouth show anyone who sees them that a tunnel exists. To hide a tunnel, a player assigns a spoil site away from it and pays the extra carrying time.
 
@@ -729,6 +729,14 @@ Buildings move through structural states:
 Undermining can cause towers, walls, and other buildings to collapse without direct attacks on their visible structure.
 
 Defensive countermeasures can include deeper foundations, underground walls, repairs, backfilling, and counter-excavation.
+
+## 6.6 Underground buildings
+
+After the subterranean building research (§11.3), a player can build ordinary buildings in excavated space. The space must be open and its floor flat (§3.3), and the building must fit under the ceiling.
+
+A flooded underground building loses 20% of its maximum hit points once per flooding and stops working. It works again only after the water is drained (§7.9) and the building repaired.
+
+Consequence: underground buildings are hidden from the surface (§10.6) and safe from surface attack, but one breach of water into their tunnels disables all of them at once.
 
 ---
 
@@ -849,6 +857,14 @@ Players can divert water into enemy tunnels and potentially flood:
 - Underground infiltration routes.
 
 Flooded tunnels may become difficult or impossible to use depending on water depth and flow.
+
+**Underground buildings** that flood lose 20% of their maximum hit points and stop working until drained and repaired (§6.6).
+
+**Units caught by flooding.** A unit in an underground cell that fills with water takes no damage for 7 s. After that it loses 10 hit points per second until it reaches a cell with air: an unflooded underground cell or the surface. A flooded unit stops its current order and swims by the shortest route to the nearest cell with air; the player cannot override this. Swimming speed is open (§21).
+
+The loss is a fixed 10 hit points per second, not a share of the unit's hit points. With soldiers of 100 hit points, a single soldier dies 17 s after the water reaches it, and a 6-soldier unit lasts 67 s.
+
+Consequence: flooding kills small units and workers far from an exit, while large units usually survive to reach air. A player who floods a tunnel wins most by trapping units deep inside a long tunnel with few exits.
 
 Drainage channels, pumps, barriers, and other engineering countermeasures may be introduced as technologies.
 
@@ -1556,7 +1572,7 @@ Siege brutes, units holding at least one soldier of each type, are forged only h
 
 The university is the only research building. It is not a separate building: it stacks on top of the combining center (§11.2). There are no research wings.
 
-**Building research.** Every building type except the city center must be researched at the university before a player can build it. The tech tree therefore holds one research item for each building type: tower, wall, gate, each barracks, combining center, granary, mine, quarry, lumber mill, sluice gate, pump, hospital, market, time tower, and any later building.
+**Building research.** Every building type except the city center must be researched at the university before a player can build it. The tech tree therefore holds one research item for each building type: tower, wall, gate, each barracks, combining center, granary, mine, quarry, lumber mill, sluice gate, pump, hospital, market, time tower, and any later building. A separate item, subterranean building, allows ordinary buildings in excavated space (§6.6).
 
 **Production research.** Besides building types, the tree holds the managed-production items of §8: the three farming methods (§8.2), and the forestry items fertilization, irrigation, orchard seed, clones, and slash and burn (§8.4). Each lumber mill a player owns adds one parallel slot for forestry research, by the parallel research rule below.
 
@@ -2353,7 +2369,7 @@ A level view above ground cuts through towers and other structures. Inside its o
 - **Fog:** its material, deposit, open space and structures as last seen; no units.
 - **Black:** a plain dark fill, the same for every material.
 
-**Geology is discovered by digging.** An underground cell's material and any deposit in it become known when an open cell beside it is in sight of one of the player's units. Before that, the cell is black, even directly under the player's own base. Consequence: where to dig is a guess until scouting tunnels reach the area. A player cannot see in advance whether rock (§6.2) or a large deep deposit (§8.5) lies ahead.
+**Geology is discovered by digging.** An underground cell's material and any deposit in it become known when an open cell beside it is in sight of one of the player's units. Before that, the cell is black, even directly under the player's own base. Consequence: where to dig is a guess until scouting tunnels reach the area. A player cannot see in advance whether stone or ore that must be mined (§6.2) or a large deep deposit (§8.5) lies ahead.
 
 **Spatial alignment.** All views share one camera position and one cell grid, so a cell stays at the same place on screen when the player changes view.
 
@@ -2595,7 +2611,9 @@ Two checks remain that only a licensed porting company can make, and they are th
 ## Phase 3 — Excavation and material conservation
 
 - Implement tunnels.
-- Implement excavation costs.
+- Implement digging of soil, slow mining of stone, ore and crystals, and one-cube worker trips.
+- Implement soil piles that slide to their slope limit and collapse covered buildings.
+- Implement underground buildings, flooding damage to them, and unit escape from flooding.
 - Implement displaced material.
 - Implement spoil transport and deposition.
 - Implement fill and compaction.
@@ -2730,6 +2748,9 @@ None open.
 - Time one spy takes to convert a unit, and a building (§12.3, §12.5).
 - How much faster spies convert a defeated player's neutral units (§5.8).
 - Number and speed of time worms (§15.8).
+- Time to dig a cube of soil and to mine a cube of stone, ore, and crystal (§6.2).
+- Soil pile slope, 1 level per cell (§6.3).
+- Swimming speed of units escaping a flooded tunnel (§7.6).
 - Cost of city centers and the time tower, and the population a city center houses (§5.8, §15.7).
 
 ## Technical decisions
