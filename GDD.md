@@ -327,7 +327,9 @@ The result is a system of connected fortifications that can form polygons and en
 
 **Walking on walls.** Units walk along the tops of walls. They reach a wall top from a tower it connects to: the units manning a tower, the unit at its top and troops in its lower levels, can step out onto its walls to fight and patrol, and go back in. A unit on a wall stands at the wall's height, so it sees farther (§10.6) and looks over the ground on both sides. A tower whose top unit has stepped out cannot fire until a soldier takes the top position again (§4.4).
 
-**Wall-top traffic.** A wall top is one unit wide and fits a unit of any size. Units of the same team pass each other on it. Units of enemy teams cannot pass each other, so an enemy unit on a wall top blocks it until killed. Units also walk over gates, from the wall on one side to the wall on the other. Besides towers, units reach a wall top by stepping off a ladder (§5.6), by landing a glider on it (§13.11), or by walking up a soil ramp (§6.4).
+**Wall-top traffic.** A wall top is one unit wide and fits a unit of any size. Units of the same team pass each other on it. Units of enemy teams cannot pass each other, so an enemy unit on a wall top blocks it until killed. Units also walk over gates, from the wall on one side to the wall on the other.
+
+**Getting down.** A unit leaves a wall top through a tower the wall connects to, or the way it came up: a ladder (§5.6) or a ramp (§6.4). It can also jump down on either side and takes fall damage for the height of the wall top above the ground it lands on (§10.5). Consequence: a unit that lands by glider on an enemy wall can always get down into the enemy base, at a cost in hit points that grows with the wall's height: a jump from 10 levels costs half its hit points, and from 20 levels or more it dies. Besides towers, units reach a wall top by stepping off a ladder (§5.6), by landing a glider on it (§13.11), or by walking up a soil ramp (§6.4).
 
 **Walls do not watch.** A wall has no sight of its own and does not report attacks on it. An attack on a wall counts as an attack, and sets off the alert, only if one of the defender's units or a structure with sight sees it (§5.5, §10.6). Units patrolling the wall top are how a defender watches a long wall between towers.
 
@@ -501,7 +503,7 @@ A mixed stack reaches the heights between the pure stacks and passes the unit si
 - A climbing unit cannot attack.
 - A climbing unit is a target for every tower that has it in range (§4.3).
 
-**Breaking a ladder.** A brute ladder has its brute's hit points and cannot attack. Defenders break it by killing the brute; towers deal it only 10% damage (§5.7), so units are the main way to break it. A unit on a broken ladder falls and loses 10% of its maximum hit points for each level it falls.
+**Breaking a ladder.** A brute ladder has its brute's hit points and cannot attack. Defenders break it by killing the brute; towers deal it only 10% damage (§5.7), so units are the main way to break it. A unit on a broken ladder falls and loses 5% of its maximum hit points for each level it falls (§10.5).
 
 
 Consequence: a 2 · 2 · 2 brute reaches the same height as two 1 · 1 · 1 brutes but lets the largest units over, so the attacker's choice of brute decides both how tall a wall it can cross and how large the units are that follow. A defender raises walls past the attacker's reach, which forces the attacker to commit more brutes to one ladder and take them out of the fight. A wall taller than 13 levels cannot be climbed by ladder; it must be breached (§5.7), undermined, ramped (§6.4), or crossed by glider from a tall enough tower.
@@ -720,18 +722,11 @@ Consequence: a ramp is another way across a wall, beside gates, ladders (§5.6),
 
 Excavation beneath or near a building removes structural support.
 
-A structure's stability depends on foundation geometry, ground strength, structural load, and damage. The function is open (§21):
+**Collapse by undermining.** Ground removed under a structure leaves a cavity: open space beneath its footprint, roofed by the ground still left between the cavity and the structure's foundation. A structure collapses under its own weight when the cavity under it is wide enough and its roof thin enough. The span that a roof can carry is larger for a thicker roof and smaller for a heavier structure. The exact limit, as a function of roof thickness in levels and structure weight, is open (§21).
 
-\[
-S=f(G,F,L,D)
-\]
+**Collapse by explosives.** A spy charge set beneath a structure (§12.4) blows out a cube of ground, which counts as cavity under the same rule. A charge large enough to open a cavity past the limit brings the structure down at once.
 
-where:
-
-- \(G\) is ground support.
-- \(F\) is foundation strength.
-- \(L\) is structural load.
-- \(D\) is structural damage.
+Consequence: an attacker undermines either slowly, by digging a wide chamber close under the foundation, or at once, with a spy charge in a tunnel beneath it. A defender extends walls and foundations deep (§5.3), so that a tunnel must go deeper and further to get beneath them, and watches for tunnels.
 
 Buildings move through structural states:
 
@@ -1128,7 +1123,9 @@ M_{n+1}=qM_n,\qquad q=1-\frac1e\approx0.632
 
 Recycling 100 of a material returns 63. Recycling those 63 again returns 40. Each cycle loses the fraction \(1/e\), the same share that any exponential decay in the game loses in one time constant.
 
-Recycling never creates an infinite material loop. How recycling is carried out, by which workers and buildings, is open (§21).
+**How to recycle.** A worker ordered to a ruin, rubble, a dismantled building, or a scrapped glider mines it like a deposit (§6.2) and carries the recovered material to storage. It recovers the fraction \(q\) of the stone and metal in it.
+
+Recycling never creates an infinite material loop.
 
 ## 8.8 Market
 
@@ -1363,7 +1360,9 @@ One unit of any size holds the top position of each tower and fires its weapon (
 
 Units can travel by land, through tunnels, through water channels where appropriate, and by glider.
 
-Every unit moves 2 cells per second on flat ground, whatever its size, 90% of that going uphill and 110% going downhill. Climbing a wall by ladder counts as going uphill (§5.6).
+Every unit moves 2 cells per second on flat ground, whatever its size, 90% of that going uphill and 110% going downhill.
+
+**Fall damage.** A unit that falls or jumps loses 5% of its maximum hit points for each level it falls. The same rate applies to every fall: from a broken ladder (§5.6), a glider hitting a wall (§13.5), or a jump from a wall top (§5.1). Climbing a wall by ladder counts as going uphill (§5.6).
 
 Movement must account for terrain state.
 
@@ -1794,7 +1793,7 @@ This makes tower height strategically important for aerial deployment.
 
 Consequence: a player facing tall walls invests in at least one exceptionally tall launch tower.
 
-**Hitting a wall.** A glider that flies into a wall falls to the ground at the wall's foot. Its unit loses 5% of its maximum hit points for each level it falls, and the glider is ruined, good only as scrap (§13.6). The player controls the glider, so before reaching the wall the player can instead search along it for a lower crossing, turn back, fly elsewhere, or land.
+**Hitting a wall.** A glider that flies into a wall falls to the ground at the wall's foot. Its unit takes fall damage for each level it falls (§10.5), and the glider is ruined, good only as scrap (§13.6). The player controls the glider, so before reaching the wall the player can instead search along it for a lower crossing, turn back, fly elsewhere, or land.
 
 ## 13.6 Glider cost
 
@@ -2013,7 +2012,7 @@ Time Crystals are scarce and separate from ordinary construction materials.
 
 Time crystal outcroppings are the first source: workers gather them with no building and no research (§8.1).
 
-Time crystal also occurs underground and is mined there (§6.2). Whether there are further sources, such as map objectives or a crystal-producing structure, and whether any source regrows, is open (§21).
+Time crystal also occurs underground and is mined there (§6.2). These are the only sources. Whether any further source exists, such as a map objective or a crystal-producing structure, and whether any source regrows, is open (§21).
 
 ## 15.6 Temporal architecture
 
@@ -2691,16 +2690,14 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-- Structural support model: the stability function of §6.5, and how much a destroyed tower weakens the wall segments joined to it (§5.4).
+- Largest cavity span a roof can carry, as a function of roof thickness and structure weight (§6.5); and how much a destroyed tower weakens the wall segments joined to it (§5.4).
 - Further time crystal sources beyond outcroppings and underground deposits, and whether any source regrows (§15.5).
-- How units on a wall top get down on the far side when there is no tower, ladder, or ramp there (§5.1, §6.4).
 - Research items beyond building types, farming methods, forestry, and spy abilities, including agricultural and mining items (§8.3, §8.6, §11.3).
-- How recycling is carried out: which workers or buildings recycle, and from what (§8.7).
 - Whether there are further ways to detect spies (§12.2).
 
 ## Playtesting values
 
-- Brute timber cost and fall damage (§5.6).
+- Brute timber cost (§5.6).
 - Hit points of towers, gates, sluices, and buildings (§5.7, §7.8); ordinary damage to structures (25%), siege brute damage (4×), and brute protection from towers (10%) (§5.7).
 - Wall hit points per level (1,400) and repair time (2× the breach time) (§5.7).
 - Pump flow rate, and whether it depends on the lift height (§7.9).
@@ -2719,7 +2716,6 @@ The following details need to be settled before the specification becomes a fina
 - Tower cost constants \(C\), \(a\), \(H_0\) (§4.2).
 - Resource cost and production time of workers and of each soldier type (§11.1).
 - Time a launch tower takes to build one glider (§13.7).
-- Fall damage per level: 10% from a broken ladder (§5.6) and 5% for a glider hitting a wall (§13.5); whether they should be one value.
 - Rate of a mutant's hits on structures (§10.10).
 - Trigger range of a proximity mine (§12.4).
 - Number and speed of time worms (§15.8).
@@ -2815,7 +2811,6 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Ducking speed | \(v_0e^{-k}\): 37% for 1 soldier over, 14% for 2 | settled | §5.5 |
 | Ladder reach | brute soldiers + 1 levels; stack of at most 12 brute soldiers, 13 levels | settled | §5.6 |
 | Ladder climbing speed | hill speed: 90% up, 110% down | settled | §5.6 |
-| Fall damage from a broken ladder | 10% of maximum hit points per level | provisional | §5.6 |
 | Damage by ordinary units to structures | 25% | provisional | §5.7 |
 | Siege brute damage to structures | full damage per complete Melee-Magic-Ranged set, 4× ordinary | provisional | §5.7 |
 | Tower damage to siege brutes | 10% | provisional | §5.7 |
@@ -2885,7 +2880,7 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Glider cost | 25 timber, 25 food, 25 metal per soldier | provisional | §13.6 |
 | Glider altitude step | 1 level per map-crossing time \(T\) | settled | §13.2 |
 | Glider turn | 1 level per 90° turn | settled | §13.9 |
-| Glider fall damage at a wall | 5% of maximum hit points per level | provisional | §13.5 |
+| Fall damage, every fall | 5% of maximum hit points per level | settled | §10.5 |
 | Launch time | about 1 s | provisional | §13.7 |
 | Retaking a tower | fight starts 10 s after the first unit enters | settled | §13.11 |
 | Rewind cost | 1 crystal per second; counter 1 crystal per second | settled | §15.4 |
