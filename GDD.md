@@ -156,7 +156,9 @@ Terrain elevation is bounded to −7 through +7. Structures, the units on them, 
 
 ## 3.2 Terrain representation
 
-The simulation divides the world into cells: square columns of the map, each split into the 15 levels of §3.1. A cube is the volume of one cell at one level (§6.2).
+The simulation divides the world into cells: square columns of the map, each split into the 15 levels of §3.1. A cube is the volume of one cell at one level (§6.2), and it is a true cube: a cell is as wide as a level is tall, about 1.4 m, the height of a 1-soldier figure being 1.28 levels (§18.2). Soil piles and ramps, at 1 level per cell, therefore slope at 45°.
+
+**Map size.** The map's width and height in cells are set independently, in steps of one cell, at match setup or by the map generator. A unit crosses a map at 2 cells/s (§10.5), so a map 200 cells wide takes 100 s to cross. The smallest and largest sizes are open (§21): the largest is set by measured server speed and memory, since the server simulates every cube.
 
 Each cell holds, for each level:
 
@@ -230,7 +232,7 @@ Tower height is therefore a major strategic investment.
 
 ## 4.2 Tower height scaling
 
-Tower height has no fixed gameplay maximum. Resource cost becomes the limiting factor. Towers, walls, and gates are built of stone, which is finite (§9.2). Whether they also need other resources is open (§21).
+Tower height has no fixed gameplay maximum. Resource cost becomes the limiting factor. Towers, walls, and gates are built of stone, which is finite (§9.2), with some timber for every level and some metal for every level above 7. The cost curve applies to each resource; the amounts of each are open (§21).
 
 Height bought with resources follows:
 
@@ -1760,7 +1762,7 @@ The initial segment is calibrated so that:
 v_gT=D_{\mathrm{map}}
 \]
 
-where \(D_{\mathrm{map}}\) is the shortest edge-to-edge map distance.
+where \(D_{\mathrm{map}}\) is the shortest edge-to-edge map distance: the smaller of the map's width and height (§3.2).
 
 The initial flight segment can therefore cross the map in the absence of obstacles.
 
@@ -2701,8 +2703,7 @@ The following details need to be settled before the specification becomes a fina
 - Largest cavity span a roof can carry, as a function of roof thickness and structure weight (§6.5); and how much a destroyed tower weakens the wall segments joined to it (§5.4).
 - Further time crystal sources beyond outcroppings and underground deposits, and whether any source regrows (§15.5).
 - Match speeds offered and the factor each divides economic and construction timers by (§5.8).
-- Map sizes and generation; the map's total stone, which sets the largest population (§9.2).
-- Whether towers, walls, and gates cost resources besides stone (§4.2).
+- Map generation; the smallest and largest map width and height (§3.2); the map's total stone, which sets the largest population (§9.2).
 - Research items beyond building types, farming methods, forestry, and spy abilities, including agricultural and mining items (§8.3, §8.6, §11.3).
 - Whether there are further ways to detect spies (§12.2).
 
@@ -2724,7 +2725,7 @@ The following details need to be settled before the specification becomes a fina
 - Nonplayer market price-movement rate \(\lambda\) (§8.8).
 - Time one spy takes to convert a unit, and a building (§12.3, §12.5).
 - How much faster spies convert a defeated player's neutral units (§5.8).
-- Tower cost constants \(C\), \(a\), \(H_0\) (§4.2).
+- Tower cost constants \(C\), \(a\), \(H_0\), and the share of stone, timber, and metal (above level 7) in each level's cost (§4.2).
 - Resource cost and production time of workers and of each soldier type (§11.1).
 - Time a launch tower takes to build one glider (§13.7).
 - Rate of a mutant's hits on structures (§10.10).
