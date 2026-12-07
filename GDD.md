@@ -316,6 +316,10 @@ Towers and gates act as nodes and walls as edges in a geometric network.
 
 The result is a system of connected fortifications that can form polygons and enclosed areas.
 
+**Walking on walls.** Units walk along the tops of walls. They reach a wall top from a tower it connects to: the units manning a tower, the soldier at its top and troops in its lower levels, can step out onto its walls to fight and patrol, and go back in. A unit on a wall stands at the wall's height, so it sees farther (§10.6) and looks over the ground on both sides. A tower whose top soldier has stepped out cannot fire until a soldier takes the top position again (§4.4).
+
+**Walls do not watch.** A wall has no sight of its own and does not report attacks on it. An attack on a wall counts as an attack, and sets off the alert, only if one of the defender's units or a structure with sight sees it (§5.5, §10.6). Units patrolling the wall top are how a defender watches a long wall between towers.
+
 ## 5.2 Wall height and cost
 
 Walls use the same height-scaling approach as towers (§4.2) but cost less:
@@ -389,7 +393,7 @@ When the owner orders a gate to close, the owner's own units in the opening move
 - Otherwise, if the owner is under attack, the unit moves inward, into the owner's walled zone.
 - Otherwise, the unit continues in its current direction of travel.
 
-A player is under attack while any enemy unit has attacked any of that player's units or structures, or the player has seen an enemy ladder raised against one of its walls (§5.6), within the last 10 seconds. The same state triggers the attack alert (§18.8).
+A player is under attack while any enemy unit has attacked any of that player's units or structures, or the player has seen an enemy ladder raised against one of its walls (§5.6), within the last 10 seconds. An attack on a wall counts only if one of the player's units or a structure with sight sees it (§5.1). The same state triggers the attack alert (§18.8).
 
 Enemy units do not move aside. An enemy unit in the opening stops the gate closing until the defender kills or removes it.
 
@@ -560,14 +564,14 @@ The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it 
 1. **Wall hit points.** A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three 1 · 1 · 1 brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 · 2 · 2 brutes break a 7-level segment (9,800 hit points) in 54 s.
 2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit.
 3. **Repair.** Defender workers rebuild a breached segment from the rubble on site, at the segment's normal build cost. Repair takes provisionally twice as long as the breach took to make, and cannot proceed while an enemy unit stands in the breach.
-4. **No hidden breaching.** The first brute strike on a wall puts the defender in the under-attack state and plays the attack alert (§18.8).
+4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.8). A wall has no sight of its own (§5.1), so brutes at an unwatched segment break it without warning.
 
 **Ladders against breaches.** The two follow the two ways real armies took walled places. Escalade, going over the wall by ladder, was fast and could surprise a garrison, but the attackers climbed one at a time, could not fight while climbing, and reached the top in small numbers that the defenders could kill before the rest arrived. A breach, made by battering or mining, took long work in plain view, so the defenders knew where the attack would come and gathered there; but once open, the attackers could pour through in strength, fighting as they went.
 
 | | Ladder | Breach |
 |---|---|---|
 | Time to set up | None: ready when the brute reaches the wall | About a minute of brute work under fire |
-| Warning to the defender | Alarm the moment a defender's unit or structure sees the ladder; none if it is raised out of every defender's sight | Alarm at the first hit, and the defender sees where |
+| Warning to the defender | Alarm the moment a defender's unit or structure sees the ladder; none if it is raised out of every defender's sight | Alarm at the first hit that a defender sees, and the defender sees where; silent at an unwatched segment |
 | Where | Anywhere along any segment; several ladders split the defence | One segment, which the defender can gather at |
 | Crossing | One unit per ladder at a time, slowed by the climb | Units walk through without stopping |
 | Fighting while crossing | No: climbers are helpless and under tower fire for the whole climb | Yes: units fight as they pass |
@@ -578,7 +582,7 @@ The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it 
 | Defender's counter | Kill the brutes; units sent to many points | Stand one strong unit in the gap, then repair it |
 | What is left | The wall is unharmed: the brutes turn back into units and walk away | A gap the defender must repair; until then it is a route both ways, for the attacker's reinforcement and retreat, and for the defender's counterattack |
 
-Consequence: ladders are the tool for surprise where the defender has no eyes on the wall, for raids, for stretching a defender across several points, and for walls the attacker wants to capture intact. A breach is the tool for a full assault against a defender who already knows an attack is coming, for walls too tall to climb, and for keeping a lasting route in and out. A defender facing ladders must be everywhere at once; a defender facing a breach knows where to stand but must hold it.
+Consequence: at a watched wall, ladders give no warning until raised in sight and a breach warns from the first hit, but at an unwatched stretch both are silent, so a breach there combines surprise with a lasting route. A defender who wants warning must keep units on the wall tops or towers in sight of every segment. Ladders are the tool for surprise, for raids, for stretching a defender across several points, and for walls the attacker wants to capture intact. A breach is the tool for a full assault against a defender who already knows an attack is coming, for walls too tall to climb, and for keeping a lasting route in and out. A defender facing ladders must be everywhere at once; a defender facing a breach knows where to stand but must hold it.
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
@@ -1379,7 +1383,7 @@ R_{\mathrm{sight}}=R_0+h
 
 map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on. Each level of elevation adds one cell of sight radius.
 
-**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). Buildings that do not fire see 5 cells, as far as the workers who staff them.
+**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). Buildings that do not fire see 5 cells, as far as the workers who staff them. A building or tower has sight only while it is occupied by workers or units, or while it lies inside its owner's zone of control (§5.8); an empty one outside the zone sees nothing. Walls never have sight (§5.1).
 
 **Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
 
@@ -2347,7 +2351,7 @@ The art should support the simulation rather than obscure it.
 
 ## 18.8 Attack alert
 
-An alert sound plays when a player enters the under-attack state (§5.5): an enemy attacks one of the player's units or structures, or the player sees an enemy ladder raised against one of its walls, after 10 seconds with neither. The sound does not repeat while attacks continue, so it marks the start of each engagement rather than every hit. The sound plays only for the attacked player.
+An alert sound plays when a player enters the under-attack state (§5.5): an enemy attacks one of the player's units or structures, or the player sees an enemy ladder raised against one of its walls, after 10 seconds with neither. An attack on a wall counts only if the player sees it (§5.1). The sound does not repeat while attacks continue, so it marks the start of each engagement rather than every hit. The sound plays only for the attacked player.
 
 ---
 
@@ -2596,7 +2600,9 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-None open.
+- Which unit sizes fit on a wall top, and can units pass each other there (§5.1)?
+- Can attackers step from a ladder onto the wall top and fight along it, instead of only crossing (§5.6)?
+- Do gates connect wall tops, so units can walk from a wall over a gate to the next wall (§5.1, §5.5)?
 
 ## Playtesting values
 
