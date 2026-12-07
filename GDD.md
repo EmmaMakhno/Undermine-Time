@@ -389,7 +389,7 @@ When the owner orders a gate to close, the owner's own units in the opening move
 - Otherwise, if the owner is under attack, the unit moves inward, into the owner's walled zone.
 - Otherwise, the unit continues in its current direction of travel.
 
-A player is under attack while any enemy unit has attacked any of that player's units or structures within the last 10 seconds. The same state triggers the attack alert (§18.8).
+A player is under attack while any enemy unit has attacked any of that player's units or structures, or the player has seen an enemy ladder raised against one of its walls (§5.6), within the last 10 seconds. The same state triggers the attack alert (§18.8).
 
 Enemy units do not move aside. An enemy unit in the opening stops the gate closing until the defender kills or removes it.
 
@@ -452,7 +452,9 @@ Other siege brutes, such as 2 Melee · 1 Magic · 1 Ranged, keep their structure
 
 **Cost.** A siege brute costs timber on top of the food cost of its soldiers. The timber pays for its ladder. Siege brutes are forged only at the combining center (§11.2); merging units in the field cannot make one (§10.8).
 
-**Conversion.** A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly.
+**Conversion.** A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly, once no unit is on the ladder, and walks away as an ordinary siege brute. It can then be split into smaller units by the field rules of §10.8.
+
+**Detection.** A ladder raised where any of the defender's units or structures can see it (§10.6) counts as an attack: it puts the defender in the under-attack state and plays the attack alert (§18.8). A ladder raised out of every defender's sight sets off nothing until a defender sees it or a unit crossing it attacks.
 
 **Stacking.** Brutes stack on each other to reach higher. A stack of \(a\) brutes of 1 · 1 · 1 and \(b\) brutes of 2 · 2 · 2 reaches
 
@@ -565,7 +567,7 @@ The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it 
 | | Ladder | Breach |
 |---|---|---|
 | Time to set up | None: ready when the brute reaches the wall | About a minute of brute work under fire |
-| Warning to the defender | None until units appear on the wall | Alarm at the first hit, and the defender sees where |
+| Warning to the defender | Alarm the moment a defender's unit or structure sees the ladder; none if it is raised out of every defender's sight | Alarm at the first hit, and the defender sees where |
 | Where | Anywhere along any segment; several ladders split the defence | One segment, which the defender can gather at |
 | Crossing | One unit per ladder at a time, slowed by the climb | Units walk through without stopping |
 | Fighting while crossing | No: climbers are helpless and under tower fire for the whole climb | Yes: units fight as they pass |
@@ -574,9 +576,9 @@ The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it 
 | Unit size | Set by the brutes in the ladder | Set by the largest brute that made the breach; oversized units duck or are blocked |
 | Brutes afterwards | Stay in place as ladders, out of the fight; killing one drops its climber | Free to move on and break the next target |
 | Defender's counter | Kill the brutes; units sent to many points | Stand one strong unit in the gap, then repair it |
-| What is left | The wall is unharmed when the ladders leave | A gap the defender must repair; until then it is a route both ways, for the attacker's reinforcement and retreat, and for the defender's counterattack |
+| What is left | The wall is unharmed: the brutes turn back into units and walk away | A gap the defender must repair; until then it is a route both ways, for the attacker's reinforcement and retreat, and for the defender's counterattack |
 
-Consequence: ladders are the tool for surprise, for raids, for stretching a defender across several points, and for walls the attacker wants to capture intact. A breach is the tool for a full assault against a defender who already knows an attack is coming, for walls too tall to climb, and for keeping a lasting route in and out. A defender facing ladders must be everywhere at once; a defender facing a breach knows where to stand but must hold it.
+Consequence: ladders are the tool for surprise where the defender has no eyes on the wall, for raids, for stretching a defender across several points, and for walls the attacker wants to capture intact. A breach is the tool for a full assault against a defender who already knows an attack is coming, for walls too tall to climb, and for keeping a lasting route in and out. A defender facing ladders must be everywhere at once; a defender facing a breach knows where to stand but must hold it.
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
@@ -2345,7 +2347,7 @@ The art should support the simulation rather than obscure it.
 
 ## 18.8 Attack alert
 
-An alert sound plays when a player enters the under-attack state (§5.5): an enemy attacks one of the player's units or structures after 10 seconds with no enemy attacks. The sound does not repeat while attacks continue, so it marks the start of each engagement rather than every hit. The sound plays only for the attacked player.
+An alert sound plays when a player enters the under-attack state (§5.5): an enemy attacks one of the player's units or structures, or the player sees an enemy ladder raised against one of its walls, after 10 seconds with neither. The sound does not repeat while attacks continue, so it marks the start of each engagement rather than every hit. The sound plays only for the attacked player.
 
 ---
 
