@@ -1755,7 +1755,7 @@ Every launched unit requires a glider.
 
 **Building gliders.** Only a tower with a glider launchpad top builds and launches gliders. The launchpad top is built onto the top of a tower. The tower stores at most one glider per level of its height, and holds a launch queue of as many units as it has stored gliders: a tower of height \(H\) stores up to \(H\) gliders and queues up to \(H\) units. A tower cannot fire while it builds a glider (§13.8).
 
-**Reuse and salvage.** A glider that lands safely can fly again, carrying a unit of the size it was built for or smaller, from any launchpad tower. A ruined or unwanted glider can be scavenged by any player's worker for the recycling fraction of its resources, \(1-1/e\approx63\%\) (§8.7).
+**Reuse and salvage.** A glider that lands safely can fly again, carrying a unit of the size it was built for or smaller, from any launchpad tower. A glider carries one unit of any size; its cost follows the unit's soldier count. A ruined or unwanted glider can be scavenged by any player's worker for the recycling fraction of its resources, \(1-1/e\approx63\%\) (§8.7).
 
 ## 13.7 Launch rate and launchpads
 
@@ -2536,64 +2536,40 @@ The temporal system should be designed early, even if implemented after the init
 
 # 21. OPEN DESIGN DECISIONS
 
-The following details need to be settled before the specification becomes a final implementation contract.
+The following details need to be settled before the specification becomes a final implementation contract. Design decisions change how a system works. Playtesting values are numbers a prototype can start with as placeholders and tune in play; several already have provisional values in the sections cited.
 
-## Terrain and construction
+## Design decisions
 
-- What are the final values for brute timber cost, climbing speed, and fall damage (§5.6)?
-- What are the final values for structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and siege brute protection from towers (10% damage) (§5.7)?
-- Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double?
-- Are 1,400 hit points per wall level and a repair time of twice the breach time right (§5.7)?
-- Is wall height derived from endpoint towers or independently selected?
-
-## Water
-
-- Can spies convert a sluice gate, or is operating it undetected (§7.8) the only spy action on one?
-- What is a pump's flow rate, and does it depend on the height it lifts (§7.9)?
-
-## Economy
-
-- What are the granary's upgrades (§8.3)?
-- How much timber does a permaculture farm yield every 15 minutes (§8.2)?
+- Does a siege brute's structure bonus grow with the number of complete Melee-Magic-Ranged sets it holds, so 2 Melee · 2 Magic · 2 Ranged counts double (§5.7)?
+- Is wall height derived from endpoint towers or independently selected (§5.2)?
 - Does unfarmed land recover fertility on its own, or only under permaculture (§8.2)?
-- How much timber can one cell hold, \(B_{\max}\) (§8.4)?
-- How large is a surface deposit, \(S_0\), and is doubling per level of depth the right ratio (§8.5)?
-
-## Military
-
-- What are the exact attributes (health, range, speed, attack rate) of Melee, Ranged, and Magic?
-- How long does the combining center take to forge each unit, which sets field merge time (§10.8) and healing time (§10.9)?
-- Derive the mutant's damage taken (25% provisional) from a target, such as the share of mutants that reach the maker's time tower against a given defence (§10.10).
-- What is the crystal cost of a time tower, which also caps crystal storage in city centers (§15.7)?
+- What are the attack range and movement speed of soldiers? Hit points and damage are set at 100 and 10 per second by the tables of §5.7 and §10, and all three types must be identical (§10.2).
+- How long does the combining center take to forge each unit? This sets field merge time (§10.8) and healing time (§10.9).
 - What are the base sight radii \(R_0\) of each unit type, worker, spy, and structure, and how large is a spy's sight compared with a worker's (§10.6, §12.2)?
-- Does the intelligence technology have upgrades, such as counting units in fogged cells or showing estimated numbers?
-- How many units does a hospital hold (§10.9)?
-
-## Production and research
-
-- How much does each wild source hold, and does any of it regrow (§8.1)?
-- What is each resource building's storage maximum, and the city center's bare minimum (§8.1)?
-- What is the nonplayer market's price-movement rate \(\lambda\) (§8.8)?
-
-## Spies
-
-- How long does one spy take to convert a unit, and a building (§12.3, §12.5)?
-- How much faster do spies convert a defeated player's neutral units (§5.8)?
-
-## Gliders
-
-- Does a glider carry one unit regardless of unit type and size?
-
-## Temporal warfare
-
-- How are simultaneous rewind requests resolved?
+- Does the intelligence technology have upgrades, such as counting units in fogged cells or showing estimated numbers (§10.7)?
+- How are simultaneous rewind requests resolved (§15.4)?
 - Is the 5-minute time-worm threshold measured on one rewind or on a player's total rewinds in a match (§15.8)?
-- How many time worms appear, and how fast do they move (§15.8)?
+- Will different match types use different victory conditions (§5.8)?
 
-## Victory
+## Playtesting values
 
-- What do city centers and the time tower cost, and how much population does a city center house?
-- Will different match types use different victory conditions?
+- Brute timber cost, climbing speed, and fall damage (§5.6).
+- Structure hit points per resource, ordinary damage to structures (25%), siege brute damage (4×), and brute protection from towers (10%) (§5.7).
+- Wall hit points per level (1,400) and repair time (2× the breach time) (§5.7).
+- Pump flow rate, and whether it depends on the lift height (§7.9).
+- Timber a permaculture farm yields every 15 minutes (§8.2).
+- Most timber one cell can hold, \(B_{\max}\) (§8.4).
+- Surface deposit size \(S_0\), and the ratio of 2 per level of depth (§8.5).
+- Mutant damage taken (25%), derived from a target such as the share of mutants that reach the maker's time tower against a given defence (§10.10).
+- Crystal cost of a time tower, which also caps crystal storage in city centers (§15.7).
+- Hospital capacity (§10.9).
+- How much each wild source holds, and whether any of it regrows (§8.1).
+- Storage maximum of each resource building, and the city center's bare minimum (§8.1).
+- Nonplayer market price-movement rate \(\lambda\) (§8.8).
+- Time one spy takes to convert a unit, and a building (§12.3, §12.5).
+- How much faster spies convert a defeated player's neutral units (§5.8).
+- Number and speed of time worms (§15.8).
+- Cost of city centers and the time tower, and the population a city center houses (§5.8, §15.7).
 
 ---
 
