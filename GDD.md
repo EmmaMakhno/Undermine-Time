@@ -551,23 +551,32 @@ Consequence: a 1 · 1 · 1 breach lets 4- and 5-soldier units in slowly, which a
 
 The rubble stays on the terrain as spoil (§6.3), and the stone and metal in it can be recovered by recycling (§8.7). A tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless the structural support rules of §5.4 say otherwise.
 
-**Breach and ladder balance.** Ladders suit raids and breaches suit full assaults. A breach passes units at walking speed whatever the wall height, lets units attack while they pass, exposes each unit to tower fire for about 1.5 s instead of a whole climb, and stays open for reinforcement and retreat while its brutes move on to the next target. A ladder converts instantly and can stand anywhere along a wall. Four rules hold the two in balance:
+**Movement through breaches and over ladders.** Units cross both at their normal movement: through a breach at walking speed, over a ladder at hill-climbing speed (§5.6, §10.5). A unit too large for the breach follows the gate ducking rule above. A unit too large for the ladder cannot climb it (§5.6).
 
-1. **Wall hit points.** A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three 1 · 1 · 1 brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 · 2 · 2 brutes break a 7-level segment (9,800 hit points) in 54 s. Three 1 · 1 · 1 brutes survive 75 s against two towers of 3 soldiers each, so they break the segment first. Against two towers of 6 soldiers each they survive 37 s, so the attacker needs more or larger brutes.
-2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit. Ladders can stand anywhere along the wall, so they cannot all be blocked the same way.
-3. **Repair.** Defender workers rebuild a breached segment from the rubble on site, at the segment's normal build cost. Repair takes longer than the breach took to make: provisionally twice as long. Repair cannot proceed while an enemy unit stands in the breach.
-4. **No hidden breaching.** The first brute strike on a wall puts the defender in the under-attack state and plays the attack alert (§18.8), and the brutes then stand at one segment for about a minute. A ladder converts the moment its brute reaches the wall, so ladders are the tool for surprise.
+**Breach and ladder rules.**
 
-The same three brutes give either three ladders or one breach. The table lists the army size from which the breach gets the whole army inside sooner, assuming a single file passes a breach at one unit per 1.5 s:
+1. **Wall hit points.** A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three 1 · 1 · 1 brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 · 2 · 2 brutes break a 7-level segment (9,800 hit points) in 54 s.
+2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit.
+3. **Repair.** Defender workers rebuild a breached segment from the rubble on site, at the segment's normal build cost. Repair takes provisionally twice as long as the breach took to make, and cannot proceed while an enemy unit stands in the breach.
+4. **No hidden breaching.** The first brute strike on a wall puts the defender in the under-attack state and plays the attack alert (§18.8).
 
-| Wall | Brutes | Three ladders pass | Breach passes | Breach gets the army in sooner from |
-|---|---|---|---|---|
-| 4 levels | 1 · 1 · 1 | 0.74 units per second at once | 0.67 units per second after 62 s | Never |
-| 7 levels | 2 · 2 · 2 | 0.42 units per second at once | 0.67 units per second after 54 s | 64 units |
+**Ladders against breaches.** The two follow the two ways real armies took walled places. Escalade, going over the wall by ladder, was fast and could surprise a garrison, but the attackers climbed one at a time, could not fight while climbing, and reached the top in small numbers that the defenders could kill before the rest arrived. A breach, made by battering or mining, took long work in plain view, so the defenders knew where the attack would come and gathered there; but once open, the attackers could pour through in strength, fighting as they went.
 
-Every unit climbs at the same speed (§10.5), so unit size no longer changes this comparison; it only sets which ladders and breaches a unit can use.
+| | Ladder | Breach |
+|---|---|---|
+| Time to set up | None: ready when the brute reaches the wall | About a minute of brute work under fire |
+| Warning to the defender | None until units appear on the wall | Alarm at the first hit, and the defender sees where |
+| Where | Anywhere along any segment; several ladders split the defence | One segment, which the defender can gather at |
+| Crossing | One unit per ladder at a time, slowed by the climb | Units walk through without stopping |
+| Fighting while crossing | No: climbers are helpless and under tower fire for the whole climb | Yes: units fight as they pass |
+| First units across | Arrive one by one and fight alone until others join | Arrive as a column that keeps coming |
+| Wall height | Up to 13 levels; taller walls cannot be climbed | Any height, at more hit points per level |
+| Unit size | Set by the brutes in the ladder | Set by the largest brute that made the breach; oversized units duck or are blocked |
+| Brutes afterwards | Stay in place as ladders, out of the fight; killing one drops its climber | Free to move on and break the next target |
+| Defender's counter | Kill the brutes; units sent to many points | Stand one strong unit in the gap, then repair it |
+| What is left | The wall is unharmed when the ladders leave | A gap the defender must repair; until then it is a route both ways, for the attacker's reinforcement and retreat, and for the defender's counterattack |
 
-Consequence: on walls of 4 levels, ladders pass units faster than a breach for any army size, so a breach is worth making there only for its other advantages: units attack while passing, stay under tower fire for 1.5 s instead of 4 s, and keep a route for reinforcement and retreat. On walls of 7 levels or more, a breach gets an army of 64 units or more inside sooner. Whether this balance is intended is open (§21). A defender answers a breach by standing a strong unit in it and repairing it, and answers ladders by killing the brutes.
+Consequence: ladders are the tool for surprise, for raids, for stretching a defender across several points, and for walls the attacker wants to capture intact. A breach is the tool for a full assault against a defender who already knows an attack is coming, for walls too tall to climb, and for keeping a lasting route in and out. A defender facing ladders must be everywhere at once; a defender facing a breach knows where to stand but must hold it.
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
@@ -1208,7 +1217,7 @@ R_{\mathrm{attack}}(n)=4.6+0.4\,n
 
 5 cells for 1 soldier, 5.8 for 3, 7 for 6. Range is a straight-line distance between unit centres, so half cells need no rounding: a target is in range when its centre lies within that distance. Every unit moves at the same speed whatever its size. Going uphill a unit moves at 90% of that speed and going downhill at 110% (§10.5).
 
-**Range head start.** When a smaller unit walks up to a larger one, the larger unit fires first, for the range difference divided by the speed at which the smaller one approaches: 0.2 s per soldier of difference on flat ground. Fights between equal sizes run as the one-on-one exchange described here, and the hit points the winner keeps are the hit points it has after the fight. The step of 0.4 cells is set so that the head start changes none of the 195 fights in which a smaller unit beats a larger one (§10.3). The closest of them are three 5-soldier against 6-soldier fights, such as 3 Magic · 2 Ranged against 2 Magic · 4 Ranged, which the smaller unit wins by 0.217 s. On flat ground any step up to 0.43 cells keeps all 195; at 0.5 cells these three flip, and at 1 cell nine flip. The limit scales with approach speed: a unit approaching uphill (90% speed) keeps them only up to 0.39 cells, and through mud (50%) only up to 0.22, so at 0.4 these three fights can flip when the smaller unit attacks uphill or through mud.
+**Range head start.** When a smaller unit walks up to a larger one, the larger unit fires first, for the range difference divided by the speed at which the smaller one approaches: 0.2 s per soldier of difference on flat ground. Fights between equal sizes run as the one-on-one exchange described here, and the hit points the winner keeps are the hit points it has after the fight. The step of 0.4 cells is set so that the head start changes none of the 195 fights in which a smaller unit beats a larger one (§10.3). The closest of them are three 5-soldier against 6-soldier fights, such as 3 Magic · 2 Ranged against 2 Magic · 4 Ranged, which the smaller unit wins by 0.217 s. On flat ground any step up to 0.43 cells keeps all 195; at 0.5 cells these three flip, and at 1 cell nine flip. The limit scales with approach speed: a unit approaching uphill (90% speed) keeps them only up to 0.39 cells, and through mud (50%) only up to 0.22, so at 0.4 these three fights can flip when the smaller unit attacks uphill or through mud. This is accepted: an attacker can choose its approach.
 
 **Symmetry.** Every rule treats the three types the same way. Rotating the type names through the cycle (Ranged to Melee, Melee to Magic, Magic to Ranged) maps every fight to another fight with the same winner and the same remaining hit points. Any new rule must keep this property.
 
@@ -1368,7 +1377,7 @@ R_{\mathrm{sight}}=R_0+h
 
 map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on. Each level of elevation adds one cell of sight radius.
 
-**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). The sight of buildings that do not fire is open (§21).
+**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). Buildings that do not fire see 5 cells, as far as the workers who staff them.
 
 **Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
 
@@ -2585,9 +2594,7 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-- How far do buildings that do not fire see (§10.6)?
-- How should ladders and breaches be balanced so that each passes a reasonable number of units at a reasonable rate, with different advantages (§5.7)?
-- Should the range step per soldier be lowered so the closest counter fights also hold when the smaller unit attacks uphill or through mud (§10.2)?
+None open.
 
 ## Playtesting values
 
