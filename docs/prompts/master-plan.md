@@ -4,141 +4,120 @@ Paste everything below the line into a new Claude Code session that has the `Und
 
 ---
 
-Write the master plan for the video game Undermine Time: the ordered work that takes the project from its current design document to a working build, and from there to release. Save it as `PLAN.md` at the repository root.
+Write the master plan for the video game Undermine Time. It covers all the work from the current design document to a released game and its support after release. Save it as `PLAN.md` at the repository root.
 
-## Who you are working for
+## The owner
 
-The owner is one person who designs the game and has Claude models write all of the code. Every task in the plan is therefore carried out by a Claude session (Fable 5.2 or Opus 5.5) and reviewed by the owner. Size each task so that one session can finish it and the owner can check the result.
-
-The owner's team size, budget, deadline, and release platforms beyond PC are unknown. Ask about them before you write anything that depends on them (see "Questions").
+The owner is one person who designs the game and has Claude models write all of its code. A Claude session (Fable 5.2 or Opus 5.5) carries out each task and the owner reviews it. Size every task so that one session can finish it and the owner can check the result. The owner's time, budget, deadline, and any other people involved are unknown. Ask about them before planning anything that depends on them (see "Questions").
 
 ## Read first
 
 1. `CLAUDE.md`: git rules. Commit directly to `main` and push. Never open pull requests.
-2. `GDD.md`, all 2,900 lines, in full. Do not skim. Start with "How to read this document" at the top. It defines:
-   - **Rule language.** Present tense or "must" is a decided rule. "Open (§21)" marks something undecided. "Provisional" marks a number that may change in playtesting.
-   - **Permanent section numbers.** Section numbers never change, so code and documents can cite them.
+2. `GDD.md`, the game design document: all of it, every chapter from §1 to §23, without skimming. Its opening section, "How to read this document", explains:
+   - **Rule language.** A present-tense or "must" sentence is a decided rule. "Open (§21)" is undecided. "Provisional" is a number that may change in playtesting.
+   - **Section numbers.** They are permanent and can be cited.
    - **Topic index.** It lists rules that span several chapters.
 
-   The sections the plan depends on most:
-   - **§19 Technical architecture:** engine, code layout, determinism, rewind, multiplayer, tests, platforms.
-   - **§20 Development roadmap:** Phases 0 to 12, which list the systems to implement.
-   - **§21 Open decisions:** every undecided design rule, playtesting value, and technical choice.
-   - **§23 Parameter table:** every number, marked settled, provisional, or open.
-3. `docs/`: earlier decision forms and reference pages, such as `docs/matchups.html` for the fight model.
+   §22 states the game's identity and central premise. §21 lists every open item, and §23 every number with its status.
+3. `docs/`: earlier decision forms and reference pages.
 
-## Decisions already made
+## What is fixed
 
-Do not reopen these. Plan around them.
+Every rule the GDD states as decided is fixed for this plan. Do not reopen it; plan around it. In particular:
+- **Engine, code layout, determinism, rewind, multiplayer authority, tests, and platforms** are set in §19.
+- **Scale** is set in §3.2 (cubes and map size), §5.8 (2 to 8 players, match speed), and §9.2 (population limited by finite stone).
 
-**Engine and code (§19).**
-- Godot 4.6 draws the game and takes input.
-- Every rule lives in Rust and reaches Godot through godot-rust 0.5. Godot, godot-rust, and the Rust compiler versions are pinned and upgraded together.
-- The workspace has six parts:
-  - `crates/sim`: every rule. It uses no Rust standard library (`no_std` plus allocation), so it can be ported to consoles.
-  - `crates/protocol`: the messages between server and clients.
-  - `crates/server`: the headless match server.
-  - `crates/godot-bridge`: connects Godot to the server.
-  - `crates/sim-ffi`: a C interface, kept for console ports.
-  - `godot/`: the Godot project.
-- The simulation is deterministic:
-  - 20 ticks per second.
-  - Fixed-point numbers.
-  - Ordered collections only.
-  - Commands stamped with the tick they apply in.
-  - Parallel jobs that write separate data.
-- Rewind restores the last snapshot before the target and replays the recorded commands. Snapshots are kept every 10 s for the last 10 minutes and every 60 s before that. The crystal ledger and match clock are kept outside the rewound state.
-- The server is the only authority. Each client receives only what its player sees.
-- Tests come from the GDD's stated results. A build check compiles `crates/sim` for `aarch64-unknown-none`, a processor with no operating system.
-- Target platforms: Windows, macOS, Linux. Consoles later, through a Godot porting company. Web, Android, and iOS are not targets.
+If planning exposes a contradiction or gap in the GDD, record it under "Questions for the owner". Do not resolve it yourself.
 
-**Scale (§3.2, §5.8, §9.2).**
-- 2 to 8 players per match.
-- The default match lasts 1.5 to 3 hours. A match-speed setting divides every economic and construction timer by a fixed factor, for shorter matches.
-- Units move 2 cells per second.
-- A cube is a cell one level tall, and cells are as wide as a level is tall, about 1.4 m.
-- Map width and height are each set independently, in steps of one cell. The largest size is whatever the server can simulate, which is still to be measured.
-- There is no fixed population cap. Population is limited by tower housing. Towers, walls, and gates are built from stone, which is finite, so the map's total stone limits population.
+## Analysis before planning
 
-**Process.** The owner chose this order of work:
-1. **Specify one system at a time.** Write a specification for each system in `spec/`, one file per system. Each file holds:
-   - rules with fixed identifiers, such as `DIG-004`, that never change when sections move;
-   - the tests that check each rule;
-   - its numbers, kept in one shared parameter file that the Rust code reads.
+Do these four analyses from your own reading of the whole GDD, and include them in `PLAN.md`. Do not limit them to the examples given here. The examples only check that nothing large is missed.
 
-   A glossary fixes the meaning of every term. `GDD.md` stays as the record of design intent and reasons.
-2. **Write and review in separate sessions.** One Claude session writes each system's specification and lists contradictions and gaps as questions for the owner. A second, fresh session then checks it against the GDD and the other specification files.
-3. **Prototype the largest technical risks early**, before the systems that depend on them:
-   - water simulation speed on the largest map;
-   - rewind snapshot memory over a 3-hour, 8-player match;
-   - whether the underground views (§18.5) are readable to a player.
-4. **Build a vertical slice:** the first small playable version. It is Phase 0 plus enough of the game to play one match: a map, workers, digging and spoil, walls, towers, one soldier type, and a simple computer opponent. Play it and have others play it.
-5. **Repeat for each later phase:** specify, build, playtest, then update the GDD and specifications with what play showed. Use automated matches between computer players to check balance.
+**1. System inventory.** List every system the game needs, drawn from every chapter, not only §19.1 and §20. For each system give:
+- the GDD sections that define it;
+- the systems it depends on;
+- the systems that depend on it.
 
-## Work the GDD has not designed yet
+From these dependencies, derive the order in which systems can be specified and built.
 
-The plan must schedule design work for each of these, at the point where later work first needs it:
+**2. Gap audit.** List everything a shippable game needs that the GDD does not yet define, or defines only in outline. Check at least these categories:
+- **Design:** every §21 item and every "open" number in §23. Also rules referred to but never given.
+- **Whole-game features:** map generation and its setup screen; the full interface (selection, orders, minimap, resource display, notifications, camera, menus, lobby, settings, key bindings); computer players at several difficulty levels, which also take over disconnected players and play automated balance matches; the "AI for human players" the owner has asked for, whose meaning is undecided; saving, resuming, and rejoining multiplayer matches; tutorial; accessibility; localization.
+- **Production:** art, animation, effects, sound and music, and how each is produced when Claude writes the code.
+- **Operations:** match servers, matchmaking, accounts, updates and patches, crash reports, cheating, game statistics.
+- **Release and business:** store pages and their timing, price, legal checks including the game's name, platform rules, console porting, community and playtester recruitment.
+- **Project:** repository layout, automated builds, task tracking, backups, and the cost of the Claude usage that writes the code.
 
-- **Map generation:** terrain, elevation, water sources, wild forest, stone, ore, and crystal deposits; starting positions for 2 to 8 players; the map's total stone, which sets the largest population. Also the setup screen where players choose map size, seed, and settings.
-- **The interface outside what §18.5 and §18.9 cover:**
-  - selection and orders;
-  - the minimap;
-  - resource and population display;
-  - notifications;
-  - camera controls;
-  - menus, lobby, and settings;
-  - key bindings (control groups need new default keys, §21).
-- **Computer players:** opponents at several difficulty levels for single-player and playtesting. They also play automated balance matches, and take over a player who disconnects.
-- **AI help for human players.** What this means is undecided. Ask the owner (see "Questions").
-- **Saving:** multiplayer save and resume, autosave, and rejoining after a disconnect.
-- **Audio** beyond the attack alert (§18.8).
-- **Tutorial, accessibility, performance budgets, the art production pipeline, and release business:** price, store, and a check that the name is free to use.
-- **Open items:** every entry in §21, each placed at the point in the plan where it must be decided.
+**3. Risk inventory.** List the risks to the project in four groups:
+- **Technical:** for example, simulation speed and memory at the largest map, 8 players, and a 3-hour match; pathfinding through terrain that changes every tick; drawing diggable terrain with underground views (§18.5); per-player fog of war and network bandwidth.
+- **Design:** for example, whether the core premise in §22 is fun, whether many interacting systems stay readable, whether balance is reachable, and whether computer players can use digging, water, spies, gliders, and rewinds competently.
+- **Production:** for example, art and sound, the owner's review capacity, and Claude's limits on large codebases.
+- **Business.**
+
+For each risk, state how it is settled: the prototype, measurement, or playtest; the result that counts as a failure; and what changes in the plan if it fails.
+
+**4. Approach comparison.** Compare these ways of ordering specification and building, and recommend one:
+- **(A) Complete specification first.** The owner's stated intention: write a complete specification of every system with the strongest model, then start the build.
+- **(B) Incremental.** Specify, build, and playtest one milestone at a time. Each milestone adds systems to the same codebase.
+- **(C) Combined.** Specify every rule completely first, then build in increments, testing each with play before the next.
+
+For each, state:
+- what it costs;
+- what it protects against;
+- which code is kept and which is thrown away;
+- how it handles a rule that playtesting proves wrong after code already depends on it.
+
+Distinguish throwaway prototypes, which answer one question and are deleted, from early playable versions, which are built in the permanent codebase and kept. Present the comparison to the owner as a question before writing the rest of the plan.
 
 ## What `PLAN.md` must contain
 
-1. **Milestones in order.** For each milestone:
+1. The four analyses above.
+2. **Stages from now to after release**, for example: pre-production, production, alpha, beta, release, and post-release support. For each stage give its goal and how the owner knows it is finished.
+3. **Milestones within each stage.** For each milestone:
    - its goal;
    - what it produces, as files, crates, or playable builds;
    - entry conditions;
    - exit conditions the owner can check;
    - the milestones it depends on.
-2. **Tasks within each milestone**, each one Claude session in size. For each task:
+4. **Tasks within each milestone**, each one Claude session in size. For each task:
    - what it reads and what it writes;
-   - how its result is checked: tests, a review session, or the owner playing it.
-3. **The specification files** to write, in dependency order, with the GDD sections each one covers.
-4. **Risks.** For each technical and design risk:
-   - the prototype or test that settles it;
-   - the measurement that decides it;
-   - what changes in the plan if the result is bad.
-5. **Every §21 item**, with the milestone by which it must be decided, and why at that point.
-6. **The vertical slice**, defined exactly: every system it includes and leaves out, and the questions its playtest must answer.
-7. **Working rules for Claude sessions:**
-   - how each session starts: which files it reads and where it records results;
-   - how specification, code, and the GDD stay consistent;
+   - how its result is checked: tests, a separate review session, or the owner playing it.
+5. **The specification:**
+   - its file structure;
+   - rule identifiers that do not change when sections move;
+   - one shared parameter file that the code reads;
+   - a glossary;
+   - the order of writing, which follows the system inventory;
+   - how each file is reviewed for contradictions against the GDD and the other files.
+6. **The first playable version.** Propose its contents. Justify each by the questions its playtest must answer about the core premise (§22) and the largest design risks. State what it leaves out and why.
+7. **Every §21 item**, assigned to the milestone by which it must be decided, with the reason it must be decided then.
+8. **Estimates of time and Claude usage** per stage, with the assumptions behind them.
+9. **Working rules for Claude sessions:**
+   - how a session starts, what it reads, and where it records results;
+   - how the GDD, the specification, and the code stay consistent;
    - when the owner must review.
-8. **Questions for the owner** that the plan could not settle.
+10. **Questions for the owner** that the plan could not settle.
 
 ## Questions
 
-Ask the owner before writing the plan. Phrase each question so it can be read on its own:
-
-1. Start with what the GDD currently says, with its numbers.
+Ask the owner before writing the plan, and again whenever a choice is theirs. Write each question so it can be read on its own:
+1. First state what the GDD or the analysis currently says, with its numbers.
 2. Explain each option by its practical effect on the project or on play, not as a bare number.
 3. Mark the option you recommend and say why.
 
-The owner has rejected questions that assumed context they did not have, and questions that gave numbers without explanation.
+The owner has rejected questions that assumed context they did not have, and numbers given without explanation.
 
 Ask at least:
-- the owner's available time per week, budget, target release date, and whether anyone else will work on art, sound, or testing;
+- the owner's time per week, budget, target release date, and whether anyone else will work on art, sound, or testing;
+- the approach comparison (A, B, or C);
 - what "AI for human players" should mean;
-- whether the vertical slice should be single-player against the computer, two humans online, or both;
-- whether to release early as Early Access or a public test, and when.
+- whether the first playable version is played against the computer, by two humans online, or both;
+- whether to release early, as Early Access or a public test, and when.
 
 ## Rules for writing
 
 - Follow the writing style in the owner's preferences: literal statements, terms defined at first use, no filler.
-- Check any claim about the outside world, such as engine features, store rules, or other games' numbers, against a primary source before stating it. Mark anything unchecked as unverified.
+- Check any claim about the outside world, such as engine features, store rules, costs, or other games' numbers, against a primary source before stating it. Mark anything unchecked as unverified.
 - Cite GDD rules by section number (§x.y).
-- Do not change the rules in `GDD.md`. If the plan exposes a contradiction or a gap in it, list it under "Questions for the owner". You may update §20 to point to `PLAN.md` once the owner approves the plan.
+- Do not change the rules in `GDD.md`. Once the owner approves the plan, §20 may be updated to point to `PLAN.md`.
 - Commit `PLAN.md` to `main` and push, following `CLAUDE.md`.
