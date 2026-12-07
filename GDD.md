@@ -318,7 +318,7 @@ The result is a system of connected fortifications that can form polygons and en
 
 **Walking on walls.** Units walk along the tops of walls. They reach a wall top from a tower it connects to: the units manning a tower, the soldier at its top and troops in its lower levels, can step out onto its walls to fight and patrol, and go back in. A unit on a wall stands at the wall's height, so it sees farther (§10.6) and looks over the ground on both sides. A tower whose top soldier has stepped out cannot fire until a soldier takes the top position again (§4.4).
 
-**Wall-top traffic.** A wall top is one unit wide and fits a unit of any size. Units of the same team pass each other on it. Units of enemy teams cannot pass each other, so an enemy unit on a wall top blocks it until killed. Units also walk over gates, from the wall on one side to the wall on the other. Besides towers, units reach a wall top by stepping off a ladder (§5.6) or by landing a glider on it (§13.11).
+**Wall-top traffic.** A wall top is one unit wide and fits a unit of any size. Units of the same team pass each other on it. Units of enemy teams cannot pass each other, so an enemy unit on a wall top blocks it until killed. Units also walk over gates, from the wall on one side to the wall on the other. Besides towers, units reach a wall top by stepping off a ladder (§5.6), by landing a glider on it (§13.11), or by walking up a soil ramp (§6.4).
 
 **Walls do not watch.** A wall has no sight of its own and does not report attacks on it. An attack on a wall counts as an attack, and sets off the alert, only if one of the defender's units or a structure with sight sees it (§5.5, §10.6). Units patrolling the wall top are how a defender watches a long wall between towers.
 
@@ -704,6 +704,10 @@ It can:
 - Provide fill for construction platforms.
 
 A player who digs extensively may create new strategic opportunities but also new surface obstacles.
+
+**Ramps onto walls.** Soil piled against a wall up to the wall's height is a ramp. Units walk up it at hill speed (§10.5) and step onto the wall top, as from a tower (§5.1). The ramp's slope follows the pile rule of §6.3, so a ramp to a wall of height \(H\) reaches \(H\) cells out from the wall.
+
+Consequence: a ramp is a fourth way across a wall, beside gates, ladders (§5.6), and breaches (§5.7). It is slow, because every cube must be carried to the wall, and anyone who sees the pile growing knows where the attack will come. No wall is too tall for it, it needs no siege brute, and it lasts until the defender digs it away.
 
 ## 6.5 Undermining
 
