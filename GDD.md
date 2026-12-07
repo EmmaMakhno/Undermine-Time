@@ -1385,7 +1385,13 @@ R_{\mathrm{sight}}=R_0+h
 
 map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on. Each level of elevation adds one cell of sight radius.
 
-**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). Buildings that do not fire see 5 cells, as far as the workers who staff them. A building has sight only while it is occupied by workers or units, or while it lies inside its owner's zone of control (§5.8), and its sight covers only cells inside that zone: it never sees past the player's walls. A manned tower is the exception: it sees its full \(6+h\) beyond the walls. An unmanned tower sees like a building. Walls never have sight (§5.1).
+**Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its attack range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). Buildings that do not fire see 5 cells, as far as the workers who staff them. Building sight follows three rules:
+
+- **Occupied building.** A building with workers or units inside sees as far as its occupant with the longest sight: 5 for a worker, 10 for a spy, range + 1 for a soldier unit. This holds anywhere, inside an enemy base included.
+- **Empty building in the zone.** An empty building inside its owner's zone of control (§5.8) sees 5 cells, but only cells inside that zone: it never sees past the player's walls.
+- **Empty building outside every zone.** Sees nothing.
+
+Combat buildings keep their own rules: a manned tower sees its full \(6+h\), beyond the walls too (§4.3), and an unmanned tower sees nothing, in the zone or not. Walls never have sight (§5.1).
 
 **Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
 
@@ -2604,7 +2610,7 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-- Does an occupied building outside every zone of control see at all, and if so how far (§10.6)?
+None open.
 
 ## Playtesting values
 
