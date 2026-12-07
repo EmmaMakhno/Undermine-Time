@@ -36,7 +36,10 @@ func _run() -> void:
 	# The first frames after loading can be empty; draw several before reading the picture.
 	for i in frames:
 		await process_frame
-	await RenderingServer.frame_post_draw
+	# The headless display driver never emits frame_post_draw, so waiting for it there
+	# would never end.
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
 
 	var texture := root.get_texture()
 	var image: Image = null
