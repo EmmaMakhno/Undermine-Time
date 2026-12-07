@@ -7,6 +7,30 @@
 
 ---
 
+## How to read this document
+
+**Rule language.** A sentence in the present tense or with "must" is a decided rule. "Open (§21)" marks something not yet decided; §21 lists every open item. "Provisional" marks a decided rule whose number may change in playtesting. A paragraph that starts "Consequence:" explains what a rule leads to and adds no rule of its own. "Real basis" paragraphs and numbered sources record where a number came from.
+
+**Section numbers are permanent.** A new section takes the next free number in its chapter, and the number of a removed section is not reused. Code, tests, and other documents cite rules by section number, so a citation stays correct as the document grows.
+
+**Numbers.** Every number a rule uses is listed in the parameter table (§23), with its status and the section that defines it. When a number changes, the defining section and §23 change together.
+
+**Rules that span chapters.** Some topics are defined in several places:
+
+| Topic | Sections |
+|---|---|
+| Sight and fog of war | §4.3 towers, §5.1 walls, §10.6 general rules, §12.2 spies, §18.5 underground and geology |
+| Under-attack state and alert | §5.5, §5.6 ladders, §5.7 breaches, §18.8 |
+| Movement speeds | §5.5 gates, §5.6 ladders, §5.7 breaches, §6.4 ramps, §7.3 water, §7.5 mud, §7.6 swimming, §10.5, §10.10 mutants |
+| Crossing a wall | §5.5 gates, §5.6 ladders, §5.7 breaches, §6.4 ramps, §12.2 spy phasing, §13.5 gliders |
+| Damage to structures | §5.7, §6.3 burial, §6.5 undermining, §6.6 flooding, §10.10 mutants, §12.4 explosives |
+| Unit size and height | §5.5 unit height and passing rule, §6.1 tunnels, §10.3 merging, §18.2 figure sizes |
+| Time crystals | §8.1, §12.2 spy abilities, §15, §10.10 mutants |
+| Population | §4.4, §5.8 city centers, §9, §12.1 spies |
+| Reversible state | §15.2, §15.3 ledger, §19.5 |
+
+---
+
 # 1. GAME CONCEPT
 
 ## 1.1 Overview
@@ -2785,3 +2809,114 @@ Its defining systems are interconnected:
 The battlefield is not a static board. It is an evolving system of terrain, structures, materials, water, logistics, units, and time.
 
 **The central premise of Undermine Time is that players do not merely fight over territory. They engineer the conditions under which territory can be occupied, defended, supplied, attacked, and ultimately transformed.**
+
+---
+
+# 23. PARAMETER TABLE
+
+Every number the rules use, in one place. Status: **settled** means decided by design; **provisional** means decided but expected to change in playtesting; **open** means no value yet (§21). The defining section governs; this table must match it.
+
+## World
+
+| Parameter | Value | Status | Section |
+|---|---|---|---|
+| Terrain levels | 15, from −7 to +7 | settled | §3.1 |
+| Cube | volume of one cell at one level | settled | §3.2 |
+| Soil pile slope | at most 1 level above each neighbouring cell | provisional | §6.3 |
+| Simulation ticks | 20 per second | provisional | §19.4 |
+
+## Towers, walls, gates
+
+| Parameter | Value | Status | Section |
+|---|---|---|---|
+| Tower cost to reach height \(H\) | \(C\left(e^{(H-H_0)/a}-1\right)\) | settled form; \(C\), \(a\), \(H_0\) open | §4.2 |
+| Tower range and sight | \(6+h\) | settled | §4.3 |
+| Tower housing | height + 1 | settled | §4.4 |
+| Wall cost | \(\beta\) × tower cost at the same height | \(\beta\) open | §5.2 |
+| Underground wall depth cost | \(C\left(e^{D/a}-1\right)\) on top of the surface cost | settled form | §5.3 |
+| Gate cost | tower cost at the same height | settled | §5.5 |
+| Gate opening and closing time | 1 s and 3 s | provisional | §5.5 |
+| Under-attack window | 10 s since the last attack or seen ladder | settled | §5.5 |
+| Unit height | \(1+\lfloor n/3\rfloor\) for \(n\) soldiers | settled | §5.5 |
+| Ducking speed | \(v_0e^{-k}\): 37% for 1 soldier over, 14% for 2 | settled | §5.5 |
+| Ladder reach | brute soldiers + 1 levels; stack of at most 12 brute soldiers, 13 levels | settled | §5.6 |
+| Ladder climbing speed | hill speed: 90% up, 110% down | settled | §5.6 |
+| Fall damage from a broken ladder | 10% of maximum hit points per level | provisional | §5.6 |
+| Damage by ordinary units to structures | 25% | provisional | §5.7 |
+| Siege brute damage to structures | full damage per complete Melee-Magic-Ranged set, 4× ordinary | provisional | §5.7 |
+| Tower damage to siege brutes | 10% | provisional | §5.7 |
+| Wall hit points | 1,400 per level | provisional | §5.7 |
+| Wall repair time | 2× the time to breach it | provisional | §5.7 |
+| Unwalled zone radius | 5 cells | settled | §5.8 |
+
+## Digging, spoil, water
+
+| Parameter | Value | Status | Section |
+|---|---|---|---|
+| Time to dig a cube of soil; to mine a cube of stone, ore, crystal | — | open | §6.2 |
+| Cubes a worker carries | 1 | settled | §6.2 |
+| Human chain | 1 worker per cell, one cube passed every 0.5 s | provisional | §6.2 |
+| Flooded underground building | loses 20% of maximum hit points | settled | §6.6 |
+| Movement in a filled channel | 2× land speed | settled | §7.3 |
+| Movement in mud | 0.5× land speed | settled | §7.5 |
+| Mud drying time | 90 s, banks first | settled | §7.5 |
+| Flooded unit | 7 s without damage, then 10 hit points per second | settled | §7.6 |
+| Swimming speed | — | open | §7.6 |
+| Sluice discharge coefficient \(C_d\) | 0.6 | settled | §7.8 |
+| Pump flow rate | — | open | §7.9 |
+
+## Economy
+
+| Parameter | Value | Status | Section |
+|---|---|---|---|
+| Farm yield factor | standard 1, intensive 2, permaculture 0.6 capped at 2 | settled | §8.2 |
+| Fertility change | standard −1%, intensive −2%, permaculture +2% per minute | settled | §8.2 |
+| Barren fertility | 0.1 | settled | §8.2 |
+| Permaculture timber | every 15 minutes; amount open | open | §8.2 |
+| Tree growth rate \(k\) | \(G F/30\) per minute; harvest age \(30/(GF)\) minutes | settled | §8.4 |
+| Most timber per cell \(B_{\max}\) | — | open | §8.4 |
+| Burned fertility | \(B/B_h\), \(B_h\approx0.25\,B_{\max}\) | settled | §8.4 |
+| Forestry research multipliers | fertilization 1.39, irrigation 1.3, orchard seed 1.2, clones 1.4 | provisional | §8.4 |
+| Deposit size at level \(-d\) | \(S_0\,2^d\); \(S_0\) open | provisional | §8.5 |
+| Market price movement \(\lambda\) | — | open | §8.8 |
+
+## Units
+
+| Parameter | Value | Status | Section |
+|---|---|---|---|
+| Soldier hit points and damage, reference values | 100 hit points, 10 damage per second | provisional | §5.7 |
+| Resistance \(r\) | 0.33 per soldier of the resisting type | settled | §10.2 |
+| Range | \(4.6+0.4n\) cells for \(n\) soldiers | settled | §10.2 |
+| Movement | 2 cells/s; 90% uphill, 110% downhill | settled | §10.5 |
+| Sight | workers 5, spies 10, soldier units range + 1, empty buildings in the zone 5 | settled | §10.6 |
+| Largest controllable unit | 6 soldiers | settled | §10.3 |
+| Forging time | 10 s per soldier; field merge 2×, split 1× | settled | §10.8, §11.2 |
+| Healing time | 90% of the unit's production time | settled | §10.9 |
+| Hospital capacity | — | open | §10.9 |
+| Mutant speed | 50% of walking speed on every terrain | settled | §10.10 |
+| Mutant damage taken | 25% | provisional | §10.10 |
+| Mutant hit on a structure | 1/3 of its maximum hit points | settled | §10.10 |
+
+## Spies, gliders, time
+
+| Parameter | Value | Status | Section |
+|---|---|---|---|
+| Spy cap | 3 | settled | §12.1 |
+| Combo spy conversion speed | \(e^{n-1}\): 1×, 2.7×, 7.4× | settled | §12.1 |
+| Spy against spy | 2× damage in own zone, 0.5× in the enemy's zone | provisional | §12.2 |
+| Cloaking | 1 crystal per second | settled | §12.2 |
+| Phasing | \(t(t+1)/2\) crystals for \(t\) seconds inside one solid | settled | §12.2 |
+| Spy conversion time, units and buildings | — | open | §12.3, §12.5 |
+| Spy explosive | 343 blast cubes per spy | settled | §12.4 |
+| Glider cost | 25 timber, 25 food, 25 metal per soldier | provisional | §13.6 |
+| Glider altitude step | 1 level per map-crossing time \(T\) | settled | §13.2 |
+| Glider turn | 1 level per 90° turn | settled | §13.9 |
+| Glider fall damage at a wall | 5% of maximum hit points per level | provisional | §13.5 |
+| Launch time | about 1 s | provisional | §13.7 |
+| Retaking a tower | fight starts 10 s after the first unit enters | settled | §13.11 |
+| Rewind cost | 1 crystal per second; counter 1 crystal per second | settled | §15.4 |
+| Rewind pause | up to 5 s | settled | §15.4 |
+| Time worm trigger | more than 5 minutes of rewinds within 10 minutes of match clock | settled | §15.8 |
+| Time worm portals | last 100 s; 60 s grace; then 1% of maximum hit points per second since grace ended | settled | §15.8 |
+| Number and speed of time worms | — | open | §15.8 |
+| Snapshots | every 10 s for the last 10 minutes, every 60 s before | provisional | §19.5 |
