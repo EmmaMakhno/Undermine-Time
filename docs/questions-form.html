@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open questions about the game</title>
+<style>
+/* A working form for one designer, answered on a phone or a computer.
+   One card per open question; the answer choices are under the question.
+   Greyscale page, one accent colour for chosen answers; the system font, no files from the web. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5e0,#16161a);--ink:light-dark(#17171b,#ecebe8);--mute:light-dark(#55534f,#a9a7a2);--panel:light-dark(#f6f4f1,#202026);--line:light-dark(#cfcac2,#3a3a42);--acc:light-dark(#0b57d0,#8ab4ff);--accbg:light-dark(#e3ecfb,#1d2a44)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#e8e5e0;--ink:#17171b;--mute:#55534f;--panel:#f6f4f1;--line:#cfcac2;--acc:#0b57d0;--accbg:#e3ecfb}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+main{max-width:760px;margin:0 auto;padding:0 max(4vw,12px) 40vh}
+h1{font-size:21px;line-height:1.2;margin:18px 0 4px}
+.lede{color:var(--mute);font-size:14px;margin:0 0 8px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.count{font-weight:600;font-size:15px;margin-right:auto}
+.meter{height:6px;border-radius:3px;background:var(--line);margin:6px 0 0;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);width:0}
+button.b{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.b[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,textarea:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+#status{font-size:12px;color:var(--mute);margin-top:4px;min-height:1.2em}
+nav.toc{font-size:13px;margin:8px 0 0;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+nav.toc a{color:var(--acc);text-decoration:none;white-space:nowrap}
+h2{font-size:17px;margin:28px 0 6px;scroll-margin-top:120px}
+.card{background:var(--panel);border-radius:12px;padding:12px 12px 10px;margin:10px 0;border:1.5px solid transparent;scroll-margin-top:120px}
+.card.done{border-color:var(--line)}
+.qid{font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.02em;display:flex;justify-content:space-between;gap:8px}
+.src{font-size:11.5px;color:var(--mute);margin:2px 0 0}
+.qt{font-weight:600;font-size:16.5px;margin:4px 0 8px;line-height:1.35}
+.bg{background:var(--bg);border-left:3px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0 8px;font-size:14px}
+.bg p{margin:4px 0}
+.bgh{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.why{font-size:14px;margin:6px 0 10px}
+.why b{font-weight:600}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;position:relative}
+label.o:has(input:checked),label.o.on{border-color:var(--acc);background:var(--accbg)}
+label.o input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0}
+.l{flex:none;width:26px;height:26px;border-radius:13px;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+label.o:has(input:checked) .l,label.o.on .l{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.ot{font-weight:500;font-size:15px;line-height:1.35}
+.od{color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:2px}
+.rw{font-size:13px;line-height:1.4;margin-top:4px;color:var(--ink)}
+.chip{display:inline-block;font-size:11px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 6px;margin-left:6px;vertical-align:1px}
+textarea{display:block;width:100%;font:inherit;font-size:15px;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;resize:vertical;min-height:2.6em}
+.notelab{font-size:12px;color:var(--mute);margin-top:8px}
+.saved{font-weight:500;white-space:nowrap}
+.hide{display:none}
+.small .qt{font-size:15px;margin-bottom:4px}
+.small .say{font-size:13.5px;color:var(--mute);margin:0 0 6px}
+.small label.o{padding:6px 8px;margin:4px 0}
+.small .ot{font-size:14px}
+.foot{font-size:13px;color:var(--mute);margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Undermine Time: open questions about the game</h1>
+<p class="lede">Every rule question that is still open, in one place. Each card states what the design document says, what changes in a match, and the answers to choose from. Answer A is the recommended one; it is listed first and marked. Pick an answer, or write your own under "Other". Answers are saved in this browser as you go, so you can stop and come back. When you are done, press "Copy my answers" or "Download answers" and send the text.</p>
+<p class="lede">Questions are in the order of game areas, the one with the largest effect first in each area. The last section, "Small wording points", has the recommended answer already selected; change only those you disagree with.</p>
+<div class="bar">
+<div class="row"><span class="count" id="count"></span><button class="b" id="next" type="button">Next unanswered</button><button class="b" id="only" type="button" aria-pressed="false">Unanswered only</button></div>
+<div class="row" style="margin-top:6px"><button class="b" id="copy" type="button">Copy my answers</button><button class="b" id="dl" type="button">Download answers</button></div>
+<div class="meter"><i id="meter"></i></div>
+<div id="status" aria-live="polite"></div>
+</div>
+<nav class="toc" id="toc"></nav>
+<div id="list"></div>
+<p class="foot">This page works without a network connection. Answers stay in this browser until you clear its stored data.</p>
+</main>
+<script>
+"use strict";
+{
+/* Each question: id, t = title, src = source codes, gdd = what the design document says,
+   why = what changes in a match, o = options [title, effect]; o[0] is the recommended option, rw = its reason. */
+const AREAS=[
+{a:"Terrain and digging",qs:[
+{id:"TD-01",t:"When does digging under a structure make it collapse?",src:"D1 (§21, first part); §6.5",
+gdd:["§6.5: ground removed under a structure leaves a cavity, \"roofed by the ground still left between the cavity and the structure's foundation. A structure collapses under its own weight when the cavity under it is wide enough and its roof thin enough. The span that a roof can carry is larger for a thicker roof and smaller for a heavier structure. The exact limit, as a function of roof thickness in levels and structure weight, is open (§21).\"","A spy charge blows out cubes of ground that count as cavity under the same rule (§6.5, §12.4). The document does not say how heavy a structure is."],
+why:"This rule decides how large a chamber an attacker must dig, and so whether undermining is fast enough to be chosen over a siege. Deep foundations and underground walls (§5.3) only pay if a thicker roof makes a real difference.",
+o:[["Decide after trying three candidate rules in a small test build","A test build planned for this lets you dig under buildings with each candidate rule (B, C and one more) and watch them fall. Until you choose, the work continues with B."],
+["Span in cells: roof thickness in levels + 1, minus 1 for every 5 levels of structure height","A low building on 2 levels of roof falls when the chamber is 4 cells wide. A cavity directly under any foundation (roof 0) brings down a low building at 2 cells wide, and a 10-level tower falls to any cavity under it. Tall towers are the easiest targets."],
+["Share of the footprint: it falls when the cavity reaches under more than half of its footprint; each level of roof raises the share needed by 10 points, each 5 levels of height lowers it by 10 points","Wide buildings need wide chambers; the width of a building matters more than its height. A thick roof makes undermining much slower."]],
+rw:"How fast undermining feels is easier to judge by digging than by reading numbers, and the plan already includes this test build."},
+{id:"TD-02",t:"How much does a destroyed tower weaken the walls joined to it?",src:"D1 (§21, second part); §5.4, §5.7",
+gdd:["§5.4: \"A destroyed tower does not automatically destroy the walls connected to it. Each wall segment's state follows from its own support (§6.5). How much a failed tower weakens the segments joined to it is part of the open support model (§21).\"","§5.7: after a breach, \"a tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless the structural support rules of §5.4 say otherwise.\""],
+why:"If a fallen tower weakens its walls, killing one tower opens the way through several segments at once. If not, the attacker must still break or climb each segment.",
+o:[["Not at all: each segment keeps its hit points and state","The wall line stays closed except at the cell where the tower stood. Towers and walls follow the same rule as after a breach (§5.7)."],
+["Each joined segment loses one third of its maximum hit points","Brutes then break a joined segment about one third faster after its tower falls; attackers aim at towers first."],
+["Each joined segment drops to the Critical state","Joined segments are close to falling; one tower kill prepares a breach on every side of it."],
+["Joined segments longer than 10 cells collapse; shorter ones stand","Long straight walls depend on their towers, so players place towers more densely along long walls."]],
+rw:"It matches the rule already written for breaches in §5.7 and keeps one rule for every segment."},
+{id:"TD-03",t:"What do the five structural states mean?",src:"GD-13; §6.5, §5.7, §12.4, §18.7",
+gdd:["§6.5 lists five states: Stable, Compromised, Critical, Collapsing, Destroyed. It does not say what moves a structure from one state to the next or what each state changes.","§5.7: a structure \"moves through the structural states of §6.5 as it takes damage.\" §12.4: \"a spy can reduce a tower to critical condition while an underground force removes its supporting terrain.\" §18.7: cracks show structural damage; dust and falling debris show support failure."],
+why:"The states are what a player reads to see that a building is in danger. They also decide whether damage costs production before a building falls.",
+o:[["States follow both hit points and ground support; only Critical changes how the structure works","Stable above 2/3 of maximum hit points; Compromised from 1/3 to 2/3 (cracks, works normally); Critical below 1/3, or when the cavity under it is within 1 cell of its collapse limit (heavy cracks; buildings stop producing, towers keep firing); Collapsing when hit points reach 0 or the support limit is passed: it falls over 3 s and units inside come out and take fall damage; Destroyed: a ruin."],
+["States are only shown; the structure works fully until it is destroyed","Simplest. Damage costs nothing until the end, so a raid that does not finish a building gains nothing."],
+["Output falls with damage: a building produces in proportion to its remaining hit points","Every hit costs production, so raids on economic buildings pay off without destroying them."]],
+rw:"The player sees danger before the collapse, and §12.4's example of a tower brought to critical by a spy and finished by undermining works as written."},
+{id:"TD-04",t:"Does clearing rubble recover its stone and metal?",src:"Glossary disagreement 3; §6.2, §6.3, §8.7, §5.7",
+gdd:["§6.3: \"Spoil, fill, and rubble are one material … rubble is what a collapse or a blast leaves; both are spoil and are dug and moved as spoil.\" §6.2: only soil is dug, and a dug cube becomes spoil.","§8.7: \"A worker ordered to a ruin, rubble, a dismantled building, or a scrapped glider mines it like a deposit … It recovers the fraction q of the stone and metal in it\" (63%). §5.7: breach repair takes 63% of the segment's stone from the rubble on site."],
+why:"Rubble lies wherever walls broke. If moving it as spoil throws its stone away, clearing a breach costs stone; if it always pays, clearing rubble is free stone in a game where stone limits population (§9.2).",
+o:[["Rubble keeps a record of what it was made of. A recycle order mines it and returns 63% of its stone and metal; a dig order moves it as plain spoil and its stone and metal are lost","Players choose between clearing fast and recovering slowly. Repair from rubble (§5.7) works as written."],
+["Removing rubble by any order recovers 63%","No choice to make: clearing rubble always pays."],
+["Rubble is only spoil; stone and metal are recovered only from a standing ruin before it is cleared","A breach leaves nothing to recover, so breach repair (§5.7) must take all its stone from stock; §5.7 changes."]],
+rw:"It keeps both sentences true: rubble is spoil when dug, and a mine-like recycle order recovers the fraction q."},
+{id:"TD-05",t:"How steep a step can a unit walk, and what happens when the ground under it is dug away?",src:"GD-24; §3.2, §6.3, §10.5, §10.10",
+gdd:["§10.5: units move 2 cells per second on flat ground, 90% going uphill and 110% going downhill. Piles and ramps slope at 1 level per cell, 45° (§3.2, §6.3). Mutants \"climb cliffs and walls\" (§10.10), which suggests other units cannot.","§10.5: a unit that falls or jumps loses 5% of its maximum hit points per level. No rule gives the steepest step a unit can walk, or what happens to a unit when the ground under it is dug away or caves in."],
+why:"It decides whether a dug pit or a cliff stops an army, and whether undermining or a blast can kill the units standing above it.",
+o:[["A step of 1 level between neighbouring cells is walkable; 2 levels or more is a cliff that units cannot climb but can jump down, with fall damage. A unit whose ground is dug away or caves in falls to the new ground and takes fall damage","A trench 2 levels deep stops an army until someone builds a ramp. Collapses and blasts hurt units standing above them."],
+["Steps of up to 2 levels are walkable; falls as in A","Terrain blocks movement less; earthworks need to be deeper to stop an army."],
+["A step of 2 levels or more blocks movement both ways (no jumping down); falls as in A","Pits trap units that fall in; a unit that wants to go down needs a ramp."]],
+rw:"It uses the slope of 1 level per cell that piles and ramps already have, and the fall rule that already exists."}
+]},
+{a:"Water",qs:[
+{id:"WA-01",t:"What does water on the surface do to units, buildings and farms?",src:"GD-14; §6.6, §7.3, §7.6, §7.7",
+gdd:["§7.7: \"Building a berm can protect a base from flooding.\" The flooding rules cover underground cells only: a unit in an underground cell that fills with water takes no damage for 7 s, then loses 10 hit points per second until it reaches air (§7.6); a flooded underground building loses 20% of its maximum hit points and stops working until drained and repaired (§6.6).","§7.3: units and workers float in a filled channel and move at twice land speed. The document does not say what surface water does to units, buildings and farms, or how deep water must be before a cell counts as filled."],
+why:"It decides whether flooding is a weapon against a base on the surface or only against tunnels, and so whether berms matter.",
+o:[["Water at least half a level deep counts as filled. Units float and move at 2× and never drown on the surface. A building standing in it loses 20% of its maximum hit points once and stops working until the water is gone and it is repaired, as underground. A farm in it produces nothing while flooded. Shallower water has no effect","Releasing a reservoir onto a low base disables it; berms protect bases; channels work as written."],
+["Surface water only changes movement (floating at 2×); buildings and farms are not harmed","Flooding matters only underground; berms protect only tunnel mouths."],
+["As A, and water shallower than half a level counts as mud (half speed)","Wet ground slows armies, which gives small leaks and drained areas an effect."]],
+rw:"It reuses the existing flooding rule for buildings and makes §7.7's berm sentence true."},
+{id:"WA-02",t:"What turns a dug trench into a channel?",src:"GD-15; §3.2, §7.2, §7.3, §7.4, §18.9",
+gdd:["§3.2: \"channel\" is one of four surface conditions of a cell (ordinary, farmland, mud, channel). §7.2: players \"construct\" channels. §7.3: \"A filled water channel doubles movement speed.\"","§18.9 has drawing tools for walls, tunnels and excavation volumes, and none for channels. The document does not say how a cell becomes a channel or how a channel differs from any trench with water in it."],
+why:"It decides whether every flooded ditch, moat or stream is a fast route for both players, and what a player does to build one.",
+o:[["Any cell with water at least half a level deep counts as a filled channel, natural or dug; the excavation tool digs channels","A moat is also a fast route for the enemy (§7.4). No separate building or tool is needed."],
+["A channel is a lined trench: workers line a dug trench with stone, and only lined trenches give 2× speed","Players decide which water routes are fast; a flooded moat does not carry the enemy faster. Channels cost stone."],
+["Only dug trenches count; natural streams and ponds are swum at walking speed","Natural water is an obstacle; only built channels speed movement."]],
+rw:"It follows §7.2 (\"every channel … is part of the terrain and follows the same physical rules\") and needs no new tool."}
+]},
+{a:"Walls and towers",qs:[
+{id:"WT-01",t:"Is a tower's housing also the number of units that fit inside it?",src:"GD-19, C6; §4.4, §5.1, §9.2, §10.6, §13.11",
+gdd:["§4.4: a tower of height H houses H + 1 population, so a tower 7 levels tall raises the population cap by 8; it has \"housing in the lower levels for workers and soldiers.\"","§5.1: troops in a tower's lower levels step out onto its walls. §10.6: units inside a structure are not visible. §13.11: to retake a tower \"the owner sends units into the tower\". No rule says whether housing limits how many units can be inside."],
+why:"If housing limits who is inside, one tower hides only a small force. If not, one small tower can hide a whole army from sight and from the enemy's intelligence count (§10.7).",
+o:[["Both: a tower holds inside as many soldiers and workers as its housing number (a combined unit counts its soldiers)","A 7-level tower hides at most 8 soldiers; hiding a large army needs many or tall towers. Retaking a tower is limited to what fits."],
+["Housing is only a number in the population cap; any number of units can go inside any tower","Any tower can hide an army, which makes the intelligence count easy to mislead."]],
+rw:"It gives towers a physical size and keeps hiding an army as a cost, which §10.7 relies on."},
+{id:"WT-02",t:"Does a breach or an open gate open a player's zone of control?",src:"GD-16; §5.8",
+gdd:["§5.8: \"The zone spreads outward from each of the player's city centers and its time tower and stops at the player's walls. Every area enclosed by the player's walls that contains a city center or a time tower lies in the zone … A city center or time tower that no wall encloses gives a zone out to 5 cells around it.\" No enemy can build in a player's zone.","The document does not say whether the zone passes through a breach, an open gate or an unfinished ring of walls, or who owns ground that lies within 5 cells of two players' unwalled city centers."],
+why:"The zone decides where enemies can build, including a time tower on ruins. If a breach opens it, an attacker can build inside right after the first breach.",
+o:[["The zone keeps its shape through breaches and open gates; a ring counts once it has been closed. Where two unwalled 5-cell zones overlap, the ground belongs to the city center built first","An attacker must still destroy city centers and the time tower to open the land (§5.8). The border does not move during a fight."],
+["A breach opens the ring: until repaired, the zone shrinks to 5 cells around each city center and time tower; open gates do not count as gaps; overlap as in A","Breaches let attackers build inside, for example towers; repairing a breach becomes urgent."],
+["As B, and an open gate also counts as a gap","Defenders keep gates shut during attacks, and every sortie opens the zone."]],
+rw:"It keeps the zone a stable border that changes only when its anchors fall, which is what §5.8's victory race describes."},
+{id:"WT-03",t:"How does a wall lie on the grid, and how large is a tower?",src:"GD-20; §5.1, §5.5",
+gdd:["§5.1: walls are straight segments between two nodes (towers or gates); a wall top is one unit wide. §5.5 uses the wall thickness w in the gate formula and gives it no value.","No rule says how a segment at an angle occupies cells, how long a segment may be, or how many cells a tower stands on."],
+why:"It decides whether diagonal walls leave gaps units can slip through, how compact a fort can be, and how far apart towers can stand.",
+o:[["A wall is 1 cell thick; at an angle it fills every cell its line touches, so it has no corner gaps; no longest segment; a tower stands on 2 × 2 cells; a gate is 1 cell deep","Long cheap walls are possible, in line with §2.1 (no fixed caps). Diagonal walls are closed."],
+["As A, with a longest segment of 20 cells","A tower or gate is needed every 20 cells, so long walls cost more and have more firing points."],
+["As A, with a tower on 1 cell","Forts are more compact; a tower is a narrow column 1.4 m wide."],
+["Walls only along the 8 directions of the grid (straight and 45°)","Simpler shapes and drawing; some outlines need extra nodes."]],
+rw:"It closes every diagonal wall, needs no length cap, and gives a tower enough room to house units."},
+{id:"WT-04",t:"Are the gate times set directly, or computed from wall thickness and unit spacing?",src:"Q-GEN-015, GD-02, C3, C4 (w and d); §5.5, §10.5",
+gdd:["§5.5: T_close = (w + d) / v0 and T_open = T_close / 3, where w is the wall thickness, d the spacing between units in a column, v0 the speed of a single soldier. \"The target values are T_open = 1 s and T_close = 3 s. Tune w, d, and v0 together to reach them.\"","§10.5: v0 = 2 cells per second. The document gives no value for w or d; the targets need w + d = 6 cells. §23 lists 1 s and 3 s as provisional."],
+why:"The closing time decides how closely an enemy can follow a sortie through the gate before it shuts.",
+o:[["The closing time of 3 s is the number to tune, and opening is a third of it; w and d are not used","Gates close in 3 s and open in 1 s whatever the wall thickness and unit spacing."],
+["w and d get values, and both times are computed from them","w + d must be 6 cells for 3 s. A change of wall thickness or unit spacing changes the gate times."],
+["Opening and closing times are two separate numbers","Testing can change one without the other; the ratio of 3 is no longer a rule."]],
+rw:"It keeps the relation of §5.5 with the fewest numbers and does not tie gates to a wall thickness the document does not state."},
+{id:"WT-05",t:"Do underground walls get the wall discount on their depth cost?",src:"Q-GEN-006; §5.2, §5.3",
+gdd:["§5.2: a wall costs β times the tower cost at the same height, with 0 < β < 1. §5.3 and §23: a wall extended D levels deep costs C(e^(D/a) − 1) on top of its surface cost, \"on the same curve as tower height (§4.2)\". Neither says whether β multiplies the depth cost."],
+why:"It decides how expensive protection against tunnels is compared with height against ladders.",
+o:[["The depth cost is the full tower curve, without β","One level of depth costs more than one level of height of the same wall, by the factor 1/β; deep walls are rare and protect only key places."],
+["The depth cost is β times the curve","A level of depth costs the same as a level of height; walling against tunnels is as cheap as walling against climbing."]],
+rw:"It is what §5.3 writes, and §5.3 states the intended result: \"deep walls are possible but expensive\"."},
+{id:"WT-06",t:"How many workers can build or repair one structure at once?",src:"GD-06; §9.1, §16, §5.7",
+gdd:["§9.1: workers construct buildings and repair structures. §16 lists the building types. For 16 of them the document gives no cost, construction time or footprint, and no rule says how many workers can work on one structure. (Costs and times will get starting numbers for testing.)","§5.7: a breach takes twice as long to repair as it took to make."],
+why:"It decides whether a player can put many workers on an urgent wall or tower, for example to close a gap before an attack arrives.",
+o:[["Any number, at most one per cell next to the structure; the time divides by the number of workers. Breach repair keeps its own time rule of §5.7","More workers build faster, up to the space around the structure; large structures can take more workers."],
+["Up to 4 workers per structure, time divided by their number","Building speed is capped; many structures at once need many groups of workers."],
+["Each further worker adds less: n workers build √n times as fast as one","Rushing a building with many workers is possible but wasteful."]],
+rw:"It limits workers by physical space, not by a fixed number, in line with §2.1."}
+]},
+{a:"Units and combat",qs:[
+{id:"UC-01",t:"Do all three soldier types have 100 hit points and deal 10 damage per second?",src:"Q-GEN-007; §5.7, §7.6, §10.2, §10.10, §23",
+gdd:["§23 row \"Soldier hit points and damage, reference values\": 100 hit points, 10 damage per second, provisional. §5.7 uses them in an example (\"Example with soldiers of 100 hit points dealing 10 damage per second\") and to set wall hit points; §7.6 and §10.10 use the same numbers.","No section states them as a rule or says whether Melee, Ranged and Magic soldiers have the same numbers. §10.2: \"Every rule treats the three types the same way.\""],
+why:"Every fight table, the wall hit points, the flooding deaths and the mutant table were computed with these numbers.",
+o:[["Every soldier of every type has 100 hit points and deals 10 damage per second, as a starting value that testing can change; types differ only by resistance (§10.2)","The examples of §5.7, §7.6 and §10.10 hold exactly; for example a single soldier dies 17 s after water reaches it."],
+["They are reference values only; each type gets its own hit points and damage","The examples hold only for a soldier with the reference values; six more numbers are needed, and the symmetry rule of §10.2 limits what they can be."]],
+rw:"The symmetry rule of §10.2 already requires equal numbers, and every table assumes them."},
+{id:"UC-02",t:"How does a unit's damage reach its target?",src:"GD-04 (hits, projectiles, misses); §5.7, §10.2, §15.2",
+gdd:["Soldiers deal \"10 damage per second\" (§5.7, §23). §10.2 computes fights as an even exchange: the larger unit fires first for 0.2 s per soldier of difference, and the closest small-beats-large fights are won by 0.217 s. §15.2 lists \"projectile positions\" among the state a rewind restores.","Not stated: whether damage arrives continuously or in separate hits, the time between hits, how fast a projectile flies, and whether it can miss."],
+why:"The win and loss tables of §10.3 were computed for damage that flows evenly. Separate hits or misses can turn the closest fights the other way.",
+o:[["Damage flows evenly: every tick (1/20 s) each attack deals its share, 0.5 damage at 10 per second; shots and whip strikes are drawn for show and cannot miss","All fight tables hold exactly. \"Projectile positions\" is removed from §15.2, because projectiles become pictures only."],
+["One hit of 10 damage every second, landing at once","Fights look clearer, but which unit hits first can decide close fights; the margins of §10.2 no longer hold."],
+["Projectiles fly at a set speed and can miss a target that moves out of their path","Moving units can avoid damage; fight results depend on movement and the tables become approximate."]],
+rw:"It keeps the fight model of §10.2 and §10.3 exact, which the intelligence recommendation (§10.7) also relies on."},
+{id:"UC-03",t:"What does a soldier do on its own when an enemy comes near?",src:"GD-29 (soldier part), GD-04 (target choice, pursuit); Part 0 decision 6",
+gdd:["Your decision of 2026-12-07: the behaviour of a player's own units without further orders includes \"the soldiers fighting and targeting\".","The document does not say which enemy a unit attacks when several are in range, whether a unit chases an enemy that moves away, or what an idle soldier does when an enemy comes into sight. A tower fires the attacks of its top unit (§4.5)."],
+why:"It decides how many orders a player must give by hand in a fight, and whether units can be lured away from a position.",
+o:[["An idle soldier attacks enemies in its range; it picks the one it beats with the most hit points kept (§10.3), then the nearest; it follows an enemy that moves away up to its sight radius from where it stood, then returns. A tower's top unit picks targets the same way. A player can set a unit to \"hold position\", which only fires at enemies in range","Units fight sensibly without orders and cannot be lured far; the fight model helps choose targets."],
+["Picks the nearest enemy and follows it until it is out of sight","Simple and aggressive; a few fast units can pull an army away."],
+["Holds position always: fires at enemies in range and never moves without an order","Nothing moves on its own; the player directs every chase."]],
+rw:"It uses the fight model the game already has, keeps units near where the player put them, and still lets the player hold them still."},
+{id:"UC-04",t:"How much open ground does a unit take, and do units block each other there?",src:"GD-03; §5.1, §5.7, §6.1, §18.2",
+gdd:["§5.1: a wall top is one unit wide; units of the same team pass each other on it, enemy units block each other. §5.7: a breach is one unit wide, and one defending unit standing in it blocks it. §6.1: a tunnel's width is the number of units that can stand side by side in it; workers pass each other in any tunnel.","A cell is about 1.4 m wide (§3.2); figures are 1.28 to 3 levels tall (§18.2). Nothing is said about open ground."],
+why:"It decides whether a line of units can hold a valley or a gap between buildings, and how tightly an army can gather.",
+o:[["Each unit stands on one cell, whatever its size; own and allied units pass each other, enemy units block each other, as on wall tops","A line of units can hold a narrow pass; the same rule applies everywhere."],
+["Units never block on open ground; they block only on wall tops, in breaches, gates and tunnels","Armies can gather on one spot; terrain alone shapes movement in the open."],
+["Units take cells by size: 1 cell up to 3 soldiers, 2 × 2 cells from 4 soldiers","Large units cannot use 1-cell passes; tunnel width then counts cells, not units."]],
+rw:"It extends the wall-top and breach rules that the document already states to all ground."},
+{id:"UC-05",t:"From which level is height counted for sight, and how far does a unit see in a tunnel?",src:"GD-12, C1, C4 (tunnel sight), PP0-07 finding 3; §3.1, §4.3, §10.6",
+gdd:["§10.6: an observer sees R0 + h cells, where h is its \"elevation in levels above the map's base ground level: terrain height plus the height of the tower level or wall top it stands on.\" §4.3 uses the same h for tower range (6 + h). §3.1: level 0 is the nominal ground surface; the document does not say that this is the base ground level.","With level 0 as base, a worker standing in a pit at level −6 sees 5 + (−6) = −1 cells. §10.6: \"An underground observer sees along open tunnel only\", with no distance given."],
+why:"It decides how far units see from valleys, pits and tunnels, and so how easily an underground force is found.",
+o:[["Height counts from level 0, and never below 0: a unit below level 0 sees its base radius R0. Underground, a unit sees along open tunnel out to R0 (workers 5, spies 10, soldiers 6 to 8)","Hills add sight and valleys never remove it; a tunnel guard sees an approaching raid at normal distance."],
+["Height counts from level 0 and can be negative, with at least 1 cell of sight","Valleys and pits blind units; an army in a deep trench sees almost nothing."],
+["Height counts from the lowest level, −7, so every observer gains 7","Every sight and range number in the document rises by 7: a tower at height 0 shoots 13 cells. Every table changes."]],
+rw:"It changes no existing number above ground and removes the negative radius."},
+{id:"UC-06",t:"How does the player choose between a ladder and an attack on the wall?",src:"GD-21; §5.6, §5.7",
+gdd:["§5.6: \"A brute converts into a ladder as soon as it reaches an enemy wall segment, with no delay.\" §5.7: siege brutes also break wall segments. The document does not say which order makes a brute attack the wall instead of becoming a ladder."],
+why:"Without a clear order, a brute sent to break a wall could turn into a ladder by itself, or the reverse.",
+o:[["A brute that reaches an enemy wall on a move order becomes a ladder, as §5.6 says; an attack order on the wall makes it attack instead; a ladder becomes a brute again on a \"stand down\" order once no unit is on it","§5.6 holds as written; one order changes the brute's use."],
+["A brute becomes a ladder only on an explicit \"raise ladder\" order at the wall","No ladders by accident; one more order for every escalade."],
+["Each brute has a setting, ladder or breaker, chosen before it reaches the wall","The player sets the plan in advance; changing it at the wall needs the setting changed."]],
+rw:"It keeps §5.6 unchanged and uses the attack order a player gives anyway."},
+{id:"UC-07",t:"How many hit points do workers and spies have, and do they fight?",src:"GD-05; §9.1, §12.1, §12.2",
+gdd:["Workers and spies can be attacked. §12.2: \"Provisionally, a spy deals double damage to spies in its own zone and half damage to spies in the enemy's zone.\" §12.1: spies are \"specialized infiltration units rather than ordinary frontline combat units.\"","The document gives no hit points for workers or spies, no base damage for a spy, and no rule on whether workers fight."],
+why:"It decides how quickly a raid kills an economy, and whether a spy can kill enemy soldiers.",
+o:[["Workers have 50 hit points and do not fight. Spies have 100 hit points and attack only other spies, at 10 damage per second, doubled or halved by zone (§12.2)","A soldier kills a worker in 5 s, so raids on workers are strong. Spies stay infiltrators, as §12.1 says."],
+["As A, but spies can attack any unit at 10 damage per second with no damage type","A spy inside a base can also kill workers or weakened soldiers."],
+["Workers and spies have 100 hit points; workers fight back at 2 damage per second","Workers survive raids longer and can defend themselves a little."]],
+rw:"It fits §12.1's description of spies and keeps workers clearly weaker than soldiers."},
+{id:"UC-08",t:"Which resources does a soldier or a worker cost?",src:"Q-GEN-016; §5.6, §11.1, §11.2, §21",
+gdd:["§5.6: \"A siege brute costs timber on top of the food cost of its soldiers.\" §11.2: brutes \"cost timber on top of food\". §21 lists \"resource cost and production time of workers and of each soldier type (§11.1)\" as open; §11.1 states no cost and does not mention workers. Food is the only resource named."],
+why:"It decides what limits the size of an army: farms alone, or also mines and forests.",
+o:[["Soldiers and workers cost food only","Farms limit army size; metal and timber go to buildings, gliders and siege brutes. The amounts get starting numbers later."],
+["Soldiers cost food and a second resource that depends on their type","Each type needs its own supply; a player who loses a mine can still produce some types. Three more numbers are needed, and the symmetry rule of §10.2 must still hold."]],
+rw:"It is what §5.6 and §11.2 imply."}
+]},
+{a:"Economy",qs:[
+{id:"EC-01",t:"Which research items exist besides those already listed, and what must be researched first?",src:"D5 (§21), GD-07; §8.3, §8.6, §11.3",
+gdd:["§11.3: the research tree holds one item per building type, subterranean building, the three farming methods, and the forestry items (fertilization, irrigation, orchard seed, clones, slash and burn); §12 adds the spy abilities and §10.7 intelligence. Each granary and each mine adds a parallel research slot for its resource.","§8.3: \"Agricultural items beyond the three farming methods are open (§21) … no research makes one replace another.\" §8.6: \"Mining items are open (§21).\" The cost, duration and order of research items are not given."],
+why:"Without food and metal items, the research slots that granaries and mines add have almost nothing to research. The list also sets how long a player keeps improving during a match.",
+o:[["A short list that mirrors forestry, each item researched once: food — irrigated fields (farms beside channel water yield 30% more), improved seed (farms yield 20% more); stone and metal — faster mining (mining a cube takes 30% less time), prospecting (cells within 2 cells of any open cell in sight show their material). Building types need only the combining center first; each production item needs its resource building","Water links to farming as it does to forestry; prospecting gives an answer to hidden geology (§18.5). All three farming methods gain equally."],
+["No further items","Less to learn; granary and mine slots matter only for the farming methods and building types."],
+["As A, plus repeatable improvements whose cost rises by the factor e (2.72) for each level","No upper limit (§2.1); long matches end with much stronger economies."]],
+rw:"It gives each resource slot a use, follows the pattern of the forestry items, and adds no fixed cap."},
+{id:"EC-02",t:"How large is a farm, who works it, and how far from a granary can it be?",src:"GD-08, C4 (Y_max); §8.2, §8.3",
+gdd:["§8.2: \"Each farm cell has a fertility F … A farm's yield is Y = Y_max · m · F, where Y_max is the yield of a standard farm on fresh land.\" §8.3: farms are worked from a granary.","The document gives no value for Y_max (it is missing from §23), no farm size, no number of workers per farm, and no limit on the distance from the granary."],
+why:"It decides how much land and how many workers food needs, and how far out a player must spread farms that raiders can reach.",
+o:[["A farm is any field of cells the player draws within 10 cells of a granary; one worker tends up to 4 cells; Y_max is a yield per cell that gets a starting number in testing","Food grows with land and workers; farms cluster around granaries, which become places to defend."],
+["A farm is a fixed 3 × 3 field with one worker, at any distance; food goes to the nearest granary","Simple to place; distant farms cost carrying time instead."],
+["Farm cells grow food without workers; workers only harvest and carry","Land is what limits food; fewer workers are needed for farming."]],
+rw:"It ties farms to granaries, as §8.3 says, and lets the yield scale per cell, which fertility already does."},
+{id:"EC-03",t:"Is a deposit one cube or many, and how much does a worker carry per trip?",src:"GD-09; §6.2, §8.1, §8.5",
+gdd:["§6.2: \"A worker carries one cube at a time\"; mining one cube of stone, ore or crystal takes much longer than digging a cube of soil. §8.5: \"A deposit at level −d holds S0 · 2^d, so one at −7 holds 128 times a surface deposit.\"","Not stated: whether S0 · 2^d is the content of one cube or of a group of cubes; how much food or timber a worker carries per trip; how fast a worker gathers each resource."],
+why:"It decides whether deep mining pays out in large single trips or lasts longer, and how much hauling distance matters.",
+o:[["A deposit is a group of cubes; every mined cube yields the same fixed load; deeper deposits have more cubes. Food and timber also travel in loads of that size, one per trip","Hauling costs the same per unit of resource everywhere; a deep deposit lasts longer instead of paying faster."],
+["A deposit is one cube that holds S0 · 2^d; a worker brings all of it in one trip, and mining it takes longer in proportion","A cube at −7 brings 128 times a surface cube in one trip; hauling distance hardly matters for deep mining."]],
+rw:"It keeps \"one cube per trip\" meaning the same amount for every resource, so carrying and human chains (§6.2) work the same everywhere."},
+{id:"EC-04",t:"What do workers do on their own?",src:"GD-29 (worker part); Part 0 decision 6; §6.3, §8.1, §8.4, §18.9",
+gdd:["Your decision of 2026-12-07: \"having the workers build the walls after I lay them out and farming the land and depositing resources in storage\" without further orders.","The document gives parts: workers choose the spoil site (§6.3), carry what they gather to the nearest building that stores it and go on to the next if it is full (§8.1), plant trees outward from the lumber mill (§8.4); Shift adds a drawn shape to the end of the worker queue (§18.9). Not stated: which worker takes which job, in which order, what a worker does when its job is blocked or finished, and whether gathering repeats."],
+why:"It decides how many orders a player must give to keep an economy and its building work running.",
+o:[["Jobs are done in the order queued; an idle worker takes the nearest open job; gathering and farming repeat until the source is empty, then the worker moves to the nearest source of the same resource it can see; a blocked job is set aside and tried again every 10 s while the worker does the next one; a worker under attack runs to the nearest tower or city center","The economy runs on its own between orders; raids scatter workers instead of killing them in place."],
+["Workers act only on direct orders; idle workers wait, and the interface lists them","Full control, many more orders."],
+["The player sets a priority for each kind of work (build, dig, each resource), and workers fill jobs by priority","Control by priorities instead of single orders."]],
+rw:"It matches what you described in decision 6 and the parts the document already gives."},
+{id:"EC-05",t:"How do resources traded between two players get from one market to the other?",src:"GD-22, C5; §2.2, §8.8",
+gdd:["§8.8: \"Two players who each have a market can make trade deals with each other: any exchange of resources both agree to. A deal between players has no slippage.\"","§2.2: \"No mechanic turns a physical consequence into an abstract counter without a stated reason.\" The document does not say whether traded resources are carried or appear at once, or how a deal is offered and accepted."],
+why:"If goods travel, trade depends on safe routes and can be raided; if they appear at once, distance and danger do not matter.",
+o:[["Workers carry them: each side's goods leave its market with its own workers, who walk, or float in channels, to the other market; the deal is complete when they arrive; carriers can be attacked and drop their loads. Offers are made and accepted in a trade window","Trade uses the existing worker and channel rules (§7.3) and can be raided, in line with §2.2."],
+["Goods move at once; the stated reason is that markets trade by credit","Simplest; distance and danger do not matter."],
+["Goods arrive after 1 s per cell of distance between the markets and cannot be attacked","Distance matters, raids do not."]],
+rw:"It follows §2.2 and makes channels and safe routes matter for trade as they do for logistics."}
+]},
+{a:"Spies",qs:[
+{id:"SP-01",t:"Are there more ways to discover a spy?",src:"D6 (§21); §12.2",
+gdd:["§12.2: a spy in detection mode inspects people one by one and recognises any spy it inspects; a spy recognises any spy within one cell; a spy sees every enemy spy in its sight that is converting a unit or building; a worker that ignores orders is a sign of a spy whose enemy control is off. A cloaked spy is invisible to all of these. \"Whether there are further ways to detect spies is open (§21).\""],
+why:"It decides whether a player without spies has any defence against them, and whether a spy attack can be answered.",
+o:[["Seeing a spy act unlike a worker reveals it: any of your units that sees an enemy spy phase through a solid, set a charge or attack is shown that spy as a spy for 30 s","Careless spies are caught by anyone; careful spies, and cloaked ones, are still found only by spies."],
+["No further ways","Only spies find spies; a player who has none cannot defend against them."],
+["A researched roll call at a city center: for 10 s every worker in your zone is checked, and spies among them are revealed; it can be used once every 3 minutes","A regular sweep; spies must leave or cloak before a roll call."]],
+rw:"It follows from what a player sees (§2.2) and still leaves careful spies hard to find."},
+{id:"SP-02",t:"Do spies count toward the population cap, and what do they cost?",src:"GD-23; §9.2, §12.1, §12.2",
+gdd:["§9.2: \"Every soldier and worker counts as one toward the population cap.\" §12.1: the maximum spy population is three, and a combo spy counts as its number of spies toward that cap; spies are trained at the university.","§12.2: each new spy costs one time crystal per researched ability \"on top of its other resources\". The other resources and the training time are not given, nor whether spies count toward the population cap."],
+why:"It decides how early a player can afford spies and whether they compete with soldiers for housing.",
+o:[["Each spy counts 1 toward the population cap and costs and trains like one soldier (food), plus its crystals","Spies take a place a soldier could fill; their own cap of 3 still applies."],
+["Spies do not count toward the population cap; their cap of 3 is their only limit","Spies are always affordable in housing."],
+["Each spy counts 1 and costs twice a soldier, plus its crystals","Spies arrive later in a match and losing one costs more."]],
+rw:"It treats spies like every other unit and needs no new numbers."}
+]},
+{a:"Gliders",qs:[
+{id:"GL-01",t:"How fast does a glider fly?",src:"GD-10, C4 (v_g or T); §13.2, §13.3",
+gdd:["§13.2: a glider stays at each altitude for a time T, \"exactly the time a glider takes to fly the map's longer side\", then drops one level. §13.3: v_g · T equals the map's longer side. From flat ground a tower of height H gives H + 1 segments.","Neither the glider speed v_g nor T has a value, and §23 lists neither. One fixes the other for each map."],
+why:"The speed sets how quickly an air raid arrives and how long a glider stays in range of towers.",
+o:[["4 cells per second, twice walking speed","On a 200-cell map T is 50 s; from a 7-level tower a glider can stay up 400 s. An air raid arrives twice as fast as one on foot."],
+["2 cells per second, walking speed","T is 100 s on a 200-cell map; gliders save no time, they only cross walls."],
+["8 cells per second","T is 25 s on a 200-cell map; raids arrive four times as fast as on foot, with little time to react."]],
+rw:"Gliders gain a clear speed advantage without leaving defenders too little time to see them coming."},
+{id:"GL-02",t:"What does a tower's hit do to a glider?",src:"GD-11; §13.5, §14.1, §14.2",
+gdd:["§14.1: towers can shoot at gliders flying at or below the elevation of the tower's top; §14.2 lists the conditions. §13.5: a glider that hits a wall falls, its unit takes fall damage for each level (5% of maximum hit points per level, §10.5), and the glider is ruined.","The document does not say what a tower's hit does: whether the glider has hit points, whether the carried unit takes the damage, and what happens when the glider is destroyed in flight."],
+why:"It decides whether anti-air towers can stop a large unit in the air or only scratch it.",
+o:[["A glider has 100 hit points, whatever the unit it carries; tower fire hits the glider; at 0 it is ruined and the unit falls to the ground below, taking fall damage","Shooting down a glider high up kills its unit (a fall of 20 levels or more kills); towers threaten any unit in the air."],
+["The glider has no hit points; tower fire hits the unit it carries by the normal rules; if the unit dies the glider falls as scrap","A large unit flies over towers with little risk; anti-air matters mostly against small units."],
+["Any hit ruins the glider at once, and the unit falls","Gliders are usable only above tower height; every tower in range brings them down."]],
+rw:"It makes anti-air (§14) matter against every unit size and uses the existing fall rule."}
+]},
+{a:"Time and rewind",qs:[
+{id:"TR-01",t:"Are there other sources of time crystals, and does any source grow back?",src:"D2 (§21); §15.5, §8.1",
+gdd:["§15.5: time crystal outcroppings are the first source; workers gather them with no building and no research. Time crystal also occurs underground and is mined there. \"These are the only sources. Whether any further source exists, such as a map objective or a crystal-producing structure, and whether any source regrows, is open (§21).\""],
+why:"The number of crystals in a match decides how often players rewind, and whether rewinds are still possible late in a match of 1.5 to 3 hours.",
+o:[["No further sources; outcroppings grow back slowly, one crystal every 30 s while no worker is gathering there; underground crystal does not grow back","Rewinds remain possible through a long match; outcroppings become places worth holding."],
+["No further sources and no regrowth","Crystals are finite; rewinds become rare late in a match."],
+["Add a map objective: a crystal spring near the map's centre that adds crystals to whoever holds the ground around it","A place to fight over; rewinds go to whoever controls the centre."]],
+rw:"It keeps crystals scarce but lets rewinds remain part of a long match, without a new kind of structure."},
+{id:"TR-02",t:"Does the rewind pause end early, and how often may a player ask for a rewind?",src:"GD-25; §15.4",
+gdd:["§15.4: \"A player requests a rewind of X seconds and pays X crystals. The game pauses for up to 5 s, and every opponent sees the request.\" During the pause other players can only counter it. The document does not say whether the pause ends once everyone has answered, or how often one player may request. A request of 1 second costs 1 crystal and stops the match for every player for up to 5 s."],
+why:"Without a limit, a player can stop the match every few seconds for 1 crystal each.",
+o:[["The pause ends as soon as every opponent has answered (counter or pass); a player may make a new request only 30 s after their previous one","Pauses are short when nobody counters, and nobody can stop the match repeatedly."],
+["The pause always lasts the full 5 s; crystals are the only limit","Opponents always get 5 s to think; cheap requests can interrupt the match often."],
+["The pause ends early as in A; no limit on how often","Short pauses, but repeated cheap requests are still possible."]],
+rw:"It keeps the match moving and stops cheap requests from being used to interrupt it."}
+]},
+{a:"Match setup and players",qs:[
+{id:"MS-01",t:"Do teams exist, and what do teammates share?",src:"GD-18, C2, glossary disagreement 9; §2.5, §5.1, §5.8, §15.2, §15.4",
+gdd:["§5.8: \"A match has 2 to 8 players.\" §5.1: \"Units of the same team pass each other\" on a wall top. §2.5, §6.4, §13.8 and §15.2 say \"both players\", which fits two players only. §15.4: every opponent may cancel requested rewind seconds.","The document does not say whether teams exist, or what teammates share: sight, victory, zone, and who may counter an ally's rewind."],
+why:"It decides whether matches of 3 to 8 players are only free-for-all, or can be 2 against 2 and the like.",
+o:[["Teams are a setup option. Teammates share sight, cannot harm each other, pass each other on wall tops and in breaches, and win together; each keeps its own zone, economy and crystals. Only opponents may counter a rewind","2-against-2 and larger team matches become possible; each player still builds and defends its own base."],
+["No teams: every player plays against every other; \"same team\" in §5.1 means the same player","Only free-for-all matches; simpler rules."],
+["Teams as in A, and teammates also share their zone of control and can build in each other's","Allies can build one joint fortress."]],
+rw:"It makes \"same team\" in §5.1 meaningful with the fewest shared systems."},
+{id:"MS-02",t:"What does each player start with?",src:"GD-01; §5.8, §8.1, §10.6, §11.3",
+gdd:["§10.6 mentions \"the player's starting units and structures\". §8.1: \"Players start with no resource stock.\" §11.3: the city center is the only building that needs no research.","Not stated: whether a player starts with a city center, how many workers, how many crystals, and how far apart players start."],
+why:"The start decides the first minutes of every match and how soon the first fight can happen.",
+o:[["One city center and 5 workers; no resources and no crystals; start points equally far from each other, at least 60 cells apart","The first minutes are gathering from wild sources (§8.1); the first research happens at the city center as §11.3 describes."],
+["5 workers and enough resources to build one city center where the player chooses","Players choose their base site; the first minute is spent building."],
+["One city center, 10 workers and one soldier of each type","A faster start; early raids are possible."]],
+rw:"It fits \"no resource stock\" in §8.1 and lets the research order of §11.3 start at once."},
+{id:"MS-03",t:"How is a player who has no time tower eliminated, and does capture eliminate?",src:"GD-17; §5.8",
+gdd:["§5.8: \"A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy.\" Capture: \"An enemy who builds both a city center and a time tower inside the walls of a player who has neither takes control of all that player's remaining buildings and infrastructure.\" The other victory condition, Annihilation, eliminates a player whose every unit and building is destroyed.","Not stated: how a player who never built a time tower is eliminated under the Standard condition, and whether a captured player is eliminated."],
+why:"Without a rule, a player who never builds a time tower cannot be beaten under the Standard condition.",
+o:[["A player who has no time tower is eliminated when an enemy builds a time tower on the ruins of its last city center; capture also eliminates the captured player","The same race as for a time tower; every player can be eliminated."],
+["A player with no city center and no time tower is eliminated after 3 minutes unless it builds one; capture also eliminates","A clear end; a beaten player gets one short chance to rebuild."],
+["Such a player is eliminated only when every unit and building is destroyed, as under Annihilation","A player without a time tower is hard to finish; matches can last long."]],
+rw:"It reuses the existing victory action, building a time tower on ruins, for every player."},
+{id:"MS-04",t:"May a player who already has a time tower build one on an enemy's ruins?",src:"Glossary disagreement 7; §5.8, §15.7",
+gdd:["§15.7: \"Each player has at most one time tower.\" §5.8 and §15.7: a player eliminates an enemy by building a time tower on the ruins of the enemy's time tower, and captures by building a city center and a time tower inside another player's walls.","The document does not say the builder must have no time tower; a builder who has one would then have two."],
+why:"Normally the attacker already has a time tower, so this decides how an elimination is carried out.",
+o:[["Yes; building on the ruins moves the builder's time tower: when the new one is complete, the old one is dismantled and its crystals move to the new one","The rule of one time tower holds. If the attacker's home zone was anchored only by the old tower, that zone now needs a city center."],
+["Yes; the builder may keep two time towers; the limit of one applies only to building on clear ground","Simple, but crystal storage, mutant targets (§10.10) and zones must handle two towers."],
+["No; only a player without a time tower may build one, so an attacker must first dismantle its own","Eliminating an enemy costs the attacker its rewind supply for a while."]],
+rw:"It keeps the one-tower rule that crystal storage, mutants and spies rely on."},
+{id:"MS-05",t:"What happens to an eliminated player's buildings, stocks and gliders?",src:"GD-26; §5.8, §15.7",
+gdd:["§5.8: \"When a player is eliminated, that player's units stay on the map as neutral units that defend themselves when attacked. Spies convert them faster than other units.\" §15.7: the eliminator wins the crystals in the time tower's ruins.","Not stated: what happens to the eliminated player's buildings, stored resources and stored gliders."],
+why:"In matches of 3 or more players, the remains of an eliminated player can decide who gains from the elimination.",
+o:[["Buildings stay standing as neutral structures that nobody controls; any player can recycle them (63% of their stone and metal) or take one over by spy conversion; stocks and gliders stay inside and pass to whoever takes the building","The remains are a prize that every player can compete for."],
+["Buildings collapse into ruins at once; stored resources are lost; gliders become scrap","A clean map; nobody gains much beyond recycling."],
+["Everything passes to the player who eliminated them","A strong reward for eliminating; the leader grows faster in matches of 3 or more."]],
+rw:"It treats buildings like the neutral units of §5.8 and gives every player a chance at them."},
+{id:"MS-06",t:"Which match speeds are offered?",src:"D3 (§21); §5.8",
+gdd:["§5.8: match setup offers a speed that scales every economic and construction timer together (fertility, tree growth, digging, mining, building, production). The default speed suits matches of 1.5 to 3 hours. \"Faster speeds divide those timers by a fixed factor. Combat, movement, and crystal costs are the same at every speed. The speeds offered and their factors are open (§21).\""],
+why:"It decides whether shorter matches are possible, for example an evening game.",
+o:[["Three speeds: Standard (1×), Fast (2×), Very fast (4×); the factors are tested in automated matches","A range from long matches to short ones; each factor can be adjusted after measured match lengths."],
+["Two speeds: Standard and Fast (3×)","Fewer choices; one short format."],
+["Any factor from 1× to 4× in steps of 0.5","Full freedom; players must agree on a value."]],
+rw:"It offers clearly different match lengths and keeps the choice simple."},
+{id:"MS-07",t:"How are maps made, and how small can a map be?",src:"D4 (§21, map generation and smallest map); §3.2, §7.1, §9.2",
+gdd:["§3.2: a map's width and height are set independently, at match setup or by the map generator. \"The smallest and largest sizes are open (§21): the largest is set by measured server speed and memory.\" §7.1: whether a map's water is scarce or abundant is a map trait. §21 lists map generation as open.","(The largest size waits for speed measurements and is not asked here.)"],
+why:"It decides how fair starting areas are and what kinds of matches are possible.",
+o:[["Generated maps, symmetric so every start area has the same terrain, wild sources and water; smallest 128 cells per side; a map can be made again from its number","Fair starts; a good map can be shared and replayed."],
+["Generated maps balanced by value but not symmetric","Maps look natural and vary more; starts are less exactly equal."],
+["Hand-made maps only at first","Every map is designed and tested; fewer maps."]],
+rw:"Symmetric generation gives equal starts for 2 to 8 players without hand work."},
+{id:"MS-08",t:"How large a population should a map's stone allow?",src:"D4 (§21, total stone); §9.2",
+gdd:["§9.2: \"The map's total stone sets the largest possible population, so map generation (§21) sets it too, and the server's performance must be designed for that number.\" Towers house population and are built of stone, as are walls; a player splits its stone between towers and walls."],
+why:"It sets the largest armies in a match and how much stone is left for walls.",
+o:[["Enough stone for about 200 population per player if spent only on towers","About 1,600 units at most with 8 players, close to the 2,000 units the speed test uses; walls compete with housing."],
+["About 100 per player","Smaller armies and shorter walls; stone runs out earlier."],
+["About 400 per player","Large armies and long walls; the server must handle about 3,200 units."]],
+rw:"It stays within the unit count the planned speed test measures."},
+{id:"MS-09",t:"Can a player surrender, pause, or send messages?",src:"GD-28",
+gdd:["The document says nothing about surrender, pausing by a player, or messages between players. Its only pause is the one of up to 5 s at a rewind request (§15.4)."],
+why:"These decide how a lost match ends and how players can talk or make deals (§8.8).",
+o:[["Surrender is allowed and counts as elimination; in a match with more than one human, each player may pause 3 times for up to 60 s and any player can resume; text messages to all players or to teammates","Matches end cleanly; short interruptions are possible; deals can be agreed in words."],
+["Surrender and messages as in A; no pausing in matches between humans","No interruptions; a player who must leave surrenders."],
+["Surrender only; no pause and no messages","Trade deals (§8.8) must be agreed without words."]],
+rw:"Trade deals (§8.8) need a way to talk, and surrender ends a lost match without waiting."}
+]},
+{a:"Interface",qs:[
+{id:"UI-01",t:"Which orders can a player give to units?",src:"GD-27; §5.1, §5.5, §10.8, §12.2, §13.9, §18.9",
+gdd:["The document mentions patrolling once (§5.1). Other orders appear in their rules: open and close a gate (§5.5), merge and split (§10.8), detection mode and enemy control for spies (§12.2), the glider land command (§13.9), and drawing walls, tunnels, digging and filling (§18.9). No list of orders exists."],
+why:"The list decides what a player can tell units to do, and every panel and computer player is built on it.",
+o:[["Move, attack (unit or structure), attack-move, patrol, hold position, stop, gather, build, dig, fill, repair, recycle, enter (tower or building), leave, launch glider, land, merge, split, rally point for new units, plus the special orders already in the rules","A full set as strategy players expect."],
+["Only move, attack, stop, gather, build, dig and fill, plus the special orders already in the rules","Fewer buttons; patrols and holds need repeated orders."],
+["As A, plus formations for groups","Groups keep their shape while moving; more to learn."]],
+rw:"It covers every action the rules describe and the usual orders of the genre."},
+{id:"UI-02",t:"Which keys select control groups?",src:"T2 (§21); §18.5",
+gdd:["§18.5: the number keys 1 to 7 cut the view at level −1 to −7, holding U with 1 to 7 cuts at +1 to +7, and 0 returns to the surface. \"Every key is rebindable. The number keys are taken by level views, so control groups need other default keys (§21).\""],
+why:"Control groups are pressed many times a minute; their keys decide how quickly a player moves between armies.",
+o:[["F1 to F8 select groups, and Ctrl with F1 to F8 assigns them","Level views keep the number keys as §18.5 says; groups are one key away."],
+["Number keys for groups, as in most strategy games; level views move to F1 to F7, with Shift for levels above ground","Familiar for players of other games; §18.5 changes."],
+["Groups on the number pad","Works on full keyboards only; many laptops have no number pad."]],
+rw:"It keeps §18.5 unchanged, and players can change any key."}
+]}
+];
+/* Small wording points: one choice each, the first option is recommended and preselected. */
+const SMALL={a:"Small wording points",qs:[
+{id:"SW-01",t:"Ladder climbing speed: fixed as the hill speed?",src:"Q-GEN-001; §5.6, §10.5, §23",say:"§23 calls it settled; §5.6 says all its timings are provisional and defines climbing as the hill speed (90% up, 110% down).",o:["Settled: always equal to the hill speed","Provisional: can be tuned apart from hills"]},
+{id:"SW-02",t:"Sluice discharge coefficient: exactly 0.6?",src:"Q-GEN-002; §7.8, §23",say:"§7.8 writes \"about 0.6\"; §23 writes 0.6, settled.",o:["Exactly 0.6","Provisional near 0.6"]},
+{id:"SW-03",t:"Ducking speed: the formula or the rounded percentages?",src:"Q-GEN-003; §5.5, §23",say:"§5.5 gives v0·e^(−k), \"about 37%\" and \"about 14%\"; §23 gives 37% and 14%. The formula gives 36.79% and 13.53%.",o:["The formula is the rule; 37% and 14% are rounded results","Exactly 37% and 14%"]},
+{id:"SW-04",t:"Surface deposit size S0: given a starting number now?",src:"Q-GEN-004, glossary disagreement 2; §8.5, §21, §23",say:"§8.5 calls S0 provisional and gives no value; §23 and §21 call it open.",o:["Give S0 a starting number now, changed later by testing","Leave S0 open until testing"]},
+{id:"SW-05",t:"Which section states the hit points of a sluice?",src:"Q-GEN-005; §5.7, §7.8, §21, §23",say:"§23 cites §5.7 only; §21 cites §5.7 and §7.8. No effect in play.",o:["§7.8 states them; §23 cites both sections","§5.7 states them for every structure"]},
+{id:"SW-06",t:"Gravity g in the sluice formula: a number of its own?",src:"Q-GEN-008; §7.8",say:"§7.8 uses g in Q = C_d·A·√(2g·Δh) and gives no value. No effect in play.",o:["g gets its own starting value in game units, and a row in §23","Combine g and C_d into one flow number"]},
+{id:"SW-07",t:"Add the tree growth exponent 3 to the number table of §23?",src:"Q-GEN-009; §8.4, §23",say:"§8.4 uses the exponent 3 in the growth curve; §23 has no row for it. No effect in play.",o:["Add the row \"Tree growth curve exponent, 3, settled, §8.4\"","Leave §23 as it is"]},
+{id:"SW-08",t:"Add \"2 to 8 players\" to the number table of §23?",src:"Q-GEN-010; §5.8, §23",say:"§5.8 states 2 to 8 players; §23 has no row. No effect in play.",o:["Add the row \"Players in a match, 2 to 8, settled, §5.8\"","Leave §23 as it is"]},
+{id:"SW-09",t:"Permaculture timber: is \"every 15 minutes\" fixed?",src:"Q-GEN-012; §8.2, §23",say:"§8.2 states the interval without reservation; §23 marks the whole row open.",o:["The 15 minutes are settled; only the amount is open","Both interval and amount can be tuned"]},
+{id:"SW-10",t:"Human chain: is one worker per cell fixed?",src:"Q-GEN-013; §6.2, §23",say:"§6.2 marks only the 0.5 s passing time as provisional; §23 marks the whole row provisional.",o:["One worker per cell is settled; only 0.5 s is provisional","Both numbers can be tuned"]},
+{id:"SW-11",t:"Glider cost: can testing change it?",src:"Q-GEN-014; §13.6, §23",say:"§13.6 states 25 timber, 25 food, 25 metal per soldier without reservation; §23 marks it provisional.",o:["Provisional: testing can change it, and §13.6 says so","Settled"]},
+{id:"SW-12",t:"Splitting time: tied to forging or to field merging?",src:"Q-GEN-017; §10.8, §11.2, §23",say:"§10.8: splitting takes half the field merge time, \"which equals the time the combining center takes to forge it\". The two differ only if the field merge factor of 2 changes.",o:["Splitting always takes the forging time (a 6-soldier unit 60 s)","Splitting takes half the field merge time"]},
+{id:"SW-13",t:"Restoring land: permaculture is not the only way",src:"Glossary disagreement 1; §8.2, §8.4",say:"§8.2 calls permaculture \"the only way to bring depleted land back\"; §8.4 lets slash and burn restore land too.",o:["Correct §8.2 to name permaculture and slash and burn","Keep the wording"]},
+{id:"SW-14",t:"Is spoil a material of its own or a kind of soil?",src:"Glossary disagreement 4; §3.2, §6.2",say:"§3.2 lists spoil beside soil as a material; §6.2 says soil includes spoil and fill.",o:["Spoil is a cell material of its own that is dug like soil; §6.2 says so","Spoil is a kind of soil; §3.2 drops it from the list"]},
+{id:"SW-15",t:"How many ways can a structure be damaged?",src:"Glossary disagreement 5; §5.7, reading guide",say:"§5.7 names three (undermining, spy explosives, direct attack); the reading guide also lists burial, flooding and mutants.",o:["§5.7 lists all six","Keep the wording"]},
+{id:"SW-16",t:"Rewind crystals that \"stay spent\" versus refunds",src:"Glossary disagreement 6; §15.4",say:"§15.4: every crystal spent on a request or counter stays spent; of simultaneous requests, the ones that do not go ahead are refunded.",o:["\"Stays spent\" applies to requests that go ahead; requests dropped as simultaneous are refunded","No refunds at all"]},
+{id:"SW-17",t:"Crystals held by spies and the time tower",src:"Glossary disagreement 8; §12.2, §15.7",say:"§15.7: crystals are stored only in the time tower; §12.2: each spy holds the crystals for its abilities.",o:["§15.7 names spy-held crystals as an exception","Spy crystals stay in the time tower and the spy holds only a link"]},
+{id:"SW-18",t:"Does \"excavation\" include mining?",src:"PP0-07 finding 2; §6.2",say:"The document uses \"excavation\" beside \"digging\" and \"mining\" without saying which it covers.",o:["Excavation means digging and mining both","Excavation means digging only"]},
+{id:"SW-19",t:"Are \"territory\" and \"zone of control\" the same?",src:"PP0-07 finding 4; §1.1, §5.5, §5.8, §12.2",say:"§5.8 defines the zone of control; §1.1, §5.5 and §12.2 say \"territory\".",o:["Yes; \"territory\" is replaced by \"zone of control\" where a rule depends on it","No; territory is a looser word for a player's area"]},
+{id:"SW-20",t:"What does \"garrison\" mean?",src:"PP0-07 finding 5; §4.5, §10.4, §12.2",say:"\"Garrison\" names the unit in a tower's top position, and in §12.2 it can mean the units inside a tower.",o:["Garrison = the top unit only; units inside are \"housed units\"","Garrison = every unit in a tower"]},
+{id:"SW-21",t:"Define \"unit\", \"soldier\" and \"hit points\"",src:"PP0-07 finding 1",say:"The document uses these words throughout without defining them.",o:["Add definitions: a soldier is one Melee, Ranged or Magic fighter; a unit is anything a player selects and orders as one body (soldier unit, worker, spy); hit points are the damage a unit or structure can take before it dies or falls","Leave them undefined"]},
+{id:"SW-22",t:"The 35 groups of words used for one concept",src:"Glossary section \"Different words\"",say:"The glossary chose one word for each of 35 groups, for example \"pile\" over \"spoil heap\", \"merging\" over \"combining\", \"attack alert\" over \"alarm\".",o:["Accept the glossary's chosen word for every group","I will list changes in the notes"]},
+{id:"SW-23",t:"What is \"depleted land\"?",src:"Glossary, terms used without definition; §8.2, §8.4",say:"§8.2 defines fresh land (fertility 1) and barren land (0.1) but not depleted land.",o:["Depleted land is land with fertility below 1","Depleted land is land below 0.5"]},
+{id:"SW-24",t:"What is a \"solid\" for spy phasing?",src:"Glossary, terms used without definition; §12.2",say:"§12.2: spies phase through \"walls and other solids\", paying per solid.",o:["Walls, gates, towers, buildings and unexcavated ground each count as a solid","Only walls, gates and towers"]}
+]};
+const KEY='ut-questions-form-v1';
+const L='ABCD';
+const Q=[];AREAS.forEach(g=>g.qs.forEach(q=>Q.push(Object.assign({g:g.a},q))));
+const S=SMALL.qs.map(q=>Object.assign({g:SMALL.a,small:true},q));
+const ALL=Q.concat(S);
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+const get=id=>st[id]||(st[id]={c:-1,w:'',n:'',t:0});
+const choice=q=>{const s=st[q.id];if(q.small){return s&&s.c>=0?s.c:0}return s?s.c:-1};
+const answered=id=>{const s=st[id];return !!s&&((s.c>=0&&s.c<4)||(s.c===4&&s.w.trim()!==''))};
+let onlyOpen=false;
+const list=document.getElementById('list'),statusEl=document.getElementById('status');
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const cards={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){statusEl.textContent='This browser does not allow saving; copy your answers before closing the page.'}}
+function areaId(i){return 'area-'+i}
+function build(){
+  const toc=document.getElementById('toc');
+  AREAS.concat([SMALL]).forEach((g,i)=>{
+    const h=el('h2',null,g.a);h.id=areaId(i);list.appendChild(h);
+    const a=el('a',null,g.a+' ('+g.qs.length+')');a.href='#'+areaId(i);toc.appendChild(a);
+    g.qs.forEach(q=>{ (g===SMALL?buildSmall:buildCard)(Object.assign({g:g.a,small:g===SMALL},q)) });
+  });
+}
+function buildCard(q){
+  const id=q.id;const c=el('section','card');c.id='q-'+id;
+  const head=el('div','qid');head.appendChild(el('span',null,id+' · '+q.g));const sv=el('span','saved');head.appendChild(sv);c.appendChild(head);
+  c.appendChild(el('div','src','Sources: '+q.src));
+  c.appendChild(el('div','qt',q.t));
+  const d=el('div','bg');d.appendChild(el('div','bgh','What the design document says'));q.gdd.forEach(p=>d.appendChild(el('p',null,p)));c.appendChild(d);
+  const w=el('p','why');w.appendChild(el('b',null,'Why it matters in play: '));w.appendChild(document.createTextNode(q.why));c.appendChild(w);
+  const radios=[];
+  q.o.forEach(([ti,de],k)=>{
+    const lab=el('label','o');const inp=document.createElement('input');inp.type='radio';inp.name='r-'+id;inp.value=k;radios.push(inp);
+    lab.appendChild(inp);lab.appendChild(el('span','l',L[k]));
+    const box=el('span');const tt=el('div','ot',ti);if(k===0)tt.appendChild(el('span','chip','Recommended'));box.appendChild(tt);box.appendChild(el('div','od',de));
+    if(k===0)box.appendChild(el('div','rw','Reason: '+q.rw));
+    lab.appendChild(box);c.appendChild(lab);
+    inp.addEventListener('change',()=>{const s=get(id);s.c=k;changed(id)});
+  });
+  const lab=el('label','o');const inp=document.createElement('input');inp.type='radio';inp.name='r-'+id;inp.value=4;radios.push(inp);
+  lab.appendChild(inp);lab.appendChild(el('span','l','O'));const box=el('span');box.style.flex='1';box.appendChild(el('div','ot','Other'));
+  const ta=document.createElement('textarea');ta.rows=2;ta.placeholder='Your own answer';ta.setAttribute('aria-label','Your own answer to '+id);box.appendChild(ta);lab.appendChild(box);c.appendChild(lab);
+  inp.addEventListener('change',()=>{const s=get(id);s.c=4;changed(id);ta.focus()});
+  ta.addEventListener('input',()=>{const s=get(id);s.w=ta.value;if(s.c!==4){s.c=4;inp.checked=true}changed(id)});
+  c.appendChild(el('div','notelab','Notes (optional)'));
+  const note=document.createElement('textarea');note.rows=1;note.placeholder='A note or a change to the chosen answer';note.setAttribute('aria-label','Notes for '+id);c.appendChild(note);
+  note.addEventListener('input',()=>{get(id).n=note.value;changed(id)});
+  list.appendChild(c);cards[id]={c,radios,ta,note,sv,q};
+}
+function buildSmall(q){
+  const id=q.id;const c=el('section','card small');c.id='q-'+id;
+  const head=el('div','qid');head.appendChild(el('span',null,id+' · '+q.g));const sv=el('span','saved');head.appendChild(sv);c.appendChild(head);
+  c.appendChild(el('div','src','Sources: '+q.src));
+  c.appendChild(el('div','qt',q.t));c.appendChild(el('p','say',q.say));
+  const radios=[];
+  q.o.forEach((ti,k)=>{
+    const lab=el('label','o');const inp=document.createElement('input');inp.type='radio';inp.name='r-'+id;inp.value=k;radios.push(inp);
+    lab.appendChild(inp);lab.appendChild(el('span','l',L[k]));const tt=el('div','ot',ti);if(k===0)tt.appendChild(el('span','chip','Recommended'));lab.appendChild(tt);c.appendChild(lab);
+    inp.addEventListener('change',()=>{const s=get(id);s.c=k;changed(id)});
+  });
+  const note=document.createElement('textarea');note.rows=1;note.placeholder='Notes (optional)';note.setAttribute('aria-label','Notes for '+id);c.appendChild(note);
+  note.addEventListener('input',()=>{get(id).n=note.value;changed(id)});
+  list.appendChild(c);cards[id]={c,radios,ta:null,note,sv,q};
+}
+function paint(id){const s=st[id],k=cards[id];if(!k)return;const v=choice(k.q);
+  k.radios.forEach((r,i)=>{r.checked=(i===v);r.closest('label').classList.toggle('on',i===v)});
+  if(k.ta&&document.activeElement!==k.ta)k.ta.value=s?s.w:'';
+  if(document.activeElement!==k.note)k.note.value=s?s.n:'';
+  if(!k.q.small){k.c.classList.toggle('done',answered(id));k.c.classList.toggle('hide',onlyOpen&&answered(id)&&!k.c.contains(document.activeElement))}
+  else k.c.classList.toggle('hide',onlyOpen&&!k.c.contains(document.activeElement));
+}
+function totals(){const n=Q.filter(q=>answered(q.id)).length;
+  document.getElementById('count').textContent=n+' of '+Q.length+' questions answered';
+  document.getElementById('meter').style.width=(100*n/Q.length)+'%'}
+function changed(id){const s=get(id);s.t=Date.now();save();paint(id);totals();cards[id].sv.textContent='Saved on this device'}
+function exportText(){
+  const out=[];const d=new Date();
+  out.push('# Undermine Time: answers to the open questions');out.push('');
+  out.push('Exported '+d.toISOString().slice(0,10)+'. '+Q.filter(q=>answered(q.id)).length+' of '+Q.length+' questions answered; '+S.length+' small wording points.');
+  let g='';
+  ALL.forEach(q=>{
+    if(q.g!==g){g=q.g;out.push('');out.push('## '+g)}
+    const s=st[q.id];const v=choice(q);out.push('');out.push('### '+q.id+' '+q.t);out.push('Sources: '+q.src);
+    if(q.small){out.push('Chosen: '+L[v]+' '+q.o[v]+(v===0?' (recommended)':'')+((!s||s.c<0)?' [left at the preselected answer]':''))}
+    else if(v>=0&&v<4){out.push('Chosen: '+L[v]+' '+q.o[v][0]+(v===0?' (recommended)':''))}
+    else if(v===4&&s.w.trim()){out.push('Chosen: Other');out.push('Own answer: '+s.w.trim())}
+    else out.push('Chosen: (no answer)');
+    if(s&&s.c!==4&&s.w&&s.w.trim())out.push('Own answer text (not selected): '+s.w.trim());
+    if(s&&s.n&&s.n.trim())out.push('Notes: '+s.n.trim());
+  });
+  return out.join('\n')+'\n';
+}
+document.getElementById('next').addEventListener('click',()=>{const q=Q.find(q=>!answered(q.id));if(!q){statusEl.textContent='Every question has an answer.';return}const c=cards[q.id].c;c.classList.remove('hide');c.scrollIntoView({behavior:'smooth',block:'start'});const r=cards[q.id].radios[0];setTimeout(()=>r.focus({preventScroll:true}),400)});
+document.getElementById('only').addEventListener('click',e=>{onlyOpen=!onlyOpen;e.currentTarget.setAttribute('aria-pressed',onlyOpen);ALL.forEach(q=>paint(q.id));document.querySelectorAll('h2').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.tagName!=='H2'){if(!n.classList.contains('hide'))any=true;n=n.nextElementSibling}h.classList.toggle('hide',!any)})});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const txt=exportText();
+  try{await navigator.clipboard.writeText(txt);statusEl.textContent='Your answers are on the clipboard.'}
+  catch(e){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.top='0';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){ok=false}t.remove();statusEl.textContent=ok?'Your answers are on the clipboard.':'The browser blocked copying. Use "Download answers" instead.'}});
+document.getElementById('dl').addEventListener('click',()=>{
+  const blob=new Blob([exportText()],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=u;a.download='undermine-time-answers-'+new Date().toISOString().slice(0,10)+'.md';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),2000);statusEl.textContent='The answers file was saved.'});
+window.utExport=exportText;
+build();ALL.forEach(q=>paint(q.id));totals();
+statusEl.textContent='Answers are saved on this device as you go.';
+}
+</script>
+</body>
+</html>
