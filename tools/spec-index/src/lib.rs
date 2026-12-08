@@ -1,12 +1,18 @@
-//! `spec-index` reads the rule files of `spec/` and `spec/params.toml`,
-//! checks them, and produces the text of `spec/index.md`.
+//! `spec-index` reads the files of `spec/` and `GDD.md`, checks them, and
+//! produces the text of `spec/index.md`.
 //!
-//! The formats this program reads are stated in `spec/README.md`.
-//! The program fails in three cases:
+//! The formats this program reads are stated in `spec/README.md`. Section 7
+//! of that file lists every case in which the program reports an error.
+//! Each case is one kind of [`CheckError`]. The cases of `PLAN.md` Part 5.3
+//! are implemented as follows:
 //!
-//! 1. two rules have the same identifier;
-//! 2. a rule has no identifier;
-//! 3. a rule file refers to a parameter that `spec/params.toml` lacks.
+//! - duplicate identifier: [`CheckError::DuplicateIdentifier`];
+//! - citation of an identifier that does not exist: [`CheckError::UnknownRule`];
+//! - parameter that is used and not defined: [`CheckError::UndefinedParameter`];
+//! - cited GDD section that does not exist: [`CheckError::UnknownGddSection`];
+//! - rule of a built system without a test, and parameter that is defined
+//!   and not used: not implemented. They need tests and source code to
+//!   exist (`spec/README.md` section 9).
 //!
 //! A parameter is an entry of `spec/params.toml` with a value, with
 //! `value_missing = true` or with `formula_only = true`. A rule file may
@@ -17,7 +23,8 @@ use std::fmt;
 use std::fs;
 use std::path::Path;
 
-/// Files of `spec/` that are not rule files. The program does not scan them.
+/// Files of `spec/` that are not rule files. The program reads no rule
+/// from them.
 pub const NON_RULE_FILES: [&str; 7] = [
     "README.md",
     "glossary.md",
@@ -26,6 +33,115 @@ pub const NON_RULE_FILES: [&str; 7] = [
     "changes.md",
     "tests.md",
     "first-playable.md",
+];
+
+/// Files of `spec/` that are not rule files and that cite rules and
+/// parameters. The program checks their citations.
+pub const CITING_FILES: [&str; 2] = ["tests.md", "first-playable.md"];
+
+/// The file of `spec/` that holds the questions for the owner.
+pub const QUESTIONS_FILE: &str = "questions.md";
+
+/// The ten level-2 headings of a rule file, in their order
+/// (`PLAN.md` Part 5.2, `spec/README.md` section 2).
+pub const SECTIONS: [&str; 10] = [
+    "1. Header",
+    "2. Function",
+    "3. State",
+    "4. Rules",
+    "5. Parameters",
+    "6. Commands and events",
+    "7. Interactions",
+    "8. Tests",
+    "9. Questions for the owner",
+    "10. Change history",
+];
+
+/// Position of the section "Rules" in [`SECTIONS`].
+const RULES_SECTION: usize = 3;
+
+/// The five lines of the header of a rule file.
+const HEADER_KEYS: [&str; 5] = ["Systems", "GDD sections", "Needs", "Status", "Version"];
+
+/// The values of "Status" in the header of a rule file.
+const FILE_STATUSES: [&str; 3] = ["draft", "reviewed", "accepted"];
+
+/// The system identifiers of `PLAN.md` Part 5.5. A rule identifier starts
+/// with one of them.
+pub const SYSTEMS: &[&str] = &[
+    "A-ACCESS", "A-BALANCE", "A-CI", "A-COMP", "A-L10N", "A-REPLAY", "A-SAVE", "A-TELEM",
+    "A-TUTOR", "E-FARM", "E-FOREST", "E-MARKET", "E-MINE", "E-POP", "E-RECYCLE", "E-RES",
+    "F-FIX", "F-JOBS", "F-PARAM", "F-SETUP", "F-SNAP", "F-STATE", "F-TICK", "G-AA", "G-BUILD",
+    "G-FLIGHT", "N-BRIDGE", "N-FFI", "N-NET", "N-ONLINE", "N-PROTO", "N-SERVER", "N-VIEW",
+    "P-COMBINE", "P-PROD", "P-RESEARCH", "S-BUILD", "S-GATE", "S-HP", "S-TOWER", "S-UNDER",
+    "S-WALL", "S-ZONE", "T-CRYSTAL", "T-REWIND", "T-WORM", "U-ALERT", "U-AUTO", "U-BRUTE",
+    "U-COMBAT", "U-HEAL", "U-INTEL", "U-MERGE", "U-MOVE", "U-MUTANT", "U-SIGHT", "U-UNIT",
+    "U-WORK", "V-AUDIO", "V-BUILD", "V-CAMERA", "V-DRAW", "V-FX", "V-HUD", "V-MENU",
+    "V-ORDERS", "V-TERRAIN", "V-UNITS", "V-VIEWS", "W-CHANNEL", "W-FLOOD", "W-MAPGEN",
+    "W-SLUICE", "W-SOIL", "W-SUPPORT", "W-TERRAIN", "W-WATER", "X-DIG", "X-SPOIL", "X-TUNNEL",
+    "Y-BCONV", "Y-BOMB", "Y-CONVERT", "Y-CRYSTAL", "Y-DETECT", "Y-MEDIC", "Y-SABOTAGE", "Y-SPY",
+];
+
+/// The unit texts that an entry of `params.toml` may hold
+/// (`spec/README.md` section 5.4).
+pub const ALLOWED_UNITS: &[&str] = &[
+    "none",
+    "not stated in GDD",
+    "percent",
+    "percent per minute",
+    "percent per second",
+    "percent per level",
+    "s",
+    "minutes",
+    "ticks",
+    "ticks per second",
+    "cells",
+    "cells per second",
+    "cells per soldier",
+    "levels",
+    "degrees",
+    "cubes",
+    "hit points",
+    "hit points per level",
+    "hit points per second",
+    "damage per second",
+    "hits per second",
+    "soldiers",
+    "workers",
+    "spies",
+    "units",
+    "worms",
+    "gliders",
+    "population",
+    "players",
+    "resources",
+    "food",
+    "timber",
+    "stone",
+    "metal",
+    "crystals",
+    "crystals per second",
+];
+
+/// The keys that an entry of `params.toml` may have.
+const ENTRY_KEYS: &[&str] = &[
+    "value",
+    "value_missing",
+    "formula_only",
+    "unit",
+    "status",
+    "gdd",
+    "gdd_rows",
+    "gdd_text",
+    "gdd_results",
+    "origin",
+    "formula",
+    "derived_from",
+    "rules",
+    "range",
+    "note",
+    "question",
+    "report",
 ];
 
 /// The marker that starts a parameter reference in a rule file.
@@ -87,8 +203,10 @@ pub struct Rule {
     pub line: usize,
     /// `active` or `withdrawn`.
     pub status: String,
-    /// Text of the `Origin:` line; empty if the rule has none.
+    /// Text of the `Origin:` line.
     pub origin: String,
+    /// Text of the `Withdrawn by:` line; empty for an active rule.
+    pub withdrawn_by: String,
     /// Parameter identifiers referred to inside the rule, sorted.
     pub params: BTreeSet<String>,
 }
@@ -108,12 +226,80 @@ pub enum CheckError {
         line: usize,
         text: String,
     },
+    /// A heading with the form of a rule identifier that is not a heading
+    /// of level 3 inside the section "Rules".
+    MisplacedRuleHeading {
+        file: String,
+        line: usize,
+        text: String,
+    },
+    /// The system identifier of a rule is not one of `PLAN.md` Part 5.5.
+    UnknownSystem {
+        id: String,
+        file: String,
+        line: usize,
+    },
+    RuleWithoutStatement {
+        id: String,
+        file: String,
+        line: usize,
+    },
+    /// The rule has no `Origin:` line, or the line names neither a GDD
+    /// section nor a file of `docs/decisions/`.
+    RuleWithoutOrigin {
+        id: String,
+        file: String,
+        line: usize,
+    },
+    /// The text after `Status:` is neither `active` nor `withdrawn`.
+    InvalidStatus {
+        id: String,
+        file: String,
+        line: usize,
+        text: String,
+    },
+    /// A withdrawn rule has no `Withdrawn by:` line, or an active rule has one.
+    WithdrawnWithoutDecision {
+        id: String,
+        file: String,
+        line: usize,
+    },
+    /// A rule file lacks one of the ten sections.
+    MissingSection {
+        file: String,
+        section: String,
+    },
+    /// A heading of level 2 or a line of the header does not have the form
+    /// of the template.
+    MalformedFile {
+        file: String,
+        line: usize,
+        message: String,
+    },
     UndefinedParameter {
         param: String,
         file: String,
         line: usize,
     },
+    /// A file cites a rule identifier that no rule file states.
+    UnknownRule {
+        id: String,
+        file: String,
+        line: usize,
+    },
+    /// A file cites a section that `GDD.md` does not have.
+    UnknownGddSection {
+        section: String,
+        file: String,
+        line: usize,
+    },
     InvalidParamsFile {
+        message: String,
+    },
+    /// An entry of `params.toml` does not have the form of
+    /// `spec/README.md` section 5.
+    InvalidParameter {
+        id: String,
         message: String,
     },
 }
@@ -131,16 +317,65 @@ impl fmt::Display for CheckError {
                 f,
                 "{file}:{line}: duplicate rule identifier {id}; first stated at {first_file}:{first_line}"
             ),
-            CheckError::RuleWithoutIdentifier { file, line, text } => write!(
+            CheckError::RuleWithoutIdentifier { file, line, text } => {
+                write!(f, "{file}:{line}: rule without identifier: \"{text}\"")
+            }
+            CheckError::MisplacedRuleHeading { file, line, text } => write!(
                 f,
-                "{file}:{line}: rule without identifier: \"{text}\""
+                "{file}:{line}: the heading \"{text}\" has the form of a rule identifier and is not a heading of level 3 inside the section \"4. Rules\""
             ),
+            CheckError::UnknownSystem { id, file, line } => write!(
+                f,
+                "{file}:{line}: the system identifier of {id} is not listed in PLAN.md Part 5.5"
+            ),
+            CheckError::RuleWithoutStatement { id, file, line } => {
+                write!(f, "{file}:{line}: rule {id} has no statement")
+            }
+            CheckError::RuleWithoutOrigin { id, file, line } => write!(
+                f,
+                "{file}:{line}: rule {id} has no `Origin:` line that names a GDD section (§) or a file of docs/decisions/"
+            ),
+            CheckError::InvalidStatus {
+                id,
+                file,
+                line,
+                text,
+            } => write!(
+                f,
+                "{file}:{line}: rule {id} has the status \"{text}\"; allowed are active and withdrawn"
+            ),
+            CheckError::WithdrawnWithoutDecision { id, file, line } => write!(
+                f,
+                "{file}:{line}: rule {id}: a withdrawn rule needs a `Withdrawn by:` line, and an active rule may not have one"
+            ),
+            CheckError::MissingSection { file, section } => {
+                write!(f, "{file}: the section `## {section}` is missing")
+            }
+            CheckError::MalformedFile {
+                file,
+                line,
+                message,
+            } => write!(f, "{file}:{line}: {message}"),
             CheckError::UndefinedParameter { param, file, line } => write!(
                 f,
                 "{file}:{line}: parameter \"{param}\" is not defined in params.toml"
             ),
+            CheckError::UnknownRule { id, file, line } => {
+                write!(f, "{file}:{line}: cited rule {id} does not exist")
+            }
+            CheckError::UnknownGddSection {
+                section,
+                file,
+                line,
+            } => write!(
+                f,
+                "{file}:{line}: cited section §{section} does not exist in GDD.md"
+            ),
             CheckError::InvalidParamsFile { message } => {
                 write!(f, "params.toml: {message}")
+            }
+            CheckError::InvalidParameter { id, message } => {
+                write!(f, "params.toml: [{id}]: {message}")
             }
         }
     }
@@ -158,46 +393,160 @@ pub struct Index {
     pub text: String,
 }
 
-/// True if `text` is a rule identifier: a system identifier, a dot and a
-/// number of at least three digits. A system identifier is one or more
-/// capital letters, a hyphen, and one or more capital letters or digits.
-/// Example: `W-WATER.014`.
-pub fn is_rule_identifier(text: &str) -> bool {
-    let Some((system, number)) = text.split_once('.') else {
-        return false;
-    };
-    let Some((group, name)) = system.split_once('-') else {
-        return false;
-    };
-    !group.is_empty()
+/// Splits a text of the form `<letters>-<letter><letters or digits>.<digits>`
+/// into the system identifier and the number. Returns `None` for any other
+/// text. The number may have any count of digits.
+fn identifier_parts(text: &str) -> Option<(&str, &str)> {
+    let (system, number) = text.split_once('.')?;
+    let (group, name) = system.split_once('-')?;
+    let well_formed = !group.is_empty()
         && group.bytes().all(|b| b.is_ascii_uppercase())
-        && !name.is_empty()
+        && name.bytes().next().is_some_and(|b| b.is_ascii_uppercase())
         && name
             .bytes()
             .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
-        && number.len() >= 3
-        && number.bytes().all(|b| b.is_ascii_digit())
+        && !number.is_empty()
+        && number.bytes().all(|b| b.is_ascii_digit());
+    well_formed.then_some((system, number))
+}
+
+/// True if `text` is a rule identifier: a system identifier, a dot and a
+/// number of exactly three digits that is not `000`. A system identifier
+/// is one or more capital letters, a hyphen, a capital letter, and then
+/// capital letters or digits. Example: `W-WATER.014`.
+pub fn is_rule_identifier(text: &str) -> bool {
+    identifier_parts(text).is_some_and(|(_, number)| number.len() == 3 && number != "000")
+}
+
+/// True if `system` is a system identifier of `PLAN.md` Part 5.5.
+pub fn is_known_system(system: &str) -> bool {
+    SYSTEMS.contains(&system)
+}
+
+/// Returns every text in `line` that has the form of a rule identifier,
+/// with any count of digits. The text must not touch a letter, a digit or
+/// a hyphen on either side.
+fn rule_citations(line: &str) -> Vec<String> {
+    let bytes = line.as_bytes();
+    let mut found = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let at_start = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'-');
+        if !(at_start && bytes[i].is_ascii_uppercase()) {
+            i += 1;
+            continue;
+        }
+        let mut end = i;
+        while end < bytes.len()
+            && (bytes[end].is_ascii_uppercase()
+                || bytes[end].is_ascii_digit()
+                || bytes[end] == b'-'
+                || bytes[end] == b'.')
+        {
+            end += 1;
+        }
+        let candidate = line[i..end].trim_end_matches('.');
+        let touches_letter = bytes
+            .get(i + candidate.len())
+            .is_some_and(|b| b.is_ascii_alphanumeric());
+        if !touches_letter && identifier_parts(candidate).is_some() {
+            found.push(candidate.to_string());
+        }
+        i = end.max(i + 1);
+    }
+    found
+}
+
+/// Returns the section numbers that `line` cites with the sign `§`:
+/// `§10.5` gives `10.5`. A dot at the end is not part of the number.
+pub fn gdd_citations(line: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for part in line.split('§').skip(1) {
+        let end = part
+            .find(|c: char| !(c.is_ascii_digit() || c == '.'))
+            .unwrap_or(part.len());
+        found.push(part[..end].trim_end_matches('.').to_string());
+    }
+    found
+}
+
+/// Returns the section numbers of `GDD.md`: the number at the start of
+/// every heading. `# 4. TOWERS` gives `4`, `## 5.2 Wall height` gives `5.2`.
+pub fn gdd_sections(gdd: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    for line in gdd.lines() {
+        let Some((_, title)) = heading(line) else {
+            continue;
+        };
+        let end = title
+            .find(|c: char| !(c.is_ascii_digit() || c == '.'))
+            .unwrap_or(title.len());
+        let number = title[..end].trim_end_matches('.');
+        if !number.is_empty() {
+            found.insert(number.to_string());
+        }
+    }
+    found
+}
+
+/// Returns the question identifiers of `questions.md`: the text before the
+/// colon of every heading of level 3 that starts with `Q-`. Headings
+/// inside fenced code blocks are not read.
+pub fn question_identifiers(questions_md: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut fence = None;
+    for line in questions_md.lines() {
+        if fence_step(&mut fence, line) {
+            continue;
+        }
+        if let Some((3, title)) = heading(line) {
+            if let Some((id, _)) = title.split_once(':') {
+                if id.starts_with("Q-") {
+                    found.insert(id.trim().to_string());
+                }
+            }
+        }
+    }
+    found
+}
+
+/// True if `text` is exact decimal text: an optional `-`, digits, and an
+/// optional decimal point followed by digits.
+pub fn is_decimal_text(text: &str) -> bool {
+    let digits = text.strip_prefix('-').unwrap_or(text);
+    let (whole, fraction) = digits.split_once('.').unwrap_or((digits, "0"));
+    !whole.is_empty()
+        && whole.bytes().all(|b| b.is_ascii_digit())
+        && !fraction.is_empty()
+        && fraction.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// Reads the text of `params.toml` and returns every parameter with its kind.
 /// A parameter is a table that has the key `value`, the key
 /// `value_missing = true` or the key `formula_only = true`. Its identifier is
-/// the dotted path of the table, for example `tower.range_base`.
+/// the dotted path of the table, for example `tower.range.base`.
 pub fn parameters(params_toml: &str) -> Result<BTreeMap<String, ParameterKind>, CheckError> {
-    let table: toml::Table = params_toml.parse().map_err(|e: toml::de::Error| {
-        CheckError::InvalidParamsFile {
-            message: e.to_string(),
-        }
-    })?;
+    let table = parse_params(params_toml)?;
     let mut found = BTreeMap::new();
-    collect_parameters(&table, "", &mut found);
+    for (path, entry) in entries(&table) {
+        if let Some(kind) = parameter_kind(entry) {
+            found.insert(path, kind);
+        }
+    }
     Ok(found)
 }
 
-/// The kind of the parameter that `table` states, or `None` if the table is
-/// not a parameter. The test `tests/params_gdd23.rs` proves that an entry
-/// has exactly one of the three keys; if a table has several, `value` is
-/// read first and `value_missing` second.
+fn parse_params(params_toml: &str) -> Result<toml::Table, CheckError> {
+    params_toml
+        .parse()
+        .map_err(|e: toml::de::Error| CheckError::InvalidParamsFile {
+            message: e.to_string(),
+        })
+}
+
+/// The kind of the parameter that `table` states, or `None` if the table
+/// has none of the three keys. If a table has several, `value` is read
+/// first and `value_missing` second; [`check_entry`] reports such a table.
 fn parameter_kind(table: &toml::Table) -> Option<ParameterKind> {
     let flag = |key: &str| table.get(key).and_then(toml::Value::as_bool) == Some(true);
     if table.contains_key("value") {
@@ -211,20 +560,268 @@ fn parameter_kind(table: &toml::Table) -> Option<ParameterKind> {
     }
 }
 
-fn collect_parameters(table: &toml::Table, path: &str, found: &mut BTreeMap<String, ParameterKind>) {
-    if !path.is_empty() {
-        if let Some(kind) = parameter_kind(table) {
-            found.insert(path.to_string(), kind);
+/// Returns every table of `params.toml` that has a key whose value is not
+/// a table, with its dotted path. Each of them must be an entry. Keys
+/// outside every table have the path "" (empty).
+fn entries(root: &toml::Table) -> Vec<(String, &toml::Table)> {
+    fn walk<'a>(table: &'a toml::Table, path: &str, found: &mut Vec<(String, &'a toml::Table)>) {
+        if table.values().any(|v| !v.is_table()) {
+            found.push((path.to_string(), table));
+        }
+        for (key, value) in table {
+            if let toml::Value::Table(inner) = value {
+                let inner_path = if path.is_empty() {
+                    key.clone()
+                } else {
+                    format!("{path}.{key}")
+                };
+                walk(inner, &inner_path, found);
+            }
         }
     }
-    for (key, value) in table {
-        if let toml::Value::Table(inner) = value {
-            let inner_path = if path.is_empty() {
-                key.clone()
-            } else {
-                format!("{path}.{key}")
-            };
-            collect_parameters(inner, &inner_path, found);
+    let mut found = Vec::new();
+    walk(root, "", &mut found);
+    found
+}
+
+/// The units that the last part of a parameter identifier allows, or
+/// `None` if the last part allows every unit of [`ALLOWED_UNITS`] that is
+/// not a percent unit (`spec/README.md` section 5.4).
+fn units_of_quantity(quantity: &str) -> Option<&'static [&'static str]> {
+    let ends = |word: &str| {
+        quantity == word
+            || quantity
+                .strip_suffix(word)
+                .is_some_and(|rest| rest.ends_with('_'))
+    };
+    if ends("percent") {
+        Some(&["percent", "percent per minute", "percent per second", "percent per level"])
+    } else if ends("factor") || ends("fraction") {
+        Some(&["none"])
+    } else if ends("time") {
+        Some(&["s", "minutes"])
+    } else if ends("interval") {
+        Some(&["s", "minutes", "ticks"])
+    } else if ends("radius") {
+        Some(&["cells"])
+    } else if ends("speed") {
+        Some(&["cells per second"])
+    } else if ends("hit_points") {
+        Some(&["hit points", "hit points per level"])
+    } else {
+        None
+    }
+}
+
+/// What the checks of one entry need to know about the other files.
+struct EntryContext<'a> {
+    parameters: &'a BTreeMap<String, ParameterKind>,
+    /// For each parameter, the rules whose text refers to it.
+    citing_rules: &'a BTreeMap<&'a str, BTreeSet<&'a str>>,
+    rule_ids: &'a BTreeSet<&'a str>,
+    questions: &'a BTreeSet<String>,
+    gdd_sections: &'a BTreeSet<String>,
+}
+
+/// Checks one entry of `params.toml` against `spec/README.md` section 5
+/// (`PLAN.md` Part 5.4). Appends one error per difference.
+fn check_entry(id: &str, table: &toml::Table, context: &EntryContext, errors: &mut Vec<CheckError>) {
+    let mut fail = |message: String| {
+        errors.push(CheckError::InvalidParameter {
+            id: id.to_string(),
+            message,
+        })
+    };
+    let text = |key: &str| table.get(key).and_then(toml::Value::as_str);
+    // `Some(None)`: the key exists and is not an array of strings.
+    let texts = |key: &str| -> Option<Option<Vec<&str>>> {
+        table.get(key).map(|value| {
+            value
+                .as_array()
+                .and_then(|array| array.iter().map(toml::Value::as_str).collect())
+        })
+    };
+
+    // Identifier: system.subject.quantity.
+    let parts: Vec<&str> = id.split('.').collect();
+    let part_ok = |part: &&str| {
+        part.bytes().next().is_some_and(|b| b.is_ascii_lowercase())
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+    };
+    if parts.len() != 3 || !parts.iter().all(part_ok) {
+        fail("the identifier must have three parts `system.subject.quantity`; each part starts with a small letter and holds small letters, digits and underscores".to_string());
+    }
+    if table.values().any(toml::Value::is_table) {
+        fail("an entry may not contain another table".to_string());
+    }
+    for key in table.keys() {
+        if !ENTRY_KEYS.contains(&key.as_str()) && !table[key].is_table() {
+            fail(format!("unknown key `{key}`"));
+        }
+    }
+
+    // Exactly one of the three kinds.
+    let has_value = table.contains_key("value");
+    let mut kinds = usize::from(has_value);
+    for key in ["value_missing", "formula_only"] {
+        match table.get(key) {
+            None => {}
+            Some(toml::Value::Boolean(true)) => kinds += 1,
+            Some(_) => fail(format!("`{key}` must be `true` or absent")),
+        }
+    }
+    if kinds != 1 {
+        fail("needs exactly one of `value`, `value_missing = true`, `formula_only = true`".to_string());
+    }
+    let formula_only = table.get("formula_only").and_then(toml::Value::as_bool) == Some(true);
+    if has_value && !text("value").is_some_and(is_decimal_text) {
+        fail("`value` must be exact decimal text in a string, for example \"0.5\"".to_string());
+    }
+
+    // Unit, and the scale that the last part of the identifier fixes.
+    let quantity = parts.last().copied().unwrap_or("");
+    match text("unit") {
+        None => fail("the key `unit` is missing or is not a string".to_string()),
+        Some(unit) if !ALLOWED_UNITS.contains(&unit) => {
+            fail(format!("unit `{unit}` is not in the list of allowed units"))
+        }
+        Some(unit) => match units_of_quantity(quantity) {
+            Some(allowed) if !allowed.contains(&unit) => fail(format!(
+                "unit `{unit}` does not fit the last part `{quantity}`; allowed: {}",
+                allowed.join(", ")
+            )),
+            None if unit.starts_with("percent") => fail(format!(
+                "unit `{unit}` needs an identifier that ends with `_percent`"
+            )),
+            _ => {}
+        },
+    }
+
+    // Status.
+    let status = text("status").unwrap_or("");
+    if !["decided", "provisional", "set"].contains(&status) {
+        fail(format!("status `{status}` is not decided, provisional or set"));
+    }
+    if status == "set" && text("report").is_none_or(str::is_empty) {
+        fail("status `set` needs the key `report`".to_string());
+    }
+
+    // GDD section.
+    match text("gdd") {
+        None => fail("the key `gdd` is missing or is not a string".to_string()),
+        Some(gdd) => {
+            let cited = gdd_citations(gdd);
+            if cited.is_empty() {
+                fail(format!("`gdd` is `{gdd}` and names no section with the sign §"));
+            }
+            for section in cited {
+                if !context.gdd_sections.contains(&section) {
+                    fail(format!("cited section §{section} does not exist in GDD.md"));
+                }
+            }
+        }
+    }
+
+    // Where the number comes from: rows of §23, or a part of the plan.
+    let rows = texts("gdd_rows");
+    match (&rows, table.get("origin")) {
+        (None, None) => fail("needs `gdd_rows` or `origin`".to_string()),
+        (Some(_), Some(_)) => fail("has both `gdd_rows` and `origin`; one is allowed".to_string()),
+        (Some(rows), None) => {
+            if !rows.as_ref().is_some_and(|rows| !rows.is_empty()) {
+                fail("`gdd_rows` must be an array of strings that is not empty".to_string());
+            }
+        }
+        (None, Some(origin)) => {
+            let named = origin
+                .as_str()
+                .is_some_and(|o| o.starts_with("PLAN.md Part ") || o.starts_with("docs/decisions/"));
+            if !named {
+                fail("`origin` must start with `PLAN.md Part ` or `docs/decisions/`".to_string());
+            }
+        }
+    }
+    if table.contains_key("gdd_text") && !(has_value && rows.is_some() && text("gdd_text").is_some()) {
+        fail("`gdd_text` must be a string, and needs `value` and `gdd_rows`".to_string());
+    }
+    if let Some(results) = texts("gdd_results") {
+        if !(formula_only && rows.is_some() && results.is_some()) {
+            fail("`gdd_results` must be an array of strings, and needs `formula_only = true` and `gdd_rows`".to_string());
+        }
+    }
+
+    // Formula and derivation.
+    if table.contains_key("formula") && text("formula").is_none_or(str::is_empty) {
+        fail("`formula` must be a string that is not empty".to_string());
+    }
+    let derived = texts("derived_from");
+    if formula_only {
+        if text("formula").is_none() {
+            fail("`formula_only = true` needs the key `formula`".to_string());
+        }
+        match &derived {
+            Some(Some(sources)) => {
+                for source in sources {
+                    if *source == id || !context.parameters.contains_key(*source) {
+                        fail(format!("`derived_from` names `{source}`, which is not another entry"));
+                    }
+                }
+            }
+            _ => fail("`formula_only = true` needs the key `derived_from`, an array of entry identifiers".to_string()),
+        }
+    } else if derived.is_some() {
+        fail("`derived_from` is allowed only with `formula_only = true`".to_string());
+    }
+
+    // Range.
+    if let Some(range) = texts("range") {
+        let limits = range.unwrap_or_default();
+        let ordered = limits.len() == 2
+            && limits.iter().all(|limit| is_decimal_text(limit))
+            && limits[0].parse::<f64>().unwrap_or(f64::NAN) <= limits[1].parse::<f64>().unwrap_or(f64::NAN);
+        if !ordered {
+            fail("`range` must be two decimal texts, the lower limit first".to_string());
+        }
+        if status == "decided" {
+            fail("`range` must be absent for a decided value".to_string());
+        }
+    }
+
+    // Rules: the same set as the rules whose text refers to the entry.
+    if let Some(rules) = texts("rules") {
+        let listed: BTreeSet<&str> = rules.clone().unwrap_or_default().into_iter().collect();
+        if rules.is_none() {
+            fail("`rules` must be an array of strings".to_string());
+        }
+        for rule in &listed {
+            if !context.rule_ids.contains(rule) {
+                fail(format!("`rules` cites {rule}, which does not exist"));
+            }
+        }
+        let citing = context.citing_rules.get(id).cloned().unwrap_or_default();
+        for rule in listed.intersection(context.rule_ids) {
+            if !citing.contains(rule) {
+                fail(format!("`rules` names {rule}, and the text of that rule does not refer to the entry"));
+            }
+        }
+        for rule in citing.difference(&listed) {
+            fail(format!("the text of rule {rule} refers to the entry, and `rules` does not name it"));
+        }
+    }
+
+    // Question.
+    if table.contains_key("question") {
+        match text("question") {
+            Some(question) if context.questions.contains(question) => {}
+            Some(question) => fail(format!("cited question {question} does not exist in questions.md")),
+            None => fail("`question` must be a string".to_string()),
+        }
+    }
+    for key in ["note", "report"] {
+        if table.contains_key(key) && text(key).is_none() {
+            fail(format!("`{key}` must be a string"));
         }
     }
 }
@@ -260,108 +857,364 @@ fn heading(line: &str) -> Option<(usize, &str)> {
     Some((level, rest.trim().trim_end_matches('#').trim()))
 }
 
-/// True if the text of a level-2 heading names the section "Rules".
-/// A number and a dot before the word are allowed: `## 4. Rules`.
-fn is_rules_heading(text: &str) -> bool {
-    let name = text.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.' || c == ' ');
-    name.eq_ignore_ascii_case("Rules")
+/// The open fenced code block: its character and the length of its fence.
+type Fence = Option<(char, usize)>;
+
+/// Follows the fenced code blocks of a Markdown text. Call it once per
+/// line, in order. Returns true if the line is a fence line or stands
+/// inside a fenced code block.
+///
+/// A block opens with a line that starts with three or more backticks or
+/// three or more tildes. It closes with a line that holds only the same
+/// character, at least as many times as the opening line. A shorter fence
+/// or a fence of the other character inside the block is text of the block.
+fn fence_step(fence: &mut Fence, line: &str) -> bool {
+    let trimmed = line.trim();
+    let marker = trimmed.chars().next().filter(|c| *c == '`' || *c == '~');
+    let length = marker.map_or(0, |c| trimmed.chars().take_while(|x| *x == c).count());
+    match (*fence, marker) {
+        (None, Some(character)) if length >= 3 => {
+            *fence = Some((character, length));
+            true
+        }
+        (None, _) => false,
+        (Some((character, open_length)), Some(found)) => {
+            if found == character && length >= open_length && trimmed.len() == length {
+                *fence = None;
+            }
+            true
+        }
+        (Some(_), None) => true,
+    }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Place {
-    /// Outside the section "Rules".
-    Outside,
-    /// Inside the section "Rules", before the first rule heading.
-    BeforeFirstRule,
-    /// Inside a rule with a valid identifier; the value is its position in the list.
-    InRule(usize),
-    /// Inside a rule whose heading had no valid identifier.
-    InBadRule,
+/// A citation found in a file, kept until every rule is known.
+struct Citation {
+    text: String,
+    file: String,
+    line: usize,
 }
 
-/// Scans one rule file. Appends its rules and its errors.
-fn scan_file(
+/// Everything the scan of the files collects.
+#[derive(Default)]
+struct Scan {
+    rules: Vec<Rule>,
+    rule_citations: Vec<Citation>,
+    errors: Vec<CheckError>,
+}
+
+impl Scan {
+    /// Checks the parameter references, the GDD citations and the rule
+    /// citations of one line outside a code block. Returns the parameters
+    /// the line refers to.
+    fn check_line(
+        &mut self,
+        file: &str,
+        line_number: usize,
+        line: &str,
+        parameters: &BTreeMap<String, ParameterKind>,
+        sections: &BTreeSet<String>,
+        scan_rule_citations: bool,
+    ) -> Vec<String> {
+        let params = parameter_references(line);
+        for param in &params {
+            if !parameters.contains_key(param) {
+                self.errors.push(CheckError::UndefinedParameter {
+                    param: param.clone(),
+                    file: file.to_string(),
+                    line: line_number,
+                });
+            }
+        }
+        for section in gdd_citations(line) {
+            if !sections.contains(&section) {
+                self.errors.push(CheckError::UnknownGddSection {
+                    section,
+                    file: file.to_string(),
+                    line: line_number,
+                });
+            }
+        }
+        if scan_rule_citations {
+            for text in rule_citations(line) {
+                self.rule_citations.push(Citation {
+                    text,
+                    file: file.to_string(),
+                    line: line_number,
+                });
+            }
+        }
+        params
+    }
+}
+
+/// The rule that the scan of a rule file is inside.
+struct OpenRule {
+    position: usize,
+    has_statement: bool,
+    /// Text of the `Status:` line, if the rule has one.
+    status: Option<String>,
+}
+
+/// Ends the rule `open`: checks its statement, origin and status.
+fn close_rule(open: Option<OpenRule>, scan: &mut Scan) {
+    let Some(open) = open else {
+        return;
+    };
+    let rule = &mut scan.rules[open.position];
+    let (id, file, line) = (rule.id.clone(), rule.file.clone(), rule.line);
+    if !open.has_statement {
+        scan.errors.push(CheckError::RuleWithoutStatement {
+            id: id.clone(),
+            file: file.clone(),
+            line,
+        });
+    }
+    if !(rule.origin.contains('§') || rule.origin.contains("docs/decisions/")) {
+        scan.errors.push(CheckError::RuleWithoutOrigin {
+            id: id.clone(),
+            file: file.clone(),
+            line,
+        });
+    }
+    let status = open.status.unwrap_or_else(|| "active".to_string());
+    if status != "active" && status != "withdrawn" {
+        scan.errors.push(CheckError::InvalidStatus {
+            id,
+            file,
+            line,
+            text: status,
+        });
+        return;
+    }
+    if (status == "withdrawn") == rule.withdrawn_by.is_empty() {
+        scan.errors.push(CheckError::WithdrawnWithoutDecision { id, file, line });
+    }
+    rule.status = status;
+}
+
+/// Scans one rule file. Appends its rules, its citations and its errors.
+fn scan_rule_file(
     name: &str,
     text: &str,
     parameters: &BTreeMap<String, ParameterKind>,
-    rules: &mut Vec<Rule>,
-    errors: &mut Vec<CheckError>,
+    sections: &BTreeSet<String>,
+    scan: &mut Scan,
 ) {
-    let mut place = Place::Outside;
-    let mut in_code_block = false;
+    let malformed = |line: usize, message: String| CheckError::MalformedFile {
+        file: name.to_string(),
+        line,
+        message,
+    };
+    // Position in `SECTIONS` of the section the scan is inside.
+    let mut section: Option<usize> = None;
+    let mut seen_sections = [false; SECTIONS.len()];
+    let mut seen_header_keys = [false; HEADER_KEYS.len()];
+    let mut open: Option<OpenRule> = None;
+    // Inside the section "Rules": text was found that belongs to no rule.
+    let mut loose_text_reported = false;
+    let mut fence: Fence = None;
+
     for (index, raw) in text.lines().enumerate() {
         let line_number = index + 1;
         let line = raw.trim_end();
         let trimmed = line.trim_start();
-        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
-            in_code_block = !in_code_block;
-            continue;
-        }
-        if in_code_block {
+        if fence_step(&mut fence, line) {
             continue;
         }
 
-        let mut is_heading_line = false;
-        if let Some((level, title)) = heading(line) {
-            is_heading_line = true;
+        let found_heading = heading(line);
+        let mut is_rule_heading = false;
+        if let Some((level, title)) = found_heading {
+            let in_rules = section == Some(RULES_SECTION);
             if level <= 2 {
-                place = if level == 2 && is_rules_heading(title) {
-                    Place::BeforeFirstRule
-                } else {
-                    Place::Outside
-                };
-            } else if level == 3 && place != Place::Outside {
+                close_rule(open.take(), scan);
+                loose_text_reported = false;
+            }
+            if level == 2 {
+                match SECTIONS.iter().position(|s| *s == title) {
+                    None => {
+                        scan.errors.push(malformed(
+                            line_number,
+                            format!("the heading `## {title}` is not one of the ten section headings of a rule file"),
+                        ));
+                        section = None;
+                    }
+                    Some(position) => {
+                        if seen_sections[position] {
+                            scan.errors.push(malformed(
+                                line_number,
+                                format!("the section `## {title}` stands twice"),
+                            ));
+                        } else if seen_sections[position..].iter().any(|seen| *seen) {
+                            scan.errors.push(malformed(
+                                line_number,
+                                format!("the section `## {title}` stands after a later section"),
+                            ));
+                        }
+                        seen_sections[position] = true;
+                        section = Some(position);
+                    }
+                }
+            } else if level == 3 && in_rules {
+                close_rule(open.take(), scan);
                 if is_rule_identifier(title) {
-                    rules.push(Rule {
+                    is_rule_heading = true;
+                    let system = title.split_once('.').map_or("", |(system, _)| system);
+                    if !is_known_system(system) {
+                        scan.errors.push(CheckError::UnknownSystem {
+                            id: title.to_string(),
+                            file: name.to_string(),
+                            line: line_number,
+                        });
+                    }
+                    scan.rules.push(Rule {
                         id: title.to_string(),
                         file: name.to_string(),
                         line: line_number,
                         status: "active".to_string(),
                         origin: String::new(),
+                        withdrawn_by: String::new(),
                         params: BTreeSet::new(),
                     });
-                    place = Place::InRule(rules.len() - 1);
+                    open = Some(OpenRule {
+                        position: scan.rules.len() - 1,
+                        has_statement: false,
+                        status: None,
+                    });
                 } else {
-                    errors.push(CheckError::RuleWithoutIdentifier {
+                    // Reported here; not reported again as a citation.
+                    is_rule_heading = identifier_parts(title).is_some();
+                    scan.errors.push(CheckError::RuleWithoutIdentifier {
                         file: name.to_string(),
                         line: line_number,
                         text: title.to_string(),
                     });
-                    place = Place::InBadRule;
+                    // The text under this heading is reported with the heading.
+                    loose_text_reported = true;
+                }
+            } else if level != 1 && identifier_parts(title).is_some() {
+                is_rule_heading = true;
+                scan.errors.push(CheckError::MisplacedRuleHeading {
+                    file: name.to_string(),
+                    line: line_number,
+                    text: title.to_string(),
+                });
+            }
+        }
+
+        let in_rules = section == Some(RULES_SECTION);
+        if found_heading.is_none() && !trimmed.is_empty() {
+            if section == Some(0) {
+                check_header_line(name, line_number, trimmed, &mut seen_header_keys, &mut scan.errors);
+            }
+            if in_rules {
+                match open.as_mut() {
+                    Some(rule) => {
+                        let stored = &mut scan.rules[rule.position];
+                        if let Some(value) = trimmed.strip_prefix("Status:") {
+                            rule.status = Some(value.trim().to_string());
+                        } else if let Some(value) = trimmed.strip_prefix("Origin:") {
+                            stored.origin = value.trim().to_string();
+                        } else if let Some(value) = trimmed.strip_prefix("Withdrawn by:") {
+                            stored.withdrawn_by = value.trim().to_string();
+                        } else {
+                            rule.has_statement = true;
+                        }
+                    }
+                    None if !loose_text_reported => {
+                        scan.errors.push(CheckError::RuleWithoutIdentifier {
+                            file: name.to_string(),
+                            line: line_number,
+                            text: trimmed.to_string(),
+                        });
+                        // Report the text once, not once per line.
+                        loose_text_reported = true;
+                    }
+                    None => {}
                 }
             }
         }
 
-        if !is_heading_line && place == Place::BeforeFirstRule && !trimmed.is_empty() {
-            errors.push(CheckError::RuleWithoutIdentifier {
+        let params = scan.check_line(name, line_number, line, parameters, sections, !is_rule_heading);
+        if let Some(rule) = &open {
+            scan.rules[rule.position].params.extend(params);
+        }
+    }
+    close_rule(open.take(), scan);
+
+    for (position, seen) in seen_sections.iter().enumerate() {
+        if !seen {
+            scan.errors.push(CheckError::MissingSection {
                 file: name.to_string(),
-                line: line_number,
-                text: trimmed.to_string(),
+                section: SECTIONS[position].to_string(),
             });
-            // Report the text once, not once per line.
-            place = Place::InBadRule;
         }
+    }
+    if seen_sections[0] {
+        for (position, seen) in seen_header_keys.iter().enumerate() {
+            if !seen {
+                scan.errors.push(malformed(
+                    1,
+                    format!("the header has no line `- {}:`", HEADER_KEYS[position]),
+                ));
+            }
+        }
+    }
+}
 
-        if let Place::InRule(position) = place {
-            if let Some(value) = trimmed.strip_prefix("Status:") {
-                rules[position].status = value.trim().to_string();
-            } else if let Some(value) = trimmed.strip_prefix("Origin:") {
-                rules[position].origin = value.trim().to_string();
+/// Checks one line of the section "Header" of a rule file.
+fn check_header_line(
+    name: &str,
+    line_number: usize,
+    trimmed: &str,
+    seen: &mut [bool; HEADER_KEYS.len()],
+    errors: &mut Vec<CheckError>,
+) {
+    let mut fail = |message: String| {
+        errors.push(CheckError::MalformedFile {
+            file: name.to_string(),
+            line: line_number,
+            message,
+        })
+    };
+    let parsed = trimmed
+        .strip_prefix("- ")
+        .and_then(|rest| rest.split_once(':'))
+        .and_then(|(key, value)| {
+            let position = HEADER_KEYS.iter().position(|k| *k == key)?;
+            Some((position, value.trim()))
+        });
+    let Some((position, value)) = parsed else {
+        fail(format!(
+            "the header holds the line \"{trimmed}\"; allowed are the five lines `- Systems:`, `- GDD sections:`, `- Needs:`, `- Status:`, `- Version:`"
+        ));
+        return;
+    };
+    if seen[position] {
+        fail(format!("the header has the line `- {}:` twice", HEADER_KEYS[position]));
+    }
+    seen[position] = true;
+    if value.is_empty() {
+        fail(format!("the header line `- {}:` is empty", HEADER_KEYS[position]));
+        return;
+    }
+    match HEADER_KEYS[position] {
+        "Systems" => {
+            for system in value.split(',') {
+                let system = system.trim().trim_matches('`');
+                if !is_known_system(system) {
+                    fail(format!("the system identifier `{system}` is not listed in PLAN.md Part 5.5"));
+                }
             }
         }
-
-        for param in parameter_references(line) {
-            if !parameters.contains_key(&param) {
-                errors.push(CheckError::UndefinedParameter {
-                    param: param.clone(),
-                    file: name.to_string(),
-                    line: line_number,
-                });
-            }
-            if let Place::InRule(position) = place {
-                rules[position].params.insert(param);
-            }
+        "Status" if !FILE_STATUSES.contains(&value) => {
+            fail(format!("the status of the file is \"{value}\"; allowed are draft, reviewed and accepted"));
         }
+        "Version" if !value.parse::<u32>().is_ok_and(|version| version >= 1) => {
+            fail(format!("the version is \"{value}\"; it must be a whole number, starting at 1"));
+        }
+        _ => {}
     }
 }
 
@@ -374,28 +1227,58 @@ fn sort_key(id: &str) -> (String, u64) {
 /// Checks the given files and builds the index.
 ///
 /// `files` holds the name and the text of each Markdown file of `spec/`.
-/// Files named in [`NON_RULE_FILES`] are ignored. `params_toml` is the text
-/// of `params.toml`; an empty text means the file has no parameter.
-pub fn build_index(files: &[(String, String)], params_toml: &str) -> Result<Index, Vec<CheckError>> {
-    let mut errors = Vec::new();
-    let parameters = match parameters(params_toml) {
-        Ok(found) => found,
+/// Rules are read from the rule files. `tests.md` and `first-playable.md`
+/// are checked for their citations. The question identifiers are read from
+/// `questions.md`. The other files named in [`NON_RULE_FILES`] are ignored.
+/// `params_toml` is the text of `params.toml`; an empty text means the file
+/// has no parameter. `gdd` is the text of `GDD.md`.
+pub fn build_index(
+    files: &[(String, String)],
+    params_toml: &str,
+    gdd: &str,
+) -> Result<Index, Vec<CheckError>> {
+    let mut scan = Scan::default();
+    let params_table = match parse_params(params_toml) {
+        Ok(table) => table,
         Err(error) => {
-            errors.push(error);
-            BTreeMap::new()
+            scan.errors.push(error);
+            toml::Table::new()
         }
     };
-
-    let mut rule_files: Vec<&(String, String)> = files
+    let entry_tables = entries(&params_table);
+    let parameters: BTreeMap<String, ParameterKind> = entry_tables
         .iter()
-        .filter(|(name, _)| name.ends_with(".md") && !NON_RULE_FILES.contains(&name.as_str()))
+        .filter_map(|(path, table)| Some((path.clone(), parameter_kind(table)?)))
         .collect();
-    rule_files.sort_by(|a, b| a.0.cmp(&b.0));
+    let sections = gdd_sections(gdd);
+    let questions = files
+        .iter()
+        .find(|(name, _)| name == QUESTIONS_FILE)
+        .map(|(_, text)| question_identifiers(text))
+        .unwrap_or_default();
 
-    let mut rules = Vec::new();
-    for (name, text) in &rule_files {
-        scan_file(name, text, &parameters, &mut rules, &mut errors);
+    let mut sorted: Vec<&(String, String)> =
+        files.iter().filter(|(name, _)| name.ends_with(".md")).collect();
+    sorted.sort_by(|a, b| a.0.cmp(&b.0));
+    let mut rule_files = 0;
+    for (name, text) in sorted {
+        if CITING_FILES.contains(&name.as_str()) {
+            let mut fence: Fence = None;
+            for (index, line) in text.lines().enumerate() {
+                if !fence_step(&mut fence, line) {
+                    scan.check_line(name, index + 1, line, &parameters, &sections, true);
+                }
+            }
+        } else if !NON_RULE_FILES.contains(&name.as_str()) {
+            rule_files += 1;
+            scan_rule_file(name, text, &parameters, &sections, &mut scan);
+        }
     }
+    let Scan {
+        mut rules,
+        rule_citations,
+        mut errors,
+    } = scan;
 
     let mut first_seen: BTreeMap<&str, &Rule> = BTreeMap::new();
     for rule in &rules {
@@ -412,6 +1295,39 @@ pub fn build_index(files: &[(String, String)], params_toml: &str) -> Result<Inde
             }
         }
     }
+    for citation in rule_citations {
+        if !first_seen.contains_key(citation.text.as_str()) {
+            errors.push(CheckError::UnknownRule {
+                id: citation.text,
+                file: citation.file,
+                line: citation.line,
+            });
+        }
+    }
+
+    let rule_ids: BTreeSet<&str> = first_seen.keys().copied().collect();
+    let mut citing_rules: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for rule in &rules {
+        for param in &rule.params {
+            citing_rules.entry(param).or_default().insert(&rule.id);
+        }
+    }
+    let context = EntryContext {
+        parameters: &parameters,
+        citing_rules: &citing_rules,
+        rule_ids: &rule_ids,
+        questions: &questions,
+        gdd_sections: &sections,
+    };
+    for (path, table) in &entry_tables {
+        if path.is_empty() {
+            errors.push(CheckError::InvalidParamsFile {
+                message: "a key stands outside every table".to_string(),
+            });
+        } else {
+            check_entry(path, table, &context, &mut errors);
+        }
+    }
 
     if !errors.is_empty() {
         return Err(errors);
@@ -419,10 +1335,10 @@ pub fn build_index(files: &[(String, String)], params_toml: &str) -> Result<Inde
 
     rules.sort_by_key(|rule| sort_key(&rule.id));
     let parameter_counts = ParameterCounts::of(&parameters);
-    let text = render(&rules, rule_files.len(), &parameters, parameter_counts);
+    let text = render(&rules, rule_files, &parameters, parameter_counts);
     Ok(Index {
         rules,
-        rule_files: rule_files.len(),
+        rule_files,
         parameters,
         parameter_counts,
         text,
@@ -466,8 +1382,10 @@ fn render(
     out.push_str(&format!("- Parameters with a missing value: {}\n", counts.value_missing));
     out.push_str(&format!("- Parameters that are formula only: {}\n\n", counts.formula_only));
     out.push_str("## Rules\n\n");
-    out.push_str("| Rule | Status | Stated in | Origin | Parameters | Tests | Source files |\n");
-    out.push_str("|---|---|---|---|---|---|---|\n");
+    out.push_str(
+        "| Rule | Status | Withdrawn by | Stated in | Origin | Parameters | Tests | Source files |\n",
+    );
+    out.push_str("|---|---|---|---|---|---|---|---|\n");
     for rule in rules {
         let params = rule
             .params
@@ -476,9 +1394,10 @@ fn render(
             .collect::<Vec<_>>()
             .join(", ");
         out.push_str(&format!(
-            "| `{}` | {} | `{}` line {} | {} | {} | - | - |\n",
+            "| `{}` | {} | {} | `{}` line {} | {} | {} | - | - |\n",
             rule.id,
             cell(&rule.status),
+            cell(&rule.withdrawn_by),
             rule.file,
             rule.line,
             cell(&rule.origin),
@@ -518,8 +1437,19 @@ pub enum RunError {
     Checks(Vec<CheckError>),
 }
 
-/// Reads `<dir>/*.md` and `<dir>/params.toml`, and writes `<dir>/index.md`.
-/// A missing `params.toml` is treated as a file without parameters.
+/// Reads a file. A file that does not exist is read as an empty text.
+fn read_or_empty(path: &Path) -> Result<String, RunError> {
+    match fs::read_to_string(path) {
+        Ok(text) => Ok(text),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(e) => Err(RunError::Io(format!("cannot read {}: {e}", path.display()))),
+    }
+}
+
+/// Reads `<dir>/*.md`, `<dir>/params.toml` and `<dir>/../GDD.md`, and
+/// writes `<dir>/index.md`. A missing `params.toml` is treated as a file
+/// without parameters. A missing `GDD.md` is treated as a file without
+/// sections, so every citation of a GDD section then fails.
 /// If a check fails, `index.md` is not written.
 pub fn run(dir: &Path) -> Result<Summary, RunError> {
     let entries = fs::read_dir(dir)
@@ -529,27 +1459,17 @@ pub fn run(dir: &Path) -> Result<Summary, RunError> {
         let entry = entry.map_err(|e| RunError::Io(format!("cannot read {}: {e}", dir.display())))?;
         let path = entry.path();
         let name = entry.file_name().to_string_lossy().into_owned();
-        if !path.is_file() || !name.ends_with(".md") || NON_RULE_FILES.contains(&name.as_str()) {
+        if !path.is_file() || !name.ends_with(".md") {
             continue;
         }
         let text = fs::read_to_string(&path)
             .map_err(|e| RunError::Io(format!("cannot read {}: {e}", path.display())))?;
         files.push((name, text));
     }
+    let params = read_or_empty(&dir.join("params.toml"))?;
+    let gdd = read_or_empty(&dir.join("..").join("GDD.md"))?;
 
-    let params_path = dir.join("params.toml");
-    let params = match fs::read_to_string(&params_path) {
-        Ok(text) => text,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
-        Err(e) => {
-            return Err(RunError::Io(format!(
-                "cannot read {}: {e}",
-                params_path.display()
-            )))
-        }
-    };
-
-    let index = build_index(&files, &params).map_err(RunError::Checks)?;
+    let index = build_index(&files, &params, &gdd).map_err(RunError::Checks)?;
     let index_path = dir.join("index.md");
     fs::write(&index_path, &index.text)
         .map_err(|e| RunError::Io(format!("cannot write {}: {e}", index_path.display())))?;
@@ -561,240 +1481,4 @@ pub fn run(dir: &Path) -> Result<Summary, RunError> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const PARAMS: &str = r#"
-[tower.range_base]
-value  = "6"
-unit   = "cells"
-status = "decided"
-gdd    = "§4.3"
-rules  = ["S-TOWER.007"]
-
-[unit.swim_speed]
-value_missing = true
-unit   = "cells per second"
-status = "provisional"
-gdd    = "§7.6"
-
-[water.pressure]
-formula_only = true
-unit   = "not stated in GDD"
-status = "decided"
-gdd    = "§7.2"
-formula = 'p = rho * g * h'
-
-[water]
-note = "a table without one of the three keys is not a parameter"
-
-[unit.not_a_parameter]
-value_missing = false
-unit = "none"
-"#;
-
-    fn file(name: &str, text: &str) -> (String, String) {
-        (name.to_string(), text.to_string())
-    }
-
-    fn rule_file(rules: &str) -> String {
-        format!("# S2 Towers\n\n## 1. Header\n\nStatus: draft\n\n## 4. Rules\n\n{rules}\n## 5. Parameters\n\n- param:tower.range_base\n")
-    }
-
-    #[test]
-    fn valid_file_gives_index() {
-        let text = rule_file(
-            "### S-TOWER.007\n\nA tower attacks targets within param:tower.range_base.\n\nOrigin: GDD §4.3\n\n\
-             ### S-TOWER.002\n\nWithdrawn text.\n\nOrigin: GDD §4.3\nStatus: withdrawn\n",
-        );
-        let index = build_index(&[file("S2-towers.md", &text)], PARAMS).unwrap();
-        assert_eq!(index.rules.len(), 2);
-        assert_eq!(index.rules[0].id, "S-TOWER.002");
-        assert_eq!(index.rules[0].status, "withdrawn");
-        assert_eq!(index.rules[1].id, "S-TOWER.007");
-        assert_eq!(index.rules[1].status, "active");
-        assert!(index.text.contains(
-            "| `S-TOWER.007` | active | `S2-towers.md` line 9 | GDD §4.3 | `tower.range_base` | - | - |"
-        ));
-    }
-
-    #[test]
-    fn duplicate_identifier_in_one_file_fails() {
-        let text = rule_file("### S-TOWER.007\n\nFirst.\n\n### S-TOWER.007\n\nSecond.\n");
-        let errors = build_index(&[file("S2-towers.md", &text)], PARAMS).unwrap_err();
-        assert_eq!(errors.len(), 1);
-        assert!(matches!(
-            &errors[0],
-            CheckError::DuplicateIdentifier { id, first_line: 9, line: 13, .. } if id == "S-TOWER.007"
-        ));
-    }
-
-    #[test]
-    fn duplicate_identifier_in_two_files_fails() {
-        let a = "## Rules\n\n### W-WATER.014\n\nText.\n";
-        let b = "## Rules\n\n### W-WATER.014\n\nOther text.\n";
-        let errors =
-            build_index(&[file("W2-water.md", a), file("W3-channels.md", b)], "").unwrap_err();
-        assert!(matches!(
-            &errors[0],
-            CheckError::DuplicateIdentifier { first_file, file, .. }
-                if first_file == "W2-water.md" && file == "W3-channels.md"
-        ));
-    }
-
-    #[test]
-    fn rule_heading_without_identifier_fails() {
-        let text = "## 4. Rules\n\n### Towers attack the nearest target\n\nText.\n";
-        let errors = build_index(&[file("S2-towers.md", text)], "").unwrap_err();
-        assert_eq!(
-            errors,
-            vec![CheckError::RuleWithoutIdentifier {
-                file: "S2-towers.md".to_string(),
-                line: 3,
-                text: "Towers attack the nearest target".to_string(),
-            }]
-        );
-    }
-
-    #[test]
-    fn rule_text_before_first_identifier_fails() {
-        let text = "## 4. Rules\n\nA tower attacks the nearest target.\nIt attacks once per second.\n\n### S-TOWER.001\n\nText.\n";
-        let errors = build_index(&[file("S2-towers.md", text)], "").unwrap_err();
-        assert_eq!(errors.len(), 1);
-        assert!(matches!(
-            &errors[0],
-            CheckError::RuleWithoutIdentifier { line: 3, .. }
-        ));
-    }
-
-    #[test]
-    fn malformed_identifiers_are_rejected() {
-        for bad in ["W-WATER.14", "W-WATER", "w-water.014", "WATER.014", "W-WATER.014 extra", "W-WATER.01a"] {
-            assert!(!is_rule_identifier(bad), "{bad}");
-        }
-        for good in ["W-WATER.014", "A-L10N.001", "F-FIX.1000"] {
-            assert!(is_rule_identifier(good), "{good}");
-        }
-    }
-
-    #[test]
-    fn parameter_missing_from_params_fails() {
-        let text = rule_file("### S-TOWER.007\n\nA tower costs param:tower.cost_wood wood.\n");
-        let errors = build_index(&[file("S2-towers.md", &text)], PARAMS).unwrap_err();
-        assert_eq!(
-            errors,
-            vec![CheckError::UndefinedParameter {
-                param: "tower.cost_wood".to_string(),
-                file: "S2-towers.md".to_string(),
-                line: 11,
-            }]
-        );
-    }
-
-    #[test]
-    fn all_three_kinds_of_parameter_are_read_and_counted() {
-        let found = parameters(PARAMS).unwrap();
-        assert_eq!(
-            found.into_iter().collect::<Vec<_>>(),
-            vec![
-                ("tower.range_base".to_string(), ParameterKind::Value),
-                ("unit.swim_speed".to_string(), ParameterKind::ValueMissing),
-                ("water.pressure".to_string(), ParameterKind::FormulaOnly),
-            ]
-        );
-        let index = build_index(&[], PARAMS).unwrap();
-        assert_eq!(
-            index.parameter_counts,
-            ParameterCounts { with_value: 1, value_missing: 1, formula_only: 1 }
-        );
-        assert_eq!(index.parameter_counts.total(), 3);
-        assert!(index.text.contains(
-            "- Parameters in `params.toml`: 3\n- Parameters with a value: 1\n\
-             - Parameters with a missing value: 1\n- Parameters that are formula only: 1\n"
-        ));
-    }
-
-    #[test]
-    fn reference_to_parameter_without_value_is_accepted_and_shown() {
-        let text = rule_file(
-            "### S-TOWER.007\n\nRange param:tower.range_base, speed param:unit.swim_speed.\n\n\
-             ### W-WATER.001\n\nPressure is param:water.pressure.\n",
-        );
-        let index = build_index(&[file("S2-towers.md", &text)], PARAMS).unwrap();
-        assert!(index.text.contains(
-            "| `S-TOWER.007` | active | `S2-towers.md` line 9 | - | `tower.range_base`, `unit.swim_speed` (value missing) | - | - |"
-        ));
-        assert!(index.text.contains(
-            "| `W-WATER.001` | active | `S2-towers.md` line 13 | - | `water.pressure` (formula only) | - | - |"
-        ));
-        assert!(index.text.ends_with(
-            "| Parameter | Kind | Rules |\n|---|---|---|\n\
-             | `tower.range_base` | value | `S-TOWER.007` |\n\
-             | `unit.swim_speed` | value missing | `S-TOWER.007` |\n\
-             | `water.pressure` | formula only | `W-WATER.001` |\n"
-        ));
-    }
-
-    #[test]
-    fn reference_to_table_without_one_of_the_three_keys_fails() {
-        let text = "## Rules\n\n### S-TOWER.007\n\nparam:water and param:unit.not_a_parameter.\n";
-        let errors = build_index(&[file("S2-towers.md", text)], PARAMS).unwrap_err();
-        assert_eq!(errors.len(), 2);
-        assert!(errors.iter().all(|e| matches!(e, CheckError::UndefinedParameter { line: 5, .. })));
-    }
-
-    #[test]
-    fn parameter_reference_fails_when_params_file_is_empty() {
-        let text = "## Rules\n\n### S-TOWER.007\n\nRange is param:tower.range_base.\n";
-        let errors = build_index(&[file("S2-towers.md", text)], "").unwrap_err();
-        assert!(matches!(&errors[0], CheckError::UndefinedParameter { param, .. } if param == "tower.range_base"));
-    }
-
-    #[test]
-    fn non_rule_files_and_code_blocks_are_not_scanned() {
-        let readme = "## Rules\n\n### not an identifier\n\nparam:missing.value\n";
-        let rule = "## Rules\n\n### F-FIX.001\n\nText.\n\n```\n### not an identifier\nparam:missing.value\n```\n";
-        let index = build_index(
-            &[file("README.md", readme), file("questions.md", readme), file("F1-numbers-time-jobs.md", rule)],
-            "",
-        )
-        .unwrap();
-        assert_eq!(index.rules.len(), 1);
-        assert_eq!(index.rule_files, 1);
-    }
-
-    #[test]
-    fn empty_specification_gives_empty_index() {
-        let index = build_index(&[], "").unwrap();
-        assert!(index.rules.is_empty());
-        assert!(index.text.contains("- Rules: 0\n"));
-        assert!(index.text.contains("- Parameters in `params.toml`: 0\n"));
-        assert!(index.text.contains("|---|---|---|---|---|---|---|\n\n## Parameters\n"));
-        assert!(index.text.ends_with("| Parameter | Kind | Rules |\n|---|---|---|\n"));
-    }
-
-    #[test]
-    fn invalid_params_file_fails() {
-        let errors = build_index(&[], "[tower.range_base\nvalue = ").unwrap_err();
-        assert!(matches!(&errors[0], CheckError::InvalidParamsFile { .. }));
-    }
-
-    #[test]
-    fn run_treats_missing_params_file_as_empty_and_writes_index() {
-        let dir = std::env::temp_dir().join(format!("spec-index-test-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("README.md"), "# Readme\n").unwrap();
-        fs::write(dir.join("F1-numbers-time-jobs.md"), "## 4. Rules\n\n### F-FIX.001\n\nText.\n").unwrap();
-        let summary = run(&dir).unwrap();
-        assert_eq!(summary, Summary { rules: 1, rule_files: 1, parameters: ParameterCounts::default() });
-        let written = fs::read_to_string(dir.join("index.md")).unwrap();
-        assert!(written.contains("`F-FIX.001`"));
-
-        fs::write(dir.join("W2-water.md"), "## 4. Rules\n\n### F-FIX.001\n\nText.\n").unwrap();
-        fs::remove_file(dir.join("index.md")).unwrap();
-        assert!(matches!(run(&dir), Err(RunError::Checks(_))));
-        assert!(!dir.join("index.md").exists());
-        fs::remove_dir_all(&dir).unwrap();
-    }
-}
+mod tests;
