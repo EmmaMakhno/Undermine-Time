@@ -55,23 +55,49 @@ textarea{display:block;width:100%;font:inherit;font-size:15px;line-height:1.4;co
 .small label.o{padding:6px 8px;margin:4px 0}
 .small .ot{font-size:14px}
 .foot{font-size:13px;color:var(--mute);margin-top:24px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Saving: a red bar when this window cannot keep answers, a "Saved" mark beside the count, a paste-back box, a reminder to copy. */
+body{padding-top:var(--wh,0px)}
+.bar{top:var(--wh,0px)}
+.nosave{position:fixed;top:0;left:0;right:0;z-index:50;background:#b00020;color:#fff;font-weight:600;font-size:15px;line-height:1.35;padding:10px max(4vw,12px);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cnt{margin-right:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.sv{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.sv.warn{color:light-dark(#8a4b00,#ffb860)}
+.sv.bad{color:#fff;background:#b00020;padding:1px 8px;border-radius:6px}
+.restore{background:var(--panel);border-radius:12px;padding:8px 12px;margin:10px 0 0;font-size:14px}
+.restore summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.restore p{margin:4px 0;color:var(--mute)}
+.restore .row{margin-top:8px}
+#pastemsg{font-size:13px;margin-top:4px;min-height:1.2em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;width:min(520px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:14px}
+.toast[hidden],.nosave[hidden]{display:none}
+.toast span{flex:1 1 200px}
+.toast button.b{border-color:var(--bg);color:var(--bg)}
 </style>
 </head>
 <body>
+<div class="nosave" id="nosave" role="alert" hidden>This window cannot save your answers. Open the file in your own browser, or press 'Copy my answers' often.</div>
 <main>
 <h1>Undermine Time: open questions about the game</h1>
-<p class="lede">Every rule question that is still open, in one place. Each card states what the design document says, what changes in a match, and the answers to choose from. Answer A is the recommended one; it is listed first and marked. Pick an answer, or write your own under "Other". Answers are saved in this browser as you go, so you can stop and come back. When you are done, press "Copy my answers" or "Download answers" and send the text.</p>
+<p class="lede">Every rule question that is still open, in one place. Each card states what the design document says, what changes in a match, and the answers to choose from. Answer A is the recommended one; it is listed first and marked. Pick an answer, or write your own under "Other". Answers are saved as you go; the mark beside the count shows the time of the last save, or "NOT SAVED". Press "Copy my answers" from time to time and keep the text: pasting it into "Paste answers back" restores every answer. When you are done, press "Copy my answers" or "Download answers" and send the text.</p>
 <p class="lede">Questions are in the order of game areas, the one with the largest effect first in each area. The last section, "Small wording points", has the recommended answer already selected; change only those you disagree with.</p>
 <div class="bar">
-<div class="row"><span class="count" id="count"></span><button class="b" id="next" type="button">Next unanswered</button><button class="b" id="only" type="button" aria-pressed="false">Unanswered only</button></div>
+<div class="row"><span class="cnt"><span class="count" id="count"></span><span class="sv" id="saved" aria-live="polite"></span></span><button class="b" id="next" type="button">Next unanswered</button><button class="b" id="only" type="button" aria-pressed="false">Unanswered only</button></div>
 <div class="row" style="margin-top:6px"><button class="b" id="copy" type="button">Copy my answers</button><button class="b" id="dl" type="button">Download answers</button></div>
 <div class="meter"><i id="meter"></i></div>
 <div id="status" aria-live="polite"></div>
 </div>
+<details class="restore" id="restore"><summary>Paste answers back</summary>
+<p>Paste the whole text that "Copy my answers" gave you, then press "Restore these answers". Every answer on this page is replaced by the pasted ones.</p>
+<textarea id="pastebox" rows="4" placeholder="Paste the copied answers here" aria-label="Copied answers to restore"></textarea>
+<div class="row"><button class="b" id="pastego" type="button">Restore these answers</button><button class="b hide" id="undo" type="button">Undo the restore</button></div>
+<div id="pastemsg" aria-live="polite"></div>
+</details>
 <nav class="toc" id="toc"></nav>
 <div id="list"></div>
-<p class="foot">This page works without a network connection. Answers stay in this browser until you clear its stored data.</p>
+<p class="foot">This page works without a network connection. Answers are kept in this browser's storage, in this tab, and in the page address. Only the copied text is safe from a cleared browser.</p>
 </main>
+<div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button class="b" id="toastcopy" type="button">Copy my answers</button><button class="b" id="toastx" type="button">Close</button></div>
 <script>
 "use strict";
 {
@@ -425,25 +451,91 @@ const SMALL={a:"Small wording points",qs:[
 {id:"SW-24",t:"What is a \"solid\" for spy phasing?",src:"Glossary, terms used without definition; §12.2",say:"§12.2: spies phase through \"walls and other solids\", paying per solid.",o:["Walls, gates, towers, buildings and unexcavated ground each count as a solid","Only walls, gates and towers"]}
 ]};
 const KEY='ut-questions-form-v1';
+const NAMEP='ut-questions-form:',HASHP='#ut=';
 const L='ABCD';
 const Q=[];AREAS.forEach(g=>g.qs.forEach(q=>Q.push(Object.assign({g:g.a},q))));
 const S=SMALL.qs.map(q=>Object.assign({g:SMALL.a,small:true},q));
 const ALL=Q.concat(S);
-let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+const QMAP={};ALL.forEach(q=>{QMAP[q.id]=q});
+/* Answer state: st maps a question id to {c: chosen option (-1 none, 0-3 A-D, 4 Other), w: own answer, n: notes, t};
+   T is the time of the last change, used to pick the newest of the stored copies. */
+let st={},T=0;
 const get=id=>st[id]||(st[id]={c:-1,w:'',n:'',t:0});
 const choice=q=>{const s=st[q.id];if(q.small){return s&&s.c>=0?s.c:0}return s?s.c:-1};
 const answered=id=>{const s=st[id];return !!s&&((s.c>=0&&s.c<4)||(s.c===4&&s.w.trim()!==''))};
+const anyInput=()=>Object.keys(st).some(id=>{const s=st[id];return s&&(s.c>=0||s.w||s.n)});
 let onlyOpen=false;
-const list=document.getElementById('list'),statusEl=document.getElementById('status');
+const list=document.getElementById('list'),statusEl=document.getElementById('status'),savedEl=document.getElementById('saved');
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 const cards={};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){statusEl.textContent='This browser does not allow saving; copy your answers before closing the page.'}}
+
+/* ---- Encoding: compact JSON {v:2,t,a:{id:[c,w,n]}}, carried as base64url of its UTF-8 bytes. ---- */
+function b64e(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder().decode(b)}
+function pack(){const a={};Object.keys(st).sort().forEach(id=>{const s=st[id];if(!s||(s.c===-1&&!s.w&&!s.n))return;const r=[s.c];if(s.w||s.n)r.push(s.w||'');if(s.n)r.push(s.n);a[id]=r});return {v:2,t:T,a}}
+const okC=c=>Number.isInteger(c)&&c>=-1&&c<=4;
+/* Reads the current format and the first format (a plain map of {c,w,n,t}); keeps only known question ids. */
+function unpack(p){
+  if(!p||typeof p!=='object')return null;const out={};let t=0;
+  if(p.v===2&&p.a&&typeof p.a==='object'){t=Number(p.t)||0;
+    Object.keys(p.a).forEach(id=>{const r=p.a[id];if(!QMAP[id]||!Array.isArray(r))return;out[id]={c:okC(r[0])?r[0]:-1,w:typeof r[1]==='string'?r[1]:'',n:typeof r[2]==='string'?r[2]:'',t:0}})}
+  else Object.keys(p).forEach(id=>{const s=p[id];if(!QMAP[id]||!s||typeof s!=='object')return;out[id]={c:okC(s.c)?s.c:-1,w:typeof s.w==='string'?s.w:'',n:typeof s.n==='string'?s.n:'',t:Number(s.t)||0};t=Math.max(t,out[id].t)});
+  return {t,st:out};
+}
+
+/* ---- Stores: localStorage, sessionStorage, the address fragment, window.name; the server store when the page has one. ---- */
+function testStore(name){try{const s=window[name];const k=KEY+':test',v=String(Math.random());s.setItem(k,v);const ok=s.getItem(k)===v;s.removeItem(k);return ok}catch(e){return false}}
+const lsOK=testStore('localStorage'),ssOK=testStore('sessionStorage');
+function readAll(){const found=[];
+  const rd=(src,fn)=>{try{const raw=fn();if(!raw)return;const u=unpack(JSON.parse(raw));if(u)found.push(Object.assign({src},u))}catch(e){}};
+  if(lsOK)rd('browser storage',()=>localStorage.getItem(KEY));
+  if(ssOK)rd('tab storage',()=>sessionStorage.getItem(KEY));
+  rd('page address',()=>{const h=location.hash;return h.startsWith(HASHP)?b64d(h.slice(HASHP.length)):null});
+  rd('window name',()=>{const n=window.name;return typeof n==='string'&&n.startsWith(NAMEP)?b64d(n.slice(NAMEP.length)):null});
+  return found}
+let lastOk=[],lastAt=null,lsWrote=false;
+const srv={on:false,ready:false,ok:false,savedT:-1,at:null,err:''};
+function mirror(){
+  const json=JSON.stringify(pack()),enc=b64e(json),ok=[];
+  if(lsOK){try{localStorage.setItem(KEY,json);if(localStorage.getItem(KEY)===json)ok.push('browser storage')}catch(e){}}
+  if(ssOK){try{sessionStorage.setItem(KEY,json);if(sessionStorage.getItem(KEY)===json)ok.push('tab storage')}catch(e){}}
+  try{history.replaceState(history.state,'',HASHP+enc)}catch(e){try{location.replace(HASHP+enc)}catch(_){}}
+  try{if(location.hash===HASHP+enc)ok.push('page address')}catch(e){}
+  try{window.name=NAMEP+enc;if(window.name===NAMEP+enc)ok.push('window name')}catch(e){}
+  lastOk=ok;lsWrote=ok.includes('browser storage');lastAt=new Date();
+  return ok}
+const persistent=()=>lsWrote||(srv.ok&&srv.savedT===T);
+const hms=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+function showSaved(){
+  const where=lastOk.slice();if(srv.ok&&srv.savedT===T)where.unshift('server');
+  if(!T&&!anyInput()){savedEl.textContent='';savedEl.className='sv';return}
+  if(!where.length){savedEl.textContent='NOT SAVED';savedEl.className='sv bad';savedEl.title='No store accepted the last change. Press "Copy my answers".';return}
+  const at=(srv.ok&&srv.savedT===T&&srv.at&&(!lastAt||srv.at>lastAt))?srv.at:(lastAt||srv.at);
+  const keep=persistent();
+  savedEl.textContent='Saved '+hms(at)+(keep?'':' (this tab only)');savedEl.className='sv'+(keep?'':' warn');
+  savedEl.title='Kept in: '+where.join(', ')}
+let pend=null,dirty=new Set();
+function flush(){if(pend){clearTimeout(pend);pend=null}if(!T)return;const ok=mirror();
+  dirty.forEach(id=>{if(cards[id])cards[id].sv.textContent=ok.length?'Saved':'NOT SAVED'});dirty.clear();showSaved();srvPush()}
+function save(id){if(id)dirty.add(id);if(pend)clearTimeout(pend);pend=setTimeout(flush,250)}
+const bar=document.getElementById('nosave');
+function sizeBar(){document.documentElement.style.setProperty('--wh',bar.hidden?'0px':bar.offsetHeight+'px')}
+function setBar(show){bar.hidden=!show;sizeBar()}
+addEventListener('resize',sizeBar);
+addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+addEventListener('beforeunload',e=>{flush();if(anyInput()&&!persistent()){e.preventDefault();e.returnValue=''}});
+
+/* Takes a state from outside (another store, the server, a pasted copy) and shows it. */
+function adopt(newSt,t){st=newSt;T=t;ALL.forEach(q=>paint(q.id));totals(true)}
+
 function areaId(i){return 'area-'+i}
 function build(){
   const toc=document.getElementById('toc');
   AREAS.concat([SMALL]).forEach((g,i)=>{
     const h=el('h2',null,g.a);h.id=areaId(i);list.appendChild(h);
-    const a=el('a',null,g.a+' ('+g.qs.length+')');a.href='#'+areaId(i);toc.appendChild(a);
+    /* Section links scroll by script so that the address fragment keeps its copy of the answers. */
+    const a=el('a',null,g.a+' ('+g.qs.length+')');a.href='#'+areaId(i);a.addEventListener('click',e=>{e.preventDefault();h.classList.remove('hide');h.scrollIntoView({behavior:'smooth',block:'start'})});toc.appendChild(a);
     g.qs.forEach(q=>{ (g===SMALL?buildSmall:buildCard)(Object.assign({g:g.a,small:g===SMALL},q)) });
   });
 }
@@ -495,10 +587,17 @@ function paint(id){const s=st[id],k=cards[id];if(!k)return;const v=choice(k.q);
   if(!k.q.small){k.c.classList.toggle('done',answered(id));k.c.classList.toggle('hide',onlyOpen&&answered(id)&&!k.c.contains(document.activeElement))}
   else k.c.classList.toggle('hide',onlyOpen&&!k.c.contains(document.activeElement));
 }
-function totals(){const n=Q.filter(q=>answered(q.id)).length;
+/* Every 10 answered questions, a reminder to copy the answers; it does not block the page. */
+let remindAt=0;
+const toast=document.getElementById('toast');let toastTimer=null;
+function hideToast(){toast.hidden=true;if(toastTimer){clearTimeout(toastTimer);toastTimer=null}}
+function showToast(n){document.getElementById('toastmsg').textContent=n+' questions answered. Press "Copy my answers" and keep the text somewhere safe.';toast.hidden=false;if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,12000)}
+function totals(quiet){const n=Q.filter(q=>answered(q.id)).length;
   document.getElementById('count').textContent=n+' of '+Q.length+' questions answered';
-  document.getElementById('meter').style.width=(100*n/Q.length)+'%'}
-function changed(id){const s=get(id);s.t=Date.now();save();paint(id);totals();cards[id].sv.textContent='Saved on this device'}
+  document.getElementById('meter').style.width=(100*n/Q.length)+'%';
+  if(quiet||n<remindAt)remindAt=Math.floor(n/10)*10;
+  else if(n>=remindAt+10){remindAt=Math.floor(n/10)*10;showToast(n)}}
+function changed(id){const s=get(id);s.t=Date.now();T=Math.max(Date.now(),T+1);save(id);paint(id);totals()}
 function exportText(){
   const out=[];const d=new Date();
   out.push('# Undermine Time: answers to the open questions');out.push('');
@@ -514,21 +613,102 @@ function exportText(){
     if(s&&s.c!==4&&s.w&&s.w.trim())out.push('Own answer text (not selected): '+s.w.trim());
     if(s&&s.n&&s.n.trim())out.push('Notes: '+s.n.trim());
   });
+  out.push('');out.push('## Machine-readable copy');
+  out.push('The line below holds every answer exactly. Paste this whole text into "Paste answers back" on the form to restore them.');
+  out.push('STATE: '+b64e(JSON.stringify(pack())));
   return out.join('\n')+'\n';
 }
-document.getElementById('next').addEventListener('click',()=>{const q=Q.find(q=>!answered(q.id));if(!q){statusEl.textContent='Every question has an answer.';return}const c=cards[q.id].c;c.classList.remove('hide');c.scrollIntoView({behavior:'smooth',block:'start'});const r=cards[q.id].radios[0];setTimeout(()=>r.focus({preventScroll:true}),400)});
-document.getElementById('only').addEventListener('click',e=>{onlyOpen=!onlyOpen;e.currentTarget.setAttribute('aria-pressed',onlyOpen);ALL.forEach(q=>paint(q.id));document.querySelectorAll('h2').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.tagName!=='H2'){if(!n.classList.contains('hide'))any=true;n=n.nextElementSibling}h.classList.toggle('hide',!any)})});
-document.getElementById('copy').addEventListener('click',async()=>{
+/* Reads a copied export. The STATE line restores everything exactly; without it, the readable lines are used. */
+function parseText(txt){
+  const m=txt.lastIndexOf('STATE:');
+  if(m>=0){try{const u=unpack(JSON.parse(b64d(txt.slice(m+6).replace(/\s+/g,''))));if(u)return u}catch(e){}}
+  const out={};let cur=null,field=null;
+  txt.split(/\r?\n/).forEach(line=>{
+    let r;
+    if((r=line.match(/^### (\S+)/))){cur=QMAP[r[1]]?r[1]:null;field=null;if(cur)out[cur]={c:-1,w:'',n:'',t:0};return}
+    if(/^## /.test(line)){cur=null;field=null;return}
+    if(!cur)return;const s=out[cur];
+    if((r=line.match(/^Chosen: ([ABCD]) /))){s.c=L.indexOf(r[1]);if(/\[left at the preselected answer\]$/.test(line))s.c=-1;field=null}
+    else if(/^Chosen: Other/.test(line)){s.c=4;field=null}
+    else if(/^Chosen: \(no answer\)/.test(line)){s.c=-1;field=null}
+    else if((r=line.match(/^Own answer(?: text \(not selected\))?: (.*)$/))){s.w=r[1];field='w'}
+    else if((r=line.match(/^Notes: (.*)$/))){s.n=r[1];field='n'}
+    else if(/^Sources: /.test(line)&&!field){}
+    else if(field)s[field]+='\n'+line;
+  });
+  Object.keys(out).forEach(id=>{out[id].w=out[id].w.replace(/\s+$/,'');out[id].n=out[id].n.replace(/\s+$/,'')});
+  return Object.keys(out).length?{t:0,st:out}:null;
+}
+async function doCopy(){
   const txt=exportText();
   try{await navigator.clipboard.writeText(txt);statusEl.textContent='Your answers are on the clipboard.'}
-  catch(e){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.top='0';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){ok=false}t.remove();statusEl.textContent=ok?'Your answers are on the clipboard.':'The browser blocked copying. Use "Download answers" instead.'}});
-document.getElementById('dl').addEventListener('click',()=>{
-  const blob=new Blob([exportText()],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=u;a.download='undermine-time-answers-'+new Date().toISOString().slice(0,10)+'.md';document.body.appendChild(a);a.click();a.remove();
+  catch(e){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.top='0';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){ok=false}t.remove();statusEl.textContent=ok?'Your answers are on the clipboard.':'The browser blocked copying. Use "Download answers" instead.'}}
+document.getElementById('next').addEventListener('click',()=>{const q=Q.find(q=>!answered(q.id));if(!q){statusEl.textContent='Every question has an answer.';return}const c=cards[q.id].c;c.classList.remove('hide');c.scrollIntoView({behavior:'smooth',block:'start'});const r=cards[q.id].radios[0];setTimeout(()=>r.focus({preventScroll:true}),400)});
+document.getElementById('only').addEventListener('click',e=>{onlyOpen=!onlyOpen;e.currentTarget.setAttribute('aria-pressed',onlyOpen);ALL.forEach(q=>paint(q.id));document.querySelectorAll('h2').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.tagName!=='H2'){if(!n.classList.contains('hide'))any=true;n=n.nextElementSibling}h.classList.toggle('hide',!any)})});
+document.getElementById('copy').addEventListener('click',doCopy);
+document.getElementById('toastcopy').addEventListener('click',()=>{doCopy();hideToast()});
+document.getElementById('toastx').addEventListener('click',hideToast);
+let dlNS=null;
+document.getElementById('dl').addEventListener('click',async()=>{
+  const name='undermine-time-answers-'+new Date().toISOString().slice(0,10)+'.md',txt=exportText();
+  if(dlNS){try{await dlNS.save({filename:name,data:txt});statusEl.textContent='The answers file was offered for saving.'}catch(e){statusEl.textContent='The file was not saved. Use "Copy my answers" instead.'}return}
+  const blob=new Blob([txt],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),2000);statusEl.textContent='The answers file was saved.'});
-window.utExport=exportText;
-build();ALL.forEach(q=>paint(q.id));totals();
-statusEl.textContent='Answers are saved on this device as you go.';
+let undoSt=null;
+const pasteMsg=document.getElementById('pastemsg'),undoBtn=document.getElementById('undo');
+document.getElementById('pastego').addEventListener('click',()=>{
+  const box=document.getElementById('pastebox');const u=parseText(box.value||'');
+  if(!u){pasteMsg.textContent='No answers were found in the pasted text. Paste the whole text from "Copy my answers".';return}
+  undoSt=JSON.parse(JSON.stringify(st));
+  const n=Object.keys(u.st).length;
+  adopt(u.st,Math.max(Date.now(),T+1));flush();
+  box.value='';undoBtn.classList.remove('hide');
+  pasteMsg.textContent='Restored the answers to '+n+' questions.'});
+undoBtn.addEventListener('click',()=>{if(!undoSt)return;adopt(undoSt,Math.max(Date.now(),T+1));flush();undoSt=null;undoBtn.classList.add('hide');pasteMsg.textContent='The restore was undone.'});
+
+/* ---- Server store (only where the page is served with one): one document, loaded at start and written on every change. ---- */
+let srvRef=null,srvBusy=false,srvAgain=false;
+function srvPush(){if(!srvRef||!srv.ready||!T)return;if(srvBusy){srvAgain=true;return}srvWrite()}
+async function srvWrite(tries){srvBusy=true;srvAgain=false;const t=T,p=JSON.stringify(pack());
+  try{await srvRef.set({t,p});srv.ok=true;srv.err='';srv.savedT=t;srv.at=new Date();if(srv.savedT===T)setBar(false)}
+  catch(e){const code=e&&e.code;if(code==='unavailable'&&!tries){srvBusy=false;setTimeout(()=>{if(!srvBusy)srvWrite(1)},500+Math.random()*1000);return}srv.ok=false;srv.err=code||'error'}
+  srvBusy=false;showSaved();if(srvAgain||srv.savedT!==T)srvPush()}
+async function srvInit(){
+  if(!(window.claude&&typeof window.claude.use==='function'))return;
+  try{const dl=await window.claude.use('downloads');if(dl)dlNS=dl;else if(!dlNS)document.getElementById('dl').classList.add('hide')}catch(e){}
+  let db=null;try{db=await window.claude.use('db')}catch(e){db=null}
+  if(!db)return;
+  try{srvRef=db.doc('answers/owner')}catch(e){srvRef=null;return}
+  srv.on=true;
+  const slow=setTimeout(()=>{if(!srv.ready)statusEl.textContent='The server copy of your answers cannot be reached yet. Answers are kept on this device meanwhile.'},10000);
+  srvRef.onSnapshot(snap=>{
+    if(snap.metadata.hasPendingWrites)return;
+    let rt=0,rs=null;
+    if(snap.exists){const d=snap.data()||{};try{const u=unpack(JSON.parse(d.p));if(u){rs=u.st;rt=Number(d.t)||u.t}}catch(e){}}
+    if(rs&&rt>T){adopt(rs,rt);mirror();srv.ok=true;srv.savedT=rt;srv.at=new Date();setBar(false);showSaved()}
+    else if(rs&&rt===T){srv.ok=true;srv.savedT=rt;if(!srv.at)srv.at=new Date();setBar(false);showSaved()}
+    if(!snap.metadata.fromCache&&!srv.ready){srv.ready=true;clearTimeout(slow);
+      if(!srv.ok)setBar(!lsOK);
+      if(T>rt&&anyInput())srvPush();
+      statusEl.textContent='Answers are saved on the server and on this device as you go.'}
+  },e=>{clearTimeout(slow);srv.ok=false;srv.err=(e&&e.code)||'error';showSaved();statusEl.textContent='The server copy of your answers is not available. Press "Copy my answers" often.'});
+}
+
+/* ---- Start: build the cards, load the newest stored copy, write it back to every store. ---- */
+build();
+const found=readAll();
+if(found.length){const best=found.reduce((a,b)=>b.t>a.t?b:a);st=best.st;T=best.t}
+ALL.forEach(q=>paint(q.id));totals(true);
+setBar(!lsOK);
+if(T||anyInput()){if(!T)T=1;flush()}else showSaved();
+let inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
+statusEl.textContent=!lsOK?'Answers are kept only in this tab. Press "Copy my answers" often.'
+  :inFrame?'This page is shown inside another window, which may clear what it saves. Press "Copy my answers" often.'
+  :'Answers are saved in this browser as you go.';
+if(found.length&&anyInput())statusEl.textContent+=' Answers were loaded from the '+found.reduce((a,b)=>b.t>a.t?b:a).src+'.';
+window.utExport=exportText;window.utImport=txt=>{const u=parseText(txt);if(u){adopt(u.st,Math.max(Date.now(),T+1));flush()}return !!u};
+srvInit();
 }
 </script>
 </body>
