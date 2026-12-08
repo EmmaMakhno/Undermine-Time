@@ -1218,7 +1218,7 @@ The tool fails the automated build in five cases: a duplicate identifier; a cita
 `spec/params.toml` has one entry per number:
 
 ```toml
-[tower.range_base]          # identifier used in rule text and in code
+[tower.range.base]          # identifier used in rule text and in code
 value  = "6"                # exact decimal text; converted to fixed-point at build time
 unit   = "cells"
 status = "decided"          # decided | provisional | set

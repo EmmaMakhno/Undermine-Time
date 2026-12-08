@@ -1,6 +1,7 @@
 //! Command line entry of `spec-index`.
 //!
 //! Usage: `spec-index [SPEC_DIRECTORY]`. The default directory is `spec`.
+//! The program also reads `GDD.md` in the directory above it.
 //! Exit code 0: `index.md` was written. Exit code 1: at least one check
 //! failed and `index.md` was not written. Exit code 2: a file could not be
 //! read or written.

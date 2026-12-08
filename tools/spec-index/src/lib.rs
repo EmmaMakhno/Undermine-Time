@@ -113,7 +113,6 @@ pub const ALLOWED_UNITS: &[&str] = &[
     "worms",
     "gliders",
     "population",
-    "players",
     "resources",
     "food",
     "timber",

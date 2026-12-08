@@ -11,13 +11,13 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 | `PP0-01` | Write `CLAUDE.md` from Part 9, `STATUS.md` with one line per task of Part 4, and the template of a task file | waiting for the owner (check O) | this commit | 1 |
-| `PP0-02` | Create `spec/`: README with the file template and identifier rules of Part 5, `questions.md`, `changes.md`. Build the tool that writes `spec/index.md` and fails on a duplicate identifier, a rule without identifier, or a number that `params.toml` lacks | waiting for review (T passed: 12 tests) | this commit | 1 |
+| `PP0-02` | Create `spec/`: README with the file template and identifier rules of Part 5, `questions.md`, `changes.md`. Build the tool that writes `spec/index.md` and fails on a duplicate identifier, a rule without identifier, or a number that `params.toml` lacks | done after review and correction (52 tests; open items in `spec/README.md` section 9) | this commit | 1 |
 | `PP0-03` | Setup script for the session machine: pinned Rust, the Godot program, export files (`GJ-09`) | done (script ran; Godot 4.7.2 starts) | this commit | 1 |
 | `PP0-04` | First automated build: runs `tools/spec-index` on every push | done (build passed) | d26c2b5 | 1 |
 | `PP0-05` | Second copy of the repository, updated daily. The owner creates the second location (`GJ-04`) | not performed (Part 0, decision 9) | | |
 | `PP0-06` | Try to obtain a picture from Godot in a cloud session by drawing without a screen into a file; record the method or the failure (`RP-05`) | waiting for the owner (picture: docs/measurements/PP0-06.png) | this commit | 1 |
-| `PP0-07` | Glossary, first version: every term the GDD defines, with its section | waiting for review and for the owner (340 entries) | this commit | 1 |
-| `PP0-08` | `params.toml`, first version: one entry per row of §23 with identifier, value, unit, status and section. A test proves that every row of §23 has an entry | waiting for review (T passed: 20 tests) | this commit | 1 |
+| `PP0-07` | Glossary, first version: every term the GDD defines, with its section | waiting for the owner (533 entries, corrected after review) | this commit | 1 |
+| `PP0-08` | `params.toml`, first version: one entry per row of §23 with identifier, value, unit, status and section. A test proves that every row of §23 has an entry | done after review and correction (161 entries) | this commit | 1 |
 | `PP0-09` | Record the 8 decisions of Part 0 and the answers to `Q-01`–`Q-05` as dated entries | done | this commit | 1 |
 | `PP0-10` | Change §20 of the GDD into a pointer to this plan, if the owner approves | not performed (Part 0, decision 9) | | |
 
@@ -618,4 +618,4 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | Found by | Defect | State |
 |---|---|---|
 | `PP0-08` | `tools/spec-index` accepts a `param:` reference only to an entry that has `value`. 57 entries of `spec/params.toml` have `value_missing` or `formula_only`, so a rule file that cites one fails the tool. Correct before `PP1-01`. | done |
-| `PP0-08` | Seven differences between §23 and the sections it cites, and four numbers that §23 lacks, are listed in the result of `docs/tasks/PP0-08.md`. Enter them in `spec/questions.md` when the file that needs each is written. | open |
+| `PP0-08` | Seven differences between §23 and the sections it cites, and four numbers that §23 lacks, are listed in the result of `docs/tasks/PP0-08.md`. Enter them in `spec/questions.md` when the file that needs each is written. | done: `Q-GEN-001` to `Q-GEN-017` |
