@@ -875,6 +875,12 @@ show(8, "godot_start_failures_without_setup_file",
 # Sixth start: the file names a version, and no Godot process starts.
 show(8, "godot_start_failures_without_godot_process",
      godot_start_check(True, 0, process_started=False))
+# Seventh start: the value of the key `channel` holds no character.
+show(8, "build_check_failures_with_empty_channel",
+     build_check(parts_that_fail=parts_that_fail_without_version('[toolchain]\nchannel = ""\n'))[1])
+# Eighth start: the line of `tools/setup.sh` names a version with no character.
+show(8, "godot_start_failures_with_empty_godot_version",
+     godot_start_check(True, 0, process_started=names_godot_version('#!/usr/bin/env bash\nGODOT_TAG=""\n')))
 
 # Case 9
 parts_built, build_failure = build_check()
@@ -1469,7 +1475,10 @@ show(64, "speed_failures_with_early_end", speed_test([TICK] * 150, program_stopp
 # `records:` (A-CI.019, part (d)); a determinism case has its line `case`
 # before it.
 A1_FILE, B1_FILE, F1_FILE = "A1-automated-build.md", "B1-test.md", "F1-numbers-time-jobs.md"
-ended = [(F1_FILE, 72), (B1_FILE, 10), (B1_FILE, 2), (A1_FILE, 29), None]
+ended = [(B1_FILE, 10), None, (F1_FILE, 72), (A1_FILE, 29), (B1_FILE, 2)]
+# The order in which the comparisons end is neither the order of A-CI.037
+# nor its reverse.
+assert ended != comparison_order(ended) and ended != comparison_order(ended)[::-1]
 without_last_of_macos = lists_of_case_31()
 without_last_of_macos[MACOS].pop()
 without_last_of_linux = lists_of_case_31()
