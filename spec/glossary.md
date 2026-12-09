@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing").
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing".
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 588 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 598 entries.
 
 ## Entries
 
@@ -162,6 +162,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **collapse by undermining** — A structure stands while at least one column of its support zone supports it. When the last supporting column breaks, the structure collapses at once. In each column of the support zone the solid cubes above the open cubes drop into them. An ordinary building, wall cell, gate or sluice that collapses is destroyed and leaves rubble; a tower sinks. For a wall, support is counted for each cell of the wall (`Q-GEN-023`). (§6.5)
 
+**collection** — A state value that holds several entries: a list or an ordered map. The world state holds no other kind of collection. (§19.4; `F2-state-snapshots.md`)
+
 **colour wheel** — The order red, yellow, green, cyan, blue, magenta, on which each colour beats the colour one third of the wheel behind it. (§18.2)
 
 **combined unit** — One unit made by merging two or more soldiers. Its hit points and attacks add up, and its resistance stacks per soldier. (§10.3)
@@ -240,6 +242,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **damage type** — Melee damage, ranged damage, or magic damage. Each base type deals one damage type. (§10.2)
 
+**declaration (of a rule)** — The names of the state values that a rule reads and the names of the state values that it changes. The program gives a rule no other state value, and the build checks what a rule reads and changes against its declaration. (§19.5; `F2-state-snapshots.md`)
+
 **default rate** — The rate at which every barracks produces. It is the same for every barracks, so two barracks of one type produce twice as many units per unit of time. (§11.2)
 
 **default rounding** — The rounding of an exact value to the nearest whole number or the nearest fixed-point number; a value exactly between two numbers goes to the one farther from 0. Every multiplication, division and conversion uses it unless its rule names another rounding. (§19.4; `F1-numbers-time-jobs.md`)
@@ -315,6 +319,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **escalade** — Going over a wall by ladder. The GDD uses the word for real armies. (§5.7)
 
 **even flow** — Damage dealt continuously at the damage per second, which is what hits approach as t_hit becomes short. Every fight result that the GDD states is computed for it. (§10.2)
+
+**event** — A report that a rule of a system makes to other systems or to the view. The section "Commands and events" of a rule file lists the events of its systems. (`spec/README.md`, section 10.4; `F2-state-snapshots.md`)
 
 **excavation** — Digging and mining together: removing any cube of ground, soil or not. (§6.2)
 
@@ -444,6 +450,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **harvest age** — The age from which a cell can be cut: t_h = 30/(G F) minutes. (§8.4)
 
+**hash map** — A collection that finds an entry by a number computed from its key, and whose order of iteration can differ between runs. The simulation holds none. (§19.4; `F2-state-snapshots.md`)
+
 **head** — The head of a unit's figure, 0.24 of the figure's height. (§18.2)
 
 **heading** — One of the four directions, at right angles to each other, in which a glider flies. Each 90° turn costs one level of altitude. (§13.9)
@@ -518,6 +526,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **key layout** — The assignment of keys. Every key is rebindable. The number keys are taken by level views, so F1 to F8 select control groups 1 to 8 and Ctrl with F1 to F8 assigns them (provisional). (§18.5)
 
+**key (of a state entry)** — The row of whole numbers by which the state entries of a snapshot are ordered: the position of the name of the state entry among the names of the state registry, then two numbers of its owner. (§19.5; `F2-state-snapshots.md`)
+
 **kite** — The first step of the symbol shape: a four-pointed outline set by the leftover Melee and Ranged soldiers. (§18.2)
 
 **ladder** — A balanced siege brute that has converted itself into a ladder at an enemy wall segment, so that units cross the wall without a gate. There are no built ladders. (§5.6)
@@ -544,7 +554,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **launchpad top** — A top built onto a tower that lets the tower build, store, and launch gliders. (§13.6)
 
-**ledger** — The part of the world state that a rewind must not undo: the crystal expenditure ledger, each player's rewind seconds used, the pauses each player has used (`Q-GEN-037`), the match clock, and the time-worm window. It is stored apart from the reversible state and only moves forward. (§15.3, §19.5)
+**ledger** — The part of the world state that a rewind must not undo: the crystal expenditure ledger, each player's rewind seconds used, the pauses each player has used (`Q-GEN-037`), the match clock, and the time-worm window. It is stored apart from the reversible state and only moves forward. `F2-state-snapshots.md` also places in the ledger the values with which the server carries out a rewind: the stored commands, the arrival counts and the stored snapshots with their bookkeeping. No snapshot holds these values and no rewind restores them from a snapshot; a rewind removes the commands and the snapshots that lie after its target. (§15.3, §19.5; `F2-state-snapshots.md`)
 
 **leftover soldier** — A soldier of a unit outside its complete Melee-Magic-Ranged sets. Against structures a leftover soldier of a siege brute deals the ordinary 25%. In the symbol shape, m' = m − k, g' = g − k, and r' = r − k are the soldiers left over. (§5.7, §18.2)
 
@@ -557,6 +567,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **limiting** — Replacing a result above the largest number by the largest number, and a result below the smallest number by the smallest number. (§19.4; `F1-numbers-time-jobs.md`)
 
 **line of sight** — The rule that decides what a player can see of the enemy: an enemy unit or structure appears on a player's map only while it lies within the sight radius of one of the player's units or structures and the straight line between them is not blocked. (§10.6)
+
+**list** — A collection that keeps its entries in the order in which they were added, and that a rule walks from its first entry to its last. (§19.4; `F2-state-snapshots.md`)
 
 **load** — What a worker carries in one trip: one cube of dug soil, or one load of a resource. A mined cube yields one load, and food and timber are carried in loads of the same size. The size of a load in resource units is open. (§6.2)
 
@@ -686,6 +698,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **orifice equation** — The equation by which an open sluice passes water: Q = C_d A √(2g Δh), where Q is the flow rate, A is the open area of the sluice, Δh is the difference between the upstream and downstream water levels, g is gravitational acceleration, and C_d is the discharge coefficient. Flow slows as the two levels approach each other and stops when they are equal. (§7.8)
 
+**owner (of a state entry)** — What a state value exists once for: the match, one player, one cell or one thing. It is not the player to whom a unit or a building belongs. (§19.5; `F2-state-snapshots.md`)
+
 **parallel research** — The rule that each resource building a player owns lets the university research one item related to that building's resource at the same time. Research not related to a resource building runs one item at a time. (§11.3)
 
 **parameter table** — The table that lists every number a rule uses, with its status and the section that defines it. (§23)
@@ -790,7 +804,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **replay** — The server applying the recorded commands again from a restored snapshot up to a tick. (§19.5)
 
-**replayed tick** — A tick that the server computes again during a rewind, after the restored snapshot and up to the tick to which the rewind goes. In a replayed tick no value of the ledger changes. (§19.5; `F2-state-snapshots.md`)
+**replayed tick** — A tick that the server computes again during a rewind, after the restored snapshot and up to the tick to which the rewind goes. In a replayed tick no value of the ledger changes, and no event is reported to the view (`Q-F2-004`). (§19.5; `F2-state-snapshots.md`)
 
 **report (of a job)** — A change that a job of a tick cannot write, because the changed value does not belong to a cell of its region. The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
 
@@ -904,7 +918,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **snapshot interval** — The game time between two snapshots, 10 s (provisional), as a whole count of ticks. (§19.5; `F2-state-snapshots.md`)
 
-**snapshot tick** — A tick whose tick number is a whole multiple of the snapshot interval in ticks. The server saves a snapshot in the last step of each snapshot tick that is not a replayed tick. (§19.5; `F2-state-snapshots.md`)
+**snapshot tick** — A tick whose tick number is a whole multiple of the snapshot interval in ticks. The server saves a snapshot in the last step of each snapshot tick. No replayed tick is a snapshot tick, because a replay starts after the last snapshot that is not above its target. (§19.5; `F2-state-snapshots.md`)
 
 **soil** — The material that workers dig: ordinary ground, farmland, and rubble. Dug soil stays soil wherever it is put. (§6.2, §6.3)
 
@@ -958,7 +972,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **state entry** — One state value of one owner: of the match, of one player, of one cell or of one thing. A snapshot is compared and stored state entry by state entry. (§19.5; `F2-state-snapshots.md`)
 
-**state registry** — The list, held by the program, of every value that the simulation keeps from one tick to the next, each with its name and its part of the world state. The build compares it with the sections "State" of the rule files. (§15.6; `F2-state-snapshots.md`)
+**state (of a snapshot)** — The state entries that the reversible state held at the moment at which the snapshot was saved. For a full snapshot they are the state entries that it holds; for a difference snapshot they are the state of the snapshot before it, with the stored differences applied. (§19.5; `F2-state-snapshots.md`)
+
+**state registry** — The list, held by the program, of every value that the simulation keeps from one tick to the next, each with its name, its part of the world state and the kind of its owner. The build compares the names and the parts with the tables of the sections "State" of the rule files. (§15.6; `F2-state-snapshots.md`)
 
 **state value** — A value that the simulation keeps from one tick to the next. The section "State" of exactly one rule file lists it, with its name and its mark: "reversible" for the reversible state, "ledger" for the ledger. (§19.5; `F2-state-snapshots.md`)
 
@@ -1020,9 +1036,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **terrain settling** — A slow system that §19.4 names beside water flow. The GDD gives no sentence that defines it; §12.4 writes that soil "settles by the pile rule". `F1-numbers-time-jobs.md` is written for the recommended option of `Q-F1-003`, in which soil slides are processed in every tick and are not terrain settling. (§19.4)
 
+**test build** — A build of the program for one test case: with the test parameter file of the case, with its probes and with the probe values that the case uses. (`F2-state-snapshots.md`, section 9)
+
 **test parameter file** — A copy of `params.toml` in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick, and in which the entries that a test case names have the values that the case states. The case builds the program with it. A case that names no parameter file builds the program with the test parameter file in which no entry is named. (`F1-numbers-time-jobs.md`, section 9)
 
-**thing** — A unit, a structure, or another object of the world that a rule creates or removes during a match. Every thing has an identifier. (§19.4; `F2-state-snapshots.md`)
+**thing** — A unit, a structure, or another object of the world that a rule creates or removes during a match. Every thing has an identifier and at least one state entry of the reversible state. (§19.4; `F2-state-snapshots.md`)
 
 **t_hit** — The time between two hits of one attack: 1 s (provisional), the same for every unit. Testing tunes it. (§10.2)
 
@@ -1131,6 +1149,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **view (on screen)** — A way of showing the world to the player: the surface view or a level view. Every view obeys sight: it never shows a cell, unit or material that the player's map state hides. (§18.5)
 
 **visible** — The map state of a cell in sight now. The player sees everything there. (§10.6)
+
+**walk** — A rule going through the entries of a collection one after another, in the fixed order of the collection. A walk goes through the entries that the collection held at the moment at which the walk started. (§19.4; `F2-state-snapshots.md`)
 
 **wall** — A straight segment connecting two existing nodes. Walls are the edges of the fortification network and cannot be built free-standing in open terrain. (§5.1)
 

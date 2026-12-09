@@ -97,6 +97,8 @@ def build_failures(interval_seconds, window_minutes, allowance_minutes):
 
 
 MATCH = "match"
+# The names of the state registry of a test build that holds no probe collection.
+REGISTRY_NAMES = ["sim.tick", "random.state", "state.next_identifier", "probe.value", "probe.thing_value"]
 LEDGER_START = {
     "probe.ledger_value": 0,
     "snapshot.rewind_pending": 0,
@@ -124,13 +126,27 @@ class Simulation:
         self.discarded = []  # snapshot.discarded_commands: (command, rewind number)
         self.rewinds = []  # snapshot.rewinds: (tick number before, target)
         self.probes = {step: [] for step in STEPS}
-        self.waiting = []  # commands that reach the server while a tick is computed
+        self.waiting = []  # commands that reach the server while a tick is computed (F-TICK.034)
+        self.during_rewind = []  # (moment, command): commands that reach the server during a rewind (F-SNAP.020)
+        self.rejected = 0  # commands of clients that F-SNAP.021 rejected
+        self.view_events = 0  # probe events that the view has received (F-SNAP.022)
+        self.system_events = 0  # probe events of the present tick that the receiving probe has not yet read
+        self.names = list(REGISTRY_NAMES)  # the names of the state registry of the test build
         self.copies = {}  # the saved copies of the test: reversible state by tick number
         self.replayed_ticks = 0
         self.rewinds_carried_out = 0
         self.applied = []
         # F-SNAP.005: the full snapshot of the tick number 0.
         self.snapshots = [{"tick": 0, "full": True, "held": dict(self.reversible), "removed": set()}]
+        # The saved copy of the tick 0: the reversible state at the end of match setup.
+        self.copies[0] = dict(self.reversible)
+
+    def add_probe_list(self):
+        """A test build that holds probe.list: one more state entry of the match, the empty list."""
+        self.names.append("probe.list")
+        self.reversible[(MATCH, "probe.list")] = ()
+        self.snapshots = [{"tick": 0, "full": True, "held": dict(self.reversible), "removed": set()}]
+        self.copies[0] = dict(self.reversible)
 
     # F-STATE: things and their identifiers.
 
@@ -138,7 +154,8 @@ class Simulation:
         return self.reversible[(MATCH, "sim.tick")]
 
     def create_thing(self, value):
-        """F-STATE.010: the identifier of the thing, or None."""
+        """F-STATE.010: the identifier of the thing, or None. At the largest whole number
+        the creating changes no state value; the rule that creates goes on."""
         identifier = self.reversible[(MATCH, "state.next_identifier")]
         if identifier == LARGEST:
             return None
@@ -158,6 +175,38 @@ class Simulation:
     def find(self, identifier):
         """F-STATE.013: 1 if a thing has the identifier."""
         return 1 if identifier in self.things() else 0
+
+    def walk_things(self, act):
+        """F-STATE.011 and F-STATE.016: the things that exist when the walk starts, in ascending
+        order of their identifiers; a thing removed before the walk reaches it is left out, and
+        a thing created during the walk is not reached. The count of things acted on."""
+        acted = 0
+        for identifier in self.things():
+            if self.find(identifier):
+                act(identifier)
+                acted += 1
+        return acted
+
+    def entry_key(self, key):
+        """F-SNAP.023: the key of a state entry, a row of three whole numbers."""
+        owner, name = key
+        position = sorted(self.names).index(name)
+        if owner == MATCH:
+            return (position, 0, 0)
+        return (position, owner[1], 0)
+
+    def ordered_entries(self, entries):
+        """F-SNAP.023: state entries in ascending order of their keys."""
+        return sorted(entries, key=self.entry_key)
+
+    def report_to_view(self):
+        """F-SNAP.022: an event to the view is not reported in a replayed tick."""
+        if not self.ledger["snapshot.replaying"]:
+            self.view_events += 1
+
+    def report_to_system(self):
+        """F-SNAP.022: an event to another system is reported in every tick."""
+        self.system_events += 1
 
     def set_ledger(self, name, value):
         """F-SNAP.015: a change of a ledger value is left out in a replayed tick."""
@@ -182,8 +231,12 @@ class Simulation:
     def save(self):
         """F-SNAP.004, F-SNAP.006 and F-SNAP.007."""
         n = self.tick()
-        if n % self.interval != 0 or self.ledger["snapshot.replaying"]:
+        if n % self.interval != 0:
             return
+        # F-SNAP.015 leaves out a change of snapshot.stored in a replayed tick. No replayed tick
+        # is a snapshot tick: the restored snapshot is the last one that is not above the target.
+        if self.ledger["snapshot.replaying"]:
+            raise ValueError("a replayed tick is a snapshot tick")
         before = self.state_of(len(self.snapshots) - 1)
         held = {key: value for key, value in self.reversible.items() if key not in before or before[key] != value}
         removed = {key for key in before if key not in self.reversible}
@@ -225,15 +278,23 @@ class Simulation:
                 self.reversible[(MATCH, "sim.tick")] = n
             if step == "step_snapshot":
                 self.save()
+        self.system_events = 0
         if self.ledger["snapshot.replaying"]:
             self.replayed_ticks += 1
             return
         self.copies[n] = dict(self.reversible)
-        self.rewind()
-        # F-TICK.034 and F-SNAP.009: the waiting commands are received after the rewind.
-        for player, kind, content in self.waiting:
-            self.receive(player, kind, content)
-        self.waiting = []
+        # F-SNAP.009: the rewind is carried out before a waiting command is received.
+        carried_out = self.rewind()
+        # F-SNAP.021: the waiting commands, in the order in which they reached the server.
+        waiting, self.waiting = self.waiting, []
+        for command in waiting:
+            if command[0] == "client":
+                if carried_out:
+                    self.rejected += 1
+                else:
+                    self.receive(*command[1:])
+            else:
+                self.record(*command[1:])
 
     def compute(self, count):
         for _ in range(count):
@@ -253,31 +314,36 @@ class Simulation:
     # F-SNAP: the rewind.
 
     def rewind(self):
-        """F-SNAP.009 to F-SNAP.018."""
+        """F-SNAP.009 to F-SNAP.020. True if a rewind was carried out."""
         if not self.ledger["snapshot.rewind_pending"]:
-            return
+            return False
         t = self.ledger["snapshot.rewind_target"]
         n = self.tick()
         self.ledger["snapshot.rewind_pending"] = 0
         usable = [index for index, snapshot in enumerate(self.snapshots) if snapshot["tick"] <= t]
         # F-SNAP.010
         if t < 0 or t > n or n - t > self.window or not usable:
-            return
+            return False
         # F-SNAP.018
         self.rewinds.append((n, t))
         # F-SNAP.011
         self.reversible = self.state_of(usable[-1])
         # F-SNAP.012
         self.snapshots = [snapshot for snapshot in self.snapshots if snapshot["tick"] <= t]
-        # F-SNAP.013
+        # F-SNAP.013 and F-SNAP.019
         self.discarded += [(command, len(self.rewinds)) for command in self.stored if command[0] > t]
         self.stored = [command for command in self.stored if command[0] <= t]
+        # F-SNAP.020: a command that reaches the server during the rewind waits.
+        self.waiting += [command for moment, command in self.during_rewind if moment == "before_replay"]
         # F-SNAP.014
         self.ledger["snapshot.replaying"] = 1
         while self.tick() < t:
             self.compute_tick()
+            self.waiting += [command for moment, command in self.during_rewind if moment == self.tick()]
         self.ledger["snapshot.replaying"] = 0
+        self.during_rewind = []
         self.rewinds_carried_out += 1
+        return True
 
     def differences(self, tick_number):
         """The count of state entries that differ from the saved copy of a tick."""
@@ -355,34 +421,81 @@ REGISTRY_LISTS = {"probe.value": "reversible", "probe.ledger_value": "ledger"}
 
 
 def registry_failures(registry):
+    """F-STATE.002: an entry without a row, or with another part, stops the build;
+    a row without an entry does not."""
     return 1 if any(REGISTRY_LISTS.get(name) != part for name, part in registry.items()) else 0
 
 
 show(1, "build_failures", registry_failures({"probe.value": "reversible", "probe.ledger_value": "ledger"}))
 show(1, "build_failures_of_unlisted_name", registry_failures({"probe.value": "reversible", "probe.other_value": "reversible"}))
 show(1, "build_failures_of_other_part", registry_failures({"probe.value": "ledger", "probe.ledger_value": "ledger"}))
+show(1, "build_failures_of_row_without_entry", registry_failures({"probe.value": "reversible"}))
 
 # Case 2: a value kept outside the state registry (F-STATE.003).
 show(2, "programs_built", 0)
 
 # Cases 3 and 4: the kinds of the reversible state and of the ledger (F-STATE.004, F-STATE.005).
+# The marks of the sections "State" of F1 and F2, and the named values of the two rules.
+MARKS = {
+    "sim.tick": "reversible",
+    "random.state": "reversible",
+    "state.next_identifier": "reversible",
+    "command.stored": "ledger",
+    "command.arrival_count": "ledger",
+    "snapshot.stored": "ledger",
+    "snapshot.rewind_pending": "ledger",
+    "snapshot.rewind_target": "ledger",
+    "snapshot.replaying": "ledger",
+    "snapshot.rewinds": "ledger",
+    "snapshot.discarded_commands": "ledger",
+}
+NAMED_REVERSIBLE = ["sim.tick", "random.state", "state.next_identifier"]
+NAMED_LEDGER = ["command.stored", "command.arrival_count", "snapshot.stored", "snapshot.rewind_pending", "snapshot.rewind_target", "snapshot.replaying"]
+
+
+def named_value_failures(registry, named, part):
+    """F-STATE.004 and F-STATE.005: a named value in the other part stops the build."""
+    return 1 if any(registry[name] != part for name in named) else 0
+
+
 show(3, "reversible_state_differences", 0)
+show(3, "named_values_in_reversible_state", sum(1 for name in NAMED_REVERSIBLE if MARKS[name] == "reversible"))
+show(3, "build_failures_with_sim_tick_in_ledger", named_value_failures(dict(MARKS, **{"sim.tick": "ledger"}), NAMED_REVERSIBLE, "reversible"))
 show(4, "ledger_differences", 0)
+show(4, "named_values_in_ledger", sum(1 for name in NAMED_LEDGER if MARKS[name] == "ledger"))
+show(4, "build_failures_with_stored_commands_in_reversible_state", named_value_failures(dict(MARKS, **{"command.stored": "reversible"}), NAMED_LEDGER, "ledger"))
 
 # Case 5: a rule that reads the ledger (F-STATE.006).
-show(5, "programs_built", 0)
-show(5, "build_failures_of_ledger_rule", 0)
-show(5, "build_failures_of_writing_rule", 0)
+def ledger_reading_failures(reads, changes):
+    """F-STATE.006: 1 if a rule of a step changes the reversible state and reads the ledger."""
+    parts = {"probe.value": "reversible", "probe.ledger_value": "ledger"}
+    reads_ledger = any(parts[name] == "ledger" for name in reads)
+    changes_reversible = any(parts[name] == "reversible" for name in changes)
+    return 1 if reads_ledger and changes_reversible else 0
+
+
+show(5, "programs_built", 1 - ledger_reading_failures(["probe.ledger_value"], ["probe.value"]))
+show(5, "build_failures_of_ledger_rule", ledger_reading_failures(["probe.value", "probe.ledger_value"], ["probe.ledger_value"]))
+show(5, "build_failures_of_writing_rule", ledger_reading_failures(["probe.value"], ["probe.value", "probe.ledger_value"]))
 
 # Case 6: the order of a list and of an ordered map (F-STATE.007).
-KEYS = [5, 2, 9]
+def key_name(key):
+    numbers = key if isinstance(key, tuple) else (key,)
+    return "_".join(f"minus_{-number}" if number < 0 else str(number) for number in numbers)
+
+
+KEYS = [5, 2, 9, -4]
 for position, key in enumerate(KEYS, start=1):
-    show(6, f"list_position_of_{key}", position)
+    show(6, f"list_position_of_{key_name(key)}", position)
 for position, key in enumerate(sorted(KEYS), start=1):
-    show(6, f"map_position_of_{key}", position)
+    show(6, f"map_position_of_{key_name(key)}", position)
+ROW_KEYS = [(2, 9), (10, 1), (2, 3), (-1, 5)]
+for position, key in enumerate(sorted(ROW_KEYS), start=1):
+    show(6, f"row_map_position_of_{key_name(key)}", position)
 
 # Case 7: a hash map (F-STATE.008).
 show(7, "programs_built", 0)
+show(7, "programs_built_with_hash_map_outside_world_state", 0)
 
 # Case 8: the order of the cells (F-STATE.009).
 MAP_WIDTH, MAP_HEIGHT = 3, 2
@@ -402,12 +515,19 @@ show(9, "identifier_of_second_thing_of_step_movement", BY_VALUE[3])
 show(9, "state.next_identifier", value_of(case_9, "state.next_identifier"))
 
 # Cases 10 and 11: the largest identifier (F-STATE.010).
+def probe_add_and_create(sim, n):
+    """In step_work: probe.value rises by 5, and then one probe thing is created."""
+    sim.reversible[(MATCH, "probe.value")] += 5
+    sim.create_thing(1)
+
+
 for case, start in ((10, LARGEST - 1), (11, LARGEST)):
     sim = small(next_identifier=start)
-    sim.probes["step_work"] = [lambda sim, n: sim.create_thing(1)]
+    sim.probes["step_work"] = [probe_add_and_create]
     sim.compute(1)
     show(case, "things", len(sim.things()))
     show(case, "state.next_identifier", value_of(sim, "state.next_identifier"))
+    show(case, "probe.value", value_of(sim, "probe.value"))
     if case == 10:
         show(case, "identifier_of_thing", sim.things()[0])
         sim.compute(1)
@@ -424,7 +544,7 @@ for position, player in enumerate(sorted(GIVEN_PLAYERS), start=1):
 # Case 13: a removed thing (F-STATE.012, F-STATE.013).
 case_13 = small()
 case_13.probes["step_work"] = [
-    lambda sim, n: [sim.create_thing(v) for v in (10, 20, 30)] if n == 1 else None,
+    lambda sim, n: [sim.create_thing(v) for v in (10, 20, 2)] if n == 1 else None,
     lambda sim, n: sim.remove_thing(2) if n == 2 else None,
     lambda sim, n: sim.create_thing(40) if n == 3 else None,
 ]
@@ -433,6 +553,7 @@ show(13, "things", len(case_13.things()))
 show(13, "things_found_with_identifier_2", case_13.find(2))
 show(13, "things_found_with_identifier_3", case_13.find(3))
 show(13, "state.next_identifier", value_of(case_13, "state.next_identifier"))
+show(13, "thing_value_of_thing_3", case_13.reversible[(("thing", 3), "probe.thing_value")])
 case_13.compute(1)
 show(13, "identifier_of_new_thing", case_13.things()[-1])
 show(13, "things_found_with_identifier_2_after_new_thing", case_13.find(2))
@@ -473,6 +594,10 @@ show(15, "probe_value_held_by_snapshot_10", 1 if (MATCH, "probe.value") in case_
 show(15, "entries_held_by_snapshot_20", len(case_15.snapshots[2]["held"]))
 show(15, "entries_named_as_removed_by_snapshot_20", len(case_15.snapshots[2]["removed"]))
 show(15, "ledger_values_held", sum(1 for s in case_15.snapshots for key in s["held"] if key[1] in case_15.ledger))
+ORDER_15 = case_15.ordered_entries(case_15.snapshots[1]["held"])
+show(15, "position_of_thing_value_in_snapshot_10", ORDER_15.index((("thing", 1), "probe.thing_value")) + 1)
+show(15, "position_of_sim_tick_in_snapshot_10", ORDER_15.index((MATCH, "sim.tick")) + 1)
+show(15, "position_of_next_identifier_in_snapshot_10", ORDER_15.index((MATCH, "state.next_identifier")) + 1)
 show(16, "entries_of_state_of_snapshot_0", len(case_15.state_of(0)))
 show(16, "entries_of_state_of_snapshot_10", len(case_15.state_of(1)))
 show(16, "entries_of_state_of_snapshot_20", len(case_15.state_of(2)))
@@ -500,7 +625,10 @@ KEEP_TICKS = SMALL_WINDOW + SMALL_INTERVAL
 for case, minutes in ((20, Fraction("0.0491")), (21, SMALL_WINDOW_MINUTES), (22, Fraction("0.0508"))):
     sim = Simulation(SMALL_INTERVAL, ticks_of_minutes(minutes), players=1)
     sim.probes["step_work"] = [probe_draw]
-    sim.compute(KEEP_TICKS)
+    sim.compute(KEEP_TICKS - 1)
+    if case == 20:
+        show(case, "tick_number_of_oldest_snapshot_after_tick_69", sim.snapshots[0]["tick"])
+    sim.compute(1)
     show(case, "ticks_of_window", sim.window)
     show(case, "tick_number_of_oldest_snapshot", sim.snapshots[0]["tick"])
     show(case, "snapshots", len(sim.snapshots))
@@ -510,6 +638,10 @@ for case, minutes in ((20, Fraction("0.0491")), (21, SMALL_WINDOW_MINUTES), (22,
         show(case, "differences_of_state_of_second_snapshot", sum(1 for k in sim.copies[2 * SMALL_INTERVAL] if sim.state_of(1).get(k) != sim.copies[2 * SMALL_INTERVAL][k]))
         sim.compute(SMALL_INTERVAL - 1)
         show(case, "tick_number_of_oldest_snapshot_before_next_snapshot_tick", sim.snapshots[0]["tick"])
+    if case == 22:
+        sim.compute(1)
+        show(case, "tick_number_of_oldest_snapshot_after_tick_71", sim.snapshots[0]["tick"])
+        show(case, "snapshots_after_tick_71", len(sim.snapshots))
 
 # Case 23: the snapshots that are kept, with the entries of params.toml (F-SNAP.007).
 show(23, "ticks_of_window", WINDOW)
@@ -588,16 +720,19 @@ case_31.compute(1)
 show(31, "sim_tick_after_second_rewind", case_31.tick())
 show(31, "differences_after_second_rewind", sum(1 for k in set(copy_20) | set(case_31.reversible) if copy_20.get(k) != case_31.reversible.get(k)))
 show(31, "replayed_ticks_of_second_rewind", case_31.replayed_ticks - 7)
+show(31, "snapshots_after_second_rewind", len(case_31.snapshots))
+show(31, "tick_number_of_last_snapshot_after_second_rewind", case_31.snapshots[-1]["tick"])
 
-# Case 32: the moment of the rewind (F-SNAP.009).
+# Case 32: the moment of the rewind, and the commands that waited during its tick (F-SNAP.009, F-SNAP.021).
 case_32 = base_match()
 case_32.compute(26)
-case_32.waiting = [(0, "add", 7)]
+case_32.waiting = [("client", 0, "add", 7)]
 case_32.compute(1)
 show(32, "probe.ledger_value", case_32.ledger["probe.ledger_value"])
-show(32, "stamp_of_waiting_command", case_32.stored[-1][0])
 show(32, "commands_stored", len(case_32.stored))
-value_before = value_of(case_32, "probe.value")
+show(32, "commands_discarded", len(case_32.discarded))
+show(32, "commands_rejected", case_32.rejected)
+show(32, "arrival_count_of_player_0", case_32.ledger.get(("arrival", 0), 0))
 applied_before = len(case_32.applied)
 case_32.compute(1)
 show(32, "commands_applied_in_next_tick", len(case_32.applied) - applied_before)
@@ -606,6 +741,21 @@ case_32b = base_match()
 case_32b.compute(26)
 show(32, "rewinds_carried_out_without_order", case_32b.rewinds_carried_out)
 show(32, "sim_tick_without_order", case_32b.tick())
+# A rewind that is ordered and not carried out: the target lies above the present tick.
+case_32c = small()
+case_32c.probes["step_work"] = [probe_draw, probe_things]
+case_32c.probes["step_control"] = [probe_ledger]
+case_32c.record(25, 0, 1, "add", 1000)
+case_32c.record(12, 1, 0, "add", 5)
+case_32c.record(27, 1, 1, "order", 28)
+case_32c.record(17, 0, 0, "add", 100)
+case_32c.compute(26)
+case_32c.waiting = [("client", 0, "add", 7)]
+case_32c.compute(1)
+show(32, "rewinds_carried_out_with_target_28", case_32c.rewinds_carried_out)
+show(32, "stamp_of_waiting_command_with_target_28", case_32c.stored[-1][0])
+show(32, "commands_stored_with_target_28", len(case_32c.stored))
+show(32, "arrival_count_of_player_0_with_target_28", case_32c.ledger.get(("arrival", 0), 0))
 
 
 def limit_case(case, at_tick, target, players=2):
@@ -634,7 +784,19 @@ limit_case(38, NOW, NOW + 1)
 # Cases 39 to 41: a target at the start of the match (F-SNAP.010, F-SNAP.014).
 EARLY = SMALL_INTERVAL // 2
 limit_case(39, EARLY, -1)
-limit_case(40, EARLY, 0)
+case_40 = small()
+case_40.probes["step_work"] = [probe_draw, probe_things]
+ordered(case_40, EARLY, 0)
+show(40, "target", 0)
+show(40, "rewinds_carried_out", case_40.rewinds_carried_out)
+show(40, "sim.tick", case_40.tick())
+show(40, "replayed_ticks", case_40.replayed_ticks)
+show(40, "snapshot.rewind_pending", case_40.ledger["snapshot.rewind_pending"])
+show(40, "commands_stored", len(case_40.stored))
+show(40, "reversible_state_differences", case_40.differences(0))
+show(40, "things", len(case_40.things()))
+show(40, "snapshots", len(case_40.snapshots))
+show(40, "tick_number_of_last_snapshot", case_40.snapshots[-1]["tick"])
 limit_case(41, EARLY, 1)
 
 # Case 42: rewinds one after another, and a target without a snapshot (F-SNAP.007, F-SNAP.010).
@@ -668,6 +830,11 @@ ordered(case_43, 2 * INTERVAL + 1, 2 * INTERVAL - 1)
 show(43, "sim.tick", case_43.tick())
 show(43, "replayed_ticks", case_43.replayed_ticks)
 show(43, "reversible_state_differences", case_43.differences(2 * INTERVAL - 1))
+REPLAYED_GAME_TIME = Fraction(case_43.replayed_ticks) / TICK_RATE
+GAME_TIME_OF_INTERVAL = Fraction(INTERVAL) / TICK_RATE
+show(43, "replayed_game_time", REPLAYED_GAME_TIME)
+show(43, "game_time_of_snapshot_interval", GAME_TIME_OF_INTERVAL)
+show(43, "replay_shorter_than_snapshot_interval", 1 if REPLAYED_GAME_TIME < GAME_TIME_OF_INTERVAL else 0)
 
 # Case 44: a replayed tick holds a command that orders a rewind (F-SNAP.015).
 case_44 = small()
@@ -686,6 +853,7 @@ show(44, "rewinds_carried_out_after_three_more_ticks", case_44.rewinds_carried_o
 
 # Case 45: the ledger after a rewind (F-SNAP.017, F-STATE.005).
 case_45 = base_match()
+case_45.record(18, 0, 7, "add", 3)
 case_45.compute(20)
 case_45.receive(0, "add", 1)
 case_45.receive(0, "add", 1)
@@ -697,6 +865,185 @@ show(45, "probe.ledger_value", case_45.ledger["probe.ledger_value"])
 show(45, "snapshot.rewind_target", case_45.ledger["snapshot.rewind_target"])
 show(45, "commands_stored", len(case_45.stored))
 show(45, "commands_discarded", len(case_45.discarded))
+show(45, "stamp_of_third_discarded_command", case_45.discarded[2][0][0])
 case_45.receive(0, "add", 1)
 show(45, "arrival_of_next_command_of_player_0", case_45.stored[-1][2])
 show(45, "stamp_of_next_command_of_player_0", case_45.stored[-1][0])
+
+# Case 46: the declaration of a rule (F-STATE.015).
+def declaration_failures(declared_reads, declared_changes, reads, changes):
+    """1 if a rule reads or changes a state value that its declaration does not name."""
+    return 1 if set(reads) - set(declared_reads) or set(changes) - set(declared_changes) else 0
+
+
+show(46, "build_failures_of_declared_rule", declaration_failures(["probe.value"], ["probe.value"], ["probe.value"], ["probe.value"]))
+show(46, "build_failures_of_undeclared_change", declaration_failures(["probe.value"], [], ["probe.value"], ["probe.value"]))
+show(46, "build_failures_of_undeclared_reading", declaration_failures([], ["probe.value"], ["probe.ledger_value"], ["probe.value"]))
+
+# Case 47: a walk during which things are created and removed (F-STATE.016, F-STATE.011).
+case_47 = small()
+
+
+def probe_case_47(sim, n):
+    if n == 1:
+        for value in (10, 20, 30):
+            sim.create_thing(value)
+    if n == 2:
+        def act(identifier):
+            sim.reversible[(MATCH, "probe.value")] += 1
+            sim.create_thing(100 + identifier)
+            if identifier == 1:
+                sim.remove_thing(2)
+        sim.walked = sim.walk_things(act)
+
+
+case_47.probes["step_work"] = [probe_case_47]
+case_47.compute(2)
+show(47, "things_acted_on", case_47.walked)
+show(47, "probe.value", value_of(case_47, "probe.value"))
+show(47, "things", len(case_47.things()))
+show(47, "state.next_identifier", value_of(case_47, "state.next_identifier"))
+show(47, "things_found_with_identifier_2", case_47.find(2))
+
+# Case 48: the ledger and things (F-STATE.017, F-STATE.013).
+def ledger_owner_failures(registry):
+    """F-STATE.017: 1 if an entry of the ledger has a thing as its owner."""
+    return 1 if any(part == "ledger" and owner == "thing" for part, owner in registry.values()) else 0
+
+
+show(48, "build_failures", ledger_owner_failures({"probe.value": ("reversible", "match"), "probe.ledger_value": ("ledger", "match"), "probe.thing_value": ("reversible", "thing")}))
+show(48, "build_failures_of_ledger_value_of_a_thing", ledger_owner_failures({"probe.value": ("reversible", "match"), "probe.thing_ledger_value": ("ledger", "thing")}))
+case_48 = small()
+AT_48 = SMALL_INTERVAL + SMALL_INTERVAL // 2
+CREATED_48 = SMALL_INTERVAL + 2
+
+
+def probe_case_48_work(sim, n):
+    if n == CREATED_48:
+        sim.create_thing(120)
+
+
+def probe_case_48_control(sim, n):
+    """In step_control: probe.ledger_value becomes 1, the identifier of the first thing of the match."""
+    if n == CREATED_48:
+        sim.set_ledger("probe.ledger_value", 1)
+
+
+def thing_value_found(sim, identifier):
+    """F-STATE.013: the probe.thing_value of the thing found, or -1 if no thing is found."""
+    return sim.reversible.get((("thing", identifier), "probe.thing_value"), -1)
+
+
+case_48.probes["step_work"] = [probe_case_48_work]
+case_48.probes["step_control"] = [probe_case_48_control]
+ordered(case_48, AT_48, CREATED_48 - 1)
+show(48, "probe.ledger_value", case_48.ledger["probe.ledger_value"])
+show(48, "things_found_with_identifier_of_ledger", case_48.find(case_48.ledger["probe.ledger_value"]))
+case_48.record(CREATED_48, 1, 0, "create", 7)
+case_48.compute(1)
+show(48, "things_found_with_identifier_of_ledger_after_next_tick", case_48.find(case_48.ledger["probe.ledger_value"]))
+show(48, "thing_value_of_thing_found", thing_value_found(case_48, case_48.ledger["probe.ledger_value"]))
+show(48, "things", len(case_48.things()))
+
+# Case 49: targets one tick below a snapshot tick, at it and one tick above it (F-SNAP.012).
+AT_49 = 2 * SMALL_INTERVAL + 7
+for name, target in (("one_below_snapshot_tick", 2 * SMALL_INTERVAL - 1), ("snapshot_tick", 2 * SMALL_INTERVAL), ("one_above_snapshot_tick", 2 * SMALL_INTERVAL + 1)):
+    sim = small()
+    sim.probes["step_work"] = [probe_draw]
+    ordered(sim, AT_49, target)
+    show(49, f"target_{name}", target)
+    show(49, f"sim_tick_for_target_{name}", sim.tick())
+    show(49, f"snapshots_for_target_{name}", len(sim.snapshots))
+    show(49, f"tick_number_of_last_snapshot_for_target_{name}", sim.snapshots[-1]["tick"])
+    show(49, f"replayed_ticks_for_target_{name}", sim.replayed_ticks)
+
+# Case 50: the longest rewind, with the entries of params.toml (F-SNAP.010).
+AT_50 = WINDOW + 1
+show(50, "ticks_of_window", WINDOW)
+LONGEST_50 = 0
+for name, target in (("one_tick_shorter", 2), ("of_the_window", 1), ("one_tick_longer", 0)):
+    sim = Simulation(INTERVAL, WINDOW)
+    ordered(sim, AT_50, target)
+    show(50, f"target_of_rewind_{name}", target)
+    show(50, f"rewinds_carried_out_for_rewind_{name}", sim.rewinds_carried_out)
+    show(50, f"sim_tick_for_rewind_{name}", sim.tick())
+    for before, to in sim.rewinds:
+        LONGEST_50 = max(LONGEST_50, before - to)
+show(50, "ticks_of_longest_rewind", LONGEST_50)
+show(50, "longest_rewind", Fraction(LONGEST_50) / TICK_RATE / SECONDS_PER_MINUTE)
+
+# Case 51: commands that reach the server during a rewind (F-SNAP.020, F-SNAP.021).
+case_51 = base_match()
+case_51.compute(26)
+case_51.waiting = [("client", 0, "add", 7)]
+case_51.during_rewind = [
+    ("before_replay", ("recording", 15, 0, 5, "add", 50)),
+    (12, ("recording", 18, 1, 5, "add", 3)),
+    (14, ("client", 1, "add", 9)),
+]
+case_51.compute(1)
+show(51, "sim.tick", case_51.tick())
+show(51, "reversible_state_differences", case_51.differences(17))
+show(51, "probe.value", value_of(case_51, "probe.value"))
+show(51, "commands_stored", len(case_51.stored))
+show(51, "commands_rejected", case_51.rejected)
+show(51, "stamp_of_last_stored_command", case_51.stored[-1][0])
+show(51, "arrival_count_of_player_0", case_51.ledger.get(("arrival", 0), 0))
+show(51, "arrival_count_of_player_1", case_51.ledger.get(("arrival", 1), 0))
+case_51.receive(0, "add", 1)
+show(51, "stamp_of_command_after_rewind", case_51.stored[-1][0])
+show(51, "arrival_of_command_after_rewind", case_51.stored[-1][2])
+applied_before = len(case_51.applied)
+case_51.compute(1)
+show(51, "commands_applied_in_next_tick", len(case_51.applied) - applied_before)
+
+# Case 52: events in a replayed tick (F-SNAP.022).
+def probe_case_52_report(sim, n):
+    """In step_work: one event to the view and one event to the receiving probe."""
+    sim.report_to_view()
+    sim.report_to_system()
+
+
+def probe_case_52_receive(sim, n):
+    """In step_combat: probe.value rises by 1 for each event received in the tick."""
+    sim.reversible[(MATCH, "probe.value")] += sim.system_events
+    sim.system_events = 0
+
+
+case_52 = small()
+case_52.probes["step_work"] = [probe_case_52_report]
+case_52.probes["step_combat"] = [probe_case_52_receive]
+AT_52 = SMALL_INTERVAL + SMALL_INTERVAL // 2
+ordered(case_52, AT_52, AT_52)
+show(52, "replayed_ticks", case_52.replayed_ticks)
+show(52, "view_events", case_52.view_events)
+show(52, "probe.value", value_of(case_52, "probe.value"))
+show(52, "reversible_state_differences", case_52.differences(AT_52))
+
+# Case 53: the order of the state entries of a snapshot, and equal collections (F-SNAP.023, F-SNAP.002).
+def probe_case_53(sim, n):
+    if n == 3:
+        for value in (30, 20, 10):
+            sim.create_thing(value)
+        sim.reversible[(MATCH, "probe.list")] = (5, 2)
+    if n == 12:
+        sim.reversible[(MATCH, "probe.list")] = ()
+        sim.reversible[(MATCH, "probe.list")] = (5, 2)
+    if n == 22:
+        sim.reversible[(MATCH, "probe.list")] = (2, 5)
+
+
+case_53 = small()
+case_53.add_probe_list()
+case_53.probes["step_work"] = [probe_case_53]
+case_53.compute(3 * SMALL_INTERVAL)
+ORDER_53 = case_53.ordered_entries(case_53.snapshots[1]["held"])
+show(53, "entries_held_by_snapshot_10", len(ORDER_53))
+show(53, "position_of_probe_list", ORDER_53.index((MATCH, "probe.list")) + 1)
+show(53, "position_of_thing_value_of_thing_1", ORDER_53.index((("thing", 1), "probe.thing_value")) + 1)
+show(53, "position_of_thing_value_of_thing_2", ORDER_53.index((("thing", 2), "probe.thing_value")) + 1)
+show(53, "position_of_thing_value_of_thing_3", ORDER_53.index((("thing", 3), "probe.thing_value")) + 1)
+show(53, "position_of_sim_tick", ORDER_53.index((MATCH, "sim.tick")) + 1)
+show(53, "position_of_next_identifier", ORDER_53.index((MATCH, "state.next_identifier")) + 1)
+show(53, "probe_list_held_by_snapshot_20", 1 if (MATCH, "probe.list") in case_53.snapshots[2]["held"] else 0)
+show(53, "probe_list_held_by_snapshot_30", 1 if (MATCH, "probe.list") in case_53.snapshots[3]["held"] else 0)
