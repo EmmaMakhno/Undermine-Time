@@ -34,7 +34,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP1-00d` | Correct every difference of the three reports. A correction to `GDD.md` cites the item of the answers file. A difference that the owner's answers do not decide becomes a question in `spec/questions.md` and is put to the owner in a form | open | | |
 | `PP1-00e` | Closing review: every difference of the three reports is corrected or answered with a reason; the corrections introduced no new difference; the automated build passes | open | | |
 | `PP1-18` | Bring `spec/README.md` to the file format of Part 5.2 and the procedure of Part 5.7, with one worked example of every section. Extend `tools/spec-index` by the checks of Part 5.9, each with a test that proves the tool fails on a file with that defect. The main model writes `spec/README.md`; the tool's code may be given to a subagent | open | | |
-| `PP1-19` | Review of the procedure after file `F1`: count the differences each step found in `F1`, name the kinds of defect that the writing step let through, and correct `spec/README.md`, the task files of the other `PP1` files and, if a step proved useless or missing, Part 5.7 | open | | |
+| `PP1-19` | Review of the procedure after file `F1`: count the differences each step found in `F1`, list the kinds of defect that the writing step let through, and correct `spec/README.md`, the task files of the other `PP1` files and, if a step proved useless or missing, Part 5.7 | open | | |
 | `PP1-01a` | write `F1-numbers-time-jobs.md` | open | | |
 | `PP1-01b` | review `F1-numbers-time-jobs.md` against the GDD | open | | |
 | `PP1-01c` | read `F1-numbers-time-jobs.md` as the programmer | open | | |
@@ -379,7 +379,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP4-23` | Exact content of the first playable version as a list of rule identifiers | open | | |
 | `PP4-24` | Rewrite the task lists of Part 4 from `PP5` on from the accepted specification | open | | |
 | `PP4-25` | Acceptance of the whole specification by the owner | open | | |
-| `PP4-26` | Walk-through 1 (Part 5.11): the first 10 minutes of a 2-player match, from the glider's entry to the first tower. At every step the session names the rule that decides what happens next. A step without a rule, or with two rules that disagree, is a difference | open | | |
+| `PP4-26` | Walk-through 1 (Part 5.11): the first 10 minutes of a 2-player match, from the glider's entry to the first tower. At every step the session cites the rule that decides what happens next. A step without a rule, or with two rules that disagree, is a difference | open | | |
 | `PP4-27` | Walk-through 2: a tunnel dug under a wall, the tower above it undermined and sunk, the defender flooding the tunnel through a sluice | open | | |
 | `PP4-28` | Walk-through 3: a siege with brutes in ladder mode and breach mode against a gate, a wall and tower fire, with repair from rubble | open | | |
 | `PP4-29` | Walk-through 4: economy from wild sources to farms, forest, mine, research and a trade deal whose carrier is destroyed | open | | |

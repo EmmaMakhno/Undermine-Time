@@ -710,7 +710,7 @@ A task that cannot finish in one session ends by writing a continuation task (Pa
 | Task | Work | Reads | Writes | Check |
 |---|---|---|---|---|
 | `PP1-18` | Bring `spec/README.md` to the file format of Part 5.2 and the procedure of Part 5.7, with one worked example of every section. Extend `tools/spec-index` by the checks of Part 5.9, each with a test that proves the tool fails on a file with that defect. The main model writes `spec/README.md`; the tool's code may be given to a subagent | Part 5; `spec/README.md`; `tools/spec-index/` | `spec/README.md`, `tools/spec-index/` | T, R, H for `spec/README.md` |
-| `PP1-19` | Review of the procedure after file `F1`: count the differences each step found in `F1`, name the kinds of defect that the writing step let through, and correct `spec/README.md`, the task files of the other `PP1` files and, if a step proved useless or missing, Part 5.7 | the five task files of `PP1-01` with their results; `F1` | `spec/README.md`, `docs/tasks/`, Part 5 | R, O, H |
+| `PP1-19` | Review of the procedure after file `F1`: count the differences each step found in `F1`, list the kinds of defect that the writing step let through, and correct `spec/README.md`, the task files of the other `PP1` files and, if a step proved useless or missing, Part 5.7 | the five task files of `PP1-01` with their results; `F1` | `spec/README.md`, `docs/tasks/`, Part 5 | R, O, H |
 
 **Specification files (H).** Each row is five tasks, the steps a to e of Part 5.7: a writes the file, b reviews it against the GDD, c reads it as the session that will program it, d corrects it, e is the closing review. b and c run in parallel. The owner accepts the file after e. `PP1-01` is finished through step e, and `PP1-19` is done, before step a of any other file starts.
 
@@ -849,7 +849,7 @@ Each row is five tasks, the steps a to e of Part 5.7, as in `PP1`, and every one
 | `PP4-23` | Exact content of the first playable version as a list of rule identifiers | Part 6, `spec/index.md` | `spec/first-playable.md` | R, O |
 | `PP4-24` | Rewrite the task lists of Part 4 from `PP5` on from the accepted specification | all files | Part 4, `STATUS.md` | R, O |
 | `PP4-25` | Acceptance of the whole specification by the owner | all files; the reports | entry in `docs/decisions/` | O |
-| `PP4-26` | Walk-through 1 (Part 5.11): the first 10 minutes of a 2-player match, from the glider's entry to the first tower. At every step the session names the rule that decides what happens next. A step without a rule, or with two rules that disagree, is a difference | all rule files, `spec/index.md` | report | R |
+| `PP4-26` | Walk-through 1 (Part 5.11): the first 10 minutes of a 2-player match, from the glider's entry to the first tower. At every step the session cites the rule that decides what happens next. A step without a rule, or with two rules that disagree, is a difference | all rule files, `spec/index.md` | report | R |
 | `PP4-27` | Walk-through 2: a tunnel dug under a wall, the tower above it undermined and sunk, the defender flooding the tunnel through a sluice | as `PP4-26` | report | R |
 | `PP4-28` | Walk-through 3: a siege with brutes in ladder mode and breach mode against a gate, a wall and tower fire, with repair from rubble | as `PP4-26` | report | R |
 | `PP4-29` | Walk-through 4: economy from wild sources to farms, forest, mine, research and a trade deal whose carrier is destroyed | as `PP4-26` | report | R |
@@ -1371,7 +1371,7 @@ Each step is one task and one session. No session of steps b, c and e has the co
 | b | **Reviews against the GDD.** Runs in parallel with c. | First the GDD sections only, then the file | `docs/tasks/<code>b-review.md`; its own calculation script, which is deleted after the comparison |
 | c | **Reads as the programmer.** Runs in parallel with b. | The file, the files it needs, the glossary and the parameter file. Not the GDD. | `docs/tasks/<code>c-review.md` |
 | d | **Corrects.** | Both reports, the owner's answers, the file, its GDD sections | The corrected file; each difference of both reports marked "corrected" or "not a defect" with the reason |
-| e | **Closing review.** | Both reports, the corrected file, its GDD sections | `docs/tasks/<code>e-review.md`; the file with status "reviewed" if no difference is open |
+| e | **Closing review.** | Both reports, the corrected file, its GDD sections | `docs/tasks/<code>e-review.md`; the file with status "reviewed" and the page for the owner (5.12) if no difference is open |
 
 **Step a, writing.** The session works in this order, and each step leaves its result in the file.
 
@@ -1396,7 +1396,7 @@ Each step is one task and one session. No session of steps b, c and e has the co
 **Step c, reading as the programmer.** The session has not read the GDD and reports what a session that programs the file would have to guess. For every rule it writes down the inputs it reads, the state it changes and the step of the tick, using only the file. It reports:
 
 - every rule for which two programs could differ: an order not fixed, a rounding not stated, a range not stated, a case not covered;
-- every state of the system that no rule handles, found by listing the combinations of the conditions that the rules name;
+- every state of the system that no rule handles, found by listing the combinations of the conditions that the rules state;
 - every command for which the file does not say what happens when it is invalid;
 - every test that a wrong program could pass, and every rule whose test it could not write from the file alone.
 
@@ -1455,7 +1455,7 @@ The glossary and the parameter file are checked as a whole in `PP3-49`.
 A session that finds a contradiction or a gap in the GDD does not resolve it. It writes the finding into `spec/questions.md` with options and a recommendation, and the owner decides. If the decision changes a rule of the GDD, the owner approves the new wording of the GDD first.
 
 1. **Questions.** The owner receives the questions of one file together, in one form, in step a. Each question states the facts with their numbers in ordinary words, each option by its effect in a match, and the recommended option, which is preselected. The form keeps the answers outside the browser window, as `docs/questions-form.html` does.
-2. **Acceptance.** After step e the owner receives the file with one page in ordinary words: what the system does in a match, the answers the owner gave, the provisional numbers the file proposes, and the choices of the specification. The owner accepts the file or returns it with remarks. A returned file goes through steps d and e again.
+2. **Acceptance.** After step e the owner receives the file with one page in ordinary words, `docs/acceptance/<file code>.md`, which the session of step e writes: what the system does in a match, the answers the owner gave, the provisional numbers the file proposes, and the choices of the specification. The owner accepts the file or returns it with remarks. The acceptance and its date are recorded on that page and in `STATUS.md`, and the header of the file then says "accepted". A returned file goes through steps d and e again.
 3. **After acceptance** a file changes only by the change procedure of Part 9.4.
 
 ---
