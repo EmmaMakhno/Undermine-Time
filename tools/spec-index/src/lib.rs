@@ -90,6 +90,68 @@ pub const SYSTEMS: &[&str] = &[
     "Y-BCONV", "Y-BOMB", "Y-CONVERT", "Y-CRYSTAL", "Y-DETECT", "Y-MEDIC", "Y-SABOTAGE", "Y-SPY",
 ];
 
+/// The 57 rule files of `PLAN.md` Part 5.5, in the order of that table.
+/// A test compares the list with `PLAN.md`.
+pub const RULE_FILES: [&str; 57] = [
+    "F1-numbers-time-jobs.md",
+    "F2-state-snapshots.md",
+    "A1-automated-build.md",
+    "F3-parameters-match-setup.md",
+    "N1-protocol-server-bridge.md",
+    "W1-terrain.md",
+    "U1-units.md",
+    "V7-menus-setup-screen.md",
+    "A6-statistics-crash-reports.md",
+    "W2-water.md",
+    "U2-movement.md",
+    "E1-resources.md",
+    "V2-terrain-water-drawing.md",
+    "W3-channels.md",
+    "U4-combat.md",
+    "U3-workers-unit-behaviour.md",
+    "S1-buildings.md",
+    "X1-digging-tunnels.md",
+    "W4-soil.md",
+    "S2-towers.md",
+    "E2-farming.md",
+    "E3-forestry.md",
+    "E5-market.md",
+    "V3-units-buildings-look.md",
+    "S3-walls.md",
+    "S4-structure-damage.md",
+    "S5-zone-victory.md",
+    "W5-flooding-sluices-pumps.md",
+    "W6-structural-support.md",
+    "W7-map-generation.md",
+    "U5-sight-fog.md",
+    "E4-mining-recycling.md",
+    "E6-population.md",
+    "T1-crystals-rewind.md",
+    "S6-gates-attack-alert.md",
+    "X2-spoil-underground-buildings.md",
+    "P1-production-combining.md",
+    "T2-time-worms.md",
+    "N2-player-views.md",
+    "V1-camera-views.md",
+    "U7-siege-brutes.md",
+    "U8-mutants-healing.md",
+    "P2-research.md",
+    "G1-gliders-anti-air.md",
+    "N3-network-online-services.md",
+    "V4-effects-sound.md",
+    "V5-orders-drawing-tools.md",
+    "A2-computer-players-balance-matches.md",
+    "U6-intelligence-field-merging.md",
+    "Y1-spies-detection.md",
+    "V6-panels.md",
+    "Y2-crystal-powers-explosives.md",
+    "Y4-sabotage-field-medic.md",
+    "A3-saving-recordings-spectators.md",
+    "A4-tutorial.md",
+    "A5-accessibility-localization.md",
+    "Y3-conversion.md",
+];
+
 /// The unit texts that an entry of `params.toml` may hold
 /// (`spec/README.md` section 5.4).
 pub const ALLOWED_UNITS: &[&str] = &[
@@ -255,7 +317,7 @@ pub enum CheckError {
         line: usize,
     },
     /// The rule has no `Origin:` line, or the line names neither a GDD
-    /// section nor a file of `docs/decisions/`.
+    /// section nor a file `docs/decisions/<name>.md`.
     RuleWithoutOrigin {
         id: String,
         file: String,
@@ -417,7 +479,7 @@ impl fmt::Display for CheckError {
             }
             CheckError::RuleWithoutOrigin { id, file, line } => write!(
                 f,
-                "{file}:{line}: rule {id} has no `Origin:` line that names a GDD section (§) or a file of docs/decisions/"
+                "{file}:{line}: rule {id} has no `Origin:` line that names a GDD section (§) or a file docs/decisions/<name>.md"
             ),
             CheckError::InvalidStatus {
                 id,
@@ -652,6 +714,82 @@ pub fn question_statuses(questions_md: &str) -> BTreeMap<String, String> {
             }
         } else if let (Some(id), Some(status)) = (&current, line.trim().strip_prefix("- Status:")) {
             found.insert(id.clone(), status.trim().to_string());
+        }
+    }
+    found
+}
+
+/// The defects of the questions of `questions.md` that would let
+/// [`question_statuses`] take a wrong status (`spec/README.md` section 6):
+/// a question identifier that stands twice, a second line `- Status:` of
+/// one question, and a status that is neither `open` nor `answered`.
+/// A question without a line `- Status:` is read as not answered and is
+/// not reported.
+pub fn question_errors(questions_md: &str) -> Vec<CheckError> {
+    let malformed = |line: usize, message: String| CheckError::MalformedFile {
+        file: QUESTIONS_FILE.to_string(),
+        line,
+        message,
+    };
+    let mut errors = Vec::new();
+    let mut first_line: BTreeMap<String, usize> = BTreeMap::new();
+    let mut fence = None;
+    // The question the scan is inside, and whether it has a line `- Status:`.
+    let mut current: Option<(String, bool)> = None;
+    for (index, line) in questions_md.lines().enumerate() {
+        let number = index + 1;
+        if fence_step(&mut fence, line) {
+            continue;
+        }
+        if let Some((level, title)) = heading(line) {
+            current = None;
+            let id = title.split_once(':').map(|(id, _)| id.trim()).filter(|id| level == 3 && id.starts_with("Q-"));
+            if let Some(id) = id {
+                match first_line.get(id) {
+                    Some(first) => errors.push(malformed(
+                        number,
+                        format!("the question {id} stands twice; its first heading is at line {first}"),
+                    )),
+                    None => {
+                        first_line.insert(id.to_string(), number);
+                    }
+                }
+                current = Some((id.to_string(), false));
+            }
+        } else if let (Some((id, has_status)), Some(status)) = (&mut current, line.trim().strip_prefix("- Status:")) {
+            let status = status.trim();
+            if *has_status {
+                errors.push(malformed(number, format!("the question {id} has a second line `- Status:`")));
+            }
+            *has_status = true;
+            if status != "open" && status != "answered" {
+                errors.push(malformed(
+                    number,
+                    format!("the status of the question {id} is \"{status}\"; allowed are open and answered"),
+                ));
+            }
+        }
+    }
+    errors
+}
+
+/// Returns the name of every decision file that `text` names: the text
+/// `docs/decisions/` followed directly by a name of letters, digits,
+/// hyphens, underscores and dots that ends with `.md`.
+/// `docs/decisions/2027-01-15-tower-targets.md` gives
+/// `2027-01-15-tower-targets.md`. The text `docs/decisions/` alone names
+/// no file.
+pub fn decision_files(text: &str) -> Vec<String> {
+    const DIRECTORY: &str = "docs/decisions/";
+    let mut found = Vec::new();
+    for (start, _) in text.match_indices(DIRECTORY) {
+        let rest = &text[start + DIRECTORY.len()..];
+        let end = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.'))
+            .unwrap_or(rest.len());
+        let name = rest[..end].trim_end_matches('.');
+        if name.len() > ".md".len() && name.ends_with(".md") {
+            found.push(name.to_string());
         }
     }
     found
@@ -1119,7 +1257,7 @@ fn close_rule(open: Option<OpenRule>, scan: &mut Scan) {
             line,
         });
     }
-    if !(rule.origin.contains('§') || rule.origin.contains("docs/decisions/")) {
+    if !(rule.origin.contains('§') || !decision_files(&rule.origin).is_empty()) {
         scan.errors.push(CheckError::RuleWithoutOrigin {
             id: id.clone(),
             file: file.clone(),
@@ -1164,12 +1302,57 @@ fn scan_rule_file(
     let mut loose_text_reported = false;
     let mut fence: Fence = None;
     let mut data = forms::RuleFile::new(name);
+    // The first line with text was read; it must be the title line.
+    let mut title_read = false;
+    // A heading of level 2 was read.
+    let mut section_read = false;
+    // Text before the first heading of level 2 was reported.
+    let mut early_text_reported = false;
+    let title_start = format!("{} ", forms::file_code(name));
 
     for (index, raw) in text.lines().enumerate() {
         let line_number = index + 1;
         let line = raw.trim_end();
         let trimmed = line.trim_start();
-        if fence_step(&mut fence, line) {
+        let fence_was_open = fence.is_some();
+        let in_fence = fence_step(&mut fence, line);
+
+        // The title line `# <file code> <title>` is the first line with
+        // text, and no other text stands before the first section
+        // (`spec/README.md` section 2).
+        let is_title_line = !title_read && !trimmed.is_empty();
+        if is_title_line {
+            title_read = true;
+            let title_ok = !in_fence
+                && matches!(heading(line), Some((1, title)) if title.strip_prefix(&title_start).is_some_and(|rest| !rest.trim().is_empty()));
+            if !title_ok {
+                scan.errors.push(malformed(
+                    line_number,
+                    format!("the file does not start with the title line `# {title_start}<title>`"),
+                ));
+            }
+        }
+        let is_section_heading = !in_fence && matches!(heading(line), Some((2, _)));
+        if !is_title_line && !section_read && !is_section_heading && !trimmed.is_empty() && !early_text_reported {
+            scan.errors.push(malformed(
+                line_number,
+                "text stands between the title line and the section `## 1. Header`".to_string(),
+            ));
+            early_text_reported = true;
+        }
+        section_read = section_read || is_section_heading;
+
+        if in_fence {
+            // The tool does not read a fenced code block, so a word, a
+            // number or a parameter of a rule that stands in one would
+            // pass every check (`spec/README.md` section 4).
+            if !fence_was_open && section == Some(RULES_SECTION) {
+                scan.errors.push(malformed(
+                    line_number,
+                    "a fenced code block stands in the section `## 5. Rules`; the tool does not read it, so a rule holds none"
+                        .to_string(),
+                ));
+            }
             continue;
         }
 
@@ -1177,6 +1360,17 @@ fn scan_rule_file(
         let mut is_rule_heading = false;
         if let Some((level, title)) = found_heading {
             let in_rules = section == Some(RULES_SECTION);
+            if level == 1 && !is_title_line {
+                scan.errors.push(malformed(
+                    line_number,
+                    "a rule file has one heading of level 1, the title line".to_string(),
+                ));
+            }
+            // A heading of level 4 or deeper inside a rule is text of the
+            // statement: the checks of words and numbers read it.
+            if let (true, Some(rule)) = (level >= 4 && in_rules && !title.is_empty(), open.as_ref()) {
+                data.statements.push((rule.position, line_number, title.to_string()));
+            }
             if level <= 2 {
                 close_rule(open.take(), scan);
                 loose_text_reported = false;
@@ -1415,6 +1609,20 @@ pub fn build_index_with(
     gdd: &str,
     calc: &CalcOutputs,
 ) -> Result<Index, Vec<CheckError>> {
+    build_index_checked(files, params_toml, gdd, calc, None)
+}
+
+/// As [`build_index_with`]. `decisions` holds the names of the files of
+/// `docs/decisions/`. With it, a rule whose line `Origin:` or `Withdrawn
+/// by:` names a decision file that the set lacks is an error. `None`
+/// means that the directory was not read, and the names are not checked.
+pub fn build_index_checked(
+    files: &[(String, String)],
+    params_toml: &str,
+    gdd: &str,
+    calc: &CalcOutputs,
+    decisions: Option<&BTreeSet<String>>,
+) -> Result<Index, Vec<CheckError>> {
     let mut scan = Scan::default();
     let params_table = match parse_params(params_toml) {
         Ok(table) => table,
@@ -1435,6 +1643,7 @@ pub fn build_index_with(
         .map_or("", |(_, text)| text.as_str());
     let questions = question_identifiers(questions_text);
     let question_statuses = question_statuses(questions_text);
+    scan.errors.extend(question_errors(questions_text));
     let glossary = files
         .iter()
         .find(|(name, _)| name == GLOSSARY_FILE)
@@ -1486,6 +1695,25 @@ pub fn build_index_with(
                 file: citation.file,
                 line: citation.line,
             });
+        }
+    }
+
+    if let Some(decisions) = decisions {
+        for rule in &rules {
+            for (key, text) in [("Origin", &rule.origin), ("Withdrawn by", &rule.withdrawn_by)] {
+                for decision in decision_files(text) {
+                    if !decisions.contains(&decision) {
+                        errors.push(CheckError::MalformedFile {
+                            file: rule.file.clone(),
+                            line: rule.line,
+                            message: format!(
+                                "rule {}: the line `{key}:` names docs/decisions/{decision}, and that file does not exist",
+                                rule.id
+                            ),
+                        });
+                    }
+                }
+            }
         }
     }
 
@@ -1665,9 +1893,10 @@ fn run_calc_script(script: &Path, params: &Path) -> Result<String, String> {
     String::from_utf8(output.stdout).map_err(|_| format!("{} printed text that is not UTF-8", script.display()))
 }
 
-/// Reads `<dir>/*.md`, `<dir>/params.toml` and `<dir>/../GDD.md`, runs
-/// each `<dir>/calc/<file code>.py` that belongs to a rule file, and
-/// writes `<dir>/index.md`. A missing `params.toml` is treated as a file
+/// Reads `<dir>/*.md`, `<dir>/params.toml`, `<dir>/../GDD.md` and the
+/// names of the files of `<dir>/../docs/decisions`, runs each
+/// `<dir>/calc/<file code>.py` that belongs to a rule file, and writes
+/// `<dir>/index.md`. A missing `params.toml` is treated as a file
 /// without parameters. A missing `GDD.md` is treated as a file without
 /// sections, so every citation of a GDD section then fails.
 /// If a check fails, `index.md` is not written.
@@ -1702,7 +1931,19 @@ pub fn run(dir: &Path) -> Result<Summary, RunError> {
         }
     }
 
-    let index = build_index_with(&files, &params, &gdd, &calc).map_err(RunError::Checks)?;
+    // The decision files that a rule may name. Without the directory
+    // `<dir>/../docs/decisions` the names are not checked.
+    let decisions_dir = dir.join("..").join("docs").join("decisions");
+    let decisions: Option<BTreeSet<String>> = if decisions_dir.is_dir() {
+        let entries = fs::read_dir(&decisions_dir)
+            .map_err(|e| RunError::Io(format!("cannot read directory {}: {e}", decisions_dir.display())))?;
+        Some(entries.flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect())
+    } else {
+        None
+    };
+
+    let index =
+        build_index_checked(&files, &params, &gdd, &calc, decisions.as_ref()).map_err(RunError::Checks)?;
     let index_path = dir.join("index.md");
     fs::write(&index_path, &index.text)
         .map_err(|e| RunError::Io(format!("cannot write {}: {e}", index_path.display())))?;

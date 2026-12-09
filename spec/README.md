@@ -27,7 +27,7 @@ Four terms are used in this file:
 
 | File | Content | Written by |
 |---|---|---|
-| `README.md` | This file | tasks `PP0-02` and `PP1-18` |
+| `README.md` | This file | tasks `PP0-02`, `PP1-18`, `PP1-19` and `PP1-18s` |
 | `glossary.md` | Every term, defined once | sessions |
 | `params.toml` | Every number, defined once. The code reads this file | sessions |
 | `index.md` | For each rule: where it is stated, which tests prove it, which source files implement it | the tool `tools/spec-index`; never by hand |
@@ -130,6 +130,8 @@ Origin: <GDD section or owner decision the rule comes from>
 - Version <number>, <date as YYYY-MM-DD>: <what changed>
 ````
 
+The first line of the file that holds text is the title line: a heading of level 1 with the file code, one space and the title, `# S2 Towers` for `S2-towers.md`. No text stands between the title line and the heading `## 1. Header`, and the file has no second heading of level 1. Three sections have headings below their own: "Rules" (section 4), "Commands and events" and "Tests" (sections 10.4 and 10.6), the last two of level 3 only. The other nine sections have none. The tool fails for each difference from this paragraph (section 7, case 10).
+
 The header is a list of exactly five lines: `- Systems:`, `- GDD sections:`, `- Needs:`, `- Status:` and `- Version:`. The systems are separated by commas, and each is a system identifier of `PLAN.md` Part 5.5. The version is a whole number, starting at 1.
 
 Meaning of the three values of "Status" in the header:
@@ -168,7 +170,7 @@ Origin: GDD §4.3
 
 - The rule starts with a heading of level 3 (three `#` characters). The text of the heading is the rule identifier and nothing else.
 - The statement follows the heading. It is one statement. A rule without a statement is an error.
-- A line that starts with `Origin:` names the GDD section or the owner decision the rule comes from. A GDD section is written with the sign `§`. An owner decision is named by its file in `docs/decisions/`. A rule whose `Origin:` line is missing, or names neither, is an error.
+- A line that starts with `Origin:` names the GDD section or the owner decision the rule comes from. A GDD section is written with the sign `§`. An owner decision is named by the path of its file, `docs/decisions/<name>.md`; the text `docs/decisions/` without a file name names no decision. A rule whose `Origin:` line is missing, or names neither, is an error. A named decision file that does not exist is an error (section 7, case 6).
 - A withdrawn rule has two more lines. The statement stays in the file.
 
 ```markdown
@@ -194,11 +196,11 @@ Origin: GDD §4.3
 Question: Q-S2-001
 ```
 
-**The statement.** The statement of a rule is every line between the rule heading and the next rule heading that is not one of the lines `Origin:`, `Status:`, `Withdrawn by:` and `Question:` and does not stand in a fenced code block. Section 11 states the nine conditions that a statement meets. Three points of form follow from them, and the tool checks all three for every active rule (section 7, cases 21, 22 and 23):
+**The statement.** The statement of a rule is every line between the rule heading and the next rule heading that is not one of the lines `Origin:`, `Status:`, `Withdrawn by:` and `Question:`. The text of a heading of level 4 or deeper inside the rule is part of the statement. Section 11 states the nine conditions that a statement meets. Three points of form follow from them, and the tool checks all three for every active rule (section 7, cases 21, 22 and 23):
 
-1. **Words.** The statement contains no word of the list of section 11, condition 7, and no word that the table "Chosen words" of `glossary.md` lists as no longer used.
-2. **Numbers.** The statement contains no number in digits outside a parameter reference. Two numbers are allowed: `0` and `1`. They are allowed where they are part of the structure of the statement: 0 as the lower limit of a quantity or as "none", 1 as one step of a count ("rises by 1"). A 0 or a 1 that a balance change could alter is a parameter. Digits inside a rule identifier, a question identifier, a citation of a GDD section, a parameter reference or a name (`F1`, `step_3`) are not numbers. A count written as a word is allowed where the count is part of the structure of the statement and never a quantity of the game: "one of two", "both ends", "the first". The tool reads digits only; the review of step b checks numbers written as words.
-3. **Formulas.** A formula is written as text inside the statement, not in a fenced code block, because the tool does not read a fenced code block and would not see the parameters of the formula. A statement holds no numbered list: the tool reads `2.` as a number. Parts of a statement are marked with letters, "(a)", "(b)".
+1. **Words.** The statement contains no word of the list of section 11, condition 7, and no word that the table "Chosen words" of `glossary.md` lists as no longer used. For this check the tool joins the lines of the statement with one space, so a phrase of several words is found when a line break divides it.
+2. **Numbers.** The statement contains no number in digits outside a parameter reference. Two numbers are allowed: `0` and `1`. They are allowed where they are part of the structure of the statement: 0 as the lower limit of a quantity or as "none", 1 as one step of a count ("rises by 1"). A 0 or a 1 that a balance change could alter is a parameter. Digits inside a rule identifier, a question identifier, a citation of a GDD section or a parameter reference are not numbers. Digits that follow a letter or an underscore directly are part of a name and are not numbers: `F1`, `step_3`. Digits that a letter follows directly are a number, and the tool reports them together with the letters: `30s`, `2x`, `3rd`, `1e6`, `0x10`. A quantity with its unit is a parameter, and "the third" is written as a word. A count written as a word is allowed where the count is part of the structure of the statement and never a quantity of the game: "one of two", "both ends", "the first". The tool reads digits only; the review of step b checks numbers written as words.
+3. **Formulas.** A formula is written as text inside the statement, not in a fenced code block, because the tool does not read a fenced code block and would see neither the parameters nor the numbers nor the words of the formula. The section "Rules" therefore holds no fenced code block; the tool fails for one (section 7, case 10). A statement holds no numbered list: the tool reads `2.` as a number. Parts of a statement are marked with letters, "(a)", "(b)".
 
 The checks of words and numbers do not apply to a withdrawn rule. Its statement stays as it was when it was withdrawn.
 
@@ -343,7 +345,7 @@ Five more last words fix the unit: `time` allows `s` and `minutes`; `interval` a
 ## 6. `questions.md` and `changes.md`
 
 - A session that finds a contradiction or a gap in `GDD.md` does not resolve it. It writes the finding into `questions.md`, and the owner decides. `questions.md` states the format of an entry: what the GDD says with its numbers, the options with their effect in play, and a recommendation.
-- A question has a heading of level 3 that starts with the question identifier and a colon: `### Q-GEN-015: ...`. An entry of `params.toml` that the question concerns cites the identifier with the key `question`. The line `- Status:` of the question holds `open` or `answered`; the tool reads it (section 7, case 25).
+- A question has a heading of level 3 that starts with the question identifier and a colon: `### Q-GEN-015: ...`. An entry of `params.toml` that the question concerns cites the identifier with the key `question`. The line `- Status:` of the question holds `open` or `answered`; the tool reads it (section 7, case 25). An identifier stands in one heading of `questions.md` only, and a question has one line `- Status:`. The tool fails for an identifier that stands twice, for a second line `- Status:` of one question, and for a status that is neither `open` nor `answered` (section 7, case 10). It reads a question without the line as not answered.
 - A question of a rule file has the file code in its identifier: `Q-F1-001` for `F1-numbers-time-jobs.md`. The rule file lists it in its section 10 (section 10.7 of this file).
 - Every change to a rule of an accepted file adds one line to `changes.md`. `changes.md` states the format of a line.
 
@@ -357,30 +359,34 @@ cargo run --manifest-path tools/spec-index/Cargo.toml -- spec
 
 The argument is the specification directory. Without an argument the tool uses `spec`.
 
-**What it reads.** Every Markdown file in the directory, `params.toml` in the directory, `GDD.md` in the directory above, and the calculation scripts in the subdirectory `calc`. From a rule file (section 1) it reads the twelve sections. From `tests.md` and `first-playable.md` it reads citations and parameter references. From `questions.md` it reads the question identifiers and the status of each question. From `glossary.md` it reads the table under the heading "Chosen words": the first column holds the chosen words and the second the words no longer used. From `GDD.md` it reads the section numbers: the number at the start of each heading. It does not read the other three files of section 1. If `params.toml` does not exist, the tool treats it as a file without parameters. If `GDD.md` does not exist, the tool treats it as a file without sections, so every citation of a GDD section fails. If `glossary.md` does not exist, the tool knows no replaced word.
+**What it reads.** Every Markdown file in the directory, `params.toml` in the directory, `GDD.md` in the directory above, the names of the files of `docs/decisions` in the directory above, and the calculation scripts in the subdirectory `calc`. From a rule file (section 1) it reads the twelve sections. From `tests.md` and `first-playable.md` it reads citations and parameter references. From `questions.md` it reads the question identifiers and the status of each question. From `glossary.md` it reads the table under the heading "Chosen words": the first column holds the chosen words and the second the words no longer used. From `GDD.md` it reads the section numbers: the number at the start of each heading. It does not read the other three files of section 1. If `params.toml` does not exist, the tool treats it as a file without parameters. If `GDD.md` does not exist, the tool treats it as a file without sections, so every citation of a GDD section fails. If `glossary.md` does not exist, the tool knows no replaced word. If the directory `docs/decisions` does not exist beside the specification directory, the tool does not check that a named decision file exists.
 
 For each rule file, the tool runs the script `calc/<file code>.py` if the script exists (section 14). It runs the program `python3` with two arguments: the path of the script and the path of `params.toml`. The environment variable `SPEC_INDEX_PYTHON` names another program. The script needs no network.
 
 In every file, the tool ignores the lines of a fenced code block. A fenced code block opens with a line that starts with three or more backticks or three or more tildes. It closes with a line that holds only the same character, at least as many times as the opening line. A shorter fence or a fence of the other character inside the block is text of the block.
 
-**What it checks.** The tool reports an error in these cases. Cases 1 to 15 exist since task `PP0-02`. Cases 16 to 25 and the forms of case 10 were added by task `PP1-18` for the ten checks of `PLAN.md` Part 5.9; the table after the list names the case of each check.
+**What it checks.** The tool reports an error in these cases. Cases 1 to 15 exist since task `PP0-02`. Cases 16 to 25 and the forms of case 10 were added by task `PP1-18` for the ten checks of `PLAN.md` Part 5.9; the table after the list names the case of each check. Task `PP1-18s` made the cases 6, 10, 16, 21, 22, 23 and 24 stricter, from the review `docs/tasks/PP1-18-review.md`.
 
 1. **Duplicate identifier.** Two rule headings, in one file or in two files, have the same identifier.
 2. **Rule without identifier.** A heading of level 3 inside the section "Rules" is not a rule identifier as section 3 defines it; or text stands inside the section "Rules" and belongs to no rule.
 3. **Misplaced rule heading.** A heading has the form of a rule identifier, with any count of digits, and is not a heading of level 3 inside the section "Rules".
 4. **Unknown system.** The system identifier of a rule is not one of `PLAN.md` Part 5.5.
 5. **Rule without statement.**
-6. **Rule without origin.** The rule has no `Origin:` line, or the line names neither a GDD section (`§`) nor a file of `docs/decisions/`.
+6. **Rule without origin.** The rule has no `Origin:` line, or the line names neither a GDD section (`§`) nor a file `docs/decisions/<name>.md`. A line `Origin:` or `Withdrawn by:` that names a file `docs/decisions/<name>.md` which does not exist is reported as case 10.
 7. **Invalid status.** The text after `Status:` is neither `active` nor `withdrawn`.
 8. **Withdrawn rule without decision.** A withdrawn rule has no `Withdrawn by:` line; or an active rule has one.
 9. **Missing section.** A rule file lacks one of the twelve sections of section 2. A rule file without the section `## 5. Rules` is this error.
 10. **Malformed file.** A heading of level 2 is not one of the twelve headings; a section stands twice or after a later section; the header lacks one of its five lines, has a line twice, has another line, names a system that Part 5.5 does not list, has a status other than draft, reviewed and accepted, or has a version that is not a whole number from 1. Since task `PP1-18` this case also covers every difference from a form of section 10 that cases 16 to 25 do not name:
+    - the first line with text is not the title line `# <file code> <title>`; text stands between the title line and the section "Header"; the file has a second heading of level 1; a section other than "Rules", "Commands and events" and "Tests" holds a heading; the section "Commands and events" or "Tests" holds a heading of a level other than 3;
+    - the section "Rules" holds a fenced code block;
+    - a line `Origin:` or `Withdrawn by:` of a rule names a file `docs/decisions/<name>.md` that does not exist;
+    - `questions.md` holds a question identifier twice; a question has two lines `- Status:`; the status of a question is neither `open` nor `answered`;
     - the section "Function" has no text;
     - a table does not have the columns of its section, or a row has another count of cells or an empty cell;
-    - a section states nothing and does not hold its sentence of section 10.10, or holds the sentence beside content;
+    - a section states nothing and does not hold its sentence of section 10.10, or holds the sentence beside content or beside any other text;
     - a name of a state value does not have the form of section 10.3, or two files list the same name;
     - a heading of level 3 in the section "Commands and events" starts with neither `Command: ` nor `Event: `; a command or an event lacks one of its three lines or has it empty; the line `Rejected by:` or `Reported by:` cites no rule identifier;
-    - a heading of level 3 in the section "Tests" does not have the form `Case <number>: <title>`; a case number stands twice; a case lacks one of the lines `Rules:`, `Start:`, `Action:`, `Expected:` or has it empty; the line `Rules:` cites no rule identifier; an `Expected:` line does not have the form of section 10.6;
+    - a heading of level 3 in the section "Tests" does not have the form `Case <number>: <title>`; a case number stands twice; a case lacks one of the lines `Rules:`, `Start:`, `Action:`, `Expected:` or has it empty; the line `Rules:` cites no rule identifier; an `Expected:` line does not have the form of section 10.6, holds a second `=`, or has a source with more text than `GDD §<section>` or `computed <file code>.py`; a line of a case is not empty and is not one of the four kinds of line, written from the first column;
     - a line of the section "Questions for the owner" does not have the form of section 10.7; it cites a question that `questions.md` does not have; `questions.md` has a question with the file code of the file, and the section does not list it; a `Question:` line of a rule cites a question that does not exist, that is answered, or that the section does not list; a line carries the text `(written for the recommended option)` and the question is answered;
     - the cell "Rule" of a row of the section "Choices of the specification" holds anything but identifiers of rules of the file;
     - a line of the section "Change history" does not have the form of section 10.9, or no line has the version of the header.
@@ -389,16 +395,16 @@ In every file, the tool ignores the lines of a fenced code block. A fenced code 
 13. **Citation of a GDD section that does not exist.** A rule file, `tests.md` or `first-playable.md` contains `§<number>`, and `GDD.md` has no heading that starts with this number.
 14. **`params.toml` cannot be read as TOML**, or a key stands outside every table. A table that is defined twice is this error.
 15. **Invalid entry of `params.toml`.** An entry does not have the form of sections 5.1 and 5.4: the identifier does not have three parts; a key is unknown; the entry does not have exactly one of the three kinds; `value` is not decimal text in a string; `unit` is missing, is not in the list, or does not fit the last word of the identifier; `status` is not one of the three values; the status is `set` and `report` is missing; `gdd` is missing, names no section, or names a section that `GDD.md` does not have; the entry has neither `gdd_rows` nor `origin`, or both; `origin` names neither a part of `PLAN.md` nor a decision file; `gdd_text` or `gdd_results` stands in an entry of the wrong kind; a `formula_only` entry lacks `formula` or `derived_from`, or `derived_from` names something that is not another entry; `range` is not two ordered decimal texts or stands in a decided entry; `rules` differs from the rules whose text refers to the entry, or names a rule that does not exist; `question` names a question that `questions.md` does not have.
-16. **Coverage of the GDD.** An active rule of the file stands in no row of the coverage table, and its `Origin:` line names no file of `docs/decisions/`. Or a row is wrong: the first cell is not one section written as `§<number>`; the section is neither a section of the header line `- GDD sections:` nor a part of one; the third cell neither starts with one of the three marks nor holds rule identifiers only; a row without a mark cites a rule of another file; the mark "Explanation:" has no reason; the mark "Other file:" names no file that ends with `.md`; the mark "Question:" cites no question of `questions.md`.
+16. **Coverage of the GDD.** An active rule of the file stands in no row of the coverage table, and its `Origin:` line names no file `docs/decisions/<name>.md`. Or a row is wrong: the first cell is not one section written as `§<number>`; the section is neither a section of the header line `- GDD sections:` nor a part of one; the third cell neither starts with one of the three marks nor holds rule identifiers only; a row without a mark cites a rule of another file; the mark "Explanation:" has no reason; the mark "Other file:" names no file that ends with `.md`, names the file itself, or names a file that is not one of the 57 rule files of `PLAN.md` Part 5.5; the mark "Question:" cites no question of `questions.md`, or cites a question that section 10 of the file does not list.
 17. **Rule without test.** No test case of the section "Tests" names an active rule of the file in its line `Rules:`.
 18. **Parameters cited and listed.** An active rule cites a parameter of `params.toml` that the section "Parameters" does not list; the section lists a parameter that no active rule of the file cites; a parameter is listed twice; a line of the section does not have the form `- param:<identifier>`.
 19. **State value without kind.** The cell "Kind" of a row of the section "State" is neither `reversible` nor `ledger`.
 20. **Interaction.** A row of the section "Interactions" has a kind that is not one of the four; its cell "Rule" is not a rule of the file; its cell "Other rule" is a rule of the file or is not one rule identifier; the state value is not listed in the section "State" of the file that owns it; or the file of the other rule does not list the same interaction from its side (section 10.5). A cited rule that does not exist is case 12.
-21. **Open wording.** The statement of an active rule contains a word of the list of section 11, condition 7. The comparison ignores capital letters and finds whole words only.
-22. **Replaced word.** The statement of an active rule contains a word that the second column of the table "Chosen words" of `glossary.md` lists. The comparison ignores capital letters, finds whole words only, and also finds the word with an "s" at its end. An occurrence inside a chosen word is not reported: "alert" inside "attack alert". A replaced word that the table gives with a condition in brackets, such as "defeated (of a player)", is not checked (section 9).
-23. **Number in a rule.** The statement of an active rule contains a number in digits other than `0` and `1` outside a parameter reference (section 4).
+21. **Open wording.** The statement of an active rule contains a word of the list of section 11, condition 7. The comparison ignores capital letters and finds whole words only. The lines of one statement are joined with one space before the search, and the error names the line on which the word or the phrase starts. The text of a heading of level 4 or deeper inside the rule is searched too.
+22. **Replaced word.** The statement of an active rule contains a word that the second column of the table "Chosen words" of `glossary.md` lists. The comparison ignores capital letters, finds whole words only, and also finds the word with an "s" at its end. The lines are joined as in case 21. An occurrence inside a chosen word is not reported: "alert" inside "attack alert". A replaced word that the table gives with a condition in brackets, such as "defeated (of a player)", is not checked (section 9).
+23. **Number in a rule.** The statement of an active rule contains a number in digits other than `0` and `1` outside a parameter reference (section 4). Digits that a letter follows directly, such as `30s`, are a number in this sense, also when the digits are `0` or `1`. The text of a heading of level 4 or deeper inside the rule is read too.
 24. **Computed number.** An expected number of the section "Tests" has the source `computed`, and one of these holds: the script `calc/<file code>.py` does not exist; the script cannot be started or ends with an exit code other than 0; a line of its output does not have the form of section 14; the output has no line for the case and the name; the number of that line differs, as text, from the number of the file; one case states the same name twice.
-25. **Open question.** A file with the status `accepted` lists a question in its section 10 that is not answered. Or a file with the status `reviewed` lists a question that is not answered, and the line of the question does not carry the text `(written for the recommended option)`. Section 10.7 states why the second half differs from `PLAN.md` Part 5.9.
+25. **Open question.** A file with the status `accepted` lists a question in its section 10 that is not answered. Section 10 lists every question with the file code, every question of a `Question:` line of a rule and every question that a row of the coverage table cites (cases 10 and 16), so each of them is read here. Or a file with the status `reviewed` lists a question that is not answered, and the line of the question does not carry the text `(written for the recommended option)`. Section 10.7 states why the second half differs from `PLAN.md` Part 5.9.
 
 | Check of `PLAN.md` Part 5.9 | Cases |
 |---|---|
@@ -413,7 +419,7 @@ In every file, the tool ignores the lines of a fenced code block. A fenced code 
 | 9. Computed numbers equal the output of the script | 24 |
 | 10. No open question in a reviewed or accepted file | 25 |
 
-Each case has a test in `tools/spec-index/src/tests.rs` or `tools/spec-index/src/forms_tests.rs` that gives the tool a file with exactly that defect and expects the error. One more test takes the example of section 12 out of this file, runs its calculation script, and expects no error; a second test compares the list of words of section 11 with the list the tool holds.
+Each case has a test in `tools/spec-index/src/tests.rs` or `tools/spec-index/src/forms_tests.rs` that gives the tool a file with exactly that defect and expects the error. A test compares the list of the 57 rule files that the tool holds with the table of `PLAN.md` Part 5.5. One more test takes the example of section 12 out of this file, runs its calculation script, and expects no error; a second test compares the list of words of section 11 with the list the tool holds.
 
 **What it writes.** If no check fails, the tool writes `index.md` into the directory and ends with exit code 0. If a check fails, the tool prints every error with file name and line number, does not write `index.md`, and ends with exit code 1. If a file cannot be read or written, the tool ends with exit code 2.
 
@@ -465,7 +471,7 @@ Choices of task `PP1-18`:
 14. The coverage table, the state table, the table of interactions and the table of choices have the columns of section 10. A section that has nothing to state holds a fixed sentence (section 10.10).
 15. The name of a state value has the form `system.value`, in small letters, and one file lists it (section 10.3).
 16. A row of the coverage table that cites rules cites rules of its own file only. A sentence that a rule of another file states carries the mark "Other file:" (section 10.2).
-17. The checks 2, 3, 4, 7 and 8 of Part 5.9 apply to active rules. A withdrawn rule needs no row of the coverage table and no test, and its statement is not checked.
+17. The checks 2, 3, 4, 7 and 8 of Part 5.9 apply to active rules. A withdrawn rule needs no row of the coverage table and no test, and its statement is not checked. Part 5.9 states checks 2 and 3 for "every rule identifier of section 5", and Part 5.3, rule 3, keeps a withdrawn rule in section 5, so the tool is narrower than the text of Part 5.9 here. The reason: a withdrawn rule is not in force. No program implements it, so no test case can fail when it is removed, and a case that names it would prove nothing (section 10.6, point 1). The sentence of the GDD that it stated is stated by the rule that replaced it, or the decision that withdrew it changed the sentence; the coverage table shows which rules state the GDD now. Its statement stays as it was when it was withdrawn, with the words and numbers of that time. `docs/decisions/2026-12-09-spec-format-checks.md`, section 2, item 5, records this.
 18. An interaction is a reading or a changing of a state value. The file that reads or changes writes `reads` or `changes`; the file that owns the value writes `is read by` or `is changed by`. The session that writes the later file adds the row to the earlier file (section 10.5).
 19. A test case is a heading `Case <number>: <title>` with four kinds of line, and an expected number is one line `- Expected: <name> = <number> <unit>; <source>` (section 10.6). An expected result that is not a number, such as "the command is rejected", is written as the number of a state value or of a count.
 20. The numbers `0` and `1` are the numbers that may stand in a rule outside a parameter reference (section 4). Part 5.9, check 8, leaves the list to this file.
@@ -473,6 +479,11 @@ Choices of task `PP1-18`:
 22. The calculation script is a Python program that uses the standard library only, takes the path of `params.toml` as its argument and prints one line per computed number (section 14). The tool compares the numbers as text.
 23. A reviewed file can list a question that is not answered, if the file is written for the recommended option and says so (section 10.7). This differs from Part 5.9, check 10; `docs/decisions/2026-12-09-spec-format-checks.md` records the reason.
 24. The comment that carries a rule identifier is `Rule: <identifiers>` in the comment block directly above the function (section 15).
+
+Choices of task `PP1-18s`:
+
+25. The section "Tests" may hold text before its first case. It defines what the cases use, such as a probe. Inside a case, every line is one of the four kinds of line (section 10.6).
+26. The tool reports digits together with the letters that follow them directly, and never allows such a text, also when the digits are `0` or `1` (section 4).
 
 ## 9. What the tool does not do yet
 
@@ -485,18 +496,21 @@ Choices of task `PP1-18`:
 
 Parts of the checks of `PLAN.md` Part 5.9 that are not mechanical. The review of step b makes each of them (section 13):
 
-- **Check 2.** The tool does not read the sentences of `GDD.md`. It does not know whether the coverage table has a row for every sentence, whether the rows stand in the order of the GDD, or whether a mark is the right one.
+- **Checks 2, 3, 4, 7 and 8, for a withdrawn rule.** The tool applies these checks to active rules only. Section 8, choice 17, states the reason.
+- **Check 2.** The tool does not read the sentences of `GDD.md`. It does not know whether the coverage table has a row for every sentence, whether the rows stand in the order of the GDD, or whether a mark is the right one. For the mark "Other file:" it checks that the named file is one of the 57 rule files of `PLAN.md` Part 5.5 and not the file itself; it does not check that the named file is the file that states the sentence. For a rule whose origin is an owner decision it checks that the decision file exists, if the directory `docs/decisions` stands beside the specification directory; it does not read the decision.
 - **Check 3.** The tool checks that a test case names each rule. It does not check that the case fails when the rule is removed or changed, and it does not check the three cases at a limit (at the limit, one step below, one step above).
 - **Check 5.** The tool checks the mark of every listed value. It does not find a stored value that a rule uses and the section "State" does not list.
 - **Check 6.** The tool checks the rows that exist. It does not find an interaction that no file lists.
-- **Check 7.** The tool finds a word only in the spelling of the list, and a replaced word also with an "s" at its end. It does not find other forms of a word ("trained" for "train"). It does not check a replaced word that the glossary gives with a condition in brackets: "combining (as a verb for units)" and "defeated (of a player)". It does not check that a term is a glossary term at all.
-- **Check 8.** The tool reads digits. It does not read a number written as a word ("six cells").
-- **Check 9.** The tool compares the numbers marked `computed` with the output of the script. It does not check that a number marked `GDD` stands in the cited section, and it does not check that the script computes what the rule states. The second script of step b checks the latter.
+- **Check 7.** The tool finds a word only in the spelling of the list, and a replaced word also with an "s" at its end. It finds a phrase of several words only if one space or one line break stands between its words. It does not find other forms of a word ("trained" for "train"). It does not check a replaced word that the glossary gives with a condition in brackets: "combining (as a verb for units)" and "defeated (of a player)". It does not check that a term is a glossary term at all.
+- **Check 8.** The tool reads digits. It does not read a number written as a word ("six cells"). It does not read digits that follow a letter or an underscore directly: `x2`, `v10`.
+- **Check 9.** The tool compares the numbers marked `computed` with the output of the script. It does not check that a number marked `GDD` stands in the cited section, and it does not check that the script computes what the rule states. The second script of step b checks the latter. The tool does not read the text that the section "Tests" holds before its first case; an expected number stands only in a line `- Expected:` of a case.
 - **Check 10.** The tool reads the status of the questions that the file lists and of the questions that carry the file code. It does not find a question that concerns the file and stands under another file code, unless the file lists it.
 
 Limits of the other checks:
 
 - The tool does not check that a statement is one statement.
+- In a section that holds a table, blocks or listed lines, the tool does not read other text that stands beside them, except in a test case (case 10 of section 7). A paragraph beside the table of the section "State" that names a further stored value is not found; the review of step b reads for it.
+- The tool does not report a question of `questions.md` without the line `- Status:`. It reads such a question as not answered, so a reviewed or accepted file that lists it fails as case 25.
 - The tool does not check that the text of an argument of a command states a range, and it does not check the content of the cells "Type", "Unit", "Range" and "Start" of a state value.
 - The tool does not read files in a subdirectory of `spec/`, except the calculation scripts it runs.
 - The tool does not check that no entry is derived from itself through other entries.
@@ -533,12 +547,12 @@ The three marks:
 | Mark | When | What follows the mark |
 |---|---|---|
 | `Explanation:` | The sentence gives a reason, an example or a consequence that follows from rules already listed. It states nothing that a program would do differently without it | The reason in a few words, with the rules the consequence follows from |
-| `Other file:` | The sentence is a rule of another rule file | The name of that file, for example `W2-water.md`, and what it states there. If that file exists, the rule identifier is added |
-| `Question:` | The sentence is unclear or contradicts another sentence | The identifier of the question in `questions.md` |
+| `Other file:` | The sentence is a rule of another rule file | The name of that file, for example `W2-water.md`, and what it states there. The name is one of the 57 file names of `PLAN.md` Part 5.5 and not the name of the file itself; the reason holds no other word that ends with `.md`. If that file exists, the rule identifier is added |
+| `Question:` | The sentence is unclear or contradicts another sentence | The identifier of the question in `questions.md`. Section 10 of the file lists the question (section 10.7) |
 
 A sentence that states two behaviours has one row that cites two rules. A rule that states several sentences stands in several rows. A sentence without a row is a defect of the file. A sentence marked `Explanation:` that states a rule is a defect of the file; the review of step b reports both.
 
-The tool checks the table as case 16 of section 7. Every active rule of the file stands in a row, unless its `Origin:` line names an owner decision in `docs/decisions/`: such a rule states something that no sentence of the GDD states.
+The tool checks the table as case 16 of section 7. Every active rule of the file stands in a row, unless its `Origin:` line names an owner decision by the path of its file, `docs/decisions/<name>.md`: such a rule states something that no sentence of the GDD states.
 
 ### 10.3 Section 4, "State"
 
@@ -599,7 +613,7 @@ The tool checks the rows as case 20 of section 7.
 
 ### 10.6 Section 9, "Tests"
 
-The section holds the test cases of the file. A session that programs the file writes one test in code for each case (section 15). A case has a heading of level 3 and four kinds of line.
+The section holds the test cases of the file. A session that programs the file writes one test in code for each case (section 15). A case has a heading of level 3 and four kinds of line. A case ends at the next heading. Every line of a case that is not empty is one of the four kinds of line and starts in the first column with `- Rules:`, `- Start:`, `- Action:` or `- Expected:`; the tool fails for any other line (section 7, case 10), because it would not read a number in such a line. A line is not continued on the next line. Text that the cases share, such as the definition of a probe, stands before the first case.
 
 ```markdown
 ### Case 3: the unit stands at the limit of the tower range
@@ -614,11 +628,11 @@ The section holds the test cases of the file. A session that programs the file w
 - `Rules:` cites the rules that the case proves. The case fails if one of them is removed or changed.
 - `Start:` states the starting state in numbers: every state value that the rules of the case read. It may refer to the start of an earlier case and state what differs.
 - `Action:` states what happens: a command with its arguments, or a count of ticks.
-- `Expected:` states one expected number. A case has one such line per number. The form is `<name> = <number> <unit>; <source>`.
+- `Expected:` states one expected number. A case has one such line per number, and a line holds one `=`. The form is `<name> = <number> <unit>; <source>`.
   - The name is the name of a state value, or a name of the same form for a value that a rule computes: `tower_range`.
   - The number is exact decimal text: an optional `-`, digits, and an optional decimal point with digits. An expected result that is not a number is written as a number: a rejected command as the unchanged value of a state value or as a count of 0 or 1.
   - The unit is optional text after the number.
-  - The source follows a semicolon. `GDD §<section>`: the GDD states this number as a result, in that section. `computed <file code>.py`: the calculation script of the file produces the number from `params.toml` (section 14). Every number that follows from a formula or from a parameter is `computed`; nobody types such a number by hand.
+  - The source follows a semicolon and is one of two texts, with nothing after it. `GDD §<section>`: the GDD states this number as a result, in that section. `computed <file code>.py`: the calculation script of the file produces the number from `params.toml` (section 14). Every number that follows from a formula or from a parameter is `computed`; nobody types such a number by hand.
 
 Which cases a file needs (`PLAN.md` Part 5.2, section 9):
 
@@ -639,7 +653,7 @@ A question itself stands in `questions.md`, under the heading of the rule file, 
 - Q-S2-002 (written for the recommended option)
 ```
 
-- The section lists every question of `questions.md` that carries the file code, answered or not, and every other question that a rule of the file depends on.
+- The section lists every question of `questions.md` that carries the file code, answered or not, every other question that a rule of the file depends on, and every question that a row of the coverage table cites with the mark `Question:`.
 - A rule that depends on a question that is not answered is written for the recommended option and carries the line `Question:` with the identifier (section 4).
 - The text `(written for the recommended option)` after an identifier states: the question is not answered, and every rule of the file that depends on it is written for the recommended option and carries the line `Question:`. If the recommended option needs no rule, no rule carries the line.
 - When the owner answers, the session that enters the answer sets the status of the question in `questions.md` to `answered`, corrects the rules if the owner chose another option, and removes the `Question:` lines and the text in brackets. The identifier stays in the list.
@@ -671,7 +685,7 @@ The form is `- Version <number>, <date as YYYY-MM-DD>: <what changed>`. Every co
 
 ### 10.10 A section that has nothing to state
 
-A section is never left empty, so that a reader can tell "nothing" from "forgotten". A section that has nothing to state holds one fixed sentence and nothing else. The tool fails if such a section holds neither content nor its sentence, or both (section 7, case 10).
+A section is never left empty, so that a reader can tell "nothing" from "forgotten". A section that has nothing to state holds one fixed sentence and nothing else. The tool fails if such a section holds neither content nor its sentence, or both, or the sentence and any other line that is not empty (section 7, case 10).
 
 | Section | Sentence |
 |---|---|
@@ -755,7 +769,7 @@ The tool checks conditions 7 and 8 in part, and the parts of conditions 6 and 9 
 
 ## 12. Worked example
 
-This section shows one rule file with every section filled, its calculation script, and the row that the other file of its interaction holds. **It is an example.** Its three rules are invented to show each form once; they are not rules of the game, and the file does not enter `spec/`. It is shorter than a real file in three ways: the coverage table has six rows and not one for every sentence of §4.3; the tick step is named in words, because file `F1` does not exist yet; and the question `Q-S2-001` and the decision file of `S-TOWER.003` do not exist.
+This section shows one rule file with every section filled, its calculation script, and the row that the other file of its interaction holds. **It is an example.** Its three rules are invented to show each form once; they are not rules of the game, and the file does not enter `spec/`. It is shorter than a real file in three ways: the coverage table has six rows and not one for every sentence of §4.3; the tick step of each rule is named in words and not by the rule of file `F1` that states the step; and the question `Q-S2-001` and the decision file of `S-TOWER.003` do not exist.
 
 A test of the tool reads this section, runs the script of 12.2 on the present `params.toml`, and expects the tool to accept the file together with a second file that holds the row of 12.3. The example therefore obeys every form of this file.
 
@@ -805,14 +819,14 @@ Origin: GDD §4.3
 
 ### S-TOWER.002
 
-The tower range of a tower against a unit is param:tower.range.base plus the height advantage of S-TOWER.001. The unit of the sum is cells.
+In the tick step in which towers attack, the tower range of a tower against a unit is param:tower.range.base plus the height advantage of S-TOWER.001. The unit of the sum is cells.
 
 Origin: GDD §4.3
 Question: Q-S2-001
 
 ### S-TOWER.003
 
-A command `tower_target` that names a unit whose distance from the tower is greater than the tower range of S-TOWER.002 is rejected: `tower.commands_rejected` rises by 1, and no other state value changes.
+In the tick step in which commands are applied, a command `tower_target` that names a unit whose distance from the tower is greater than the tower range of S-TOWER.002 is rejected: `tower.commands_rejected` rises by 1, and no other state value changes.
 
 Origin: docs/decisions/2027-01-15-tower-commands.md
 
@@ -879,6 +893,27 @@ Origin: docs/decisions/2027-01-15-tower-commands.md
 - Action: the player gives the command `tower_target` for the unit
 - Expected: tower.commands_rejected = 1; computed S2.py
 
+### Case 6: the top of the tower stands at the level of the ground of the unit
+
+- Rules: S-TOWER.001
+- Start: `tower.foundation_level` = 1, `tower.height` = 2; `terrain.ground_level` of the cell of the unit = 3
+- Action: one tick
+- Expected: height_advantage = 0 levels; computed S2.py
+
+### Case 7: the top of the tower stands one level below the ground of the unit
+
+- Rules: S-TOWER.001
+- Start: the state of case 6; `terrain.ground_level` of the cell of the unit = 4
+- Action: one tick
+- Expected: height_advantage = 0 levels; computed S2.py
+
+### Case 8: the top of the tower stands one level above the ground of the unit
+
+- Rules: S-TOWER.001
+- Start: the state of case 6; `terrain.ground_level` of the cell of the unit = 2
+- Action: one tick
+- Expected: height_advantage = 1 levels; computed S2.py
+
 ## 10. Questions for the owner
 
 - Q-S2-001 (written for the recommended option)
@@ -899,8 +934,8 @@ What the example shows, section by section:
 
 - **Coverage.** Each of the three marks once, a row with two rules, and a rule in two rows. `S-TOWER.003` stands in no row: its origin is an owner decision.
 - **State.** Two reversible values and one ledger value.
-- **Rules.** A rule with a limit ("below 0"), a rule with a parameter reference and a `Question:` line, and a rule whose origin is a decision. The numbers 0 and 1 are the only digits in a statement.
-- **Tests.** Cases 3, 4 and 5 are the three cases of the limit of `S-TOWER.003`: at the limit, one step below, one step above. Case 2 holds a number that the GDD states. Every other number is computed.
+- **Rules.** A rule with a limit ("below 0"), a rule with a parameter reference and a `Question:` line, and a rule whose origin is a decision. Each rule names the step of the tick in which it is evaluated. The numbers 0 and 1 are the only digits in a statement.
+- **Tests.** Cases 3, 4 and 5 are the three cases of the limit of `S-TOWER.003`: at the limit, one step below, one step above. Cases 6, 7 and 8 are the three cases of the limit of `S-TOWER.001`: the sum before the replacement is 0, -1 and 1. Case 2 holds a number that the GDD states. Every other number is computed.
 - **Questions.** The question is not answered, and the file is written for its recommended option.
 
 ### 12.2 The calculation script `calc/S2.py`
@@ -963,9 +998,12 @@ show(2, "height_advantage", height_advantage(0, 2, 5))
 show(3, "tower.commands_rejected", commands_rejected(range_1, range_1))
 show(4, "tower.commands_rejected", commands_rejected(range_1 - 1, range_1))
 show(5, "tower.commands_rejected", commands_rejected(range_1 + 1, range_1))
+show(6, "height_advantage", height_advantage(1, 2, 3))
+show(7, "height_advantage", height_advantage(1, 2, 4))
+show(8, "height_advantage", height_advantage(1, 2, 2))
 ```
 
-The script prints six lines, the first of which is `case 1: height_advantage = 5`. The distances of cases 3 to 5 are computed from the range, so a balance change of `tower.range.base` moves them with it; the session then copies the new numbers of the output into the file.
+The script prints nine lines, the first of which is `case 1: height_advantage = 5`. The distances of cases 3 to 5 are computed from the range, so a balance change of `tower.range.base` moves them with it; the session then copies the new numbers of the output into the file.
 
 ### 12.3 The other side of the interaction, in `W1-terrain.md`
 

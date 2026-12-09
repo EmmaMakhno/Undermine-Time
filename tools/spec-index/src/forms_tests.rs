@@ -55,7 +55,8 @@ const QUESTIONS: &str = "## S2-towers.md\n\n### Q-S2-001: Does the size of the g
 /// What the script of `spec/README.md` section 12.2 prints.
 const CALC: &str = "case 1: height_advantage = 5\ncase 1: tower_range = 11\ncase 2: height_advantage = 0\n\
                     case 3: tower.commands_rejected = 0\ncase 4: tower.commands_rejected = 0\n\
-                    case 5: tower.commands_rejected = 1\n";
+                    case 5: tower.commands_rejected = 1\ncase 6: height_advantage = 0\n\
+                    case 7: height_advantage = 0\ncase 8: height_advantage = 1\n";
 
 /// The errors of the tool for the example `text`, the other file
 /// `other`, the questions and the output of the calculation script.
@@ -146,7 +147,9 @@ fn coverage_row_without_rule_or_mark_fails() {
 // PLAN.md Part 5.9, check 3.
 #[test]
 fn rule_without_test_case_fails() {
-    let errors = errors_after("- Rules: S-TOWER.001, S-TOWER.002", "- Rules: S-TOWER.002");
+    // No case names S-TOWER.001: cases 1 and 2 name it with S-TOWER.002, cases 6 to 8 alone.
+    let text = changed("- Rules: S-TOWER.001, S-TOWER.002", "- Rules: S-TOWER.002").replace("- Rules: S-TOWER.001\n", "- Rules: S-TOWER.002\n");
+    let errors = check(&text);
     assert_eq!(
         errors,
         vec![CheckError::RuleWithoutTest { id: "S-TOWER.001".to_string(), file: "S2-towers.md".to_string(), line: 36 }]
@@ -351,6 +354,32 @@ fn number_in_a_rule_outside_a_parameter_reference_fails() {
         numbers_of_statement("F1, step_3, W-WATER.014, §4.3, param:a.b2.c_3, Q-F1-003, A-L10N.002; 0 and 1; 0.5, 1,400 and 12."),
         ["0", "1", "0.5", "1,400", "12"]
     );
+    // docs/tasks/PP1-18-review.md, T 1: digits that a letter follows directly
+    // are a number, reported with the letters, and never an allowed number.
+    for (sentence, number) in [
+        ("It lasts 30s.", "30s"),
+        ("It adds 5cells.", "5cells"),
+        ("It adds 2x the range.", "2x"),
+        ("It adds 3rd.", "3rd"),
+        ("It adds 1e6.", "1e6"),
+        ("It adds 0x10.", "0x10"),
+        ("It is the 1st unit.", "1st"),
+        ("It lasts 0s.", "0s"),
+        ("It lasts 1.5s.", "1.5s"),
+    ] {
+        let errors = errors_after("A result below 0 is replaced by 0.", &format!("A result below 0 is replaced by 0. {sentence}"));
+        assert_eq!(
+            errors,
+            vec![CheckError::NumberInRule {
+                id: "S-TOWER.001".to_string(),
+                file: "S2-towers.md".to_string(),
+                line: 38,
+                number: number.to_string(),
+            }],
+            "{sentence}"
+        );
+    }
+    assert_eq!(numbers_of_statement("30s, 2x and 0x10; F1, step_3, L10N and x2"), ["30s", "2x", "0x10"]);
     assert_eq!(ALLOWED_NUMBERS, ["0", "1"]);
 }
 
@@ -594,4 +623,354 @@ fn file_code_is_the_text_before_the_first_hyphen() {
     assert_eq!(file_code("F1-numbers-time-jobs.md"), "F1");
     assert_eq!(file_code("S2-towers.md"), "S2");
     assert_eq!(file_code("notes.md"), "notes");
+}
+
+// The differences of docs/tasks/PP1-18-review.md. Each test below gives the
+// tool the form of a defect that the review found accepted, and expects
+// the error.
+
+// T 2 (checks 4, 7 and 8): a fenced code block inside a rule is not read,
+// so it is an error itself.
+#[test]
+fn fenced_code_block_in_a_rule_fails() {
+    for block in [
+        "```\ncost = param:tower.build.cost * 3\n```",
+        "```\nrange = base + 6\n```",
+        "~~~text\nthe tower should usually attack about 7 units\n~~~",
+    ] {
+        let errors = errors_after("The unit of the sum is cells.\n", &format!("The unit of the sum is cells.\n\n{block}\n"));
+        assert_one(&errors, "a fenced code block stands in the section `## 5. Rules`");
+        assert!(matches!(&errors[0], CheckError::MalformedFile { line: 46, .. }), "{errors:?}");
+    }
+    // A block in another section is not an error.
+    assert_eq!(errors_after("A player can name the unit that a tower attacks.\n", "A player can name the unit.\n\n```\nrange = base + 6\n```\n"), vec![]);
+}
+
+// T 3 (checks 7 and 8): the text of a heading of level 4 inside a rule is
+// part of the statement.
+#[test]
+fn heading_of_level_4_inside_a_rule_is_checked() {
+    let with = |heading: &str| errors_after("The unit of the sum is cells.\n", &format!("The unit of the sum is cells.\n\n{heading}\n"));
+    let errors = with("#### Usually nearby");
+    let words: Vec<String> = errors
+        .iter()
+        .map(|e| match e {
+            CheckError::OpenWording { id, line: 46, word, .. } if id == "S-TOWER.002" => word.clone(),
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    assert_eq!(words, ["usually", "nearby"]);
+    let errors = with("#### Table of 6 values");
+    assert!(matches!(errors.as_slice(), [CheckError::NumberInRule { id, line: 46, number, .. }] if id == "S-TOWER.002" && number == "6"), "{errors:?}");
+    let errors = with("##### The top unit");
+    assert!(matches!(errors.as_slice(), [CheckError::ReplacedWord { word, .. }] if word == "top unit"), "{errors:?}");
+    assert_eq!(with("#### The sum"), vec![]);
+}
+
+// T 4 (check 7): a phrase of several words that a line break divides.
+#[test]
+fn phrase_broken_over_two_lines_fails() {
+    for (first, second, word) in [
+        ("It attacks and so", "on.", "and so on"),
+        ("It attacks for", "example a unit.", "for example"),
+        ("It attacks a unit close", "to it.", "close to"),
+        ("It attacks if", "possible.", "if possible"),
+    ] {
+        let errors = errors_after("A result below 0 is replaced by 0.", &format!("A result below 0 is replaced by 0.\n{first}\n{second}"));
+        assert_eq!(
+            errors,
+            vec![CheckError::OpenWording {
+                id: "S-TOWER.001".to_string(),
+                file: "S2-towers.md".to_string(),
+                // The line on which the phrase starts.
+                line: 39,
+                word: word.to_string(),
+            }],
+            "{word}"
+        );
+    }
+    // A replaced word of the glossary, also across an empty line.
+    for between in ["\n", "\n\n"] {
+        let errors = errors_after("that names a unit whose", &format!("that names a top{between}unit whose"));
+        assert_eq!(
+            errors,
+            vec![CheckError::ReplacedWord {
+                id: "S-TOWER.003".to_string(),
+                file: "S2-towers.md".to_string(),
+                line: 51,
+                word: "top unit".to_string(),
+                chosen: "garrison".to_string(),
+            }]
+        );
+    }
+    // The last word of one rule and the first word of the next rule are not one phrase.
+    let errors = errors_after("A result below 0 is replaced by 0.\n\nOrigin: GDD §4.3\n\n### S-TOWER.002\n\nIn the tick step", "A result below 0 is replaced by 0, if\n\nOrigin: GDD §4.3\n\n### S-TOWER.002\n\nPossible in the tick step");
+    assert_eq!(errors, vec![]);
+}
+
+// T 5 (check 9): a line of a case that is not one of the four kinds of
+// line is not read, so it is an error itself.
+#[test]
+fn line_of_a_case_that_is_not_one_of_the_four_kinds_fails() {
+    let good = "- Expected: tower_range = 11 cells; computed S2.py\n";
+    for line in [
+        "  - Expected: tower_range = 12 cells; computed S2.py",
+        "* Expected: tower_range = 12 cells; computed S2.py",
+        "- expected: tower_range = 12 cells; computed S2.py",
+        "The tower range is 12 cells (computed).",
+        "- Note: the tower range is 12 cells",
+        "#### tower_range = 12",
+        "| tower_range | 12 |",
+    ] {
+        let errors = errors_after(good, &format!("{good}{line}\n"));
+        assert_eq!(errors.len(), 1, "{line}: {errors:?}");
+        assert!(matches!(&errors[0], CheckError::MalformedFile { line: 88, .. }), "{line}: {errors:?}");
+    }
+    assert_one(
+        &errors_after(good, &format!("{good}The tower range is 12 cells (computed).\n")),
+        "stands in a test case and is not one of its four kinds of line",
+    );
+    // A second number on one line, and text after the source.
+    assert_one(
+        &errors_after(good, "- Expected: tower_range = 11 cells, other = 99; computed S2.py\n"),
+        "an `Expected:` line states one number; \"11 cells, other = 99\" holds a second `=`",
+    );
+    assert_one(
+        &errors_after("tower_range = 6 cells; GDD §4.3", "tower_range = 6 cells; GDD §4.3; other = 99"),
+        "is neither `GDD §<section>` nor `computed <file code>.py`",
+    );
+    // Text before the first case is allowed (spec/README.md section 10.6).
+    assert_eq!(errors_after("## 9. Tests\n", "## 9. Tests\n\nA probe is a rule that exists only in a test.\n"), vec![]);
+}
+
+// T 6 (check 10): a question that a row of the coverage table cites is
+// listed in section 10, and check 10 then reads its status.
+#[test]
+fn question_of_the_coverage_table_must_be_listed() {
+    let questions = format!("{QUESTIONS}\n## Other\n\n### Q-GEN-901: A question?\n\n- Status: open\n");
+    let cited = changed("| Question: Q-S2-001 |", "| Question: Q-GEN-901 |");
+    let errors = check_with(&cited, &companion(), &questions, Some(Ok(CALC.to_string())));
+    assert_one(&errors, "the mark \"Question:\" cites Q-GEN-901, and the section `## 10. Questions for the owner` does not list it");
+    assert!(matches!(&errors[0], CheckError::Coverage { .. }));
+    // The form of the review: accepted, the question of the file answered, and
+    // the cited question open and not listed.
+    let answered = questions.replace("- Status: open\n\n## Other", "- Status: answered\n\n## Other");
+    assert_ne!(answered, questions);
+    let accepted = cited
+        .replace("- Status: draft", "- Status: accepted")
+        .replace("- Q-S2-001 (written for the recommended option)", "- Q-S2-001")
+        .replace("Origin: GDD §4.3\nQuestion: Q-S2-001\n", "Origin: GDD §4.3\n");
+    let errors = check_with(&accepted, &companion(), &answered, Some(Ok(CALC.to_string())));
+    assert_one(&errors, "the mark \"Question:\" cites Q-GEN-901");
+    // Once listed, check 10 fails for the accepted file.
+    let listed = accepted.replace("- Q-S2-001\n", "- Q-S2-001\n- Q-GEN-901\n");
+    let errors = check_with(&listed, &companion(), &answered, Some(Ok(CALC.to_string())));
+    assert_one(&errors, "question Q-GEN-901: the file has the status accepted, and the question is not answered");
+    assert!(matches!(&errors[0], CheckError::OpenQuestion { .. }));
+}
+
+// T 7 (check 10): a question that stands twice, a second status line, and
+// a status that is neither open nor answered.
+#[test]
+fn defects_of_the_status_of_a_question_fail() {
+    let accepted = changed("- Status: draft", "- Status: accepted")
+        .replace("- Q-S2-001 (written for the recommended option)", "- Q-S2-001")
+        .replace("Origin: GDD §4.3\nQuestion: Q-S2-001\n", "Origin: GDD §4.3\n");
+    for (addition, wanted) in [
+        ("\n### Q-S2-001: again\n\n- Status: answered\n", "the question Q-S2-001 stands twice"),
+        ("- Status: answered\n", "the question Q-S2-001 has a second line `- Status:`"),
+    ] {
+        let errors = check_with(&accepted, &companion(), &format!("{QUESTIONS}{addition}"), Some(Ok(CALC.to_string())));
+        assert_one(&errors, wanted);
+        assert!(matches!(&errors[0], CheckError::MalformedFile { file, .. } if file == "questions.md"), "{errors:?}");
+    }
+    for status in ["decided", "Answered", "answered (pending owner)", ""] {
+        let questions = QUESTIONS.replace("- Status: open", &format!("- Status: {status}"));
+        let errors = check_with(&example(), &companion(), &questions, Some(Ok(CALC.to_string())));
+        assert_one(&errors, &format!("the status of the question Q-S2-001 is \"{status}\"; allowed are open and answered"));
+    }
+    assert_eq!(question_errors(QUESTIONS), vec![]);
+    // A heading or a status line inside a fenced code block is not read.
+    assert_eq!(question_errors(&format!("```\n{QUESTIONS}- Status: x\n```\n{QUESTIONS}")), vec![]);
+    // The questions of the repository have none of the three defects.
+    assert_eq!(question_errors(&repo_file("spec/questions.md")), vec![]);
+}
+
+// T 8 (check 2): the exception for an owner decision needs the path of a
+// decision file, and the file must exist.
+#[test]
+fn origin_must_name_a_decision_file_that_exists() {
+    const ORIGIN: &str = "Origin: docs/decisions/2027-01-15-tower-commands.md";
+    // The directory without a file name names no decision.
+    let errors = errors_after(ORIGIN, "Origin: docs/decisions/");
+    assert!(errors.iter().any(|e| matches!(e, CheckError::RuleWithoutOrigin { id, .. } if id == "S-TOWER.003")), "{errors:?}");
+    assert!(errors.iter().any(|e| e.to_string().contains("rule S-TOWER.003 stands in no row of the coverage table")), "{errors:?}");
+    for origin in ["Origin: GDD §4.3, not docs/decisions/", "Origin: GDD §4.3 and docs/decisions/.md", "Origin: GDD §4.3 and docs/decisions/notes.txt"] {
+        let errors = errors_after(ORIGIN, origin);
+        assert_one(&errors, "rule S-TOWER.003 stands in no row of the coverage table");
+    }
+    assert_eq!(
+        decision_files("docs/decisions/2027-01-15-a.md, docs/decisions/, docs/decisions/b_c.md. `docs/decisions/d.md`"),
+        ["2027-01-15-a.md", "b_c.md", "d.md"]
+    );
+
+    // With the names of the directory, a file that does not exist is an error.
+    let files = [
+        file("S2-towers.md", &example()),
+        file("W1-terrain.md", &companion()),
+        file("questions.md", &format!("{}\n{QUESTIONS}", repo_file("spec/questions.md"))),
+        file("glossary.md", &repo_file("spec/glossary.md")),
+    ];
+    let mut outputs = CalcOutputs::new();
+    outputs.insert("S2".to_string(), Ok(CALC.to_string()));
+    let check = |decisions: &[&str]| {
+        let names: BTreeSet<String> = decisions.iter().map(ToString::to_string).collect();
+        build_index_checked(&files, &repo_file("spec/params.toml"), &repo_file("GDD.md"), &outputs, Some(&names))
+            .map(|_| ())
+            .unwrap_or_else(|errors| panic_unless_one(&errors))
+    };
+    fn panic_unless_one(errors: &[CheckError]) {
+        assert_one(errors, "rule S-TOWER.003: the line `Origin:` names docs/decisions/2027-01-15-tower-commands.md, and that file does not exist");
+    }
+    assert!(build_index_checked(&files, &repo_file("spec/params.toml"), &repo_file("GDD.md"), &outputs, Some(&BTreeSet::new())).is_err());
+    check(&[]);
+    check(&["2026-12-09-pipeline.md"]);
+    let names: BTreeSet<String> = ["2027-01-15-tower-commands.md".to_string()].into();
+    assert!(build_index_checked(&files, &repo_file("spec/params.toml"), &repo_file("GDD.md"), &outputs, Some(&names)).is_ok());
+}
+
+// T 8: the command line reads the names of `docs/decisions`.
+#[test]
+fn run_checks_that_a_decision_file_exists() {
+    let script = readme_block("### 12.2 The calculation script `calc/S2.py`");
+    let dir = scratch_spec("decisions", &script);
+    let decisions = dir.parent().unwrap().join("docs").join("decisions");
+    fs::create_dir_all(&decisions).unwrap();
+    let Err(RunError::Checks(errors)) = run(&dir) else {
+        panic!("the run must fail");
+    };
+    assert_one(&errors, "names docs/decisions/2027-01-15-tower-commands.md, and that file does not exist");
+    assert!(!dir.join("index.md").exists());
+    fs::write(decisions.join("2027-01-15-tower-commands.md"), "# Decision\n").unwrap();
+    run(&dir).unwrap_or_else(|e| panic!("{e:?}"));
+    fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+}
+
+// T 9 (check 2): the mark "Other file:" names another rule file of
+// PLAN.md Part 5.5.
+#[test]
+fn other_file_mark_names_another_rule_file() {
+    const ROW: &str = "| Other file: `U5-sight-fog.md` states the sight radius of a tower |";
+    for (to, wanted) in [
+        ("| Other file: `S2-towers.md` states the sight radius of a tower |", "names S2-towers.md, which is this file"),
+        ("| Other file: `nothing.md` states the sight radius of a tower |", "names nothing.md, which is not a rule file of PLAN.md Part 5.5"),
+        ("| Other file: `U5-sight-fog.md` and README.md state the sight radius |", "names README.md, which is not a rule file"),
+        ("| Other file: (U5-sight.md). |", "names U5-sight.md, which is not a rule file"),
+    ] {
+        let errors = errors_after(ROW, to);
+        assert_one(&errors, wanted);
+        assert!(matches!(&errors[0], CheckError::Coverage { .. }));
+    }
+    assert_eq!(errors_after(ROW, "| Other file: W2-water.md, and `U5-sight-fog.md`. |"), vec![]);
+}
+
+// The list of rule files that the tool holds is the table of PLAN.md Part 5.5.
+#[test]
+fn rule_files_are_those_of_the_plan() {
+    let plan = repo_file("PLAN.md");
+    let part = plan.split_once("\n## 5.5 ").expect("Part 5.5").1;
+    let part = part.split_once("\n## 5.6 ").expect("Part 5.6").0;
+    let names: Vec<&str> = part
+        .lines()
+        .filter(|line| line.starts_with("| ") && line.contains(".md`"))
+        .map(|line| line.split('`').nth(1).unwrap())
+        .collect();
+    assert_eq!(names, RULE_FILES);
+    assert_eq!(names.len(), 57);
+}
+
+// T 10 (checks 5 and 6): a section that holds its sentence holds nothing else.
+#[test]
+fn section_with_its_sentence_and_other_text_fails() {
+    let state = "| Name | Type | Unit | Range | Start | Kind |\n|---|---|---|---|---|---|\n\
+                 | `tower.foundation_level` | whole number | levels | -7 to 7 | the level of the ground on which the tower is built | reversible |\n\
+                 | `tower.height` | whole number | levels | 0 or more | 0 | reversible |\n\
+                 | `tower.commands_rejected` | whole number | none | 0 or more | 0 | ledger |\n";
+    let errors = errors_after(state, "This file stores no value.\n\nThe tower keeps tower.height and tower.foundation_level.\n");
+    assert_one(&errors, "the section `## 4. State` holds the sentence \"This file stores no value.\" and other text");
+    assert!(matches!(&errors[0], CheckError::MalformedFile { line: 30, .. }), "{errors:?}");
+    // The sentence alone is accepted.
+    assert_eq!(errors_after(state, "This file stores no value.\n"), vec![]);
+
+    // Section 8: the sentence and a sentence that describes an interaction.
+    let table = "| Rule | Kind | Other rule | State value |\n|---|---|---|---|\n";
+    let other = companion().replace(
+        &format!("{table}| W-TERRAIN.001 | is read by | S-TOWER.001 | `terrain.ground_level` |"),
+        "This file has no interaction.\n\n- S-TOWER.001 reads the ground level.",
+    );
+    assert_ne!(other, companion());
+    let text = changed(
+        &format!("{table}| S-TOWER.001 | reads | W-TERRAIN.001 | `terrain.ground_level` |"),
+        "This file has no interaction.\n\nS-TOWER.001 reads `terrain.ground_level` of W-TERRAIN.001.",
+    );
+    let errors = check_with(&text, &other, QUESTIONS, Some(Ok(CALC.to_string())));
+    let texts: Vec<String> = errors.iter().map(ToString::to_string).collect();
+    assert_eq!(texts.len(), 2, "{texts:#?}");
+    assert!(texts.iter().all(|e| e.contains("the section `## 8. Interactions` holds the sentence \"This file has no interaction.\" and other text")), "{texts:#?}");
+    for (from, to, section) in [
+        ("This file has no question.", "This file has no question.\n\nSee Q-S2-001.", "10. Questions for the owner"),
+        ("This file makes no choice.", "This file makes no choice.\n\nThe order of two towers is free.", "11. Choices of the specification"),
+        ("This file has no command and no event.", "This file has no command and no event.\n\n- Command: none", "7. Commands and events"),
+        ("This file uses no parameter.", "This file uses no parameter.\n\nThe range is fixed.", "6. Parameters"),
+    ] {
+        let other = companion().replace(from, to);
+        assert_ne!(other, companion(), "{from}");
+        let errors = check_with(&example(), &other, QUESTIONS, Some(Ok(CALC.to_string())));
+        assert!(
+            errors.iter().any(|e| matches!(e, CheckError::MalformedFile { file, .. } | CheckError::ParameterList { file, .. } if file == "W1-terrain.md")),
+            "{section}: {errors:?}"
+        );
+        assert!(!errors.is_empty(), "{section}");
+    }
+}
+
+// T 11 (check 1): the title line, text before the first section, and
+// headings in a section that has none.
+#[test]
+fn text_outside_the_form_of_the_template_fails() {
+    for (from, to, wanted) in [
+        ("# S2 Towers\n\n", "", "the file does not start with the title line `# S2 <title>`"),
+        ("# S2 Towers\n", "# Towers\n", "the file does not start with the title line `# S2 <title>`"),
+        ("# S2 Towers\n", "# S2\n", "the file does not start with the title line `# S2 <title>`"),
+        ("# S2 Towers\n", "S2 Towers\n", "the file does not start with the title line `# S2 <title>`"),
+        ("# S2 Towers\n", "# S2 Towers\n\nA paragraph before the header.\n", "text stands between the title line and the section `## 1. Header`"),
+        ("## 3. Coverage of the GDD\n", "### 2.1 Extra subsection\n\nText.\n\n## 3. Coverage of the GDD\n", "the section `## 2. Function` has no heading below its own"),
+        ("## 5. Rules\n", "#### Notes\n\n## 5. Rules\n", "the section `## 4. State` has no heading below its own"),
+        ("### Case 2: the unit", "#### Case 2: the unit", "the section `## 9. Tests` has headings of level 3 only"),
+        ("## 12. Change history\n", "# Appendix\n\n## 12. Change history\n", "a rule file has one heading of level 1, the title line"),
+    ] {
+        let errors = errors_after(from, to);
+        assert!(
+            errors.iter().any(|e| matches!(e, CheckError::MalformedFile { file, .. } if file == "S2-towers.md") && e.to_string().contains(wanted)),
+            "{wanted}: {errors:#?}"
+        );
+    }
+    // Each of the first five is the one defect of its file.
+    assert_one(&errors_after("# S2 Towers\n\n", ""), "the file does not start with the title line");
+    assert_one(&errors_after("# S2 Towers\n", "# S2 Towers\n\nA paragraph before the header.\n"), "text stands between the title line");
+    assert_one(&errors_after("## 3. Coverage of the GDD\n", "### 2.1 Extra subsection\n\nText.\n\n## 3. Coverage of the GDD\n"), "has no heading below its own");
+}
+
+// R 1 and R 2 of the review: the worked example has the three cases of
+// each limit, and every rule names its step of the tick.
+#[test]
+fn worked_example_has_the_cases_of_both_limits_and_names_the_tick_step() {
+    let text = example();
+    for case in ["### Case 3:", "### Case 4:", "### Case 5:", "### Case 6:", "### Case 7:", "### Case 8:"] {
+        assert!(text.contains(case), "{case}");
+    }
+    let rules = text.split_once("## 5. Rules").unwrap().1.split_once("## 6. Parameters").unwrap().0;
+    let statements: Vec<&str> = rules.lines().filter(|line| line.contains("tick step")).collect();
+    assert_eq!(statements.len(), 3, "{statements:?}");
+    assert!(statements.iter().all(|line| line.starts_with("In the tick step in which ")));
 }

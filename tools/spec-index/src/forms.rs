@@ -21,8 +21,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
-    gdd_citations, heading, is_decimal_text, parameter_references, rule_citations, CalcOutputs, CheckError,
-    ParameterKind, Rule, PARAM_MARKER, SECTIONS,
+    decision_files, gdd_citations, heading, is_decimal_text, parameter_references, rule_citations, CalcOutputs,
+    CheckError, ParameterKind, Rule, PARAM_MARKER, RULE_FILES, SECTIONS,
 };
 
 /// The words that leave a reading open (`PLAN.md` Part 5.8, condition 7).
@@ -75,6 +75,7 @@ pub const EMPTY_SENTENCES: [Option<&str>; 12] = [
     None,
 ];
 
+const RULES: usize = 4;
 const COVERAGE: usize = 2;
 const STATE: usize = 3;
 const PARAMETERS: usize = 5;
@@ -89,6 +90,9 @@ const COVERAGE_COLUMNS: [&str; 3] = ["GDD section", "Sentence", "Stated by"];
 const STATE_COLUMNS: [&str; 6] = ["Name", "Type", "Unit", "Range", "Start", "Kind"];
 const INTERACTION_COLUMNS: [&str; 4] = ["Rule", "Kind", "Other rule", "State value"];
 const CHOICE_COLUMNS: [&str; 3] = ["Choice", "Rule", "Why a player cannot see or use the difference"];
+
+/// The four kinds of line of a test case.
+const CASE_KEYS: [&str; 4] = ["Rules", "Start", "Action", "Expected"];
 
 /// The three marks of a row of the coverage table.
 const MARKS: [&str; 3] = ["Explanation:", "Other file:", "Question:"];
@@ -302,8 +306,10 @@ fn read_table(
     Some(data)
 }
 
-/// Reports a section that has neither content nor its sentence, and a
-/// section that has both.
+/// Reports a section that has neither content nor its sentence, a section
+/// that has both, and a section that holds its sentence and any other
+/// text. "Content" is what the form of the section reads: a table row, a
+/// block or a listed line.
 fn check_empty_sentence(file: &RuleFile, position: usize, has_content: bool, errors: &mut Vec<CheckError>) {
     let Some(sentence) = EMPTY_SENTENCES[position] else {
         return;
@@ -325,7 +331,58 @@ fn check_empty_sentence(file: &RuleFile, position: usize, has_content: bool, err
             first_line(lines),
             format!("the section `## {}` has content and the sentence \"{sentence}\"", SECTIONS[position]),
         ));
+    } else if stated {
+        let other = lines.iter().find(|(_, line)| !line.trim().is_empty() && line.trim() != sentence);
+        if let Some((number, _)) = other {
+            errors.push(malformed(
+                &file.name,
+                *number,
+                format!(
+                    "the section `## {}` holds the sentence \"{sentence}\" and other text; a section that holds its sentence holds nothing else",
+                    SECTIONS[position]
+                ),
+            ));
+        }
     }
+}
+
+/// Reports a heading inside a section that has none in its form
+/// (`spec/README.md` section 2): every section except "Rules",
+/// "Commands and events" and "Tests". In the last two, a heading of a
+/// level other than 3 is reported. The scan of the file checks the
+/// headings of the section "Rules".
+fn check_headings(file: &RuleFile, errors: &mut Vec<CheckError>) {
+    for (position, lines) in file.sections.iter().enumerate() {
+        if position == RULES {
+            continue;
+        }
+        let with_blocks = position == COMMANDS || position == TESTS;
+        for (number, line) in lines {
+            match heading(line) {
+                Some((level, _)) if !(with_blocks && level == 3) => errors.push(malformed(
+                    &file.name,
+                    *number,
+                    if with_blocks {
+                        format!("the section `## {}` has headings of level 3 only", SECTIONS[position])
+                    } else {
+                        format!("the section `## {}` has no heading below its own", SECTIONS[position])
+                    },
+                )),
+                _ => {}
+            }
+        }
+    }
+}
+
+/// The question identifiers that the section "Questions for the owner"
+/// of the file lists, in any form of line that starts with `- Q-`.
+fn listed_questions(file: &RuleFile) -> BTreeSet<String> {
+    file.sections[QUESTIONS]
+        .iter()
+        .filter_map(|(_, line)| line.trim().strip_prefix("- "))
+        .map(|rest| unquoted(rest.split_whitespace().next().unwrap_or("")).to_string())
+        .filter(|id| id.starts_with("Q-"))
+        .collect()
 }
 
 /// True if `name` has the form of a name of a state value or of an
@@ -425,8 +482,12 @@ fn without_references(line: &str) -> String {
 }
 
 /// Returns the numbers of a statement line: each run of digits, with
-/// decimal points or commas between digits, that touches no letter and no
-/// underscore. `F1`, `step_3` and `L10N` hold no number.
+/// decimal points or commas between digits, that has no letter and no
+/// underscore directly before it. `F1`, `step_3` and `L10N` hold no
+/// number. A run that has letters, digits or underscores directly after
+/// it is returned with them, as one text: `30s`, `2x`, `1e6`, `0x10`.
+/// Such a text is a quantity with its unit or a number in another
+/// notation, and it is never one of [`ALLOWED_NUMBERS`].
 pub fn numbers_of_statement(line: &str) -> Vec<String> {
     let text = without_references(line);
     let characters: Vec<char> = text.chars().collect();
@@ -447,7 +508,11 @@ pub fn numbers_of_statement(line: &str) -> Vec<String> {
         }
         let part_of_name = |c: Option<&char>| c.is_some_and(|c| c.is_alphabetic() || *c == '_');
         let before = if start == 0 { None } else { characters.get(start - 1) };
-        if !part_of_name(before) && !part_of_name(characters.get(i)) {
+        let touches_after = part_of_name(characters.get(i));
+        while touches_after && i < characters.len() && (characters[i].is_alphanumeric() || characters[i] == '_') {
+            i += 1;
+        }
+        if !part_of_name(before) {
             found.push(characters[start..i].iter().collect());
         }
     }
@@ -512,6 +577,9 @@ fn read_expected(text: &str, code: &str) -> Result<(String, String, bool), Strin
             "\"{name}\" is not a name of an expected number: small letters, digits, underscores and dots"
         ));
     }
+    if value.contains('=') {
+        return Err(format!("an `Expected:` line states one number; \"{}\" holds a second `=`", value.trim()));
+    }
     let number = value.split_whitespace().next().unwrap_or("");
     if !is_decimal_text(number) {
         return Err(format!("\"{number}\" is not a number in exact decimal text; {form}"));
@@ -523,7 +591,7 @@ fn read_expected(text: &str, code: &str) -> Result<(String, String, bool), Strin
             return Err(format!("a computed number of this file names the script `{wanted}`; found \"{source}\""));
         }
         Ok((name.to_string(), number.to_string(), true))
-    } else if source.starts_with("GDD §") && !gdd_citations(source).is_empty() {
+    } else if gdd_citations(source).first().is_some_and(|section| !section.is_empty() && source == format!("GDD §{section}")) {
         Ok((name.to_string(), number.to_string(), false))
     } else {
         Err(format!("the source \"{source}\" is neither `GDD §<section>` nor `computed <file code>.py`"))
@@ -689,24 +757,47 @@ pub fn check_rule_files(files: &[RuleFile], rules: &[Rule], context: &Context, e
         if file.seen_sections[HISTORY] {
             check_history(file, errors);
         }
+        check_headings(file, errors);
 
-        // Checks 7 and 8: the statements of the active rules.
-        for (position, line, text) in &file.statements {
-            if !active(*position) {
+        // Checks 7 and 8: the statements of the active rules. The lines of
+        // one statement are joined with one space for the search of words,
+        // so that a phrase of several words is found across a line break.
+        // The error names the line on which the word or phrase starts.
+        let mut index = 0;
+        while index < file.statements.len() {
+            let position = file.statements[index].0;
+            let mut end = index;
+            while end < file.statements.len() && file.statements[end].0 == position {
+                end += 1;
+            }
+            let lines = &file.statements[index..end];
+            index = end;
+            if !active(position) {
                 continue;
             }
-            let id = &rules[*position].id;
-            let lower = text.to_lowercase();
+            let id = &rules[position].id;
+            let mut joined = String::new();
+            // Byte offset in `joined` at which each line starts.
+            let mut starts: Vec<usize> = Vec::new();
+            for (_, _, text) in lines {
+                if !joined.is_empty() {
+                    joined.push(' ');
+                }
+                starts.push(joined.len());
+                joined.push_str(&text.to_lowercase());
+            }
+            // Position in `lines` of the line that holds the byte `offset`.
+            let line_of = |offset: usize| starts.iter().rposition(|start| *start <= offset).unwrap_or(0);
+            let mut open_words: Vec<Vec<&str>> = vec![Vec::new(); lines.len()];
             for word in OPEN_WORDS {
-                if !find_words(&lower, word, false).is_empty() {
-                    errors.push(CheckError::OpenWording {
-                        id: id.clone(),
-                        file: file.name.clone(),
-                        line: *line,
-                        word: (*word).to_string(),
-                    });
+                for (start, _) in find_words(&joined, word, false) {
+                    let found = &mut open_words[line_of(start)];
+                    if !found.contains(word) {
+                        found.push(word);
+                    }
                 }
             }
+            let mut replaced_words: Vec<Vec<(&str, &str)>> = vec![Vec::new(); lines.len()];
             for (word, chosen) in &context.words.replaced {
                 // An occurrence inside a chosen word is that chosen word:
                 // "alert" inside "attack alert".
@@ -715,29 +806,45 @@ pub fn check_rule_files(files: &[RuleFile], rules: &[Rule], context: &Context, e
                     .chosen
                     .iter()
                     .filter(|c| c.len() > word.len() && c.contains(word.as_str()))
-                    .flat_map(|c| find_words(&lower, c, true))
+                    .flat_map(|c| find_words(&joined, c, true))
                     .collect();
-                let reported = find_words(&lower, word, true)
-                    .into_iter()
-                    .any(|(start, end)| !inside_chosen.iter().any(|(s, e)| *s <= start && end <= *e));
-                if reported {
+                for (start, end) in find_words(&joined, word, true) {
+                    if inside_chosen.iter().any(|(s, e)| *s <= start && end <= *e) {
+                        continue;
+                    }
+                    let found = &mut replaced_words[line_of(start)];
+                    if !found.contains(&(word.as_str(), chosen.as_str())) {
+                        found.push((word, chosen));
+                    }
+                }
+            }
+            for (at, (_, line, text)) in lines.iter().enumerate() {
+                for word in &open_words[at] {
+                    errors.push(CheckError::OpenWording {
+                        id: id.clone(),
+                        file: file.name.clone(),
+                        line: *line,
+                        word: (*word).to_string(),
+                    });
+                }
+                for (word, chosen) in &replaced_words[at] {
                     errors.push(CheckError::ReplacedWord {
                         id: id.clone(),
                         file: file.name.clone(),
                         line: *line,
-                        word: word.clone(),
-                        chosen: chosen.clone(),
+                        word: (*word).to_string(),
+                        chosen: (*chosen).to_string(),
                     });
                 }
-            }
-            for number in numbers_of_statement(text) {
-                if !ALLOWED_NUMBERS.contains(&number.as_str()) {
-                    errors.push(CheckError::NumberInRule {
-                        id: id.clone(),
-                        file: file.name.clone(),
-                        line: *line,
-                        number,
-                    });
+                for number in numbers_of_statement(text) {
+                    if !ALLOWED_NUMBERS.contains(&number.as_str()) {
+                        errors.push(CheckError::NumberInRule {
+                            id: id.clone(),
+                            file: file.name.clone(),
+                            line: *line,
+                            number,
+                        });
+                    }
                 }
             }
         }
@@ -763,6 +870,7 @@ fn check_coverage(
     let mut table_errors = Vec::new();
     let rows = read_table(&file.name, COVERAGE, &file.sections[COVERAGE], &COVERAGE_COLUMNS, &mut table_errors);
     let mut covered: BTreeSet<String> = BTreeSet::new();
+    let listed = listed_questions(file);
     for (line, cells) in rows.iter().flatten() {
         let cited_sections = gdd_citations(&cells[0]);
         let section_ok = cells[0].starts_with('§') && cited_sections.len() == 1 && cells[0] == format!("§{}", cited_sections[0]);
@@ -785,13 +893,33 @@ fn check_coverage(
                 "Explanation:" if reason.is_empty() => {
                     fail(*line, "the mark \"Explanation:\" needs a reason".to_string())
                 }
-                "Other file:" if !reason.split_whitespace().any(|word| unquoted(word).trim_end_matches(['.', ',']).ends_with(".md")) => {
-                    fail(*line, "the mark \"Other file:\" names the rule file, for example `W2-water.md`".to_string())
+                "Other file:" => {
+                    // Every word of the reason that ends with `.md`.
+                    let named: Vec<&str> = reason
+                        .split_whitespace()
+                        .map(|word| word.trim_matches(|c: char| !c.is_alphanumeric()))
+                        .filter(|word| word.ends_with(".md"))
+                        .collect();
+                    if named.is_empty() {
+                        fail(*line, "the mark \"Other file:\" names the rule file, for example `W2-water.md`".to_string());
+                    }
+                    for name in named {
+                        if name == file.name {
+                            fail(*line, format!("the mark \"Other file:\" names {name}, which is this file"));
+                        } else if !RULE_FILES.contains(&name) {
+                            fail(*line, format!("the mark \"Other file:\" names {name}, which is not a rule file of PLAN.md Part 5.5"));
+                        }
+                    }
                 }
                 "Question:" => {
                     let question = unquoted(reason.split_whitespace().next().unwrap_or(""));
                     if !context.question_statuses.contains_key(question) {
                         fail(*line, format!("the mark \"Question:\" cites \"{question}\", which is not a question of questions.md"));
+                    } else if file.seen_sections[QUESTIONS] && !listed.contains(question) {
+                        fail(
+                            *line,
+                            format!("the mark \"Question:\" cites {question}, and the section `## 10. Questions for the owner` does not list it"),
+                        );
                     }
                 }
                 _ => {}
@@ -817,7 +945,7 @@ fn check_coverage(
         }
     }
     for (_, rule) in own_rules {
-        let exempt = rule.status != "active" || rule.origin.contains("docs/decisions/");
+        let exempt = rule.status != "active" || !decision_files(&rule.origin).is_empty();
         if !exempt && !covered.contains(&rule.id) {
             fail(
                 rule.line,
@@ -980,6 +1108,29 @@ fn check_tests(
 ) {
     let found = blocks(&file.sections[TESTS]);
     check_empty_sentence(file, TESTS, !found.is_empty(), errors);
+    // Every line of a case is one of the four kinds of line. Another line
+    // would not be read, so a number in it would not be checked.
+    let mut in_case = false;
+    for (line, text) in &file.sections[TESTS] {
+        if heading(text).is_some() {
+            in_case = true;
+            continue;
+        }
+        let one_of_four = text
+            .strip_prefix("- ")
+            .and_then(|rest| rest.split_once(':'))
+            .is_some_and(|(key, _)| CASE_KEYS.contains(&key));
+        if in_case && !text.trim().is_empty() && !one_of_four {
+            errors.push(malformed(
+                &file.name,
+                *line,
+                format!(
+                    "the line \"{}\" stands in a test case and is not one of its four kinds of line: `- Rules:`, `- Start:`, `- Action:`, `- Expected:`, each from the first column",
+                    text.trim()
+                ),
+            ));
+        }
+    }
     let mut tested: BTreeSet<String> = BTreeSet::new();
     let mut case_numbers: BTreeSet<String> = BTreeSet::new();
     let mut computed: Vec<Expected> = Vec::new();
@@ -1001,7 +1152,7 @@ fn check_tests(
         if !case_numbers.insert(number.to_string()) {
             errors.push(malformed(&file.name, block.line, format!("the case number {number} stands twice")));
         }
-        for key in ["Rules", "Start", "Action", "Expected"] {
+        for key in CASE_KEYS {
             match block.item(key) {
                 None => errors.push(malformed(&file.name, block.line, format!("case {number} has no line `- {key}:`"))),
                 Some((_, line, text)) if text.is_empty() => {

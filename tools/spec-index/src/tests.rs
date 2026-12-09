@@ -89,6 +89,22 @@ pub(crate) fn rule_file_listing(rules: &str, list_parameters: bool) -> String {
     )
 }
 
+/// The text of [`rule_file`] for a file with another name: the title line
+/// starts with the file code of that name.
+pub(crate) fn titled(text: &str, title: &str) -> String {
+    let changed = text.replacen("# S2 Towers\n", &format!("# {title}\n"), 1);
+    assert_ne!(changed, text);
+    changed
+}
+
+/// The text of [`rule_file`] with `addition` after the text of the
+/// section "Function". The first line of `addition` is line 10 of the file.
+pub(crate) fn with_function_text(text: &str, addition: &str) -> String {
+    let from = "## 2. Function\nText.\n";
+    assert!(text.contains(from));
+    text.replacen(from, &format!("{from}{addition}"), 1)
+}
+
 /// One rule with a statement and an origin.
 pub(crate) fn rule(id: &str) -> String {
     format!("### {id}\n\nText.\n\nOrigin: GDD §4.3\n\n")
@@ -147,7 +163,8 @@ fn duplicate_identifier_in_one_file_fails() {
 #[test]
 fn duplicate_identifier_in_two_files_fails() {
     let a = rule_file(&rule("W-WATER.014"));
-    let errors = build_index(&[file("W2-water.md", &a), file("W3-channels.md", &a)], "", GDD).unwrap_err();
+    let files = [file("W2-water.md", &titled(&a, "W2 Water")), file("W3-channels.md", &titled(&a, "W3 Channels"))];
+    let errors = build_index(&files, "", GDD).unwrap_err();
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert!(matches!(
         &errors[0],
@@ -252,7 +269,7 @@ fn identifier_heading_of_level_4_fails() {
 
 #[test]
 fn rule_file_without_rules_section_fails() {
-    let text = "# W3 Channels\n\nText.\n";
+    let text = "# W3 Channels\n";
     let errors = build_index(&[file("W3-channels.md", text)], "", GDD).unwrap_err();
     assert_eq!(errors.len(), 12, "{errors:?}");
     assert!(errors.contains(&CheckError::MissingSection {
@@ -336,7 +353,7 @@ fn citation_of_nonexistent_rule_fails() {
         ]
     );
     // A citation in another section of the file is checked too.
-    let text = rule_file(&rule("S-TOWER.001")).replace("## 8. Interactions\n", "## 8. Interactions\n\n- F-FIX.003\n");
+    let text = with_function_text(&rule_file(&rule("S-TOWER.001")), "See F-FIX.003.\n");
     assert!(matches!(errors_of(&text).as_slice(), [CheckError::UnknownRule { id, .. }] if id == "F-FIX.003"));
 }
 
@@ -567,10 +584,12 @@ fn question_identifiers_are_read_from_headings() {
 #[test]
 fn non_rule_files_and_code_blocks_are_not_scanned() {
     let readme = "## Rules\n\n### not an identifier\n\nparam:missing.value W-WATER.999 §99\n";
-    let rules = rule_file(&format!(
-        "{}```\n### not an identifier\nparam:missing.value W-WATER.999 §99\n```\n",
-        rule("F-FIX.001")
-    ));
+    // The fenced code block stands in the section "Function": a block in
+    // the section "Rules" is an error (`fenced_code_block_in_a_rule_fails`).
+    let rules = with_function_text(
+        &titled(&rule_file(&rule("F-FIX.001")), "F1 Numbers"),
+        "```\n### not an identifier\nparam:missing.value W-WATER.999 §99\n```\n",
+    );
     let index = build_index(
         &[file("README.md", readme), file("questions.md", readme), file("glossary.md", readme), file("F1-numbers-time-jobs.md", &rules)],
         "",
@@ -585,14 +604,17 @@ fn non_rule_files_and_code_blocks_are_not_scanned() {
 #[test]
 fn nested_code_fences_are_handled() {
     let bad = "### not an identifier\nparam:missing.value\n";
-    let rules = rule_file(&format!(
-        "{}````markdown\n```\n{bad}```\n{bad}````\n\n```text\n~~~\n{bad}~~~\n{bad}```\n\n~~~~\n```\n{bad}~~~\n{bad}~~~~~\n",
-        rule("F-FIX.001")
-    ));
+    // The blocks stand in the section "Function": a block in the section
+    // "Rules" is an error (`fenced_code_block_in_a_rule_fails`).
+    let good = rule_file(&rule("S-TOWER.001"));
+    let rules = with_function_text(
+        &good,
+        &format!("````markdown\n```\n{bad}```\n{bad}````\n\n```text\n~~~\n{bad}~~~\n{bad}```\n\n~~~~\n```\n{bad}~~~\n{bad}~~~~~\n"),
+    );
     assert_eq!(errors_of(&rules), vec![]);
     // After the closing fence the text is scanned again.
-    let after = rule_file(&format!("{}````\n```\n````\n\nparam:missing.value\n", rule("F-FIX.001")));
-    assert!(matches!(errors_of(&after).as_slice(), [CheckError::UndefinedParameter { line: 31, .. }]));
+    let after = with_function_text(&good, "````\n```\n````\n\nparam:missing.value\n");
+    assert!(matches!(errors_of(&after).as_slice(), [CheckError::UndefinedParameter { line: 14, .. }]));
 }
 
 #[test]
@@ -632,7 +654,7 @@ fn scratch_spec(name: &str) -> std::path::PathBuf {
 fn run_treats_missing_params_file_as_empty_and_writes_index() {
     let dir = scratch_spec("write");
     fs::write(dir.join("README.md"), "# Readme\n").unwrap();
-    fs::write(dir.join("F1-numbers-time-jobs.md"), rule_file(&rule("F-FIX.001"))).unwrap();
+    fs::write(dir.join("F1-numbers-time-jobs.md"), titled(&rule_file(&rule("F-FIX.001")), "F1 Numbers")).unwrap();
     let summary = run(&dir).unwrap();
     assert_eq!(summary, Summary { rules: 1, rule_files: 1, parameters: ParameterCounts::default() });
     let written = fs::read_to_string(dir.join("index.md")).unwrap();
@@ -643,8 +665,8 @@ fn run_treats_missing_params_file_as_empty_and_writes_index() {
 #[test]
 fn run_does_not_write_index_when_a_check_fails() {
     let dir = scratch_spec("fail");
-    fs::write(dir.join("F1-numbers-time-jobs.md"), rule_file(&rule("F-FIX.001"))).unwrap();
-    fs::write(dir.join("W2-water.md"), rule_file(&rule("F-FIX.001"))).unwrap();
+    fs::write(dir.join("F1-numbers-time-jobs.md"), titled(&rule_file(&rule("F-FIX.001")), "F1 Numbers")).unwrap();
+    fs::write(dir.join("W2-water.md"), titled(&rule_file(&rule("F-FIX.001")), "W2 Water")).unwrap();
     assert!(matches!(run(&dir), Err(RunError::Checks(_))));
     assert!(!dir.join("index.md").exists());
     fs::remove_dir_all(dir.parent().unwrap()).unwrap();
@@ -654,7 +676,7 @@ fn run_does_not_write_index_when_a_check_fails() {
 fn run_without_gdd_file_fails_every_gdd_citation() {
     let dir = scratch_spec("nogdd");
     fs::remove_file(dir.join("../GDD.md")).unwrap();
-    fs::write(dir.join("F1-numbers-time-jobs.md"), rule_file(&rule("F-FIX.001"))).unwrap();
+    fs::write(dir.join("F1-numbers-time-jobs.md"), titled(&rule_file(&rule("F-FIX.001")), "F1 Numbers")).unwrap();
     let Err(RunError::Checks(errors)) = run(&dir) else {
         panic!("the run must fail");
     };
