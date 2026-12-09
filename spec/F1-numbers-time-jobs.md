@@ -6,11 +6,11 @@
 - GDD sections: §19.3, §19.4
 - Needs: none
 - Status: draft
-- Version: 1
+- Version: 2
 
 ## 2. Function
 
-The simulation computes every number of a match with whole numbers and fixed-point numbers, so that the same commands give the same match on every computer. It advances in ticks, applies the commands of the players at the start of the tick they are stamped with, and evaluates the rules of all systems in one fixed order of steps. It draws every random number from one generator whose state a rewind restores. It divides the work of a step among parallel jobs in a way that gives the same result for every count of threads. A player sees none of this directly: the player sees that a rewind and a match recording repeat the match exactly.
+The simulation computes every number of a match with whole numbers and fixed-point numbers, so that the same commands give the same match on every computer. It advances in ticks, applies the commands of the players at the start of the tick they are stamped with, and evaluates the rules of all systems in one fixed order of steps. It draws every random number from one generator whose state a rewind restores. It divides the work of a step among parallel jobs in a way that gives the same result for every thread count. A player sees none of this directly: the player sees that a rewind and a match recording repeat the match exactly.
 
 ## 3. Coverage of the GDD
 
@@ -31,38 +31,38 @@ The simulation computes every number of a match with whole numbers and fixed-poi
 | §19.3 | The library gets each of the four things it would otherwise | Explanation: introduces the list of four items that follows |
 | §19.3 | Memory: the program that embeds the library supplies the allocator. | Other file: `N1-protocol-server-bridge.md` states what the embedding program supplies |
 | §19.3 | Time: the simulation counts ticks (§19.4) and never reads a clock. | F-TICK.001, F-TICK.002 |
-| §19.3 | Randomness: a seeded random generator whose state is part of | F-TICK.024, F-TICK.025, F-TICK.026 |
+| §19.3 | Randomness: a seeded random generator whose state is part of | F-TICK.024, F-TICK.025, F-TICK.026, F-TICK.036 |
 | §19.3 | Parallel work: the simulation splits a tick's work into independent jobs | F-JOBS.001, F-JOBS.005 |
 | §19.3 | Consequence: `crates/sim` compiles for any processor that Rust's compiler supports | Explanation: follows from the build without the standard library, which `A1-automated-build.md` states |
 | §19.3 | Godot scripts hold no rules. | Other file: `N2-player-views.md` states that a number reaches Godot only as part of a view |
 | §19.3 | GDScript, Godot's own scripting language, is used for scene logic: | Explanation: describes what the scripts of the Godot project do; they hold no rule |
 | §19.3 | Any number that decides an outcome — a range, a cost, | Other file: `N2-player-views.md` states that a number reaches Godot only as part of a view |
 | §19.3 | Consequence: a balance change is a change to Rust code and | Explanation: follows from the sentence before it |
-| §19.4 | The simulation advances in fixed steps called ticks, 20 per second | F-TICK.001, F-TICK.002 |
+| §19.4 | The simulation advances in fixed steps called ticks, 20 per second | F-TICK.001, F-TICK.002, F-TICK.035 |
 | §19.4 | Every timer, speed and rate in this document converts to whole | F-TICK.003, F-TICK.004, F-TICK.032 |
 | §19.4 | Godot draws at the display's frame rate and places each object | Other file: `V3-units-buildings-look.md` states how a unit is drawn between two ticks |
-| §19.4 | The same starting state and the same commands always produce the | F-TICK.031 |
+| §19.4 | The same starting state and the same commands always produce the | F-TICK.009, F-TICK.011, F-TICK.012, F-TICK.013, F-TICK.014, F-TICK.015, F-TICK.016, F-TICK.017, F-TICK.018, F-TICK.019, F-TICK.020, F-TICK.021, F-TICK.022, F-TICK.023, F-TICK.031 |
 | §19.4 | Determinism is required for three things: a rewind restores a snapshot | Explanation: gives the reason for F-TICK.031 |
 | §19.4 | The simulation achieves determinism with four rules: | Explanation: introduces the list of four items that follows |
 | §19.4 | No floating-point numbers in the rules. | F-FIX.001 |
 | §19.4 | Floating-point results can differ between processors and compiler settings. | Explanation: gives the reason for F-FIX.001 |
-| §19.4 | The simulation uses fixed-point numbers: integers that count fixed fractions | F-FIX.001, F-FIX.002, F-FIX.003, F-FIX.004, F-FIX.005, F-FIX.006, F-FIX.007, F-FIX.008, F-FIX.009, F-FIX.010 |
-| §19.4 | Functions such as the exponentials in tower cost (§4.2), market prices | F-FIX.011, F-FIX.012, F-FIX.013, F-FIX.014, F-FIX.015, F-FIX.016 |
+| §19.4 | The simulation uses fixed-point numbers: integers that count fixed fractions | F-FIX.001, F-FIX.002, F-FIX.003, F-FIX.004, F-FIX.005, F-FIX.006, F-FIX.007, F-FIX.008, F-FIX.009, F-FIX.010, F-FIX.018, F-FIX.019, F-FIX.020, F-FIX.021, F-FIX.022 |
+| §19.4 | Functions such as the exponentials in tower cost (§4.2), market prices | F-FIX.011, F-FIX.012, F-FIX.013, F-FIX.014, F-FIX.015, F-FIX.016, F-FIX.017 |
 | §19.4 | Godot converts positions to floating point only for drawing, and applies | Other file: `V2-terrain-water-drawing.md` states the ratio of level height to cell width in drawing |
 | §19.4 | Ordered collections only. | Other file: `F2-state-snapshots.md` states the ordered collections of the world state |
 | §19.4 | The rules iterate over lists and ordered maps, never over hash | Other file: `F2-state-snapshots.md` states the ordered collections of the world state |
-| §19.4 | Commands are stamped with a tick. | F-TICK.005, F-TICK.007 |
-| §19.4 | The server applies each command at the start of its tick, | F-TICK.005, F-TICK.006, F-TICK.008, F-TICK.009, F-TICK.010, F-TICK.011, F-TICK.012, F-TICK.013, F-TICK.014, F-TICK.015, F-TICK.016, F-TICK.017, F-TICK.018, F-TICK.019, F-TICK.020, F-TICK.021, F-TICK.022, F-TICK.023 |
+| §19.4 | Commands are stamped with a tick. | F-TICK.005, F-TICK.007, F-TICK.033 |
+| §19.4 | The server applies each command at the start of its tick, | F-TICK.005, F-TICK.006, F-TICK.008, F-TICK.010, F-TICK.034 |
 | §19.4 | Simultaneous rewind requests (§15.4) follow from this rule. | Other file: `T1-crystals-rewind.md` states how rewind requests of one tick resolve |
 | §19.4 | Parallel jobs write separate data. | F-JOBS.003 |
-| §19.4 | A job — for example the water flow of one map region | F-JOBS.001, F-JOBS.002, F-JOBS.003, F-JOBS.006 |
-| §19.4 | The results merge in a fixed order. | F-JOBS.004 |
+| §19.4 | A job — for example the water flow of one map region | F-JOBS.001, F-JOBS.002, F-JOBS.003, F-JOBS.006, F-JOBS.007 |
+| §19.4 | The results merge in a fixed order. | F-JOBS.004, F-JOBS.007 |
 | §19.4 | The outcome is therefore the same with 1 thread or 16, | F-JOBS.005 |
 | §19.4 | The server must step the simulation at least 20 times faster | F-TICK.030 |
 | §19.4 | A rewind replays up to 10 s of recorded game time | F-TICK.030 |
-| §19.4 | Water flow and terrain settling may update every few ticks instead | F-TICK.027, F-TICK.028 |
+| §19.4 | Water flow and terrain settling may update every few ticks instead | F-TICK.027, F-TICK.028, F-TICK.035 |
 | §19.4 | The interval is set by measurement in Phase 4 (§20). | Question: Q-F1-002 |
-| §19.4 | Soil sliding (§6.3) processes at most a fixed number of slides | F-TICK.029 |
+| §19.4 | Soil sliding (§6.3) processes at most a fixed number of slides | F-TICK.029, F-TICK.035 |
 | §19.4 | The number is set by measurement (§21); the owner's answer of | Question: Q-F1-003 |
 
 ## 4. State
@@ -70,50 +70,69 @@ The simulation computes every number of a match with whole numbers and fixed-poi
 | Name | Type | Unit | Range | Start | Kind |
 |---|---|---|---|---|---|
 | `sim.tick` | whole number (F-FIX.001) | ticks | 0 to the largest whole number | 0 | reversible |
-| `random.state` | whole number without sign, as F-TICK.024 states | none | 0 to two to the power param:sim.number.bit_count, minus 1 | the seed of the match, which match setup sets (`F3-parameters-match-setup.md`) | reversible |
+| `random.state` | number without sign, as F-TICK.024 states | none | 0 to two to the power param:sim.number.bit_count, minus 1 | the seed of the match, which match setup sets (`F3-parameters-match-setup.md`) | reversible |
 | `command.arrival_count` | whole number (F-FIX.001), one for each player | none | 0 to the largest whole number | 0 | ledger |
+| `command.stored` | list of commands, each with its stamp, its player number and its arrival number, in the order in which the server stored them (F-TICK.005) | none | 0 commands or more | the empty list | ledger |
 
 ## 5. Rules
 
 ### F-FIX.001
 
-The simulation holds every quantity as a whole number or as a fixed-point number (F-FIX.002) and uses no floating-point number. A whole number is a signed integer of param:sim.number.bit_count bits. The largest whole number is two to the power (param:sim.number.bit_count minus 1), minus 1, and the smallest whole number is the negative of the largest. A sum, a difference or a product of whole numbers is formed exactly; a result above the largest whole number is then replaced by the largest whole number, and a result below the smallest whole number by the smallest whole number. This replacing is called limiting. The values inside one evaluation of F-FIX.005, F-FIX.006, F-FIX.012, F-FIX.013, F-FIX.014, F-TICK.024 and F-TICK.025 are exact whole numbers that are not limited, and `random.state` has the range that F-TICK.024 states.
+The simulation holds every quantity as a whole number or as a fixed-point number (F-FIX.002) and uses no floating-point number. A whole number is a signed integer of param:sim.number.bit_count bits. The largest whole number is two to the power (param:sim.number.bit_count minus 1), minus 1, and the smallest whole number is the negative of the largest.
+
+Origin: GDD §19.4
+
+### F-FIX.018
+
+Each single sum, difference and product of whole numbers is formed exactly. A result above the largest whole number is then replaced by the largest whole number, and a result below the smallest whole number by the smallest whole number, before the next operation uses the result. This replacing is called limiting. A rule whose statement says that its values are exact forms them without limiting.
 
 Origin: GDD §19.4
 
 ### F-FIX.002
 
-A fixed-point number is a whole number, called its raw value, that counts smallest units. The smallest unit is 1 divided by two to the power param:sim.fixed.fraction_bit_count. The value of a fixed-point number is its raw value multiplied by the smallest unit. The largest and the smallest fixed-point number have the largest and the smallest whole number as raw values. Two fixed-point numbers are compared by their raw values.
+A fixed-point number is a whole number, called its raw value, that counts smallest units. The smallest unit is 1 divided by two to the power param:sim.fixed.fraction_bit_count. The value of a fixed-point number is its raw value multiplied by the smallest unit. The largest and the smallest fixed-point number have the largest and the smallest whole number as raw values. Two fixed-point numbers are compared by their raw values. A whole number that is compared with a fixed-point number is first converted by F-FIX.020.
 
 Origin: GDD §19.4
 
 ### F-FIX.003
 
-The sum, the difference and the negative of fixed-point numbers are fixed-point numbers whose raw values are the sum, the difference and the negative of the raw values, limited as F-FIX.001 states.
+The sum, the difference and the negative of fixed-point numbers are fixed-point numbers whose raw values are the sum, the difference and the negative of the raw values, limited as F-FIX.018 states. A whole number that is added to a fixed-point number or subtracted from one, or from which a fixed-point number is subtracted, is first converted by F-FIX.020.
 
 Origin: GDD §19.4
 
 ### F-FIX.004
 
-The default rounding turns an exact value into a whole number: the whole number with the smallest distance from the exact value, and, where two whole numbers have the same distance, the one of the two that is farther from 0. Rounding an exact value to a fixed-point number gives the raw value in this way: the exact value is divided exactly by the smallest unit, the quotient is rounded by the default rounding, and the result is limited as F-FIX.001 states. Every multiplication, division and conversion that gives a fixed-point number uses the default rounding, unless the rule that multiplies, divides or converts names another rounding of F-FIX.007.
+The default rounding turns an exact value into a whole number: the whole number with the smallest distance from the exact value, and, where two whole numbers have the same distance, the one of the two that is farther from 0.
+
+Origin: GDD §19.4
+
+### F-FIX.019
+
+Rounding an exact value to a fixed-point number gives the raw value in this way: the exact value is divided exactly by the smallest unit, the quotient is rounded by the default rounding of F-FIX.004, and the result is limited as F-FIX.018 states.
 
 Origin: GDD §19.4
 
 ### F-FIX.005
 
-The product of two fixed-point numbers, or of a fixed-point number and a whole number, is the exact product of their values, rounded to a fixed-point number by F-FIX.004.
+The product of two fixed-point numbers, or of a fixed-point number and a whole number, is the exact product of their values, rounded to a fixed-point number by F-FIX.019.
 
 Origin: GDD §19.4
 
 ### F-FIX.006
 
-The quotient of two numbers of which at least one is a fixed-point number, and the quotient of two whole numbers that a rule uses as a fixed-point number, is the exact quotient of their values, rounded to a fixed-point number by F-FIX.004. Where the divisor is 0, the quotient is the largest fixed-point number if the dividend is above 0, the smallest fixed-point number if the dividend is below 0, and 0 if the dividend is 0.
+The quotient of two numbers of which at least one is a fixed-point number, and the quotient of two whole numbers that a rule uses as a fixed-point number, is the exact quotient of their values, rounded to a fixed-point number by F-FIX.019. Where the divisor is 0, the quotient is the largest fixed-point number if the dividend is above 0, the smallest fixed-point number if the dividend is below 0, and 0 if the dividend is 0.
 
 Origin: GDD §19.4
 
 ### F-FIX.007
 
-A whole number is converted to the fixed-point number of the same value, limited as F-FIX.001 states. A fixed-point number is converted to a whole number by one of four roundings of its value, and the rule that converts names the rounding: down, to the largest whole number that is not above the value; up, to the smallest whole number that is not below the value; toward 0, which is down for a value above 0 and up for a value below 0; or the default rounding of F-FIX.004. A rule that names no rounding uses the default rounding.
+A fixed-point number is converted to a whole number by one of four roundings of its value, and the rule that converts names the rounding: down, to the largest whole number that is not above the value; up, to the smallest whole number that is not below the value; toward 0, which is down for a value above 0 and up for a value below 0; or the default rounding of F-FIX.004. A rule that names no rounding uses the default rounding.
+
+Origin: GDD §19.4
+
+### F-FIX.020
+
+A whole number is converted to the fixed-point number whose raw value is the exact product of the whole number and two to the power param:sim.fixed.fraction_bit_count, limited as F-FIX.018 states.
 
 Origin: GDD §19.4
 
@@ -125,39 +144,58 @@ Origin: GDD §19.4
 
 ### F-FIX.009
 
-The build converts the exact decimal text of a parameter to a fixed-point number: the exact value of the text is divided exactly by the smallest unit, and the quotient is rounded by the default rounding of F-FIX.004 to the raw value. The raw value is not limited: if it lies above the largest whole number or below the smallest whole number, the build fails and produces no program.
+The build converts every parameter that has a value and whose decimal text holds a decimal point to a fixed-point number: the exact value of the text is divided exactly by the smallest unit, and the quotient is rounded by the default rounding of F-FIX.004 to the raw value. The raw value is not limited: if it lies above the largest whole number or below the smallest whole number, the build fails and produces no program.
+
+Origin: GDD §19.4
+
+### F-FIX.021
+
+The build reads every parameter that has a value and whose decimal text holds no decimal point as the whole number of that value. Two kinds of parameter are not read in this way: a parameter whose identifier ends with `_percent` (F-FIX.010), and the offset and the two multipliers that F-TICK.024 reads. The build fails and produces no program if the value lies above the largest whole number or below the smallest whole number. The build also fails if a rule uses a parameter that is not read as a whole number in a place where the statement of the rule needs a whole number: as an operand of F-FIX.008, as the exponent of a power of two, or as a count of bits, of terms, of ticks, of cells or of soil slides.
+
+Origin: GDD §19.4
+
+### F-FIX.022
+
+The build fails and produces no program if a rule that the program holds cites a parameter whose entry in the parameter file is marked `value_missing`. A parameter whose entry is marked `formula_only` is computed by the build as `F3-parameters-match-setup.md` states.
 
 Origin: GDD §19.4
 
 ### F-FIX.010
 
-The build converts a parameter whose identifier ends with `_percent` as a ratio: the exact value of its decimal text is divided exactly by one hundred, and the exact quotient is converted as F-FIX.009 states.
+The build converts a parameter whose identifier ends with `_percent` as a ratio, whether or not its decimal text holds a decimal point: the exact value of its decimal text is divided exactly by one hundred, and the exact quotient is converted to a fixed-point number as F-FIX.009 states.
 
 Origin: GDD §19.4
 
 ### F-FIX.011
 
-The working unit is 1 divided by two to the power param:sim.function.work_bit_count. The working value of the natural logarithm of two is the whole number that the default rounding of F-FIX.004 gives for the exact natural logarithm of two divided by the working unit. It is a constant of the program.
+The working unit is 1 divided by two to the power param:sim.function.work_bit_count. A working value is an exact whole number that counts working units. The working value of the natural logarithm of two is the whole number that the default rounding of F-FIX.004 gives for the exact natural logarithm of two divided by the working unit. It is a constant of the program.
 
 Origin: GDD §19.4
 
 ### F-FIX.012
 
-The exponential of a fixed-point number x is computed in these parts. In them every value is an exact whole number that counts working units (F-FIX.011), L is the working value of the natural logarithm of two, and W is two to the power param:sim.function.work_bit_count. (a) The value s is the raw value of x multiplied by two to the power (param:sim.function.work_bit_count minus param:sim.fixed.fraction_bit_count). (b) The value k is s divided by L, rounded down, and the value r is s minus the product of k and L. (c) The sum and the term both start as W. For i from 1 to param:sim.function.term_count, in ascending order: the term becomes the term multiplied by r, divided by W, rounded down; the term then becomes the term divided by i, rounded down; the sum then rises by the term. (d) The result is the exact value of the sum multiplied by two to the power k and by the working unit, rounded to a fixed-point number by F-FIX.004. The formulas of §4.2, §5.3, §5.5, §5.7, §8.2, §8.4, §8.7, §8.8, §12.1, §12.3 and §12.5 use the exponential.
+The exponential of a fixed-point number x is computed in these parts. In them every value is a working value (F-FIX.011): an exact whole number that is not limited. L is the working value of the natural logarithm of two, and W is two to the power param:sim.function.work_bit_count. (a) The value s is the raw value of x multiplied by two to the power (param:sim.function.work_bit_count minus param:sim.fixed.fraction_bit_count). (b) The value k is s divided by L, rounded down, and the value r is s minus the product of k and L. (c) The sum and the term both start as W. For i from 1 to param:sim.function.term_count, in ascending order: the term becomes the term multiplied by r, divided by W, rounded down; the term then becomes the term divided by i, rounded down; the sum then rises by the term. (d) The result is the exact value of the sum multiplied by two to the power k and by the working unit, rounded to a fixed-point number by F-FIX.019. The formulas of §4.2, §5.3, §5.5, §5.7, §8.2, §8.4, §8.7, §8.8, §12.1, §12.3 and §12.5 use the exponential.
 
 Origin: GDD §19.4
 
 ### F-FIX.013
 
-The natural logarithm of a fixed-point number x whose raw value is above 0 is computed in these parts, with the working values, L and W of F-FIX.012. (a) The value n is the largest whole number for which two to the power n is not above the raw value of x. (b) The value m is the raw value of x multiplied by two to the power (param:sim.function.work_bit_count minus n). (c) The value s is (m minus W) multiplied by W, divided by (m plus W), rounded down. (d) The value q is s multiplied by s, divided by W, rounded down. (e) The sum and the term both start as s. For j from 1 to param:sim.function.term_count, in ascending order: the term becomes the term multiplied by q, divided by W, rounded down; the sum then rises by the term divided by (j plus j plus 1), rounded down. (f) The result is the exact value of ((n minus param:sim.fixed.fraction_bit_count) multiplied by L, plus the sum, plus the sum) multiplied by the working unit, rounded to a fixed-point number by F-FIX.004. For a fixed-point number whose raw value is 0 or below 0, the result is the smallest fixed-point number. The formulas of §4.2 and §8.8 use the natural logarithm.
+The natural logarithm of a fixed-point number x whose raw value is above 0 is computed in these parts, with exact working values that are not limited and with L and W of F-FIX.012. (a) The value n is the largest whole number for which two to the power n is not above the raw value of x. (b) The value m is the raw value of x multiplied by two to the power (param:sim.function.work_bit_count minus n). (c) The value s is (m minus W) multiplied by W, divided by (m plus W), rounded down. (d) The value q is s multiplied by s, divided by W, rounded down. (e) The sum and the term both start as s. For j from 1 to param:sim.function.term_count, in ascending order: the term becomes the term multiplied by q, divided by W, rounded down; the sum then rises by the term divided by (j plus j plus 1), rounded down. (f) The result is the exact value of ((n minus param:sim.fixed.fraction_bit_count) multiplied by L, plus the sum, plus the sum) multiplied by the working unit, rounded to a fixed-point number by F-FIX.019. For a fixed-point number whose raw value is 0 or below 0, the result is the smallest fixed-point number. The formulas of §4.2 and §8.8 use the natural logarithm.
 
 Origin: GDD §19.4
 
 ### F-FIX.014
 
-The square root of a fixed-point number x whose raw value is above 0 is the fixed-point number whose raw value is the largest whole number whose square is not above the product of the raw value of x and two to the power param:sim.fixed.fraction_bit_count. For a fixed-point number whose raw value is 0 or below 0, the result is 0. The formula of §7.8 uses the square root.
+The square root of a fixed-point number x whose raw value is above 0 is the fixed-point number whose raw value is the largest whole number whose square is not above the product of the raw value of x and two to the power param:sim.fixed.fraction_bit_count. The square and the product are exact and are not limited. For a fixed-point number whose raw value is 0 or below 0, the result is 0. The formula of §7.8 uses the square root.
 
 Origin: GDD §19.4
+
+### F-FIX.017
+
+The whole cube root of a whole number v that is above 0 is the largest whole number whose cube is not above v. The cube is exact and is not limited. For a whole number that is 0 or below 0, the result is 0. The formula of §12.4 uses the whole cube root.
+
+Origin: GDD §19.4
+Question: Q-F1-004
 
 ### F-FIX.015
 
@@ -185,37 +223,49 @@ Origin: GDD §19.4
 
 ### F-TICK.003
 
-A duration is converted to a whole count of ticks: the duration in seconds is multiplied exactly by param:sim.tick.rate, and the product is rounded up to a whole number (F-FIX.007). A duration that is a parameter is multiplied as the exact value of its decimal text; a duration that a rule computed is multiplied as the value of its fixed-point number. A duration in minutes is first multiplied exactly by sixty. A duration below 0 gives 0 ticks.
+A duration is converted to a whole count of ticks: the duration in seconds is multiplied exactly by param:sim.tick.rate, and the product is rounded to a whole number in one of two ways. (a) A duration that is formed from parameters alone, which is one parameter or a sum, a product or a quotient of parameters, is formed exactly from the decimal texts of the parameters, and the product is rounded up (F-FIX.007). (b) Every other duration is a fixed-point number that a rule computed; it enters with its value, and the product is rounded by the default rounding of F-FIX.004. A duration in minutes is first multiplied exactly by sixty. A duration below 0 gives 0 ticks. A count above the largest whole number is limited as F-FIX.018 states.
 
 Origin: GDD §19.4
 
 ### F-TICK.004
 
-A rate per second is converted to an amount per tick: the rate is divided exactly by param:sim.tick.rate, and the exact quotient is rounded to a fixed-point number by F-FIX.004. A rate that is a parameter is divided as the exact value of its decimal text; a rate that a rule computed is divided as the value of its fixed-point number. A rate per minute is divided exactly by the product of sixty and param:sim.tick.rate before the one rounding. A speed is a rate in cells per second.
+A rate per second is converted to an amount per tick: the rate is divided exactly by param:sim.tick.rate, and the exact quotient is rounded to a fixed-point number by F-FIX.019. (a) A rate that is formed from parameters alone, which is one parameter or a sum, a product or a quotient of parameters, is formed exactly from the decimal texts of the parameters; a parameter whose identifier ends with `_percent` enters as its decimal text divided exactly by one hundred. (b) Every other rate is a fixed-point number that a rule computed, and it enters with its value. A rate per minute is divided exactly by the product of sixty and param:sim.tick.rate before the one rounding. A speed is a rate in cells per second. A parameter per second squared is not converted by this rule: the rule that cites it computes its formula in seconds and converts the result of the formula.
 
 Origin: GDD §19.4
 
 ### F-TICK.005
 
-Every command carries three whole numbers, which the server sets when it receives the command: the stamp, which is the tick number of the tick in which the command is applied; the player number of the player who gave the command; and the arrival number of F-TICK.006. The server stores the three numbers with the command, and a replay applies the command with the stored numbers.
+Every command that the server stores carries three whole numbers: the stamp, which is the tick number of the tick in which the command is applied; the player number of the player who gave the command; and the arrival number. When the server receives a command and does not reject it, it adds the command with the three numbers to the end of `command.stored`. A command stays in `command.stored` after it was applied, and a replay applies it with the stored numbers. The server compares no command with an earlier one: a command with the same content as an earlier command is a command of its own. A rewind does not restore `command.stored` from a snapshot; the rule file `F2-state-snapshots.md` states which commands a rewind removes from it.
+
+Origin: GDD §19.4
+
+### F-TICK.033
+
+When the server receives a command from the client of a player, it sets the stamp of the command to `sim.tick` plus 1, limited as F-FIX.018 states, and the player number of the command to the player number of that player.
+
+Origin: GDD §19.4
+
+### F-TICK.034
+
+The server receives a command only between two ticks: before `step_commands` of the first tick starts, or after `step_snapshot` of one tick has ended and before `step_commands` of the next tick starts. A command that reaches the server while a tick is computed waits. The waiting commands are received after `step_snapshot` of that tick has ended, in the order in which they reached the server.
 
 Origin: GDD §19.4
 
 ### F-TICK.006
 
-When the server receives a command of a player and F-TICK.007 does not reject it, the arrival number of the command is the value of `command.arrival_count` of that player, and `command.arrival_count` of that player then rises by 1.
+When the server receives a command from the client of a player, the arrival number of the command is the value of `command.arrival_count` of that player, and `command.arrival_count` of that player then rises by 1, limited as F-FIX.018 states.
 
 Origin: GDD §19.4
 
 ### F-TICK.007
 
-A command whose stamp is not above the value of `sim.tick` at the moment at which the server receives it is rejected: the server does not store it, the simulation does not apply it, and no state value changes.
+A command of a match recording reaches the server with its stamp, its player number and its arrival number, and the server changes none of the three and does not change `command.arrival_count`. The server rejects such a command if its stamp is not above the value of `sim.tick` at the moment at which the server receives it (F-TICK.034), or if its player number is not a player number of the match: the server does not add it to `command.stored`, the simulation does not apply it, and no state value changes.
 
 Origin: GDD §19.4
 
 ### F-TICK.008
 
-In `step_commands` of the tick with the tick number n, the commands whose stamp equals n are applied one after another, each completely before the next, in this order. First by player: the first player is the player whose player number equals the remainder of n divided by the count of players (F-FIX.008); the other players follow in ascending player number, and the player with the player number 0 follows the player with the highest player number. Then, for the commands of one player, in ascending arrival number. The player numbers are the whole numbers from 0 to the count of players minus 1, which match setup gives; the count of players is the count at the start of the match and includes eliminated players.
+In `step_commands` of the tick with the tick number n, the commands of `command.stored` whose stamp equals n are applied one after another, each completely before the next, in this order. First by player: the first player is the player whose player number equals the remainder of n divided by the count of players (F-FIX.008); the other players follow in ascending player number, and the player with the player number 0 follows the player with the highest player number. Then, for the commands of one player, in ascending arrival number. The player numbers are the whole numbers from 0 to the count of players minus 1; the count of players is the count at the start of the match and includes eliminated players. The count of players and the player numbers are values that match setup sets and that `F3-parameters-match-setup.md` lists. The commands of an eliminated player are applied in this order like the commands of every other player; the rule that rejects the command of an eliminated player in `step_commands` is a rule of `S5-zone-victory.md`.
 
 Origin: GDD §19.4
 Question: Q-F1-001
@@ -228,61 +278,61 @@ Origin: GDD §19.4
 
 ### F-TICK.010
 
-`step_commands` is the step in which the commands of the players are applied (F-TICK.008). A rule that states what a command changes when it is applied, or that rejects a command at that moment, is evaluated in this step.
+`step_commands` is the step in which the commands of the players are applied (F-TICK.008). For each command, the rules that state what the command changes when it is applied, and the rules that reject the command at that moment, are evaluated in this step, before the next command is applied.
 
 Origin: GDD §19.4
 
 ### F-TICK.011
 
-`step_behaviour` is the step in which units, workers, spies and buildings choose what they do without a new command: a target, a path, a piece of work, a state such as the under-attack state. A rule that makes such a choice and moves nothing, damages nothing and produces nothing is evaluated in this step.
+`step_behaviour` is the step in which units, workers, spies and buildings choose, without a new command, a target, a path or a piece of work, and in which the under-attack state of each player is set. No rule of this step changes a position, changes hit points or changes a stock of a resource.
 
 Origin: GDD §19.4
 
 ### F-TICK.012
 
-`step_movement` is the step in which positions change: the positions of units, gliders, trade carriers, mutants and time worms. A rule that changes a position, or that stops a movement at a gate, a wall, a cliff or another unit, is evaluated in this step.
+`step_movement` is the step in which positions change: the positions of units, gliders, trade carriers, mutants and time worms. A movement that a gate, a wall, a cliff or another unit stops is stopped in this step.
 
 Origin: GDD §19.4
 
 ### F-TICK.013
 
-`step_work` is the step in which work and timers advance: digging, building, raising, repairing, carrying, farming, forestry, mining, recycling, the market, recruiting, forging, research, the opening and closing of gates, the building of gliders. A rule that counts a timer down or up, or that adds to or takes from a stock of a resource, is evaluated in this step.
+`step_work` is the step in which work and timers advance: digging, building, raising, repairing, carrying, farming, forestry, mining, recycling, the market, recruiting, forging, research, the opening and closing of gates, the building of gliders. The timers of these activities are counted in this step, and the stocks of resources and the hit points that these activities change are changed in this step.
 
 Origin: GDD §19.4
 
 ### F-TICK.014
 
-`step_combat` is the step in which hit points change by an action of a unit or a building: attacks, tower fire, anti-air fire, healing, conversion, sabotage and blasts. A rule that changes hit points or the owner of a unit or of a building is evaluated in this step.
+`step_combat` is the step in which hit points change by an action of a unit or a building: attacks, tower fire, anti-air fire, healing, conversion, sabotage and blasts. The owner of a unit or of a building that a conversion changes, and the cells that a blast changes, are changed in this step.
 
 Origin: GDD §19.4
 
 ### F-TICK.015
 
-`step_terrain` is the step in which the terrain changes without the direct work of a worker: soil slides, terrain settling, structural support and collapse. A rule that changes the material or the level of a cell in this way is evaluated in this step.
+`step_terrain` is the step in which the terrain changes without the direct work of a worker: soil slides, terrain settling, structural support and collapse.
 
 Origin: GDD §19.4
 
 ### F-TICK.016
 
-`step_water` is the step in which water changes: sources, flow, pooling, flooding, mud, sluices and pumps. A rule that changes the water of a cell is evaluated in this step.
+`step_water` is the step in which water changes: sources, flow, pooling, flooding, mud, sluices and pumps.
 
 Origin: GDD §19.4
 
 ### F-TICK.017
 
-`step_removal` is the step in which units whose hit points are 0 and structures whose hit points are 0 leave the world and leave what the rules give for them, such as rubble. A rule that removes a unit or a structure is evaluated in this step.
+`step_removal` is the step in which units whose hit points are 0 and structures whose hit points are 0 leave the world and leave what the rule that removes them states.
 
 Origin: GDD §19.4
 
 ### F-TICK.018
 
-`step_control` is the step in which the standing of the players is counted: zones of control, population, housing, crystals, the countdown, elimination and victory. A rule that reads the result of the earlier steps of the tick to decide such a standing is evaluated in this step.
+`step_control` is the step in which the standing of the players is counted from the result of the earlier steps of the tick: zones of control, population, housing, crystals, the countdown, elimination and victory.
 
 Origin: GDD §19.4
 
 ### F-TICK.019
 
-`step_sight` is the step in which what each player sees is brought up to date: sight, the map state of each cell, detection of spies and the intelligence count. A rule that changes what a player sees or knows is evaluated in this step.
+`step_sight` is the step in which what each player sees is brought up to date: sight, the map state of each cell, detection of spies and the intelligence count.
 
 Origin: GDD §19.4
 
@@ -300,31 +350,37 @@ Origin: GDD §19.4
 
 ### F-TICK.022
 
-The steps that F-TICK.009 lists are all the steps of a tick: no rule changes a state value outside one of them, and the statement of every rule that is evaluated in a tick names its step. A step enters the list only as a new rule of this file, and that rule names the step directly before it and the step directly after it.
+The steps that F-TICK.009 lists are all the steps of a tick. The statement of every rule that is evaluated in a tick names its step, and a rule whose activity one of F-TICK.010 to F-TICK.021 lists names the step of that list, whichever state values the rule changes. No rule changes a state value outside a step, with three exceptions: the receiving of a command between two ticks (F-TICK.005, F-TICK.006, F-TICK.034), match setup, which `F3-parameters-match-setup.md` states, and the restoring of a snapshot, which `F2-state-snapshots.md` states.
 
 Origin: GDD §19.4
 
 ### F-TICK.023
 
-Within one step, the rules of that step are evaluated one after another, each completely before the next, in ascending order of their rule identifiers: first by system identifier, compared character by character by character code, then by the number of the rule. A rule whose statement names a rule of the same step as the rule that it follows is evaluated directly after that rule instead; of several rules that follow the same rule, the one with the lower rule identifier is evaluated first.
+Within one step other than `step_commands`, the rules of that step are evaluated one after another, each completely before the next. A rule whose statement names a rule of the same step as the rule that it follows is a follower of that rule. The rules that are followers of no rule are evaluated in ascending order of their rule identifiers: first by system identifier, compared character by character by character code, then by the number of the rule. Directly after a rule, its followers are evaluated in ascending order of their rule identifiers, and each follower is evaluated together with its own followers before the next follower. A rule has the same place in this order in every tick, also in a tick in which the rule that it follows changes no state value. The build fails and produces no program if a rule is a follower of itself through one or more rules. In `step_commands` the order of F-TICK.008 and F-TICK.010 holds in place of this order.
 
 Origin: GDD §19.4
 
 ### F-TICK.024
 
-A draw changes `random.state` and gives one drawn number. `random.state`, the drawn number and every value of the parts are whole numbers from 0 to M minus 1, where M is two to the power param:sim.number.bit_count; xor is the exclusive or of the bits of two such numbers. (a) `random.state` becomes the remainder of (`random.state` plus param:sim.random.state_offset) divided by M. (b) The value z starts as the new `random.state`. (c) The value z becomes the remainder of the product of (z xor (z divided by two to the power param:sim.random.first_shift, rounded down)) and param:sim.random.first_multiplier, divided by M. (d) The value z becomes the remainder of the product of (z xor (z divided by two to the power param:sim.random.second_shift, rounded down)) and param:sim.random.second_multiplier, divided by M. (e) The drawn number is z xor (z divided by two to the power param:sim.random.third_shift, rounded down).
+A draw changes `random.state` and gives one drawn number. `random.state`, the drawn number and every value of the parts are exact numbers from 0 to M minus 1, where M is two to the power param:sim.number.bit_count; they are not whole numbers of F-FIX.001 and are not limited. Xor is the exclusive or of the bits of two such numbers. (a) `random.state` becomes the remainder of (`random.state` plus param:sim.random.state_offset) divided by M. (b) The value z starts as the new `random.state`. (c) The value z becomes the remainder of the product of (z xor (z divided by two to the power param:sim.random.first_shift, rounded down)) and param:sim.random.first_multiplier, divided by M. (d) The value z becomes the remainder of the product of (z xor (z divided by two to the power param:sim.random.second_shift, rounded down)) and param:sim.random.second_multiplier, divided by M. (e) The drawn number is z xor (z divided by two to the power param:sim.random.third_shift, rounded down). The build reads the offset and the two multipliers as numbers from 0 to M minus 1, and it fails and produces no program if one of them lies outside this range. No rule uses the drawn number directly: a rule draws by F-TICK.025 or by F-TICK.036.
 
 Origin: GDD §19.3
 
 ### F-TICK.025
 
-A draw below a whole number n makes one draw of F-TICK.024 and gives the product of the drawn number and n, divided by two to the power param:sim.number.bit_count, rounded down. For n below 1 the draw is made and the result is 0.
+A draw below a whole number n makes one draw of F-TICK.024 and gives the whole number that is the exact product of the drawn number and n, divided by two to the power param:sim.number.bit_count, rounded down. For n below 1 the draw is made and the result is 0.
+
+Origin: GDD §19.3
+
+### F-TICK.036
+
+A draw of a fraction makes one draw of F-TICK.024 and gives the fixed-point number whose raw value is the drawn number divided by two to the power (param:sim.number.bit_count minus param:sim.fixed.fraction_bit_count), rounded down. The result is not below 0 and is below the fixed-point number of the value 1.
 
 Origin: GDD §19.3
 
 ### F-TICK.026
 
-Every rule that needs a random number makes a draw of F-TICK.024 or F-TICK.025 from the one `random.state`, at the moment at which the rule is evaluated in the order of F-TICK.009 and F-TICK.023. A rule that draws for several things in one tick states the order of those things. Nothing else changes `random.state`.
+Every rule that needs a random number makes a draw of F-TICK.025 or of F-TICK.036 from the one `random.state`, at the moment at which the rule is evaluated in the order of F-TICK.009 and F-TICK.023. No rule changes `random.state` in another way.
 
 Origin: GDD §19.3
 
@@ -337,21 +393,21 @@ Question: Q-F1-002
 
 ### F-TICK.028
 
-A rule that is evaluated in update ticks only converts a rate per second to an amount per update: the rate is multiplied exactly by param:sim.slow_update.interval and divided exactly by param:sim.tick.rate, and the exact result is rounded to a fixed-point number by F-FIX.004. A rate that is a parameter enters as the exact value of its decimal text; a rate that a rule computed enters as the value of its fixed-point number.
+A rule that is evaluated in update ticks only converts a rate per second to an amount per update: the rate is multiplied exactly by param:sim.slow_update.interval and divided exactly by param:sim.tick.rate, and the exact result is rounded to a fixed-point number by F-FIX.019. The rate enters as part (a) or part (b) of F-TICK.004 states, and a rate per minute is also divided exactly by sixty before the one rounding.
 
 Origin: GDD §19.4
 Question: Q-F1-002
 
 ### F-TICK.029
 
-In `step_terrain` of one tick, the soil slides that are due are processed in the order that the rule file of soil states (`W4-soil.md`) until param:soil.slide.tick_count_max soil slides have been processed in that tick. A soil slide that is due and was not processed stays due in the next tick. The limit holds in every tick, whether or not the tick is an update tick.
+In `step_terrain` of every tick, whether or not the tick is an update tick, the soil slides that are due are processed in the order that the rule file of soil states (`W4-soil.md`) until param:soil.slide.tick_count_max soil slides have been processed in that tick. A soil slide that is due and was not processed stays due in the next tick. A soil slide is not terrain settling, and F-TICK.027 does not hold for it. The soil slides that are due are a state value that `W4-soil.md` lists.
 
 Origin: GDD §19.4
 Question: Q-F1-003
 
 ### F-TICK.030
 
-With no rendering, the server computes every run of consecutive ticks that spans param:snapshot.save.interval of game time (F-TICK.003) in at most that duration of real time divided by param:sim.server.speed_factor. The requirement is measured on the machine and with the recorded match that the automated build uses for its speed test (`A1-automated-build.md`).
+With no rendering, the server computes every window of consecutive ticks whose count is param:snapshot.save.interval converted to ticks (F-TICK.003), starting at every tick of the match, in at most that duration of real time divided by param:sim.server.speed_factor. The requirement is measured on the machine, with the clock and with the recorded match that `A1-automated-build.md` states for the speed test of the automated build.
 
 Origin: GDD §19.4
 
@@ -363,13 +419,19 @@ Origin: GDD §19.4
 
 ### F-TICK.032
 
-A timer that starts in the tick with the tick number n and lasts a count of ticks c (F-TICK.003) ends in the tick with the tick number n plus c: the rule that owns the timer applies the effect of its end in its step of that tick. A timer of 0 ticks ends in the tick in which it starts.
+A timer that starts in the tick with the tick number n and lasts a count of ticks c (F-TICK.003) ends in the tick with the tick number n plus c: the rule that owns the timer applies the effect of its end when that rule is evaluated in that tick. A timer of 0 ticks that starts before the rule that owns it is evaluated in the tick n ends in the tick n; a timer of 0 ticks that starts later in the tick n ends in the tick with the tick number n plus 1.
+
+Origin: GDD §19.4
+
+### F-TICK.035
+
+The build fails and produces no program if one of these parameters is below 1: param:sim.tick.rate, param:sim.slow_update.interval, param:soil.slide.tick_count_max, param:sim.job.region_size.
 
 Origin: GDD §19.4
 
 ### F-JOBS.001
 
-A rule whose statement says that its work is parallel has its work divided into jobs, one job for each region. A region is a square of the map with a side of param:sim.job.region_size cells. The regions lie side by side, starting at the cell with the column number 0 and the row number 0; a region at the highest column numbers or the highest row numbers of the map holds only the cells that the map has. The count of region columns is the width of the map in cells divided by param:sim.job.region_size, rounded up, and the count of region rows is the height of the map in cells divided by param:sim.job.region_size, rounded up. The division does not depend on the count of threads.
+A rule whose statement says that its work is parallel has its work divided into jobs, one job for each region. A region is a square of the map with a side of param:sim.job.region_size cells. The regions lie side by side, starting at the cell with the column number 0 and the row number 0; a region at the highest column numbers or the highest row numbers of the map holds only the cells that the map has. The count of region columns is the width of the map in cells divided by param:sim.job.region_size, rounded up, and the count of region rows is the height of the map in cells divided by param:sim.job.region_size, rounded up. The width and the height of the map are values that `W1-terrain.md` lists. The division does not depend on the thread count.
 
 Origin: GDD §19.4
 
@@ -381,25 +443,32 @@ Origin: GDD §19.4
 
 ### F-JOBS.003
 
-A job reads the state values as they are at the moment at which the first job of its rule starts, and it writes only values of the cells of its own region. A value that a job writes can be read only after the merge of F-JOBS.004. The value that a job writes for a cell depends only on the values read and on parameters, and not on the bounds of the regions.
+A job reads the state values as they are at the moment at which the first job of its rule starts, with the changes that the earlier steps and the earlier rules of the same tick made, and it writes only values of the cells of its own region. A job goes through the cells of its region in ascending row number and, within one row, in ascending column number. A value that a job writes can be read only after the merge of F-JOBS.004. The value that a job writes for a cell depends only on the values read and on parameters, and not on the bounds of the regions.
+
+Origin: GDD §19.4
+Question: Q-F1-005
+
+### F-JOBS.007
+
+A report is a change that a job cannot write, because the changed value is not a value of a cell of its own region. A job makes a report for the cell of its region that it is going through, and the report names that cell and the change. After the merge of F-JOBS.004, the parallel rule applies the reports one after another in the order of the merged list, in the same step, and the list is then empty: no report is kept after the rule has ended.
 
 Origin: GDD §19.4
 
 ### F-JOBS.004
 
-When all jobs of a rule have ended, their results are merged in ascending region number: the values written become state values, and the reports of the jobs to other rules are placed in one list, the reports of a region with a lower region number before those of a region with a higher region number, and the reports of one region in the order in which its job made them.
+When all jobs of a rule have ended, their results are merged. The values written become state values, region by region in ascending region number. The reports of all jobs are placed in one list in ascending row number of the cell that each report names and, within one row, in ascending column number of that cell; the reports of one cell stand in the order in which the job made them.
 
 Origin: GDD §19.4
 
 ### F-JOBS.005
 
-The embedding program runs the jobs of a rule on the count of threads that it chooses. The state values after the merge of F-JOBS.004 are the same for every count of threads.
+The embedding program runs the jobs of a rule on the thread count that it chooses and starts them in the order that it chooses. The state values after the merge of F-JOBS.004, and the merged list of reports, are the same for every thread count and every order.
 
 Origin: GDD §19.4
 
 ### F-JOBS.006
 
-A job makes no draw of F-TICK.024 and no draw of F-TICK.025, and it does not change `random.state`.
+A job makes no draw of F-TICK.024, of F-TICK.025 or of F-TICK.036, and it does not change `random.state`.
 
 Origin: GDD §19.4
 
@@ -433,7 +502,11 @@ This file has no interaction.
 
 ## 9. Tests
 
-In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX.002). A case that names a probe uses a rule that exists only in the test: the probe does what the line `Start:` states and nothing else.
+In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX.002).
+
+A probe is a rule that exists only in a test. It does what the line `Start:` of its case states and nothing else, and it is evaluated in the step that the case names.
+
+A test parameter file is a copy of `params.toml` in which the entries that the case names have the values that the case states. A case that names a test parameter file builds the program with that file. `sim.slow_update.interval` and `soil.slide.tick_count_max` have no value in `params.toml` (Q-F1-002, Q-F1-003); cases 55 to 61 give them the values 4 and 500 in a test parameter file. These two numbers are starting values of the cases and stay as they are when the two entries receive a value. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program.
 
 ### Case 1: the limits of a whole number and of a fixed-point number
 
@@ -449,7 +522,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 2: a sum one step below the limit of a whole number
 
-- Rules: F-FIX.001
+- Rules: F-FIX.018
 - Start: the whole numbers a = the largest whole number minus 2 and b = the smallest whole number plus 2
 - Action: a plus 1; b minus 1
 - Expected: sum_upper = 9223372036854775806; computed F1.py
@@ -457,7 +530,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 3: a sum at the limit of a whole number
 
-- Rules: F-FIX.001
+- Rules: F-FIX.018
 - Start: the whole numbers a = the largest whole number minus 1 and b = the smallest whole number plus 1
 - Action: a plus 1; b minus 1
 - Expected: sum_upper = 9223372036854775807; computed F1.py
@@ -465,21 +538,24 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 4: a sum and a product one step above the limit of a whole number
 
-- Rules: F-FIX.001
+- Rules: F-FIX.018
 - Start: the whole numbers a = the largest whole number and b = the smallest whole number
-- Action: a plus 1; b minus 1; a multiplied by 2
+- Action: a plus 1; b minus 1; a multiplied by 2; a plus 1 and then minus 1, where the sum is limited before the difference is formed
 - Expected: sum_upper = 9223372036854775807; computed F1.py
 - Expected: sum_lower = -9223372036854775807; computed F1.py
 - Expected: product = 9223372036854775807; computed F1.py
+- Expected: sum_then_difference = 9223372036854775806; computed F1.py
 
 ### Case 5: sum and difference of fixed-point numbers
 
-- Rules: F-FIX.002, F-FIX.003
-- Start: the fixed-point numbers 1.5 and 2.25; the largest fixed-point number
-- Action: 1.5 plus 2.25; 1.5 minus 2.25; the largest fixed-point number plus the fixed-point number with the raw value 1
+- Rules: F-FIX.002, F-FIX.003, F-FIX.020
+- Start: the fixed-point numbers 1.5, 2.25 and −2000000000; the largest fixed-point number; the whole number 3000000000
+- Action: 1.5 plus 2.25; 1.5 minus 2.25; the largest fixed-point number plus the fixed-point number with the raw value 1; the whole number 3000000000 plus the fixed-point number −2000000000; the whole number 3000000000 is compared with the largest fixed-point number, and whole_number_equals_largest is 1 if the two are equal
 - Expected: sum = 3.75; computed F1.py
 - Expected: difference = -0.75; computed F1.py
 - Expected: sum_at_limit_raw = 9223372036854775807; computed F1.py
+- Expected: sum_with_whole_number = 147483647.99999999976716935634613037109375; computed F1.py
+- Expected: whole_number_equals_largest = 1; computed F1.py
 
 ### Case 6: the default rounding at a tie, below a tie and above a tie
 
@@ -496,19 +572,20 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 7: products of fixed-point numbers
 
-- Rules: F-FIX.004, F-FIX.005
-- Start: the fixed-point numbers 1.5, 2.5, 0.5 and 65536; the fixed-point numbers with the raw values 1 and −1; the fixed-point number h whose raw value is the raw value of 0.5 minus 1
-- Action: 1.5 times 2.5; raw 1 times 0.5, whose exact product is half a smallest unit; raw −1 times 0.5; raw 1 times h; 65536 times 65536; −65536 times 65536
+- Rules: F-FIX.019, F-FIX.005
+- Start: the fixed-point numbers 1.5, 2.5, 0.5 and 65536; the fixed-point numbers with the raw values 1 and −1; the fixed-point number h whose raw value is the raw value of 0.5 minus 1; the fixed-point number that F-FIX.009 gives for "0.1"; the whole number 3
+- Action: 1.5 times 2.5; raw 1 times 0.5, whose exact product is half a smallest unit; raw −1 times 0.5; raw 1 times h; 65536 times 65536; −65536 times 65536; the fixed-point number of "0.1" times the whole number 3
 - Expected: product = 3.75; computed F1.py
 - Expected: product_tie_raw = 1; computed F1.py
 - Expected: product_negative_tie_raw = -1; computed F1.py
 - Expected: product_below_tie_raw = 0; computed F1.py
 - Expected: product_large_raw = 9223372036854775807; computed F1.py
 - Expected: product_large_negative_raw = -9223372036854775807; computed F1.py
+- Expected: product_with_whole_number_raw = 1288490190; computed F1.py
 
 ### Case 8: quotients of fixed-point numbers, and a divisor of 0
 
-- Rules: F-FIX.004, F-FIX.006
+- Rules: F-FIX.019, F-FIX.006
 - Start: the fixed-point numbers 1, 2, −2, 3, 7, 3.75 and 2.5; the fixed-point numbers with the raw values 1, −1 and 0; the largest fixed-point number
 - Action: 1 by 3; 2 by 3; 1 by 7; −2 by 3; 3.75 by 2.5; raw 1 by 0; raw −1 by 0; 0 by 0; the largest fixed-point number by the fixed-point number with the raw value 1
 - Expected: third_raw = 1431655765; computed F1.py
@@ -523,7 +600,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 9: conversions between whole numbers and fixed-point numbers
 
-- Rules: F-FIX.007
+- Rules: F-FIX.007, F-FIX.020
 - Start: the fixed-point numbers 2.5 and −2.5; the whole numbers 3 and 3000000000
 - Action: each fixed-point number is converted to a whole number by each of the four roundings; each whole number is converted to a fixed-point number
 - Expected: positive_down = 2; computed F1.py
@@ -540,19 +617,25 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 ### Case 10: whole quotient and remainder
 
 - Rules: F-FIX.008
-- Start: the whole numbers 7, −7, 2 and 0
-- Action: 7 by 2; −7 by 2; 7 by 0
+- Start: the whole numbers 7, −7, 2, −2 and 0
+- Action: 7 by 2; −7 by 2; 7 by 0; −7 by 0; 0 by 0; 7 by −2; −7 by −2
 - Expected: quotient = 3; computed F1.py
 - Expected: remainder = 1; computed F1.py
 - Expected: negative_quotient = -4; computed F1.py
 - Expected: negative_remainder = 1; computed F1.py
 - Expected: quotient_by_zero = 9223372036854775807; computed F1.py
 - Expected: remainder_by_zero = 0; computed F1.py
+- Expected: negative_quotient_by_zero = -9223372036854775807; computed F1.py
+- Expected: zero_quotient_by_zero = 0; computed F1.py
+- Expected: quotient_by_negative = -4; computed F1.py
+- Expected: remainder_by_negative = -1; computed F1.py
+- Expected: negative_quotient_by_negative = 3; computed F1.py
+- Expected: negative_remainder_by_negative = -1; computed F1.py
 
 ### Case 11: decimal text that the format holds exactly and that it does not
 
 - Rules: F-FIX.009
-- Start: the decimal texts "0.1", "-0.5" and "6"
+- Start: the decimal texts "0.1", "-0.5" and "6.0"
 - Action: the build converts each text; tenth_error is the distance between the value of the converted "0.1" and the exact value 0.1
 - Expected: tenth_raw = 429496730; computed F1.py
 - Expected: minus_half_raw = -2147483648; computed F1.py
@@ -585,10 +668,11 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 ### Case 15: a parameter in percent
 
 - Rules: F-FIX.010
-- Start: the entries `unit.move.uphill_percent` and `unit.move.downhill_percent` of `params.toml`
+- Start: the entries `unit.move.uphill_percent` and `unit.move.downhill_percent` of `params.toml`, and the entry `ladder.climb.up_percent`, whose decimal text holds no decimal point
 - Action: the build converts each entry
 - Expected: uphill_raw = 2654289789; computed F1.py
 - Expected: downhill_raw = 6949257085; computed F1.py
+- Expected: percent_without_point_raw = 3865470566; computed F1.py
 
 ### Case 16: the working value of the natural logarithm of two
 
@@ -614,7 +698,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 ### Case 18: the results of an exponential that the GDD states
 
 - Rules: F-FIX.012, F-FIX.005
-- Start: the results of case 17. Each expected number is the value of a result, rounded by the default rounding to the count of decimal places that the GDD writes. The percentages are the value times 100. The last number is the product of (1 minus the exponential of −1) with itself and again with itself, by F-FIX.005
+- Start: the results of case 17. Each expected number is the value of a result, rounded by the default rounding to the count of decimal places that the GDD writes. The percentages are the value times 100. The last three numbers are the results that §5.5 writes with three decimal places and in whole percent. The number cube_of_one_minus_exp_minus_1 is the product of (1 minus the exponential of −1) with itself and again with itself, by F-FIX.005
 - Action: none
 - Expected: exp_minus_1_percent = 36.79 percent; GDD §5.5
 - Expected: exp_minus_2_percent = 13.53 percent; GDD §5.5
@@ -622,10 +706,13 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 - Expected: exp_2 = 7.4; GDD §12.1
 - Expected: one_minus_exp_minus_1 = 0.632; GDD §8.7
 - Expected: cube_of_one_minus_exp_minus_1 = 0.25; GDD §8.4
+- Expected: exp_1_to_three_places = 2.718; GDD §5.5
+- Expected: exp_minus_1_whole_percent = 37 percent; GDD §5.5
+- Expected: exp_minus_2_whole_percent = 14 percent; GDD §5.5
 
 ### Case 19: the exponential one step below the argument at which it reaches the largest fixed-point number
 
-- Rules: F-FIX.012, F-FIX.004
+- Rules: F-FIX.012, F-FIX.019
 - Start: the fixed-point number with the raw value 92288378626
 - Action: the exponential
 - Expected: argument_raw = 92288378626; computed F1.py
@@ -633,7 +720,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 20: the exponential at the argument at which it reaches the largest fixed-point number
 
-- Rules: F-FIX.012, F-FIX.004
+- Rules: F-FIX.012, F-FIX.019
 - Start: the fixed-point number with the raw value 92288378627
 - Action: the exponential
 - Expected: argument_raw = 92288378627; computed F1.py
@@ -641,7 +728,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 21: the exponential above that argument, and of the largest and the smallest fixed-point number
 
-- Rules: F-FIX.012, F-FIX.004
+- Rules: F-FIX.012, F-FIX.019
 - Start: the fixed-point number with the raw value 92288378628; the largest fixed-point number; the smallest fixed-point number
 - Action: the exponential of each
 - Expected: argument_raw = 92288378628; computed F1.py
@@ -653,7 +740,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 - Rules: F-FIX.015
 - Start: first set: every fixed-point number from −24 to 21 whose value is a whole multiple of one sixteenth, 721 numbers. Second set: the arguments of cases 19 and 20, the fixed-point numbers with the raw values 1 and −1, and the smallest fixed-point number
-- Action: for each number, the result of F-FIX.012 is compared with the exact exponential; a number whose result breaks the bound of F-FIX.015 counts as a failure
+- Action: for each number, the result of F-FIX.012 is compared with a reference value of the exponential; a number whose result breaks the bound of F-FIX.015 counts as a failure. The test computes the reference value outside the simulation, with whole numbers that count 2 to the power −256, by the series of the function `exact_exp` of `spec/calc/F1.py`; its relative error is below 2 to the power −200, which is far below the bound
 - Expected: error_failures = 0; computed F1.py
 - Expected: error_failures_near_limit = 0; computed F1.py
 
@@ -695,7 +782,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 - Rules: F-FIX.016
 - Start: the fixed-point numbers with these raw values: every power of two from 2 to the power 0 to 2 to the power 62; each of these powers from 2 to the power 1 minus 1; each of these powers up to 2 to the power 61 plus 1; every power of three from 3 to the power 1 to 3 to the power 39; and every fixed-point number above 0 and not above 64 whose value is a whole multiple of one sixteenth
-- Action: for each number, the result of F-FIX.013 is compared with the exact natural logarithm; a number whose result breaks the bound of F-FIX.016 counts as a failure
+- Action: for each number, the result of F-FIX.013 is compared with a reference value of the natural logarithm; a number whose result breaks the bound of F-FIX.016 counts as a failure. The test computes the reference value outside the simulation, with whole numbers that count 2 to the power −256, by the series of the function `exact_ln` of `spec/calc/F1.py`; its error is below 2 to the power −200
 - Expected: error_failures = 0; computed F1.py
 
 ### Case 28: square roots
@@ -743,8 +830,8 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 33: the format holds the largest quantities of the GDD
 
-- Rules: F-FIX.001, F-FIX.002, F-FIX.007, F-FIX.012, F-TICK.003
-- Start: a deposit at level −7 (§8.5), 1280 cubes by `deposit.size.surface_amount` and `deposit.size.depth_factor`; a match of 3 hours, 10800 s; a tower cost whose exponent (§4.2) is the fixed-point number 22
+- Rules: F-FIX.001, F-FIX.002, F-FIX.020, F-FIX.012, F-TICK.003
+- Start: the whole number 1280, which §8.5 states as the count of cubes of a deposit at level −7; a match of 3 hours, 10800 s; a tower cost whose exponent (§4.2) is the fixed-point number 22
 - Action: the count of cubes is converted to a fixed-point number; the duration is converted to ticks; the exponential of 22 is computed. fits is 1 if deposit_raw and match_ticks are below the largest whole number
 - Expected: deposit_cubes = 1280 cubes; GDD §8.5
 - Expected: deposit_raw = 5497558138880; computed F1.py
@@ -764,58 +851,66 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 ### Case 35: durations as ticks
 
 - Rules: F-TICK.003
-- Start: the durations 1 minute and 0.5 s, as parameters
-- Action: each is converted to ticks
+- Start: the durations 1 minute and 0.5 s, as parameters; a parameter of 0.1 s and a parameter of 3; the fixed-point number that F-FIX.009 gives for "0.1" and the whole number 3 as a state value
+- Action: each of the two durations is converted to ticks. The product of the two parameters is formed exactly and converted by part (a). The product of the fixed-point number and the state value is formed by F-FIX.005 and converted by part (b)
 - Expected: minute_ticks = 1200 ticks; computed F1.py
 - Expected: half_second_ticks = 10 ticks; computed F1.py
+- Expected: product_of_parameters_ticks = 6 ticks; computed F1.py
+- Expected: computed_product_ticks = 6 ticks; computed F1.py
 
-### Case 36: a duration one step below a whole count of ticks
-
-- Rules: F-TICK.003
-- Start: a duration that a rule computed: the duration of 1 tick minus the smallest unit, in seconds
-- Action: the duration is converted to ticks
-- Expected: ticks = 1 ticks; computed F1.py
-
-### Case 37: a duration of a whole count of ticks
+### Case 36: a duration one step below a limit of the rounding
 
 - Rules: F-TICK.003
-- Start: a duration of exactly 1 tick, 1 divided by the tick rate, in seconds
-- Action: the duration is converted to ticks
-- Expected: ticks = 1 ticks; computed F1.py
+- Start: a parameter of 0.2499 s, which is below 5 ticks. A duration that a rule computed: the fixed-point number whose raw value is the raw value of 0.625 minus 1; 0.625 s is 12 ticks and a half
+- Action: each duration is converted to ticks
+- Expected: ticks = 5 ticks; computed F1.py
+- Expected: computed_ticks = 12 ticks; computed F1.py
 
-### Case 38: a duration one step above a whole count of ticks
+### Case 37: a duration at a limit of the rounding
 
 - Rules: F-TICK.003
-- Start: a duration of 1 tick plus the smallest unit, in seconds
-- Action: the duration is converted to ticks
-- Expected: ticks = 2 ticks; computed F1.py
+- Start: a parameter of 0.25 s, which is exactly 5 ticks. A duration that a rule computed: the fixed-point number 0.625. A second duration that a rule computed: the fixed-point number that F-FIX.009 gives for "0.05", which lies above the duration of 1 tick by less than one smallest unit
+- Action: each duration is converted to ticks
+- Expected: ticks = 5 ticks; computed F1.py
+- Expected: computed_ticks = 13 ticks; computed F1.py
+- Expected: computed_ticks_of_nearest_to_one_tick = 1 ticks; computed F1.py
+
+### Case 38: a duration one step above a limit of the rounding
+
+- Rules: F-TICK.003
+- Start: a parameter of 0.2501 s, which is above 5 ticks. A duration that a rule computed: the fixed-point number whose raw value is the raw value of 0.625 plus 1
+- Action: each duration is converted to ticks
+- Expected: ticks = 6 ticks; computed F1.py
+- Expected: computed_ticks = 13 ticks; computed F1.py
 
 ### Case 39: a duration one step below 0
 
 - Rules: F-TICK.003
-- Start: a duration that a rule computed: the fixed-point number with the raw value −1, in seconds
-- Action: the duration is converted to ticks
+- Start: a duration that a rule computed: the fixed-point number with the raw value −1, in seconds. A second duration that a rule computed: the fixed-point number −1. A parameter of −0.5 s
+- Action: each duration is converted to ticks
 - Expected: ticks = 0 ticks; computed F1.py
+- Expected: ticks_of_minus_one_second = 0 ticks; computed F1.py
+- Expected: ticks_of_negative_parameter = 0 ticks; computed F1.py
 
 ### Case 40: a duration of 0
 
 - Rules: F-TICK.003
-- Start: a duration of 0 s
-- Action: the duration is converted to ticks
+- Start: a duration that a rule computed: the fixed-point number 0, in seconds
+- Action: the duration is converted to ticks by part (b)
 - Expected: ticks = 0 ticks; computed F1.py
 
 ### Case 41: a duration one step above 0
 
 - Rules: F-TICK.003
 - Start: a duration that a rule computed: the fixed-point number with the raw value 1, in seconds
-- Action: the duration is converted to ticks
-- Expected: ticks = 1 ticks; computed F1.py
+- Action: the duration is converted to ticks by part (b)
+- Expected: ticks = 0 ticks; computed F1.py
 
 ### Case 42: rates as amounts per tick
 
-- Rules: F-TICK.004
-- Start: the parameter `unit.move.speed`; a rate of 0.01 per minute as a parameter; rates that a rule computed: the fixed-point number that F-FIX.009 gives for "0.3", and the fixed-point numbers with the raw values 10, −10 and 9
-- Action: each rate is converted to an amount per tick. amount_per_tick is the exact quotient for `unit.move.speed` before the rounding; distance_after_10_ticks_raw is 10 times amount_per_tick_raw
+- Rules: F-TICK.004, F-FIX.019
+- Start: the parameter `unit.move.speed`; a rate of 0.01 per minute as a parameter; a rate of 10 percent per second as a parameter whose identifier ends with `_percent`; rates that a rule computed: the fixed-point number that F-FIX.009 gives for "0.3", and the fixed-point numbers with the raw values 10, −10 and 9
+- Action: each rate is converted to an amount per tick. amount_per_tick is the exact quotient for `unit.move.speed` before the rounding; distance_after_10_ticks_raw is 10 times amount_per_tick_raw. percent_rate_raw is the result of part (a) for the rate in percent. percent_rate_in_two_roundings_raw is the result of a program that first converts the parameter by F-FIX.010 and then divides the fixed-point number; the rule does not give this number, and the case states it so that the test can tell the two programs apart
 - Expected: amount_per_tick = 0.1 cells; GDD §19.4
 - Expected: amount_per_tick_raw = 429496730; computed F1.py
 - Expected: per_minute_raw = 35791; computed F1.py
@@ -824,47 +919,54 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 - Expected: negative_tie_raw = -1; computed F1.py
 - Expected: below_tie_raw = 0; computed F1.py
 - Expected: distance_after_10_ticks_raw = 4294967300; computed F1.py
+- Expected: percent_rate_raw = 21474836; computed F1.py
+- Expected: percent_rate_in_two_roundings_raw = 21474837; computed F1.py
 
-### Case 43: a command stamped one tick below the count of ticks
+### Case 43: a command of a match recording stamped one tick below the count of ticks
 
 - Rules: F-TICK.005, F-TICK.007
-- Start: `sim.tick` = 5; `command.arrival_count` of player 0 = 0
-- Action: the server receives a command of player 0 with the stamp 4; 3 ticks are computed
+- Start: a match of 2 players; `sim.tick` = 5; `command.arrival_count` of player 0 = 0; `command.stored` is empty
+- Action: the server receives a command of a match recording with the stamp 4, the player number 0 and the arrival number 0; 3 ticks are computed. commands_stored is the count of commands in `command.stored`
 - Expected: commands_applied = 0; computed F1.py
-- Expected: commands_rejected = 1; computed F1.py
+- Expected: commands_stored = 0; computed F1.py
+- Expected: command.arrival_count = 0; computed F1.py
 
-### Case 44: a command stamped with the count of ticks
+### Case 44: a command of a match recording stamped with the count of ticks
 
 - Rules: F-TICK.005, F-TICK.007
 - Start: the state of case 43
-- Action: the server receives a command of player 0 with the stamp 5; 3 ticks are computed
+- Action: the server receives a command of a match recording with the stamp 5, the player number 0 and the arrival number 0; 3 ticks are computed
 - Expected: commands_applied = 0; computed F1.py
-- Expected: commands_rejected = 1; computed F1.py
+- Expected: commands_stored = 0; computed F1.py
+- Expected: command.arrival_count = 0; computed F1.py
 
-### Case 45: a command stamped one tick above the count of ticks
+### Case 45: a command of a match recording stamped one tick above the count of ticks
 
 - Rules: F-TICK.005, F-TICK.007, F-TICK.010
 - Start: the state of case 43
-- Action: the server receives a command of player 0 with the stamp 6; 3 ticks are computed; the command is applied in `step_commands` of the tick with the tick number 6
+- Action: the server receives a command of a match recording with the stamp 6, the player number 0 and the arrival number 0; 3 ticks are computed; the command is applied in `step_commands` of the tick with the tick number 6 and stays in `command.stored`. From the same start again: the server receives a command of a match recording with the stamp 6 and the player number 2, which is no player number of the match
 - Expected: commands_applied = 1; computed F1.py
-- Expected: commands_rejected = 0; computed F1.py
+- Expected: commands_stored = 1; computed F1.py
+- Expected: command.arrival_count = 0; computed F1.py
+- Expected: commands_stored_of_unknown_player = 0; computed F1.py
 
-### Case 46: arrival numbers, and a rewind
+### Case 46: arrival numbers, and the restoring of an earlier reversible state
 
 - Rules: F-TICK.005, F-TICK.006
-- Start: `sim.tick` = 5; `command.arrival_count` = 0 for player 0 and for player 1
-- Action: the server receives five commands with the stamp 6, in this order of players: 0, 1, 0, 1, 0. Then 100 ticks are computed, the server rewinds to the tick 50, and the server receives one more command of player 0
+- Start: `sim.tick` = 5; `command.arrival_count` = 0 for player 0 and for player 1; `command.stored` is empty
+- Action: the server receives five commands from the clients, in this order of players: 0, 1, 0, 1, 0. The third command of player 0 has the same content as the first. Then 100 ticks are computed. A probe then sets the reversible state values `sim.tick` and `random.state` to the values that they had after the tick with the tick number 50 and changes no value of the ledger. The server then receives one more command from the client of player 0. commands_stored is the count of commands in `command.stored` at the end
 - Expected: arrival_of_third_command_of_player_0 = 2; computed F1.py
 - Expected: arrival_of_second_command_of_player_1 = 1; computed F1.py
 - Expected: count_of_player_0 = 3; computed F1.py
 - Expected: count_of_player_1 = 2; computed F1.py
-- Expected: count_of_player_0_after_rewind = 3; computed F1.py
-- Expected: arrival_of_next_command_of_player_0_after_rewind = 3; computed F1.py
+- Expected: count_of_player_0_after_restoring = 3; computed F1.py
+- Expected: arrival_of_next_command_of_player_0_after_restoring = 3; computed F1.py
+- Expected: commands_stored = 6; computed F1.py
 
 ### Case 47: the order of the commands of one tick
 
-- Rules: F-TICK.008, F-TICK.010
-- Start: a match of 3 players with the player numbers 0, 1 and 2. For each of the tick numbers 7, 8 and 9, five commands carry that stamp. The server received them in this order: player 0 with the arrival number 5, player 0 with the arrival number 4, player 1 with the arrival number 9, player 2 with the arrival number 0, player 2 with the arrival number 1. Each command adds its player number and its arrival number to a list
+- Rules: F-TICK.008, F-TICK.010, F-TICK.023
+- Start: a match of 3 players with the player numbers 0, 1 and 2. For each of the tick numbers 7, 8 and 9, five commands of a match recording carry that stamp. `command.stored` holds them in this order: player 0 with the arrival number 5, player 0 with the arrival number 4, player 1 with the arrival number 9, player 2 with the arrival number 0, player 2 with the arrival number 1. Each command adds its player number and its arrival number to a list. The commands of player 0 are of a kind whose probe has the identifier F-TICK.003, and the commands of the players 1 and 2 are of a kind whose probe has the identifier F-FIX.004, so that the order of F-TICK.023 would place the commands of player 0 last in every tick
 - Action: the ticks are computed. Each expected number is the position of a command in the list of its tick, counted from 1
 - Expected: tick_7_position_of_player_0_arrival_5 = 5; computed F1.py
 - Expected: tick_7_position_of_player_0_arrival_4 = 4; computed F1.py
@@ -886,7 +988,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 - Rules: F-TICK.009, F-TICK.010, F-TICK.011, F-TICK.012, F-TICK.013, F-TICK.014, F-TICK.015, F-TICK.016, F-TICK.017, F-TICK.018, F-TICK.019, F-TICK.020, F-TICK.021, F-TICK.022
 - Start: one probe in each step. Each probe adds the name of its step to a list and reads `sim.tick`. One more probe is given to the simulation without a step
-- Action: one tick is computed. Each position is the position of the name in the list, counted from 1. steps is the count of steps that the simulation has. probes_outside_a_step is the count of probes that the simulation evaluated outside a step. The probe of `step_snapshot` reads a `sim.tick` that is 1 above the value that the probe of `step_sight` reads, and the reversible state after `step_snapshot` equals the reversible state before it
+- Action: one tick is computed. Each position is the position of the name in the list, counted from 1. steps is the count of steps that the simulation has. probes_outside_a_step is the count of probes that the simulation evaluated outside a step. sim_tick_rise_between_step_sight_and_step_snapshot is the value of `sim.tick` that the probe of `step_snapshot` reads minus the value that the probe of `step_sight` reads. reversible_state_differences is the count of values of the reversible state that differ between the start and the end of `step_snapshot`
 - Expected: position_of_step_commands = 1; computed F1.py
 - Expected: position_of_step_behaviour = 2; computed F1.py
 - Expected: position_of_step_movement = 3; computed F1.py
@@ -901,20 +1003,29 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 - Expected: position_of_step_snapshot = 12; computed F1.py
 - Expected: steps = 12; computed F1.py
 - Expected: probes_outside_a_step = 0; computed F1.py
+- Expected: sim_tick_rise_between_step_sight_and_step_snapshot = 1; computed F1.py
+- Expected: reversible_state_differences = 0; computed F1.py
 
 ### Case 49: the order of the rules of one step
 
 - Rules: F-TICK.023
-- Start: four probes in `step_work`, given to the simulation in this order and under these identifiers: F-TICK.003, F-JOBS.001, F-FIX.012, F-FIX.004. Each probe adds its identifier to a list. Second run: the probe F-FIX.004 states that it follows F-JOBS.001
-- Action: one tick is computed in each run. Each position is counted from 1; the names that start with "named" belong to the second run
+- Start: four probes in `step_work`, given to the simulation in this order and under these identifiers: F-FIX.012, F-TICK.003, F-FIX.004, F-JOBS.001. Each probe adds its identifier to a list. First run: no probe follows another. Second run: the probe F-FIX.004 states that it follows F-JOBS.001. Third run: the probes F-FIX.012 and F-TICK.003 both state that they follow F-JOBS.001, and the probe F-FIX.004 states that it follows F-FIX.012. Fourth run: the second run, and the probe F-JOBS.001 is evaluated in update ticks only and the tick is no update tick, so that it adds nothing to the list
+- Action: one tick is computed in each run. Each position is counted from 1; the names that start with "named" belong to the second run, with "nested" to the third run and with "skipped" to the fourth run
 - Expected: position_of_f_fix_004 = 1; computed F1.py
 - Expected: position_of_f_fix_012 = 2; computed F1.py
 - Expected: position_of_f_jobs_001 = 3; computed F1.py
 - Expected: position_of_f_tick_003 = 4; computed F1.py
+- Expected: named_position_of_f_fix_004 = 3; computed F1.py
 - Expected: named_position_of_f_fix_012 = 1; computed F1.py
 - Expected: named_position_of_f_jobs_001 = 2; computed F1.py
-- Expected: named_position_of_f_fix_004 = 3; computed F1.py
 - Expected: named_position_of_f_tick_003 = 4; computed F1.py
+- Expected: nested_position_of_f_fix_004 = 3; computed F1.py
+- Expected: nested_position_of_f_fix_012 = 2; computed F1.py
+- Expected: nested_position_of_f_jobs_001 = 1; computed F1.py
+- Expected: nested_position_of_f_tick_003 = 4; computed F1.py
+- Expected: skipped_position_of_f_fix_012 = 1; computed F1.py
+- Expected: skipped_position_of_f_fix_004 = 2; computed F1.py
+- Expected: skipped_position_of_f_tick_003 = 3; computed F1.py
 
 ### Case 50: draws of the random generator
 
@@ -951,26 +1062,27 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 - Rules: F-TICK.025
 - Start: `random.state` = 1234567
-- Action: one draw below 2. From the same start again: three draws below 6
+- Action: one draw below 2. From the same start again: three draws below 6. From the same start again: one draw below 1000000000000, a count above 2 to the power 32
 - Expected: number = 0; computed F1.py
 - Expected: random.state = 11400714819324433052; computed F1.py
 - Expected: number_below_6_draw_1 = 2; computed F1.py
 - Expected: number_below_6_draw_2 = 1; computed F1.py
 - Expected: number_below_6_draw_3 = 3; computed F1.py
+- Expected: number_below_large_count = 350079542021; computed F1.py
 
 ### Case 54: two rules draw in the order of their steps
 
 - Rules: F-TICK.026, F-TICK.009
-- Start: `random.state` = 1234567; a probe in `step_combat` and a probe in `step_movement`, given to the simulation in this order; each makes one draw
+- Start: `random.state` = 1234567; a probe in `step_combat` and a probe in `step_movement`, given to the simulation in this order; each makes one draw below 1000 (F-TICK.025)
 - Action: one tick is computed
-- Expected: number_of_probe_in_step_movement = 6457827717110365317; computed F1.py
-- Expected: number_of_probe_in_step_combat = 3203168211198807973; computed F1.py
+- Expected: number_of_probe_in_step_movement = 350; computed F1.py
+- Expected: number_of_probe_in_step_combat = 173; computed F1.py
 - Expected: random.state = 4354685564938079921; computed F1.py
 
 ### Case 55: the tick before an update tick
 
 - Rules: F-TICK.027
-- Start: `sim.slow_update.interval` has no value (Q-F1-002); the case takes 4 ticks. `sim.tick` = 6; a probe that is evaluated in update ticks only counts its evaluations
+- Start: a test parameter file in which `sim.slow_update.interval` is 4 ticks. `sim.tick` = 6; a probe that is evaluated in update ticks only counts its evaluations
 - Action: one tick is computed, the tick with the tick number 7
 - Expected: update_ticks = 0; computed F1.py
 
@@ -991,17 +1103,19 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 ### Case 58: a rate as an amount per update
 
-- Rules: F-TICK.028
-- Start: `sim.slow_update.interval` taken as 4 ticks (Q-F1-002); the parameter `unit.move.speed` as a rate, and a rate of 0.1 per second as a parameter
+- Rules: F-TICK.028, F-FIX.019
+- Start: the test parameter file of case 55; the parameter `unit.move.speed` as a rate; a rate of 0.1 per second as a parameter; a rate of 3 percent per second as a parameter whose identifier ends with `_percent`; a rate that a rule computed: the fixed-point number that F-FIX.009 gives for "0.3"
 - Action: each rate is converted to an amount per update
 - Expected: amount_per_update_raw = 1717986918; computed F1.py
 - Expected: amount_per_update_of_tenth_raw = 85899346; computed F1.py
+- Expected: amount_per_update_of_percent_raw = 25769804; computed F1.py
+- Expected: amount_per_update_of_computed_rate_raw = 257698038; computed F1.py
 
 ### Case 59: soil slides one below the limit of a tick
 
 - Rules: F-TICK.029
-- Start: `soil.slide.tick_count_max` has no value (Q-F1-003); the case takes 500 slides per tick. 499 soil slides are due
-- Action: one tick is computed
+- Start: a test parameter file in which `soil.slide.tick_count_max` is 500 slides per tick. A probe in `step_terrain` stands in the place of the rule of soil slides of `W4-soil.md`: it holds a count of soil slides that are due, processes them one by one up to the limit of F-TICK.029, and counts the soil slides that it processed in the tick. 499 soil slides are due
+- Action: one tick is computed. slides_pending is the count of soil slides that are still due after the tick
 - Expected: slides_processed = 499; computed F1.py
 - Expected: slides_pending = 0; computed F1.py
 
@@ -1016,7 +1130,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 ### Case 61: soil slides one above the limit of a tick
 
 - Rules: F-TICK.029
-- Start: the state of case 59 with 501 soil slides due; the tick is no update tick
+- Start: the state of case 59 with 501 soil slides due; the test parameter file also holds `sim.slow_update.interval` = 4 ticks, `sim.tick` = 0, and the two ticks that are computed have the tick numbers 1 and 2, which are no update ticks
 - Action: one tick is computed, then a second tick in which no new soil slide becomes due
 - Expected: slides_processed = 500; computed F1.py
 - Expected: slides_pending = 1; computed F1.py
@@ -1025,22 +1139,24 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 ### Case 62: the speed requirement
 
 - Rules: F-TICK.030
-- Start: the recorded match and the machine of the speed test of the automated build; no rendering
-- Action: the server computes the match. ticks_of_run is the count of ticks of one run of `snapshot.save.interval`. replay_time_max is the longest real time that one such run is allowed to take; the test fails if a run takes longer. ticks_per_real_second is the count of ticks that this allows per second of real time
+- Start: the recorded match, the machine and the clock of the speed test of the automated build; no rendering. `A1-automated-build.md` states the three; the test in code is written when that file exists, and it cites its rule
+- Action: the server computes the match. ticks_of_window is the count of ticks of one window of `snapshot.save.interval`. replay_time_max is the longest real time that one window is allowed to take; the test measures every window, starting at every tick of the recorded match, and fails if one window takes longer. ticks_per_real_second is the count of ticks that this allows per second of real time
 - Expected: replay_time_max = 0.5 s; GDD §19.4
-- Expected: ticks_of_run = 200 ticks; computed F1.py
+- Expected: ticks_of_window = 200 ticks; computed F1.py
 - Expected: ticks_per_real_second = 400 ticks; computed F1.py
 
 ### Case 63: the regions of a map
 
 - Rules: F-JOBS.001, F-JOBS.002
-- Start: a map 100 cells wide and 70 cells high. Second map: a map whose width is 2 times `sim.job.region_size`
+- Start: a map 100 cells wide and 70 cells high. Second map: a map whose width is 2 times `sim.job.region_size`. Third and fourth map: maps whose width is 1 cell below and 1 cell above the width of the second map
 - Action: the map is divided into regions
 - Expected: region_columns = 4; computed F1.py
 - Expected: region_rows = 3; computed F1.py
 - Expected: regions = 12; computed F1.py
 - Expected: region_of_last_cell = 11; computed F1.py
 - Expected: region_columns_of_exact_map = 2; computed F1.py
+- Expected: region_columns_one_cell_below = 2; computed F1.py
+- Expected: region_columns_one_cell_above = 3; computed F1.py
 
 ### Case 64: a cell one step below the edge of a region
 
@@ -1077,16 +1193,17 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 - Expected: value_of_second_cell_of_region_1 = 2; computed F1.py
 - Expected: cells_written_outside_own_region = 0; computed F1.py
 
-### Case 68: the merge puts the reports in the order of the regions
+### Case 68: the merge puts the reports in the order of their cells
 
-- Rules: F-JOBS.004
-- Start: a map of one row with three regions; a parallel probe whose job makes one report with its region number. The embedding program starts the jobs in the order 2, 0, 1
-- Action: the probe is evaluated once. Each position is the position of the report in the list after the merge, counted from 1
-- Expected: position_of_report_of_region_0 = 1; computed F1.py
-- Expected: position_of_report_of_region_1 = 2; computed F1.py
-- Expected: position_of_report_of_region_2 = 3; computed F1.py
+- Rules: F-JOBS.004, F-JOBS.007
+- Start: a map of two rows whose width is 2 times `sim.job.region_size`, so that it has the regions 0 and 1. A parallel probe: the job of region 1 makes one report for the cell with the column number `sim.job.region_size` plus 8 and the row number 0; the job of region 0 makes two reports, one after the other, for the cell with the column number 0 and the row number 1. The probe applies each report by adding its name to a list. The embedding program starts the job of region 1 first
+- Action: the probe is evaluated once. Each position is the position of the report in the list, counted from 1. reports_kept_after_the_rule is the count of reports that exist after the probe has ended
+- Expected: position_of_report_of_column_cell = 1; computed F1.py
+- Expected: position_of_report_of_row_cell_first = 2; computed F1.py
+- Expected: position_of_report_of_row_cell_second = 3; computed F1.py
+- Expected: reports_kept_after_the_rule = 0; computed F1.py
 
-### Case 69: the same state with 1 thread and with 16 threads
+### Case 69: the same state with a thread count of 1 and of 16
 
 - Rules: F-JOBS.001, F-JOBS.005
 - Start: the first map of case 63, every cell with the whole number of its column number plus its row number; the probe of case 67
@@ -1096,10 +1213,10 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 ### Case 70: a job makes no draw
 
 - Rules: F-JOBS.006, F-TICK.026
-- Start: `random.state` = 1234567; the map and the probe of case 67
-- Action: the probe is evaluated once. random_state_changes is 1 if `random.state` differs afterwards. numbers_drawn_by_jobs is the count of draws that the interface of a job allows a job to make
+- Start: `random.state` = 1234567; the map and the probe of case 67. A second parallel probe whose job makes a draw of F-TICK.025 is given to the build
+- Action: the first probe is evaluated once. random_state_changes is 1 if `random.state` differs afterwards. programs_built is the count of programs that the build produces from the second probe: the interface of a job gives a job no way to draw, so the build of the second probe fails
 - Expected: random_state_changes = 0; computed F1.py
-- Expected: numbers_drawn_by_jobs = 0; computed F1.py
+- Expected: programs_built = 0; computed F1.py
 
 ### Case 71: a timer of the forging time
 
@@ -1109,47 +1226,251 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 - Expected: forging_ticks = 200 ticks; GDD §19.4
 - Expected: end_tick = 205; computed F1.py
 
-### Case 72: two runs of the same match
+### Case 72: runs of the same match on three machines
 
 - Rules: F-TICK.031
 - Start: `random.state` = 1234567; the probes of cases 54 and 67 and a probe that applies the commands of case 47. The simulation is built without the standard library, so that no probe can read a clock, a file or a random source of the operating system
-- Action: 100 ticks are computed twice from the same start with the same commands, the second time on another machine of the automated build. state_differences is the count of ticks after which a bit of a state value differs between the two runs
+- Action: 100 ticks are computed from the same start with the same commands once on each machine of the determinism test of §19.7: one machine with Windows, one with macOS and one with Linux. `A1-automated-build.md` states the machines; the test in code is completed when that file exists. state_differences is the count of ticks after which a bit of a state value differs between any two of the runs
 - Expected: state_differences = 0; computed F1.py
+
+### Case 73: a whole number one step below the largest whole number that F-FIX.020 does not limit
+
+- Rules: F-FIX.020
+- Start: the whole number 2147483646 and its negative
+- Action: each is converted to a fixed-point number. limited is 1 if the raw value is not the exact product
+- Expected: whole_number = 2147483646; computed F1.py
+- Expected: fixed_raw = 9223372028264841216; computed F1.py
+- Expected: negative_fixed_raw = -9223372028264841216; computed F1.py
+- Expected: limited = 0; computed F1.py
+
+### Case 74: the largest whole number that F-FIX.020 does not limit
+
+- Rules: F-FIX.020
+- Start: the whole number 2147483647 and its negative
+- Action: each is converted to a fixed-point number. limited is 1 if the raw value is not the exact product
+- Expected: whole_number = 2147483647; computed F1.py
+- Expected: fixed_raw = 9223372032559808512; computed F1.py
+- Expected: negative_fixed_raw = -9223372032559808512; computed F1.py
+- Expected: limited = 0; computed F1.py
+
+### Case 75: a whole number one step above the largest whole number that F-FIX.020 does not limit
+
+- Rules: F-FIX.020
+- Start: the whole number 2147483648 and its negative
+- Action: each is converted to a fixed-point number. limited is 1 if the raw value is not the exact product
+- Expected: whole_number = 2147483648; computed F1.py
+- Expected: fixed_raw = 9223372036854775807; computed F1.py
+- Expected: negative_fixed_raw = -9223372036854775807; computed F1.py
+- Expected: limited = 1; computed F1.py
+
+### Case 76: a parameter one step below the largest whole number
+
+- Rules: F-FIX.021
+- Start: a test parameter file in which `sim.tick.rate` has the decimal text "9223372036854775806"; a second file in which it has the text "-9223372036854775806"
+- Action: the build reads the parameter of each file as a whole number; the other checks of the build are left out
+- Expected: build_failures = 0; computed F1.py
+- Expected: build_failures_negative = 0; computed F1.py
+
+### Case 77: a parameter at the largest whole number
+
+- Rules: F-FIX.021
+- Start: the test parameter files of case 76 with the texts "9223372036854775807" and "-9223372036854775807"
+- Action: the build reads the parameter of each file as a whole number
+- Expected: build_failures = 0; computed F1.py
+- Expected: build_failures_negative = 0; computed F1.py
+
+### Case 78: a parameter one step above the largest whole number, and a decimal point in a count
+
+- Rules: F-FIX.021
+- Start: the test parameter files of case 76 with the texts "9223372036854775808" and "-9223372036854775808"; a third file in which `sim.tick.rate`, which F-TICK.003 uses as a count of ticks, has the text "20.5"
+- Action: the build reads the parameter of each file
+- Expected: build_failures = 1; computed F1.py
+- Expected: build_failures_negative = 1; computed F1.py
+- Expected: build_failures_of_decimal_point = 1; computed F1.py
+
+### Case 79: a rule cites a parameter without a value
+
+- Rules: F-FIX.022
+- Start: `params.toml` as it is, in which `sim.slow_update.interval` is marked `value_missing`; a program that holds F-TICK.027. Second start: the test parameter file of case 55
+- Action: the build builds the program with each file
+- Expected: build_failures = 1; computed F1.py
+- Expected: build_failures_with_value = 0; computed F1.py
+
+### Case 80: the whole cube root one step below 0
+
+- Rules: F-FIX.017
+- Start: the whole number −1
+- Action: the whole cube root
+- Expected: root = 0; computed F1.py
+
+### Case 81: the whole cube root of 0
+
+- Rules: F-FIX.017
+- Start: the whole number 0
+- Action: the whole cube root
+- Expected: root = 0; computed F1.py
+
+### Case 82: the whole cube root one step above 0
+
+- Rules: F-FIX.017
+- Start: the whole number 1, a charge of 1 blast cube
+- Action: the whole cube root
+- Expected: root = 1 cells; GDD §12.4
+
+### Case 83: whole cube roots at a cube of a whole number
+
+- Rules: F-FIX.017
+- Start: the whole numbers 342, 343 and 344, which are one step below, at and one step above the cube of 7; the whole number 100; the largest whole number
+- Action: the whole cube root of each
+- Expected: root_of_342 = 6; computed F1.py
+- Expected: root_of_343 = 7 cells; GDD §12.4
+- Expected: root_of_344 = 7; computed F1.py
+- Expected: root_of_100 = 4; computed F1.py
+- Expected: root_of_largest = 2097151; computed F1.py
+
+### Case 84: the stamp of a command of a client
+
+- Rules: F-TICK.033, F-TICK.005
+- Start: a match of 2 players; `sim.tick` = 5; `command.stored` is empty
+- Action: the server receives a command from the client of player 1; 3 ticks are computed. stamp and player_number are the numbers of the command in `command.stored`; tick_of_application is the tick number of the tick in whose `step_commands` the command is applied
+- Expected: stamp = 6; computed F1.py
+- Expected: player_number = 1; computed F1.py
+- Expected: tick_of_application = 6; computed F1.py
+
+### Case 85: commands that reach the server while a tick is computed
+
+- Rules: F-TICK.034, F-TICK.033
+- Start: `sim.tick` = 5; `command.stored` is empty. While the tick with the tick number 6 is computed, one command of the client of player 0 reaches the server during `step_commands` and one during `step_work`
+- Action: the ticks with the tick numbers 6 and 7 are computed. Each stamp is the stamp of the command in `command.stored`
+- Expected: stamp_of_command_during_step_commands = 7; computed F1.py
+- Expected: stamp_of_command_during_step_work = 7; computed F1.py
+- Expected: commands_applied_in_tick_6 = 0; computed F1.py
+- Expected: commands_applied_in_tick_7 = 2; computed F1.py
+
+### Case 86: two rules that follow each other
+
+- Rules: F-TICK.023
+- Start: the four probes of case 49; the probe F-FIX.004 states that it follows F-JOBS.001, and the probe F-JOBS.001 states that it follows F-FIX.004. Second start: the second run of case 49
+- Action: the build builds the program of each start
+- Expected: build_failures = 1; computed F1.py
+- Expected: build_failures_without_circle = 0; computed F1.py
+
+### Case 87: a multiplier of the random generator one step below its largest value
+
+- Rules: F-TICK.024
+- Start: a test parameter file in which `sim.random.first_multiplier` has the decimal text "18446744073709551614"
+- Action: the build reads the parameter
+- Expected: build_failures = 0; computed F1.py
+
+### Case 88: a multiplier of the random generator at its largest value
+
+- Rules: F-TICK.024
+- Start: a test parameter file in which `sim.random.first_multiplier` has the decimal text "18446744073709551615"
+- Action: the build reads the parameter
+- Expected: build_failures = 0; computed F1.py
+
+### Case 89: a multiplier of the random generator one step above its largest value
+
+- Rules: F-TICK.024
+- Start: a test parameter file in which `sim.random.first_multiplier` has the decimal text "18446744073709551616"; a second file in which `sim.random.state_offset` has the text "-1"
+- Action: the build reads the parameter
+- Expected: build_failures = 1; computed F1.py
+- Expected: build_failures_negative = 1; computed F1.py
+
+### Case 90: a parameter one step below 1
+
+- Rules: F-TICK.035
+- Start: four test parameter files; in each, one of these entries is 0: `sim.slow_update.interval`, `sim.tick.rate`, `soil.slide.tick_count_max`, `sim.job.region_size`. In each file, `sim.slow_update.interval` and `soil.slide.tick_count_max` otherwise have the values of cases 55 and 59
+- Action: the build builds the program with each file; build_failures belongs to the file in which `sim.slow_update.interval` is 0
+- Expected: build_failures = 1; computed F1.py
+- Expected: build_failures_of_tick_rate = 1; computed F1.py
+- Expected: build_failures_of_slide_limit = 1; computed F1.py
+- Expected: build_failures_of_region_size = 1; computed F1.py
+
+### Case 91: the update interval at 1
+
+- Rules: F-TICK.035, F-TICK.027
+- Start: the test parameter file of case 55 with `sim.slow_update.interval` = 1 tick; `sim.tick` = 0; the probe of case 55
+- Action: the build builds the program; 20 ticks are computed
+- Expected: build_failures = 0; computed F1.py
+- Expected: update_ticks_in_ticks_1_to_20 = 20; computed F1.py
+
+### Case 92: the update interval one step above 1
+
+- Rules: F-TICK.035, F-TICK.027
+- Start: the test parameter file of case 55 with `sim.slow_update.interval` = 2 ticks; `sim.tick` = 0; the probe of case 55
+- Action: the build builds the program; 20 ticks are computed
+- Expected: build_failures = 0; computed F1.py
+- Expected: update_ticks_in_ticks_1_to_20 = 10; computed F1.py
+
+### Case 93: draws of a fraction
+
+- Rules: F-TICK.036, F-TICK.024
+- Start: `random.state` = 1234567. Second start: `random.state` = 0. Third start: `random.state` = 18446744073709551615
+- Action: three draws of a fraction from the first start; one from the second; one from the third. fractions_not_below_one is the count of the first draws of the three starts whose result is not below the fixed-point number 1
+- Expected: fraction_1_raw = 1503580183; computed F1.py
+- Expected: fraction_2_raw = 745795716; computed F1.py
+- Expected: fraction_3_raw = 2285812965; computed F1.py
+- Expected: random.state = 15755400384261278406; computed F1.py
+- Expected: fraction_from_state_0_raw = 3793791033; computed F1.py
+- Expected: fractions_not_below_one = 0; computed F1.py
+
+### Case 94: timers of 0 ticks and of 1 tick
+
+- Rules: F-TICK.032
+- Start: a probe in `step_work` owns four timers and records the tick number in which each ends. A probe in `step_behaviour` starts a timer of 0 ticks and a timer of 1 tick in the tick with the tick number 5. A probe in `step_combat` starts a timer of 0 ticks and a timer of 1 tick in the same tick, after the probe that owns the timers was evaluated
+- Action: 3 ticks are computed, the ticks with the tick numbers 5, 6 and 7
+- Expected: end_tick_of_0_ticks = 5; computed F1.py
+- Expected: end_tick_of_1_tick = 6; computed F1.py
+- Expected: end_tick_of_0_ticks_started_after_owner = 6; computed F1.py
+- Expected: end_tick_of_1_tick_started_after_owner = 6; computed F1.py
+
+### Case 95: a job reads what an earlier step of the same tick changed
+
+- Rules: F-JOBS.003
+- Start: the map of case 67 with the whole number 0 in every cell. A probe in `step_work` adds 5 to the first cell of region 0. A parallel probe in `step_water` copies the number of each cell into a second number of the same cell
+- Action: one tick is computed. value_read_by_job is the second number of the first cell of region 0
+- Expected: value_read_by_job = 5; computed F1.py
 
 ## 10. Questions for the owner
 
 - Q-F1-001 (written for the recommended option)
 - Q-F1-002 (written for the recommended option)
 - Q-F1-003 (written for the recommended option)
+- Q-F1-004 (written for the recommended option)
+- Q-F1-005 (written for the recommended option)
 
 ## 11. Choices of the specification
 
 | Choice | Rule | Why a player cannot see or use the difference |
 |---|---|---|
 | A whole number has 64 bits, and a fixed-point number has 32 bits after the point. §19.4 names 1/65,536, which is 16 bits, as an example | F-FIX.001, F-FIX.002 | The smallest unit is below one billionth of a cell, of a resource or of a hit point. A player sees whole resources, whole hit points and positions on a screen, so no number that a player reads differs. The largest fixed-point number is above 2 billion, more than any amount a player can hold: the largest deposit is 1,280 cubes (case 33) |
-| A result beyond the largest or smallest number is replaced by that limit | F-FIX.001, F-FIX.003, F-FIX.005, F-FIX.007 | No quantity of a match reaches 2 billion. A cost that reaches the limit is above every stock a player can hold, so the purchase fails with or without the limit |
-| The default rounding goes to the nearest number, and a tie goes away from 0 | F-FIX.004, F-FIX.005, F-FIX.006 | One rounding moves a result by at most half a smallest unit. The rounding is the same for a value and for its negative, so a movement toward lower coordinates and one toward higher coordinates are rounded alike and no side of the map is favoured |
+| A result beyond the largest or smallest number is replaced by that limit, after each single operation | F-FIX.018, F-FIX.003, F-FIX.005, F-FIX.019, F-FIX.020 | No quantity of a match reaches 2 billion. A cost that reaches the limit is above every stock a player can hold, so the purchase fails with or without the limit |
+| A whole number is converted to a fixed-point number before it is added to one, subtracted or compared with one | F-FIX.002, F-FIX.003 | The two readings differ only for a whole number above 2 billion, which no quantity of a match reaches |
+| The default rounding goes to the nearest number, and a tie goes away from 0 | F-FIX.004, F-FIX.019, F-FIX.005, F-FIX.006 | One rounding moves a result by at most half a smallest unit. The rounding is the same for a value and for its negative, so a movement toward lower coordinates and one toward higher coordinates are rounded alike and no side of the map is favoured |
 | A division by 0 gives the largest number, the smallest number or 0 | F-FIX.006, F-FIX.008 | No formula of the GDD divides by a quantity that can be 0 in a match; the rule only keeps two programs equal if a later rule has a defect |
-| Decimal text that the format cannot hold exactly is rounded to the nearest fixed-point number; text beyond the limits stops the build | F-FIX.009, F-FIX.010 | The converted value differs from the text by at most half a smallest unit. A failed build never reaches a player |
+| A parameter whose decimal text holds a decimal point is a fixed-point number, and every other parameter is a whole number; a percentage is always a fixed-point ratio. Decimal text that the format cannot hold exactly is rounded to the nearest fixed-point number; a value beyond the limits, a missing value and a fraction in a count stop the build | F-FIX.009, F-FIX.010, F-FIX.021, F-FIX.022 | A whole number and the fixed-point number of the same value give the same result in every sum, product and quotient. The converted value differs from the text by at most half a smallest unit. A failed build never reaches a player |
 | The method of the exponential and of the natural logarithm: the working unit, the count of terms, the order of the operations | F-FIX.011, F-FIX.012, F-FIX.013 | Any method with the error of F-FIX.015 and F-FIX.016 gives results that differ by at most a few smallest units, below anything a player reads. The method is fixed so that all machines give the same bits |
 | The square root is rounded down; the square root of a number below 0 is 0; the natural logarithm of 0 or of a number below 0 is the smallest fixed-point number | F-FIX.013, F-FIX.014 | The rounding moves a result by less than one smallest unit. No formula of the GDD takes the root of a number below 0 or the logarithm of a number that is not above 0: §4.2 and §8.8 take the logarithm of 1 plus a quantity that is not below 0 |
 | The error bounds of the exponential and of the natural logarithm | F-FIX.015, F-FIX.016 | The bounds are below anything a player reads; they state what a later rule can rely on |
-| A duration that is not a whole count of ticks is rounded up | F-TICK.003 | The timer is longer than the stated duration by less than one tick, 0.05 s at the provisional tick rate |
-| A rate is divided by the tick rate and rounded once; a rate per minute is divided in one division | F-TICK.004, F-TICK.028 | One rounding moves the amount of a tick by at most half a smallest unit. Over a match of 3 hours, 216,000 ticks, the sum differs from the exact amount by at most 0.00003 units |
-| A timer of c ticks that starts in tick n ends in tick n plus c | F-TICK.032 | Another convention moves every timer by one tick, 0.05 s |
-| The arrival number is counted for each player, starts at 0, and belongs to the ledger, so that a rewind does not lower it | F-TICK.005, F-TICK.006 | A player never sees the number. It decides only the order of two commands of one player in one tick, which is the order in which the player gave them |
-| A command whose stamp is not above the count of ticks is rejected | F-TICK.007 | The server sets the stamp and sets it above the count of ticks; the case arises only from a defect of the server or from a changed recording |
+| A duration of parameters that is not a whole count of ticks is rounded up; a duration that a rule computed is rounded to the nearest count of ticks | F-TICK.003 | Either rounding moves the end of a timer by less than one tick, 0.05 s at the provisional tick rate. A computed duration differs from its exact value by a few smallest units; rounded up, a computed duration of exactly 6 ticks would last 7 ticks whenever its fixed-point number lies above the exact value (case 35) |
+| A rate is divided by the tick rate and rounded once; a rate per minute and a rate in percent are divided in one division | F-TICK.004, F-TICK.028 | One rounding moves the amount of a tick by at most half a smallest unit. Over a match of 3 hours, 216,000 ticks, the sum differs from the exact amount by at most 0.00003 units |
+| A timer of c ticks that starts in tick n ends in tick n plus c; a timer of 0 ticks that starts after its rule was evaluated ends in the next tick | F-TICK.032 | Another convention moves a timer by one tick, 0.05 s |
+| The arrival number is counted for each player, starts at 0, and belongs to the ledger, so that a rewind does not lower it. The stored commands belong to the ledger | F-TICK.005, F-TICK.006 | A player never sees the number. It decides only the order of two commands of one player in one tick, which is the order in which the player gave them. §19.5 states that the server keeps the commands for the whole match and that a rewind discards the commands after its tick, so a snapshot does not hold them |
+| The server stamps a command of a client with the next tick, and it receives commands only between two ticks | F-TICK.033, F-TICK.034 | §19.6 states that a command takes effect one round trip after the player gives it. The next tick is the earliest tick in which the command can be applied; a command that reaches the server during a tick waits less than one tick, 0.05 s |
+| A command of a match recording whose stamp is not above the count of ticks, or whose player number the match does not have, is rejected | F-TICK.007 | A recording that the server wrote holds no such command (F-TICK.033); the case arises only from a changed recording |
 | The twelve steps of a tick and their order | F-TICK.009, F-TICK.010, F-TICK.011, F-TICK.012, F-TICK.013, F-TICK.014, F-TICK.015, F-TICK.016, F-TICK.017, F-TICK.018, F-TICK.019, F-TICK.020, F-TICK.021, F-TICK.022 | Another order moves an effect to the next tick at most, 0.05 s at the provisional tick rate. A rule file whose rule needs a result within the same tick places the rule in a later step |
-| Within one step, rules are evaluated in the order of their identifiers unless a rule names the rule it follows | F-TICK.023 | The order within a step moves an effect by less than one tick. A rule file whose rules depend on each other within a step states their order |
-| The random generator: one addition, two multiplications and three shifts on 64 bits. It is the generator SplitMix64, and its constants were compared with the source text of its author (https://prng.di.unimi.it/splitmix64.c); a draw below n multiplies and keeps the upper bits | F-TICK.024, F-TICK.025 | A player sees only outcomes that look random. With a draw below n, one result is more likely than another by less than n divided by 2 to the power 64 |
+| Within one step, rules are evaluated in the order of their identifiers, and the followers of a rule directly after it | F-TICK.023 | The order within a step moves an effect by less than one tick. A rule file whose rules depend on each other within a step states their order |
+| The random generator: one addition, two multiplications and three shifts on 64 bits. It is the generator SplitMix64, and its constants were compared with the source text of its author (https://prng.di.unimi.it/splitmix64.c); a draw below n multiplies and keeps the upper bits, and a draw of a fraction keeps the upper 32 bits | F-TICK.024, F-TICK.025, F-TICK.036 | A player sees only outcomes that look random. With a draw below n, one result is more likely than another by less than n divided by 2 to the power 64 |
 | Every rule draws from one generator, in the order in which the rules are evaluated | F-TICK.026 | Another fixed order gives other random numbers of the same kind |
 | Update ticks are the ticks whose number is a whole multiple of the interval, and water flow and terrain settling update in the same ticks | F-TICK.027 | Another phase moves every update by less than one interval and changes no speed in game time |
-| The limit of soil slides holds in every tick, whether or not it is an update tick | F-TICK.029 | §19.4 states the limit per tick. The reading in which slides are processed in update ticks only is slower by the factor of the interval; which reading the measurement of `PP2-01` supports is recorded with Q-F1-003 |
-| The speed requirement holds for every run of the length of the snapshot interval | F-TICK.030 | The requirement is about the time of computing, which a player notices only as the delay of a rewind; §19.4 states that delay for a replay of 10 s |
-| Regions are squares of 32 cells, numbered row by row | F-JOBS.001, F-JOBS.002 | F-JOBS.003 makes the result of a job independent of the bounds of the regions, so the size and the numbering change only the time of computing |
-| A job reads the state as it is when the jobs of its rule start. §19.4 writes "the state of the previous tick" | F-JOBS.003 | The two readings differ only for a value that an earlier step of the same tick changed, and then by one tick, 0.05 s. Reading the state from before the jobs needs no second copy of the whole state |
+| The tick rate, the update interval, the limit of soil slides and the region size are 1 or more; a lower value stops the build | F-TICK.035 | A failed build never reaches a player |
+| The speed requirement holds for every window of the length of the snapshot interval | F-TICK.030 | The requirement is about the time of computing, which a player notices only as the delay of a rewind; §19.4 states that delay for a replay of 10 s |
+| Regions are squares of 32 cells, numbered row by row | F-JOBS.001, F-JOBS.002 | F-JOBS.003 and F-JOBS.004 make the result of a parallel rule independent of the bounds of the regions, so the size and the numbering change only the time of computing |
+| A job goes through its cells row by row, and the reports of all jobs are ordered by the cell of each report | F-JOBS.003, F-JOBS.004, F-JOBS.007 | The order of the reports is then the same for every region size and every thread count. Another fixed order changes only which of two reports of one tick is applied first |
 | A job makes no draw | F-JOBS.006 | A rule that needs random numbers for parallel work draws them before its jobs start; the outcomes look the same to a player |
 
 ## 12. Change history
 
 - Version 1, 2026-12-09: first version, task `PP1-01a`.
+- Version 2, 2026-12-09: corrected after the reviews `docs/tasks/PP1-01b-review.md` and `docs/tasks/PP1-01c-review.md`, task `PP1-01d`. New rules F-FIX.017 to F-FIX.022, F-TICK.033 to F-TICK.036 and F-JOBS.007; new state value `command.stored`; new questions Q-F1-004 and Q-F1-005; cases 73 to 95.

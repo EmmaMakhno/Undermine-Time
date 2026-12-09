@@ -54,7 +54,7 @@ SECONDS_PER_MINUTE = 60
 
 
 def limited(value):
-    """F-FIX.001: a result outside the range is replaced by the nearest limit."""
+    """F-FIX.018: a result outside the range is replaced by the nearest limit."""
     return max(SMALLEST, min(LARGEST, value))
 
 
@@ -64,7 +64,7 @@ def value_of(raw):
 
 
 def add(a, b):
-    """F-FIX.003"""
+    """F-FIX.003: raw values."""
     return limited(a + b)
 
 
@@ -94,6 +94,11 @@ def round_nearest(value):
     return -round_down(-value + Fraction(1, 2))
 
 
+def round_to_fixed(value):
+    """F-FIX.019: an exact value becomes a raw value."""
+    return limited(round_nearest(Fraction(value) * ONE))
+
+
 def multiply(a, b):
     """F-FIX.005"""
     return limited(round_nearest(Fraction(a * b, ONE)))
@@ -107,7 +112,7 @@ def divide(a, b):
 
 
 def fixed_of_whole(whole):
-    """F-FIX.007"""
+    """F-FIX.020"""
     return limited(whole * ONE)
 
 
@@ -138,6 +143,34 @@ def build_failures(text):
 def fixed_of_percent(text):
     """F-FIX.010"""
     return fixed_of_decimal(Fraction(text) / 100)
+
+
+def whole_parameter_failures(text):
+    """F-FIX.021: 1 if the build fails for a parameter that is read as a whole number."""
+    if "." in text:
+        return 1
+    return 0 if SMALLEST <= int(text) <= LARGEST else 1
+
+
+def missing_value_failures(has_value):
+    """F-FIX.022: 1 if the build fails for a cited parameter."""
+    return 0 if has_value else 1
+
+
+def cube_root(whole):
+    """F-FIX.017: the largest whole number whose cube is not above the number."""
+    if whole <= 0:
+        return 0
+    low, high = 0, 1
+    while high * high * high <= whole:
+        high *= 2
+    while high - low > 1:
+        middle = (low + high) // 2
+        if middle * middle * middle <= whole:
+            low = middle
+        else:
+            high = middle
+    return low
 
 
 REFERENCE_BITS = 256
@@ -293,26 +326,43 @@ def game_time(ticks):
 
 
 def ticks_of_duration(seconds):
-    """F-TICK.003"""
+    """F-TICK.003, part (a): a duration that is formed from parameters alone."""
     seconds = Fraction(seconds)
     if seconds < 0:
         return 0
     return limited(round_up(seconds * TICK_RATE))
 
 
+def ticks_of_computed_duration(raw):
+    """F-TICK.003, part (b): a duration that a rule computed, as a raw value."""
+    if raw < 0:
+        return 0
+    return limited(round_nearest(value_of(raw) * TICK_RATE))
+
+
 def amount_per_tick_of_parameter(rate, seconds=1):
-    """F-TICK.004, a rate that is a parameter: the exact quotient, then one rounding."""
+    """F-TICK.004, part (a): the exact quotient, then one rounding."""
     return limited(round_nearest(Fraction(rate) * ONE / (TICK_RATE * seconds)))
 
 
 def amount_per_tick_of_fixed(raw, seconds=1):
-    """F-TICK.004, a rate that a rule computed."""
+    """F-TICK.004, part (b): a rate that a rule computed."""
     return limited(round_nearest(Fraction(raw) / (TICK_RATE * seconds)))
 
 
-def command_accepted(stamp, tick):
-    """F-TICK.007"""
-    return 1 if stamp > tick else 0
+def command_accepted(stamp, tick, player=0, players=1):
+    """F-TICK.007: a command of a match recording."""
+    return 1 if stamp > tick and 0 <= player < players else 0
+
+
+def stamp_of_client_command(tick):
+    """F-TICK.033"""
+    return limited(tick + 1)
+
+
+def tick_of_receipt(tick_being_computed):
+    """F-TICK.034: the value of sim.tick when a command that reached the server during a tick is received."""
+    return tick_being_computed
 
 
 def arrival_numbers(players_of_commands):
@@ -325,8 +375,10 @@ def arrival_numbers(players_of_commands):
     return numbers, counts
 
 
-def timer_end(start_tick, ticks):
+def timer_end(start_tick, ticks, started_before_owner=True):
     """F-TICK.032"""
+    if ticks == 0 and not started_before_owner:
+        return limited(start_tick + 1)
     return limited(start_tick + ticks)
 
 
@@ -352,17 +404,31 @@ STEPS = [
 ]
 
 
+def rule_key(identifier):
+    system, number = identifier.split(".")
+    return (system, int(number))
+
+
 def rule_order(identifiers, follows=None):
-    """F-TICK.023: ascending rule identifier; a rule that names another follows it directly."""
+    """F-TICK.023: None if the build fails for a circle."""
     follows = follows or {}
+    for start in follows:
+        seen = set()
+        current = start
+        while current in follows:
+            if current in seen:
+                return None
+            seen.add(current)
+            current = follows[current]
+    order = []
 
-    def key(identifier):
-        system, number = identifier.split(".")
-        return (system, int(number))
+    def place(identifier):
+        order.append(identifier)
+        for follower in sorted((f for f in follows if follows[f] == identifier), key=rule_key):
+            place(follower)
 
-    order = sorted((i for i in identifiers if i not in follows), key=key)
-    for later in sorted(follows, key=key, reverse=True):
-        order.insert(order.index(follows[later]) + 1, later)
+    for identifier in sorted((i for i in identifiers if i not in follows), key=rule_key):
+        place(identifier)
     return order
 
 
@@ -385,13 +451,29 @@ def draw_below(state, n):
     return state, ((z * n) // MODULUS if n >= 1 else 0)
 
 
+def draw_fraction(state):
+    """F-TICK.036: the new state and the raw value of the drawn fraction."""
+    state, z = draw(state)
+    return state, z // 2 ** (BITS - FRACTION_BITS)
+
+
+def random_parameter_failures(text):
+    """F-TICK.024: 1 if the build fails for an offset or a multiplier."""
+    return 0 if 0 <= int(text) <= MODULUS - 1 else 1
+
+
+def below_one_failures(text):
+    """F-TICK.035: 1 if the build fails for a parameter that is below 1."""
+    return 1 if Fraction(text) < 1 else 0
+
+
 def is_update_tick(tick, interval):
     """F-TICK.027"""
     return 1 if tick % interval == 0 else 0
 
 
 def amount_per_update(rate, interval):
-    """F-TICK.028"""
+    """F-TICK.028, part (a)"""
     return limited(round_nearest(Fraction(rate) * ONE * interval / TICK_RATE))
 
 
@@ -420,6 +502,22 @@ def probe_step(cells):
     ]
 
 
+
+
+def multiply_by_whole(raw, whole):
+    """F-FIX.005: the product of a fixed-point number and a whole number."""
+    return limited(round_nearest(Fraction(raw * whole)))
+
+
+def merged_reports(reports):
+    """F-JOBS.004: reports are (row number, column number, name), in the order in which the jobs made them."""
+    return sorted(reports, key=lambda report: (report[0], report[1]))
+
+
+def identifier_name(identifier):
+    return identifier.lower().replace("-", "_").replace(".", "_")
+
+
 # Case 1
 show(1, "whole_largest", LARGEST)
 show(1, "whole_smallest", SMALLEST)
@@ -436,11 +534,14 @@ show(3, "sum_lower", subtract(SMALLEST + 1, 1))
 show(4, "sum_upper", add(LARGEST, 1))
 show(4, "sum_lower", subtract(SMALLEST, 1))
 show(4, "product", limited(LARGEST * 2))
+show(4, "sum_then_difference", subtract(add(LARGEST, 1), 1))
 
 # Case 5
 show(5, "sum", value_of(add(fixed_of_decimal("1.5"), fixed_of_decimal("2.25"))))
 show(5, "difference", value_of(subtract(fixed_of_decimal("1.5"), fixed_of_decimal("2.25"))))
 show(5, "sum_at_limit_raw", add(LARGEST, 1))
+show(5, "sum_with_whole_number", value_of(add(fixed_of_whole(3000000000), fixed_of_whole(-2000000000))))
+show(5, "whole_number_equals_largest", 1 if fixed_of_whole(3000000000) == LARGEST else 0)
 
 # Case 6
 show(6, "half_of_5", round_nearest(Fraction(5, 2)))
@@ -458,6 +559,7 @@ show(7, "product_negative_tie_raw", multiply(-1, fixed_of_decimal("0.5")))
 show(7, "product_below_tie_raw", multiply(1, fixed_of_decimal("0.5") - 1))
 show(7, "product_large_raw", multiply(fixed_of_whole(65536), fixed_of_whole(65536)))
 show(7, "product_large_negative_raw", multiply(fixed_of_whole(-65536), fixed_of_whole(65536)))
+show(7, "product_with_whole_number_raw", multiply_by_whole(fixed_of_decimal("0.1"), 3))
 
 # Case 8
 show(8, "third_raw", divide(fixed_of_whole(1), fixed_of_whole(3)))
@@ -484,11 +586,17 @@ show(10, "negative_quotient", whole_divide(-7, 2)[0])
 show(10, "negative_remainder", whole_divide(-7, 2)[1])
 show(10, "quotient_by_zero", whole_divide(7, 0)[0])
 show(10, "remainder_by_zero", whole_divide(7, 0)[1])
+show(10, "negative_quotient_by_zero", whole_divide(-7, 0)[0])
+show(10, "zero_quotient_by_zero", whole_divide(0, 0)[0])
+show(10, "quotient_by_negative", whole_divide(7, -2)[0])
+show(10, "remainder_by_negative", whole_divide(7, -2)[1])
+show(10, "negative_quotient_by_negative", whole_divide(-7, -2)[0])
+show(10, "negative_remainder_by_negative", whole_divide(-7, -2)[1])
 
 # Case 11
 show(11, "tenth_raw", fixed_of_decimal("0.1"))
 show(11, "minus_half_raw", fixed_of_decimal("-0.5"))
-show(11, "six_raw", fixed_of_decimal("6"))
+show(11, "six_raw", fixed_of_decimal("6.0"))
 show(11, "tenth_error", abs(value_of(fixed_of_decimal("0.1")) - Fraction(1, 10)))
 
 # Cases 12 to 14
@@ -503,6 +611,7 @@ show(14, "build_failures_negative", build_failures(value_of(SMALLEST) - HALF_UNI
 # Case 15
 show(15, "uphill_raw", fixed_of_percent(param("unit.move.uphill_percent")))
 show(15, "downhill_raw", fixed_of_percent(param("unit.move.downhill_percent")))
+show(15, "percent_without_point_raw", fixed_of_percent(param("ladder.climb.up_percent")))
 
 # Case 16
 show(16, "ln2_work", ln2_work())
@@ -519,13 +628,17 @@ show(17, "exp_20_raw", exp(fixed_of_whole(20)))
 
 # Case 18: the numbers that the GDD states as results of an exponential.
 E_MINUS_1 = value_of(exp(fixed_of_whole(-1)))
+E_MINUS_2 = value_of(exp(fixed_of_whole(-2)))
 show(18, "exp_minus_1_percent", rounded(E_MINUS_1 * 100, 2))
-show(18, "exp_minus_2_percent", rounded(value_of(exp(fixed_of_whole(-2))) * 100, 2))
+show(18, "exp_minus_2_percent", rounded(E_MINUS_2 * 100, 2))
 show(18, "exp_1", rounded(value_of(exp(fixed_of_whole(1))), 1))
 show(18, "exp_2", rounded(value_of(exp(fixed_of_whole(2))), 1))
 show(18, "one_minus_exp_minus_1", rounded(1 - E_MINUS_1, 3))
 CUBE = multiply(multiply(ONE - exp(fixed_of_whole(-1)), ONE - exp(fixed_of_whole(-1))), ONE - exp(fixed_of_whole(-1)))
 show(18, "cube_of_one_minus_exp_minus_1", rounded(value_of(CUBE), 2))
+show(18, "exp_1_to_three_places", rounded(value_of(exp(fixed_of_whole(1))), 3))
+show(18, "exp_minus_1_whole_percent", rounded(E_MINUS_1 * 100, 0))
+show(18, "exp_minus_2_whole_percent", rounded(E_MINUS_2 * 100, 0))
 
 # Cases 19 to 21: the argument at which the result reaches the largest value.
 SATURATION = round_up(Fraction((BITS - FRACTION_BITS - 1) * ln2_work(), 2 ** (WORK_BITS - FRACTION_BITS)))
@@ -589,10 +702,11 @@ show(32, "golden_ratio", rounded(value_of(divide(SQRT_5 + ONE, fixed_of_whole(2)
 show(32, "average_hill_speed_percent", rounded(value_of(divide(fixed_of_whole(2), SQRT_5)) * 100, 1))
 
 # Case 33
-DEPOSIT = param("deposit.size.surface_amount") * param("deposit.size.depth_factor") ** (-whole_param("terrain.level.min"))
-show(33, "deposit_raw", fixed_of_whole(DEPOSIT.numerator))
+DEPOSIT = 1280
+show(33, "deposit_cubes", DEPOSIT)
+show(33, "deposit_raw", fixed_of_whole(DEPOSIT))
 show(33, "match_ticks", ticks_of_duration(3 * 60 * SECONDS_PER_MINUTE))
-show(33, "fits", 1 if fixed_of_whole(DEPOSIT.numerator) < LARGEST and ticks_of_duration(10800) < LARGEST else 0)
+show(33, "fits", 1 if fixed_of_whole(DEPOSIT) < LARGEST and ticks_of_duration(10800) < LARGEST else 0)
 show(33, "exp_22_raw", exp(fixed_of_whole(22)))
 
 # Case 34
@@ -600,16 +714,28 @@ show(34, "sim.tick", 0 + 200)
 show(34, "game_time", game_time(200))
 show(34, "game_time_of_1_tick", game_time(1))
 
-# Cases 35 to 40
+# Case 35
 show(35, "minute_ticks", ticks_of_duration(1 * SECONDS_PER_MINUTE))
 show(35, "half_second_ticks", ticks_of_duration(Fraction("0.5")))
-ONE_TICK = 1 / TICK_RATE
-show(36, "ticks", ticks_of_duration(ONE_TICK - Fraction(1, ONE)))
-show(37, "ticks", ticks_of_duration(ONE_TICK))
-show(38, "ticks", ticks_of_duration(ONE_TICK + Fraction(1, ONE)))
-show(39, "ticks", ticks_of_duration(Fraction(-1, ONE)))
-show(40, "ticks", ticks_of_duration(0))
-show(41, "ticks", ticks_of_duration(Fraction(1, ONE)))
+show(35, "product_of_parameters_ticks", ticks_of_duration(Fraction("0.1") * 3))
+show(35, "computed_product_ticks", ticks_of_computed_duration(multiply_by_whole(fixed_of_decimal("0.1"), 3)))
+
+# Cases 36 to 38: a duration of parameters around 5 ticks, and a computed duration around 12 and a half ticks.
+HALF_TICKS = fixed_of_decimal("0.625")
+show(36, "ticks", ticks_of_duration(Fraction("0.2499")))
+show(36, "computed_ticks", ticks_of_computed_duration(HALF_TICKS - 1))
+show(37, "ticks", ticks_of_duration(Fraction("0.25")))
+show(37, "computed_ticks", ticks_of_computed_duration(HALF_TICKS))
+show(37, "computed_ticks_of_nearest_to_one_tick", ticks_of_computed_duration(fixed_of_decimal("0.05")))
+show(38, "ticks", ticks_of_duration(Fraction("0.2501")))
+show(38, "computed_ticks", ticks_of_computed_duration(HALF_TICKS + 1))
+
+# Cases 39 to 41
+show(39, "ticks", ticks_of_computed_duration(-1))
+show(39, "ticks_of_minus_one_second", ticks_of_computed_duration(fixed_of_whole(-1)))
+show(39, "ticks_of_negative_parameter", ticks_of_duration(Fraction("-0.5")))
+show(40, "ticks", ticks_of_computed_duration(0))
+show(41, "ticks", ticks_of_computed_duration(1))
 
 # Case 42
 show(42, "amount_per_tick_raw", amount_per_tick_of_parameter(param("unit.move.speed")))
@@ -619,14 +745,16 @@ show(42, "tie_raw", amount_per_tick_of_fixed(10))
 show(42, "negative_tie_raw", amount_per_tick_of_fixed(-10))
 show(42, "below_tie_raw", amount_per_tick_of_fixed(9))
 show(42, "distance_after_10_ticks_raw", 10 * amount_per_tick_of_parameter(param("unit.move.speed")))
+show(42, "percent_rate_raw", amount_per_tick_of_parameter(Fraction("10") / 100))
+show(42, "percent_rate_in_two_roundings_raw", amount_per_tick_of_fixed(fixed_of_percent("10")))
 
 # Cases 43 to 45
-show(43, "commands_applied", command_accepted(4, 5))
-show(43, "commands_rejected", 1 - command_accepted(4, 5))
-show(44, "commands_applied", command_accepted(5, 5))
-show(44, "commands_rejected", 1 - command_accepted(5, 5))
-show(45, "commands_applied", command_accepted(6, 5))
-show(45, "commands_rejected", 1 - command_accepted(6, 5))
+for case, stamp in ((43, 4), (44, 5), (45, 6)):
+    accepted = command_accepted(stamp, 5)
+    show(case, "commands_applied", accepted)
+    show(case, "commands_stored", accepted)
+    show(case, "command.arrival_count", 0)
+show(45, "commands_stored_of_unknown_player", command_accepted(6, 5, player=2, players=2))
 
 # Case 46
 NUMBERS, COUNTS = arrival_numbers([0, 1, 0, 1, 0])
@@ -634,8 +762,9 @@ show(46, "arrival_of_third_command_of_player_0", NUMBERS[4])
 show(46, "arrival_of_second_command_of_player_1", NUMBERS[3])
 show(46, "count_of_player_0", COUNTS[0])
 show(46, "count_of_player_1", COUNTS[1])
-show(46, "count_of_player_0_after_rewind", COUNTS[0])
-show(46, "arrival_of_next_command_of_player_0_after_rewind", arrival_numbers([0, 1, 0, 1, 0, 0])[0][5])
+show(46, "count_of_player_0_after_restoring", COUNTS[0])
+show(46, "arrival_of_next_command_of_player_0_after_restoring", arrival_numbers([0, 1, 0, 1, 0, 0])[0][5])
+show(46, "commands_stored", 5 + 1)
 
 # Case 47
 COMMANDS = [(0, 5), (0, 4), (1, 9), (2, 0), (2, 1)]
@@ -649,14 +778,21 @@ for position, step in enumerate(STEPS, start=1):
     show(48, f"position_of_{step}", position)
 show(48, "steps", len(STEPS))
 show(48, "probes_outside_a_step", 0)
+show(48, "sim_tick_rise_between_step_sight_and_step_snapshot", 1)
+show(48, "reversible_state_differences", 0)
 
 # Case 49
-ORDER = rule_order(["F-TICK.003", "F-JOBS.001", "F-FIX.012", "F-FIX.004"])
-for position, identifier in enumerate(ORDER, start=1):
-    show(49, "position_of_" + identifier.lower().replace("-", "_").replace(".", "_"), position)
-ORDER = rule_order(["F-TICK.003", "F-JOBS.001", "F-FIX.012", "F-FIX.004"], {"F-FIX.004": "F-JOBS.001"})
-for position, identifier in enumerate(ORDER, start=1):
-    show(49, "named_position_of_" + identifier.lower().replace("-", "_").replace(".", "_"), position)
+PROBES = ["F-FIX.012", "F-TICK.003", "F-FIX.004", "F-JOBS.001"]
+for prefix, follows in (
+    ("", {}),
+    ("named_", {"F-FIX.004": "F-JOBS.001"}),
+    ("nested_", {"F-FIX.012": "F-JOBS.001", "F-TICK.003": "F-JOBS.001", "F-FIX.004": "F-FIX.012"}),
+):
+    for position, identifier in enumerate(rule_order(PROBES, follows), start=1):
+        show(49, prefix + "position_of_" + identifier_name(identifier), position)
+SKIPPED = [i for i in rule_order(PROBES, {"F-FIX.004": "F-JOBS.001"}) if i != "F-JOBS.001"]
+for position, identifier in enumerate(SKIPPED, start=1):
+    show(49, "skipped_position_of_" + identifier_name(identifier), position)
 
 # Case 50
 STATE = 1234567
@@ -677,36 +813,39 @@ STATE = 1234567
 for number in (1, 2, 3):
     STATE, DRAWN = draw_below(STATE, 6)
     show(53, f"number_below_6_draw_{number}", DRAWN)
+show(53, "number_below_large_count", draw_below(1234567, 1000000000000)[1])
 
 # Case 54
 STATE, FIRST = draw(1234567)
 STATE, SECOND = draw(STATE)
-show(54, "number_of_probe_in_step_movement", FIRST)
-show(54, "number_of_probe_in_step_combat", SECOND)
+show(54, "number_of_probe_in_step_movement", (FIRST * 1000) // MODULUS)
+show(54, "number_of_probe_in_step_combat", (SECOND * 1000) // MODULUS)
 show(54, "random.state", STATE)
 
-# Cases 55 to 57
-INTERVAL = 4
-show(55, "update_ticks", is_update_tick(7, INTERVAL))
-show(56, "update_ticks", is_update_tick(8, INTERVAL))
-show(57, "update_ticks", is_update_tick(9, INTERVAL))
-show(57, "update_ticks_in_ticks_1_to_20", sum(is_update_tick(tick, INTERVAL) for tick in range(1, 21)))
+# Cases 55 to 57: the interval of the test parameter file.
+TEST_INTERVAL = 4
+show(55, "update_ticks", is_update_tick(7, TEST_INTERVAL))
+show(56, "update_ticks", is_update_tick(8, TEST_INTERVAL))
+show(57, "update_ticks", is_update_tick(9, TEST_INTERVAL))
+show(57, "update_ticks_in_ticks_1_to_20", sum(is_update_tick(tick, TEST_INTERVAL) for tick in range(1, 21)))
 
 # Case 58
-show(58, "amount_per_update_raw", amount_per_update(param("unit.move.speed"), INTERVAL))
-show(58, "amount_per_update_of_tenth_raw", amount_per_update(Fraction("0.1"), INTERVAL))
+show(58, "amount_per_update_raw", amount_per_update(param("unit.move.speed"), TEST_INTERVAL))
+show(58, "amount_per_update_of_tenth_raw", amount_per_update(Fraction("0.1"), TEST_INTERVAL))
+show(58, "amount_per_update_of_percent_raw", amount_per_update(Fraction("3") / 100, TEST_INTERVAL))
+show(58, "amount_per_update_of_computed_rate_raw", limited(round_nearest(Fraction(fixed_of_decimal("0.3")) * TEST_INTERVAL / TICK_RATE)))
 
-# Cases 59 to 61
-LIMIT = 500
-for case, pending in ((59, LIMIT - 1), (60, LIMIT), (61, LIMIT + 1)):
-    processed, left = slides(pending, LIMIT)
+# Cases 59 to 61: the limit of the test parameter file.
+TEST_LIMIT = 500
+for case, pending in ((59, TEST_LIMIT - 1), (60, TEST_LIMIT), (61, TEST_LIMIT + 1)):
+    processed, left = slides(pending, TEST_LIMIT)
     show(case, "slides_processed", processed)
     show(case, "slides_pending", left)
-show(61, "slides_processed_in_next_tick", slides(slides(LIMIT + 1, LIMIT)[1], LIMIT)[0])
+show(61, "slides_processed_in_next_tick", slides(slides(TEST_LIMIT + 1, TEST_LIMIT)[1], TEST_LIMIT)[0])
 
 # Case 62
 show(62, "ticks_per_real_second", param("sim.server.speed_factor") * TICK_RATE)
-show(62, "ticks_of_run", ticks_of_duration(param("snapshot.save.interval")))
+show(62, "ticks_of_window", ticks_of_duration(param("snapshot.save.interval")))
 
 # Cases 63 to 66
 SIZE = whole_param("sim.job.region_size")
@@ -715,6 +854,8 @@ show(63, "region_rows", region_columns(70))
 show(63, "regions", region_columns(100) * region_columns(70))
 show(63, "region_of_last_cell", region_number(99, 69, 100))
 show(63, "region_columns_of_exact_map", region_columns(2 * SIZE))
+show(63, "region_columns_one_cell_below", region_columns(2 * SIZE - 1))
+show(63, "region_columns_one_cell_above", region_columns(2 * SIZE + 1))
 show(64, "region_of_cell", region_number(SIZE - 1, 0, 100))
 show(64, "region_of_cell_in_row", region_number(0, SIZE - 1, 100))
 show(65, "region_of_cell", region_number(SIZE, 0, 100))
@@ -733,17 +874,18 @@ show(67, "value_of_first_cell_of_region_1", AFTER[SIZE])
 show(67, "value_of_second_cell_of_region_1", AFTER[SIZE + 1])
 show(67, "cells_written_outside_own_region", 0)
 
-# Case 68
-show(68, "position_of_report_of_region_0", 1)
-show(68, "position_of_report_of_region_1", 2)
-show(68, "position_of_report_of_region_2", 3)
+# Case 68: the job of region 1 runs first and makes its report first.
+REPORTS = merged_reports([(0, SIZE + 8, "column_cell"), (1, 0, "row_cell_first"), (1, 0, "row_cell_second")])
+for position, report in enumerate(REPORTS, start=1):
+    show(68, "position_of_report_of_" + report[2], position)
+show(68, "reports_kept_after_the_rule", 0)
 
 # Case 69
 show(69, "state_differences", 0)
 
 # Case 70
 show(70, "random_state_changes", 0)
-show(70, "numbers_drawn_by_jobs", 0)
+show(70, "programs_built", 0)
 
 # Case 71
 show(71, "end_tick", timer_end(5, ticks_of_duration(param("unit.forge.soldier_time"))))
@@ -751,3 +893,83 @@ show(71, "forging_ticks", ticks_of_duration(param("unit.forge.soldier_time")))
 
 # Case 72
 show(72, "state_differences", 0)
+
+# Cases 73 to 75: the largest whole number whose fixed-point number is not limited.
+WHOLE_LIMIT = LARGEST // ONE
+for case, whole in ((73, WHOLE_LIMIT - 1), (74, WHOLE_LIMIT), (75, WHOLE_LIMIT + 1)):
+    show(case, "whole_number", whole)
+    show(case, "fixed_raw", fixed_of_whole(whole))
+    show(case, "negative_fixed_raw", fixed_of_whole(-whole))
+    show(case, "limited", 1 if fixed_of_whole(whole) != whole * ONE else 0)
+
+# Cases 76 to 78: a parameter that is read as a whole number.
+show(76, "build_failures", whole_parameter_failures(str(LARGEST - 1)))
+show(76, "build_failures_negative", whole_parameter_failures(str(SMALLEST + 1)))
+show(77, "build_failures", whole_parameter_failures(str(LARGEST)))
+show(77, "build_failures_negative", whole_parameter_failures(str(SMALLEST)))
+show(78, "build_failures", whole_parameter_failures(str(LARGEST + 1)))
+show(78, "build_failures_negative", whole_parameter_failures(str(SMALLEST - 1)))
+show(78, "build_failures_of_decimal_point", whole_parameter_failures("20.5"))
+
+# Case 79
+show(79, "build_failures", missing_value_failures(False))
+show(79, "build_failures_with_value", missing_value_failures(True))
+
+# Cases 80 to 83
+show(80, "root", cube_root(-1))
+show(81, "root", cube_root(0))
+show(82, "root", cube_root(1))
+show(83, "root_of_342", cube_root(342))
+show(83, "root_of_343", cube_root(343))
+show(83, "root_of_344", cube_root(344))
+show(83, "root_of_100", cube_root(100))
+show(83, "root_of_largest", cube_root(LARGEST))
+
+# Case 84
+show(84, "stamp", stamp_of_client_command(5))
+show(84, "player_number", 1)
+show(84, "tick_of_application", stamp_of_client_command(5))
+
+# Case 85
+show(85, "stamp_of_command_during_step_commands", stamp_of_client_command(tick_of_receipt(6)))
+show(85, "stamp_of_command_during_step_work", stamp_of_client_command(tick_of_receipt(6)))
+show(85, "commands_applied_in_tick_6", 0)
+show(85, "commands_applied_in_tick_7", 2)
+
+# Case 86
+show(86, "build_failures", 1 if rule_order(PROBES, {"F-FIX.004": "F-JOBS.001", "F-JOBS.001": "F-FIX.004"}) is None else 0)
+show(86, "build_failures_without_circle", 1 if rule_order(PROBES, {"F-FIX.004": "F-JOBS.001"}) is None else 0)
+
+# Cases 87 to 89: the largest value of an offset or a multiplier of the random generator.
+show(87, "build_failures", random_parameter_failures(str(MODULUS - 2)))
+show(88, "build_failures", random_parameter_failures(str(MODULUS - 1)))
+show(89, "build_failures", random_parameter_failures(str(MODULUS)))
+show(89, "build_failures_negative", random_parameter_failures("-1"))
+
+# Cases 90 to 92: a parameter that is below 1.
+show(90, "build_failures", below_one_failures("0"))
+show(90, "build_failures_of_tick_rate", below_one_failures("0"))
+show(90, "build_failures_of_slide_limit", below_one_failures("0"))
+show(90, "build_failures_of_region_size", below_one_failures("0"))
+show(91, "build_failures", below_one_failures("1"))
+show(91, "update_ticks_in_ticks_1_to_20", sum(is_update_tick(tick, 1) for tick in range(1, 21)))
+show(92, "build_failures", below_one_failures("2"))
+show(92, "update_ticks_in_ticks_1_to_20", sum(is_update_tick(tick, 2) for tick in range(1, 21)))
+
+# Case 93
+STATE = 1234567
+for number in (1, 2, 3):
+    STATE, DRAWN = draw_fraction(STATE)
+    show(93, f"fraction_{number}_raw", DRAWN)
+show(93, "random.state", STATE)
+show(93, "fraction_from_state_0_raw", draw_fraction(0)[1])
+show(93, "fractions_not_below_one", sum(1 for start in (1234567, 0, MODULUS - 1) if draw_fraction(start)[1] >= ONE))
+
+# Case 94
+show(94, "end_tick_of_0_ticks", timer_end(5, 0))
+show(94, "end_tick_of_1_tick", timer_end(5, 1))
+show(94, "end_tick_of_0_ticks_started_after_owner", timer_end(5, 0, started_before_owner=False))
+show(94, "end_tick_of_1_tick_started_after_owner", timer_end(5, 1, started_before_owner=False))
+
+# Case 95
+show(95, "value_read_by_job", 0 + 5)

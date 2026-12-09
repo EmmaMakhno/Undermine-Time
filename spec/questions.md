@@ -551,7 +551,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 ## F1-numbers-time-jobs.md
 
-`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3).
 
 ### Q-F1-001: When two players give commands in the same tick, whose command is applied first?
 
@@ -570,26 +570,52 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 - Status: open
 - Asked: 2026-12-09, task PP1-01a
-- Rules: F-TICK.027, F-TICK.028
+- Rules: F-TICK.027, F-TICK.028, F-TICK.035
 - Parameters: `sim.slow_update.interval`
 - GDD says: §19.4: "Water flow and terrain settling may update every few ticks instead of every tick, on a fixed schedule, so they stay deterministic. The interval is set by measurement in Phase 4 (§20)." §23 lists the interval without a value. A tick lasts 0.05 s at the provisional 20 ticks per second. Task `PP2-01` measures the speed of the water rules. Until then the entry has no value, and no test that uses it can be computed from the parameter file.
 - Options:
   1. Every 2 ticks, 10 updates per second. Effect: a water surface that rises or falls moves in steps of 0.1 s, which looks continuous. The water rules cost half of what they cost in every tick.
   2. Every 4 ticks, 5 updates per second. Effect: water moves in steps of 0.2 s. A player who watches a flooding tunnel can see the steps when the camera is close; the speed of the water in game time is the same. The water rules cost a quarter.
   3. Every 10 ticks, 2 updates per second. Effect: water moves in steps of 0.5 s, which every player sees as steps. The water rules cost a tenth.
-- Recommendation: Option 2, as the provisional value until `PP2-01` has measured. It leaves the most room for large maps among the options whose steps a player hardly sees. The file states the schedule by the parameter, so the measured value changes no rule. The entry keeps `value_missing` until the owner answers or the measurement is recorded; the test cases 55 to 58 take 4 ticks.
+- Recommendation: Option 2, as the provisional value until `PP2-01` has measured. It leaves the most room for large maps among the options whose steps a player hardly sees. The file states the schedule by the parameter, so the measured value changes no rule. The entry keeps `value_missing` until the owner answers or the measurement is recorded. The test cases 55 to 58 and 61 use a test parameter file with 4 ticks; they and the script `spec/calc/F1.py` (`TEST_INTERVAL`) keep this number when the entry receives another value.
 - Decision:
 
 ### Q-F1-003: How many soil slides does one tick process until the measurement fixes the number?
 
 - Status: open
 - Asked: 2026-12-09, task PP1-01a
-- Rules: F-TICK.029
+- Rules: F-TICK.029, F-TICK.035
 - Parameters: `soil.slide.tick_count_max`
-- GDD says: §19.4: "Soil sliding (§6.3) processes at most a fixed number of slides per tick, in a fixed order, so that a large slide costs the same time per tick as a small one. The number is set by measurement (§21); the owner's answer of 2026-12-09 suggests 500 to 1,000." §23 lists the number without a value. §19.4 also says that terrain settling may update every few ticks. The GDD does not say whether the limit then holds in every tick or only in the ticks in which terrain settling updates. One slide moves one cube of soil by one cell.
+- GDD says: §19.4: "Soil sliding (§6.3) processes at most a fixed number of slides per tick, in a fixed order, so that a large slide costs the same time per tick as a small one. The number is set by measurement (§21); the owner's answer of 2026-12-09 suggests 500 to 1,000." §23 lists the number without a value. §19.4 also says that terrain settling may update every few ticks. The GDD does not say whether the limit then holds in every tick or only in the ticks in which terrain settling updates. The GDD does not define "terrain settling"; §12.4 writes that soil "settles by the pile rule (§6.3)", so the words can name the soil slides themselves. With options 1 and 2, soil slides are not terrain settling, and `W4-soil.md` states which other rule of the terrain, if any, waits for an update tick. One slide moves one cube of soil by one cell.
 - Options:
   1. 500 slides in every tick. Effect: at 20 ticks per second, 10,000 cubes per second can slide. A collapse of 10,000 cubes of soil comes to rest within 1 s or a few seconds, depending on how far the soil slides.
   2. 1,000 slides in every tick. Effect: 20,000 cubes per second; the same collapse comes to rest in half the time, and one tick can cost twice as much computing time.
   3. 500 slides, and only in the ticks in which terrain settling updates (`Q-F1-002`). Effect: with an interval of 4 ticks, 2,500 cubes per second; a large collapse is seen sliding for several seconds.
-- Recommendation: Option 1, as the provisional value until `PP2-01` has measured. It is the lower end of the range the owner suggested, so it is the safer value for the time of a tick, and it keeps "per tick" as §19.4 writes it. The entry keeps `value_missing` until the owner answers or the measurement is recorded; the test cases 59 to 61 take 500.
+- Recommendation: Option 1, as the provisional value until `PP2-01` has measured. It is the lower end of the range the owner suggested, so it is the safer value for the time of a tick, and it keeps "per tick" as §19.4 writes it. The entry keeps `value_missing` until the owner answers or the measurement is recorded. The test cases 59 to 61 use a test parameter file with 500; they and the script `spec/calc/F1.py` (`TEST_LIMIT`) keep this number when the entry receives another value. The reading of option 3 changes F-TICK.029 and cases 59 to 61.
+- Decision:
+
+### Q-F1-004: How large is the block that a charge destroys when its count of blast cubes is not the cube of a whole number?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-01d
+- Rules: F-FIX.017
+- GDD says: §12.4: "A charge of \(v\) blast cubes destroys a block \(\sqrt[3]{v}\) cells wide, \(\sqrt[3]{v}\) cells deep and \(\sqrt[3]{v}\) levels high, centred on the charge." "A spy's full 343 cubes clear a block 7 cells wide, 7 cells deep, and 7 levels high." "A charge of 1 cube clears one cube." The spy "divides it into charges of any size it chooses". A block is made of whole cubes. The GDD gives no result for a charge such as 100 blast cubes, whose cube root is 4.64. §19.4 requires a fixed-point routine for each such function; the review `docs/tasks/PP1-01b-review.md`, difference 2, found that the file had none for the cube root.
+- Options:
+  1. The side of the block is the cube root rounded down. Effect: a charge of 100 cubes destroys a block 4 cells wide, 4 deep and 4 levels high, 64 cubes; the other 36 blast cubes are spent and destroy nothing. A charge never destroys more cubes than it holds. A spy gets the most from its 343 cubes with charges of 1, 8, 27, 64, 125, 216 or 343 cubes.
+  2. The side of the block is the cube root rounded to the nearest whole number. Effect: a charge of 100 cubes destroys a block of side 5, 125 cubes, more than the charge holds; a charge of 91 cubes destroys 64. A charge of 43 cubes destroys as much as one of 64: a spy that divides its 343 cubes into seven charges of 43 and one of 42 destroys 475 cubes.
+  3. The side of the block is the cube root rounded up. Effect: a charge of 2 cubes destroys 8 cubes, and one of 9 cubes destroys 27. A spy that divides its 343 cubes into 171 charges of 2 and one of 1 destroys 1,369 cubes, four times its volume of explosive.
+  4. The interface offers only charges whose count is the cube of a whole number. Effect: the question does not arise in a match; a spy chooses among 1, 8, 27, 64, 125, 216 and 343 cubes.
+- Recommendation: Option 1. It is the only rounding with which the total that a spy destroys never exceeds its 343 blast cubes, which is the limit that §12.4 states. Option 4 can be added to it later in the interface without a change of the rule. F-FIX.017 states the whole cube root rounded down; the espionage file states the block.
+- Decision:
+
+### Q-F1-005: Does a parallel job read the world as it was at the end of the previous tick, or as it is when its rule is evaluated in the present tick?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-01d
+- Rules: F-JOBS.003
+- GDD says: §19.4: "A job — for example the water flow of one map region — reads the state of the previous tick and writes only its own region. The results merge in a fixed order. The outcome is therefore the same with 1 thread or 16". A tick lasts 0.05 s at the provisional 20 ticks per second. A tick has twelve steps (F-TICK.009); the water rules are evaluated in the seventh, after commands, movement, work, combat and terrain. The GDD does not say whether "the state of the previous tick" means the state before the whole tick or the state before the jobs start. The review `docs/tasks/PP1-01b-review.md`, difference 19, found that version 1 of the file had taken the second reading as a choice of the specification.
+- Options:
+  1. A job reads the state as it was at the end of the previous tick. Effect: a parallel rule does not see what the earlier steps of the same tick did. Water starts to flow into a cell one tick, 0.05 s, later than in option 2 after a worker has dug it open. The server keeps a second copy of every value that a parallel rule reads, which costs memory and computing time on large maps. A rule that is not parallel reads the present state, so two rules of one step can read two different worlds.
+  2. A job reads the state as it is at the moment at which the jobs of its rule start, with what the earlier steps of the same tick changed. No job reads what another job of the same rule writes. Effect: water starts to flow into a cell in the tick in which a worker dug it open. No second copy of the world is kept. The outcome is the same for every thread count, as §19.4 requires.
+- Recommendation: Option 2. It keeps what the sentence of §19.4 is there to secure: no job reads a value that another job is writing, so the result does not depend on the thread count. It needs no second copy of the world, and every rule of a tick reads the same world. The difference to option 1 is at most one tick, 0.05 s. If the owner chooses option 2, the sentence of §19.4 is changed to "reads the state as it is when the jobs start" by the change procedure; until then F-JOBS.003 carries the mark of this question.
 - Decision:

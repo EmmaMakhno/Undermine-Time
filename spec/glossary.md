@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term.
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number".
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 565 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 575 entries.
 
 ## Entries
 
@@ -36,7 +36,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Annihilation** — The victory condition under which a player is eliminated only when every one of its units and buildings has been destroyed, or when it surrenders. A time tower built on ruins and the countdown do not eliminate. The rule is written for the recommended option of `Q-GEN-033`. (§5.8)
 
-**arrival number** — A whole number that the server gives a command when it receives it: the count of commands that the server received earlier from the same player. Of two commands of one player in one tick, the one with the lower arrival number is applied first. (§19.4; `F1-numbers-time-jobs.md`)
+**arrival number** — A whole number that the server gives a command when it receives it from the client of a player: the count of commands that the server received earlier from the client of the same player. A command of a match recording keeps the arrival number that it carries. Of two commands of one player in one tick, the one with the lower arrival number is applied first. (§19.4; `F1-numbers-time-jobs.md`)
 
 **art direction** — Stylized 3D with restrained cel shading and simplified, highly readable units. (§18.1)
 
@@ -370,6 +370,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **fog** — The map state of a cell seen before and not in sight now. The player sees terrain and structures as they were when last seen, and no units. (§10.6)
 
+**follower (of a rule)** — A rule whose statement names another rule of the same step as the rule that it follows. It is evaluated directly after that rule. (§19.4; `F1-numbers-time-jobs.md`)
+
 **food** — An ordinary resource. Farms produce it, foraging gives it as a wild source, and the granary stores it. (§8.1, §8.2)
 
 **forestry research** — The research items that each multiply the growth multiplier G: fertilization, irrigation, orchard seed, and clones. A larger G shortens the harvest age and speeds growth along the whole curve; B_max is unchanged. Slash and burn is also a forestry research item. (§8.4)
@@ -385,6 +387,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **full size** — A unit size of 1 soldier, or a size that is a multiple of 3. (§5.5)
 
 **game minute** — In tree growth, one game minute stands for one year of a real plantation. (§8.4)
+
+**game time** — The time that the ticks count: the count of ticks that the simulation has computed, divided by the ticks per second. It is part of the reversible state, so a rewind sets it back. The match clock is the other time: it counts real time played and only moves forward. (§19.4, §19.5; `F1-numbers-time-jobs.md`)
 
 **garrison** — The unit in a tower's top position, which fires the tower's weapon. Units in the lower levels are housed units. (§10.4, §4.5)
 
@@ -502,7 +506,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **irrigation** — A forestry research item that multiplies G by 1.3. It acts only on cells beside water. (§8.4)
 
-**job (of a tick)** — An independent part of a tick's work, which reads the state of the previous tick and writes only its own region. The GDD also writes "job" for a piece of work of a worker (§9.4); see "One word for two concepts". (§19.3, §19.4)
+**job (of a tick)** — An independent part of a tick's work, which reads the state of the previous tick and writes only its own region. `F1-numbers-time-jobs.md` is written for the recommended option of `Q-F1-005`: a job reads the state as it is when the jobs of its rule start, with what the earlier steps of the same tick changed. The GDD also writes "job" for a piece of work of a worker (§9.4); see "One word for two concepts". (§19.3, §19.4)
 
 **key layout** — The assignment of keys. Every key is rebindable. The number keys are taken by level views, so F1 to F8 select control groups 1 to 8 and Ctrl with F1 to F8 assigns them (provisional). (§18.5)
 
@@ -718,6 +722,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **priority list** — The order of priority that the player sets among kinds of work: building, digging, and each resource. (§9.4)
 
+**probe** — A rule that exists only in a test case of a rule file. It does what the case states and nothing else. (`F1-numbers-time-jobs.md`, section 9)
+
 **produce** — Same concept as "recruit", the chosen word, where the GDD writes it for soldiers: each base production building is a barracks and produces the soldiers of its type. The GDD does not define "recruit", so it has no entry; it is listed in "Terms used without definition". (§11.1)
 
 **production building** — A building of the production architecture: the Melee, Ranged, and Magic production buildings, the combining center, and the university. (§11.1)
@@ -762,7 +768,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **region** — A square part of the map that one job of a tick writes. The division of the map into regions does not depend on the thread count. (§19.4; `F1-numbers-time-jobs.md`)
 
-**region number** — The whole number of a region, counted row by row from 0. The results of the jobs merge in ascending region number. (§19.4; `F1-numbers-time-jobs.md`)
+**region number** — The whole number of a region, counted row by row from 0. The values that the jobs wrote become state values in ascending region number; the reports of the jobs are ordered by the cell that each report names. (§19.4; `F1-numbers-time-jobs.md`)
 
 **regrouping** — Rearranging the soldiers of a selected group of units into new units, by merging units, splitting them, or both. (§10.8)
 
@@ -773,6 +779,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **repair (of a breach)** — Defender workers rebuild the destroyed cells of a wall from the rubble on site (`Q-GEN-021`). The rubble returns the recycling fraction q ≈ 63% of the stone and metal it still records, and the rest of the cost of the destroyed part comes from the player's stock. Rubble that was recycled or dug away returns nothing. Repair uses up the rubble's record. Repair by one worker takes provisionally twice as long as the breach took to make, with several workers that time divides by their number, and repair cannot proceed while an enemy unit stands in the breach. (§5.7)
 
 **replay** — The server applying the recorded commands again from a restored snapshot up to a tick. (§19.5)
+
+**report (of a job)** — A change that a job of a tick cannot write, because the changed value does not belong to a cell of its region. The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
 
 **request** — A player's demand for a rewind of X seconds, for which the player pays X crystals. No other player can cancel or shorten it, and there is no waiting pause. Every crystal spent on a request that goes ahead stays spent. (§15.4)
 
@@ -884,6 +892,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **soil pile slope** — The limit on a soil surface: at most 1 level above a neighbouring cell along the grid and at most 2 levels above a diagonal neighbour (provisional). (§6.3, §23)
 
+**soil slide** — One move of one cube of soil to a neighbouring cell by the pile rule. One tick processes at most the slides per tick. (§6.3, §19.4)
+
 **soldier** — One Melee, Ranged or Magic fighter. (§10.1)
 
 **soldier behaviour without orders** — A soldier unit that has no order attacks enemy units in its range. Among them it picks the one it beats one-on-one with the most hit points kept; among equals, the closest. When it beats none of them, it attacks the one that would keep the fewest hit points against it; among equals, the closest. (§10.11)
@@ -984,6 +994,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **terrain elevation** — The level of the terrain surface at a cell, bounded to −7 through +7. It is a separate property from structure height. Symbol Z. (§3.1, §3.4)
 
+**terrain settling** — A slow system that §19.4 names beside water flow. The GDD gives no sentence that defines it; §12.4 writes that soil "settles by the pile rule". `F1-numbers-time-jobs.md` is written for the recommended option of `Q-F1-003`, in which soil slides are processed in every tick and are not terrain settling. (§19.4)
+
+**test parameter file** — A copy of `params.toml` in which the entries that a test case names have the values that the case states. The case builds the program with it. (`F1-numbers-time-jobs.md`, section 9)
+
 **t_hit** — The time between two hits of one attack: 1 s (provisional), the same for every unit. Testing tunes it. (§10.2)
 
 **tick** — One fixed step of the simulation, 20 per second of game time (provisional). (§19.4)
@@ -1005,6 +1019,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **time-worm window** — A part of the ledger. §19.5 names it and gives no definition. §15.8 states what it holds: the rewinds made within the last 10 minutes on the match clock, whose sum decides whether time worms open; rewinding cannot remove earlier rewinds from the window. (§15.8, §19.5)
 
 **timed mine** — A charge that explodes after a delay the player sets. (§12.4)
+
+**timer** — A count of ticks after which a rule applies an effect. A duration that the GDD states becomes a timer by the conversion to whole ticks. (§19.4; `F1-numbers-time-jobs.md`)
 
 **top position** — The one position at the top of each tower, held by one unit of any size. The unit in it fires the tower's weapon; without a unit there the tower cannot fire. (§4.4)
 
@@ -1114,6 +1130,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **water volume** — The water that a cell holds at a level: full or dry. (§3.2, §7.1)
 
+**whole cube root** — The largest whole number whose cube is not above a given whole number. The blast size of a charge uses it (`Q-F1-004`). (§12.4, §19.4; `F1-numbers-time-jobs.md`)
+
 **whole number** — A number without a fraction part, stored as a signed integer. (§19.4; `F1-numbers-time-jobs.md`)
 
 **wild forest** — The wild source of timber. It follows the same growth curve with G = 1, so old wild forest holds close to B_max. (§8.1, §8.4)
@@ -1129,6 +1147,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **workers without orders** — How workers act between orders: jobs are done in the order they were queued, and an idle worker takes the nearest open job; gathering and farming repeat until the source is empty; a blocked job is tried again every 10 s (provisional); a worker under attack runs to the nearest tower or city center. (§9.4)
 
 **working unit** — The fraction that the values inside the fixed-point routines for the exponential and the natural logarithm count. It is smaller than the smallest unit. (§19.4; `F1-numbers-time-jobs.md`)
+
+**working value** — A whole number that counts working units, inside the fixed-point routines for the exponential and the natural logarithm. (§19.4; `F1-numbers-time-jobs.md`)
 
 **world state** — The state of the world, split into two parts: reversible state and ledger. (§19.5)
 
