@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number".
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file".
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -370,7 +370,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **fog** — The map state of a cell seen before and not in sight now. The player sees terrain and structures as they were when last seen, and no units. (§10.6)
 
-**follower (of a rule)** — A rule whose statement names another rule of the same step as the rule that it follows. It is evaluated directly after that rule. (§19.4; `F1-numbers-time-jobs.md`)
+**follower (of a rule)** — A rule whose statement names another rule of the same step as the rule that it follows. Its place in the order of the rules of the step is directly after that rule. For one command in `step_commands` it keeps this place also when the rule that it follows is not a rule of that command. (§19.4; `F1-numbers-time-jobs.md`)
 
 **food** — An ordinary resource. Farms produce it, foraging gives it as a wild source, and the granary stores it. (§8.1, §8.2)
 
@@ -996,7 +996,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **terrain settling** — A slow system that §19.4 names beside water flow. The GDD gives no sentence that defines it; §12.4 writes that soil "settles by the pile rule". `F1-numbers-time-jobs.md` is written for the recommended option of `Q-F1-003`, in which soil slides are processed in every tick and are not terrain settling. (§19.4)
 
-**test parameter file** — A copy of `params.toml` in which the entries that a test case names have the values that the case states. The case builds the program with it. (`F1-numbers-time-jobs.md`, section 9)
+**test parameter file** — A copy of `params.toml` in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick, and in which the entries that a test case names have the values that the case states. The case builds the program with it. A case that names no parameter file builds the program with the test parameter file in which no entry is named. (`F1-numbers-time-jobs.md`, section 9)
 
 **t_hit** — The time between two hits of one attack: 1 s (provisional), the same for every unit. Testing tunes it. (§10.2)
 

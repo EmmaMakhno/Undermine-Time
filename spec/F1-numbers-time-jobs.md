@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4
 - Needs: none
 - Status: draft
-- Version: 3
+- Version: 4
 
 ## 2. Function
 
@@ -278,7 +278,7 @@ Origin: GDD §19.4
 
 ### F-TICK.010
 
-`step_commands` is the step in which the commands of the players are applied (F-TICK.008). For each command, the rules that state what the command changes when it is applied, and the rules that reject the command at that moment, are evaluated in this step, before the next command is applied. The rules of one command are evaluated one after another, each completely before the next, in the order that F-TICK.023 states for the rules of a step: the rules that are followers of no rule in ascending order of their rule identifiers, and the followers of a rule directly after it. The build failure that F-TICK.023 states for a rule that is a follower of itself holds for these rules.
+`step_commands` is the step in which the commands of the players are applied (F-TICK.008). For each command, the rules that state what the command changes when it is applied, and the rules that reject the command at that moment, are evaluated in this step, before the next command is applied. All these rules of `step_commands`, of every kind of command, have one order, the order that F-TICK.023 states for the rules of a step: the rules that are followers of no rule in ascending order of their rule identifiers, and the followers of a rule directly after it. A rule of `step_commands` whose statement names another rule of `step_commands` as the rule that it follows is a follower of that rule, also when the two rules are rules of different kinds of command. The rules of one command are evaluated one after another, each completely before the next, in that one order; a rule that is not a rule of the command is left out. A rule that is a follower of a rule that is not a rule of the command keeps the place that it has in the one order: it is not evaluated among the rules that are followers of no rule. The build failure that F-TICK.023 states for a rule that is a follower of itself holds for these rules.
 
 Origin: GDD §19.4
 
@@ -506,7 +506,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 A probe is a rule that exists only in a test. It does what the line `Start:` of its case states and nothing else, and it is evaluated in the step that the case names.
 
-A test parameter file is a copy of `params.toml` in which the entries that the case names have the values that the case states. A case that names a test parameter file builds the program with that file. A case that names no parameter file builds the program with the test parameter file in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick; no other entry of that file differs from `params.toml`. `sim.slow_update.interval` and `soil.slide.tick_count_max` have no value in `params.toml` (Q-F1-002, Q-F1-003); cases 55 to 61 give them the values 4 and 500 in a test parameter file. These two numbers are starting values of the cases and stay as they are when the two entries receive a value. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program.
+A test parameter file is a copy of `params.toml` with two kinds of difference and no other. First, `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick, in every test parameter file. Second, the entries that the case names have the values that the case states; a value that the case states for one of the two entries stands in place of 4 or of 500. A case that names one of the two entries with the value 4 or 500 states the value that the file holds without it. A case that names a test parameter file builds the program with that file. A case that names no parameter file builds the program with the test parameter file in which the case names no entry. A program is built with `params.toml` only where the line `Start:` names "`params.toml` as it is": the first start of case 79, and case 62 as its line `Start:` states. `sim.slow_update.interval` and `soil.slide.tick_count_max` have no value in `params.toml` (Q-F1-002, Q-F1-003), and a program that computes a tick holds rules that cite both (F-TICK.027, F-TICK.029, F-TICK.035), so that the build with `params.toml` fails by F-FIX.022. The numbers 4 and 500 are starting values of the cases and stay as they are when the two entries receive a value. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program.
 
 ### Case 1: the limits of a whole number and of a fixed-point number
 
@@ -1139,7 +1139,7 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 ### Case 62: the speed requirement
 
 - Rules: F-TICK.030
-- Start: the recorded match, the machine and the clock of the speed test of the automated build; no rendering. `A1-automated-build.md` states the three; the test in code is written when that file exists, and it cites its rule
+- Start: the recorded match, the machine and the clock of the speed test of the automated build; no rendering. `A1-automated-build.md` states the three; the test in code is written when that file exists, and it cites its rule. The program is built with `params.toml` as it is. While the entry `sim.slow_update.interval` or the entry `soil.slide.tick_count_max` of `params.toml` is marked `value_missing`, the program is built with the test parameter file in which the case names no entry
 - Action: the server computes the match. ticks_of_window is the count of ticks of one window of `snapshot.save.interval`. replay_time_max is the longest real time that one window is allowed to take; the test measures every window, starting at every tick of the recorded match, and fails if one window takes longer. ticks_per_real_second is the count of ticks that this allows per second of real time
 - Expected: replay_time_max = 0.5 s; GDD §19.4
 - Expected: ticks_of_window = 200 ticks; computed F1.py
@@ -1448,6 +1448,17 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 - Expected: named_position_of_f_tick_003_of_arrival_1 = 3; computed F1.py
 - Expected: named_position_of_f_fix_004_of_arrival_1 = 4; computed F1.py
 
+### Case 97: a follower of a rule that is not a rule of the command
+
+- Rules: F-TICK.010
+- Start: a match of 1 player with the player number 0; `sim.tick` = 6. Two commands of a match recording carry the stamp 7, the player number 0 and the arrival numbers 0 and 1. The command with the arrival number 0 is of a first kind, and the command with the arrival number 1 is of a second kind. Three probes are given to the simulation in this order and under these identifiers: F-FIX.004, F-FIX.012, F-TICK.003. The probe F-FIX.012 is a rule of a command of the first kind only. The probe F-TICK.003 is a rule of a command of the second kind only. The probe F-FIX.004 is a rule of a command of either kind and states that it follows F-TICK.003. Each probe adds its identifier and the arrival number of the command to a list
+- Action: the build builds the program, and one tick is computed, the tick with the tick number 7. Each position is the position of the entry in the list, counted from 1
+- Expected: build_failures = 0; computed F1.py
+- Expected: position_of_f_fix_012_of_arrival_0 = 1; computed F1.py
+- Expected: position_of_f_fix_004_of_arrival_0 = 2; computed F1.py
+- Expected: position_of_f_tick_003_of_arrival_1 = 3; computed F1.py
+- Expected: position_of_f_fix_004_of_arrival_1 = 4; computed F1.py
+
 ## 10. Questions for the owner
 
 - Q-F1-001 (written for the recommended option)
@@ -1491,3 +1502,4 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 - Version 1, 2026-12-09: first version, task `PP1-01a`.
 - Version 2, 2026-12-09: corrected after the reviews `docs/tasks/PP1-01b-review.md` and `docs/tasks/PP1-01c-review.md`, task `PP1-01d`. New rules F-FIX.017 to F-FIX.022, F-TICK.033 to F-TICK.036 and F-JOBS.007; new state value `command.stored`; new questions Q-F1-004 and Q-F1-005; cases 73 to 95.
 - Version 3, 2026-12-09: corrected after the closing review `docs/tasks/PP1-01e-review.md`, task `PP1-01f`. F-TICK.010 states the order of the rules of one command; F-FIX.009 does not hold for a parameter whose identifier ends with `_percent`; section 9 states the parameter file of a case that names none; cases 27, 49 and 85 changed; new case 96; three rows of section 11 changed.
+- Version 4, 2026-12-09: corrected after the second closing review `docs/tasks/PP1-01g-review.md`, task `PP1-01h`. Section 9 defines a test parameter file as a file that holds 4 ticks and 500 soil slides per tick and names the cases that build with `params.toml`; case 62 states its parameter file; F-TICK.010 states one order of all rules of `step_commands` and the place of a follower of a rule that is not a rule of the command; new case 97.

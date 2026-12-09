@@ -790,7 +790,7 @@ for prefix, follows in (
 ):
     for position, identifier in enumerate(rule_order(PROBES, follows), start=1):
         show(49, prefix + "position_of_" + identifier_name(identifier), position)
-# Fourth run: the interval of the test parameter file of case 55; sim.tick = 0, so the tick has the tick number 1.
+# Fourth run: the interval of every test parameter file (section 9); sim.tick = 0, so the tick has the tick number 1.
 TEST_INTERVAL = 4
 SKIPPED = [
     i
@@ -828,7 +828,7 @@ show(54, "number_of_probe_in_step_movement", (FIRST * 1000) // MODULUS)
 show(54, "number_of_probe_in_step_combat", (SECOND * 1000) // MODULUS)
 show(54, "random.state", STATE)
 
-# Cases 55 to 57: the interval of the test parameter file, TEST_INTERVAL of case 49.
+# Cases 55 to 57: the interval of every test parameter file, TEST_INTERVAL of case 49.
 show(55, "update_ticks", is_update_tick(7, TEST_INTERVAL))
 show(56, "update_ticks", is_update_tick(8, TEST_INTERVAL))
 show(57, "update_ticks", is_update_tick(9, TEST_INTERVAL))
@@ -840,7 +840,7 @@ show(58, "amount_per_update_of_tenth_raw", amount_per_update(Fraction("0.1"), TE
 show(58, "amount_per_update_of_percent_raw", amount_per_update(Fraction("3") / 100, TEST_INTERVAL))
 show(58, "amount_per_update_of_computed_rate_raw", limited(round_nearest(Fraction(fixed_of_decimal("0.3")) * TEST_INTERVAL / TICK_RATE)))
 
-# Cases 59 to 61: the limit of the test parameter file.
+# Cases 59 to 61: the limit of every test parameter file.
 TEST_LIMIT = 500
 for case, pending in ((59, TEST_LIMIT - 1), (60, TEST_LIMIT), (61, TEST_LIMIT + 1)):
     processed, left = slides(pending, TEST_LIMIT)
@@ -993,3 +993,20 @@ for prefix, follows in (("", {}), ("named_", {"F-FIX.004": "F-TICK.003"})):
     ]
     for position, (identifier, arrival) in enumerate(entries, start=1):
         show(96, f"{prefix}position_of_{identifier_name(identifier)}_of_arrival_{arrival}", position)
+
+# Case 97: F-TICK.010, one order of all rules of step_commands; a rule that is not a rule of the command is left
+# out, and its follower keeps its place.
+KIND_PROBES = ["F-FIX.004", "F-FIX.012", "F-TICK.003"]
+KIND_FOLLOWS = {"F-FIX.004": "F-TICK.003"}
+RULES_OF_KIND = {"first": {"F-FIX.012", "F-FIX.004"}, "second": {"F-TICK.003", "F-FIX.004"}}
+KIND_OF_ARRIVAL = {0: "first", 1: "second"}
+KIND_ORDER = rule_order(KIND_PROBES, KIND_FOLLOWS)
+show(97, "build_failures", int(KIND_ORDER is None))
+KIND_ENTRIES = [
+    (identifier, arrival)
+    for player, arrival in command_order(7, 1, [(0, 0), (0, 1)])
+    for identifier in KIND_ORDER
+    if identifier in RULES_OF_KIND[KIND_OF_ARRIVAL[arrival]]
+]
+for position, (identifier, arrival) in enumerate(KIND_ENTRIES, start=1):
+    show(97, f"position_of_{identifier_name(identifier)}_of_arrival_{arrival}", position)
