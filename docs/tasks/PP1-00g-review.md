@@ -42,7 +42,7 @@ The diff of `GDD.md` has eight hunks on nine lines. Each changed sentence was re
 
 The clause added to §10.10, "a hit removes 1/3 of the maximum hit points of the cell of the wall that the mutant hits", adds no rule: the sentence before it states 1/3 of a structure's maximum hit points for each hit, and §5.7 rule 1 states that the hit points of a wall are counted for each cell. `GDD.md` does not state which cell of a wall a mutant hits when its path crosses more than one cell; it states only that a mutant hits every structure that stands in its path. This was so before `PP1-00f` and is not a difference of the correction. The specification file for mutants must state it, and records a question if the GDD does not decide it.
 
-Search for sentences that are left. Every sentence of `GDD.md` that holds "segment" and does not concern a glider flight was read (22 sentences). None states hit points, support or destruction for a segment without a mark:
+Search for sentences that are left. Every sentence of `GDD.md` that holds "segment" and does not concern a glider flight was read (21 sentences). None states hit points, support or destruction for a segment without a mark:
 
 - §5.1, §5.2, §5.5, §18.9: how a segment is built, its length, its height, and the insertion of a gate.
 - §5.6: "A brute in breach mode attacks the segment instead" names the target of the order; the ladder stands "across the segment".
@@ -55,7 +55,7 @@ Every sentence of `GDD.md` that holds "wall" with a word for hit points, destruc
 ### 3.2 `spec/questions.md` and `spec/params.toml`
 
 - The diff of `spec/questions.md` changes the line "GDD says" of `Q-GEN-021` and of `Q-GEN-023` and nothing else. The eight sentences quoted for `Q-GEN-021` and the one quoted for `Q-GEN-023` are the sentences that the diff of `GDD.md` removes. No option, no recommendation and no status changed.
-- The 40 questions list 49 identifiers of existing entries under "Parameters". Each of the 49 entries has the key `question` with the identifier of the question that lists it. Eight more identifiers on these lines name no entry: `soldier.reference.hit_points`, `soldier.reference.damage_rate`, `soldier.melee.cost`, `soldier.ranged.cost`, `soldier.magic.cost` and `worker.production.cost` are the former names of entries, and `worker.chain.workers_per_cell` and `trade_carrier.move.speed` are entries that were removed; each line says so.
+- The 40 questions list 48 identifiers of existing entries under "Parameters". Each of the 48 entries has the key `question` with the identifier of the question that lists it. Eight more identifiers on these lines name no entry: `soldier.reference.hit_points`, `soldier.reference.damage_rate`, `soldier.melee.cost`, `soldier.ranged.cost`, `soldier.magic.cost` and `worker.production.cost` are the former names of entries, and `worker.chain.workers_per_cell` and `trade_carrier.move.speed` are entries that were removed; each line says so.
 - The diff of `spec/params.toml` adds ten lines, one key `question` to each of the ten entries of E 2, and changes nothing else.
 
 ### 3.3 Other files
