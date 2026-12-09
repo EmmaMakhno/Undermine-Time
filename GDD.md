@@ -374,7 +374,7 @@ An underground wall extension counts as solid in its columns (§6.5), so a wall 
 
 Walls and towers form a connected network.
 
-A destroyed tower does not automatically destroy the walls connected to it. Each wall segment stands or falls by its own support (§6.5). A destroyed tower does not weaken the segments joined to it: each keeps its hit points and its structural state. The same holds when a tower sinks (§6.5).
+A destroyed tower does not automatically destroy the walls connected to it. Each cell of a wall stands or falls by its own support (§6.5, `Q-GEN-023`). A destroyed tower does not weaken the walls joined to it: each of their cells keeps its hit points and its structural state (`Q-GEN-021`). The same holds when a tower sinks (§6.5).
 
 ## 5.5 Gates
 
@@ -532,7 +532,7 @@ These bonuses apply only against structures. Against units, a siege brute fights
 
 **Tower protection targets.** The 10% value is set to meet two targets:
 
-1. **Breach:** three brutes attacking the same wall segment survive the fire of the two towers at its ends long enough to destroy the segment.
+1. **Breach:** three brutes attacking the same cell of a wall survive the fire of the two towers at the ends of its segment long enough to destroy the cell (`Q-GEN-021`).
 2. **Ladder:** a ladder survives long enough for many units to cross.
 
 The survival time of a brute under fire from two towers is
@@ -541,7 +541,7 @@ The survival time of a brute under fire from two towers is
 T_s=\frac{H_b}{2\,t\,D_g\,(1-r)^k}
 \]
 
-where \(H_b\) is the brute's hit points, \(t=0.1\) is the tower damage fraction, \(D_g\) is the damage per second of one tower's garrison, \(r=0.33\), and \(k\) is the number of brute soldiers resisting the garrison's damage type (1 for a Melee-magic-ranged brute, 2 for a 2 Melee · 2 Magic · 2 Ranged brute). Three brutes breach a segment within that time if the segment's hit points are at most \(3\,D_b\,T_s\), where \(D_b\) is one brute's damage per second against structures.
+where \(H_b\) is the brute's hit points, \(t=0.1\) is the tower damage fraction, \(D_g\) is the damage per second of one tower's garrison, \(r=0.33\), and \(k\) is the number of brute soldiers resisting the garrison's damage type (1 for a Melee-magic-ranged brute, 2 for a 2 Melee · 2 Magic · 2 Ranged brute). Three brutes breach a wall within that time if the hit points of the cell they attack are at most \(3\,D_b\,T_s\), where \(D_b\) is one brute's damage per second against structures (`Q-GEN-021`).
 
 Example with soldiers of 100 hit points dealing 10 damage per second:
 
@@ -554,7 +554,7 @@ Example with soldiers of 100 hit points dealing 10 damage per second:
 | 2 Melee · 2 Magic · 2 Ranged | 3 soldiers | 223 s | 40,000 |
 | 2 Melee · 2 Magic · 2 Ranged | 6 soldiers | 111 s | 20,000 |
 
-As a ladder, a Melee-magic-ranged brute under fire from two single-soldier garrisons stands for 224 s. Units crossing a 4-level wall take 4.0 s each, so 55 of them cross before it falls. Wall hit points per level must be set against this table so that a segment the attacker can climb is also one three brutes can breach.
+As a ladder, a Melee-magic-ranged brute under fire from two single-soldier garrisons stands for 224 s. Units crossing a 4-level wall take 4.0 s each, so 55 of them cross before it falls. Wall hit points per level must be set against this table so that a wall the attacker can climb is also one in which three brutes can breach a cell (`Q-GEN-021`).
 
 Consequence: a defender cannot hold a wall against brutes with towers alone. Heavy tower garrisons shorten a brute's survival, so they force the attacker to bring larger brutes or more of them, but the decisive defence is units that kill the brutes at the wall.
 
@@ -579,10 +579,10 @@ The cells of the wall that were destroyed become rubble (§6.3), which records t
 
 **Breach and ladder rules.**
 
-1. **Wall hit points.** A wall has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. The hit points are counted for each cell of the wall, whatever the length of its segment (`Q-GEN-021`). Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three Melee-magic-ranged brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 Melee · 2 Magic · 2 Ranged brutes break a 7-level segment (9,800 hit points) in 54 s. When soldier damage changes (§10.2), wall hit points per level change in the same proportion.
+1. **Wall hit points.** A wall has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. The hit points are counted for each cell of the wall, whatever the length of its segment (`Q-GEN-021`). Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three Melee-magic-ranged brutes break one cell of a 4-level wall (5,600 hit points) in 62 s, and three 2 Melee · 2 Magic · 2 Ranged brutes break one cell of a 7-level wall (9,800 hit points) in 54 s (`Q-GEN-021`). When soldier damage changes (§10.2), wall hit points per level change in the same proportion.
 2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit. A player's own units and its teammates' units pass each other in a breach (§5.8).
-3. **Repair.** Defender workers rebuild a breached segment from the rubble on site. The rubble returns the recycling fraction \(q\approx63\%\) of the stone and metal it still records (§8.7); the rest of the cost of the destroyed part comes from the player's stock. Rubble that was recycled or dug away returns nothing. Repair uses up the rubble's record, and the cells turn back into plain soil. Repair by one worker takes provisionally twice as long as the breach took to make; with several workers that time divides by their number (§9.1). Repair cannot proceed while an enemy unit stands in the breach.
-4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.8). A wall has no sight of its own (§5.1), so brutes at an unwatched segment break it without warning.
+3. **Repair.** Defender workers rebuild the destroyed cells of a wall from the rubble on site (`Q-GEN-021`). The rubble returns the recycling fraction \(q\approx63\%\) of the stone and metal it still records (§8.7); the rest of the cost of the destroyed part comes from the player's stock. Rubble that was recycled or dug away returns nothing. Repair uses up the rubble's record, and the cells turn back into plain soil. Repair by one worker takes provisionally twice as long as the breach took to make; with several workers that time divides by their number (§9.1). Repair cannot proceed while an enemy unit stands in the breach.
+4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.8). A wall has no sight of its own (§5.1), so brutes at an unwatched segment breach it without warning.
 
 **Ladders against breaches.** The two follow the two ways real armies took walled places. Escalade, going over the wall by ladder, was fast and could surprise a garrison, but the attackers climbed one at a time, could not fight while climbing, and reached the top in small numbers that the defenders could kill before the rest arrived. A breach, made by battering or mining, took long work in plain view, so the defenders knew where the attack would come and gathered there; but once open, the attackers could pour through in strength, fighting as they went.
 
@@ -602,7 +602,7 @@ The cells of the wall that were destroyed become rubble (§6.3), which records t
 
 Consequence: at a watched wall, ladders give no warning until raised in sight and a breach warns from the first hit, but at an unwatched stretch both are silent, so a breach there combines surprise with a lasting route. A defender who wants warning must keep units on the wall tops or towers in sight of every segment. Ladders are the tool for surprise, for raids, for stretching a defender across several points, and for walls the attacker wants to capture intact. A breach is the tool for a full assault against a defender who already knows an attack is coming, for walls too tall to climb, and for keeping a lasting route in and out. A defender facing ladders must be everywhere at once; a defender facing a breach knows where to stand but must hold it.
 
-Consequence: units that cross by a ladder can attack the same segment from the far side. With 3 attackers on each side of a cell, attacking from both sides breaks the segment twice as fast.
+Consequence: units that cross by a ladder can attack the same cell of the wall from the far side. With 3 attackers on each side of a cell, attacking from both sides breaks the cell twice as fast (`Q-GEN-021`).
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
@@ -1598,7 +1598,7 @@ With soldiers of 100 hit points dealing 10 damage per second:
 
 A mutant of mixed types beats every unit one-on-one and takes several of the strongest units to kill. A mutant of one type still loses to a 6-soldier unit of its counter type.
 
-**Destruction.** The mutant kills every unit and smashes every structure in its path, of any player, except enemy city centers and enemy time towers, which it walks around unless an enemy time tower is its target. It hits every structure that stands in its path; the rate of its hits is open (§21). Each mutant hit removes 1/3 of a structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. A wall segment a mutant destroys leaves a breach that every unit passes at normal speed (§5.7). Against units, a mutant fights by the rules of §10.2 with the hit points and attacks of all its soldiers.
+**Destruction.** The mutant kills every unit and smashes every structure in its path, of any player, except enemy city centers and enemy time towers, which it walks around unless an enemy time tower is its target. It hits every structure that stands in its path; the rate of its hits is open (§21). Each mutant hit removes 1/3 of a structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. For a wall, a hit removes 1/3 of the maximum hit points of the cell of the wall that the mutant hits, and a cell of a wall that a mutant destroys leaves a breach that every unit passes at normal speed (§5.7, `Q-GEN-021`). Against units, a mutant fights by the rules of §10.2 with the hit points and attacks of all its soldiers.
 
 Consequence: a mutant destroys its maker's city centers and time towers and eats the maker's crystals. That leaves the maker with no zone of control (§5.8) and open to elimination unless the maker kills the mutant first or rebuilds.
 

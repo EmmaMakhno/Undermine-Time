@@ -42,7 +42,7 @@ A correction for a difference that the reports call a question is marked "correc
 | 14 | UC-06 | corrected | §5.6 and §18.10: the order to cross a wall is given by clicking the wall, and §18.10 lists it. |
 | 15 | UC-07 | not a defect | The report asks whether a spy can attack a worker. The proposal lists the point under "Still unclear" of UC-07 with the line "Recommended": a spy attacks only spies, and "every other unit" means every soldier unit. Rule 3 above applies, with the owner's words "im not answering that. just do it." §12.1 states the rule; a sentence "Consequence:" was added that a worker ordered to attack a spy is not attacked back. |
 | 16 | UC-07 | corrected | §12.1 and §23: a spy takes 50% of all damage, from attacks, flooding and falls, except damage dealt by spies. The owner's answer UC-07 says "everything", and the proposal's own reading says "all damage". No question was needed. |
-| 17 | UC-08 | corrected | §23, row "Healing time": "90% of the time to recruit or produce the unit", as §10.9. |
+| 17 | UC-08 | corrected | §23, row "Worker and soldier cost (food only); time to recruit a worker and to produce a soldier": the row names the resource. |
 
 ## 3. Report B: `docs/tasks/PP1-00b-review.md`
 
@@ -68,7 +68,7 @@ A correction for a difference that the reports call a question is marked "correc
 | 18 | MS-09 | corrected | Question `Q-GEN-037`. §19.5: the pauses each player has used are kept in the ledger. |
 | 19 | UI-01 | corrected | §18.10: the list of special orders holds every order that another section states. |
 | 20 | SW-15 | corrected | §5.7: every building is a structure; burial destroys only ordinary buildings; flooding acts on a structure that water covers completely. Question `Q-GEN-038`: §6.6 holds for towers, walls and gates. |
-| 21 | SW-22 | corrected | (a) "launchpad top" in §13.6 and §16. (b) §11.1: "base production building" once, and "barracks" in the list. (c) "recruited" for spies in §8.1 and §12.4; "recruit or produce" in §10.9 and §23. (d) §10.8: "No unit merged in the field beats". |
+| 21 | SW-22 | corrected | (a) "launchpad top" in §13.6 and §16. (b) §11.1: "base production building" once, and "barracks" in the list. (c) "recruited" for spies in §8.1 and §12.4; "recruit or produce" in §10.9 and in §23, row "Healing time": "90% of the time to recruit or produce the unit", as §10.9. (d) §10.8: "No unit merged in the field beats". |
 | 22 | Check 1 | corrected | (a) §11.3, (b) §10.10, (c) §15.7, (d) and (e) §8.1, (f) §8.8, (g) §10.10, (h) §12.4, (j) §10.5, (k) §14.5, (l) §5.8 and §15.7, (m) §7.9: each section now states the value as open or provisional. (i) the entry of §21 on the human chain no longer cites §6.2 as the place of the rule; it states that the rule was removed and cites §6.2 only for the carrying rate. |
 | 23 | Check 1 | corrected | §21 has 11 new entries for the provisional values the report lists, and the entries on \(t_{\mathrm{hit}}\), workers, spies, forestry multipliers and starting workers name their values. |
 | 24 | Check 2 | corrected | (a) §5.8: "3 workers (provisional)", as the proposal lists it and as §23 states. (b) §8.4: the multipliers are provisional. (c) §10.10: 25% (provisional). |
@@ -169,3 +169,54 @@ By `CLAUDE.md`, the owner is asked only about game rules and about what the owne
 | `Q-GEN-038` | Flooding of towers, walls and gates | §6.6 |
 | `Q-GEN-039` | Siege brute damage: "full" or 4 times | §5.7, §21 |
 | `Q-GEN-040` | Food cost and recruiting time of a spy | §12.1, §21, §23 |
+
+## 8. The three differences of the closing review `PP1-00e`
+
+Date: 2026-12-09. Task: `PP1-00f`. Written by an agent of the specification pipeline (`docs/decisions/2026-12-09-pipeline.md`), on the same model as the session the owner started.
+
+The closing review `docs/tasks/PP1-00e-review.md` found the 91 differences above closed and found three new differences, E 1 to E 3, that the corrections of `PP1-00d` introduced. Each carries a mark of the same two kinds.
+
+| No. | File | Mark | What was done |
+|---|---|---|---|
+| E 1 | `GDD.md`, `spec/glossary.md`, `spec/questions.md` | corrected | §5.4, §5.7 and §10.10: nine sentences that stated hit points, support or destruction for a wall segment are written for a cell of the wall, for the recommended options of `Q-GEN-021` and `Q-GEN-023`, and marked. The table below lists them. Glossary: the entries "survival time", "tower protection targets", "repair (of a breach)" and "mutant hit" restate the new sentences, and the count of "segment" in "Short forms" is 36. `spec/questions.md`: the line "GDD says" of `Q-GEN-021` and of `Q-GEN-023` quotes the old sentences. |
+| E 2 | `spec/params.toml` | corrected | The ten entries carry the key `question`: `undermining.support.ring_width` (`Q-GEN-023`); `zone.unwalled.radius` (`Q-GEN-025`); `worker.switch.window_time` and `worker.idle.time` (`Q-GEN-026`); `trade.broken_deal.attacker_price_factor`, `trade.broken_deal.victim_price_factor` and `trade.broken_deal.price_time` (`Q-GEN-029`); `match.pause.player_count_max` (`Q-GEN-037`); `building.flood.damage_percent` (`Q-GEN-038`); `structure.damage.ordinary_percent` (`Q-GEN-039`). No value, unit or status changed. No entry of the ten is listed by two questions. The tool wrote `spec/index.md` again, and the file did not change, because it does not list the key. |
+| E 3 | this file | corrected | Section 2, mark of A 17: it names the row "Worker and soldier cost (food only); time to recruit a worker and to produce a soldier". Section 3, mark of B 21 (c): it names the row "Healing time". No other mark changed. |
+
+### 8.1 Sentences of `GDD.md` changed for E 1
+
+The first five are the sentences that the review lists. The other four were found by the search that the task file requires: every line of `GDD.md` that holds "segment", and every line that holds "wall" together with a word for hit points, destruction, collapse, support, a breach, rubble, flooding or a charge.
+
+| No. | Section | Sentence as it now reads | Question |
+|---|---|---|---|
+| 1 | §5.4 | "Each cell of a wall stands or falls by its own support (§6.5, `Q-GEN-023`)." | `Q-GEN-023` |
+| 2 | §5.7, Tower protection targets | "Three brutes breach a wall within that time if the hit points of the cell they attack are at most \(3\,D_b\,T_s\) …" | `Q-GEN-021` |
+| 3 | §5.7, below the table | "… so that a wall the attacker can climb is also one in which three brutes can breach a cell" | `Q-GEN-021` |
+| 4 | §5.7 rule 1 | "three Melee-magic-ranged brutes break one cell of a 4-level wall (5,600 hit points) in 62 s, and three 2 Melee · 2 Magic · 2 Ranged brutes break one cell of a 7-level wall (9,800 hit points) in 54 s" | `Q-GEN-021` |
+| 5 | §10.10, Destruction | "For a wall, a hit removes 1/3 of the maximum hit points of the cell of the wall that the mutant hits, and a cell of a wall that a mutant destroys leaves a breach that every unit passes at normal speed (§5.7, `Q-GEN-021`)." | `Q-GEN-021` |
+| 6 | §5.4 | "A destroyed tower does not weaken the walls joined to it: each of their cells keeps its hit points and its structural state (`Q-GEN-021`)." Before: "the segments joined to it: each keeps its hit points". | `Q-GEN-021` |
+| 7 | §5.7, Tower protection targets, target 1 | "three brutes attacking the same cell of a wall survive the fire of the two towers at the ends of its segment long enough to destroy the cell (`Q-GEN-021`)" | `Q-GEN-021` |
+| 8 | §5.7 rule 3 | "Defender workers rebuild the destroyed cells of a wall from the rubble on site (`Q-GEN-021`)." Before: "rebuild a breached segment". | `Q-GEN-021` |
+| 9 | §5.7, last consequences | "units that cross by a ladder can attack the same cell of the wall from the far side. With 3 attackers on each side of a cell, attacking from both sides breaks the cell twice as fast (`Q-GEN-021`)." | `Q-GEN-021` |
+
+One more sentence was reworded without a mark, because the new wording holds for both options of `Q-GEN-021`: §5.7 rule 4, "brutes at an unwatched segment breach it without warning" (before: "break it").
+
+No number changed: 1,400 hit points per level, 5,600 and 9,800 hit points, 62 s and 54 s stand. No section number changed. No rule was added: each sentence applies the recommended option that §5.7 rule 1 and §6.5 already state. Sentence 5 does not state which cell of a wall a mutant hits; `GDD.md` states only that the mutant hits every structure in its path, and the file that specifies mutants takes the point up.
+
+### 8.2 Sentences that name a wall segment and stand
+
+| Section | Sentence | Why it stands |
+|---|---|---|
+| §5.1, §5.2, §5.5, §18.9 | A segment joins two nodes, has no greatest length, has a height of its own, and takes an inserted gate | These state how a wall is built. They state no hit points, no support and no destruction. |
+| §5.6 | "A brute in breach mode attacks the segment instead"; a ladder stands "across the segment" | The first names the target of the order; the hit points that the attack lowers are those of a cell, by §5.7 rule 1. The second states where a ladder stands. |
+| §5.7, Breaches | "A tower attached to the breached segment stays standing" | A breached segment is a segment that holds a breach. The sentence holds when one cell is destroyed. |
+| §5.7, table "Ladders against breaches", and the consequence after it | "silent at an unwatched segment"; "One segment, which the defender can gather at"; "in sight of every segment" | These state where an attack takes place and what the defender sees. A breach of one cell lies in one segment. |
+| §5.7, table of survival times | Column "Wall hit points 3 brutes can breach" | The column names no segment. With rule 1 the hit points are those of one cell. |
+| §6.5 | "An ordinary building, wall cell, gate or sluice that collapses is destroyed" | Already written for a cell. |
+| §6.6 | A flooded building "loses 50% of its maximum hit points … towers, walls and gates included (`Q-GEN-038`)" | The sentence names no segment and is marked with its own question. With §5.7 rule 1 the hit points of a wall are those of its cells. |
+| §6.3, §8.7, §9.2 | Rubble on "each cell it stood on"; walls "broken and rebuilt from their rubble" | Stated for cells, or without a count of hit points. |
+| §12.4 | "Each structure loses the part of it inside the blast, and the support rule (§6.5) then decides whether the rest stands" | Names no segment; the support rule of §6.5 is the rule for a cell. |
+| §13 | "altitude segment" and "segment" of a flight | Another concept (glossary, "One word for two concepts"). |
+
+In `spec/glossary.md`, every entry that holds "segment" or that holds "wall" or "breach" with one of the words above was read. Besides the four changed entries, the entries "breach", "breach size", "collapse by undermining", "structure hit points", "support zone" and "wall hit points" already state the rule for a cell, and the entries "breach mode", "conversion (of a brute into a ladder)", "ladder", "ladder mode", "wall", "wall segment" and "wall thickness" state no hit points, support or destruction. The entry "repair (of a breach)" also stated "63% of the segment's stone, and the remaining 37%", which §5.7 rule 3 no longer states; it now restates rule 3.
+
+No question was added. Each point is decided by the recommended option of a recorded question.

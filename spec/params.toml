@@ -428,6 +428,7 @@ status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Damage by ordinary units to structures']
 gdd_text = '25%'
+question = "Q-GEN-039"
 note = "Percent of normal damage."
 
 [structure.damage.brute_set_factor]
@@ -489,6 +490,7 @@ status = "decided"
 gdd = "§5.8"
 gdd_rows = ['Unwalled zone radius']
 gdd_text = '5 cells'
+question = "Q-GEN-025"
 
 [undermining.support.ring_width]
 value = "1"
@@ -497,6 +499,7 @@ status = "provisional"
 gdd = "§6.5"
 gdd_rows = ['Undermining support zone']
 gdd_text = '1 cell wide'
+question = "Q-GEN-023"
 note = "Width of the ring around the footprint that belongs to the support zone."
 
 [undermining.roof.thickness]
@@ -592,6 +595,7 @@ status = "provisional"
 gdd = "§6.6"
 gdd_rows = ['Flooded building']
 gdd_text = '50%'
+question = "Q-GEN-038"
 note = "Percent of maximum hit points, lost once per flooding, when water covers the building completely."
 
 [water.depth.step]
@@ -938,6 +942,7 @@ status = "provisional"
 gdd = "§8.8"
 gdd_rows = ['Price factor after a destroyed trade carrier']
 gdd_text = '1.5×'
+question = "Q-GEN-029"
 note = "Times the buying prices of the nonplayer market, for the player who destroyed the trade carrier."
 
 [trade.broken_deal.victim_price_factor]
@@ -947,6 +952,7 @@ status = "provisional"
 gdd = "§8.8"
 gdd_rows = ['Price factor after a destroyed trade carrier']
 gdd_text = '0.5×'
+question = "Q-GEN-029"
 note = "Times the buying prices of the nonplayer market, for the player who lost the trade carrier."
 
 [trade.broken_deal.price_time]
@@ -956,6 +962,7 @@ status = "provisional"
 gdd = "§8.8"
 gdd_rows = ['Price factor after a destroyed trade carrier']
 gdd_text = 'for 10 minutes'
+question = "Q-GEN-029"
 note = "Minutes of match clock during which the two price factors apply."
 
 [trade_carrier.unit.hit_points]
@@ -1025,6 +1032,7 @@ status = "provisional"
 gdd = "§9.4"
 gdd_rows = ['Switch order look-back']
 gdd_text = '60 s'
+question = "Q-GEN-026"
 
 [worker.idle.time]
 value_missing = true
@@ -1032,6 +1040,7 @@ unit = "s"
 status = "provisional"
 gdd = "§9.4"
 gdd_rows = ['Idle time after construction']
+question = "Q-GEN-026"
 
 # ----------------------------------------------------------------------
 # GDD §23: Units
@@ -1569,6 +1578,7 @@ status = "provisional"
 gdd = "§5.8"
 gdd_rows = ['Player pauses']
 gdd_text = '3 per player'
+question = "Q-GEN-037"
 note = "Pauses each player may call in one match."
 
 [match.pause.time_max]

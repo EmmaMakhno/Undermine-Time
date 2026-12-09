@@ -612,7 +612,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **mutant figure** — The look of a mutant: a naked, flesh-coloured, deformed figure with no torso symbol and no player-coloured sleeves, drawn at twice the height of a 6-soldier figure, 6 levels, whatever number of soldiers it holds. (§18.2)
 
-**mutant hit** — A mutant's strike on a structure that stands in its path. Each hit removes 1/3 of the structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. The rate of hits is open. (§10.10, §21)
+**mutant hit** — A mutant's strike on a structure that stands in its path. Each hit removes 1/3 of the structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. For a wall, a hit removes 1/3 of the maximum hit points of the cell of the wall that the mutant hits, and a destroyed cell leaves a breach that every unit passes at normal speed (`Q-GEN-021`). The rate of hits is open. (§10.10, §21)
 
 **mutant speed** — 50% of normal walking speed on every terrain. No terrain stops a mutant: it walks over ground, swims through water, and climbs cliffs and walls. This is the one place where the GDD still writes "swims". (§10.10)
 
@@ -754,7 +754,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **renewal** — How water sources get water: springs and streams add water at a fixed inflow per second that the map sets, and ponds and reservoirs hold only the water that flows into them. (§7.1)
 
-**repair (of a breach)** — Defender workers rebuild a breached segment from the rubble on site. The rubble returns the recycling fraction q ≈ 63% of the segment's stone, and the remaining 37% comes from the player's stock. Repair uses up the rubble's record. Repair by one worker takes provisionally twice as long as the breach took to make, with several workers that time divides by their number, and repair cannot proceed while an enemy unit stands in the breach. (§5.7)
+**repair (of a breach)** — Defender workers rebuild the destroyed cells of a wall from the rubble on site (`Q-GEN-021`). The rubble returns the recycling fraction q ≈ 63% of the stone and metal it still records, and the rest of the cost of the destroyed part comes from the player's stock. Rubble that was recycled or dug away returns nothing. Repair uses up the rubble's record. Repair by one worker takes provisionally twice as long as the breach took to make, with several workers that time divides by their number, and repair cannot proceed while an enemy unit stands in the breach. (§5.7)
 
 **replay** — The server applying the recorded commands again from a restored snapshot up to a tick. (§19.5)
 
@@ -934,7 +934,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **surrender** — A player's choice to leave the match; it counts as elimination. (§5.8)
 
-**survival time** — The time a brute survives under fire from two towers: T_s = H_b / (2 t D_g (1 − r)^k), where H_b is the brute's hit points, t = 0.1 is the tower damage fraction, D_g is the damage per second of one tower's garrison, r = 0.33, and k is the number of brute soldiers resisting the garrison's damage type. Three brutes breach a segment within that time if the segment's hit points are at most 3 D_b T_s, where D_b is one brute's damage per second against structures. Symbol T_s. (§5.7)
+**survival time** — The time a brute survives under fire from two towers: T_s = H_b / (2 t D_g (1 − r)^k), where H_b is the brute's hit points, t = 0.1 is the tower damage fraction, D_g is the damage per second of one tower's garrison, r = 0.33, and k is the number of brute soldiers resisting the garrison's damage type. Three brutes breach a wall within that time if the hit points of the cell they attack are at most 3 D_b T_s, where D_b is one brute's damage per second against structures (`Q-GEN-021`). Symbol T_s. (§5.7)
 
 **switch order** — One order of the player that sends one worker to the kind of work at the top of the priority list: an idle worker if there is any, otherwise, among the workers that gather or farm, the one that delivered the least in the last 60 s (provisional; `Q-GEN-026`). (§9.4)
 
@@ -1002,7 +1002,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **tower height** — The height of a tower in levels, measured from its foundation. It has no fixed maximum; resource cost limits it. Symbol H. (§3.4, §4.2)
 
-**tower protection targets** — The two targets that the 10% tower damage fraction is set to meet. Breach: three brutes attacking the same wall segment survive the fire of the two towers at its ends long enough to destroy the segment. Ladder: a ladder survives long enough for many units to cross. (§5.7)
+**tower protection targets** — The two targets that the 10% tower damage fraction is set to meet. Breach: three brutes attacking the same cell of a wall survive the fire of the two towers at the ends of its segment long enough to destroy the cell (`Q-GEN-021`). Ladder: a ladder survives long enough for many units to cross. (§5.7)
 
 **tower range** — The distance a tower fires, equal to its sight radius: D = R_0 + h, where R_0 = 6 and h is the height of the tower's top above the ground of the target, never below 0. It is the same whatever the size of the unit in the top position. (§4.3)
 
@@ -1167,7 +1167,7 @@ Terms that the changes of 2026-12-09 removed from the GDD, with the term that re
 
 ### Short forms
 
-The GDD defines the full name and then writes a short form. The full name holds the definition, and each short form has an entry that points to it. The short form is used more often than the full name in most cases; the counts show where it is not. The counts were taken from `GDD.md` on 2026-12-09, after the corrections of task `PP1-00d`, in any letter case; "in all" counts every occurrence of the word, the full name included.
+The GDD defines the full name and then writes a short form. The full name holds the definition, and each short form has an entry that points to it. The short form is used more often than the full name in most cases; the counts show where it is not. The counts were taken from `GDD.md` on 2026-12-09, after the corrections of task `PP1-00d`, in any letter case, and the count of "segment" again after the corrections of task `PP1-00f`; "in all" counts every occurrence of the word, the full name included.
 
 | Full name | Short form | Counts | Section |
 |---|---|---|---|
@@ -1175,7 +1175,7 @@ The GDD defines the full name and then writes a short form. The full name holds 
 | sluice gate | sluice | "sluice gate" 14; "sluice" 32 in all | §7.8 |
 | Time Crystal | time crystal, crystal | "time crystal" in either letter case 38; "crystal" 116 in all | §15.1 |
 | zone of control | zone | "zone of control" 22 | §5.8 |
-| wall segment | segment | "segment" 48 in all, which includes altitude segments | §5.1 |
+| wall segment | segment | "segment" 36 in all, which includes altitude segments | §5.1 |
 | altitude segment | segment | see above | §13.2 |
 | sight radius | sight | "sight radius" 12, with "sight radii" | §10.6 |
 | type symbol | torso symbol, symbol | "type symbol" 1; "torso symbol" 4; "symbol" 20 in all | §18.2 |
