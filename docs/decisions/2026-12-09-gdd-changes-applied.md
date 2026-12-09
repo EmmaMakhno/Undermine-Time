@@ -99,7 +99,7 @@ Each line states what the proposal wrote, what `GDD.md` now states, and why.
 
 - `Q-GEN-001` to `Q-GEN-017` are answered, each with the item that settled it.
 - `Q-GEN-018` to `Q-GEN-022` are new and open: when the first hit of an attack lands; whether a player with two time towers is eliminated when it loses one; what becomes rubble on a surface that is not soil; whether wall hit points are counted for each cell or for a whole segment; how two players agree a trade deal. Each is a question about a game rule. The session that writes the specification file each one concerns puts it to the owner in a form.
-- `spec/glossary.md`: 59 entries removed, 71 added, about 110 changed; 545 entries. The tables of words, short forms, undefined terms and symbols are corrected, and the ten disagreements are recorded as settled. The correction has not been reviewed; task `PP1-00` reviews it.
+- `spec/glossary.md`: 59 entries removed, 71 added, 150 changed; 545 entries. The tables of words, short forms, undefined terms and symbols are corrected, and the ten disagreements are recorded as settled. The correction has not been reviewed; task `PP1-00c` reviews it.
 
 ## 5. Defaults that the session took
 

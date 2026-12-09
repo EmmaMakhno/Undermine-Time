@@ -36,6 +36,8 @@ The owner is asked only about game rules and about what the owner sees or hears 
 
 `GDD.md`, `PLAN.md`, `spec/glossary.md`, `spec/params.toml` and every specification file are written, reviewed and corrected by the main model of a session the owner starts on their highest model. This work is never given to a subagent on a lower-priced model (`docs/decisions/2026-12-09-gdd-changes-approved.md`). Forms, tools and other code may be given to one.
 
+A specification file passes through five tasks, each a session of its own (`PLAN.md` Part 5.7): a writes the file, b reviews it against the GDD, c reads it as the session that will program it and does not read the GDD, d corrects it, e is the closing review. A session of step b, c or e reads no conversation and no notes of an earlier step. `spec/README.md` holds the format of a file and the checklists.
+
 Questions for the owner are collected in a form that keeps answers outside the browser window (see `docs/questions-form.html`), with the recommended option preselected. The owner is not asked the same point twice.
 
 ## Rules of work

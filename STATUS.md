@@ -4,7 +4,10 @@ State of every task of `PLAN.md` Part 4. One line is one task and one Claude ses
 
 States: open, in work, waiting for review, waiting for the owner, done, split, not performed.
 A session sets "in work" before it changes anything, and sets the final state with the commit and the number of sessions used.
+A review task writes the number of differences it found into its state, for example "done, 7 differences" (`PLAN.md` Part 5.7).
+A specification file has five tasks: a writes it, b reviews it against the GDD, c reads it as the programmer, d corrects it, e is the closing review.
 A defect found outside a task is added under "Defects outside tasks" and is not corrected by the session that found it.
+
 
 ## `PP0` — The repository is ready for task sessions
 
@@ -14,32 +17,49 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP0-02` | Create `spec/`: README with the file template and identifier rules of Part 5, `questions.md`, `changes.md`. Build the tool that writes `spec/index.md` and fails on a duplicate identifier, a rule without identifier, or a number that `params.toml` lacks | done after review and correction (52 tests; open items in `spec/README.md` section 9) | this commit | 1 |
 | `PP0-03` | Setup script for the session machine: pinned Rust, the Godot program, export files (`GJ-09`) | done (script ran; Godot 4.7.2 starts) | this commit | 1 |
 | `PP0-04` | First automated build: runs `tools/spec-index` on every push | done (build passed) | d26c2b5 | 1 |
-| `PP0-05` | Second copy of the repository, updated daily. The owner creates the second location (`GJ-04`) | not performed (Part 0, decision 9) | | |
+| `PP0-05` | Second copy of the repository, updated daily. The owner creates the second location (`GJ-04`) | not performed (Part 0, decision 9) |  |  |
 | `PP0-06` | Try to obtain a picture from Godot in a cloud session by drawing without a screen into a file; record the method or the failure (`RP-05`) | waiting for the owner (picture: docs/measurements/PP0-06.png) | this commit | 1 |
 | `PP0-07` | Glossary, first version: every term the GDD defines, with its section | waiting for the owner (533 entries, corrected after review) | this commit | 1 |
 | `PP0-08` | `params.toml`, first version: one entry per row of §23 with identifier, value, unit, status and section. A test proves that every row of §23 has an entry | done after review and correction (161 entries) | this commit | 1 |
 | `PP0-09` | Record the 8 decisions of Part 0 and the answers to `Q-01`–`Q-05` as dated entries | done | this commit | 1 |
-| `PP0-10` | Change §20 of the GDD into a pointer to this plan, if the owner approves | not performed (Part 0, decision 9) | | |
+| `PP0-10` | Change §20 of the GDD into a pointer to this plan, if the owner approves | not performed (Part 0, decision 9) |  |  |
 
 ## `PP1` — Foundation
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
+| `PP1-00a` | Review `GDD.md` against the owner's answers, part 1: the items TD, WA, WT and UC. For each item: the owner's own words, the proposal, the approval, and every sentence of `GDD.md` that states the rule. Report each sentence that says more, less or something else than the answer, and each place that still states the rule the answer replaced | open | | |
+| `PP1-00b` | The same review, part 2: the items EC, SP, GL, TR, MS, UI and SW-01 to SW-24. In addition, for the whole document: every entry of §21 against the section it cites; every row of §23 against the section it cites; every cross-reference `§x.y` leads to a section that states what the reference says | open | | |
+| `PP1-00c` | Review `spec/params.toml`, `spec/glossary.md` and `spec/questions.md` against the present `GDD.md`: each entry of the parameter file against its row of §23 and its section; each of the 545 glossary entries against the sentence that defines the term; the tables of chosen words; each answered question against the answer; each open question against the GDD | open | | |
+| `PP1-00d` | Correct every difference of the three reports. A correction to `GDD.md` cites the item of the answers file. A difference that the owner's answers do not decide becomes a question in `spec/questions.md` and is put to the owner in a form | open | | |
+| `PP1-00e` | Closing review: every difference of the three reports is corrected or answered with a reason; the corrections introduced no new difference; the automated build passes | open | | |
+| `PP1-18` | Bring `spec/README.md` to the file format of Part 5.2 and the procedure of Part 5.7, with one worked example of every section. Extend `tools/spec-index` by the checks of Part 5.9, each with a test that proves the tool fails on a file with that defect. The main model writes `spec/README.md`; the tool's code may be given to a subagent | open | | |
+| `PP1-19` | Review of the procedure after file `F1`: count the differences each step found in `F1`, name the kinds of defect that the writing step let through, and correct `spec/README.md`, the task files of the other `PP1` files and, if a step proved useless or missing, Part 5.7 | open | | |
 | `PP1-01a` | write `F1-numbers-time-jobs.md` | open | | |
-| `PP1-01b` | review `F1-numbers-time-jobs.md` | open | | |
-| `PP1-01c` | correct `F1-numbers-time-jobs.md` | open | | |
+| `PP1-01b` | review `F1-numbers-time-jobs.md` against the GDD | open | | |
+| `PP1-01c` | read `F1-numbers-time-jobs.md` as the programmer | open | | |
+| `PP1-01d` | correct `F1-numbers-time-jobs.md` | open | | |
+| `PP1-01e` | closing review of `F1-numbers-time-jobs.md` | open | | |
 | `PP1-02a` | write `F2-state-snapshots.md` | open | | |
-| `PP1-02b` | review `F2-state-snapshots.md` | open | | |
-| `PP1-02c` | correct `F2-state-snapshots.md` | open | | |
+| `PP1-02b` | review `F2-state-snapshots.md` against the GDD | open | | |
+| `PP1-02c` | read `F2-state-snapshots.md` as the programmer | open | | |
+| `PP1-02d` | correct `F2-state-snapshots.md` | open | | |
+| `PP1-02e` | closing review of `F2-state-snapshots.md` | open | | |
 | `PP1-03a` | write `A1-automated-build.md` | open | | |
-| `PP1-03b` | review `A1-automated-build.md` | open | | |
-| `PP1-03c` | correct `A1-automated-build.md` | open | | |
+| `PP1-03b` | review `A1-automated-build.md` against the GDD | open | | |
+| `PP1-03c` | read `A1-automated-build.md` as the programmer | open | | |
+| `PP1-03d` | correct `A1-automated-build.md` | open | | |
+| `PP1-03e` | closing review of `A1-automated-build.md` | open | | |
 | `PP1-04a` | write `F3-parameters-match-setup.md` | open | | |
-| `PP1-04b` | review `F3-parameters-match-setup.md` | open | | |
-| `PP1-04c` | correct `F3-parameters-match-setup.md` | open | | |
+| `PP1-04b` | review `F3-parameters-match-setup.md` against the GDD | open | | |
+| `PP1-04c` | read `F3-parameters-match-setup.md` as the programmer | open | | |
+| `PP1-04d` | correct `F3-parameters-match-setup.md` | open | | |
+| `PP1-04e` | closing review of `F3-parameters-match-setup.md` | open | | |
 | `PP1-05a` | write `N1-protocol-server-bridge.md` | open | | |
-| `PP1-05b` | review `N1-protocol-server-bridge.md` | open | | |
-| `PP1-05c` | correct `N1-protocol-server-bridge.md` | open | | |
+| `PP1-05b` | review `N1-protocol-server-bridge.md` against the GDD | open | | |
+| `PP1-05c` | read `N1-protocol-server-bridge.md` as the programmer | open | | |
+| `PP1-05d` | correct `N1-protocol-server-bridge.md` | open | | |
+| `PP1-05e` | closing review of `N1-protocol-server-bridge.md` | open | | |
 | `PP1-06` | Workspace with the five crates and the Godot project; pinned versions; build rules that reject floating-point types and hash maps in `crates/sim` (`RT-07`) | open | | |
 | `PP1-07` | Fixed-point number type; tables for exp, ln and square root; tests against reference values (`GJ-07`) | open | | |
 | `PP1-08` | Tick loop, tick-stamped commands in fixed order, seeded random generator | open | | |
@@ -51,18 +71,18 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP1-14` | `godot-bridge`, and a Godot scene that draws one unit moving | open | | |
 | `PP1-15` | `sim-ffi` C interface; build of `sim` and `protocol` for `aarch64-unknown-none` | open | | |
 | `PP1-16` | Automated build, complete: tests, determinism check on three systems, Godot match without a window, packages. Record the cost of one run | open | | |
-| `PP1-17` | Milestone audit (Part 9). Recompute Part 8 from the sessions used so far | open | | |
+| `PP1-17` | Milestone audit (Part 9). Recompute Part 8 from the sessions used so far, with the sessions per week on the highest model counted separately (`RP-10`). Write the task files of `PP2` and of the first `PP3` files | open | | |
 
 ## `PP2` — Prototypes and measurements
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
-| `PP2-01` | Water and soil speed. Three candidate water rules on maps of 128, 256, 512 and 1,024 cells per side; four scenario tests each: dam break, U-shaped tunnel, pond from a spring, sluice opening (`RT-01`, `RT-02`) | open | | |
-| `PP2-02` | Pathfinding. 2,000 units on a 512-cell map with 100 terrain changes per second (`RT-04`) | open | | |
-| `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water (`RT-03`) | open | | |
+| `PP2-01` | Water and soil speed. Three candidate water rules on maps of 128, 256, 512 and 1,024 cells per side; four scenario tests each: dam break, U-shaped tunnel, pond from a spring, sluice opening. The pile rule of §6.3 with 8 neighbours, and the number of soil slides one tick can process (`RT-01`, `RT-02`; §21) | open | | |
+| `PP2-02` | Pathfinding. 2,400 units, with one unit per cell (§10.5), on a 512-cell map with 100 terrain changes per second (`RT-04`). The number of units at which the mean tick exceeds its limit, on the machine of the automated build and on the owner's PC: the measurement that §21 requires for the population per player | open | | |
+| `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water, with snapshots every 10 s kept for 10 minutes and rewinds of up to 600 s (`RT-03`) | open | | |
 | `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | open | | |
 | `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | open | | |
-| `PP2-06` | Digging, level views, drawing tools, and undermining under three candidate cavity rules (`RD-09`; §21) | open | | |
+| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | open | | |
 | `PP2-07` | Art test: one soldier of each type, a 6-soldier unit, a worker, a tower, a wall with a gate, terrain, by the cheapest method (`RP-01`) | open | | |
 | `PP2-08` | Summary: each measured value beside its threshold; the list of decisions the owner must make | open | | |
 | `PP2-09` | Delete `prototypes/`. Record the decisions in `params.toml` and `docs/decisions/` | open | | |
@@ -72,221 +92,332 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 | `PP3-01a` | write `W1-terrain.md` | open | | |
-| `PP3-01b` | review `W1-terrain.md` | open | | |
-| `PP3-01c` | correct `W1-terrain.md` | open | | |
+| `PP3-01b` | review `W1-terrain.md` against the GDD | open | | |
+| `PP3-01c` | read `W1-terrain.md` as the programmer | open | | |
+| `PP3-01d` | correct `W1-terrain.md` | open | | |
+| `PP3-01e` | closing review of `W1-terrain.md` | open | | |
 | `PP3-02a` | write `U1-units.md` | open | | |
-| `PP3-02b` | review `U1-units.md` | open | | |
-| `PP3-02c` | correct `U1-units.md` | open | | |
+| `PP3-02b` | review `U1-units.md` against the GDD | open | | |
+| `PP3-02c` | read `U1-units.md` as the programmer | open | | |
+| `PP3-02d` | correct `U1-units.md` | open | | |
+| `PP3-02e` | closing review of `U1-units.md` | open | | |
 | `PP3-03a` | write `W2-water.md` | open | | |
-| `PP3-03b` | review `W2-water.md` | open | | |
-| `PP3-03c` | correct `W2-water.md` | open | | |
+| `PP3-03b` | review `W2-water.md` against the GDD | open | | |
+| `PP3-03c` | read `W2-water.md` as the programmer | open | | |
+| `PP3-03d` | correct `W2-water.md` | open | | |
+| `PP3-03e` | closing review of `W2-water.md` | open | | |
 | `PP3-04a` | write `U2-movement.md` | open | | |
-| `PP3-04b` | review `U2-movement.md` | open | | |
-| `PP3-04c` | correct `U2-movement.md` | open | | |
+| `PP3-04b` | review `U2-movement.md` against the GDD | open | | |
+| `PP3-04c` | read `U2-movement.md` as the programmer | open | | |
+| `PP3-04d` | correct `U2-movement.md` | open | | |
+| `PP3-04e` | closing review of `U2-movement.md` | open | | |
 | `PP3-05a` | write `E1-resources.md` | open | | |
-| `PP3-05b` | review `E1-resources.md` | open | | |
-| `PP3-05c` | correct `E1-resources.md` | open | | |
+| `PP3-05b` | review `E1-resources.md` against the GDD | open | | |
+| `PP3-05c` | read `E1-resources.md` as the programmer | open | | |
+| `PP3-05d` | correct `E1-resources.md` | open | | |
+| `PP3-05e` | closing review of `E1-resources.md` | open | | |
 | `PP3-06a` | write `W3-channels.md` | open | | |
-| `PP3-06b` | review `W3-channels.md` | open | | |
-| `PP3-06c` | correct `W3-channels.md` | open | | |
+| `PP3-06b` | review `W3-channels.md` against the GDD | open | | |
+| `PP3-06c` | read `W3-channels.md` as the programmer | open | | |
+| `PP3-06d` | correct `W3-channels.md` | open | | |
+| `PP3-06e` | closing review of `W3-channels.md` | open | | |
 | `PP3-07a` | write `U4-combat.md` | open | | |
-| `PP3-07b` | review `U4-combat.md` | open | | |
-| `PP3-07c` | correct `U4-combat.md` | open | | |
+| `PP3-07b` | review `U4-combat.md` against the GDD | open | | |
+| `PP3-07c` | read `U4-combat.md` as the programmer | open | | |
+| `PP3-07d` | correct `U4-combat.md` | open | | |
+| `PP3-07e` | closing review of `U4-combat.md` | open | | |
 | `PP3-08a` | write `U3-workers-unit-behaviour.md` | open | | |
-| `PP3-08b` | review `U3-workers-unit-behaviour.md` | open | | |
-| `PP3-08c` | correct `U3-workers-unit-behaviour.md` | open | | |
+| `PP3-08b` | review `U3-workers-unit-behaviour.md` against the GDD | open | | |
+| `PP3-08c` | read `U3-workers-unit-behaviour.md` as the programmer | open | | |
+| `PP3-08d` | correct `U3-workers-unit-behaviour.md` | open | | |
+| `PP3-08e` | closing review of `U3-workers-unit-behaviour.md` | open | | |
 | `PP3-09a` | write `S1-buildings.md` | open | | |
-| `PP3-09b` | review `S1-buildings.md` | open | | |
-| `PP3-09c` | correct `S1-buildings.md` | open | | |
+| `PP3-09b` | review `S1-buildings.md` against the GDD | open | | |
+| `PP3-09c` | read `S1-buildings.md` as the programmer | open | | |
+| `PP3-09d` | correct `S1-buildings.md` | open | | |
+| `PP3-09e` | closing review of `S1-buildings.md` | open | | |
 | `PP3-10a` | write `X1-digging-tunnels.md` | open | | |
-| `PP3-10b` | review `X1-digging-tunnels.md` | open | | |
-| `PP3-10c` | correct `X1-digging-tunnels.md` | open | | |
+| `PP3-10b` | review `X1-digging-tunnels.md` against the GDD | open | | |
+| `PP3-10c` | read `X1-digging-tunnels.md` as the programmer | open | | |
+| `PP3-10d` | correct `X1-digging-tunnels.md` | open | | |
+| `PP3-10e` | closing review of `X1-digging-tunnels.md` | open | | |
 | `PP3-11a` | write `W4-soil.md` | open | | |
-| `PP3-11b` | review `W4-soil.md` | open | | |
-| `PP3-11c` | correct `W4-soil.md` | open | | |
+| `PP3-11b` | review `W4-soil.md` against the GDD | open | | |
+| `PP3-11c` | read `W4-soil.md` as the programmer | open | | |
+| `PP3-11d` | correct `W4-soil.md` | open | | |
+| `PP3-11e` | closing review of `W4-soil.md` | open | | |
 | `PP3-12a` | write `S2-towers.md` | open | | |
-| `PP3-12b` | review `S2-towers.md` | open | | |
-| `PP3-12c` | correct `S2-towers.md` | open | | |
+| `PP3-12b` | review `S2-towers.md` against the GDD | open | | |
+| `PP3-12c` | read `S2-towers.md` as the programmer | open | | |
+| `PP3-12d` | correct `S2-towers.md` | open | | |
+| `PP3-12e` | closing review of `S2-towers.md` | open | | |
 | `PP3-13a` | write `E2-farming.md` | open | | |
-| `PP3-13b` | review `E2-farming.md` | open | | |
-| `PP3-13c` | correct `E2-farming.md` | open | | |
+| `PP3-13b` | review `E2-farming.md` against the GDD | open | | |
+| `PP3-13c` | read `E2-farming.md` as the programmer | open | | |
+| `PP3-13d` | correct `E2-farming.md` | open | | |
+| `PP3-13e` | closing review of `E2-farming.md` | open | | |
 | `PP3-14a` | write `E3-forestry.md` | open | | |
-| `PP3-14b` | review `E3-forestry.md` | open | | |
-| `PP3-14c` | correct `E3-forestry.md` | open | | |
+| `PP3-14b` | review `E3-forestry.md` against the GDD | open | | |
+| `PP3-14c` | read `E3-forestry.md` as the programmer | open | | |
+| `PP3-14d` | correct `E3-forestry.md` | open | | |
+| `PP3-14e` | closing review of `E3-forestry.md` | open | | |
 | `PP3-15a` | write `E5-market.md` | open | | |
-| `PP3-15b` | review `E5-market.md` | open | | |
-| `PP3-15c` | correct `E5-market.md` | open | | |
+| `PP3-15b` | review `E5-market.md` against the GDD | open | | |
+| `PP3-15c` | read `E5-market.md` as the programmer | open | | |
+| `PP3-15d` | correct `E5-market.md` | open | | |
+| `PP3-15e` | closing review of `E5-market.md` | open | | |
 | `PP3-16a` | write `S3-walls.md` | open | | |
-| `PP3-16b` | review `S3-walls.md` | open | | |
-| `PP3-16c` | correct `S3-walls.md` | open | | |
+| `PP3-16b` | review `S3-walls.md` against the GDD | open | | |
+| `PP3-16c` | read `S3-walls.md` as the programmer | open | | |
+| `PP3-16d` | correct `S3-walls.md` | open | | |
+| `PP3-16e` | closing review of `S3-walls.md` | open | | |
 | `PP3-17a` | write `S4-structure-damage.md` | open | | |
-| `PP3-17b` | review `S4-structure-damage.md` | open | | |
-| `PP3-17c` | correct `S4-structure-damage.md` | open | | |
+| `PP3-17b` | review `S4-structure-damage.md` against the GDD | open | | |
+| `PP3-17c` | read `S4-structure-damage.md` as the programmer | open | | |
+| `PP3-17d` | correct `S4-structure-damage.md` | open | | |
+| `PP3-17e` | closing review of `S4-structure-damage.md` | open | | |
 | `PP3-18a` | write `S5-zone-victory.md` | open | | |
-| `PP3-18b` | review `S5-zone-victory.md` | open | | |
-| `PP3-18c` | correct `S5-zone-victory.md` | open | | |
+| `PP3-18b` | review `S5-zone-victory.md` against the GDD | open | | |
+| `PP3-18c` | read `S5-zone-victory.md` as the programmer | open | | |
+| `PP3-18d` | correct `S5-zone-victory.md` | open | | |
+| `PP3-18e` | closing review of `S5-zone-victory.md` | open | | |
 | `PP3-19a` | write `W5-flooding-sluices-pumps.md` | open | | |
-| `PP3-19b` | review `W5-flooding-sluices-pumps.md` | open | | |
-| `PP3-19c` | correct `W5-flooding-sluices-pumps.md` | open | | |
+| `PP3-19b` | review `W5-flooding-sluices-pumps.md` against the GDD | open | | |
+| `PP3-19c` | read `W5-flooding-sluices-pumps.md` as the programmer | open | | |
+| `PP3-19d` | correct `W5-flooding-sluices-pumps.md` | open | | |
+| `PP3-19e` | closing review of `W5-flooding-sluices-pumps.md` | open | | |
 | `PP3-20a` | write `W6-structural-support.md` | open | | |
-| `PP3-20b` | review `W6-structural-support.md` | open | | |
-| `PP3-20c` | correct `W6-structural-support.md` | open | | |
+| `PP3-20b` | review `W6-structural-support.md` against the GDD | open | | |
+| `PP3-20c` | read `W6-structural-support.md` as the programmer | open | | |
+| `PP3-20d` | correct `W6-structural-support.md` | open | | |
+| `PP3-20e` | closing review of `W6-structural-support.md` | open | | |
 | `PP3-21a` | write `W7-map-generation.md` | open | | |
-| `PP3-21b` | review `W7-map-generation.md` | open | | |
-| `PP3-21c` | correct `W7-map-generation.md` | open | | |
+| `PP3-21b` | review `W7-map-generation.md` against the GDD | open | | |
+| `PP3-21c` | read `W7-map-generation.md` as the programmer | open | | |
+| `PP3-21d` | correct `W7-map-generation.md` | open | | |
+| `PP3-21e` | closing review of `W7-map-generation.md` | open | | |
 | `PP3-22a` | write `U5-sight-fog.md` | open | | |
-| `PP3-22b` | review `U5-sight-fog.md` | open | | |
-| `PP3-22c` | correct `U5-sight-fog.md` | open | | |
+| `PP3-22b` | review `U5-sight-fog.md` against the GDD | open | | |
+| `PP3-22c` | read `U5-sight-fog.md` as the programmer | open | | |
+| `PP3-22d` | correct `U5-sight-fog.md` | open | | |
+| `PP3-22e` | closing review of `U5-sight-fog.md` | open | | |
 | `PP3-23a` | write `E4-mining-recycling.md` | open | | |
-| `PP3-23b` | review `E4-mining-recycling.md` | open | | |
-| `PP3-23c` | correct `E4-mining-recycling.md` | open | | |
+| `PP3-23b` | review `E4-mining-recycling.md` against the GDD | open | | |
+| `PP3-23c` | read `E4-mining-recycling.md` as the programmer | open | | |
+| `PP3-23d` | correct `E4-mining-recycling.md` | open | | |
+| `PP3-23e` | closing review of `E4-mining-recycling.md` | open | | |
 | `PP3-24a` | write `E6-population.md` | open | | |
-| `PP3-24b` | review `E6-population.md` | open | | |
-| `PP3-24c` | correct `E6-population.md` | open | | |
+| `PP3-24b` | review `E6-population.md` against the GDD | open | | |
+| `PP3-24c` | read `E6-population.md` as the programmer | open | | |
+| `PP3-24d` | correct `E6-population.md` | open | | |
+| `PP3-24e` | closing review of `E6-population.md` | open | | |
 | `PP3-25a` | write `T1-crystals-rewind.md` | open | | |
-| `PP3-25b` | review `T1-crystals-rewind.md` | open | | |
-| `PP3-25c` | correct `T1-crystals-rewind.md` | open | | |
+| `PP3-25b` | review `T1-crystals-rewind.md` against the GDD | open | | |
+| `PP3-25c` | read `T1-crystals-rewind.md` as the programmer | open | | |
+| `PP3-25d` | correct `T1-crystals-rewind.md` | open | | |
+| `PP3-25e` | closing review of `T1-crystals-rewind.md` | open | | |
 | `PP3-26a` | write `S6-gates-attack-alert.md` | open | | |
-| `PP3-26b` | review `S6-gates-attack-alert.md` | open | | |
-| `PP3-26c` | correct `S6-gates-attack-alert.md` | open | | |
+| `PP3-26b` | review `S6-gates-attack-alert.md` against the GDD | open | | |
+| `PP3-26c` | read `S6-gates-attack-alert.md` as the programmer | open | | |
+| `PP3-26d` | correct `S6-gates-attack-alert.md` | open | | |
+| `PP3-26e` | closing review of `S6-gates-attack-alert.md` | open | | |
 | `PP3-27a` | write `X2-spoil-underground-buildings.md` | open | | |
-| `PP3-27b` | review `X2-spoil-underground-buildings.md` | open | | |
-| `PP3-27c` | correct `X2-spoil-underground-buildings.md` | open | | |
+| `PP3-27b` | review `X2-spoil-underground-buildings.md` against the GDD | open | | |
+| `PP3-27c` | read `X2-spoil-underground-buildings.md` as the programmer | open | | |
+| `PP3-27d` | correct `X2-spoil-underground-buildings.md` | open | | |
+| `PP3-27e` | closing review of `X2-spoil-underground-buildings.md` | open | | |
 | `PP3-28a` | write `P1-production-combining.md` | open | | |
-| `PP3-28b` | review `P1-production-combining.md` | open | | |
-| `PP3-28c` | correct `P1-production-combining.md` | open | | |
+| `PP3-28b` | review `P1-production-combining.md` against the GDD | open | | |
+| `PP3-28c` | read `P1-production-combining.md` as the programmer | open | | |
+| `PP3-28d` | correct `P1-production-combining.md` | open | | |
+| `PP3-28e` | closing review of `P1-production-combining.md` | open | | |
 | `PP3-29a` | write `T2-time-worms.md` | open | | |
-| `PP3-29b` | review `T2-time-worms.md` | open | | |
-| `PP3-29c` | correct `T2-time-worms.md` | open | | |
+| `PP3-29b` | review `T2-time-worms.md` against the GDD | open | | |
+| `PP3-29c` | read `T2-time-worms.md` as the programmer | open | | |
+| `PP3-29d` | correct `T2-time-worms.md` | open | | |
+| `PP3-29e` | closing review of `T2-time-worms.md` | open | | |
 | `PP3-30a` | write `U7-siege-brutes.md` | open | | |
-| `PP3-30b` | review `U7-siege-brutes.md` | open | | |
-| `PP3-30c` | correct `U7-siege-brutes.md` | open | | |
+| `PP3-30b` | review `U7-siege-brutes.md` against the GDD | open | | |
+| `PP3-30c` | read `U7-siege-brutes.md` as the programmer | open | | |
+| `PP3-30d` | correct `U7-siege-brutes.md` | open | | |
+| `PP3-30e` | closing review of `U7-siege-brutes.md` | open | | |
 | `PP3-31a` | write `U8-mutants-healing.md` | open | | |
-| `PP3-31b` | review `U8-mutants-healing.md` | open | | |
-| `PP3-31c` | correct `U8-mutants-healing.md` | open | | |
+| `PP3-31b` | review `U8-mutants-healing.md` against the GDD | open | | |
+| `PP3-31c` | read `U8-mutants-healing.md` as the programmer | open | | |
+| `PP3-31d` | correct `U8-mutants-healing.md` | open | | |
+| `PP3-31e` | closing review of `U8-mutants-healing.md` | open | | |
 | `PP3-32a` | write `P2-research.md` | open | | |
-| `PP3-32b` | review `P2-research.md` | open | | |
-| `PP3-32c` | correct `P2-research.md` | open | | |
+| `PP3-32b` | review `P2-research.md` against the GDD | open | | |
+| `PP3-32c` | read `P2-research.md` as the programmer | open | | |
+| `PP3-32d` | correct `P2-research.md` | open | | |
+| `PP3-32e` | closing review of `P2-research.md` | open | | |
 | `PP3-33a` | write `G1-gliders-anti-air.md` | open | | |
-| `PP3-33b` | review `G1-gliders-anti-air.md` | open | | |
-| `PP3-33c` | correct `G1-gliders-anti-air.md` | open | | |
+| `PP3-33b` | review `G1-gliders-anti-air.md` against the GDD | open | | |
+| `PP3-33c` | read `G1-gliders-anti-air.md` as the programmer | open | | |
+| `PP3-33d` | correct `G1-gliders-anti-air.md` | open | | |
+| `PP3-33e` | closing review of `G1-gliders-anti-air.md` | open | | |
 | `PP3-34a` | write `U6-intelligence-field-merging.md` | open | | |
-| `PP3-34b` | review `U6-intelligence-field-merging.md` | open | | |
-| `PP3-34c` | correct `U6-intelligence-field-merging.md` | open | | |
+| `PP3-34b` | review `U6-intelligence-field-merging.md` against the GDD | open | | |
+| `PP3-34c` | read `U6-intelligence-field-merging.md` as the programmer | open | | |
+| `PP3-34d` | correct `U6-intelligence-field-merging.md` | open | | |
+| `PP3-34e` | closing review of `U6-intelligence-field-merging.md` | open | | |
 | `PP3-35a` | write `Y1-spies-detection.md` | open | | |
-| `PP3-35b` | review `Y1-spies-detection.md` | open | | |
-| `PP3-35c` | correct `Y1-spies-detection.md` | open | | |
+| `PP3-35b` | review `Y1-spies-detection.md` against the GDD | open | | |
+| `PP3-35c` | read `Y1-spies-detection.md` as the programmer | open | | |
+| `PP3-35d` | correct `Y1-spies-detection.md` | open | | |
+| `PP3-35e` | closing review of `Y1-spies-detection.md` | open | | |
 | `PP3-36a` | write `Y2-crystal-powers-explosives.md` | open | | |
-| `PP3-36b` | review `Y2-crystal-powers-explosives.md` | open | | |
-| `PP3-36c` | correct `Y2-crystal-powers-explosives.md` | open | | |
+| `PP3-36b` | review `Y2-crystal-powers-explosives.md` against the GDD | open | | |
+| `PP3-36c` | read `Y2-crystal-powers-explosives.md` as the programmer | open | | |
+| `PP3-36d` | correct `Y2-crystal-powers-explosives.md` | open | | |
+| `PP3-36e` | closing review of `Y2-crystal-powers-explosives.md` | open | | |
 | `PP3-37a` | write `Y4-sabotage-field-medic.md` | open | | |
-| `PP3-37b` | review `Y4-sabotage-field-medic.md` | open | | |
-| `PP3-37c` | correct `Y4-sabotage-field-medic.md` | open | | |
+| `PP3-37b` | review `Y4-sabotage-field-medic.md` against the GDD | open | | |
+| `PP3-37c` | read `Y4-sabotage-field-medic.md` as the programmer | open | | |
+| `PP3-37d` | correct `Y4-sabotage-field-medic.md` | open | | |
+| `PP3-37e` | closing review of `Y4-sabotage-field-medic.md` | open | | |
 | `PP3-38a` | write `Y3-conversion.md` | open | | |
-| `PP3-38b` | review `Y3-conversion.md` | open | | |
-| `PP3-38c` | correct `Y3-conversion.md` | open | | |
-| `PP3-39` | Second review of file `W1` | open | | |
-| `PP3-40` | Second review of file `U1` | open | | |
-| `PP3-41` | Second review of file `E1` | open | | |
-| `PP3-42` | Second review of file `S1` | open | | |
+| `PP3-38b` | review `Y3-conversion.md` against the GDD | open | | |
+| `PP3-38c` | read `Y3-conversion.md` as the programmer | open | | |
+| `PP3-38d` | correct `Y3-conversion.md` | open | | |
+| `PP3-38e` | closing review of `Y3-conversion.md` | open | | |
+| `PP3-39` | Second review of file `W1` against the GDD, by a session that reads neither the first review nor its report, before step d of `W1` | open | | |
+| `PP3-40` | Second review of file `U1`, as `PP3-39` | open | | |
+| `PP3-41` | Second review of file `E1`, as `PP3-39` | open | | |
+| `PP3-42` | Second review of file `S1`, as `PP3-39` | open | | |
 | `PP3-43` | Search the world files for a sequence of legal actions that wins without an answer or prevents a match from ending (`RD-07`) | open | | |
 | `PP3-44` | The same search in the unit files | open | | |
 | `PP3-45` | The same search in the structure and excavation files | open | | |
 | `PP3-46` | The same search in the economy and production files | open | | |
 | `PP3-47` | The same search in the spy files | open | | |
 | `PP3-48` | The same search in the glider and time files | open | | |
-| `PP3-49` | Check that every number in a rule file has its entry in `params.toml` with a status, and every term its glossary entry | open | | |
+| `PP3-49` | Check that every number in a rule file has its entry in `params.toml` with a status, that every row of §23 is cited by a rule, and that every term of the game in a rule file has its glossary entry and is the chosen word | open | | |
+| `PP3-50` | Fight tables with hits. A tool computes every fight result that the GDD states (§5.7, §10.3, §10.7, §10.8, §10.10, `docs/matchups.html`) from the rules of file `U4` and the parameter file, and lists each result that differs from the present tables (`RD-11`). The owner sees the list in a form and decides. The tables of the GDD and `docs/matchups.html` are then replaced by the change procedure. The main model writes the rules and the GDD tables; the tool's code may be given to a subagent | open | | |
 
 ## `PP4` — Specification of presentation, network and surrounding features, and acceptance
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 | `PP4-01a` | write `V7-menus-setup-screen.md` | open | | |
-| `PP4-01b` | review `V7-menus-setup-screen.md` | open | | |
-| `PP4-01c` | correct `V7-menus-setup-screen.md` | open | | |
+| `PP4-01b` | review `V7-menus-setup-screen.md` against the GDD | open | | |
+| `PP4-01c` | read `V7-menus-setup-screen.md` as the programmer | open | | |
+| `PP4-01d` | correct `V7-menus-setup-screen.md` | open | | |
+| `PP4-01e` | closing review of `V7-menus-setup-screen.md` | open | | |
 | `PP4-02a` | write `A6-statistics-crash-reports.md` | open | | |
-| `PP4-02b` | review `A6-statistics-crash-reports.md` | open | | |
-| `PP4-02c` | correct `A6-statistics-crash-reports.md` | open | | |
+| `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | open | | |
+| `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | open | | |
+| `PP4-02d` | correct `A6-statistics-crash-reports.md` | open | | |
+| `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | open | | |
 | `PP4-03a` | write `V2-terrain-water-drawing.md` | open | | |
-| `PP4-03b` | review `V2-terrain-water-drawing.md` | open | | |
-| `PP4-03c` | correct `V2-terrain-water-drawing.md` | open | | |
+| `PP4-03b` | review `V2-terrain-water-drawing.md` against the GDD | open | | |
+| `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | open | | |
+| `PP4-03d` | correct `V2-terrain-water-drawing.md` | open | | |
+| `PP4-03e` | closing review of `V2-terrain-water-drawing.md` | open | | |
 | `PP4-04a` | write `V3-units-buildings-look.md` | open | | |
-| `PP4-04b` | review `V3-units-buildings-look.md` | open | | |
-| `PP4-04c` | correct `V3-units-buildings-look.md` | open | | |
+| `PP4-04b` | review `V3-units-buildings-look.md` against the GDD | open | | |
+| `PP4-04c` | read `V3-units-buildings-look.md` as the programmer | open | | |
+| `PP4-04d` | correct `V3-units-buildings-look.md` | open | | |
+| `PP4-04e` | closing review of `V3-units-buildings-look.md` | open | | |
 | `PP4-05a` | write `N2-player-views.md` | open | | |
-| `PP4-05b` | review `N2-player-views.md` | open | | |
-| `PP4-05c` | correct `N2-player-views.md` | open | | |
+| `PP4-05b` | review `N2-player-views.md` against the GDD | open | | |
+| `PP4-05c` | read `N2-player-views.md` as the programmer | open | | |
+| `PP4-05d` | correct `N2-player-views.md` | open | | |
+| `PP4-05e` | closing review of `N2-player-views.md` | open | | |
 | `PP4-06a` | write `V1-camera-views.md` | open | | |
-| `PP4-06b` | review `V1-camera-views.md` | open | | |
-| `PP4-06c` | correct `V1-camera-views.md` | open | | |
+| `PP4-06b` | review `V1-camera-views.md` against the GDD | open | | |
+| `PP4-06c` | read `V1-camera-views.md` as the programmer | open | | |
+| `PP4-06d` | correct `V1-camera-views.md` | open | | |
+| `PP4-06e` | closing review of `V1-camera-views.md` | open | | |
 | `PP4-07a` | write `N3-network-online-services.md` | open | | |
-| `PP4-07b` | review `N3-network-online-services.md` | open | | |
-| `PP4-07c` | correct `N3-network-online-services.md` | open | | |
+| `PP4-07b` | review `N3-network-online-services.md` against the GDD | open | | |
+| `PP4-07c` | read `N3-network-online-services.md` as the programmer | open | | |
+| `PP4-07d` | correct `N3-network-online-services.md` | open | | |
+| `PP4-07e` | closing review of `N3-network-online-services.md` | open | | |
 | `PP4-08a` | write `V4-effects-sound.md` | open | | |
-| `PP4-08b` | review `V4-effects-sound.md` | open | | |
-| `PP4-08c` | correct `V4-effects-sound.md` | open | | |
+| `PP4-08b` | review `V4-effects-sound.md` against the GDD | open | | |
+| `PP4-08c` | read `V4-effects-sound.md` as the programmer | open | | |
+| `PP4-08d` | correct `V4-effects-sound.md` | open | | |
+| `PP4-08e` | closing review of `V4-effects-sound.md` | open | | |
 | `PP4-09a` | write `V5-orders-drawing-tools.md` | open | | |
-| `PP4-09b` | review `V5-orders-drawing-tools.md` | open | | |
-| `PP4-09c` | correct `V5-orders-drawing-tools.md` | open | | |
+| `PP4-09b` | review `V5-orders-drawing-tools.md` against the GDD | open | | |
+| `PP4-09c` | read `V5-orders-drawing-tools.md` as the programmer | open | | |
+| `PP4-09d` | correct `V5-orders-drawing-tools.md` | open | | |
+| `PP4-09e` | closing review of `V5-orders-drawing-tools.md` | open | | |
 | `PP4-10a` | write `A2-computer-players-balance-matches.md` | open | | |
-| `PP4-10b` | review `A2-computer-players-balance-matches.md` | open | | |
-| `PP4-10c` | correct `A2-computer-players-balance-matches.md` | open | | |
+| `PP4-10b` | review `A2-computer-players-balance-matches.md` against the GDD | open | | |
+| `PP4-10c` | read `A2-computer-players-balance-matches.md` as the programmer | open | | |
+| `PP4-10d` | correct `A2-computer-players-balance-matches.md` | open | | |
+| `PP4-10e` | closing review of `A2-computer-players-balance-matches.md` | open | | |
 | `PP4-11a` | write `V6-panels.md` | open | | |
-| `PP4-11b` | review `V6-panels.md` | open | | |
-| `PP4-11c` | correct `V6-panels.md` | open | | |
+| `PP4-11b` | review `V6-panels.md` against the GDD | open | | |
+| `PP4-11c` | read `V6-panels.md` as the programmer | open | | |
+| `PP4-11d` | correct `V6-panels.md` | open | | |
+| `PP4-11e` | closing review of `V6-panels.md` | open | | |
 | `PP4-12a` | write `A3-saving-recordings-spectators.md` | open | | |
-| `PP4-12b` | review `A3-saving-recordings-spectators.md` | open | | |
-| `PP4-12c` | correct `A3-saving-recordings-spectators.md` | open | | |
+| `PP4-12b` | review `A3-saving-recordings-spectators.md` against the GDD | open | | |
+| `PP4-12c` | read `A3-saving-recordings-spectators.md` as the programmer | open | | |
+| `PP4-12d` | correct `A3-saving-recordings-spectators.md` | open | | |
+| `PP4-12e` | closing review of `A3-saving-recordings-spectators.md` | open | | |
 | `PP4-13a` | write `A4-tutorial.md` | open | | |
-| `PP4-13b` | review `A4-tutorial.md` | open | | |
-| `PP4-13c` | correct `A4-tutorial.md` | open | | |
+| `PP4-13b` | review `A4-tutorial.md` against the GDD | open | | |
+| `PP4-13c` | read `A4-tutorial.md` as the programmer | open | | |
+| `PP4-13d` | correct `A4-tutorial.md` | open | | |
+| `PP4-13e` | closing review of `A4-tutorial.md` | open | | |
 | `PP4-14a` | write `A5-accessibility-localization.md` | open | | |
-| `PP4-14b` | review `A5-accessibility-localization.md` | open | | |
-| `PP4-14c` | correct `A5-accessibility-localization.md` | open | | |
+| `PP4-14b` | review `A5-accessibility-localization.md` against the GDD | open | | |
+| `PP4-14c` | read `A5-accessibility-localization.md` as the programmer | open | | |
+| `PP4-14d` | correct `A5-accessibility-localization.md` | open | | |
+| `PP4-14e` | closing review of `A5-accessibility-localization.md` | open | | |
 | `PP4-15` | Contradiction review: world, excavation and structure files against each other | open | | |
 | `PP4-16` | Contradiction review: unit, production and economy files against each other and against the first group | open | | |
 | `PP4-17` | Contradiction review: spy, glider and time files against all rule files | open | | |
 | `PP4-18` | Reversible-state review: every piece of state in any file is listed as reversible state or as ledger (§15.2, §15.3, §15.6) | open | | |
 | `PP4-19` | Contradiction review: presentation, network and surrounding files against the rule files | open | | |
 | `PP4-20` | Coverage review: every rule sentence of §3 to §18 has a rule with an identifier | open | | |
-| `PP4-21` | Corrections from the six reviews (up to 6 tasks) | open | | |
+| `PP4-21` | Corrections from the twelve reviews (up to 8 tasks), each followed by a closing review of the changed sections | open | | |
 | `PP4-22` | Test list: one planned test for every number the GDD states as a result of its rules (§19.7) | open | | |
 | `PP4-23` | Exact content of the first playable version as a list of rule identifiers | open | | |
 | `PP4-24` | Rewrite the task lists of Part 4 from `PP5` on from the accepted specification | open | | |
 | `PP4-25` | Acceptance of the whole specification by the owner | open | | |
+| `PP4-26` | Walk-through 1 (Part 5.11): the first 10 minutes of a 2-player match, from the glider's entry to the first tower. At every step the session names the rule that decides what happens next. A step without a rule, or with two rules that disagree, is a difference | open | | |
+| `PP4-27` | Walk-through 2: a tunnel dug under a wall, the tower above it undermined and sunk, the defender flooding the tunnel through a sluice | open | | |
+| `PP4-28` | Walk-through 3: a siege with brutes in ladder mode and breach mode against a gate, a wall and tower fire, with repair from rubble | open | | |
+| `PP4-29` | Walk-through 4: economy from wild sources to farms, forest, mine, research and a trade deal whose carrier is destroyed | open | | |
+| `PP4-30` | Walk-through 5: a spy that works under disguise, is seen acting, converts a building and places a charge; a glider attack on a tower that turns the glider | open | | |
+| `PP4-31` | Walk-through 6: a match of 4 players in 2 teams with a lost time tower, the countdown, an elimination, two rewinds requested in one tick, a mutant, and time worms | open | | |
 
 ## `PP5` — First playable version built
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 | `PP5-01` | Terrain: cells, 15 levels, materials, deposits, surface properties; the text format of hand-made maps | open | | |
-| `PP5-02` | Match setup for 2 players and starting conditions | open | | |
+| `PP5-02` | Match setup for 2 players; entry points; the first city center at no cost | open | | |
 | `PP5-03` | Soldier units: composition, hit points, attacks, stacked resistance, range, height; all 83 units generated from the rules | open | | |
 | `PP5-04` | Movement: speeds, slopes, falls, space a unit occupies | open | | |
 | `PP5-05` | Pathfinding on changing terrain, with the passing rule for openings and one-unit-wide passages; speed test from `PP2-02` | open | | |
 | `PP5-06` | Resources, storage maxima, drop-off rule, wild sources | open | | |
 | `PP5-07` | Workers: kinds of work, carrying, drop-off | open | | |
-| `PP5-08` | Combat: attack timing, projectiles, damage, death; the 195 fights of §10.2 as a test | open | | |
-| `PP5-09` | Unit behaviour: which worker takes which job, repeated work, idle units, stances, automatic attack and choice of target | open | | |
+| `PP5-08` | Combat: hits, attack rounds, damage, death; the fight tables of `PP3-50` as a test | open | | |
+| `PP5-09` | Unit behaviour: worker priorities, the switch order, repeated work, idle time; soldiers' choice of target, chasing, hold position, attack-move | open | | |
 | `PP5-10` | Buildings: placement, flat-ground rule, cost, construction by workers | open | | |
-| `PP5-11` | Digging and mining: times, one cube per trip, human chains | open | | |
+| `PP5-11` | Digging and mining: times, one load per trip, shoring | open | | |
 | `PP5-12` | Tunnels: width, height, mouths, movement underground | open | | |
-| `PP5-13` | Soil piles: slope limit, sliding, burial | open | | |
+| `PP5-13` | The pile rule on every soil surface, soil slides, burial | open | | |
 | `PP5-14` | Towers: cost curve, raising, firing, housing | open | | |
 | `PP5-15` | Walls: nodes and segments, height, raising, underground extension, movement on top | open | | |
 | `PP5-16` | Structure hit points, damage, breaches, rubble, repair | open | | |
 | `PP5-17` | City center, time tower, zone of control, capture, elimination, victory | open | | |
-| `PP5-18` | Spoil sites, hauling, fill, ramps onto walls | open | | |
-| `PP5-19` | Structural support, cavity rule, structural states, collapse | open | | |
+| `PP5-18` | Pile sites, carrying dug soil, fill, ramps onto walls | open | | |
+| `PP5-19` | Undermining: support zone, roof, collapse, sinking towers; structural states | open | | |
 | `PP5-20` | Sight: radius, blocking, the three map states on the surface and underground | open | | |
 | `PP5-21` | Stone and metal: deposits by depth, quarry, mine, smelting | open | | |
 | `PP5-22` | Population count and housing cap | open | | |
-| `PP5-23` | Production: worker training, barracks, costs, times, queues | open | | |
+| `PP5-23` | Production: workers at city centers, barracks, food cost, times, queues | open | | |
 | `PP5-24` | Combining center: units of 1 to 6 soldiers, siege brutes | open | | |
 | `PP5-25` | Under-attack state; gates: opening, closing, passing, ducking | open | | |
 | `PP5-26` | Siege brutes: structure damage, protection from tower fire, ladders, climbing; the numbers of §5.6 and §5.7 as tests | open | | |
 | `PP5-27` | Time crystals: sources, storage, spending ledger | open | | |
-| `PP5-28` | Rewind: request, pause, counter, simultaneous requests; the tests of §19.7 | open | | |
+| `PP5-28` | Rewind: request, allowance, simultaneous requests; the tests of §19.7 | open | | |
 | `PP5-29` | Scripted full match as a test: rewind test and determinism check across every system built so far (`RT-07`, `RT-08`) | open | | |
 | `PP5-30` | Commands for every order of the first playable version; per-player view with fogged cells as last seen, sending changes only | open | | |
 | `PP5-31` | Network transport and a direct connection between two computers by address; a lost connection ends the match cleanly | open | | |
@@ -296,16 +427,18 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP5-35` | Unit figures by the method chosen in `PP2-07`, torso symbols, player colours, sizes | open | | |
 | `PP5-36` | Shapes of towers, walls, gates and buildings, generated from their parameters, with their states | open | | |
 | `PP5-37` | Selection, unit orders, control groups | open | | |
-| `PP5-38` | Drawing tools for walls, tunnels, excavation and fill; spoil-site warning | open | | |
+| `PP5-38` | Drawing tools for walls, tunnels, excavation and fill; pile-site warning | open | | |
 | `PP5-39` | Panels, part 1: resources, population, selection, production queue, minimap | open | | |
-| `PP5-40` | Panels, part 2: rewind request and counter, alerts, notifications | open | | |
+| `PP5-40` | Panels, part 2: rewind request and allowance, alerts, notifications, messages | open | | |
 | `PP5-41` | Effects for damage, collapse and rewind; the attack alert sound | open | | |
 | `PP5-42` | Menu: match against the computer, host or join by address, key settings | open | | |
 | `PP5-43` | Scripted computer opponent: builds an economy, walls and an army, and attacks at set times | open | | |
-| `PP5-44` | Match statistics for the playtest: cubes dug, structures collapsed by undermining, rewinds requested and countered, match length, how the match ended | open | | |
+| `PP5-44` | Match statistics for the playtest: cubes dug, structures collapsed by undermining, rewinds requested and seconds of allowance used, time workers wait at a dig face, match length, how the match ended | open | | |
 | `PP5-45` | The hand-made 2-player map; automated mirror matches between two scripted opponents as a first balance check | open | | |
 | `PP5-46` | Installable packages for the owner's and the testers' systems | open | | |
 | `PP5-47` | Milestone audit; corrections from the owner's first matches (up to 6 tasks) | open | | |
+| `PP5-48` | The starting glider: flight in altitude segments, steering, landing, crash; the workers leave the glider (§5.8). Built after `PP5-17` | open | | |
+| `PP5-49` | Steering and view of the starting glider | open | | |
 
 ## `PP6` — First playable playtests and premise decision
 
@@ -326,8 +459,8 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PR1-01` | Water volumes, sources and inflow, the flow rule chosen in `PP2`, pooling | open | | |
 | `PR1-02` | Water in parallel jobs at the update interval; speed test on the largest map size (`RT-01`) | open | | |
 | `PR1-03` | Surface water and earthworks: berms, effects on units, buildings and farms | open | | |
-| `PR1-04` | Channels: filled, drained, mud, drying; movement speed on water | open | | |
-| `PR1-05` | Flooding of underground space; flooded units; swimming | open | | |
+| `PR1-04` | Waterways: movement speed on water, drained cells, mud, drying | open | | |
+| `PR1-05` | Flooding of underground space; units in flooded cells; buildings that water covers | open | | |
 | `PR1-06` | Sluice gates and pumps | open | | |
 | `PR1-07` | Underground buildings | open | | |
 | `PR1-08` | Commands and views for water | open | | |
@@ -349,7 +482,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PR2-03` | Forest: cutting, slash and burn, lumber mill; the burning numbers of §8.4 as tests | open | | |
 | `PR2-04` | Recycling of ruins and rubble | open | | |
 | `PR2-05` | Nonplayer market with moving prices | open | | |
-| `PR2-06` | Deals between players | open | | |
+| `PR2-06` | Deals between players; trade carriers on land and on water; a destroyed carrier; a broken deal | open | | |
 | `PR2-07` | University, research tree, parallel slots, research as a condition for buildings | open | | |
 | `PR2-08` | Commands and views for economy and research | open | | |
 | `PR2-09` | Unit behaviour: farm, forest and gathering work repeats; goods go to storage | open | | |
@@ -382,8 +515,8 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PR4-01` | Map generation: heights, materials, deposits by depth, total stone | open | | |
 | `PR4-02` | Map generation: water sources, wild sources, crystal outcroppings | open | | |
 | `PR4-03` | Map generation: start positions for 2 to 8 players and starting units; the tool that measures how equal the start areas are | open | | |
-| `PR4-04` | Match setup, complete: 2 to 8 players, match speeds, victory conditions, teams if the owner decided them (`GD-18`) | open | | |
-| `PR4-05` | Elimination, neutral units and a defeated player's property with 3 to 8 players (`GD-17`, `GD-26`) | open | | |
+| `PR4-04` | Match setup, complete: 2 to 8 players, teams, match speeds, victory conditions, surrender, pauses, messages | open | | |
+| `PR4-05` | Elimination, the countdown, and an eliminated player's units and buildings with 3 to 8 players; victory as a team | open | | |
 | `PR4-06` | Setup screen with every option | open | | |
 | `PR4-07` | Eight views per tick within the threshold of `RT-06` | open | | |
 | `PR4-08` | Computer opponent plays from any start position; a match of 8 computer players runs to a victory | open | | |
@@ -396,9 +529,9 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 | `PR5-01` | Launchpad top; glider cost, building, storage, launch queue, weapon lockout, reuse, salvage | open | | |
-| `PR5-02` | Flight: altitude segments, duration by tower height, horizontal movement, steering | open | | |
+| `PR5-02` | Flight from launch towers: duration by tower height, the launch queue in flight; completion of the flight rules built in `PP5-48` | open | | |
 | `PR5-03` | Flight: wall clearance, crash, landing, relaunch, tower capture and retaking | open | | |
-| `PR5-04` | Anti-air fire | open | | |
+| `PR5-04` | Anti-air fire: range toward the ground below the glider; a hit turns the glider | open | | |
 | `PR5-05` | Commands and views | open | | |
 | `PR5-06` | Glider orders and panels: launch, steering, queue | open | | |
 | `PR5-07` | Unit behaviour after landing; behaviour of tower crews | open | | |
@@ -411,12 +544,12 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
-| `PR6-01` | Spies: training, cap of 3, combo spies, disguise | open | | |
+| `PR6-01` | Spies: recruiting, cost, cap of 3, hit points, combo spies, disguise | open | | |
 | `PR6-02` | Spies: enemy-control switch, work under disguise, sight | open | | |
-| `PR6-03` | Detection mode, automatic detection, spy against spy | open | | |
+| `PR6-03` | Detection mode, automatic detection, a spy seen acting, spy against spy | open | | |
 | `PR6-04` | Crystal link; cloaking, phasing, stasis bombs | open | | |
 | `PR6-05` | Explosive charges and blasts, with soil and structural support | open | | |
-| `PR6-06` | Unit conversion; neutral units of a defeated player | open | | |
+| `PR6-06` | Unit conversion; neutral units of an eliminated player | open | | |
 | `PR6-07` | Building conversion and research capture | open | | |
 | `PR6-08` | Sabotage, black market, spy operation of sluices | open | | |
 | `PR6-09` | Spy as field medic | open | | |
@@ -436,11 +569,11 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PR7-01` | Time worms and portals | open | | |
 | `PR7-02` | Rewind audit: the state of every system, as the files list it, compared with the code; missing cases corrected (`RT-08`) | open | | |
 | `PR7-03` | Scripted 3-hour match with every system: memory, snapshot size, rewind time (`RT-03`) | open | | |
-| `PR7-04` | Rewind panels for 2 to 8 players: request, counter, pause | open | | |
+| `PR7-04` | Rewind panels for 2 to 8 players: request, allowance, requests of several players | open | | |
 | `PR7-05` | Effects and sounds for rewind and worms | open | | |
 | `PR7-06` | Computer opponent requests and counters rewinds; scenario test: it reverses a lost fight (`RD-04`) | open | | |
 | `PR7-07` | Milestone audit | open | | |
-| `PR7-08` | Playtest with the pause count of `RD-06`, and report | open | | |
+| `PR7-08` | Playtest with the rewind counts of `RD-06`, and report | open | | |
 
 ## `PR8` — Online play
 
@@ -508,7 +641,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `AL2-07` | Balance round: spies, gliders, time | open | | |
 | `AL2-08` | Balance round: market, hospital, match speeds | open | | |
 | `AL2-09` | Search for matches that do not end (`RD-07`) | open | | |
-| `AL2-10` | Final balance report; status of the 27 playtesting values | open | | |
+| `AL2-10` | Final balance report; status of the 36 playtesting values | open | | |
 
 ## `AL3` — Performance at the largest scale
 

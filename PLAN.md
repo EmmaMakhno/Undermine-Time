@@ -1,8 +1,8 @@
 # UNDERMINE TIME — MASTER PLAN
 
 **Covers:** all work from the design document (`GDD.md`) to a released game and its support after release.
-**Status:** proposed on 2026-12-07. The eight decisions of Part 0 are the owner's. Everything else is this plan's proposal until the owner approves it.
-**Written:** 2026-12-07, from `GDD.md` at commit `55a6687`.
+**Status:** proposed on 2026-12-07 and revised on 2026-12-09, after the owner changed the design document and decided who writes the plan and the specification. The sixteen decisions of Part 0 are the owner's. Everything else is this plan's proposal until the owner approves it.
+**Written:** 2026-12-07, from `GDD.md` at commit `55a6687`. **Revised:** 2026-12-09, from `GDD.md` at commit `b1a9317`. `docs/decisions/2026-12-09-gdd-changes-applied.md` lists what changed in `GDD.md` between the two commits.
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Part | Content |
 |---|---|
-| 0 | Decisions the owner made on 2026-12-07 |
+| 0 | Decisions the owner made from 2026-12-07 to 2026-12-09 |
 | 1 | Analyses: system inventory, gap audit, risk inventory, approach comparison |
 | 2 | Stages |
 | 3 | Milestones |
@@ -30,7 +30,7 @@
 - A **stage** is a period of the project with one goal. The stages are pre-production, production, alpha, beta, release, and post-release support (Part 2).
 - A **milestone** is a state of the repository that the owner can check. Each milestone has a code: two letters for its stage and a number, such as `PP3`.
 - A **task** is work that one Claude session finishes. Its code is the milestone code and a number, such as `PP3-04`.
-- A **session** is one run of one of the two Claude models that `docs/prompts/master-plan.md` lists. It starts from a written task and ends with a commit pushed to `main`.
+- A **session** is one run of one of the two Claude models that `docs/prompts/master-plan.md` lists. It starts from a written task and ends with a commit pushed to `main`. The **highest model** is the higher-priced of the two. Part 0, decision 15, reserves the plan and the specification for it.
 - A **throwaway prototype** is code that answers one question and is then deleted from `main`. All other code is built in the permanent codebase under the rules of §19 and is kept.
 - The **first playable version** is the smallest build in which two players can play a real match to a victory (Part 6).
 - The **specification** is the set of files under `spec/` that state every rule precisely enough to program and to test (Part 5). The GDD stays the source of design decisions. The specification is derived from it.
@@ -40,16 +40,16 @@
 **How a task's result is checked.** Every task lists one or more of three checks:
 
 - **T — tests.** The automated build runs the tests and they pass.
-- **R — review session.** A second Claude session, started without the first session's conversation, compares the result with the specification and the GDD and reports differences.
+- **R — review session.** A second Claude session, started without the first session's conversation, compares the result with the specification and the GDD and reports differences. The check has passed when a review session finds no open difference.
 - **O — owner.** The owner plays the build, looks at a picture, or reads a document and accepts it.
 
 **Citations.** `§x.y` refers to a section of `GDD.md`. Sources for facts about the outside world are numbered `[S1]`, `[S2]`, … and listed at the end.
 
 ---
 
-# PART 0. DECISIONS THE OWNER MADE ON 2026-12-07
+# PART 0. DECISIONS THE OWNER MADE FROM 2026-12-07 TO 2026-12-09
 
-Eight questions were put to the owner before the rest of this plan was written. Each row gives the answer and what the plan does because of it. A later decision by the owner replaces a row here. The change is recorded with its date in `docs/decisions/`.
+Eight questions were put to the owner before the rest of this plan was written, and the owner made eight further decisions by 2026-12-09. Each row gives the answer and what the plan does because of it. A later decision by the owner replaces a row here. The change is recorded with its date in `docs/decisions/`.
 
 | # | Question | Owner's answer | What the plan does |
 |---|---|---|---|
@@ -71,13 +71,23 @@ Eight questions were put to the owner before the rest of this plan was written. 
 | 11 | Engine version (`Q-03`) | Godot 4.7 | The project starts on Godot 4.7 and godot-rust 0.5.6. §19.2 of the GDD states 4.7. |
 | 12 | Test computers (`Q-04`) | A Windows PC | The Windows PC is the reference machine for every frame-rate threshold. `PP2-04` records its processor, graphics card and memory by a program. The owner tests no macOS and no Linux build by hand. |
 
+**Decisions of 2026-12-08 and 2026-12-09.**
+
+| # | Subject | Owner's answer | What the plan does |
+|---|---|---|---|
+| 13 | 43 questions about game rules and 24 points of wording, put to the owner in a form on 2026-12-08 | All answered by 2026-12-09 (`docs/decisions/2026-12-09-form-answers.md`) | The answers close 22 of the 29 design gaps of Part 1.2.1 completely and the other 7 in part, all six design decisions that §21 held on 2026-12-07, and the contradictions C1 to C6 of Part 10.3. They add rules and remove rules; Part 1.1 lists the systems concerned. |
+| 14 | The proposal that turns the answers into changes to `GDD.md`, with 45 points the answers left open | "im not answering that. just do it." and "i want you to approve it" (`docs/decisions/2026-12-09-gdd-changes-approved.md`) | Every change of the proposal is approved, and every open point is decided by the reading the proposal recommended. Where the proposal and the owner's own words differ, the owner's words apply. A number that the proposal chose is provisional. `GDD.md` was changed on 2026-12-09 (`docs/decisions/2026-12-09-gdd-changes-applied.md`). Task `PP1-00` reviews that change in a new session before any specification file is written. |
+| 15 | Who writes the plan and the specification | "we cant have the plan or specs done by a lesser model." | `GDD.md`, this plan, the glossary, the parameter file and every specification file are written, reviewed and corrected by the main model of a session that the owner starts on the highest model. None of this work is given to a subagent on a lower-priced model. Forms, tools and other code may be given to one. Part 8 counts the sessions this needs. |
+| 16 | Quality of the specification | "I want the plan for the specs written so that the specs are developed with the utmost quality" | Every specification file passes through five sessions instead of three: writing, a review against the GDD, a reading by a session that has not read the GDD, correction, and a closing review (Part 5.7). The file format gains a table that accounts for every sentence of the GDD sections the file covers, and a tool checks the format of every file (Part 5.2, 5.9). The first file is finished alone, and its procedure is corrected before the other files start (Part 5.10). Part 8 states the cost: about 170 sessions and 9 to 14 weeks more in pre-production than the plan of 2026-12-07. |
+
 Defaults taken under decision 9, each open to a later decision of the owner:
 
 - `Q-02`: the plan's implementation of decision 5 stands as written below.
 - `Q-05`: automated builds stay inside the amount GitHub includes without payment. Linux runs on every change. Windows and macOS run as often as that amount allows. `PP1-16` measures the minutes and sets the frequency.
 - `Q-11`: version 1.0 is released for Windows. Builds for Linux and macOS exist for the determinism check of §19.7 and are released only if the owner decides so.
 - `Q-15`: not asked again. `PP1-17` reports the measured sessions per week.
-- `PP0-05` (second copy of the repository) and `PP0-10` (§20 of the GDD as a pointer to this plan) are not performed. Part 3 of this plan replaces the order of §20 without a change to the GDD.
+- `PP0-05` (second copy of the repository) and `PP0-10` (§20 of the GDD as a pointer to this plan) are not performed. Part 3 of this plan replaces the order of §20. Since 2026-12-09, §20 states in one sentence that `PLAN.md` holds the plan in force, and keeps its phase lists.
+- The measurement of how many units a low-performance computer simulates (§21, §9.2) runs on the machine of the automated build, which costs nothing, and on the owner's Windows PC (decision 12). `PP2-02` records the processor and memory of both machines.
 
 **How the plan implements decision 5.** Three points are not in the wording of the question, and the owner can overrule each (`Q-02`).
 
@@ -91,7 +101,7 @@ Defaults taken under decision 9, each open to a later decision of the owner:
 - Human testers are recruited by the owner from milestone `PP6` on and receive builds directly or through Steam keys (Part 4, `BE1`).
 - The store page still has to be public at least 2 weeks before release, and the store fee has to be paid at least 21 days before release [S20]. A demo and a "coming soon" page do not conflict with the decision. They are the only ways the public learns of the game before release.
 
-**A correction to the questions.** The questions stated 59 rule systems and 29 others. The count of rule systems was 60, and decision 6 turned one further system into a rule system. The inventory of Part 1.1 holds 61 rule systems and 27 others. The total of 88 is unchanged.
+**A correction to the questions.** The questions stated 59 rule systems and 29 others. The count of rule systems was 60, and decision 6 turned one further system into a rule system. The inventory of Part 1.1 holds 61 rule systems and 27 others. The total of 88 is unchanged. The decisions of 2026-12-09 add rules to existing systems and remove rules from them. No system was added or removed, so the 88 systems and the 57 files stand.
 
 ---
 
@@ -115,30 +125,30 @@ The last two columns give the specification file that describes the system (Part
 | `F-SNAP` | Snapshots, command log, replay to a tick | §15.6, §19.5 | F-STATE | T-REWIND, N-SERVER, N-FFI, A-SAVE, A-REPLAY | F2 | PP1 |
 | `F-JOBS` | Parallel jobs that write separate data and merge in fixed order | §19.3, §19.4 | F-TICK | W-WATER | F1 | PP1 |
 | `F-PARAM` | Shared parameter file and its loader | §23 | F-FIX | F-SETUP, W-TERRAIN, U-UNIT, A-BALANCE | F3 | PP1 |
-| `F-SETUP` | Match setup: 2 to 8 players, match speed, victory condition, map | §3.2, §5.8 | F-PARAM, F-STATE | W-MAPGEN, V-MENU | F3 | PP5 |
+| `F-SETUP` | Match setup: 2 to 8 players, teams, match speed, victory condition, map; surrender, pauses by a player, messages | §3.2, §5.8 | F-PARAM, F-STATE | W-MAPGEN, V-MENU | F3 | PP5 |
 
 **World**
 
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
-| `W-TERRAIN` | Terrain cells, 15 levels, materials, deposits, surface properties | §3.1, §3.2, §3.4, §6.2, §8.5 | F-STATE, F-PARAM | W-SOIL, W-WATER, W-SUPPORT, W-MAPGEN, U-MOVE, U-SIGHT, S-BUILD, X-DIG, E-RES, V-TERRAIN | W1 | PP5 |
-| `W-SOIL` | Soil piles: slope limit, sliding, burial of covered buildings | §6.3, §6.4 | W-TERRAIN, S-BUILD | S-HP, X-SPOIL, Y-BOMB | W4 | PP5 |
-| `W-WATER` | Water volumes, sources and inflow, flow by hydraulic head, pooling | §7.1, §7.7 | W-TERRAIN, F-JOBS | W-CHANNEL, W-FLOOD, W-MAPGEN | W2 | PR1 |
-| `W-CHANNEL` | Channels: filled, drained, mud, drying; water transport speed | §7.2–§7.5, §17.2 | W-WATER, U-MOVE | W-SLUICE | W3 | PR1 |
-| `W-FLOOD` | Flooding of underground space; flooded units; swimming | §7.6 | W-WATER, X-TUNNEL, U-UNIT | S-UNDER | W5 | PR1 |
+| `W-TERRAIN` | Terrain cells, 15 levels of 1/φ of a cell's width, materials, deposits as groups of cubes, surface properties, the record a rubble cube keeps | §3.1, §3.2, §3.4, §6.2, §8.5 | F-STATE, F-PARAM | W-SOIL, W-WATER, W-SUPPORT, W-MAPGEN, U-MOVE, U-SIGHT, S-BUILD, X-DIG, E-RES, V-TERRAIN | W1 | PP5 |
+| `W-SOIL` | The pile rule for every soil surface: 1 level per cell along the grid and 2 on the diagonal, soil slides, burial of covered buildings | §6.3, §6.4 | W-TERRAIN, S-BUILD | S-HP, X-SPOIL, Y-BOMB | W4 | PP5 |
+| `W-WATER` | Water in whole levels, never above its source; sources and inflow counted up to whole cubes; flow, pooling | §7.1, §7.7 | W-TERRAIN, F-JOBS | W-CHANNEL, W-FLOOD, W-MAPGEN | W2 | PR1 |
+| `W-CHANNEL` | Waterways: any cell full of water doubles movement speed; drained cells become mud and dry | §7.2–§7.5, §17.2 | W-WATER, U-MOVE | W-SLUICE, E-MARKET | W3 | PR1 |
+| `W-FLOOD` | Flooding of underground space; units in flooded cells; a building that water covers completely | §7.6 | W-WATER, X-TUNNEL, U-UNIT | S-UNDER | W5 | PR1 |
 | `W-SLUICE` | Sluice gates and pumps | §7.8, §7.9 | W-CHANNEL, S-BUILD, S-HP | Y-SABOTAGE | W5 | PR1 |
-| `W-SUPPORT` | Structural support, cavity rule, structural states, collapse, undermining | §5.3, §5.4, §6.5 | W-TERRAIN, S-BUILD, S-HP, X-DIG | Y-BOMB | W6 | PP5 |
-| `W-MAPGEN` | Map generation: terrain, deposits, water and wild sources, start positions and starting units | §3.2, §7.1, §8.1, §9.2, §15.5, §21 | W-TERRAIN, W-WATER, E-RES, E-FOREST, S-ZONE, F-SETUP | — | W7 | PR4 |
+| `W-SUPPORT` | Undermining: support zone, roof, supporting columns; collapse when the last column breaks; towers sink; structural states as a display of hit points | §5.3, §5.4, §6.5 | W-TERRAIN, S-BUILD, S-HP, X-DIG | Y-BOMB | W6 | PP5 |
+| `W-MAPGEN` | Map generation: symmetric maps with equal shares, made again from the map's number; terrain, deposits, water and wild sources, crystal lodes, one entry point per player | §3.2, §7.1, §8.1, §9.2, §15.5, §21 | W-TERRAIN, W-WATER, E-RES, E-FOREST, S-ZONE, F-SETUP | — | W7 | PR4 |
 
 **Units**
 
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
-| `U-UNIT` | Soldier units: composition, hit points, attacks, stacked resistance, range, height | §5.5, §10.1–§10.3 | F-STATE, F-PARAM | W-FLOOD, U-MOVE, U-COMBAT, U-SIGHT, U-MERGE, U-HEAL, E-POP, P-PROD, Y-CONVERT, V-UNITS | U1 | PP5 |
-| `U-MOVE` | Movement and pathfinding on changing terrain: speeds, slopes, falls, passing rule for openings, one-unit-wide passages | §5.5, §10.5, §17.1 | W-TERRAIN, U-UNIT | W-CHANNEL, U-WORK, U-COMBAT, S-WALL, X-TUNNEL, T-WORM, V-ORDERS | U2 | PP5 |
-| `U-WORK` | Workers: kinds of work, carrying, drop-off | §6.2, §8.1, §9.1 | U-MOVE, E-RES | U-AUTO, U-SIGHT, S-BUILD, X-DIG, E-POP, Y-SPY | U3 | PP5 |
-| `U-COMBAT` | Combat: attack timing, projectiles, damage, death | §10.2, §10.3 | U-UNIT, U-MOVE | U-AUTO, U-ALERT, U-BRUTE, U-MUTANT, S-TOWER, S-HP, Y-DETECT, G-FLIGHT, V-ORDERS | U4 | PP5 |
-| `U-AUTO` | Unit behaviour without further orders: which worker takes which open job, repeated work, idle units, soldier stances, automatic attack and choice of target | Part 0 decision 6; §6.3, §9.1, §10.5 | U-WORK, U-COMBAT | — | U3 | PP5 |
+| `U-UNIT` | Soldier units: composition, 100 hit points and 10 damage per second for every soldier, attacks, stacked resistance, range, height | §5.5, §10.1–§10.3 | F-STATE, F-PARAM | W-FLOOD, U-MOVE, U-COMBAT, U-SIGHT, U-MERGE, U-HEAL, E-POP, P-PROD, Y-CONVERT, V-UNITS | U1 | PP5 |
+| `U-MOVE` | Movement and pathfinding on changing terrain: speeds, hill speed factors 1/φ and φ, cliffs of 2 levels or more, falls, one unit per cell, teammates pass each other, passing rule for openings | §5.5, §10.5, §17.1 | W-TERRAIN, U-UNIT | W-CHANNEL, U-WORK, U-COMBAT, S-WALL, X-TUNNEL, E-MARKET, T-WORM, V-ORDERS | U2 | PP5 |
+| `U-WORK` | Workers: kinds of work, one load per trip, drop-off, hit points, attack when ordered | §6.2, §8.1, §9.1 | U-MOVE, E-RES | U-AUTO, U-SIGHT, S-BUILD, X-DIG, E-POP, Y-SPY | U3 | PP5 |
+| `U-COMBAT` | Combat: damage in hits every \(t_{\mathrm{hit}}\), attack rounds, death | §10.2, §10.3, §5.7 | U-UNIT, U-MOVE | U-AUTO, U-ALERT, U-BRUTE, U-MUTANT, S-TOWER, S-HP, E-MARKET, Y-DETECT, G-FLIGHT, V-ORDERS | U4 | PP5 |
+| `U-AUTO` | Unit behaviour without further orders: worker priorities, the switch order, repeated work, idle time; soldiers' choice of target, chasing, hold position, attack-move | Part 0 decision 6; §9.4, §10.11, §6.3 | U-WORK, U-COMBAT | — | U3 | PP5 |
 | `U-SIGHT` | Sight radius, blocking, black/fog/visible map states on the surface and underground, geology discovery | §4.3, §5.1, §10.6, §18.5 | W-TERRAIN, U-UNIT, U-WORK, S-TOWER, S-WALL, S-ZONE | U-ALERT, U-INTEL, Y-SPY, G-AA, N-VIEW, V-VIEWS | U5 | PP5 |
 | `U-ALERT` | Under-attack state | §5.5, §5.6, §5.7, §18.8 | U-COMBAT, U-SIGHT | S-GATE, V-AUDIO | S6 | PP5 |
 | `U-INTEL` | Intelligence count and counter recommendation | §10.7 | U-SIGHT, P-RESEARCH | U-MERGE | U6 | PR3 |
@@ -152,47 +162,47 @@ The last two columns give the specification file that describes the system (Part
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
 | `S-BUILD` | Building placement and construction: footprint, flat-ground rule, cost, construction by workers | §3.3, §3.4, §16 | W-TERRAIN, U-WORK, E-RES | W-SOIL, W-SLUICE, W-SUPPORT, U-HEAL, S-TOWER, S-HP, S-ZONE, S-UNDER, E-FARM, E-FOREST, E-MINE, E-MARKET, P-PROD, P-RESEARCH, V-BUILD | S1 | PP5 |
-| `S-TOWER` | Towers: height cost curve, raising, top position, firing, housing | §4, §10.4 | S-BUILD, U-COMBAT, F-FIX | U-SIGHT, S-WALL, E-POP, G-BUILD | S2 | PP5 |
-| `S-WALL` | Walls: nodes and segments, height per segment, raising, underground extension, wall-top movement | §5.1–§5.4 | S-TOWER, U-MOVE | U-SIGHT, U-BRUTE, S-GATE, S-HP, S-ZONE, X-SPOIL, G-FLIGHT, V-DRAW | S3 | PP5 |
-| `S-GATE` | Gates: placement, opening and closing, passing and ducking | §5.5 | S-WALL, U-ALERT | G-FLIGHT | S6 | PP5 |
-| `S-HP` | Structure hit points, damage by units, destruction, breaches, rubble, repair | §5.7 | S-BUILD, S-WALL, U-COMBAT, W-SOIL | W-SLUICE, W-SUPPORT, U-BRUTE, U-MUTANT, E-RECYCLE, Y-BOMB | S4 | PP5 |
-| `S-ZONE` | City centers, time tower, zone of control, open zone, capture, elimination, victory, neutral units | §5.8, §15.7 | S-BUILD, S-WALL | W-MAPGEN, U-SIGHT, U-MUTANT, E-POP, P-RESEARCH, Y-DETECT, T-CRYSTAL | S5 | PP5 |
+| `S-TOWER` | Towers: height cost curve, raising, footprint of 2 × 2 cells, top position, firing by height above the target's ground, housing, room inside | §4, §10.4 | S-BUILD, U-COMBAT, F-FIX | U-SIGHT, S-WALL, E-POP, G-BUILD | S2 | PP5 |
+| `S-WALL` | Walls: nodes and segments 1 cell thick, height per segment, raising, underground extension counted from the surface, wall-top movement | §5.1–§5.4 | S-TOWER, U-MOVE | U-SIGHT, U-BRUTE, S-GATE, S-HP, S-ZONE, X-SPOIL, G-FLIGHT, V-DRAW | S3 | PP5 |
+| `S-GATE` | Gates: placement, depth of 1 cell, closing time and opening time, passing and ducking | §5.5 | S-WALL, U-ALERT | G-FLIGHT | S6 | PP5 |
+| `S-HP` | Structure hit points, the six ways to damage a structure, attack from a touching cell, destruction, breaches, rubble, repair by any number of workers | §5.7 | S-BUILD, S-WALL, U-COMBAT, W-SOIL | W-SLUICE, W-SUPPORT, U-BRUTE, U-MUTANT, E-RECYCLE, Y-BOMB | S4 | PP5 |
+| `S-ZONE` | City centers, time towers, zone of control, closed rings, capture, elimination, the countdown, victory alone and as a team, an eliminated player's units and buildings | §5.8, §15.7 | S-BUILD, S-WALL | W-MAPGEN, U-SIGHT, U-MUTANT, E-POP, P-RESEARCH, Y-DETECT, T-CRYSTAL | S5 | PP5 |
 | `S-UNDER` | Underground buildings | §6.6 | S-BUILD, X-DIG, W-FLOOD | — | X2 | PR1 |
 
 **Excavation**
 
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
-| `X-DIG` | Digging soil and mining cubes: times, one cube per trip, human chains | §6.2 | W-TERRAIN, U-WORK, E-RES | W-SUPPORT, S-UNDER, X-TUNNEL, X-SPOIL, E-MINE, E-RECYCLE | X1 | PP5 |
-| `X-TUNNEL` | Tunnels: width, height, mouths, underground movement | §6.1, §17.3 | X-DIG, U-MOVE | W-FLOOD, V-DRAW | X1 | PP5 |
-| `X-SPOIL` | Spoil sites, hauling, fill, refilling, ramps onto walls | §6.3, §6.4 | X-DIG, W-SOIL, S-WALL | V-DRAW | X2 | PP5 |
+| `X-DIG` | Digging soil and mining cubes: times, only soil is dug, one load per trip, shoring at 1 timber per underground cube | §6.2 | W-TERRAIN, U-WORK, E-RES | W-SUPPORT, S-UNDER, X-TUNNEL, X-SPOIL, E-MINE, E-RECYCLE | X1 | PP5 |
+| `X-TUNNEL` | Tunnels: width, height, mouths, cost with shoring, underground movement | §6.1, §17.3 | X-DIG, U-MOVE | W-FLOOD, V-DRAW | X1 | PP5 |
+| `X-SPOIL` | Pile sites, carrying dug soil, fill, refilling, ramps onto walls | §6.3, §6.4 | X-DIG, W-SOIL, S-WALL | V-DRAW | X2 | PP5 |
 
 **Economy**
 
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
 | `E-RES` | Resources, storage maxima, drop-off rule, wild sources | §8.1 | F-STATE, W-TERRAIN | W-MAPGEN, U-WORK, S-BUILD, X-DIG, E-FARM, E-FOREST, E-MINE, E-RECYCLE, E-MARKET, P-PROD, P-RESEARCH, G-BUILD, T-CRYSTAL | E1 | PP5 |
-| `E-FARM` | Agriculture: farms, fertility, three methods, granary | §8.2, §8.3 | E-RES, S-BUILD | — | E2 | PR2 |
+| `E-FARM` | Agriculture: farms of 3 × 3 cells with one worker, fertility, depleted land, three methods, granary, irrigated fields and improved seed | §8.2, §8.3 | E-RES, S-BUILD | — | E2 | PR2 |
 | `E-FOREST` | Forestry: wild forest, planting, growth curve, cutting, slash and burn, lumber mill | §8.4 | E-RES, S-BUILD, F-FIX | W-MAPGEN | E3 | PR2 |
-| `E-MINE` | Stone and metal: deposits by depth, quarry, mine and smelting | §8.5, §8.6 | E-RES, X-DIG, S-BUILD | — | E4 | PP5 |
-| `E-RECYCLE` | Recycling of ruins, rubble and gliders | §8.7 | E-RES, X-DIG, S-HP | G-BUILD | E4 | PR2 |
-| `E-MARKET` | Market: deals between players, nonplayer market with moving prices | §8.8 | E-RES, S-BUILD, F-FIX | Y-SABOTAGE | E5 | PR2 |
-| `E-POP` | Population count and housing cap | §4.4, §9, §12.1 | S-TOWER, S-ZONE, U-UNIT, U-WORK | P-PROD, Y-SPY | E6 | PP5 |
+| `E-MINE` | Stone and metal: deposits by depth, quarry, mine and smelting, faster mining, prospecting | §8.5, §8.6 | E-RES, X-DIG, S-BUILD | — | E4 | PP5 |
+| `E-RECYCLE` | Recycling of ruins, rubble and gliders; recycled rubble becomes plain soil | §8.7 | E-RES, X-DIG, S-HP | G-BUILD | E4 | PR2 |
+| `E-MARKET` | Market: deals between players carried by trade carriers, breaking a deal, nonplayer market with moving prices | §8.8, §7.3, §17 | E-RES, S-BUILD, F-FIX, U-MOVE, U-COMBAT, W-CHANNEL | Y-SABOTAGE | E5 | PR2 |
+| `E-POP` | Population count with spies, housing cap, population loss, the population target of about 300 per player | §4.4, §9, §12.1 | S-TOWER, S-ZONE, U-UNIT, U-WORK | P-PROD, Y-SPY | E6 | PP5 |
 
 **Production and research**
 
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
-| `P-PROD` | Unit production: worker training at city centers, barracks, costs, times, queues | §5.8, §11.1 | S-BUILD, E-RES, U-UNIT, E-POP | U-HEAL, P-COMBINE, Y-BCONV | P1 | PP5 |
-| `P-COMBINE` | Combining center: tubes, feeding, forging, brute timber cost, mutant on more than 6 | §11.2 | P-PROD | U-MERGE, U-BRUTE, U-MUTANT, P-RESEARCH | P1 | PP5 |
-| `P-RESEARCH` | University, research tree, city-center research, parallel slots, research gate on buildings | §11.3 | S-BUILD, E-RES, P-COMBINE, S-ZONE | U-INTEL, Y-SPY, Y-BCONV | P2 | PR2 |
+| `P-PROD` | Unit production: workers at city centers, barracks, food cost, times, queues | §5.8, §11.1 | S-BUILD, E-RES, U-UNIT, E-POP | U-HEAL, P-COMBINE, Y-BCONV | P1 | PP5 |
+| `P-COMBINE` | Combining center: tubes, feeding, forging, the cost of merging, the extra timber of a brute's ladder, mutant on more than 6 | §11.2 | P-PROD | U-MERGE, U-BRUTE, U-MUTANT, P-RESEARCH | P1 | PP5 |
+| `P-RESEARCH` | University, research tree with the combining center first, the research items of §8, §11.3, §12 and §13, city-center research, parallel slots, research gate on buildings | §11.3 | S-BUILD, E-RES, P-COMBINE, S-ZONE | U-INTEL, Y-SPY, Y-BCONV | P2 | PR2 |
 
 **Spies**
 
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
-| `Y-SPY` | Spies: training, cap of 3, combo spies, disguise, enemy-control switch, work under disguise, sight | §12.1, §12.2 | U-WORK, U-SIGHT, P-RESEARCH, E-POP | Y-DETECT, Y-CRYSTAL, Y-CONVERT, Y-BOMB, Y-SABOTAGE, Y-MEDIC | Y1 | PR6 |
-| `Y-DETECT` | Spy detection mode, automatic detection, spy against spy | §12.2 | Y-SPY, S-ZONE, U-COMBAT | — | Y1 | PR6 |
+| `Y-SPY` | Spies: recruiting, cost, cap of 3, hit points, combo spies, disguise, enemy-control switch, work under disguise, sight | §12.1, §12.2 | U-WORK, U-SIGHT, P-RESEARCH, E-POP | Y-DETECT, Y-CRYSTAL, Y-CONVERT, Y-BOMB, Y-SABOTAGE, Y-MEDIC | Y1 | PR6 |
+| `Y-DETECT` | Spy detection mode, automatic detection, a spy seen acting, spy against spy | §12.2 | Y-SPY, S-ZONE, U-COMBAT | — | Y1 | PR6 |
 | `Y-CRYSTAL` | Crystal link; cloaking, phasing, stasis bombs | §12.2, §12.4 | Y-SPY, T-CRYSTAL | Y-BCONV | Y2 | PR6 |
 | `Y-CONVERT` | Unit conversion | §5.8, §12.3 | Y-SPY, U-UNIT | — | Y3 | PR6 |
 | `Y-BOMB` | Explosive charges and blasts | §12.4 | Y-SPY, W-SOIL, W-SUPPORT, S-HP | — | Y2 | PR6 |
@@ -205,15 +215,15 @@ The last two columns give the specification file that describes the system (Part
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
 | `G-BUILD` | Launchpad top; glider cost, building, storage, launch queue, weapon lockout, reuse, salvage | §13.1, §13.6–§13.8 | S-TOWER, E-RES, E-RECYCLE | G-FLIGHT | G1 | PR5 |
-| `G-FLIGHT` | Glider flight: altitude segments, steering, wall clearance, crash, landing, relaunch, tower capture and retaking | §13.2–§13.5, §13.9–§13.11 | G-BUILD, S-WALL, S-GATE, U-COMBAT | G-AA | G1 | PR5 |
-| `G-AA` | Anti-air fire | §14 | G-FLIGHT, U-SIGHT | — | G1 | PR5 |
+| `G-FLIGHT` | Glider flight: altitude segments, speed, steering, wall clearance, crash, landing, relaunch, tower capture and retaking; the starting glider of every player | §13.2–§13.5, §13.9–§13.11, §5.8 | G-BUILD, S-WALL, S-GATE, U-COMBAT | G-AA | G1 | PP5 (start), PR5 |
+| `G-AA` | Anti-air fire: range counted toward the ground below the glider; a hit turns the glider and does no damage | §14 | G-FLIGHT, U-SIGHT | — | G1 | PR5 |
 
 **Time**
 
 | ID | System | GDD | Depends on | Depended on by | File | Built |
 |---|---|---|---|---|---|---|
-| `T-CRYSTAL` | Time crystals: sources, storage in the time tower and city centers, spending ledger | §8.1, §15.1, §15.3, §15.5, §15.7 | E-RES, S-ZONE, F-STATE | U-MUTANT, Y-CRYSTAL, T-REWIND | T1 | PP5 |
-| `T-REWIND` | Rewind request, pause, counter, simultaneous requests | §15.2, §15.4, §15.6 | F-SNAP, T-CRYSTAL | T-WORM | T1 | PP5 |
+| `T-CRYSTAL` | Time crystals: outcroppings and lodes without regrowth, storage in time towers and city centers, spending ledger | §8.1, §15.1, §15.3, §15.5, §15.7 | E-RES, S-ZONE, F-STATE | U-MUTANT, Y-CRYSTAL, T-REWIND | T1 | PP5 |
+| `T-REWIND` | Rewind requests without pause and without counter, the allowance of 600 s per player in the ledger, simultaneous requests | §15.2, §15.4, §15.6 | F-SNAP, T-CRYSTAL | T-WORM | T1 | PP5 |
 | `T-WORM` | Time worms and portals | §15.8 | T-REWIND, U-MOVE | — | T2 | PR7 |
 
 **Server and network**
@@ -234,14 +244,14 @@ The last two columns give the specification file that describes the system (Part
 |---|---|---|---|---|---|---|
 | `V-CAMERA` | Camera, input, rebindable keys | §18.5, §18.9 | N-BRIDGE | V-VIEWS, V-ORDERS | V1 | PP5 |
 | `V-TERRAIN` | Drawing terrain, water and mud | §3.2, §18.4, §18.6 | N-BRIDGE, W-TERRAIN | V-VIEWS, V-FX | V2 | PP5 |
-| `V-VIEWS` | Surface view, see-through ground, level views | §18.5 | V-TERRAIN, V-CAMERA, U-SIGHT | V-DRAW | V1 | PP5 |
+| `V-VIEWS` | Surface view, see-through ground, level views, several levels shown at once | §18.5 | V-TERRAIN, V-CAMERA, U-SIGHT | V-DRAW | V1 | PP5 |
 | `V-UNITS` | Unit figures, torso symbols, player colours, sizes, mutant figure, animation | §18.2 | N-BRIDGE, U-UNIT | V-FX, A-ACCESS | V3 | PP5 |
 | `V-BUILD` | Models of buildings, towers, walls, gates and their states | §18.2, §18.3 | N-BRIDGE, S-BUILD | V-FX | V3 | PP5 |
-| `V-FX` | Visual effects for damage, collapse, flooding, rewind, glider building | §18.7 | V-TERRAIN, V-UNITS, V-BUILD | — | V4 | PP5 |
+| `V-FX` | Visual effects for damage, collapse, flooding, rewind, glider building, shown only where the player's sight reaches | §18.7 | V-TERRAIN, V-UNITS, V-BUILD | — | V4 | PP5 |
 | `V-AUDIO` | Sound effects, music, attack alert | §18.8 | N-BRIDGE, U-ALERT | — | V4 | PP5 |
-| `V-ORDERS` | Selection, unit orders, control groups | §18.5, §21 | V-CAMERA, U-MOVE, U-COMBAT | V-DRAW, V-HUD | V5 | PP5 |
-| `V-DRAW` | Drawing tools for walls, tunnels, excavation and fill volumes; spoil-site warning | §6.3, §18.9 | V-ORDERS, V-VIEWS, S-WALL, X-TUNNEL, X-SPOIL | — | V5 | PP5 |
-| `V-HUD` | Interface panels: resources, population, minimap, notifications, queues, research tree, merge lists, market, rewind request and counter, spy and glider controls | §2.4, §8.8, §10.7, §10.8, §11.3, §15.4 | V-ORDERS | A-REPLAY, A-TUTOR, A-ACCESS, A-L10N | V6 | PP5 |
+| `V-ORDERS` | Selection, the list of orders, control groups on F1 to F8 | §18.5, §18.10 | V-CAMERA, U-MOVE, U-COMBAT | V-DRAW, V-HUD | V5 | PP5 |
+| `V-DRAW` | Drawing tools for walls, tunnels, excavation and fill volumes; the ghost with its shoring timber and its pile; pile-site warning | §6.3, §18.9 | V-ORDERS, V-VIEWS, S-WALL, X-TUNNEL, X-SPOIL | — | V5 | PP5 |
+| `V-HUD` | Interface panels: resources, population, minimap, notifications, queues, research tree, merge lists, market and trade deals, rewind request and allowance, brute mode, spy and glider controls, messages | §2.4, §8.8, §10.7, §10.8, §11.3, §15.4 | V-ORDERS | A-REPLAY, A-TUTOR, A-ACCESS, A-L10N | V6 | PP5 |
 | `V-MENU` | Main menu, match setup, lobby, settings, key rebinding | §5.8, §18.5 | N-BRIDGE, F-SETUP | A-L10N | V7 | PP5 |
 
 **Whole-game features outside the rules**
@@ -282,68 +292,74 @@ The last two columns give the specification file that describes the system (Part
 
 **How the layers give the order.** A system's layer is one more than the highest layer among the systems it depends on. A system can be specified, and then built, once every system it depends on is specified, so every order that never places a system before a lower-layer system it depends on is valid. The specification is written in layer order (Part 5). Each build milestone takes its systems in layer order (Part 3).
 
+**An identifier is a label and keeps its letters.** The GDD no longer has a material called spoil: dug soil is soil (§6.3). The system identifier `X-SPOIL`, the file name `X2-spoil-underground-buildings.md` and the directory `sim/spoil` keep the word, because `tools/spec-index` holds the list of identifiers and an identifier never changes (Part 5.3). The rules themselves use the glossary's words "dug soil" and "pile site".
+
 **Systems that grow with every rule system.** `N-PROTO`, `N-VIEW`, `V-HUD`, `U-AUTO`, `A-COMP` and `W-MAPGEN` each gain a part whenever a rule system is added: a new command and view message, a new panel, a new kind of work that units perform without further orders, a new behaviour of the computer player, a new map feature. The table lists the dependencies of their first version. Every build milestone therefore contains tasks for these six systems.
 
 **Consequences for the plan.**
 
 1. **Four systems have the most dependents:** `S-BUILD` (15), `E-RES` (13), `W-TERRAIN` (10) and `U-UNIT` (10). A change to one of them changes the most other systems, so their specification files are reviewed by two review sessions instead of one, and changed afterwards only through the change procedure of Part 9.
-2. **Spies and gliders occupy the last layers** (11 to 16), and no rule system outside their own groups depends on them. They are built last (`PR5`, `PR6`). Changing or removing one of them changes no other rule system.
+2. **Spies and gliders occupy the last layers** (11 to 16), and no rule system outside their own groups depends on them. Spies are built last (`PR6`). Changing or removing one of them changes no other rule system. Gliders have one exception since 2026-12-09, stated in consequence 6.
 3. **Fog of war (`U-SIGHT`) sits in layer 10** because sight depends on towers, walls and zones. The per-player view (`N-VIEW`) depends on it. Both are needed for every multiplayer match, so the plan builds them in the first playable version (`PP5`) and not at the end, where §20 Phase 8 places them.
 4. **The order of §20 cannot be built as written.** Phase 2 implements brute ladders, siege brutes and breaches, which depend on units and combat from Phase 8. Phase 3 implements flooding damage, which depends on water from Phase 4. Phase 11 implements snapshots, which Phase 0 already requires. Part 3 replaces the order of §20. The content of the phases is kept.
-5. **"AI for human players" is a rule system.** The owner defined it as the behaviour of a player's own units (Part 0, decision 6). `U-AUTO` sits in layer 6, and every system in which workers or soldiers act depends on its rules for who does what. It is specified together with workers (file `U3`) and built in the first playable version.
+5. **"AI for human players" is a rule system.** The owner defined it as the behaviour of a player's own units (Part 0, decision 6). `U-AUTO` sits in layer 6, and every system in which workers or soldiers act depends on its rules for who does what. It is specified together with workers (file `U3`) and built in the first playable version. Since 2026-12-09 the GDD states its rules in §9.4 and §10.11.
+6. **Every match starts with a glider flight.** Each player arrives with 3 workers on a glider that the player steers and lands (§5.8, Start). The flight follows §13.2 to §13.9, so the flight rules of `G-FLIGHT` are needed in the first playable version. The start rule is recorded on `G-FLIGHT`, the later system, and file `G1` states it. `PP5` builds flight, steering, landing and crash. `PR5` builds launch towers, the building and storing of gliders, tower capture and anti-air fire.
+7. **Trade carriers make the market depend on movement, combat and waterways.** A deal between players is carried by wagons and boats that move, can be attacked and travel faster on water (§8.8, §7.3). `E-MARKET` therefore depends on `U-MOVE`, `U-COMBAT` and `W-CHANNEL`. Its layer does not change, because `S-BUILD` already placed it in layer 7.
 
 ## 1.2 Gap audit: what a releasable game needs and the GDD does not yet define
 
-Each gap has an identifier. A design gap is answered in the specification file of the system it blocks (Part 5): the file states the missing rule as a question with options and a recommendation, and the owner answers it when accepting the file. Part 10 lists the gaps that need an answer before their file can be written.
+Each gap has an identifier. The gaps were found on 2026-12-07. Section 1.2.1 states which of the design gaps the owner's decisions of 2026-12-09 closed and what remains of the others. The sections after it are unchanged, except where a row says otherwise.
 
-### 1.2.1 Design: rules the GDD leaves open or never gives
+### 1.2.1 Design: rules the GDD left open, and what remains open after 2026-12-09
 
-**Items the GDD itself lists as open.** §21 holds 39 entries: 6 design decisions, 27 playtesting values, 3 technical decisions and 3 technical values. Every row marked *open* in §23 has a matching entry in §21. Part 7 assigns each of the 39 to a milestone.
+**Items the GDD itself lists as open.** §21 holds 49 entries: 7 design decisions, 36 playtesting values, 2 technical decisions and 4 technical values. Every row marked *open* or *provisional* in §23 is covered by an entry of §21. Part 7 assigns each of the 49 to a specification file and a milestone.
 
-**Rules the GDD refers to and never gives.** These are not in §21. A session that programs a system listed in the last column cannot finish without an answer.
+**The 29 design gaps of 2026-12-07.** The second column cites the sections of `GDD.md` that now hold the rule, and the item of `docs/decisions/2026-12-09-form-answers.md` that decided it. A gap with an entry in the last column is closed in part. What remains is a question about a game rule; the session that writes the file in the last column puts it to the owner in a form (Part 5.7, step a).
 
-| Gap | What the GDD says | What is missing | Blocks |
+| Gap | Subject | Closed by | What remains, and the file that asks |
 |---|---|---|---|
-| `GD-01` | "The player's starting units and structures" exist (§10.6). Players start with no resource stock (§8.1). | What a player starts with: city center or not, number of workers, starting crystals, distance between players. | `W-MAPGEN`, `F-SETUP` |
-| `GD-02` | Gate closing time is \((w+d)/v_0\) with a target of 3 s (§5.5). \(v_0\) is 2 cells/s (§10.5). | Wall thickness \(w\) and unit spacing \(d\) have no value. The target requires \(w+d=6\) cells. | `S-GATE`, `S-WALL`, `U-MOVE` |
-| `GD-03` | Wall tops, breaches and tunnels state how many units fit side by side (§5.1, §5.7, §6.1). | How much open ground one unit occupies, and whether units block each other on open ground. | `U-MOVE` |
-| `GD-04` | Reference soldiers deal "10 damage per second" (§5.7, §23). Projectile positions are reversible state (§15.2). | Whether damage arrives continuously or in separate hits, the hit interval, projectile speed, whether a projectile can miss, which enemy a unit attacks when several are in range, and whether a unit pursues. | `U-COMBAT` |
-| `GD-05` | Workers and spies can be attacked; a spy deals double or half damage to another spy (§12.2). | Hit points of workers and spies, a spy's base damage, and whether workers fight. | `U-WORK`, `Y-SPY`, `Y-DETECT` |
-| `GD-06` | Every building has a cost and a place in the research tree (§11.3, §16). §21 lists the costs of towers, city centers and the time tower only. | Cost, construction time and footprint in cells of the 16 other building types, and how many workers can build one structure at once. | `S-BUILD` |
-| `GD-07` | Every building type and several production methods are research items (§11.3). | Cost and duration of every research item, and which items require which. | `P-RESEARCH` |
-| `GD-08` | Farm yield is \(Y_{\max}\,m\,F\) (§8.2). | The value of \(Y_{\max}\), the size of a farm, the workers it needs, and how far from its granary it may lie. \(Y_{\max}\) is absent from §23. | `E-FARM` |
-| `GD-09` | A worker carries one cube per trip (§6.2). A deposit at level \(-d\) holds \(S_0\,2^d\) (§8.5). | Whether \(S_0\,2^d\) is the content of one cube or of a group of cubes; how much food and timber a worker carries per trip; how fast a worker gathers each resource. | `E-RES`, `E-MINE`, `X-DIG` |
-| `GD-10` | A glider crosses the map's longer side in time \(T\) at speed \(v_g\) (§13.2, §13.3). | Neither \(v_g\) nor \(T\) has a value; one of them fixes the other. | `G-FLIGHT` |
-| `GD-11` | A tower "can shoot at" a glider (§14.1). | What a hit does: whether the glider has hit points, whether the carried unit takes the damage, and what happens when the glider is destroyed in flight. | `G-AA` |
-| `GD-12` | Sight is \(R_0+h\), with \(h\) measured from "the map's base ground level" (§10.6). | Which level is the base. With level 0 as base, a worker standing in a pit at level −6 has a sight radius of −1. The sight radius along a tunnel is also not given. | `U-SIGHT` |
-| `GD-13` | Structures pass through five states: stable, compromised, critical, collapsing, destroyed (§6.5). | What moves a structure from one state to the next and what each state changes. | `W-SUPPORT`, `S-HP` |
-| `GD-14` | A berm "can protect a base from flooding" (§7.7). Flooding rules cover underground cells only (§7.6). | What surface water does to surface units, buildings and farms; how deep water must be before a cell counts as a filled channel (§7.3). | `W-WATER`, `W-CHANNEL` |
-| `GD-15` | "Channel" is a surface condition of a cell (§3.2), and players "construct" channels (§7.2). | How a cell becomes a channel, and how a channel differs from any dug trench. §18.9 has no channel tool. | `W-CHANNEL`, `V-DRAW` |
-| `GD-16` | The zone spreads from a city center and "stops at the player's walls" (§5.8). | Whether the zone passes through a breach, an open gate or an unfinished ring of walls; which player owns ground that lies within 5 cells of two players' unwalled city centers. | `S-ZONE` |
-| `GD-17` | A player is eliminated when an enemy builds a time tower on the ruins of that player's time tower (§5.8). | How a player who never built a time tower is eliminated under the Standard condition, and whether capture (§5.8) counts as elimination. | `S-ZONE` |
-| `GD-18` | Units "of the same team" pass each other on a wall top (§5.1). A match has 2 to 8 players (§5.8). §2.5 and §15.2 say "both players". | Whether teams exist. If they do: shared sight, shared victory, shared zone, and who may counter an ally's rewind. | `F-SETUP`, `S-ZONE`, `U-SIGHT`, `T-REWIND` |
-| `GD-19` | A tower houses height + 1 population (§4.4). Troops "in its lower levels" step out onto walls (§5.1). The owner "sends units into the tower" to retake it (§13.11). | Whether housing is only a number in the population cap or also the number of units that can stand inside a tower. | `S-TOWER`, `E-POP` |
-| `GD-20` | A wall is a straight segment between two nodes (§5.1). | How a segment at any angle occupies cells, the longest segment allowed, and the footprint of a tower. | `S-WALL`, `S-TOWER` |
-| `GD-21` | A brute "converts into a ladder as soon as it reaches an enemy wall segment" (§5.6). Brutes also break wall segments (§5.7). | The order that tells a brute to become a ladder and the order that tells it to attack the wall. | `U-BRUTE`, `V-ORDERS` |
-| `GD-22` | Two players with markets "make trade deals" (§8.8). §2.2 forbids turning a physical consequence into a counter without a stated reason. | Whether traded resources are carried between the markets or appear at once, and how a deal is offered and accepted. | `E-MARKET` |
-| `GD-23` | Population counts "one per soldier and one per worker" (§9.2). | Whether a spy counts toward the population cap; the cost and training time of a spy. | `E-POP`, `Y-SPY` |
-| `GD-24` | Units walk uphill at 90% speed (§10.5). Mutants "climb cliffs" (§10.10). | The steepest step an ordinary unit can walk, and what happens to a unit when the ground under it is dug away or caves in. | `U-MOVE`, `W-SOIL` |
-| `GD-25` | The game pauses for up to 5 s at a rewind request (§15.4). | Whether the pause ends early once every opponent has answered, and how often one player may request. A request of 1 second costs 1 crystal and stops the match for every player for up to 5 s. | `T-REWIND` |
-| `GD-26` | Defeated players' units become neutral (§5.8). | What happens to a defeated player's buildings, stored resources and stored gliders. | `S-ZONE` |
-| `GD-27` | Patrolling is mentioned once (§5.1). | The list of orders a player can give: move, attack, patrol, hold, gather, and the rest. | `V-ORDERS`, `N-PROTO` |
-| `GD-28` | — | Surrender, pausing by a player, and messages between players. | `F-SETUP`, `V-HUD` |
-| `GD-29` | Workers build what the player lays out, dig what the player draws and carry spoil to a site chosen automatically (§6.3, §18.9). Soldiers fight. The owner calls this behaviour "AI for human players" (Part 0, decision 6). | Which worker takes which open job, and in which order jobs are done; what a worker does when its job is blocked or finished; whether farm and gathering work repeats without a new order; what a soldier does when an enemy comes into sight and no order was given; how far it pursues. | `U-AUTO`, `U-WORK`, `U-COMBAT` |
+| `GD-01` | What a player starts with | §5.8 Start, §8.1 (MS-02): 3 workers on a glider, a first city center at no cost | — |
+| `GD-02` | Wall thickness and unit spacing behind the gate closing time | §5.1, §5.5 (WT-03, WT-04): walls 1 cell thick; the closing time of 3 s is itself the value | — |
+| `GD-03` | Space one unit occupies | §10.5 (UC-04): one unit per cell, teammates pass each other | §21: whether units above a given size take more than one cell. File `U2`. |
+| `GD-04` | How damage arrives, and which enemy a unit attacks | §10.2, §10.11 (UC-02, UC-03): hits every \(t_{\mathrm{hit}}\); choice of target, chasing, hold position, attack-move | `Q-GEN-018`: when the first hit of an attack lands. The value of \(t_{\mathrm{hit}}\). File `U4`. |
+| `GD-05` | Hit points and fighting of workers and spies | §9.1, §12.1 (UC-07) | — |
+| `GD-06` | Cost, construction time and footprint of the building types | §8.2, §16 (EC-02): the farm; §9.1 (WT-06): any number of workers build one structure | Cost, construction time and footprint of the other building types have no value in §23. File `S1` proposes provisional values. |
+| `GD-07` | Research items | §8.3, §8.6, §11.3 (EC-01): the items and the rule that the combining center is researched first | Cost and duration of every item are playtesting values without a number (§21). File `P2` proposes provisional values. |
+| `GD-08` | Farm size, workers and distance | §8.2 (EC-02) | The value of \(Y_{\max}\) (§21). File `E2`. |
+| `GD-09` | What a deposit holds and what a worker carries | §6.2, §8.5 (EC-03, SW-04): a deposit is a group of cubes; one load per trip | How fast a worker gathers food and timber from a wild source. File `E1`. |
+| `GD-10` | Glider speed | §13.3 (GL-01): 4 cells per second, provisional | — |
+| `GD-11` | What a hit does to a glider | §14.5 (GL-02): the glider turns and takes no damage | — |
+| `GD-12` | The level that sight is measured from | §4.3, §10.6 (UC-05): the height above the ground looked at, never below 0 | — |
+| `GD-13` | Structural states | §6.5 (TD-01, TD-03): the states show hit points only; lost support shows nothing | — |
+| `GD-14` | Surface water | §6.6, §7.1 to §7.7 (WA-01, WA-02) | — |
+| `GD-15` | What a channel is | §7.2 (WA-02): any cell full of water | — |
+| `GD-16` | The zone at a breach and between two players | §5.8 Closed rings (WT-02) | The reading of "no ZOC" is recorded as departure 8 of `2026-12-09-gdd-changes-applied.md`. File `S5` shows it to the owner. |
+| `GD-17` | Elimination without a time tower | §5.8 Players without a time tower, Countdown (MS-03) | `Q-GEN-019`: elimination of a player with two time towers. File `S5`. |
+| `GD-18` | Teams | §5.8 Teams (MS-01) | — |
+| `GD-19` | Room inside a tower | §4.4 (WT-01) | — |
+| `GD-20` | How a wall occupies cells | §5.1 (WT-03): 1 cell thick, no gaps at corners, no greatest length; a tower on 2 × 2 cells | Which cells a segment at an angle occupies; `Q-GEN-021`: hit points for each cell or for the whole segment. Files `S3`, `S4`. |
+| `GD-21` | Orders of a brute | §5.6 (UC-06): ladder mode and breach mode | — |
+| `GD-22` | How traded resources travel | §8.8 (EC-05): trade carriers | `Q-GEN-022`: how two players agree a deal. File `E5`. |
+| `GD-23` | Spies and the population cap | §9.2, §12.1 (SP-02) | — |
+| `GD-24` | Steepest step, and ground that is dug away | §10.5, §6.3 (TD-05) | — |
+| `GD-25` | The pause at a rewind request | §15.4 (TR-02): no pause and no counter; 600 s of rewind per player and match | — |
+| `GD-26` | An eliminated player's property | §5.8 (MS-05) | — |
+| `GD-27` | The list of orders | §18.10 (UI-01) | — |
+| `GD-28` | Surrender, pauses, messages | §5.8 (MS-09) | — |
+| `GD-29` | Behaviour of units without orders | §9.4, §10.11 (EC-04, UC-03) | — |
 
-**Numbers a rule uses that §23 does not list.** \(Y_{\max}\) (§8.2), \(v_g\) or \(T\) (§13.3), \(w\) and \(d\) (§5.5), and the sight radius in tunnels (§10.6). The reading guide of the GDD states that §23 lists every number a rule uses, so each of these needs a row.
+**Questions found while the answers were applied.** `spec/questions.md` holds five open questions about game rules: `Q-GEN-018` to `Q-GEN-022`. Three stand in the table above. The other two: `Q-GEN-020`, what becomes rubble where a destroyed structure stood on a surface that is not soil (file `S4`); and `Q-GEN-021` (file `S4`).
+
+**Numbers a rule uses that §23 does not list.** None of the five that were absent on 2026-12-07 is absent now: \(Y_{\max}\) and glider speed have rows, and \(w\), \(d\) and the sight radius in tunnels are no longer used by any rule. The numbers of `GD-06`, `GD-07` and `GD-09` in the table above have no row yet. The reading guide of the GDD states that §23 lists every number a rule uses, so each receives a row when its file is written, by the change procedure of Part 9.
 
 ### 1.2.2 Whole-game features the GDD does not define
 
 | Gap | Feature | What the GDD defines | What is missing |
 |---|---|---|---|
-| `GW-01` | Map generation and its setup screen | Width and height are set separately (§3.2). Water amount is "a map trait chosen by the map's designer" (§7.1). Total stone sets the largest population (§9.2). Generation is open (§21). | The generation method, start positions for 2 to 8 players, how equal the start areas are, the list of setup options, and whether hand-made maps exist beside generated ones. |
-| `GW-02` | Interface | Level-view keys (§18.5), drawing tools (§18.9), merge list (§10.8), counter recommendation (§10.7), research tree window (§11.3), spoil-site warning (§6.3), attack alert (§18.8), rebindable keys (§18.5). | Selection, unit orders, control groups, minimap, resource and population display, notifications, production and research queues, market, rewind request and counter, spy and glider controls, camera limits, menus, lobby, settings. |
+| `GW-01` | Map generation and its setup screen | Width and height are set separately; the smallest map has 128 cells on each side; maps are symmetric, every player's share holds identical resources and water, and the generator makes the same map again from its number (§3.2). Each player has one entry point on the map edge (§5.8). The largest map is open (§21). | The generation method, how equal the shares are measured, and the options of the setup screen. File `W7`. |
+| `GW-02` | Interface | Level-view keys and several levels at once (§18.5), control groups on F1 to F8 (§18.5), the list of orders (§18.10), drawing tools (§18.9), merge list (§10.8), counter recommendation (§10.7), research tree window (§11.3), pile-site warning (§6.3), attack alert (§18.8), rebindable keys (§18.5). | Selection, minimap, resource and population display, notifications, production queues, the panels for market, spies and gliders, the rewind request with its allowance. Files `V5`, `V6`. |
 | `GW-03` | Computer players | Nothing. Single-player matches exist (§19.6). | A computer player that uses every system; several difficulty levels; taking over a disconnected player; playing automated matches for balance (§20 Phase 12). |
-| `GW-04` | "AI for human players" | Decided on 2026-12-07 (Part 0, decision 6): the behaviour of a player's own units without further orders. The GDD gives parts of it: automatic spoil sites (§6.3), auto-merge (§10.8), the spy inspection route (§12.2). | The rules of gap `GD-29`. |
+| `GW-04` | "AI for human players" | Decided on 2026-12-07 (Part 0, decision 6): the behaviour of a player's own units without further orders. §9.4 and §10.11 state the rules since 2026-12-09. | Nothing in the GDD. File `U3` states the rules precisely. |
 | `GW-05` | Saving, resuming, rejoining | Snapshots and the full command log exist for rewind (§19.5). | Save files, resuming a saved match, a disconnected player returning to a running match, and what the match does while a player is absent. |
 | `GW-06` | Match recordings and spectators | A recording "replays exactly" (§19.4). | A viewer for recordings, watching a live match, and what a spectator may see. |
 | `GW-07` | Tutorial | Nothing. | How a new player learns the rules of digging, water, structures, economy, units, spies, gliders and time. |
@@ -379,7 +395,7 @@ Claude produces text: program code, shader code, vector drawings, and data files
 | `GO-04` | Connection between two homes | The network library is open (§21). | The library. Maintained Rust libraries on 2026-12-07: `quinn`, `renet` with `renet_steam`, `steamworks` [S16]. Steam relays connections between players of a Steam game [S26]; the relay needs a Steam application, which needs a partner account (`GR-01`). |
 | `GO-05` | Updates | — | The rule that all players of a match run the same version, checked at connection. A recording or saved match replays only on the version that produced it, because replay recomputes the match (§19.4). |
 | `GO-06` | Crash reports | — | The service and the player's consent. Official Sentry libraries exist for Godot 4.5 or later and for Rust [S13]. A report can include the command log of the match; determinism (§19.4) then reproduces the crash exactly on the developer's machine. |
-| `GO-07` | Cheating | A modified client cannot reveal hidden units or change an outcome (§19.6). | A list of what remains: programs that give orders for a player; the player whose game runs the server reading the full world (`GO-01`); leaving a match to avoid a loss; pausing by repeated rewind requests (`GD-25`). |
+| `GO-07` | Cheating | A modified client cannot reveal hidden units or change an outcome (§19.6). | A list of what remains: programs that give orders for a player; the player whose game runs the server reading the full world (`GO-01`); leaving a match to avoid a loss; pausing a match 3 times for 60 s (§5.8). |
 | `GO-08` | Match statistics | — | Which numbers the server records for balance work, where they are stored, and the player's consent. |
 | `GO-09` | A player loses the connection | — | How long the match waits, whether a computer player takes over (`GW-03`), and how the player returns (`GW-05`). |
 | `GO-10` | Support | — | Where players report defects and who answers. One person does this in addition to development (risk `RB-07`). |
@@ -431,8 +447,8 @@ Two numbers used below follow from the GDD. The server must run 20 times faster 
 |---|---|---|---|---|
 | `RT-01` Simulation speed | Water flow, soil sliding, sight for 8 players and structural support each visit many cubes per tick. Together they exceed 2.5 ms on a large map. | Prototype `PP2-01`: terrain, water and soil on maps of 128, 256, 512 and 1,024 cells per side, run with a broken dam that floods a tunnel network. Measured on the automated build's Linux machine and on the owner's PC. | Water and soil together take more than 1.0 ms mean per tick (proposed) on a 256-cell map with every candidate water rule. | The largest map becomes the largest size that passes (§3.2 lets measured speed set it). Water updates every \(n\)-th tick (§19.4 allows it). If a 128-cell map fails, water changes from flow between cells to one level per connected body of water: owner decides, because §7.1 fixes flow between neighbouring cells. |
 | `RT-02` Water rule quality | No rule that is fast enough also conserves volume exactly in fixed-point numbers, levels out, fills connected tunnels, and passes the sluice flow of §7.8. | The same prototype runs four scenario tests on each candidate rule: dam break, U-shaped tunnel, pond filling from a spring, sluice opening. | No candidate passes all four within the time of `RT-01`. | As `RT-01`. |
-| `RT-03` Memory and rewind time | The server holds the world, each player's last-seen copy of every cube for fog (§10.6), and snapshots for the whole match: 60 at 10 s spacing plus up to 170 at 60 s spacing in a 3-hour match (§19.5). | Prototype `PP2-03`: a 3-hour scripted match with continuous digging and water flow; records memory, snapshot size, and the time to restore and replay. | More than 4 GB for one match (proposed) on the largest map, or a rewind slower than §19.5 states: 0.5 s within the last 10 minutes, 3 s before that. | Complete snapshots at fixed intervals between the change-only ones; a smaller largest map. If both fail, a cap on rewind length: owner decides, because §15.4 sets no cap. |
-| `RT-04` Pathfinding | Terrain changes every tick. Routes run over ground, tunnels, wall tops, ramps, ladders and channels. Which openings a unit passes depends on its height (§5.5). | Prototype `PP2-02`: 2,000 units (assumed upper bound until the map's stone is set, §9.2) on a 512-cell map with 100 terrain changes per second. | Movement and route search exceed 0.75 ms mean per tick (proposed), or more than 1% of ordered units do not arrive. | Units ordered together share one computed route field; routes are recomputed less often; the population bound is lowered through the map's stone (§9.2). |
+| `RT-03` Memory and rewind time | The server holds the world, each player's last-seen copy of every cube for fog (§10.6), and the snapshots of the last 10 minutes at 10 s spacing, which are 60, and the command log of the whole match (§19.5). | Prototype `PP2-03`: a 3-hour scripted match with continuous digging and water flow; records memory, snapshot size, and the time to restore and replay. | More than 4 GB for one match (proposed) on the largest map, or a rewind slower than §19.5 states: 0.5 s within the last 10 minutes, 3 s before that. | Complete snapshots at fixed intervals between the change-only ones; a smaller largest map. If both fail, a cap on rewind length: owner decides, because §15.4 sets no cap. |
+| `RT-04` Pathfinding | Terrain changes every tick. Routes run over ground, tunnels, wall tops, ramps, ladders and channels. Which openings a unit passes depends on its height (§5.5). | Prototype `PP2-02`: 2,400 units, which are 8 players at the population target of 300 (§9.2), on a 512-cell map with 100 terrain changes per second. | Movement and route search exceed 0.75 ms mean per tick (proposed), or more than 1% of ordered units do not arrive. | Units ordered together share one computed route field; routes are recomputed less often; the population bound is lowered through the map's stone (§9.2). |
 | `RT-05` Drawing the terrain | Godot must draw smoothed ground from cubes (§3.2), see-through ground and level cuts (§18.5), clear water (§18.4) and the three map states, and rebuild the drawn ground as cubes change. | Prototype `PP2-04`: a generated 512-cell map in Godot with all views and continuous digging, on the owner's PC (question `Q-04`). | Fewer than 60 frames per second at 1920 × 1080, or the owner cannot follow a tunnel under a base in the level view. | Ground drawn without smoothing; fewer view styles: owner decides, because §18.5 fixes the views. |
 | `RT-06` View size on the network | The server sends each of up to 8 clients only what its player sees (§19.6), 20 times per second, including changed terrain and water. | Prototype `PP2-05`: the view stream of one player during a large fight beside flowing water, encoded as `crates/protocol` would encode it. | More than 500 kbit/s mean per client (proposed), or more than 0.5 ms per tick to build 8 views. | Terrain and water changes are sent less often than unit changes; the stream is compressed. |
 | `RT-07` Determinism | A floating-point number, a hash map, or a difference between processors makes two machines compute different states. Rewind and recordings then fail (§19.4). | The determinism check of §19.7 runs on every change from milestone `PP1` on. The build rejects floating-point types and hash maps in `crates/sim`. | Any difference in state at any tick between Windows, macOS and Linux, or between 1 and 16 threads. | No change to the plan. The change that caused the difference is removed before other work continues. |
@@ -447,14 +463,15 @@ Two numbers used below follow from the GDD. The server must run 20 times faster 
 |---|---|---|---|---|
 | `RD-01` The core premise (§22) | Players win by fighting only. Digging, undermining and rewinding cost more attention than they return, so players ignore them. Under decision 5 of Part 0 the whole specification exists when this is first tested. | Playtests of the first playable version (`PP6`): each tester plays at least 5 matches (proposed). The build records per match the cubes dug, structures collapsed by undermining, rewinds requested, and how the match ended. | In fewer than half of the matches a tester starts an undermining operation or a rewind without being asked to (proposed), or the owner judges digging operations tedious. | The owner revises the rules of excavation, structural support or rewind. The change procedure of Part 9 corrects the GDD, the specification files that cite the rule, and the code, before any further system is built. This is the reason the first playable version is built first. |
 | `RD-02` Readability (§2.4) | A player cannot keep track of structures, tunnels, water, economy and army at once. Matches are decided by events the loser never noticed. | The playtest at every milestone exit from `PP6` on: after the match the tester answers five fixed questions about its state, and the build counts alerts that received no order within 30 s. | Testers answer fewer than 3 of 5 correctly on average (proposed). | Interface work and unit behaviour (`U-AUTO`) come before the next milestone. Whether a player may hand a whole area to the computer, which decision 6 of Part 0 does not include: owner decides. The owner may also remove a system from the default match setup. |
-| `RD-03` Balance | One of the ten strategies of §2.3 beats all others, or one is never worth choosing. 83 units and about 90 numbers interact. | Automated matches between computer players that each follow one strategy (`A-BALANCE`), then matches between recruited testers in beta. No public test exists (Part 0, decision 8), so the automated matches supply most of the evidence. | After three rounds of changing provisional numbers, one strategy still wins more than 60% against every other (proposed). | The owner changes a rule, not a number. |
+| `RD-03` Balance | One of the ten strategies of §2.3 beats all others, or one is never worth choosing. 83 units and about 210 numbers interact. | Automated matches between computer players that each follow one strategy (`A-BALANCE`), then matches between recruited testers in beta. No public test exists (Part 0, decision 8), so the automated matches supply most of the evidence. | After three rounds of changing provisional numbers, one strategy still wins more than 60% against every other (proposed). | The owner changes a rule, not a number. |
 | `RD-04` Computer players | A computer player cannot dig a useful tunnel, flood one, cross a wall by glider, run a spy, or choose a rewind. Human players then beat every difficulty level by using those systems. | One scenario test per system: against a scripted defender that does not react, the computer player must collapse a tower by undermining, flood a tunnel, land a unit behind a wall, convert a building, and reverse a lost fight by rewind. | A scenario still fails after two tasks spent on that behaviour. | The computer player does not use that system below the highest difficulty level. Whether higher levels receive a resource bonus instead: owner decides. |
 | `RD-05` Match length | Default timings give matches of 1.5 to 3 hours (§5.8). Five test matches cost a tester 7.5 to 15 hours, and testers abandon matches. | The first playable version records the length of each match and whether it ended in a victory. | More than one third of test matches end without a victory (proposed). | A faster match speed becomes the default (§5.8 offers speeds; their factors are open, §21). |
-| `RD-06` Rewind pauses | Any player can stop the match for all players for up to 5 s by spending 1 crystal (§15.4, gap `GD-25`). | The build counts pauses per 10 minutes in every playtest from `PP6` on. | More than 6 pauses per 10 minutes (proposed), or testers state the pauses as their main complaint. | A shortest request or a waiting time between requests: owner decides. |
-| `RD-07` Rules that can be abused | A sequence of legal actions wins without an answer or prevents a match from ending: burying buildings (§6.3), making a mutant beside an enemy (§10.10), 343 blast cubes per spy (§12.4), a walled player nobody can reach. | For every group of rule files, one review session has the single task of finding such a sequence (`PP3`). Automated matches then search for matches that do not end. | A sequence is found that the rules give no answer to. | Recorded in Part 10: owner decides. |
+| `RD-06` Rewind without an answer | A rewind request takes effect at once, and no opponent can counter it (§15.4). The only limits are the crystals a player holds and the allowance of 600 s per match. A rewind may then decide a match by the count of crystals alone, or players may not use it at all. | The build counts in every playtest from `PP6` on: rewinds per match, seconds of allowance used, and whether the winner's last rewind reversed a fight the winner had lost. | In more than half of the matches the winner reversed a lost fight in the last 5 minutes, or fewer than 1 match in 5 contains a rewind (both proposed). | The allowance, the crystal cost, or a way to answer a rewind: owner decides. |
+| `RD-07` Rules that can be abused | A sequence of legal actions wins without an answer or prevents a match from ending: burying buildings (§6.3), making a mutant beside an enemy (§10.10), 343 blast cubes per spy (§12.4), a walled player nobody can reach, a trade carrier destroyed to move prices (§8.8), a rewind that no opponent can answer (§15.4). | For every group of rule files, one review session has the single task of finding such a sequence (`PP3`). Automated matches then search for matches that do not end. | A sequence is found that the rules give no answer to. | Recorded in Part 10: owner decides. |
 | `RD-08` Reading units | A player cannot tell the 83 torso symbols and six figure sizes apart at normal camera distance (§18.2). | In the first playable version, testers state the make-up of 20 units shown in a picture of a match. | Fewer than 80% stated correctly (proposed). | Larger symbols or stronger outlines: owner decides, because §18.2 fixes the look. |
 | `RD-09` Commanding underground | The level views and drawing tools (§18.5, §18.9) do not let a player plan and follow an operation under a base. | Throwaway prototype `PP2-06`, then the first playable version. | After reading one page of instructions, the owner cannot dig a tunnel under a wall and collapse a tower within 10 minutes (proposed). | The views or tools are redesigned: owner decides. |
-| `RD-10` Three or more players | Elimination order, two players attacking one, and shared rewinds give matches that the 2-player rules did not foresee (gaps `GD-17`, `GD-18`). | Playtests of milestone `PR4`, where matches of 3 to 8 players first exist. | The owner judges the results unacceptable. | Owner decides. |
+| `RD-10` Three or more players | Elimination order, two players attacking one, teams, and rewinds by several players at once give matches that the 2-player rules did not foresee (§5.8, §15.4, `Q-GEN-019`). | Playtests of milestone `PR4`, where matches of 3 to 8 players first exist. | The owner judges the results unacceptable. | Owner decides. |
+| `RD-11` Fight results with hits | Every fight table of the GDD is computed for an even flow of damage (§10.2). With hits every \(t_{\mathrm{hit}}\), a unit that dies between two hits has dealt less damage than the tables assume, so a result can reverse, and the rule "up to 3 soldiers the larger unit always wins" can fail. | Task `PP3-50`: a tool computes every table from the rules of file `U4` and the parameter file, and lists each fight whose winner changed. | Any fight of §10.3 changes its winner, or a rule that §10 states in words no longer holds. | The owner decides: a different \(t_{\mathrm{hit}}\), a different rule for the first hit (`Q-GEN-018`), or the new results. The GDD tables change by the change procedure. |
 
 ### 1.3.3 Production risks: settled by trials of method and by measured speed of work
 
@@ -465,9 +482,11 @@ Two numbers used below follow from the GDD. The server must run 20 times faster 
 | `RP-03` The owner's review time | Every task ends with a check, and checks marked O wait for the owner. The owner's hours set the rate of the whole project. | Measured from `PP0` on: tasks waiting for the owner, and how long. | More than 10 tasks wait longer than 2 weeks (proposed). | Checks move from O to R wherever a test or a review session can decide; O stays at milestone exits. The schedule of Part 8 is recomputed. |
 | `RP-04` Claude on a large codebase | A session reads at most 1 million tokens, and Claude Code shortens the conversation at 400,000 by default [S1]. The finished code is assumed to be 170,000 to 300,000 lines and does not fit into one session. Sessions then write code that contradicts the specification, repeat existing code, or weaken tests so that they pass. | The working rules of Part 9, and an audit task at every milestone exit that reports the largest files, repeated code, tests that cite no rule, and failed builds during the milestone. | Tasks need more than 1.5 sessions on average over a milestone, or the audit finds a rule programmed in two places with different results. | Tasks that reorganise the code come before the next milestone; later tasks are made smaller. |
 | `RP-05` Claude cannot see the game | A cloud session has no screen (§19.2). Whether Godot can produce pictures inside a cloud session is unverified. | Task `PP0-06` tries it. | No picture can be produced. | Every check of something visible is an O check, or runs in a session attached to the owner's computer. |
-| `RP-06` Models, limits and prices change | The project runs for a year or more, support included. Plan limits and prices of Claude change during it. | Part 8 is recomputed at the start of each stage from the usage measured so far. | The measured cost per month is higher than the owner accepts. | The lower-priced model runs more of the tasks, and fewer sessions run in parallel. The calendar time grows. |
+| `RP-06` Models, limits and prices change | The project runs for a year or more, support included. Plan limits and prices of Claude change during it. | Part 8 is recomputed at the start of each stage from the usage measured so far. | The measured cost per month is higher than the owner accepts. | The lower-priced model runs more of the build tasks, and fewer sessions run in parallel. The plan and the specification stay on the highest model (Part 0, decision 15). The calendar time grows. |
 | `RP-07` One person | The project stops when the owner stops. The repository has one remote copy. | Task `PP0-05` sets up a second copy that is updated every day. `STATUS.md` and the task files record the state after every task. | The owner pauses the project for a month or longer. | No change. Work resumes at the first task that `STATUS.md` shows as not done. |
 | `RP-08` Playtesters | A multiplayer test needs 2 to 8 people for 1.5 to 3 hours. The owner has no regular testers, and no public test is planned (Part 0, decisions 4 and 8). | Recruitment starts in `PP6` (Part 4). | Fewer than 4 regular testers at alpha entry (proposed). | Automated matches supply more of the evidence. Whether a free public test is opened after all: owner decides. |
+| `RP-09` A specification that cannot be programmed without guessing | A rule is missing, has two readings, or contradicts another file, and the defect is found only when a session programs it. The session then guesses, or the build stops for a question. Under decision 5 of Part 0 all 57 files exist before the first rule is programmed, so a defect of the procedure repeats in every file. | The procedure of Part 5.7. Three counts are recorded per file in `STATUS.md`: differences found by the two reviews, differences the closing review still finds, and questions that build sessions record about the file from `PP5` on. `PP1-19` reads the first counts after file `F1`. | The closing review finds more than 2 new differences per file on average, or build sessions record more than 1 question per 2 files (both proposed). | A second round of review and correction for the files concerned, and a correction of the procedure in `spec/README.md`. |
+| `RP-10` The highest model's share of the usage limit | The plan and the specification are written on the highest model only (Part 0, decision 15). On a subscription that model may use at most half of the weekly limit [S3]. About 360 to 440 of the sessions of pre-production are of this kind (Part 8). | `PP1-17` measures the sessions per week that the limit allows on the highest model. | Fewer than 15 per week (proposed). | The calendar time of pre-production grows in proportion. The quality rules stay. |
 
 ### 1.3.4 Business risks: settled by searches, counts and the owner's decisions
 
@@ -513,6 +532,8 @@ Three orders of work were compared and put to the owner as a question. They diff
 
 **Recommendation made: (C). Decision: (A), by the owner on 2026-12-07** (Part 0, decision 5). The recommendation followed from the cost row: under (A) the interface is specified before a match shows what it must do. The corrected numbers show that this cost is about 10 owner hours and 30 sessions.
 
+**The numbers of this section are those of 2026-12-07.** Since decision 16 of Part 0 one specification file costs 5.5 sessions instead of 2.5, under all three approaches. The comparison between the approaches is unchanged by that; Part 8 holds the present numbers.
+
 **How the plan limits the cost of (A).**
 
 1. The files for interface, network and surrounding features are written last (`PP4`), after the rule files are accepted, so they describe accepted rules.
@@ -554,15 +575,15 @@ Each milestone states its goal, what it produces, its entry conditions, its exit
 ### `PP1` — Foundation (§20 Phase 0)
 
 - **Goal.** The rule-free base of every system exists and passes its checks on three operating systems.
-- **Produces.** Specification files `F1`, `F2`, `F3`, `N1`, `A1`, accepted. The five crates of §19.3 and the Godot project, with one unit walking on flat ground. The automated build with every check of §19.7.
+- **Produces.** The review of the changes that were made to `GDD.md`, the glossary and the parameter file on 2026-12-09, with its corrections (`PP1-00`). The file format of Part 5.2 in `spec/README.md`, with the checks of Part 5.9 in `tools/spec-index` (`PP1-18`). Specification files `F1`, `F2`, `F3`, `N1`, `A1`, accepted. The corrected procedure after the first file (`PP1-19`). The five crates of §19.3 and the Godot project, with one unit walking on flat ground. The automated build with every check of §19.7.
 - **Entry.** `PP0` exit.
-- **Exit.** The owner starts the Godot project on their own PC and sees the unit walk. The page of the automated build shows passing results for the tests, the determinism check on Windows, macOS and Linux, the build without the standard library, and the Godot match without a window. The test "step, save, step, rewind, compare" passes.
+- **Exit.** `docs/tasks/PP1-00-review.md` lists no open difference. File `F1` passed all five steps of Part 5.7 before any other file was started. The owner starts the Godot project on their own PC and sees the unit walk. The page of the automated build shows passing results for the tests, the determinism check on Windows, macOS and Linux, the build without the standard library, and the Godot match without a window. The test "step, save, step, rewind, compare" passes.
 - **Depends on.** `PP0`.
 
 ### `PP2` — Prototypes and measurements
 
 - **Goal.** Every risk that a measurement can settle is settled before the specification files that depend on it are written.
-- **Produces.** One report per prototype in `docs/measurements/` and a summary. Decisions on the water rule (§21), the largest map (§3.2), the update interval and snapshot intervals (§21), the cavity rule (§21) and the art method. The prototype code is deleted.
+- **Produces.** One report per prototype in `docs/measurements/` and a summary. Decisions on the water rule (§21), the largest map (§3.2), the population per player (§9.2), the update interval and the number of soil slides per tick (§21), and the art method. The prototype code is deleted.
 - **Entry.** The parts of `PP1` each prototype needs: fixed-point numbers for `PP2-01` to `PP2-03`, the bridge for `PP2-04`, `PP2-06` and `PP2-07`.
 - **Exit.** The owner has read `docs/measurements/summary.md`, in which every risk of Part 1.3 settled here has its measured value beside its threshold. The owner has used prototypes `PP2-04` and `PP2-06` on their own PC and has accepted or rejected the art test. The directory `prototypes/` no longer exists on `main`.
 - **Depends on.** `PP1`.
@@ -570,7 +591,7 @@ Each milestone states its goal, what it produces, its entry conditions, its exit
 ### `PP3` — Rule specification
 
 - **Goal.** Every rule of the game is stated precisely enough to program and to test.
-- **Produces.** The remaining 38 rule files of Part 5. `params.toml` with every number. The glossary. An owner's answer to each design gap `GD-01` to `GD-29`. The six design decisions of §21 and the water rule, decided (Part 7).
+- **Produces.** The remaining 38 rule files of Part 5, each through the five steps of Part 5.7. `params.toml` with every number. The glossary. An owner's answer to every remaining part of a design gap (Part 1.2.1) and to `Q-GEN-018` to `Q-GEN-022`. The design decisions of §21 and the water rule, decided (Part 7). Every fight table of the GDD computed with hits (`PP3-50`).
 - **Entry.** For each file: the files it needs (Part 5) are accepted, and the `PP2` report it depends on exists.
 - **Exit.** `STATUS.md` shows all 41 rule files as accepted by the owner. `tools/spec-index` reports no rule without an identifier, no number outside `params.toml`, and no section of §3 to §17 without a rule that cites it. `spec/questions.md` holds no open question for a rule file.
 - **Depends on.** `PP1`, `PP2`.
@@ -578,15 +599,15 @@ Each milestone states its goal, what it produces, its entry conditions, its exit
 ### `PP4` — Specification of presentation, network and surrounding features, and acceptance of the whole
 
 - **Goal.** The remaining 14 files are written, and the specification is checked as a whole.
-- **Produces.** Files `N2`, `N3`, `V1`–`V7`, `A2`–`A6`. Six reports on contradictions between files, and their corrections. The test list: one planned test for every number the GDD states as a result (§19.7). The task lists of Part 4 from `PP5` on, rewritten from the accepted specification.
+- **Produces.** Files `N2`, `N3`, `V1`–`V7`, `A2`–`A6`. Six reports on contradictions between files and six reports on matches walked through by hand (Part 5.11), and their corrections. The test list: one planned test for every number the GDD states as a result (§19.7). The task lists of Part 4 from `PP5` on, rewritten from the accepted specification.
 - **Entry.** `PP3` exit. The owner has used prototypes `PP2-04` and `PP2-06`.
-- **Exit.** The owner has accepted all 57 files. The six reviews list no open contradiction. Every design and technical decision of §21 is decided (Part 7). The owner writes the acceptance entry in `docs/decisions/`. From that entry on, sessions may program game rules.
+- **Exit.** The owner has accepted all 57 files. The twelve reviews list no open contradiction and no step without a rule. Every design and technical decision of §21 is decided (Part 7). The owner writes the acceptance entry in `docs/decisions/`. From that entry on, sessions may program game rules.
 - **Depends on.** `PP3`.
 
 ### `PP5` — First playable version built
 
 - **Goal.** Two players can play a complete match on one map with the systems of Part 6.
-- **Produces.** 34 rule systems in `crates/sim` with their tests. The server with per-player views. A direct connection between two computers. The Godot client with views, orders, drawing tools and first panels. A scripted computer opponent. Match statistics. Installable packages.
+- **Produces.** 35 rule systems in `crates/sim` with their tests, among them the glider flight that starts every match (§5.8). The server with per-player views. A direct connection between two computers. The Godot client with views, orders, drawing tools and first panels. A scripted computer opponent. Match statistics. Installable packages.
 - **Entry.** `PP4` exit.
 - **Exit.** The owner installs the package and plays one match against the computer opponent to a victory or a defeat. The owner plays one online match against a second person. The automated build passes, including the rewind test and the determinism check over a scripted full match.
 - **Depends on.** `PP4`.
@@ -609,7 +630,7 @@ Every production milestone has the same entry condition, the exit of the milesto
 | `PR2` Economy and research | Food, timber, recycling, trade and research work as §8 and §11.3 state. | `E-FARM`, `E-FOREST`, `E-RECYCLE`, `E-MARKET`, `P-RESEARCH` | The owner plays a match with farms under each of the three methods, planted forest, the nonplayer market and buildings made available by research. The tests of the numbers stated in §8 pass. | `PR1` (channels carry goods, §7.3) |
 | `PR3` Military completion | Every unit rule of §10 works. | `U-INTEL`, `U-MERGE`, `U-MUTANT`, `U-HEAL` | The owner merges and splits units in the field from the ranked list, reads the intelligence count, makes a mutant and heals units in a hospital. | `PR2` (research) |
 | `PR4` Generated maps, 3 to 8 players | Matches for 2 to 8 players start from the setup screen on generated maps. | `W-MAPGEN` | The owner generates maps of the smallest and the largest size for 2, 4 and 8 players. A match of 8 with computer players runs to a victory. A tool reports that the start areas are equal within the tolerance of file `W7`. | `PR1`, `PR2` |
-| `PR5` Gliders | Units cross walls by air, and towers shoot at gliders. | `G-BUILD`, `G-FLIGHT`, `G-AA` | The owner lands a unit behind a wall, captures a tower from the air, and loses a glider to anti-air fire. The tests of the numbers stated in §13 pass. | `PR2` (recycling) |
+| `PR5` Gliders | Units cross walls by air, and towers turn gliders off course. | `G-BUILD`, `G-AA`; `G-FLIGHT` completed | The owner lands a unit behind a wall, captures a tower from the air, and sees a tower turn a glider off course. The tests of the numbers stated in §13 and §14 pass. | `PR2` (recycling) |
 | `PR6` Spies | Every spy action of §12 works. | `Y-SPY`, `Y-DETECT`, `Y-CRYSTAL`, `Y-CONVERT`, `Y-BOMB`, `Y-BCONV`, `Y-SABOTAGE`, `Y-MEDIC` | The owner performs each action once in a match: disguise, detection, unit conversion, explosive charge, building conversion, cloaking, phasing, stasis bomb, sabotage, black market, field medic. | `PR1`, `PR2`, `PR3` |
 | `PR7` Time completion | Time worms exist, and rewind is verified over every system. | `T-WORM` | Time worms appear in a match after more than 5 minutes of rewind within 10 minutes (§15.8). The memory and rewind-time thresholds of risk `RT-03` hold in a scripted 3-hour match with every system active. | `PR6` |
 | `PR8` Online play | Players find each other, reconnect, save and resume. | `N-ONLINE`, `A-SAVE` | The owner opens a lobby and a tester joins from another home. A player loses the connection, a computer player takes over, and the player returns. A match is saved and resumed. | `PR4`; the Steam account (`RB-05`) |
@@ -620,7 +641,7 @@ Every production milestone has the same entry condition, the exit of the milesto
 | Milestone | Goal | Produces | Exit | Depends on |
 |---|---|---|---|---|
 | `AL1` Computer players of every difficulty level | A computer player uses every system. | `A-COMP` complete; difficulty levels; taking over a disconnected player. | The five scenario tests of risk `RD-04` pass. The owner beats the easiest level and loses to the hardest (proposed). | `PR9` |
-| `AL2` Balance by automated matches | The 27 playtesting values of §21 are set. | `A-BALANCE`: one computer player profile per strategy of §2.3; parameter searches; balance reports. | The report shows each of the ten strategies of §2.3 winning between 40% and 60% of its matches against the others (proposed). Each of the 27 values in `params.toml` has the status "set" and cites a report. | `AL1` |
+| `AL2` Balance by automated matches | The 36 playtesting values of §21 are set. | `A-BALANCE`: one computer player profile per strategy of §2.3; parameter searches; balance reports. | The report shows each of the ten strategies of §2.3 winning between 40% and 60% of its matches against the others (proposed). Each number of the 36 entries in `params.toml` has the status "set" and cites a report. | `AL1` |
 | `AL3` Performance at the largest scale | The thresholds of risks `RT-01` to `RT-06` hold in the complete game. | Measurements; optimisation tasks. | A scripted 3-hour match of 8 players on the largest map: server at 20 times real time or faster; 60 frames per second at 1920 × 1080 on the owner's PC; memory and view size under their thresholds. | `AL1` |
 | `AL4` Tutorial, recordings, end screen | A new player can learn the game alone. | `A-TUTOR`, `A-REPLAY`, the end screen of `A-TELEM`. | A person who has never played finishes the tutorial and then beats the easiest computer player. The owner watches the recording of an earlier match. | `AL1` |
 | `AL5` Art and sound, final pass | The look and sound are final. | Final figures, shapes, effects, icons, sounds, music if `Q-08` says so. | The owner accepts every entry of the lists in files `V3` and `V4`. | `PR9` |
@@ -654,6 +675,8 @@ One row is one task, and one task is one Claude session, except where a row says
 
 A task that cannot finish in one session ends by writing a continuation task (Part 9). The lists from `PP5` on are rewritten from the accepted specification in task `PP4-24`. Until then they show the planned content and size of each milestone.
 
+**Which model runs a task.** A task that writes, reviews or corrects `GDD.md`, this plan, the glossary, the parameter file or a specification file runs in the main model of a session started on the highest model, and gives no part of that work to a subagent (Part 0, decision 15). The tables mark these tasks with **H** in the column "Check" or in the heading of their table.
+
 
 ## `PP0` — The repository is ready for task sessions
 
@@ -672,17 +695,34 @@ A task that cannot finish in one session ends by writing a continuation task (Pa
 
 ## `PP1` — Foundation
 
-**Specification files.** Each row is three tasks: a writes the file, b reviews it in a new session against the GDD and the files it needs, c corrects it. The owner accepts the file after c.
+**Review of the changes of 2026-12-09 (H).** One session changed `GDD.md`, the parameter file, the glossary and the questions file on 2026-12-09, and no session has reviewed that work. Every specification file is derived from these four files, so they are reviewed first. The three review tasks run in parallel; none reads the conversation of the session that made the changes.
+
+| Task | Work | Reads | Writes | Check |
+|---|---|---|---|---|
+| `PP1-00a` | Review `GDD.md` against the owner's answers, part 1: the items TD, WA, WT and UC. For each item: the owner's own words, the proposal, the approval, and every sentence of `GDD.md` that states the rule. Report each sentence that says more, less or something else than the answer, and each place that still states the rule the answer replaced | `docs/decisions/2026-12-09-form-answers.md`, `-gdd-change-proposal.md`, `-gdd-changes-approved.md`, `-gdd-changes-applied.md`; the sections of `GDD.md` those items changed | `docs/tasks/PP1-00a-review.md` | R, H |
+| `PP1-00b` | The same review, part 2: the items EC, SP, GL, TR, MS, UI and SW-01 to SW-24. In addition, for the whole document: every entry of §21 against the section it cites; every row of §23 against the section it cites; every cross-reference `§x.y` leads to a section that states what the reference says | as `PP1-00a`; all of `GDD.md` | `docs/tasks/PP1-00b-review.md` | R, H |
+| `PP1-00c` | Review `spec/params.toml`, `spec/glossary.md` and `spec/questions.md` against the present `GDD.md`: each entry of the parameter file against its row of §23 and its section; each of the 545 glossary entries against the sentence that defines the term; the tables of chosen words; each answered question against the answer; each open question against the GDD | `GDD.md`, `spec/README.md`, the three files | `docs/tasks/PP1-00c-review.md` | R, H |
+| `PP1-00d` | Correct every difference of the three reports. A correction to `GDD.md` cites the item of the answers file. A difference that the owner's answers do not decide becomes a question in `spec/questions.md` and is put to the owner in a form | the three reports | `GDD.md`, `spec/params.toml`, `spec/glossary.md`, `spec/questions.md`, `spec/index.md`, `docs/decisions/` | T, H |
+| `PP1-00e` | Closing review: every difference of the three reports is corrected or answered with a reason; the corrections introduced no new difference; the automated build passes | the three reports, the changes of `PP1-00d` | `docs/tasks/PP1-00e-review.md` | R, H |
+
+**Format and checks of specification files.**
+
+| Task | Work | Reads | Writes | Check |
+|---|---|---|---|---|
+| `PP1-18` | Bring `spec/README.md` to the file format of Part 5.2 and the procedure of Part 5.7, with one worked example of every section. Extend `tools/spec-index` by the checks of Part 5.9, each with a test that proves the tool fails on a file with that defect. The main model writes `spec/README.md`; the tool's code may be given to a subagent | Part 5; `spec/README.md`; `tools/spec-index/` | `spec/README.md`, `tools/spec-index/` | T, R, H for `spec/README.md` |
+| `PP1-19` | Review of the procedure after file `F1`: count the differences each step found in `F1`, name the kinds of defect that the writing step let through, and correct `spec/README.md`, the task files of the other `PP1` files and, if a step proved useless or missing, Part 5.7 | the five task files of `PP1-01` with their results; `F1` | `spec/README.md`, `docs/tasks/`, Part 5 | R, O, H |
+
+**Specification files (H).** Each row is five tasks, the steps a to e of Part 5.7: a writes the file, b reviews it against the GDD, c reads it as the session that will program it, d corrects it, e is the closing review. b and c run in parallel. The owner accepts the file after e. `PP1-01` is finished through step e, and `PP1-19` is done, before step a of any other file starts.
 
 | Tasks | File | GDD sections read | Files read | Report read | Gaps and §21 items answered |
 |---|---|---|---|---|---|
-| `PP1-01` a, b, c | `F1-numbers-time-jobs.md` | §19.4, §19.3 | — | — | §21 tick rate |
-| `PP1-02` a, b, c | `F2-state-snapshots.md` | §15.2, §15.3, §19.4, §19.5, §15.6 | `F1` | `PP2-03` (correction after the report) | §21 snapshot intervals |
-| `PP1-03` a, b, c | `A1-automated-build.md` | §19.7 | `F1` | — | — |
-| `PP1-04` a, b, c | `F3-parameters-match-setup.md` | §23, §3.2, §5.8 | `F1`, `F2` | — | `GD-01`, `GD-18`, `GD-28`; §21 match speeds |
-| `PP1-05` a, b, c | `N1-protocol-server-bridge.md` | §19.3, §19.6, §19.8 | `F2` | — | — |
+| `PP1-01` a–e | `F1-numbers-time-jobs.md` | §19.4, §19.3 | — | — | §21 tick rate, as the provisional value until `PP2-08` |
+| `PP1-02` a–e | `F2-state-snapshots.md` | §15.2, §15.3, §19.4, §19.5, §15.6 | `F1` | `PP2-03` (correction after the report) | §21 snapshot interval |
+| `PP1-03` a–e | `A1-automated-build.md` | §19.7 | `F1` | — | — |
+| `PP1-04` a–e | `F3-parameters-match-setup.md` | §23, §3.2, §5.8 | `F1`, `F2` | — | §21 match speed factors; number and length of player pauses |
+| `PP1-05` a–e | `N1-protocol-server-bridge.md` | §19.3, §19.6, §19.8, §18.10 | `F2` | — | — |
 
-**Build.**
+**Build.** These tasks start when the file they read is accepted.
 
 | Task | Work | Reads | Writes | Check |
 |---|---|---|---|---|
@@ -697,103 +737,104 @@ A task that cannot finish in one session ends by writing a continuation task (Pa
 | `PP1-14` | `godot-bridge`, and a Godot scene that draws one unit moving | `N1` | `crates/godot-bridge`, `godot/` | T, O |
 | `PP1-15` | `sim-ffi` C interface; build of `sim` and `protocol` for `aarch64-unknown-none` | `N1`; §19.8 | `crates/sim-ffi` | T |
 | `PP1-16` | Automated build, complete: tests, determinism check on three systems, Godot match without a window, packages. Record the cost of one run | `A1`; `Q-05` | `.github/workflows/` | T, O |
-| `PP1-17` | Milestone audit (Part 9). Recompute Part 8 from the sessions used so far | `STATUS.md` | `docs/measurements/PP1-audit.md`, Part 8 | R, O |
+| `PP1-17` | Milestone audit (Part 9). Recompute Part 8 from the sessions used so far, with the sessions per week on the highest model counted separately (`RP-10`). Write the task files of `PP2` and of the first `PP3` files | `STATUS.md` | `docs/measurements/PP1-audit.md`, Part 8, `docs/tasks/` | R, O, H |
 
 ## `PP2` — Prototypes and measurements
 
 | Task | Work | Reads | Writes | Check |
 |---|---|---|---|---|
-| `PP2-01` | Water and soil speed. Three candidate water rules on maps of 128, 256, 512 and 1,024 cells per side; four scenario tests each: dam break, U-shaped tunnel, pond from a spring, sluice opening (`RT-01`, `RT-02`) | §7.1, §7.8, §6.3, §19.4 | `prototypes/water`, `docs/measurements/PP2-01.md` | O reads the report |
-| `PP2-02` | Pathfinding. 2,000 units on a 512-cell map with 100 terrain changes per second (`RT-04`) | §5.5, §10.5 | `prototypes/path`, `PP2-02.md` | O reads the report |
-| `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water (`RT-03`) | §19.5 | `prototypes/rewind`, `PP2-03.md` | O reads the report |
+| `PP2-01` | Water and soil speed. Three candidate water rules on maps of 128, 256, 512 and 1,024 cells per side; four scenario tests each: dam break, U-shaped tunnel, pond from a spring, sluice opening. The pile rule of §6.3 with 8 neighbours, and the number of soil slides one tick can process (`RT-01`, `RT-02`; §21) | §7.1, §7.8, §6.3, §19.4 | `prototypes/water`, `docs/measurements/PP2-01.md` | O reads the report |
+| `PP2-02` | Pathfinding. 2,400 units, with one unit per cell (§10.5), on a 512-cell map with 100 terrain changes per second (`RT-04`). The number of units at which the mean tick exceeds its limit, on the machine of the automated build and on the owner's PC: the measurement that §21 requires for the population per player | §5.5, §10.5, §9.2 | `prototypes/path`, `PP2-02.md` | O reads the report |
+| `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water, with snapshots every 10 s kept for 10 minutes and rewinds of up to 600 s (`RT-03`) | §15.4, §19.5 | `prototypes/rewind`, `PP2-03.md` | O reads the report |
 | `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | §3.2, §18.4, §18.5 | `prototypes/terrain-view`, `PP2-04.md` | O uses it |
 | `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | §10.6, §19.6 | `prototypes/view-size`, `PP2-05.md` | O reads the report |
-| `PP2-06` | Digging, level views, drawing tools, and undermining under three candidate cavity rules (`RD-09`; §21) | §6.5, §18.5, §18.9 | `prototypes/dig`, `PP2-06.md` | O uses it and chooses |
+| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | §6.2, §6.3, §6.5, §18.5, §18.9 | `prototypes/dig`, `PP2-06.md` | O uses it |
 | `PP2-07` | Art test: one soldier of each type, a 6-soldier unit, a worker, a tower, a wall with a gate, terrain, by the cheapest method (`RP-01`) | §18.1–§18.4 | `prototypes/art`, `PP2-07.md` | O accepts or rejects |
 | `PP2-08` | Summary: each measured value beside its threshold; the list of decisions the owner must make | reports `PP2-01`–`PP2-07` | `docs/measurements/summary.md` | O decides |
 | `PP2-09` | Delete `prototypes/`. Record the decisions in `params.toml` and `docs/decisions/` | summary | `spec/params.toml`, `docs/decisions/` | T |
 
 ## `PP3` — Rule specification
 
-Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file can be written once the files in its "Files read" column are accepted. Files with the same needs are written by parallel sessions.
+Each row is five tasks, the steps a to e of Part 5.7, as in `PP1`, and every one of them runs on the highest model (H). Rows are in the order of writing: step a of a file starts once the files in its "Files read" column are accepted. Files with the same needs are written by parallel sessions. The last column lists what the writing session must settle with the owner: the remaining part of a design gap (Part 1.2.1), an open question of `spec/questions.md`, or an entry of §21 that needs a decision or a provisional number.
 
 | Tasks | File | GDD sections read | Files read | Report read | Gaps and §21 items answered |
 |---|---|---|---|---|---|
-| `PP3-01` a, b, c | `W1-terrain.md` | §3.1, §3.2, §3.4, §6.2, §8.5 | `F2`, `F3` | — | — |
-| `PP3-02` a, b, c | `U1-units.md` | §5.5, §10.1–§10.3 | `F2`, `F3` | — | — |
-| `PP3-03` a, b, c | `W2-water.md` | §7.1, §7.7 | `F1`, `W1` | `PP2-01` | `GD-14`; §21 water rule and update interval |
-| `PP3-04` a, b, c | `U2-movement.md` | §5.5, §10.5, §17.1 | `W1`, `U1` | `PP2-02` | `GD-03`, `GD-24` |
-| `PP3-05` a, b, c | `E1-resources.md` | §8.1 | `F2`, `W1` | — | `GD-09` |
-| `PP3-06` a, b, c | `W3-channels.md` | §7.2–§7.5, §17.2 | `W2`, `U2` | — | `GD-15` |
-| `PP3-07` a, b, c | `U4-combat.md` | §10.2, §10.3 | `U1`, `U2` | — | `GD-04` |
-| `PP3-08` a, b, c | `U3-workers-unit-behaviour.md` | §6.2, §8.1, §9.1, Part 0 decision 6; §6.3, §10.5 | `U2`, `U4`, `E1` | — | `GD-05` (workers), `GD-27`, `GD-29` |
-| `PP3-09` a, b, c | `S1-buildings.md` | §3.3, §3.4, §16 | `W1`, `U3`, `E1` | — | `GD-06` |
-| `PP3-10` a, b, c | `X1-digging-tunnels.md` | §6.2, §6.1, §17.3 | `W1`, `U2`, `U3`, `E1` | — | — |
-| `PP3-11` a, b, c | `W4-soil.md` | §6.3, §6.4 | `W1`, `S1` | — | — |
-| `PP3-12` a, b, c | `S2-towers.md` | §4, §10.4 | `F1`, `U4`, `S1` | — | `GD-19` |
-| `PP3-13` a, b, c | `E2-farming.md` | §8.2, §8.3 | `S1`, `E1` | — | `GD-08` |
-| `PP3-14` a, b, c | `E3-forestry.md` | §8.4 | `F1`, `S1`, `E1` | — | — |
-| `PP3-15` a, b, c | `E5-market.md` | §8.8 | `F1`, `S1`, `E1` | — | `GD-22` |
-| `PP3-16` a, b, c | `S3-walls.md` | §5.1–§5.4 | `U2`, `S2` | — | `GD-20` |
-| `PP3-17` a, b, c | `S4-structure-damage.md` | §5.7 | `W4`, `U4`, `S1`, `S3` | — | — |
-| `PP3-18` a, b, c | `S5-zone-victory.md` | §5.8, §15.7 | `S1`, `S3` | — | `GD-16`, `GD-17`, `GD-26` |
-| `PP3-19` a, b, c | `W5-flooding-sluices-pumps.md` | §7.6, §7.8, §7.9 | `W2`, `W3`, `U1`, `S1`, `S4`, `X1` | — | — |
-| `PP3-20` a, b, c | `W6-structural-support.md` | §5.3, §5.4, §6.5 | `W1`, `S1`, `S4`, `X1` | `PP2-06` | `GD-13`; §21 cavity span |
-| `PP3-21` a, b, c | `W7-map-generation.md` | §3.2, §7.1, §8.1, §9.2, §15.5, §21 | `F3`, `W1`, `W2`, `S5`, `E1`, `E3` | `PP2-01`, `PP2-03`, `PP2-04` | §21 map generation, map sizes, total stone |
-| `PP3-22` a, b, c | `U5-sight-fog.md` | §4.3, §5.1, §10.6, §18.5 | `W1`, `U1`, `U3`, `S2`, `S3`, `S5` | — | `GD-12` |
-| `PP3-23` a, b, c | `E4-mining-recycling.md` | §8.5, §8.6, §8.7 | `S1`, `S4`, `X1`, `E1` | — | — |
-| `PP3-24` a, b, c | `E6-population.md` | §4.4, §9, §12.1 | `U1`, `U3`, `S2`, `S5` | — | — |
-| `PP3-25` a, b, c | `T1-crystals-rewind.md` | §8.1, §15.1, §15.3, §15.5, §15.7, §15.2, §15.4, §15.6 | `F2`, `S5`, `E1` | — | `GD-25`; §21 crystal sources |
-| `PP3-26` a, b, c | `S6-gates-attack-alert.md` | §5.5, §5.6, §5.7, §18.8 | `U4`, `U5`, `S3` | — | `GD-02` |
-| `PP3-27` a, b, c | `X2-spoil-underground-buildings.md` | §6.3, §6.4, §6.6 | `W4`, `W5`, `S1`, `S3`, `X1` | — | — |
-| `PP3-28` a, b, c | `P1-production-combining.md` | §5.8, §11.1, §11.2 | `U1`, `S1`, `E1`, `E6` | — | — |
-| `PP3-29` a, b, c | `T2-time-worms.md` | §15.8 | `U2`, `T1` | — | — |
-| `PP3-30` a, b, c | `U7-siege-brutes.md` | §5.6, §5.7 | `U4`, `S3`, `S4`, `P1` | — | `GD-21` |
-| `PP3-31` a, b, c | `U8-mutants-healing.md` | §10.10, §10.9 | `U1`, `U4`, `S1`, `S4`, `S5`, `P1`, `T1` | — | — |
-| `PP3-32` a, b, c | `P2-research.md` | §11.3 | `S1`, `S5`, `E1`, `P1` | — | `GD-07`; §21 research items |
-| `PP3-33` a, b, c | `G1-gliders-anti-air.md` | §13.1, §13.6–§13.8, §13.2–§13.5, §13.9–§13.11, §14 | `U4`, `U5`, `S2`, `S3`, `S6`, `E1`, `E4` | — | `GD-10`, `GD-11` |
-| `PP3-34` a, b, c | `U6-intelligence-field-merging.md` | §10.7, §10.8 | `U1`, `U5`, `P1`, `P2` | — | — |
-| `PP3-35` a, b, c | `Y1-spies-detection.md` | §12.1, §12.2 | `U3`, `U4`, `U5`, `S5`, `E6`, `P2` | — | `GD-05` (spies), `GD-23`; §21 spy detection |
-| `PP3-36` a, b, c | `Y2-crystal-powers-explosives.md` | §12.2, §12.4 | `W4`, `W6`, `S4`, `Y1`, `T1` | — | — |
-| `PP3-37` a, b, c | `Y4-sabotage-field-medic.md` | §7.8, §12.2, §10.9, §12.6 | `W5`, `U8`, `E5`, `Y1` | — | — |
-| `PP3-38` a, b, c | `Y3-conversion.md` | §5.8, §12.3, §12.5 | `U1`, `P1`, `P2`, `Y1`, `Y2` | — | — |
+| `PP3-01` a–e | `W1-terrain.md` | §3.1, §3.2, §3.4, §6.2, §8.5 | `F2`, `F3` | — | §21 level height |
+| `PP3-02` a–e | `U1-units.md` | §5.5, §10.1–§10.3 | `F2`, `F3` | — | — |
+| `PP3-03` a–e | `W2-water.md` | §7.1, §7.7 | `F1`, `W1` | `PP2-01` | §21 water rule, update interval |
+| `PP3-04` a–e | `U2-movement.md` | §5.5, §10.5, §17.1 | `W1`, `U1` | `PP2-02` | `GD-03`: §21 whether large units take more than one cell; §21 hill speed factors |
+| `PP3-05` a–e | `E1-resources.md` | §8.1 | `F2`, `W1` | — | `GD-09`: gathering rates; §21 wild sources, storage maxima |
+| `PP3-06` a–e | `W3-channels.md` | §7.2–§7.5, §17.2 | `W2`, `U2` | — | — |
+| `PP3-07` a–e | `U4-combat.md` | §10.2, §10.3 | `U1`, `U2` | — | `GD-04`: `Q-GEN-018`; §21 \(t_{\mathrm{hit}}\) and soldier damage; §21 fight results with hits (with `PP3-50`) |
+| `PP3-08` a–e | `U3-workers-unit-behaviour.md` | §6.2, §8.1, §9.1, §9.4, §10.11, Part 0 decision 6; §6.3, §10.5 | `U2`, `U4`, `E1` | — | §21 worker damage, idle time after construction  |
+| `PP3-09` a–e | `S1-buildings.md` | §3.3, §3.4, §16 | `W1`, `U3`, `E1` | — | `GD-06`: cost, construction time and footprint of each building type |
+| `PP3-10` a–e | `X1-digging-tunnels.md` | §6.2, §6.1, §17.3 | `W1`, `U2`, `U3`, `E1` | — | §21 digging and mining times, size of a load, shoring timber |
+| `PP3-11` a–e | `W4-soil.md` | §6.3, §6.4 | `W1`, `S1` | `PP2-01` | §21 pile slope; soil slides per tick (`PP2-01`)  |
+| `PP3-12` a–e | `S2-towers.md` | §4, §10.4 | `F1`, `U4`, `S1` | — | §21 tower cost constants |
+| `PP3-13` a–e | `E2-farming.md` | §8.2, §8.3 | `S1`, `E1` | — | `GD-08`: §21 \(Y_{\max}\), permaculture timber |
+| `PP3-14` a–e | `E3-forestry.md` | §8.4 | `F1`, `S1`, `E1` | — | §21 \(B_{\max}\) |
+| `PP3-15` a–e | `E5-market.md` | §8.8, §7.3, §17 | `F1`, `S1`, `E1`, `U2`, `U4`, `W3` | — | `GD-22`: `Q-GEN-022`; §21 price rate, trade carrier values   |
+| `PP3-16` a–e | `S3-walls.md` | §5.1–§5.4 | `U2`, `S2` | — | `GD-20`: the cells of a segment at an angle; §21 \(\beta\) |
+| `PP3-17` a–e | `S4-structure-damage.md` | §5.7, §6.3 | `W4`, `U4`, `S1`, `S3` | — | `Q-GEN-020`, `Q-GEN-021`; §21 structure hit points and damage factors  |
+| `PP3-18` a–e | `S5-zone-victory.md` | §5.8, §15.7 | `S1`, `S3` | — | `GD-16`: the reading of the breached ring; `GD-17`: `Q-GEN-019`; §21 city center and time tower costs, countdown |
+| `PP3-19` a–e | `W5-flooding-sluices-pumps.md` | §7.6, §7.8, §7.9 | `W2`, `W3`, `U1`, `S1`, `S4`, `X1` | — | §21 pump flow rate, sluice hit points |
+| `PP3-20` a–e | `W6-structural-support.md` | §5.3, §5.4, §6.5 | `W1`, `S1`, `S4`, `X1` | `PP2-06` | §21 support ring, roof thickness, sinking damage, limits between structural states  |
+| `PP3-21` a–e | `W7-map-generation.md` | §3.2, §7.1, §8.1, §9.2, §15.5, §21 | `F3`, `W1`, `W2`, `S5`, `E1`, `E3` | `PP2-01`, `PP2-03`, `PP2-04` | §21 largest map; population per player (`PP2-02`) |
+| `PP3-22` a–e | `U5-sight-fog.md` | §4.3, §5.1, §10.6, §18.5 | `W1`, `U1`, `U3`, `S2`, `S3`, `S5` | — | — |
+| `PP3-23` a–e | `E4-mining-recycling.md` | §8.5, §8.6, §8.7 | `S1`, `S4`, `X1`, `E1` | — | §21 surface deposit size |
+| `PP3-24` a–e | `E6-population.md` | §4.4, §9.1–§9.3, §12.1 | `U1`, `U3`, `S2`, `S5` | — | —  |
+| `PP3-25` a–e | `T1-crystals-rewind.md` | §8.1, §15.1, §15.3, §15.5, §15.7, §15.2, §15.4, §15.6 | `F2`, `S5`, `E1` | — | §21 rewind allowance, crystal cost of a time tower |
+| `PP3-26` a–e | `S6-gates-attack-alert.md` | §5.5, §5.6, §5.7, §18.8 | `U4`, `U5`, `S3` | — | — |
+| `PP3-27` a–e | `X2-spoil-underground-buildings.md` | §6.3, §6.4, §6.6 | `W4`, `W5`, `S1`, `S3`, `X1` | — | — |
+| `PP3-28` a–e | `P1-production-combining.md` | §5.8, §11.1, §11.2 | `U1`, `S1`, `E1`, `E6` | — | §21 food cost and production times, cost of merging |
+| `PP3-29` a–e | `T2-time-worms.md` | §15.8 | `U2`, `T1` | — | §21 number and speed of time worms |
+| `PP3-30` a–e | `U7-siege-brutes.md` | §5.6, §5.7 | `U4`, `S3`, `S4`, `P1` | — | §21 extra timber of a ladder |
+| `PP3-31` a–e | `U8-mutants-healing.md` | §10.10, §10.9 | `U1`, `U4`, `S1`, `S4`, `S5`, `P1`, `T1` | — | §21 mutant values, hospital capacity |
+| `PP3-32` a–e | `P2-research.md` | §11.3 | `S1`, `S5`, `E1`, `P1` | — | `GD-07`: cost and duration of every research item; §21 further research items; §21 glider drop as a research item |
+| `PP3-33` a–e | `G1-gliders-anti-air.md` | §13, §14, §5.8 Start | `U4`, `U5`, `S2`, `S3`, `S5`, `S6`, `E1`, `E4` | — | §21 starting altitude, glider speed, glider building time, heading after a hit   |
+| `PP3-34` a–e | `U6-intelligence-field-merging.md` | §10.7, §10.8 | `U1`, `U5`, `P1`, `P2` | — | — |
+| `PP3-35` a–e | `Y1-spies-detection.md` | §12.1, §12.2 | `U3`, `U4`, `U5`, `S5`, `E6`, `P2` | — | §21 time a spy seen acting stays shown, spy damage taken |
+| `PP3-36` a–e | `Y2-crystal-powers-explosives.md` | §12.2, §12.4 | `W4`, `W6`, `S4`, `Y1`, `T1` | — | §21 trigger range of a proximity mine |
+| `PP3-37` a–e | `Y4-sabotage-field-medic.md` | §7.8, §12.2, §10.9, §12.6 | `W5`, `U8`, `E5`, `Y1` | — | — |
+| `PP3-38` a–e | `Y3-conversion.md` | §5.8, §12.3, §12.5 | `U1`, `P1`, `P2`, `Y1`, `Y2` | — | §21 conversion times |
 
-**Reviews across files.**
+**Reviews across files (H).**
 
 | Task | Work | Reads | Writes | Check |
 |---|---|---|---|---|
-| `PP3-39` | Second review of file `W1` | `W1`; its GDD sections | review report; corrections | R |
-| `PP3-40` | Second review of file `U1` | `U1`; its GDD sections | review report; corrections | R |
-| `PP3-41` | Second review of file `E1` | `E1`; its GDD sections | review report; corrections | R |
-| `PP3-42` | Second review of file `S1` | `S1`; its GDD sections | review report; corrections | R |
+| `PP3-39` | Second review of file `W1` against the GDD, by a session that reads neither the first review nor its report, before step d of `W1` | `W1`; its GDD sections | review report | R |
+| `PP3-40` | Second review of file `U1`, as `PP3-39` | `U1`; its GDD sections | review report | R |
+| `PP3-41` | Second review of file `E1`, as `PP3-39` | `E1`; its GDD sections | review report | R |
+| `PP3-42` | Second review of file `S1`, as `PP3-39` | `S1`; its GDD sections | review report | R |
 | `PP3-43` | Search the world files for a sequence of legal actions that wins without an answer or prevents a match from ending (`RD-07`) | `W1`–`W7` | report; questions for the owner | R, O |
 | `PP3-44` | The same search in the unit files | `U1`–`U8` | report | R, O |
 | `PP3-45` | The same search in the structure and excavation files | `S1`–`S6`, `X1`, `X2` | report | R, O |
 | `PP3-46` | The same search in the economy and production files | `E1`–`E6`, `P1`, `P2` | report | R, O |
 | `PP3-47` | The same search in the spy files | `Y1`–`Y4` | report | R, O |
 | `PP3-48` | The same search in the glider and time files | `G1`, `T1`, `T2` | report | R, O |
-| `PP3-49` | Check that every number in a rule file has its entry in `params.toml` with a status, and every term its glossary entry | all rule files | `spec/params.toml`, `spec/glossary.md` | T, R |
+| `PP3-49` | Check that every number in a rule file has its entry in `params.toml` with a status, that every row of §23 is cited by a rule, and that every term of the game in a rule file has its glossary entry and is the chosen word | all rule files | `spec/params.toml`, `spec/glossary.md` | T, R |
+| `PP3-50` | Fight tables with hits. A tool computes every fight result that the GDD states (§5.7, §10.3, §10.7, §10.8, §10.10, `docs/matchups.html`) from the rules of file `U4` and the parameter file, and lists each result that differs from the present tables (`RD-11`). The owner sees the list in a form and decides. The tables of the GDD and `docs/matchups.html` are then replaced by the change procedure. The main model writes the rules and the GDD tables; the tool's code may be given to a subagent | `U1`, `U4`; §10 | `tools/fights/`, `docs/measurements/PP3-50.md`, then `GDD.md`, `docs/matchups.html` | T, R, O |
 
 ## `PP4` — Specification of presentation, network and surrounding features, and acceptance
 
 | Tasks | File | GDD sections read | Files read | Report read | Gaps and §21 items answered |
 |---|---|---|---|---|---|
-| `PP4-01` a, b, c | `V7-menus-setup-screen.md` | §5.8, §18.5 | `F3`, `N1` | — | `GW-01` (setup screen) |
-| `PP4-02` a, b, c | `A6-statistics-crash-reports.md` | not in the GDD | `N1` | — | `GW-10`, `GO-06`, `GO-08` |
-| `PP4-03` a, b, c | `V2-terrain-water-drawing.md` | §3.2, §18.4, §18.6 | `W1`, `N1` | `PP2-04` | — |
-| `PP4-04` a, b, c | `V3-units-buildings-look.md` | §18.2, §18.3 | `U1`, `S1`, `N1` | `PP2-07` | `GP-02`–`GP-04` |
-| `PP4-05` a, b, c | `N2-player-views.md` | §10.6, §19.6 | `U5`, `N1` | `PP2-05` | — |
-| `PP4-06` a, b, c | `V1-camera-views.md` | §18.5, §18.9 | `U5`, `N1`, `V2` | `PP2-04`, `PP2-06` | — |
-| `PP4-07` a, b, c | `N3-network-online-services.md` | §19.6, §21 | `N1`, `N2` | — | `GO-01`–`GO-05`, `GO-07`; §21 network library and services |
-| `PP4-08` a, b, c | `V4-effects-sound.md` | §18.7, §18.8 | `S6`, `N1`, `V2`, `V3` | — | `GP-05`, `GP-07`, `GP-08` |
-| `PP4-09` a, b, c | `V5-orders-drawing-tools.md` | §18.5, §21, §6.3, §18.9 | `U2`, `U4`, `S3`, `X1`, `X2`, `V1` | `PP2-06` | §21 control-group keys |
-| `PP4-10` a, b, c | `A2-computer-players-balance-matches.md` | not in the GDD, §19.7, §20 Phase 12 | `F3`, `N1`, `N2` | — | `GW-03` |
-| `PP4-11` a, b, c | `V6-panels.md` | §2.4, §8.8, §10.7, §10.8, §11.3, §15.4 | `V5` | — | `GW-02` |
-| `PP4-12` a, b, c | `A3-saving-recordings-spectators.md` | not in the GDD; §19.5 supplies snapshots and the command log, §19.4 | `F2`, `N1`, `N2`, `V6` | — | `GW-05`, `GW-06` |
-| `PP4-13` a, b, c | `A4-tutorial.md` | not in the GDD | `V6`, `A2` | — | `GW-07` |
-| `PP4-14` a, b, c | `A5-accessibility-localization.md` | §18.2, §18.5, not in the GDD | `V3`, `V6`, `V7` | — | `GW-08`, `GW-09` |
+| `PP4-01` a–e | `V7-menus-setup-screen.md` | §5.8, §18.5 | `F3`, `N1` | — | `GW-01` (setup screen) |
+| `PP4-02` a–e | `A6-statistics-crash-reports.md` | not in the GDD | `N1` | — | `GW-10`, `GO-06`, `GO-08` |
+| `PP4-03` a–e | `V2-terrain-water-drawing.md` | §3.2, §18.4, §18.6 | `W1`, `N1` | `PP2-04` | — |
+| `PP4-04` a–e | `V3-units-buildings-look.md` | §18.2, §18.3 | `U1`, `S1`, `N1` | `PP2-07` | `GP-02`–`GP-04` |
+| `PP4-05` a–e | `N2-player-views.md` | §10.6, §19.6 | `U5`, `N1` | `PP2-05` | — |
+| `PP4-06` a–e | `V1-camera-views.md` | §18.5, §18.9 | `U5`, `N1`, `V2` | `PP2-04`, `PP2-06` | — |
+| `PP4-07` a–e | `N3-network-online-services.md` | §19.6, §21 | `N1`, `N2` | — | `GO-01`–`GO-05`, `GO-07`; §21 network library and services |
+| `PP4-08` a–e | `V4-effects-sound.md` | §18.7, §18.8 | `S6`, `N1`, `V2`, `V3` | — | `GP-05`, `GP-07`, `GP-08` |
+| `PP4-09` a–e | `V5-orders-drawing-tools.md` | §18.5, §18.10, §6.3, §18.9 | `U2`, `U4`, `S3`, `X1`, `X2`, `V1` | `PP2-06` | —  |
+| `PP4-10` a–e | `A2-computer-players-balance-matches.md` | not in the GDD, §19.7, §20 Phase 12 | `F3`, `N1`, `N2` | — | `GW-03` |
+| `PP4-11` a–e | `V6-panels.md` | §2.4, §5.6, §8.8, §10.7, §10.8, §11.3, §15.4 | `V5` | — | `GW-02`  |
+| `PP4-12` a–e | `A3-saving-recordings-spectators.md` | not in the GDD; §19.5 supplies snapshots and the command log, §19.4 | `F2`, `N1`, `N2`, `V6` | — | `GW-05`, `GW-06` |
+| `PP4-13` a–e | `A4-tutorial.md` | not in the GDD | `V6`, `A2` | — | `GW-07` |
+| `PP4-14` a–e | `A5-accessibility-localization.md` | §18.2, §18.5, not in the GDD | `V3`, `V6`, `V7` | — | `GW-08`, `GW-09` |
 
-**Review of the whole and acceptance.**
+**Review of the whole and acceptance (H).** `PP4-15` to `PP4-20` and `PP4-26` to `PP4-31` run in parallel. `PP4-21` corrects what they found.
 
 | Task | Work | Reads | Writes | Check |
 |---|---|---|---|---|
@@ -803,44 +844,50 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 | `PP4-18` | Reversible-state review: every piece of state in any file is listed as reversible state or as ledger (§15.2, §15.3, §15.6) | all rule files | report | R |
 | `PP4-19` | Contradiction review: presentation, network and surrounding files against the rule files | `N*`, `V*`, `A*` | report | R |
 | `PP4-20` | Coverage review: every rule sentence of §3 to §18 has a rule with an identifier | `GDD.md`, `spec/index.md` | report | R |
-| `PP4-21` | Corrections from the six reviews (up to 6 tasks) | the six reports | the files concerned | R, O |
+| `PP4-21` | Corrections from the twelve reviews (up to 8 tasks), each followed by a closing review of the changed sections | the twelve reports | the files concerned | R, O |
 | `PP4-22` | Test list: one planned test for every number the GDD states as a result of its rules (§19.7) | `GDD.md`, all rule files | `spec/tests.md` | R |
 | `PP4-23` | Exact content of the first playable version as a list of rule identifiers | Part 6, `spec/index.md` | `spec/first-playable.md` | R, O |
 | `PP4-24` | Rewrite the task lists of Part 4 from `PP5` on from the accepted specification | all files | Part 4, `STATUS.md` | R, O |
 | `PP4-25` | Acceptance of the whole specification by the owner | all files; the reports | entry in `docs/decisions/` | O |
+| `PP4-26` | Walk-through 1 (Part 5.11): the first 10 minutes of a 2-player match, from the glider's entry to the first tower. At every step the session names the rule that decides what happens next. A step without a rule, or with two rules that disagree, is a difference | all rule files, `spec/index.md` | report | R |
+| `PP4-27` | Walk-through 2: a tunnel dug under a wall, the tower above it undermined and sunk, the defender flooding the tunnel through a sluice | as `PP4-26` | report | R |
+| `PP4-28` | Walk-through 3: a siege with brutes in ladder mode and breach mode against a gate, a wall and tower fire, with repair from rubble | as `PP4-26` | report | R |
+| `PP4-29` | Walk-through 4: economy from wild sources to farms, forest, mine, research and a trade deal whose carrier is destroyed | as `PP4-26` | report | R |
+| `PP4-30` | Walk-through 5: a spy that works under disguise, is seen acting, converts a building and places a charge; a glider attack on a tower that turns the glider | as `PP4-26` | report | R |
+| `PP4-31` | Walk-through 6: a match of 4 players in 2 teams with a lost time tower, the countdown, an elimination, two rewinds requested in one tick, a mutant, and time worms | as `PP4-26` | report | R |
 
 ## `PP5` — First playable version built
 
 | Task | Work | Reads | Writes | Check |
 |---|---|---|---|---|
 | `PP5-01` | Terrain: cells, 15 levels, materials, deposits, surface properties; the text format of hand-made maps | `W1` | `sim/terrain` | T, R |
-| `PP5-02` | Match setup for 2 players and starting conditions | `F3` | `sim/setup` | T, R |
+| `PP5-02` | Match setup for 2 players; entry points; the first city center at no cost | `F3`, `S5` | `sim/setup` | T, R |
 | `PP5-03` | Soldier units: composition, hit points, attacks, stacked resistance, range, height; all 83 units generated from the rules | `U1` | `sim/unit` | T, R |
 | `PP5-04` | Movement: speeds, slopes, falls, space a unit occupies | `U2` | `sim/movement` | T, R |
 | `PP5-05` | Pathfinding on changing terrain, with the passing rule for openings and one-unit-wide passages; speed test from `PP2-02` | `U2` | `sim/path` | T, R |
 | `PP5-06` | Resources, storage maxima, drop-off rule, wild sources | `E1` | `sim/resources` | T, R |
 | `PP5-07` | Workers: kinds of work, carrying, drop-off | `U3` | `sim/worker` | T, R |
-| `PP5-08` | Combat: attack timing, projectiles, damage, death; the 195 fights of §10.2 as a test | `U4` | `sim/combat` | T, R |
-| `PP5-09` | Unit behaviour: which worker takes which job, repeated work, idle units, stances, automatic attack and choice of target | `U3` | `sim/behaviour` | T, R |
+| `PP5-08` | Combat: hits, attack rounds, damage, death; the fight tables of `PP3-50` as a test | `U4` | `sim/combat` | T, R |
+| `PP5-09` | Unit behaviour: worker priorities, the switch order, repeated work, idle time; soldiers' choice of target, chasing, hold position, attack-move | `U3` | `sim/behaviour` | T, R |
 | `PP5-10` | Buildings: placement, flat-ground rule, cost, construction by workers | `S1` | `sim/building` | T, R |
-| `PP5-11` | Digging and mining: times, one cube per trip, human chains | `X1` | `sim/dig` | T, R |
+| `PP5-11` | Digging and mining: times, one load per trip, shoring | `X1` | `sim/dig` | T, R |
 | `PP5-12` | Tunnels: width, height, mouths, movement underground | `X1` | `sim/tunnel` | T, R |
-| `PP5-13` | Soil piles: slope limit, sliding, burial | `W4` | `sim/soil` | T, R |
+| `PP5-13` | The pile rule on every soil surface, soil slides, burial | `W4` | `sim/soil` | T, R |
 | `PP5-14` | Towers: cost curve, raising, firing, housing | `S2` | `sim/tower` | T, R |
 | `PP5-15` | Walls: nodes and segments, height, raising, underground extension, movement on top | `S3` | `sim/wall` | T, R |
 | `PP5-16` | Structure hit points, damage, breaches, rubble, repair | `S4` | `sim/damage` | T, R |
 | `PP5-17` | City center, time tower, zone of control, capture, elimination, victory | `S5` | `sim/zone` | T, R |
-| `PP5-18` | Spoil sites, hauling, fill, ramps onto walls | `X2` | `sim/spoil` | T, R |
-| `PP5-19` | Structural support, cavity rule, structural states, collapse | `W6` | `sim/support` | T, R |
+| `PP5-18` | Pile sites, carrying dug soil, fill, ramps onto walls | `X2` | `sim/spoil` | T, R |
+| `PP5-19` | Undermining: support zone, roof, collapse, sinking towers; structural states | `W6` | `sim/support` | T, R |
 | `PP5-20` | Sight: radius, blocking, the three map states on the surface and underground | `U5` | `sim/sight` | T, R |
 | `PP5-21` | Stone and metal: deposits by depth, quarry, mine, smelting | `E4` | `sim/mining` | T, R |
 | `PP5-22` | Population count and housing cap | `E6` | `sim/population` | T, R |
-| `PP5-23` | Production: worker training, barracks, costs, times, queues | `P1` | `sim/production` | T, R |
+| `PP5-23` | Production: workers at city centers, barracks, food cost, times, queues | `P1` | `sim/production` | T, R |
 | `PP5-24` | Combining center: units of 1 to 6 soldiers, siege brutes | `P1` | `sim/combine` | T, R |
 | `PP5-25` | Under-attack state; gates: opening, closing, passing, ducking | `S6` | `sim/gate`, `sim/alert` | T, R |
 | `PP5-26` | Siege brutes: structure damage, protection from tower fire, ladders, climbing; the numbers of §5.6 and §5.7 as tests | `U7` | `sim/brute` | T, R |
 | `PP5-27` | Time crystals: sources, storage, spending ledger | `T1` | `sim/crystal` | T, R |
-| `PP5-28` | Rewind: request, pause, counter, simultaneous requests; the tests of §19.7 | `T1` | `sim/rewind` | T, R |
+| `PP5-28` | Rewind: request, allowance, simultaneous requests; the tests of §19.7 | `T1` | `sim/rewind` | T, R |
 | `PP5-29` | Scripted full match as a test: rewind test and determinism check across every system built so far (`RT-07`, `RT-08`) | `A1` | `crates/sim/tests/match` | T |
 | `PP5-30` | Commands for every order of the first playable version; per-player view with fogged cells as last seen, sending changes only | `N1`, `N2` | `crates/protocol`, `crates/server` | T, R |
 | `PP5-31` | Network transport and a direct connection between two computers by address; a lost connection ends the match cleanly | `N3` | `crates/server/net` | T, R |
@@ -850,16 +897,18 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 | `PP5-35` | Unit figures by the method chosen in `PP2-07`, torso symbols, player colours, sizes | `V3` | `godot/units` | O |
 | `PP5-36` | Shapes of towers, walls, gates and buildings, generated from their parameters, with their states | `V3` | `godot/buildings` | O |
 | `PP5-37` | Selection, unit orders, control groups | `V5` | `godot/orders` | T, O |
-| `PP5-38` | Drawing tools for walls, tunnels, excavation and fill; spoil-site warning | `V5` | `godot/draw` | O |
+| `PP5-38` | Drawing tools for walls, tunnels, excavation and fill; pile-site warning | `V5` | `godot/draw` | O |
 | `PP5-39` | Panels, part 1: resources, population, selection, production queue, minimap | `V6` | `godot/panels` | O |
-| `PP5-40` | Panels, part 2: rewind request and counter, alerts, notifications | `V6` | `godot/panels` | O |
+| `PP5-40` | Panels, part 2: rewind request and allowance, alerts, notifications, messages | `V6` | `godot/panels` | O |
 | `PP5-41` | Effects for damage, collapse and rewind; the attack alert sound | `V4` | `godot/effects`, `godot/audio` | O |
 | `PP5-42` | Menu: match against the computer, host or join by address, key settings | `V7` | `godot/menu` | O |
 | `PP5-43` | Scripted computer opponent: builds an economy, walls and an army, and attacks at set times | `A2` | `crates/server/computer` | T, R |
-| `PP5-44` | Match statistics for the playtest: cubes dug, structures collapsed by undermining, rewinds requested and countered, match length, how the match ended | `A6` | `crates/server/stats` | T |
+| `PP5-44` | Match statistics for the playtest: cubes dug, structures collapsed by undermining, rewinds requested and seconds of allowance used, time workers wait at a dig face, match length, how the match ended | `A6` | `crates/server/stats` | T |
 | `PP5-45` | The hand-made 2-player map; automated mirror matches between two scripted opponents as a first balance check | `W1`, Part 6 | `maps/first.map` | T, O |
 | `PP5-46` | Installable packages for the owner's and the testers' systems | `A1` | build workflow | O installs |
 | `PP5-47` | Milestone audit; corrections from the owner's first matches (up to 6 tasks) | `STATUS.md` | audit report; corrections | R, O |
+| `PP5-48` | The starting glider: flight in altitude segments, steering, landing, crash; the workers leave the glider (§5.8). Built after `PP5-17` | `G1` | `sim/flight` | T, R |
+| `PP5-49` | Steering and view of the starting glider | `V5`, `V6` | `godot/orders`, `godot/panels` | O |
 
 ## `PP6` — First playable playtests and premise decision
 
@@ -880,8 +929,8 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 | `PR1-01` | Water volumes, sources and inflow, the flow rule chosen in `PP2`, pooling | `W2` | `sim/water` | T, R |
 | `PR1-02` | Water in parallel jobs at the update interval; speed test on the largest map size (`RT-01`) | `W2` | `sim/water` | T |
 | `PR1-03` | Surface water and earthworks: berms, effects on units, buildings and farms | `W2` | `sim/water` | T, R |
-| `PR1-04` | Channels: filled, drained, mud, drying; movement speed on water | `W3` | `sim/channel` | T, R |
-| `PR1-05` | Flooding of underground space; flooded units; swimming | `W5` | `sim/flood` | T, R |
+| `PR1-04` | Waterways: movement speed on water, drained cells, mud, drying | `W3` | `sim/channel` | T, R |
+| `PR1-05` | Flooding of underground space; units in flooded cells; buildings that water covers | `W5` | `sim/flood` | T, R |
 | `PR1-06` | Sluice gates and pumps | `W5` | `sim/sluice` | T, R |
 | `PR1-07` | Underground buildings | `X2` | `sim/underground` | T, R |
 | `PR1-08` | Commands and views for water | `N1`, `N2` | `crates/protocol` | T |
@@ -903,7 +952,7 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 | `PR2-03` | Forest: cutting, slash and burn, lumber mill; the burning numbers of §8.4 as tests | `E3` | `sim/forest` | T, R |
 | `PR2-04` | Recycling of ruins and rubble | `E4` | `sim/recycle` | T, R |
 | `PR2-05` | Nonplayer market with moving prices | `E5` | `sim/market` | T, R |
-| `PR2-06` | Deals between players | `E5` | `sim/market` | T, R |
+| `PR2-06` | Deals between players; trade carriers on land and on water; a destroyed carrier; a broken deal | `E5` | `sim/market` | T, R |
 | `PR2-07` | University, research tree, parallel slots, research as a condition for buildings | `P2` | `sim/research` | T, R |
 | `PR2-08` | Commands and views for economy and research | `N1`, `N2` | `crates/protocol` | T |
 | `PR2-09` | Unit behaviour: farm, forest and gathering work repeats; goods go to storage | `U3` | `sim/behaviour` | T, R |
@@ -936,8 +985,8 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 | `PR4-01` | Map generation: heights, materials, deposits by depth, total stone | `W7` | `sim/mapgen` | T, R |
 | `PR4-02` | Map generation: water sources, wild sources, crystal outcroppings | `W7` | `sim/mapgen` | T, R |
 | `PR4-03` | Map generation: start positions for 2 to 8 players and starting units; the tool that measures how equal the start areas are | `W7` | `sim/mapgen`, `tools/map-check` | T, R |
-| `PR4-04` | Match setup, complete: 2 to 8 players, match speeds, victory conditions, teams if the owner decided them (`GD-18`) | `F3` | `sim/setup` | T, R |
-| `PR4-05` | Elimination, neutral units and a defeated player's property with 3 to 8 players (`GD-17`, `GD-26`) | `S5` | `sim/zone` | T, R |
+| `PR4-04` | Match setup, complete: 2 to 8 players, teams, match speeds, victory conditions, surrender, pauses, messages | `F3` | `sim/setup` | T, R |
+| `PR4-05` | Elimination, the countdown, and an eliminated player's units and buildings with 3 to 8 players; victory as a team | `S5` | `sim/zone` | T, R |
 | `PR4-06` | Setup screen with every option | `V7` | `godot/menu` | O |
 | `PR4-07` | Eight views per tick within the threshold of `RT-06` | `N2` | `crates/server` | T |
 | `PR4-08` | Computer opponent plays from any start position; a match of 8 computer players runs to a victory | `A2` | `crates/server/computer` | T |
@@ -950,9 +999,9 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 | Task | Work | Reads | Writes | Check |
 |---|---|---|---|---|
 | `PR5-01` | Launchpad top; glider cost, building, storage, launch queue, weapon lockout, reuse, salvage | `G1` | `sim/glider` | T, R |
-| `PR5-02` | Flight: altitude segments, duration by tower height, horizontal movement, steering | `G1` | `sim/flight` | T, R |
+| `PR5-02` | Flight from launch towers: duration by tower height, the launch queue in flight; completion of the flight rules built in `PP5-48` | `G1` | `sim/flight` | T, R |
 | `PR5-03` | Flight: wall clearance, crash, landing, relaunch, tower capture and retaking | `G1` | `sim/flight` | T, R |
-| `PR5-04` | Anti-air fire | `G1` | `sim/antiair` | T, R |
+| `PR5-04` | Anti-air fire: range toward the ground below the glider; a hit turns the glider | `G1` | `sim/antiair` | T, R |
 | `PR5-05` | Commands and views | `N1`, `N2` | `crates/protocol` | T |
 | `PR5-06` | Glider orders and panels: launch, steering, queue | `V5`, `V6` | `godot/orders`, `godot/panels` | O |
 | `PR5-07` | Unit behaviour after landing; behaviour of tower crews | `U3` | `sim/behaviour` | T, R |
@@ -965,12 +1014,12 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 
 | Task | Work | Reads | Writes | Check |
 |---|---|---|---|---|
-| `PR6-01` | Spies: training, cap of 3, combo spies, disguise | `Y1` | `sim/spy` | T, R |
+| `PR6-01` | Spies: recruiting, cost, cap of 3, hit points, combo spies, disguise | `Y1` | `sim/spy` | T, R |
 | `PR6-02` | Spies: enemy-control switch, work under disguise, sight | `Y1` | `sim/spy` | T, R |
-| `PR6-03` | Detection mode, automatic detection, spy against spy | `Y1` | `sim/detect` | T, R |
+| `PR6-03` | Detection mode, automatic detection, a spy seen acting, spy against spy | `Y1` | `sim/detect` | T, R |
 | `PR6-04` | Crystal link; cloaking, phasing, stasis bombs | `Y2` | `sim/spy_powers` | T, R |
 | `PR6-05` | Explosive charges and blasts, with soil and structural support | `Y2` | `sim/charge` | T, R |
-| `PR6-06` | Unit conversion; neutral units of a defeated player | `Y3` | `sim/convert` | T, R |
+| `PR6-06` | Unit conversion; neutral units of an eliminated player | `Y3` | `sim/convert` | T, R |
 | `PR6-07` | Building conversion and research capture | `Y3` | `sim/convert` | T, R |
 | `PR6-08` | Sabotage, black market, spy operation of sluices | `Y4` | `sim/sabotage` | T, R |
 | `PR6-09` | Spy as field medic | `Y4` | `sim/medic` | T, R |
@@ -990,11 +1039,11 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 | `PR7-01` | Time worms and portals | `T2` | `sim/worm` | T, R |
 | `PR7-02` | Rewind audit: the state of every system, as the files list it, compared with the code; missing cases corrected (`RT-08`) | all rule files | audit report; corrections | T, R |
 | `PR7-03` | Scripted 3-hour match with every system: memory, snapshot size, rewind time (`RT-03`) | `F2` | `docs/measurements/PR7-03.md` | T |
-| `PR7-04` | Rewind panels for 2 to 8 players: request, counter, pause | `V6` | `godot/panels` | O |
+| `PR7-04` | Rewind panels for 2 to 8 players: request, allowance, requests of several players | `V6` | `godot/panels` | O |
 | `PR7-05` | Effects and sounds for rewind and worms | `V4` | `godot/effects` | O |
 | `PR7-06` | Computer opponent requests and counters rewinds; scenario test: it reverses a lost fight (`RD-04`) | `A2` | `crates/server/computer` | T |
 | `PR7-07` | Milestone audit | `STATUS.md` | audit report | R |
-| `PR7-08` | Playtest with the pause count of `RD-06`, and report | protocol | `docs/playtests/PR7-report.md` | O |
+| `PR7-08` | Playtest with the rewind counts of `RD-06`, and report | protocol | `docs/playtests/PR7-report.md` | O |
 
 ## `PR8` — Online play
 
@@ -1062,7 +1111,7 @@ Each row is three tasks, as in `PP1`. Rows are in the order of writing: a file c
 | `AL2-07` | Balance round: spies, gliders, time | reports | as above | T, O |
 | `AL2-08` | Balance round: market, hospital, match speeds | reports | as above | T, O |
 | `AL2-09` | Search for matches that do not end (`RD-07`) | result tables | report | T, R |
-| `AL2-10` | Final balance report; status of the 27 playtesting values | all reports | `docs/measurements/AL2-balance.md` | O |
+| `AL2-10` | Final balance report; status of the 36 playtesting values | all reports | `docs/measurements/AL2-balance.md` | O |
 
 ## `AL3` — Performance at the largest scale
 
@@ -1172,11 +1221,13 @@ Support has no fixed task list. Each patch is a set of correction tasks from `do
 
 The specification states every rule of the game precisely enough that one session can program it, a second session can check it, and a test can prove it. The GDD stays the source of design decisions: it says what the game does and why. The specification is derived from the GDD and never decides a design question itself.
 
+**The measure of quality.** A specification file is good enough when three statements hold. Two sessions that program the file without contact produce programs that compute the same state at every tick. Every sentence of the GDD sections the file covers is found in the file as a rule, or is recorded as a sentence that states no rule. No rule of the file needs the GDD, the writer's conversation or a guess to be understood. Sections 5.2 to 5.12 exist to make these three statements true and to show the owner that they are true. The owner asked for this on 2026-12-09 (Part 0, decision 16). Every task of this part runs on the highest model (Part 0, decision 15).
+
 ## 5.1 Files live under `spec/`, one directory for the whole specification
 
 ```
 spec/
-  README.md        how to read and write specification files
+  README.md        how to read and write specification files; the template; the procedure of 5.7
   glossary.md      every term, defined once
   params.toml      every number, defined once; the code reads this file
   index.md         generated: rule identifier -> specification section, tests, source files
@@ -1184,23 +1235,28 @@ spec/
   changes.md       every change to an accepted rule, with date and decision
   tests.md         the planned test for every number the GDD states as a result
   first-playable.md  the rule identifiers the first playable version contains
+  calc/            one script per rule file; it computes the expected numbers of the file's tests from params.toml
   F1-numbers-time-jobs.md … A6-statistics-crash-reports.md    the 57 files of section 5.5
 ```
 
 The rest of the repository: `crates/` and `godot/` as §19.3 fixes them; `assets/` for art and sound with `SOURCES.md`; `maps/`; `tools/`; `docs/tasks/`, `docs/decisions/`, `docs/measurements/`, `docs/playtests/`; `GDD.md`, `PLAN.md`, `CLAUDE.md` and `STATUS.md` at the root.
 
-## 5.2 Every file has the same sections
+## 5.2 Every file has the same twelve sections
+
+`spec/README.md` holds the template. Until task `PP1-18` is done, the template has the ten sections of 2026-12-07; `PP1-18` adds sections 3 and 11 of this list and renumbers the others. No rule file exists before `PP1-18`.
 
 1. **Header.** Systems covered, GDD sections, files it needs, status (draft, reviewed, accepted), version.
 2. **Function.** What the system does for the player, in a few sentences.
-3. **State.** Every value the system stores: type, unit, range, and whether it is reversible state or ledger (§15.2, §15.3). A value missing from this list may not exist in code. That is how risk `RT-08` is prevented in the specification text.
-4. **Rules.** Each rule has an identifier (5.3), one statement, and the GDD section or owner decision it comes from.
-5. **Parameters.** The identifiers of the numbers the rules use (5.4). Rule text cites the identifier and never repeats the number.
-6. **Commands and events.** What a player can order and what the system reports to other systems and to the view.
-7. **Interactions.** The rule identifiers of other files that this file reads or changes.
-8. **Tests.** For each rule, a case with starting state, action and expected result in numbers. Every number the GDD states as a result of the rule appears here (§19.7).
-9. **Questions for the owner.** Each question states what the GDD says, the options with their practical effects, and a recommendation. The file cannot be accepted while a question is open.
-10. **Change history.**
+3. **Coverage of the GDD.** One row for every sentence of the GDD sections in the header, in the order of the GDD: the first words of the sentence, and either the identifiers of the rules that state it, or one of three marks with a reason. "Explanation": the sentence gives a reason, an example or a consequence that follows from rules already listed. "Other file": the sentence is a rule of another file, which the row cites. "Question": the sentence is unclear or contradicts another, and the row cites the question. A sentence without a row is a defect of the file. This table is how a reader checks that nothing of the GDD was left out.
+4. **State.** Every value the system stores: name, type, unit, range, starting value, and whether it is reversible state or ledger (§15.2, §15.3). A value missing from this list may not exist in code. That is how risk `RT-08` is prevented in the specification text.
+5. **Rules.** Each rule has an identifier (5.3), a statement in the form of 5.8, and the GDD section or owner decision it comes from.
+6. **Parameters.** The identifiers of the numbers the rules use (5.4). Rule text cites the identifier and never repeats the number.
+7. **Commands and events.** What a player can order and what the system reports to other systems and to the view. Each command states who may give it, its arguments with their ranges, and the rule that rejects an invalid one.
+8. **Interactions.** The rule identifiers of other files that this file reads or changes, and for each the state value concerned. The other file lists the same interaction from its side.
+9. **Tests.** For each rule, at least one case with starting state, action and expected result in numbers. For each limit a rule states, three cases: at the limit, one step below it and one step above it. Every number the GDD states as a result of the rule appears here (§19.7). Each expected number carries its source: "GDD" with the section that states it, or "computed" with the name of the script in `spec/calc/` that produces it from the parameter file.
+10. **Questions for the owner.** Each question states what the GDD says, the options with their practical effects, and a recommendation. The file cannot be accepted while a question is open.
+11. **Choices of the specification.** Every detail that a rule fixes and the GDD does not state, such as the order of two events in one tick, the direction of a rounding, or which of two equal candidates is taken first. Each row states the choice, the rule that holds it, and why a player cannot see or use the difference. A choice that a player can see or use is not allowed here: it is a game rule and goes to section 10 as a question.
+12. **Change history.**
 
 ## 5.3 Rule identifiers stay the same when rules move
 
@@ -1211,7 +1267,7 @@ A rule identifier is the system identifier, a dot and a number: `W-WATER.014`. F
 3. A withdrawn rule keeps its identifier with the status "withdrawn" and the decision that withdrew it. A rule split in two keeps its identifier for the first part and takes a new number for the second.
 4. Every test and every source function that implements a rule carries the identifier in a comment of fixed form. `tools/spec-index` reads specification, tests and source, and writes `spec/index.md`: for each rule, where it is stated, which tests prove it, and which source files implement it.
 
-The tool fails the automated build in five cases: a duplicate identifier; a citation of an identifier that does not exist; a rule of a built system without a test; a parameter that is used and not defined, or defined and not used; a GDD section cited that no longer exists. The last case catches a renumbering of the GDD.
+The tool fails the automated build in five cases: a duplicate identifier; a citation of an identifier that does not exist; a rule of a built system without a test; a parameter that is used and not defined, or defined and not used; a GDD section cited that no longer exists. The last case catches a renumbering of the GDD. Section 5.9 lists the further checks that `PP1-18` adds.
 
 ## 5.4 One parameter file holds every number, and the code reads it
 
@@ -1233,9 +1289,13 @@ range  = ["4", "8"]         # limits for balance searches; absent for decided va
 
 The build converts the file into constants of `crates/sim`, so no number is typed into source code. A match can also start with a changed set of values: the set is part of the match setup and is stored in the recording, so the balance tool of `AL2` varies numbers without rebuilding and every recording replays with its own numbers. File `F3` fixes this mechanism. §23 of the GDD remains the table for readers. A test compares every row of §23 with its entry, so the two cannot differ.
 
+On 2026-12-09 the file holds 214 entries: 141 with a value, 59 without a value yet, and 14 that are results of a formula. A rule file that uses an entry without a value proposes a provisional value to the owner as a question (5.12). A rule file that needs a number without a row in §23 adds the row and the entry by the change procedure.
+
+**Expected numbers of tests are computed, not typed.** Every expected number of section 9 that follows from a formula is produced by the script `spec/calc/<file code>.py`. The script reads the parameter file and computes with exact fractions, then applies the rounding the rule states. A balance change then changes the parameter file, and the scripts give the new expected numbers; nobody edits an expected number by hand (Part 9.3, rule 3). The session of step b writes a second script without reading the first, and the two results must agree (5.7).
+
 ## 5.5 The files are written in the order of the dependency layers
 
-A file's layer is one more than the highest layer among the files it needs. Files of one layer do not need each other and are written by parallel sessions. The four files that most others need, `S1`, `E1`, `W1` and `U1`, receive a second review session.
+A file's layer is one more than the highest layer among the files it needs. Files of one layer do not need each other and are written by parallel sessions. The four files that most others need, `S1`, `E1`, `W1` and `U1`, receive a second review against the GDD (`PP3-39` to `PP3-42`).
 
 | Layer | File | Systems | Written in |
 |---|---|---|---|
@@ -1299,24 +1359,110 @@ A file's layer is one more than the highest layer among the files it needs. File
 
 ## 5.6 The glossary gives every concept one word
 
-`spec/glossary.md` holds one entry per term: the term, its definition, its GDD section, and its symbol if a formula uses one. A specification file uses only glossary terms for the concepts of the game, and one concept keeps one term in every file. The review session of each file lists every term the glossary lacks, and task `PP3-49` checks the whole.
+`spec/glossary.md` holds one entry per term: the term, its definition, its GDD section, and its symbol if a formula uses one. Its table of chosen words lists, for each concept that the GDD once wrote in several ways, the word in force and the words it replaced. A specification file uses only glossary terms for the concepts of the game, and one concept keeps one term in every file. A session that needs a term the glossary lacks adds the entry in the same commit as the rule that uses it. The tool rejects a replaced word (5.9, check 7), and task `PP3-49` checks the whole.
 
-## 5.7 Contradictions are searched for by reviews, by a tool and by the owner
+## 5.7 Every file passes through five sessions
 
-1. **Review of each file (task b).** A new session, without the writing session's conversation, checks a fixed list: every rule cites a GDD sentence or an owner decision; every rule sentence in the file's GDD sections is covered; every number is a parameter; every stored value is listed as reversible or ledger; every result the GDD states is a test; no rule conflicts with a file this file needs.
-2. **Second review** of the four most-needed files.
-3. **Search for abusable sequences**, one session per group of rule files (`PP3-43` to `PP3-48`, risk `RD-07`).
-4. **Six reviews of the whole** (`PP4-15` to `PP4-20`): between groups of rule files, of reversible state, of presentation against rules, and of GDD coverage.
-5. **The tool** `tools/spec-index`, on every change (5.3).
-6. **The owner's acceptance** of each file and of the whole.
+Each step is one task and one session. No session of steps b, c and e has the conversation of an earlier step; it has the repository only. `spec/README.md` holds the checklists in full.
+
+| Step | Session | Reads | Produces |
+|---|---|---|---|
+| a | **Writes the file.** | The file's GDD sections completely; the files it needs; the glossary; the parameter entries of those sections; the open questions for the file | The file with status "draft"; `spec/calc/<code>.py`; questions in `spec/questions.md` and in a form for the owner |
+| b | **Reviews against the GDD.** Runs in parallel with c. | First the GDD sections only, then the file | `docs/tasks/<code>b-review.md`; its own calculation script, which is deleted after the comparison |
+| c | **Reads as the programmer.** Runs in parallel with b. | The file, the files it needs, the glossary and the parameter file. Not the GDD. | `docs/tasks/<code>c-review.md` |
+| d | **Corrects.** | Both reports, the owner's answers, the file, its GDD sections | The corrected file; each difference of both reports marked "corrected" or "not a defect" with the reason |
+| e | **Closing review.** | Both reports, the corrected file, its GDD sections | `docs/tasks/<code>e-review.md`; the file with status "reviewed" if no difference is open |
+
+**Step a, writing.** The session works in this order, and each step leaves its result in the file.
+
+1. It reads the GDD sections sentence by sentence and fills the coverage table (5.2, section 3) before it writes any rule.
+2. It lists every point where the GDD is silent, unclear or contradictory, and every parameter of the file without a value. Each point that a player can see or use becomes a question with options, their effects in play and a recommendation. The session builds one form for all questions of the file, as `docs/questions-form.html` is built, with the recommended option preselected, and shows it to the owner. It does not ask a point the owner has answered.
+3. It writes the state, then the rules in the form of 5.8, then commands, events and interactions. A rule that depends on an unanswered question is written for the recommended option and marked with the question's identifier.
+4. It writes the tests and the calculation script, and runs the script.
+5. It fills the choices of the specification (5.2, section 11).
+6. It runs `tools/spec-index` and reads its own file once from the first line to the last against the nine conditions of 5.8.
+
+**Step b, review against the GDD.** The session first reads only the GDD sections and writes its own list of the rules it expects, one line each. It then reads the file and reports:
+
+- every expected rule that the file lacks, and every rule of the file that the GDD sections do not support;
+- every row of the coverage table that is wrong: a sentence missing, or a sentence marked "Explanation" that states a rule;
+- every rule that fails one of the nine conditions of 5.8, with the condition;
+- every expected number of the tests that its own script does not reproduce;
+- every stored value that a rule uses and section 4 does not list, and every value listed without the mark reversible or ledger;
+- every choice of the specification that a player can see or use;
+- every conflict with a file this file needs;
+- every term that is not the glossary's chosen word, and every term the glossary lacks.
+
+**Step c, reading as the programmer.** The session has not read the GDD and reports what a session that programs the file would have to guess. For every rule it writes down the inputs it reads, the state it changes and the step of the tick, using only the file. It reports:
+
+- every rule for which two programs could differ: an order not fixed, a rounding not stated, a range not stated, a case not covered;
+- every state of the system that no rule handles, found by listing the combinations of the conditions that the rules name;
+- every command for which the file does not say what happens when it is invalid;
+- every test that a wrong program could pass, and every rule whose test it could not write from the file alone.
+
+**Step d, correction.** The session corrects the file for every difference of both reports. It may reject a difference only with a reason that cites the GDD or an owner decision. It enters the owner's answers, removes the question marks from the rules concerned, and runs the calculation script and the tool again.
+
+**Step e, closing review.** The session checks each difference of both reports against the corrected file, reads every changed rule against the nine conditions, and reads the whole file once more against its GDD sections for anything the corrections broke. If it finds no open difference, it sets the status "reviewed". If it finds one, it writes it into its report, and two further tasks follow: a correction and a second closing review. The file reaches the owner only with a closing review that lists no open difference.
+
+**Counts.** Each review writes into `STATUS.md` how many differences it found. These counts are the measurement of risk `RP-09`.
+
+## 5.8 A rule is one statement that a test can prove
+
+A rule is written so that a session can program it and a test can prove it without reading anything except the file, the files it needs, the glossary and the parameter file. Nine conditions make that true. The review of step b checks each rule against all nine.
+
+1. **One behaviour.** A rule states one condition and one effect. Two effects are two rules.
+2. **Complete condition.** The rule states when it applies: the state that must hold, and the step of the tick in which the rule is evaluated. File `F1` lists the steps of a tick in their fixed order, and every rule file places its rules in that list.
+3. **Exact effect.** The rule states which state values change and to what. A quantity is a parameter, a state value, or a formula of the two.
+4. **Exact arithmetic.** The simulation uses fixed-point numbers (§19.4). A formula states the order of its operations, the direction of every rounding, and what happens when a value leaves its range. File `F1` fixes the number format and the default rounding; a rule states only what departs from the default.
+5. **Fixed order.** Where a rule acts on several things in one tick, it states their order, so that the result does not depend on the order of storage. Where several candidates are equal, it states which is taken.
+6. **Defined words.** Every word for a concept of the game is the term that `spec/glossary.md` chose. Every state value is one that section 4 of some file lists.
+7. **No open wording.** A rule contains none of the words that leave a reading open: "about", "roughly", "usually", "normally", "should", "may" for an action of the simulation, "and so on", "for example" as part of the rule, "quickly", "soon", "nearby". `spec/README.md` holds the list.
+8. **Origin.** The rule cites the GDD section or the owner decision it comes from. A rule that states more than its origin states is a choice of the specification (5.2, section 11) or a question.
+9. **Test.** Section 9 holds at least one case that fails if the rule is removed or changed.
+
+## 5.9 A tool checks the form of every file on every change
+
+`tools/spec-index` runs in the automated build. Task `PP1-18` adds the checks below to those of 5.3. Each check has a test that proves the tool fails on a file with the defect. The tool checks form. Whether a rule is correct and complete is checked by the sessions of 5.7.
+
+1. The file has the twelve sections of 5.2 in their order.
+2. Every rule identifier of section 5 appears in the coverage table or cites an owner decision, and every row of the coverage table cites a rule that exists or carries one of the three marks.
+3. Every rule identifier of section 5 appears in a test of section 9.
+4. Every parameter that a rule cites is listed in section 6, and every parameter listed there is cited by a rule.
+5. Every value of section 4 carries the mark "reversible" or "ledger".
+6. Every interaction of section 8 cites a rule that exists; when both files exist, each lists the interaction.
+7. No rule contains a word of the list of 5.8, condition 7, and no rule contains a word that the glossary's table of chosen words lists as replaced.
+8. No number stands in a rule outside a parameter reference, except the numbers that `spec/README.md` allows, such as the counts in "one of two".
+9. Every expected number of section 9 marked "computed" equals the output of the file's calculation script.
+10. A file with status "reviewed" or "accepted" has no open question.
+
+## 5.10 The first file is finished alone, and the procedure is corrected from it
+
+File `F1` passes through all five steps before step a of any other file starts. Task `PP1-19` then reads the five results and answers three questions with numbers. Which kinds of defect did the writing step let through? Did step b and step c find different defects, so that both are needed? Did the closing review still find defects? The task corrects `spec/README.md` and the task files of the other files, and proposes a change to 5.7 if a step proved useless or missing. A defect of the procedure is then corrected once, in the first file, and not 57 times. The milestone audits of `PP1`, `PP3` and `PP4` repeat the three questions from the counts in `STATUS.md`.
+
+## 5.11 Groups of files and the whole specification are reviewed again
+
+A review of one file cannot find a contradiction between two files that do not need each other, or a situation that no file covers. Four kinds of review search for those.
+
+1. **Search for abusable sequences**, one session per group of rule files (`PP3-43` to `PP3-48`, risk `RD-07`).
+2. **Six reviews of the whole** (`PP4-15` to `PP4-20`): contradictions between groups of rule files, reversible state, presentation against rules, and coverage of the GDD sentence by sentence.
+3. **Six matches walked through by hand** (`PP4-26` to `PP4-31`). A session follows a written course of a match step by step. At each step it cites the rule that decides what happens next and computes the new state. A step that no rule decides is a missing rule. A step that two rules decide differently is a contradiction. The six courses together touch every file.
+4. **The fight tables** (`PP3-50`): a tool computes every fight result the GDD states from the rules, so a difference between rule text and stated result is found before code exists.
+
+The glossary and the parameter file are checked as a whole in `PP3-49`.
+
+## 5.12 The owner decides every game rule and accepts every file
 
 A session that finds a contradiction or a gap in the GDD does not resolve it. It writes the finding into `spec/questions.md` with options and a recommendation, and the owner decides. If the decision changes a rule of the GDD, the owner approves the new wording of the GDD first.
+
+1. **Questions.** The owner receives the questions of one file together, in one form, in step a. Each question states the facts with their numbers in ordinary words, each option by its effect in a match, and the recommended option, which is preselected. The form keeps the answers outside the browser window, as `docs/questions-form.html` does.
+2. **Acceptance.** After step e the owner receives the file with one page in ordinary words: what the system does in a match, the answers the owner gave, the provisional numbers the file proposes, and the choices of the specification. The owner accepts the file or returns it with remarks. A returned file goes through steps d and e again.
+3. **After acceptance** a file changes only by the change procedure of Part 9.4.
 
 ---
 
 # PART 6. THE FIRST PLAYABLE VERSION TESTS THE CENTRAL PREMISE
 
-The first playable version is the smallest build in which two players can play a real match to a victory. It exists to test the central premise of §22 before the remaining 27 rule systems are built: "players do not merely fight over territory. They engineer the conditions under which territory can be occupied, defended, supplied, attacked, and ultimately transformed." It is permanent code, built from the accepted specification, and every later milestone adds to it.
+The first playable version is the smallest build in which two players can play a real match to a victory. It exists to test the central premise of §22 before the remaining 26 rule systems are built: "players do not merely fight over territory. They engineer the conditions under which territory can be occupied, defended, supplied, attacked, and ultimately transformed." It is permanent code, built from the accepted specification, and every later milestone adds to it.
 
 ## 6.1 The playtest must answer questions that come from §22 and from the risks
 
@@ -1325,8 +1471,8 @@ Each question comes from §22 or from a risk of Part 1.3. The build records the 
 | # | Question | Measured by | Source |
 |---|---|---|---|
 | 1 | Do players change the ground to win? Do matches contain undermining and earthworks that a tester starts unasked and that change the outcome? | Share of matches with an undermining operation or a rewind started unasked; structures collapsed by undermining; whether the winner used them. | §22; `RD-01` |
-| 2 | Is the handling of spoil a decision or a burden? | Share of worker time spent hauling spoil; spoil-site warnings ignored; the tester's answer. | §22 "Spoil changes the surface and must be managed"; `RD-01` |
-| 3 | Do rewinds decide fights without stopping the match too often? | Rewinds requested and countered per match; crystals spent; pauses per 10 minutes. | §22 "opponents can contest those reversals"; `RD-06` |
+| 2 | Is the handling of dug soil a decision or a burden? | Share of worker time spent carrying dug soil; pile-site warnings ignored; time workers wait for a free place at the dig face; the tester's answer. | §22 "Dug soil changes the surface and must be deposited somewhere"; `RD-01`; §21, whether the human chain returns |
+| 3 | Does rewind change matches without deciding them alone? | Rewinds requested per match; crystals spent; seconds of the allowance used; whether the winner's last rewind reversed a lost fight. | §22 "Time Crystals allow players to reverse events, each player up to 10 minutes per match"; `RD-06` |
 | 4 | Can a player keep track of surface, underground and army together? | Five fixed questions about the state of the match after it ends; alerts that received no order within 30 s. | §2.4; `RD-02` |
 | 5 | Can a player plan and follow an operation underground with the level views and drawing tools? | Time a new tester needs to dig a tunnel under a wall and collapse a tower after reading one page. | §18.5, §18.9; `RD-09` |
 | 6 | Do fortifications leave more than one working way in? | How each defended wall was crossed: gate, ladder, breach, tunnel, collapse. | §22 "Ladders suit raids; breaches … suit full assaults" |
@@ -1340,8 +1486,8 @@ Each question comes from §22 or from a risk of Part 1.3. The build records the 
 | Content | Systems | Needed for question |
 |---|---|---|
 | One hand-made map for 2 players with all 15 levels; its size comes from the measurements of `PP2` | `W-TERRAIN`, `F-SETUP` | 1, 8 |
-| Digging, mining, tunnels, spoil sites, fill, ramps, soil piles | `X-DIG`, `X-TUNNEL`, `X-SPOIL`, `W-SOIL` | 1, 2, 5 |
-| Structural support and collapse | `W-SUPPORT` | 1 |
+| Digging, mining, tunnels with shoring, pile sites, fill, ramps, the pile rule | `X-DIG`, `X-TUNNEL`, `X-SPOIL`, `W-SOIL` | 1, 2, 5 |
+| Undermining: support zone, collapse, sinking towers | `W-SUPPORT` | 1 |
 | Towers, walls, gates, structure damage, breaches | `S-BUILD`, `S-TOWER`, `S-WALL`, `S-GATE`, `S-HP`, `U-ALERT` | 6 |
 | Siege brutes, ladders | `U-BRUTE` | 6 |
 | Workers; food and timber from wild sources (§8.1); stone and metal from deposits; storage; population and housing. These make digging, towers and soldiers compete for the same resources. | `U-WORK`, `E-RES`, `E-MINE`, `E-POP` | 1, 2 |
@@ -1350,7 +1496,8 @@ Each question comes from §22 or from a risk of Part 1.3. The build records the 
 | Unit behaviour without further orders | `U-AUTO` | 9 |
 | Sight and the three map states, underground included. A tunnel is a surprise only while the enemy has not seen it. | `U-SIGHT`, `N-VIEW` | 1, 4 |
 | City center, time tower, zone of control, the Standard victory condition (§5.8) | `S-ZONE` | 8 |
-| Time crystals; rewind with request, pause and counter | `T-CRYSTAL`, `T-REWIND` | 3 |
+| Time crystals; rewind requests with the allowance of 600 s | `T-CRYSTAL`, `T-REWIND` | 3 |
+| The start of a match: each player steers a glider with 3 workers to a site and founds the first city center (§5.8) | `G-FLIGHT` (flight, steering, landing, crash) | 8 |
 | Level views, see-through ground, drawing tools, orders, first panels, minimal menu, minimal effects, the attack alert | `V-CAMERA`, `V-TERRAIN`, `V-VIEWS`, `V-UNITS`, `V-BUILD`, `V-ORDERS`, `V-DRAW`, `V-HUD`, `V-MENU`, `V-FX`, `V-AUDIO` | 4, 5, 7 |
 | A scripted computer opponent, and a direct connection between two computers (Part 0, decision 7) | `A-COMP`, `N-NET` | 3, 10 |
 | Match statistics | `A-TELEM` | all |
@@ -1363,8 +1510,8 @@ Each question comes from §22 or from a risk of Part 1.3. The build records the 
 | Water, channels, flooding, sluices, pumps, underground buildings | Water is the largest technical risk (`RT-01`, `RT-02`). Undermining and tunnels work without water. | Flooding is the defender's answer to tunnels (§7.6). Without it tunnels are stronger than in the full game, and question 1 is answered too favourably. The report states this. | `PR1` |
 | Farming, forestry growth, recycling, market, research | These economy systems do not affect the ten questions. Every building of this version can be built without research. | Matches are shorter than in the full game (question 8). | `PR2` |
 | Intelligence, field merging, mutants, healing | Units are merged in the combining center only, which refuses a seventh soldier in this version. | None on the ten questions. | `PR3` |
-| Generated maps; 3 to 8 players | One fixed map removes differences between maps from the results. | Nothing is learned about matches of 3 or more players (`RD-10`). | `PR4` |
-| Gliders and anti-air fire | No other rule system depends on them. | Walls are harder to cross than in the full game (question 6). | `PR5` |
+| Generated maps; 3 to 8 players; teams | One fixed map removes differences between maps from the results. | Nothing is learned about matches of 3 or more players (`RD-10`). | `PR4` |
+| Launch towers, building and storing gliders, tower capture from the air, anti-air fire | The starting glider needs flight, steering and landing only. | Walls are harder to cross than in the full game (question 6). | `PR5` |
 | Spies | No other rule system depends on them. | None on the ten questions. | `PR6` |
 | Time worms | They appear only after more than 5 minutes of rewind within 10 minutes (§15.8). | Frequent use of rewind has no cost beyond crystals (question 3). | `PR7` |
 | Lobby, reconnection, saving | Two players connect by address. | A lost connection ends the test match. | `PR8` |
@@ -1379,81 +1526,91 @@ Task `PP6-04` writes the report: every question with its numbers and the propose
 
 # PART 7. EVERY ITEM OF §21, AND THE MILESTONE BY WHICH IT MUST BE DECIDED
 
-§21 holds 39 entries. Under decision 5 of Part 0 the specification is complete before rules are programmed, so every design decision and technical decision is made during pre-production. A playtesting value needs two dates: a provisional value when its specification file is written, because code and tests need a number, and a final value after balance rounds.
+§21 holds 49 entries since 2026-12-09: 7 design decisions, 36 playtesting values, 2 technical decisions and 4 technical values. The six design decisions that §21 held on 2026-12-07 were all made by the owner on 2026-12-09, and the technical decision on the keys for control groups was made with them: F1 to F8 (§18.5). Under decision 5 of Part 0 the specification is complete before rules are programmed, so every design decision and technical decision that a rule needs is made during pre-production. A playtesting value needs two dates: a provisional value when its specification file is written, because code and tests need a number, and a final value after balance rounds.
 
-## 7.1 Design decisions: all six by the exit of `PP3`
+## 7.1 Design decisions: six by the exit of `PP3`, one after the first playtests
 
 | # | Entry of §21 | Decided in | Reason for that point |
 |---|---|---|---|
-| D1 | Largest cavity span a roof can carry; how much a destroyed tower weakens joined wall segments (§6.5, §5.4) | File `W6`, after the owner has used prototype `PP2-06` | Collapse, structure damage and explosive charges all read this rule. The prototype lets the owner choose between candidate rules by using them. |
-| D2 | Further time crystal sources; whether a source regrows (§15.5) | File `T1` | The number of crystals in a match decides how often rewind is used, which the first playable version tests. Map generation places the sources. |
-| D3 | Match speeds offered, and the factor of each (§5.8) | Which speeds exist: file `F3`. Factors: provisional there, final in `AL2`. | Match setup needs the list. The factors follow from measured match lengths (`RD-05`). |
-| D4 | Map generation; smallest and largest map; total stone (§3.2, §9.2) | File `W7`, after the summary `PP2-08` | The largest map follows from measured speed, memory and frame rate. Total stone sets the largest population, which pathfinding (`RT-04`) was measured against. |
-| D5 | Research items beyond those listed (§8.3, §8.6, §11.3) | File `P2` | The research tree is a list that panels, computer players and the tutorial all read. |
-| D6 | Further ways to detect spies (§12.2) | File `Y1` | Detection decides whether a spy sequence has an answer (`RD-07`). |
+| D1 | Largest map width and height (§3.2) | File `W7`, after the summary `PP2-08` | The largest map follows from measured speed, memory and frame rate. |
+| D2 | Population the map's stone allows; 300 per player is provisional (§9.2) | Summary `PP2-08`, from the measurement of `PP2-02`; written into files `E6` and `W7` | §21 requires a measurement of how many units a low-performance computer simulates. The stone that map generation places follows from the number. |
+| D3 | Research items beyond those listed in §8, §11.3, §12 and §13 (§11.3) | File `P2` | The research tree is a list that panels, computer players and the tutorial all read. |
+| D4 | Fight results with hits (§10.2) | File `U4` fixes the rule for hits (`Q-GEN-018`) and a provisional \(t_{\mathrm{hit}}\); task `PP3-50` computes the tables | Every fight table of the GDD is stated for an even flow of damage. Tests of combat need the results with hits (`RD-11`). |
+| D5 | Whether the human chain returns (§6.2) | `PP6-05`, from the report of the first playtests | §21 considers it again only if testing shows that carrying limits digging at a full dig face. Question 2 of Part 6 measures that. No file specifies a chain before the decision. |
+| D6 | Whether units above a given size take more than one cell (§10.5) | File `U2`, after the report `PP2-02` | Pathfinding and the passing rules of walls, breaches and tunnels read the space a unit takes. |
+| D7 | Whether a later research item lets towers drop a glider one level per hit (§14.5) | File `P2`, with file `G1` | It is a research item; D3 decides the list. |
 
-## 7.2 Technical decisions: all three by the exit of `PP4`
+## 7.2 Technical decisions: both by the exit of `PP4`
 
 | # | Entry of §21 | Decided in | Reason for that point |
 |---|---|---|---|
 | T1 | Cell-to-cell water flow rule (§7.1) | Summary `PP2-08`, written into file `W2` | §21 states that measured speed chooses it. §20 placed the measurement in Phase 4; file `W2` cannot be written without the rule, so the measurement moves to `PP2-01`. |
-| T2 | Default keys for control groups (§18.5) | File `V5`, after the owner has used prototype `PP2-06` | The number keys select view levels; the owner chooses after using them. |
-| T3 | Network library and online platform services (§19.6) | File `N3` | The first playable version needs the transport (`PP5-31`). §20 placed the choice in Phase 12; decision 7 of Part 0 moves it forward. The services of Steam are confirmed when the partner account exists (`PR8`). |
+| T2 | Network library and online platform services (§19.6) | File `N3` | The first playable version needs the transport (`PP5-31`). §20 placed the choice in Phase 12; decision 7 of Part 0 moves it forward. The services of Steam are confirmed when the partner account exists (`PR8`). |
 
-## 7.3 Technical values: all three in the summary `PP2-08`
+## 7.3 Technical values: all four in the summary `PP2-08`
 
 | # | Entry of §21 | Decided from | Reason for that point |
 |---|---|---|---|
-| V1 | Tick rate, 20 per second (§19.4) | `PP2-01`, `PP2-02` | Every time budget in the specification is stated per tick. |
-| V2 | Snapshot intervals (§19.5) | `PP2-03` | Memory and rewind time are measured with them (`RT-03`); file `F2` is corrected if they change. |
+| V1 | Tick rate, 20 per second (§19.4) | `PP2-01`, `PP2-02` | Every time budget in the specification is stated per tick. File `F1` is written with 20 and corrected if the value changes. |
+| V2 | Snapshot interval, 10 s (§19.5) | `PP2-03` | Memory and rewind time are measured with it (`RT-03`); file `F2` is corrected if it changes. |
 | V3 | Water and terrain update interval (§19.4) | `PP2-01` | The water rule and the interval are chosen together (`RT-01`). |
+| V4 | Soil slides processed per tick (§19.4) | `PP2-01` | The pile rule applies to every soil surface (§6.3), so one collapse can start many slides. The number per tick sets how fast a slope settles and how long a tick takes. |
 
 ## 7.4 Playtesting values: provisional in `PP3`, final in `AL2`, confirmed in `BE1`
 
-Every value receives its provisional number in the file shown, with the status "provisional" in `params.toml`. Values in the first group affect the first playable version, so the playtest of `PP6` gives them a first correction. Balance rounds in `AL2` set all 27, because only then do computer players use every system. Matches between humans in `BE1` confirm them or reopen them.
+Every value receives its provisional number in the file shown, with the status "provisional" in `params.toml`. Where §23 has no number yet, the writing session proposes one to the owner as a question (Part 5.12). Values first corrected in `PP6` affect the first playable version, so its playtest gives them a first correction. Balance rounds in `AL2` set all 36, because only then do computer players use every system. Matches between humans in `BE1` confirm them or reopen them. The numbers P1 to P36 follow the order of §21.
 
 | # | Entry of §21 | File | First corrected in | Reason |
 |---|---|---|---|---|
-| P1 | Brute timber cost (§5.6) | `U7` | `PP6` | Sets how often ladders and breaches appear (question 6 of Part 6). |
-| P2 | Hit points of towers, gates, sluices, buildings; damage to structures 25%, brute damage 4×, brute protection 10% (§5.7, §7.8) | `S4`, `W5` | `PP6` | Sets how long a siege lasts. |
+| P1 | Food, timber and metal cost of merging (§11.2); extra timber of a brute's ladder (§5.6) | `P1`, `U7` | `PP6` | Sets army make-up, and how often ladders and breaches appear (question 6 of Part 6). |
+| P2 | Hit points of towers, gates, sluices and buildings; damage to structures 25%, brute damage 4×, brute protection 10% (§5.7, §7.8) | `S4`, `W5` | `PP6` | Sets how long a siege lasts. |
 | P3 | Wall hit points per level 1,400; repair time 2× (§5.7) | `S4` | `PP6` | As P2. |
-| P7 | Surface deposit size \(S_0\); ratio 2 per level (§8.5) | `E4` | `PP6` | Sets how much stone and ore digging yields. |
-| P9 | Crystal cost of a time tower (§15.7) | `T1` | `PP6` | Caps crystal storage, and so rewind length (question 3). |
-| P11 | Wall cost fraction \(\beta\) (§5.2) | `S3` | `PP6` | Sets how much wall a player can afford. |
-| P12 | Amount in each wild source; regrowth (§8.1) | `E1` | `PP6` | The only source of food and timber in the first playable version. |
-| P13 | Storage maximum per building; the city center's bare minimum (§8.1) | `E1` | `PP6` | Limits what a player can save for one large tower. |
-| P17 | Tower cost constants \(C\), \(a\), \(H_0\); shares of stone, timber, metal (§4.2) | `S2` | `PP6` | Sets tower height, and with it range, sight and housing. |
-| P18 | Cost and production time of workers and each soldier type (§11.1) | `P1` | `PP6` | Sets army size against digging. |
-| P23 | Time to dig soil and to mine stone, ore, crystal (§6.2) | `X1` | `PP6` | Decides whether undermining is fast enough to be chosen (question 1). |
-| P24 | Soil pile slope, 1 level per cell (§6.3) | `W4` | `PP6` | Decides how much ground spoil covers (question 2). `PP2-01` measures its cost in time. |
-| P25 | Human chain passing time, 0.5 s per cube (§6.2) | `X1` | `PP6` | As P23. |
-| P27 | Cost of city centers and the time tower; population a city center houses (§5.8, §15.7) | `S5` | `PP6` | Sets match length (question 8). |
-| P4 | Pump flow rate; dependence on lift height (§7.9) | `W5` | `PR1` | Built in `PR1`. |
-| P26 | Swimming speed (§7.6) | `W5` | `PR1` | Built in `PR1`. |
-| P5 | Timber of a permaculture farm per 15 minutes (§8.2) | `E2` | `PR2` | Built in `PR2`. |
-| P6 | Most timber one cell holds, \(B_{\max}\) (§8.4) | `E3` | `PR2` | Built in `PR2`. |
-| P14 | Nonplayer market price rate \(\lambda\) (§8.8) | `E5` | `PR2` | Built in `PR2`. |
-| P8 | Mutant damage taken, 25% (§10.10) | `U8` | `PR3` | Built in `PR3`. §21 derives it from a target share of mutants reaching the time tower; automated matches measure that share in `AL2`. |
-| P10 | Hospital capacity (§10.9) | `U8` | `PR3` | Built in `PR3`. |
-| P20 | Rate of a mutant's hits on structures (§10.10) | `U8` | `PR3` | Built in `PR3`. |
-| P19 | Time a launch tower takes to build one glider (§13.7) | `G1` | `PR5` | Built in `PR5`. |
-| P15 | Time a spy takes to convert a unit, and a building (§12.3, §12.5) | `Y3` | `PR6` | Built in `PR6`. |
-| P16 | Faster conversion of a defeated player's neutral units (§5.8) | `Y3` | `PR6` | Built in `PR6`. |
-| P21 | Trigger range of a proximity mine (§12.4) | `Y2` | `PR6` | Built in `PR6`. |
-| P22 | Number and speed of time worms (§15.8) | `T2` | `PR7` | Built in `PR7`. |
+| P4 | Support ring 1 cell, roof thickness, tower sinking damage 1/7 per level, limits between structural states (§6.5) | `W6` | `PP6` | Decides how much digging an undermining costs (question 1). |
+| P9 | Surface deposit size \(S_0\), 10 cubes; ratio 2 per level (§8.5) | `E4` | `PP6` | Sets how much stone and ore digging yields. |
+| P12 | Crystal cost of a time tower (§15.7) | `T1` | `PP6` | Caps crystal storage in city centers. |
+| P14 | Wall cost fraction \(\beta\) (§5.2) | `S3` | `PP6` | Sets how much wall a player can afford. |
+| P15 | Amount in each wild source; whether a source other than time crystal regrows (§8.1, §15.5) | `E1` | `PP6` | The only source of food and timber in the first playable version. |
+| P16 | Storage maximum per building; the city center's bare minimum (§8.1) | `E1` | `PP6` | Limits what a player can save for one large tower. |
+| P20 | Tower cost constants \(C\), \(a\), \(H_0\); shares of stone, timber, metal (§4.2) | `S2` | `PP6` | Sets tower height, and with it range, sight and housing. |
+| P21 | Food cost and production time of workers and each soldier type (§11.1) | `P1` | `PP6` | Sets army size against digging. |
+| P22 | Soldier damage per second; time between hits \(t_{\mathrm{hit}}\) (§10.2) | `U4` | `PP6` | Sets the length of every fight, and with D4 its result. |
+| P23 | Worker damage, 9 per second; spy damage taken, 50% (§9.1, §12.1) | `U3`, `Y1` | `PP6` for the worker, `PR6` for the spy | Workers fight in the first playable version; spies are built in `PR6`. |
+| P24 | Glider speed (§13.3); time a launch tower takes to build one glider (§13.7); heading a hit gives a glider (§14.5) | `G1` | `PP6` for the speed, `PR5` for the others | The starting glider flies at this speed. |
+| P29 | Rewind allowance per player, 600 s (§15.4) | `T1` | `PP6` | Limits rewind (question 3, `RD-06`). |
+| P30 | Time to dig a cube of soil and to mine a cube of stone, ore and crystal (§6.2) | `X1` | `PP6` | Decides whether undermining is fast enough to be chosen (question 1). |
+| P31 | Size of a load in resource units (§6.2) | `X1` | `PP6` | Sets how many trips a building costs. |
+| P32 | Pile slope, 1 level per cell along the grid and 2 per diagonal cell (§6.3); shoring timber per underground cube (§6.2) | `W4`, `X1` | `PP6` | Decides how much ground a pile covers (question 2) and what a tunnel costs. |
+| P33 | Level height as a fraction of cell width; hill speed factors (§3.2, §10.5) | `W1`, `U2` | `PP6` | Sets how much a slope slows an army. |
+| P34 | Idle time of a worker after construction (§9.4) | `U3` | `PP6` | Part of the behaviour that question 9 tests. |
+| P35 | Cost of city centers after the first and of the time tower; population a city center houses (§5.8, §15.7) | `S5` | `PP6` | Sets match length (question 8). |
+| P36 | Starting altitude of the first glider; elimination countdown; match speed factors; number and length of player pauses (§5.8) | `G1`, `S5`, `F3` | `PP6` | The altitude sets how far from its entry point a player can settle. |
+| P5 | Pump flow rate; dependence on lift height (§7.9) | `W5` | `PR1` | Built in `PR1`. |
+| P6 | Yield of a standard farm on fresh land \(Y_{\max}\); farm size (§8.2) | `E2` | `PR2` | Built in `PR2`. |
+| P7 | Timber of a permaculture farm per 15 minutes (§8.2) | `E2` | `PR2` | Built in `PR2`. |
+| P8 | Most timber one cell holds, \(B_{\max}\) (§8.4) | `E3` | `PR2` | Built in `PR2`. |
+| P10 | Effects of the agricultural and mining research items (§8.3, §8.6); cost and duration of every research item (§11.3) | `E2`, `E4`, `P2` | `PR2` | Built in `PR2`. |
+| P17 | Nonplayer market price rate \(\lambda\); price factors after a destroyed trade carrier and how long they last; hit points, speed and capacity of a trade carrier (§8.8) | `E5` | `PR2` | Built in `PR2`. |
+| P11 | Mutant damage taken, 25% (§10.10) | `U8` | `PR3` | Built in `PR3`. §21 derives it from a target share of mutants reaching the time tower; automated matches measure that share in `AL2`. |
+| P13 | Hospital capacity (§10.9) | `U8` | `PR3` | Built in `PR3`. |
+| P25 | Rate of a mutant's hits on structures (§10.10) | `U8` | `PR3` | Built in `PR3`. |
+| P18 | Time a spy takes to convert a unit, and a building (§12.3, §12.5) | `Y3` | `PR6` | Built in `PR6`. |
+| P19 | Faster conversion of an eliminated player's neutral units (§5.8) | `Y3` | `PR6` | Built in `PR6`. |
+| P26 | Trigger range of a proximity mine (§12.4) | `Y2` | `PR6` | Built in `PR6`. |
+| P27 | Time a spy seen acting stays shown as a spy (§12.2) | `Y1` | `PR6` | Built in `PR6`. |
+| P28 | Number and speed of time worms (§15.8) | `T2` | `PR7` | Built in `PR7`. |
 
 ---
 
-# PART 8. ESTIMATES: 700 TO 950 SESSIONS AND 25 TO 42 WEEKS TO VERSION 1.0, ALL ASSUMED
+# PART 8. ESTIMATES: 880 TO 1,170 SESSIONS AND 34 TO 56 WEEKS TO VERSION 1.0, ALL ASSUMED
 
-No speed of work has been measured, so every number here follows from assumptions. Task `PP1-17` replaces the assumptions with measured values after about 30 tasks, and task `PP6-07` does so again before production.
+No speed of work has been measured for specification files or for code, so every number here follows from assumptions. Task `PP1-17` replaces the assumptions with measured values after about 45 tasks, and task `PP6-07` does so again before production. The numbers were recomputed on 2026-12-09 for two decisions of the owner: the plan and the specification run on the highest model only (Part 0, decision 15), and a specification file takes five sessions instead of three (decision 16).
 
 ## 8.1 Assumptions that measurements will replace
 
 | # | Assumption | Value | Replaced by a measurement in |
 |---|---|---|---|
-| E1 | Sessions the usage limit allows per week | 30 to 40. Plan limits are published only as multiples of the smallest paid plan, not as numbers of sessions [S3]. | `PP1-17` |
-| E2 | Sessions per task | A specification file: 3 (write, review, correct). Any other task: 1, plus 1 review session where its check includes R, plus 0.3 for corrections. | `PP1-17` |
+| E1 | Sessions the usage limit allows per week | 30 to 40 in total, of which 15 to 20 on the highest model. Plan limits are published only as multiples of the smallest paid plan, not as numbers of sessions, and the highest model may use at most half of the weekly limit [S3]. | `PP1-17` |
+| E2 | Sessions per task | A specification file: 5.5. Those are the five steps of Part 5.7, and a second correction with a second closing review for one file in four. Any other task: 1, plus 1 review session where its check includes R, plus 0.3 for corrections. | `PP1-17`, and `PP1-19` after the first file |
 | E3 | Growth of the task lists after `PP5` | Up to 50%: playtests add correction tasks, and the lists are rewritten from the accepted specification (`PP4-24`). | `PP6-07` |
 | E4 | Tokens per session | 10 million read from cache, 1 million written to cache or read fresh, 0.1 million output. | `PP1-17` |
 | E5 | Owner hours | 1.5 per specification file; 0.75 per task with check O; 2 per test match (§5.8 gives 1.5 to 3 hours for a match at default speed). | `PP6-07` |
@@ -1465,26 +1622,26 @@ The base number of sessions is counted from the task lists of Part 4 under E2. T
 
 | Stage | Tasks listed | Sessions | Owner hours | Calendar time | What limits the calendar time |
 |---|---|---|---|---|---|
-| Pre-production | 278, of which 171 write, review or correct a specification file | 370 to 440 | about 210: 86 for specification files, 36 for O checks, 40 for 20 test matches, 50 for questions and reports | 9 to 15 weeks | E1 |
+| Pre-production | 408, of which 285 write, review or correct a specification file and 5 review the changes of 2026-12-09 | 540 to 650, of which 360 to 440 on the highest model | about 220: 86 for specification files, 36 for O checks, 40 for 20 test matches, 58 for questions and reports | 18 to 29 weeks | E1 for the highest model: its sessions divided by 15 to 20 per week. The other sessions run beside them. |
 | Production | 113 | 205 to 310 | about 135: 31 for O checks, 90 for 5 test matches per milestone, 15 for reports | 6 to 11 weeks | E1 |
 | Alpha | 52 | 75 to 115 | about 85 | 3 to 5 weeks | E1, and the store page review [S20] |
 | Beta | 21 | 45 to 70 | about 85, of which 40 in matches with testers | 6 to 10 weeks | The 50 matches between recruited testers; the store periods of 21 days and 2 weeks, and the build review [S20] |
 | Release | 3 | 14 to 20 | about 30 | 1 week, then 4 weeks to the first review | — |
-| **To version 1.0** | **467, and up to 40 correction tasks** | **700 to 950** | **550 to 800** | **25 to 42 weeks** | |
+| **To version 1.0** | **597, and up to 40 correction tasks** | **880 to 1,170** | **560 to 810** | **34 to 56 weeks** | |
 
-**Reading the table.** At 30 owner hours per week the owner's hours amount to 18 to 27 weeks, less than the calendar time, so decision 1 of Part 0 stays valid: the usage limit sets the speed. If E1 proves to be 15 sessions per week, pre-production takes 25 to 29 weeks and the whole plan about twice the time shown. Post-release support is not estimated. `RL1-03` plans its first 3 months.
+**Reading the table.** At 30 owner hours per week the owner's hours amount to 19 to 27 weeks, less than the calendar time, so decision 1 of Part 0 stays valid: the usage limit sets the speed. Pre-production is the stage that the two decisions of 2026-12-09 lengthen: from 9 to 15 weeks to 18 to 29 weeks. Two thirds of its sessions write or check the plan and the specification, and these run on the highest model, which may use half of the weekly limit. If the limit allows only 10 such sessions per week, pre-production takes 36 to 44 weeks. Post-release support is not estimated. `RL1-03` plans its first 3 months.
 
 **What the calendar time is computed from.** No working time of a human programmer enters any number. The calendar time of a stage before beta is its number of sessions divided by E1. Three quantities therefore set the total, and the speed of Claude changes only the first.
 
 - **Claude's usage limit (E1).** If the limit allows more sessions per week than E1 assumes, the stages before beta shorten until the owner's hours limit them.
-- **The owner's hours (E5).** Reading specification files, checking tasks, answering questions and playing test matches take about 460 to 670 hours outside beta. Those are 15 to 22 weeks at 30 hours per week, and 10 to 15 weeks at 45 hours per week. No number of sessions shortens them.
+- **The owner's hours (E5).** Reading specification files, checking tasks, answering questions and playing test matches take about 470 to 680 hours outside beta. Those are 16 to 23 weeks at 30 hours per week, and 10 to 15 weeks at 45 hours per week. No number of sessions shortens them.
 - **Waiting periods outside the project.** Beta takes 6 to 10 weeks, whatever the other two quantities are.
 
-With a usage limit that is never reached, the total is about 21 to 32 weeks at 30 owner hours per week, and about 16 to 25 weeks at 45. A shorter time than that requires fewer owner hours per task: fewer test matches, a faster match speed in tests (§5.8), or fewer tasks with check O.
+With a usage limit that is never reached, the total is about 22 to 33 weeks at 30 owner hours per week, and about 16 to 25 weeks at 45. A shorter time than that requires fewer owner hours per task: fewer test matches, a faster match speed in tests (§5.8), or fewer tasks with check O.
 
-**The date.** With a start in December 2026 the range gives a release between June and October 2027. The owner sets no date before `PP6-07` (Part 0, decision 3).
+**The date.** With a start in December 2026 the range gives a release between August 2027 and January 2028. The owner sets no date before `PP6-07` (Part 0, decision 3).
 
-## 8.3 Claude usage costs between $600 and $15,000, depending on the way of paying
+## 8.3 Claude usage costs between $800 and $19,000, depending on the way of paying
 
 `docs/prompts/master-plan.md` lists the two Claude models that run the sessions. Their prices per million tokens on 2026-12-07 [S2]:
 
@@ -1493,16 +1650,16 @@ With a usage limit that is never reached, the total is about 21 to 32 weeks at 3
 | The higher-priced model | $8 | $40 | $10 | $0.20 | about $16 |
 | The lower-priced model | $4 | $20 | $5 | $0.20 | about $9 |
 
-| Way of paying | Cost of 700 to 950 sessions | Condition |
+| Way of paying | Cost of 880 to 1,170 sessions | Condition |
 |---|---|---|
-| Per token, higher-priced model | $11,000 to $15,000 | — |
-| Per token, lower-priced model | $6,000 to $9,000 | — |
-| Subscription at $200 per month | $1,200 to $2,000 for 6 to 10 months | The weekly limit must carry E1. It is 10 times the limit of the smallest paid plan, and the higher-priced model may use at most half of it [S3]. |
-| Subscription at $100 per month | $600 to $1,000 | The weekly limit is half of the above, with the same rule for the higher-priced model [S3]. |
+| Per token, higher-priced model for every session | $14,000 to $19,000 | — |
+| Per token, higher-priced model for the plan and the specification, lower-priced model for the build tasks whose check is T | $10,000 to $14,000 | About 360 to 440 sessions on the higher-priced model before the build, and reviews on it afterwards. |
+| Subscription at $200 per month | $1,600 to $2,600 for 8 to 13 months | The weekly limit must carry E1. It is 10 times the limit of the smallest paid plan, and the higher-priced model may use at most half of it [S3]. |
+| Subscription at $100 per month | $800 to $1,300 | The weekly limit is half of the above, with the same rule for the higher-priced model [S3]. Pre-production then takes about twice as long. |
 
 Sessions in the cloud are included in a subscription and count against the same limit. Usage beyond the limit is billed per token [S4][S5]. Anthropic states a typical cost of $150 to $250 per developer per month for per-token use [S6]. This project plans far more sessions per month than that figure assumes.
 
-**Which model runs which task (proposed).** The higher-priced model writes and reviews specification files, runs every review session, and builds the systems with the highest technical risk: water, pathfinding, sight, rewind, computer players. The lower-priced model builds the tasks whose check is T and whose specification is accepted. `PP1-17` compares the two on the first build tasks: sessions per task and defects found in review.
+**Which model runs which task.** Decided on 2026-12-09 (Part 0, decision 15): the higher-priced model writes, reviews and corrects `GDD.md`, this plan, the glossary, the parameter file and every specification file, in the main model of the session and without a subagent on the lower-priced model. Proposed for the rest: the higher-priced model runs every review session and builds the systems with the highest technical risk: water, pathfinding, sight, rewind, computer players. The lower-priced model builds the tasks whose check is T and whose specification is accepted, and writes forms and tools. `PP1-17` compares the two on the first build tasks: sessions per task and defects found in review.
 
 ## 8.4 Possible purchases, each decided by the owner when it becomes due
 
@@ -1529,7 +1686,7 @@ A session keeps no memory of earlier sessions. These rules make the repository c
 
 ## 9.1 How a session starts and what it reads
 
-1. The owner starts a session with one line: the task code.
+1. The owner starts a session with one line: the task code. A task marked H in Part 4 is started on the highest model.
 2. The session reads `CLAUDE.md`, then the task's line in `STATUS.md`, then the task file `docs/tasks/<code>.md`. The task file states the goal, the files to read, the files to write, the check, and the condition for "done".
 3. The session reads the files in the task's read list completely. It finds related rules through `spec/index.md`. It does not read the whole GDD or the whole codebase.
 4. The session marks the task "in work" in `STATUS.md` before it changes anything.
@@ -1560,6 +1717,8 @@ The audit task at the end of each milestone writes the task files of the next mi
 8. A review session starts without the conversation of the session it reviews. It reads the task file, the changes and the specification, and writes the differences into `docs/tasks/<code>-review.md`. A separate correction session corrects them.
 9. Sessions that write different directories may run in parallel. A session whose push is rejected fetches `main`, merges, runs the tests again and pushes.
 10. Signing keys and store passwords never enter the repository or a session (`GJ-08`).
+11. `GDD.md`, this plan, the glossary, the parameter file and every specification file are written, reviewed and corrected by the main model of a session started on the highest model. A session gives none of this work to a subagent on a lower-priced model. Forms, tools and other code may be given to one (Part 0, decision 15).
+12. A specification file passes through the five steps of Part 5.7. A session of step b, c or e does not read the conversation or the notes of an earlier step.
 
 ## 9.4 How the GDD, the specification and the code stay consistent
 
@@ -1583,8 +1742,8 @@ A balance change is a change of a parameter with the status "provisional". The o
 
 | The owner reviews | Before |
 |---|---|
-| Every specification file | Its acceptance; any file that needs it can then be accepted |
-| Every question a session records | The task that depends on the answer |
+| Every specification file, with its page in ordinary words (Part 5.12) | Its acceptance; any file that needs it can then be accepted |
+| Every question a session records, put to the owner in one form per file with the recommended option preselected | The task that depends on the answer |
 | Every task with check O | The task counts as done |
 | Every milestone exit | The next milestone starts |
 | Every change to the wording of `GDD.md` | The commit |
@@ -1610,45 +1769,21 @@ Classes 1 and 2 are the "two highest classes" of the exit conditions in Part 2 a
 
 # PART 10. QUESTIONS ONLY THE OWNER CAN ANSWER
 
-Each question states what the GDD or this plan says, the options with their practical effects, the recommended option with its reason, and the task that needs the answer. The plan proceeds on the recommended option until the owner answers.
+Each question states what the GDD or this plan says, the options with their practical effects, the recommended option with its reason, and the task that needs the answer. The plan proceeds on the recommended option until the owner answers. Questions the owner has answered are removed from this part; 10.1 states where each answer is recorded.
 
-## 10.1 Questions needed before or during `PP0`
+## 10.1 Questions that are closed
 
-**`Q-01` Which art and sound work do you make by hand?** Needed by `PP2-07`.
-**Answered on 2026-12-07: Part 0, decision 10.**
-Your answer to the question about other people was "Nobody else, Diy". Claude produces terrain, buildings, unit symbols, effects and panels as code. Claude does not reliably produce animated human figures, recorded sound or music (`GP-03`, `GP-07`, `GP-08`).
-
-- **(a) Nothing by hand at first — recommended.** Claude makes everything by code, and the art test `PP2-07` shows you the result. You then decide what you make yourself. Reason: the test costs no money and no hours of yours, and every other option stays open after it.
-- (b) You make figures and their movements in a modelling program. The plan adds the file formats you deliver and your tasks. Your hours rise by an amount the plan cannot estimate.
-- (c) You record or make sound and music.
-- (d) Both (b) and (c).
-
-**`Q-02` Do you agree to how the plan implements "complete specification first"?** Needed by `PP0-09`.
-**Not asked (Part 0, decision 9). Option (a) is in force.**
-Part 0 states three points that are not in the wording of the question you answered: the rule-free foundation and throwaway prototypes are programmed before the specification is accepted; the first playable version is built first; a playtest can still change a specified rule.
-
-- **(a) As planned — recommended.** Reason: the water rule, the largest map and the update interval are open in §21 and are chosen by measured speed, and only running code measures speed.
-- (b) Nothing is programmed before acceptance. Files `W2`, `W7`, `F2` and `U2` are then written on assumed speeds and corrected after the measurements, and the prototypes move behind `PP4`.
-
-**`Q-03` Which engine version does the project start on?** Needed by `PP0-03`.
-**Answered on 2026-12-07: option (a), Part 0, decision 11.**
-§19.2 pins Godot 4.6 and godot-rust 0.5 "at the start". On 2026-12-07 the newest stable Godot is 4.7.2, and godot-rust 0.5.6 supports it. Godot 4.6 still receives full support. Godot 4.5, two releases back, receives security fixes only. Godot 4.8 is in its second release candidate [S7][S8].
-
-- **(a) Godot 4.7 and godot-rust 0.5.6 — recommended.** No code exists yet, so the newer version costs nothing now, and the first upgrade task comes one Godot release later. §19.2 needs one changed sentence, which you approve.
-- (b) Godot 4.6, as the GDD states. No change to the GDD. Once Godot 4.8 is released, 4.6 is expected to receive security fixes only, and an upgrade task follows early in the build.
-
-**`Q-04` On which computers do you test?** Needed by `PP2-04`.
-**Answered on 2026-12-07: a Windows PC, Part 0, decision 12.**
-Risk `RT-05` measures 60 frames per second at 1920 × 1080 "on the owner's PC". The plan does not know your machines. Please state each computer you will test on: operating system, processor, graphics card, memory. The slowest of them becomes the reference machine for every frame-rate threshold. No recommendation: this is a fact about your equipment.
-
-**`Q-05` Where do the automated builds run?** Needed by `PP0-04` and `PP1-16`.
-**Not asked (Part 0, decision 9). The default of Part 0 is in force.**
-§19.7 requires the determinism check on Windows, macOS and Linux "on every change". On a private repository GitHub charges $0.006 per minute on Linux, $0.010 on Windows and $0.062 on macOS, with $12 per month included [S14]. Assumed 10 minutes per system and 30 changes per day, that is about $500 per month.
-
-- **(a) Your own computers run the builds — recommended if you have a Windows PC and a Mac that can stay switched on.** No cost, and §19.7 is met in full. A Linux build can run on GitHub within the included $12.
-- (b) Linux on every change, and Windows and macOS once per day. About $65 per month under the same assumptions. A difference between systems is then found up to a day late, so §19.7 is no longer met. The GDD sentence would change with your approval.
-- (c) Pay for all three on every change: about $500 per month.
-- (d) Make the repository public: no cost on any system [S14]. The GDD, this plan and all code become readable by anyone before release.
+| Question | Subject | Closed by |
+|---|---|---|
+| `Q-01` | Which art and sound work the owner makes by hand | Part 0, decision 10 |
+| `Q-02` | How the plan implements "complete specification first" | Not asked (Part 0, decision 9). The plan stands as written in Part 0. |
+| `Q-03` | Engine version | Part 0, decision 11: Godot 4.7 and godot-rust 0.5.6 |
+| `Q-04` | Test computers | Part 0, decision 12: a Windows PC |
+| `Q-05` | Where the automated builds run | Not asked. Default of Part 0: inside the amount GitHub includes without payment |
+| `Q-08` | Music | Part 0, decision 10: the owner makes the music |
+| `Q-11` | Release for macOS | Not asked. Default of Part 0: Windows only |
+| `Q-15` | Which Claude subscription | Not asked. `PP1-17` reports the measured sessions per week |
+| The 43 questions about game rules and 24 points of wording of 2026-12-08 | Design gaps `GD-01` to `GD-29`, the six design decisions of §21, the keys for control groups | Part 0, decisions 13 and 14; `docs/decisions/2026-12-09-form-answers.md` |
 
 ## 10.2 Questions needed later
 
@@ -1662,21 +1797,12 @@ Under decision 9 of Part 0 the owner is not asked `Q-06`, `Q-09`, `Q-10` and `Q-
 - **(c) Both: matches among friends inside one player's game, ranked matches on rented machines — recommended, with the final choice in `AL3`.** Reason: §19.6 already requires one code path for every kind of match, so both cost little extra work, and the measured memory per match gives the real price before you commit.
 
 **`Q-07` Is there a demo, and for which store event?** Needed by `PP6-07`.
-You chose no public version before the full release except a demo. A game may join Steam Next Fest once, before release, with a public demo. The next dates are June 14–21, 2027 (registration until April 25, 2027) and October 2027 [S24]. Part 8 estimates the release between June and October 2027.
+You chose no public version before the full release except a demo. A game may join Steam Next Fest once, before release, with a public demo. The next dates are June 14–21, 2027 (registration until April 25, 2027) and October 2027 [S24]. Part 8 estimates the release between August 2027 and January 2028.
 
-- **(a) Decide at `PP6-07` — recommended.** The measured speed then shows which event is 1 to 3 months before release. Reason: the event can be used once, and it is the only large public showing this plan has before release.
+- **(a) Decide at `PP6-07` — recommended.** The measured speed then shows which event is 1 to 3 months before release. The event of June 2027 is earlier than the earliest release date that Part 8 gives. Reason: the event can be used once, and it is the only large public showing this plan has before release.
 - (b) No demo. Risks `RB-02` and `RB-08` are then settled by the wishlist count alone.
 - (c) Fix June 2027 now. The demo must be submitted by May 24, 2027, when the plan is in production at the earliest.
 - (d) Fix October 2027 now.
-
-**`Q-08` Does the game have music?** Needed by `PR9`.
-**Answered on 2026-12-07: yes, the owner makes the music (Part 0, decision 10).**
-The GDD defines one sound, the attack alert (§18.8), and no music.
-
-- **(a) Decide at the sound test in `PR9`, with no music planned until then — recommended.** Reason: music is a purchase or your own work, and decision 2 of Part 0 defers purchases to the moment they are due.
-- (b) Licensed music. A purchase. Price unverified.
-- (c) Music you make.
-- (d) Music composed by a contractor. A purchase. Price unverified.
 
 **`Q-09` Do you publish as a private person or as a company?** Needed before the Steam application in `PR1`.
 Steam requires the legal identity of the signer and a bank account in the same legal name, and onboarding takes 15 to 30 days or more [S27]. Console programs require a registered legal entity according to Godot's documentation [S29]. The plan does not know your country or tax situation and recommends no option. It recommends one step: ask an accountant before `PR1`, because the application has to carry the final legal name.
@@ -1687,13 +1813,6 @@ A game called "UnderMine" has been sold on Steam since 2019 and on three console
 - **(a) Keep the name and have a professional search trademarks before the store page opens — recommended.** Reason: the name states the two core ideas of the game, and a search before the page is public costs less than a new name after it. The search is a purchase.
 - (b) Choose a new name now. This source of risk disappears. Documents and repository are renamed.
 - (c) Keep the name without a search. Risk `RB-01` stays open.
-
-**`Q-11` Is version 1.0 released for macOS?** Needed by `BE4`.
-**Not asked (Part 0, decision 9). Default: Windows only.**
-§19.8 lists macOS as supported. Selling for macOS needs Apple's notarization, which needs the Apple Developer Program at 99 USD per year [S18][S32]. The determinism check runs on macOS in every case (§19.7).
-
-- **(a) Yes, if you own a Mac to test on (`Q-04`) — recommended in that case.** The GDD lists the platform, and the cost is 99 USD per year.
-- (b) Windows and Linux at release, and macOS after release if buyers ask. No fee before release. Recommended if you own no Mac, because an untested platform cannot pass the exit condition of `BE4`.
 
 **`Q-12` Where do you recruit testers?** Needed by `PP6-03`.
 No public test is planned. The plan needs 2 testers for `PP6`, 4 regular testers at the start of alpha, and 50 matches between humans in `BE1` (all proposed).
@@ -1714,30 +1833,25 @@ The GDD states none. Godot supports translation files, plural forms and right-to
 - **(a) English only, with further languages after release, chosen from sales by country — recommended.** Reason: the rule that all text lives in translation files is built in every case, so a later language needs no code change. Each language adds a review by a speaker and layout checks.
 - (b) English and further languages at release. Please list them.
 
-**`Q-15` Which Claude subscription?** Needed now.
-**Not asked (Part 0, decision 9).**
-The subscription at $200 per month has 10 times the weekly limit of the smallest paid plan. The one at $100 has 5 times. On both, the higher-priced model may use at most half of the weekly limit. Usage beyond a limit is billed per token: about $16 or $9 per session under the assumptions of Part 8 [S3][S4].
+## 10.3 Questions about game rules that are open
 
-- **(a) $200 per month — recommended.** Reason: with 30 or more hours of yours per week, the usage limit sets the speed of the whole project (Part 0, decision 1). Twice the limit for $100 more per month roughly halves the calendar time. `PP1-17` measures how much of the limit is used. You change to the smaller plan if half stays unused.
-- (b) $100 per month. The calendar times of Part 8 roughly double if E1 was right for the larger plan.
+The ten contradictions that this section listed on 2026-12-07 are closed. The owner's answers of 2026-12-09 decided C1 to C6: the level sight is measured from, teams, the gate closing time, the numbers §23 lacked, trade carriers, and the room inside a tower. C7 to C10 concerned the order of §20, the dates of two technical decisions, the cost of the automated build and the engine version; Part 0 and Part 3 settle them.
 
-## 10.3 Contradictions and gaps in the GDD, recorded and not resolved
+What remains open is a question about a game rule in each case. The plan resolves none of them. The session that writes the file shown puts the question to the owner in the form of that file (Part 5.12), with the facts, the options by their effects in a match, and a recommended option.
 
-The plan resolves none of these. Each is asked as a question in the specification file shown, with options and a recommendation, when that file is written.
-
-| # | Finding | Sections | Asked in |
-|---|---|---|---|
-| C1 | The sight formula \(R_0+h\) gives a negative radius for a unit far below the base ground level; the base level is not defined (`GD-12`). | §10.6, §4.3 | `U5` |
-| C2 | A match has 2 to 8 players, two rules speak of "both players", and one rule speaks of units "of the same team" (`GD-18`). | §5.8, §2.5, §15.2, §5.1 | `F3` |
-| C3 | The gate closing time requires wall thickness plus unit spacing to equal 6 cells; neither has a value (`GD-02`). | §5.5, §10.5 | `S6` |
-| C4 | The reading guide states that §23 lists every number a rule uses. Five are absent: \(Y_{\max}\), \(v_g\) or \(T\), \(w\), \(d\), the sight radius in tunnels. | §23, §8.2, §13.3, §5.5, §10.6 | `E2`, `G1`, `S6`, `U5` |
-| C5 | Trade deals move resources between two markets with no stated transport, while §2.2 requires a stated reason wherever a physical consequence becomes a counter (`GD-22`). | §8.8, §2.2 | `E5` |
-| C6 | A tower's housing is a number in the population cap, and other rules place units inside towers (`GD-19`). | §4.4, §5.1, §13.11 | `S2` |
-| C7 | The order of §20 cannot be built as written (Part 1.1, consequence 4). Part 3 replaces the order; `PP0-10` asks whether §20 becomes a pointer to this plan. | §20 | `PP0-10` |
-| C8 | §21 and §20 place the choice of the water rule in Phase 4 and the choice of the network library in Phase 12. Decisions 5 and 7 of Part 0 move both into pre-production (Part 7). | §20, §21 | `W2`, `N3` |
-| C9 | §19.7 requires the three-system determinism check on every change; its cost on a private repository is about $500 per month (`Q-05`). | §19.7 | `Q-05` |
-| C10 | §19.2 pins engine versions "at the start"; newer versions exist (`Q-03`). | §19.2 | `Q-03` |
-| — | The other design gaps `GD-01` to `GD-29` of Part 1.2.1. | | The file in the "Gaps and §21 items answered" column of Part 4 |
+| Question | Subject | File |
+|---|---|---|
+| `Q-GEN-018` | When the first hit of an attack lands | `U4` |
+| `Q-GEN-019` | Whether a player with two time towers is eliminated when an enemy builds on the ruins of one | `S5` |
+| `Q-GEN-020` | What becomes rubble where a destroyed structure stood on a surface that is not soil | `S4` |
+| `Q-GEN-021` | Whether a wall segment has one count of hit points for its whole length | `S4` |
+| `Q-GEN-022` | How two players agree a trade deal | `E5` |
+| `GD-06` | Cost, construction time and footprint of each building type | `S1` |
+| `GD-07` | Cost and duration of each research item | `P2` |
+| `GD-09` | How fast a worker gathers food and timber | `E1` |
+| `GD-20` | Which cells a wall segment at an angle occupies | `S3` |
+| §21, design decisions | The seven entries of Part 7.1 | The file or task that Part 7.1 gives |
+| §23, entries without a value | 59 entries of `spec/params.toml` have no value yet | The file that first uses each entry proposes a provisional value |
 
 ---
 
