@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records; that correction has not yet been reviewed (task `PP1-00c`). Source: `GDD.md`.
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`.
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -10,11 +10,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Short forms.** Where the GDD defines a full name and then writes a short form, the full name holds the definition, and every short form has an entry that points to it. A form that differs only in capital letters, such as "time crystal" for "Time Crystal", has no separate entry.
 
-**Terms without a definition.** Terms that the GDD uses and does not define have no entry; they are listed in "Terms used without definition". The exceptions are terms about which the GDD states enough to restate ("control group", "enemy", "launch tower", "player", "rated height", "time-worm window"); each of these entries says that the GDD gives no defining sentence.
+**Terms without a definition.** Terms that the GDD uses and does not define have no entry; they are listed in "Terms used without definition". The exceptions are terms about which the GDD states enough to restate ("control group", "launch tower", "player", "rated height", "time-worm window"); each of these entries says that the GDD gives no defining sentence.
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 545 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 550 entries.
 
 ## Entries
 
@@ -34,13 +34,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **altitude segment** — One period T of flight at one altitude. The number of segments N_H is one for each level from one above the launch tower's top down to one above the ground beneath the glider. Short form: "segment". (§13.2)
 
-**Annihilation** — The victory condition that eliminates a player whose every unit and building has been destroyed. (§5.8)
+**Annihilation** — The victory condition under which a player is eliminated only when every one of its units and buildings has been destroyed, or when it surrenders. A time tower built on ruins and the countdown do not eliminate. The rule is written for the recommended option of `Q-GEN-033`. (§5.8)
 
 **art direction** — Stylized 3D with restrained cel shading and simplified, highly readable units. (§18.1)
 
 **attack alert** — A sound that plays when a player enters the under-attack state. It plays only for the attacked player and does not repeat while attacks continue. (§18.8)
 
 **attack-move** — An order. A unit on an attack-move order picks its targets by the rule of soldier behaviour without orders. The GDD lists the order and does not state how the unit moves. (§10.11, §18.10)
+
+**attack (of a soldier)** — What one soldier adds to the fighting of its unit. A single has one attack of its type. When soldiers merge, hit points and attacks add up: the unit keeps the attack of each soldier, and each attack deals its own hits. The GDD gives no sentence that defines the word. (§10.2, §10.3)
 
 **attack round** — One hit of each of a unit's attacks. (§10.3)
 
@@ -90,13 +92,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **B_max** — The most timber one cell can hold. Its value is open. (§8.4)
 
-**breach** — The opening that a destroyed wall segment leaves, one unit wide. Its size m is the number of soldiers in the largest siege brute that damaged the segment, and it limits which units pass and at what speed. A breach opens the closed ring the segment belonged to. (§5.7, §5.8)
+**breach** — The opening that a destroyed cell of a wall leaves, one unit wide: the cell whose hit points reached 0 (`Q-GEN-021`). Its size m is the number of soldiers in the largest siege brute that damaged the destroyed cell, and it limits which units pass and at what speed. A breach opens the closed ring the wall belonged to. (§5.7, §5.8)
 
 **breach mode** — The mode in which a balanced siege brute attacks an enemy wall segment instead of converting into a ladder. See **ladder mode**. (§5.6)
 
-**breach size** — The number m of soldiers in the largest siege brute that damaged the destroyed segment. A unit of n soldiers passes the breach at normal speed if n ≤ m, at the ducking speed v_0 e^(−k) if n = m + k with k = 1 or 2, and is blocked if n ≥ m + 3. Symbol m. (§5.7)
+**breach size** — The number m of soldiers in the largest siege brute that damaged the destroyed cell of the wall. A unit of n soldiers passes the breach at normal speed if n ≤ m, at the ducking speed v_0 e^(−k) if n = m + k with k = 1 or 2, and is blocked if n ≥ m + 3. Symbol m. (§5.7)
 
-**breaking a deal** — Destroying the other side's trade carrier during an agreed trade. The player who destroyed it then pays the nonplayer market 1.5 times its shared prices when buying, and the player who lost it pays half (provisional), for 10 minutes of match clock. Damage that does not destroy the carrier changes nothing. (§8.8)
+**breaking a deal** — Destroying the other side's trade carrier during an agreed trade. The player who destroyed it then pays the nonplayer market 1.5 times its shared prices when buying, and the player who lost it pays half (provisional), for 10 minutes of match clock. Only a party to the deal sets these factors; a third player who destroys a carrier changes no prices (`Q-GEN-029`). Damage that does not destroy the carrier changes nothing. (§8.8)
 
 **breaking a ladder** — Defenders break a ladder by killing the brute. The ladder has its brute's hit points and cannot attack, and towers deal it only 10% damage. A unit on a broken ladder falls and takes fall damage. (§5.6)
 
@@ -118,7 +120,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **capture** — An enemy who builds both a city center and a time tower inside the walls of a player who has neither takes control of all that player's remaining buildings and infrastructure. (§5.8)
 
-**carrying** — A worker carrying one load the whole way along a route. At 2 cells/s, carrying moves N/L loads per second for N workers on a route of L cells. (§6.2)
+**carrier** — Short form of **trade carrier**. (§8.8)
+
+**carrying** — A worker moving one load at a time along a route. At 2 cells/s, carrying moves N/L loads per second for N workers on a route of L cells. (§6.2)
 
 **cell** — A square column of the map, split into the 15 levels. A level's height is 1/φ, about 0.618, of a cell's width (provisional): a level is about 1.4 m tall and a cell about 2.27 m wide. (§3.2)
 
@@ -154,7 +158,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **collapse by explosives** — A spy charge blows out cubes of ground, which count as open cubes under the rule of collapse by undermining. A charge that breaks the last supporting column brings the structure down at once. (§6.5)
 
-**collapse by undermining** — A structure stands while at least one column of its support zone supports it. When the last supporting column breaks, the structure collapses at once. In each column of the support zone the solid cubes above the open cubes drop into them. An ordinary building, wall segment, gate or sluice that collapses is destroyed and leaves rubble; a tower sinks. (§6.5)
+**collapse by undermining** — A structure stands while at least one column of its support zone supports it. When the last supporting column breaks, the structure collapses at once. In each column of the support zone the solid cubes above the open cubes drop into them. An ordinary building, wall cell, gate or sluice that collapses is destroyed and leaves rubble; a tower sinks. For a wall, support is counted for each cell of the wall (`Q-GEN-023`). (§6.5)
 
 **colour wheel** — The order red, yellow, green, cyan, blue, magenta, on which each colour beats the colour one third of the wheel behind it. (§18.2)
 
@@ -194,7 +198,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **count** — The record of enemy soldier units a player has seen, each counted once under its composition the first time it enters the player's sight. Also written "intelligence count". (§10.7)
 
-**countdown** — The 5 minutes (provisional) that start when a player has no city center and no time tower. If the player has not completed a new city center when it ends, the player is eliminated. It runs on game time and is part of the reversible state. (§5.8)
+**countdown** — The 5 minutes (provisional) that start when a player has no city center and no time tower. At the start of a match the countdown starts only when the player's starting glider has landed (`Q-GEN-032`). If the player has not completed a new city center when it ends, the player is eliminated; completing a city center or a time tower stops it. It runs on game time and is part of the reversible state. (§5.8)
 
 **counter-conversion** — The owner converting a converted building back. (§12.5)
 
@@ -266,6 +270,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **drainage channel** — A channel dug to lower ground as a countermeasure against flooding. (§7.6)
 
+**drained channel** — A trench or bed that held water and has drained. It is not navigable, and its mud makes it temporarily worse than ordinary land for movement. (§7.2, §7.5)
+
 **draining** — Removing the water from a channel, which an enemy can do. Every surface cell that was full of water and drains becomes mud. (§7.5)
 
 **drawing tool** — An interface tool with which long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by cell. (§18.9)
@@ -288,11 +294,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **eliminated player's building** — A building of an eliminated player. It stays standing as a neutral structure that no player controls; any player can recycle it or convert it with a spy. (§5.8)
 
-**elimination** — The removal of a player from the match. A player is eliminated when an enemy builds a time tower on the ruins of its time tower; when it has no time tower and every one of its units and buildings has been destroyed; when its countdown ends; or when it surrenders. (§5.8)
+**elimination** — The removal of a player from the match. A player is eliminated when an enemy builds a time tower on the ruins of its time tower and it then has no time tower standing (`Q-GEN-019`); when it has no time tower and every one of its units and buildings has been destroyed; when its countdown ends; or when it surrenders. (§5.8)
 
 **embedding program** — The program that embeds the simulation library. It supplies the allocator, runs the jobs, and chooses the thread count. (§19.3, §19.4)
 
-**enemy** — A player who is not the player concerned and not a teammate of it, or a unit or structure of such a player. The GDD gives no sentence that defines the word; this reading follows from the rule on teams. (§5.8)
+**enemy** — Of a player: every player who is not on its team, and every unit or structure of such a player. A teammate is not an enemy. (§5.8)
 
 **enemy control** — A switch the spy's owner sets for each spy. On: the enemy can select the spy and give it worker orders, and the owner cannot. Off: the owner controls the spy. (§12.2)
 
@@ -346,7 +352,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **floating** — Units and workers float in water and move through it at the water speed. The only wagons and boats are trade carriers; no unit is ever loaded into anything. (§7.3)
 
-**flooded building** — A building, underground or on the surface, that water covers completely. It loses 50% of its maximum hit points once per flooding (provisional) and stops working, and it works again only after the water is drained and the building repaired. Water that does not rise over the building's top does it no harm. (§6.6, §7.6)
+**flooded building** — A building, underground or on the surface, that water covers completely: the water stands as deep as the building's height in levels. It loses 50% of its maximum hit points once per flooding (provisional) and stops working, and it works again only after the water is drained and the building repaired. The rule holds for every building type, towers, walls and gates included (`Q-GEN-038`). Water that does not rise over the building's top does it no harm. (§6.6, §7.6)
 
 **flooded cell** — A cell filled with water. A unit in it floats and moves at water speed. (§7.6)
 
@@ -428,9 +434,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **heading** — One of the four directions, at right angles to each other, in which a glider flies. Each 90° turn costs one level of altitude. (§13.9)
 
-**healing** — The removal of damage from a unit, by a hospital or by a spy as field medic. A unit heals to full hit points in 90% of the time it takes to produce a new unit of the same composition. (§10.9)
+**healing** — The removal of damage from a unit, by a hospital or by a spy as field medic. A unit heals to full hit points in 90% of the time it takes to recruit or produce a new unit of the same composition. (§10.9)
 
-**healing time** — The time in which a unit heals from any damage to full hit points: 90% of the time it takes to produce a new unit of the same composition. (§10.9)
+**healing time** — The time in which a unit heals from any damage to full hit points: 90% of the time it takes to recruit or produce a new unit of the same composition. (§10.9)
 
 **held water** — The water a closed sluice holds on its upstream side. It remains part of the finite volume. (§7.8)
 
@@ -440,7 +446,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **hill speed** — The speed of a unit on a slope: 1/φ of its flat speed, about 61.8%, going uphill, and φ times, about 161.8%, going downhill (provisional). Units walk up ramps at hill speed. Ladders have their own speed; see **ladder climbing speed**. (§10.5, §6.4)
 
-**hit** — One delivery of damage. Each attack of a unit deals one hit every t_hit seconds, of damage per second times t_hit, before resistance. A hit lands at the moment it is dealt and cannot miss. Hits that two units deal each other in the same tick both land. (§10.2)
+**hit** — One delivery of damage. Each attack of a unit deals one hit every t_hit seconds, of damage per second times t_hit, before resistance; with t_hit = 1 s (provisional), one hit of 10 damage every second. A hit lands at the moment it is dealt and cannot miss. Hits that two units deal each other in the same tick both land. (§10.2)
 
 **hit points** — The damage a unit or structure can take before it dies or falls. (§10.1)
 
@@ -456,9 +462,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **housed unit** — A worker or soldier in the lower levels of a tower. A tower holds there at most as many soldiers and workers as its housing, H + 1; a combined unit counts as its number of soldiers. (§10.4, §4.4)
 
-**housing** — The population cap that towers and city centers provide. Each tower houses its height plus one: P_tower = H + 1. (§4.4, §9.2)
+**housing** — The population that one tower or one city center houses. A tower houses its height plus one: P_tower = H + 1. The population a city center houses is open. (§4.4, §5.8)
 
 **hydraulic head** — H = z + p/(ρg), where z is elevation, p is pressure, ρ is water density, and g is gravitational acceleration. Water flows from higher hydraulic head toward lower hydraulic head. (§7.1)
+
+**idle** — Of a worker: having no job and not walking to one. The switch order sends an idle worker first. (§9.4)
 
 **idle time after construction** — The time a worker that finishes a construction job and has no other construction job waits before it takes work from the priority list. It is open. (§9.4)
 
@@ -488,7 +496,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **irrigation** — A forestry research item that multiplies G by 1.3. It acts only on cells beside water. (§8.4)
 
-**job** — An independent part of a tick's work, which reads the state of the previous tick and writes only its own region. (§19.3, §19.4)
+**job (of a tick)** — An independent part of a tick's work, which reads the state of the previous tick and writes only its own region. The GDD also writes "job" for a piece of work of a worker (§9.4); see "One word for two concepts". (§19.3, §19.4)
 
 **key layout** — The assignment of keys. Every key is rebindable. The number keys are taken by level views, so F1 to F8 select control groups 1 to 8 and Ctrl with F1 to F8 assigns them (provisional). (§18.5)
 
@@ -518,7 +526,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **launchpad top** — A top built onto a tower that lets the tower build, store, and launch gliders. (§13.6)
 
-**ledger** — The part of the world state that a rewind must not undo: the crystal expenditure ledger, each player's rewind seconds used, the match clock, and the time-worm window. It is stored apart from the reversible state and only moves forward. (§15.3, §19.5)
+**ledger** — The part of the world state that a rewind must not undo: the crystal expenditure ledger, each player's rewind seconds used, the pauses each player has used (`Q-GEN-037`), the match clock, and the time-worm window. It is stored apart from the reversible state and only moves forward. (§15.3, §19.5)
 
 **leftover soldier** — A soldier of a unit outside its complete Melee-Magic-Ranged sets. Against structures a leftover soldier of a siege brute deals the ordinary 25%. In the symbol shape, m' = m − k, g' = g − k, and r' = r − k are the soldiers left over. (§5.7, §18.2)
 
@@ -532,7 +540,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **load** — What a worker carries in one trip: one cube of dug soil, or one load of a resource. A mined cube yields one load, and food and timber are carried in loads of the same size. The size of a load in resource units is open. (§6.2)
 
-**lode** — The underground body of time crystal below a time crystal outcropping. It runs downward and grows larger at each deeper level, by the deposit rule. (§15.5)
+**lode** — The underground body of time crystal below a time crystal outcropping. It runs downward and grows larger at each deeper level, by the deposit rule. Stone and metal outcroppings sit on no lode (`Q-GEN-030`). (§15.5)
 
 **lumber mill** — The timber building. It cuts and stores timber up to its storage maximum, and its workers plant trees on the empty cells nearest the mill. (§8.4)
 
@@ -544,7 +552,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **managed production** — Farming, tree planting, and the other managed ways of producing resources. They are research items that unlock their capabilities and buildings. (§8.1)
 
-**map generation** — The making of a map by the map generator, as a symmetric map or as a balanced map. Every generated map has a number, and the generator makes the same map again from that number. (§3.2)
+**map generation** — The making of a map by the map generator, as a symmetric map or as a balanced map. The generator places the stone that sets the population target. Every generated map has a number, and the generator makes the same map again from that number (`Q-GEN-036`). (§3.2)
 
 **map size** — The map's width and height in cells, set independently in steps of one cell at match setup or by the map generator. The smallest map is 128 cells on each side (provisional); the largest size is open. (§3.2)
 
@@ -606,7 +614,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **mutant hit** — A mutant's strike on a structure that stands in its path. Each hit removes 1/3 of the structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. The rate of hits is open. (§10.10, §21)
 
-**mutant speed** — 50% of normal walking speed on every terrain. No terrain stops a mutant: it walks over ground, swims through water, and climbs cliffs and walls. (§10.10)
+**mutant speed** — 50% of normal walking speed on every terrain. No terrain stops a mutant: it walks over ground, swims through water, and climbs cliffs and walls. This is the one place where the GDD still writes "swims". (§10.10)
 
 **natural recovery** — Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn restores it. (§8.2)
 
@@ -664,7 +672,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **path (of a mutant)** — The route a mutant takes. It walks in a straight line to the maker's nearest city center, destroys it, and eats the crystals stored there, then goes to the next nearest until the maker has none left. It then walks to the nearest of the maker's time towers, its prime target, destroys it, and eats the time crystals stored there; if the maker has another time tower, it goes on to the next nearest. If the maker has no time tower at all, it walks to the nearest enemy time tower instead. (§10.10)
 
-**pause** — A stop of the match that a player calls. In a match with more than one human player, each player may pause 3 times, for up to 60 s each (provisional), and any player can resume. The match clock does not run during a pause. (§5.8, §15.8)
+**pause** — A stop of the match that a player calls. In a match with more than one human player, each player may pause 3 times, for up to 60 s each (provisional), and any player can resume. The match clock does not run during a pause. The pauses a player has used are kept in the ledger (`Q-GEN-037`). (§5.8, §15.8, §19.5)
 
 **permaculture** — The farming method with yield factor 0.6 and yield capped at 2 Y_max. Fertility rises 2% per minute. It is one of the two ways, with slash and burn, to restore depleted land. (§8.2, §8.4)
 
@@ -700,7 +708,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **priority list** — The order of priority that the player sets among kinds of work: building, digging, and each resource. (§9.4)
 
-**produce** — Same concept as "recruit", the chosen word, where the GDD writes it for workers, soldiers, and spies: each base production building produces its associated unit type. The GDD does not define "recruit", so it has no entry; it is listed in "Terms used without definition". (§11.1)
+**produce** — Same concept as "recruit", the chosen word, where the GDD writes it for soldiers: each base production building is a barracks and produces the soldiers of its type. The GDD does not define "recruit", so it has no entry; it is listed in "Terms used without definition". (§11.1)
 
 **production building** — A building of the production architecture: the Melee, Ranged, and Magic production buildings, the combining center, and the university. (§11.1)
 
@@ -783,6 +791,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **rounding** — The second step of the symbol shape: the leftover Magic share moves the outline toward a circle. (§18.2)
 
 **rubble** — A soil cube that is drawn as rubble and records the stone and metal of a destroyed structure that stood there. It adds no volume. A recycle order recovers the fraction q of the record, and the cube turns back into plain soil; a dig order moves the cube as plain soil, and its record is lost. (§6.3, §8.7)
+
+**ruins (of a time tower)** — The cells a destroyed time tower stood on. They stay its ruins whether or not their rubble has been recycled, dug away or built on, and they hold the crystals of the destroyed time tower (`Q-GEN-024`). (§5.8, §15.7)
 
 **rule for any two units of equal size** — Add up the damage each unit deals per attack round after the enemy unit's stacked resistance. The unit with the higher total wins, because both have equal hit points. (§10.3)
 
@@ -870,7 +880,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **splitting** — Dividing a unit into any smaller units made of its soldiers. It takes a quarter of the time of merging the same unit in the field (provisional) and costs nothing. (§10.8)
 
-**spy** — A specialized infiltration unit, recruited at the university. The enemy sees a spy as one of the enemy's own workers. A spy has 100 hit points, takes 50% of the damage of every attack except attacks by spies, and attacks only spies (provisional). (§12.1, §12.2)
+**spy** — A specialized infiltration unit, recruited at the university. The enemy sees a spy as one of the enemy's own workers. A spy has 100 hit points, takes 50% of all damage, from attacks, flooding and falls alike, except damage dealt by spies, and attacks only spies (provisional). A spy costs food only, plus one time crystal for each researched ability; its food cost and its recruiting time are values of their own and are open (`Q-GEN-040`). (§12.1, §12.2)
 
 **spy ability** — Cloaking, phasing, or stasis bombs. Each is researched, in that order. Each new spy costs one time crystal for each researched ability and holds those crystals: a spy holding 1 crystal can cloak, 2 can also phase, and 3 can also set stasis bombs. A player with no time tower has no supply, so its spies cannot use these abilities. (§12.2)
 
@@ -890,7 +900,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **standard library** — The part of Rust that calls the operating system for files, threads, clocks and networking. `crates/sim` is written without it. (§19.3)
 
-**Standard (victory condition)** — The victory condition in which a player is eliminated when an enemy builds a time tower on the ruins of that player's time tower. (§5.8)
+**Standard (victory condition)** — The victory condition in which a player is eliminated when an enemy builds a time tower on the ruins of that player's time tower and the player then has no time tower standing (`Q-GEN-019`); when it has no time tower and all its units and buildings are destroyed; when its countdown ends; or when it surrenders. (§5.8)
 
 **start** — How a match begins: each player starts with 3 workers and nothing else. They arrive together on one glider that enters from outside the map at altitude +14 (provisional), at the player's entry point; the player lands it, and the workers build the first city center there at no cost. (§5.8)
 
@@ -906,17 +916,17 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **structural state** — One of five states of a structure: Stable, Compromised, Critical, Collapsing, Destroyed. The state is shown only and follows the structure's hit points: Stable above 2/3 of its maximum, Compromised from 1/3 to 2/3, Critical below 1/3 (provisional limits). Lost support never changes the state. (§6.5)
 
-**structure** — A tower, wall, or gate; sluices and pumps are also structures. A structure has hit points and moves through the structural states as it takes damage. (§5.7, §7.8, §7.9)
+**structure** — A tower, a wall, a gate or any other building; sluices and pumps are also structures. A structure has hit points and moves through the structural states as it takes damage. (§5.7, §7.8, §7.9)
 
 **structure height** — The height of a structure. A tower's height is measured from its foundation, and a wall has its own geometry and height. It is a separate property from terrain elevation, and it has no maximum, so structures occupy heights above +7. The GDD also writes "building height". (§3.1, §3.4)
 
-**structure hit points** — The hit points of a structure, which rise with its height. A wall segment has 1,400 per level, provisional; those of towers, gates, and other buildings are open, and those of sluices are stated in §7.8, where they are open. (§5.7, §7.8)
+**structure hit points** — The hit points of a structure, which rise with its height. A wall has 1,400 per level, provisional, counted for each cell of the wall (`Q-GEN-021`); those of towers, gates, and other buildings are open, and those of sluices are stated in §7.8, where they are open. (§5.7, §7.8)
 
 **subterranean building** — A research item that allows ordinary buildings in excavated space. (§11.3, §6.6)
 
 **support column** — A column of the support zone in which every cube from the bottom of the roof down to level −7 is solid: soil, stone, metal ore, time crystal, or part of a structure. One open cube anywhere below the roof breaks the column. (§6.5)
 
-**support zone** — The cells of a structure's footprint and every cell next to the footprint, diagonals included: a ring one cell wide all around it (provisional). (§6.5)
+**support zone** — The cells of a structure's footprint and every cell next to the footprint, diagonals included: a ring one cell wide all around it (provisional). A gate has its own support zone. For a wall, the support zone of each wall cell is that cell and the 8 cells around it (`Q-GEN-023`). (§6.5)
 
 **surface condition** — A property of each surface cell: ordinary, farmland, or mud. (§3.2)
 
@@ -926,7 +936,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **survival time** — The time a brute survives under fire from two towers: T_s = H_b / (2 t D_g (1 − r)^k), where H_b is the brute's hit points, t = 0.1 is the tower damage fraction, D_g is the damage per second of one tower's garrison, r = 0.33, and k is the number of brute soldiers resisting the garrison's damage type. Three brutes breach a segment within that time if the segment's hit points are at most 3 D_b T_s, where D_b is one brute's damage per second against structures. Symbol T_s. (§5.7)
 
-**switch order** — One order of the player that sends one worker to the kind of work at the top of the priority list: an idle worker if there is any, otherwise the worker that delivered the least in the last 60 s (provisional). (§9.4)
+**switch order** — One order of the player that sends one worker to the kind of work at the top of the priority list: an idle worker if there is any, otherwise, among the workers that gather or farm, the one that delivered the least in the last 60 s (provisional; `Q-GEN-026`). (§9.4)
 
 **symbol** — Short form of **type symbol**. (§18.2)
 
@@ -940,7 +950,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **take the tower** — The action of a unit that has landed on an enemy tower: it fights the tower's garrison and, if it wins, controls the tower until the enemy retakes it. (§13.11)
 
-**team** — A group of players that match setup puts together. Teammates share sight, cannot harm each other, pass each other on wall tops, in breaches and on open ground, and win together. Each keeps its own zone of control, economy and time crystals. (§5.8)
+**team** — A group of players that match setup puts together. Teammates share sight, cannot harm each other, pass each other on wall tops, in breaches and on open ground, and win together. Each keeps its own zone of control, economy and time crystals, and a teammate cannot build in another teammate's zone of control (`Q-GEN-031`). (§5.8)
 
 **teammate** — A player of the same team. (§5.8)
 
@@ -952,7 +962,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **terrain elevation** — The level of the terrain surface at a cell, bounded to −7 through +7. It is a separate property from structure height. Symbol Z. (§3.1, §3.4)
 
-**t_hit** — The time between two hits of one attack. It is the same for every unit and is open; the first tests use 1 s. (§10.2)
+**t_hit** — The time between two hits of one attack: 1 s (provisional), the same for every unit. Testing tunes it. (§10.2)
 
 **tick** — One fixed step of the simulation, 20 per second of game time (provisional). (§19.4)
 
@@ -964,7 +974,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Time Crystal** — A special resource. One Time Crystal provides one second of rewind. The GDD also writes "time crystal"; short form: "crystal". (§15.1)
 
-**time tower** — The building that stores a player's time crystals and anchors the zone of control together with city centers. A player may build one on clear ground only while it has none, and may build one on the ruins of an enemy's time tower whatever time towers it already has, so a player can hold more than one. A player with none cannot request a rewind. (§15.7, §5.8)
+**time tower** — The building that stores a player's time crystals and anchors the zone of control together with city centers. A player may build one on clear ground only while it has none, may build one on the ruins of an enemy's time tower whatever time towers it already has, and may rebuild one on the ruins of its own (`Q-GEN-034`), so a player can hold more than one. A player with none cannot request a rewind. (§15.7, §5.8)
 
 **time worm** — Time worms come out of a wormhole when the timeline tears, and move at random across the map; every cell a worm touches gets a portal. They open when the rewinds made within the last 10 minutes of the match add up to more than 5 minutes. (§15.8)
 
@@ -1004,7 +1014,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **tower's weapon** — The attacks of the unit in the tower's top position, with that unit's damage types and damage, fired at the tower's range. (§4.5)
 
-**trade carrier** — What carries the goods of a trade deal: a wagon on land and a boat on water. Each market sends one toward the other market; the two meet about halfway, swap goods, and return. A carrier can be attacked, and a destroyed carrier drops its load where it stood. No player gives a carrier orders, so it is not a unit. Short form: "carrier". (§8.8)
+**trade carrier** — What carries the goods of a trade deal: a wagon on land and a boat on water. Each market sends one toward the other market; the two meet about halfway, swap goods, and return. A carrier moves at unit speed on land and at water speed on water (`Q-GEN-027`); its hit points and capacity are open. A carrier can be attacked, but only on an attack order (`Q-GEN-028`), and a destroyed carrier drops its load where it stood. No player gives a carrier orders, so it is not a unit. Short form: "carrier". (§8.8)
 
 **trade deal** — Any exchange of resources that two players who each have a market both agree to. It has no slippage. Its goods travel by trade carriers, and the deal is complete when both carriers are back. (§8.8)
 
@@ -1060,7 +1070,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **wall cost** — The cost of a wall of height H: C_wall(H) = β C_tower(H), where 0 < β < 1. The value of β is open. (§5.2)
 
-**wall hit points** — A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. When soldier damage changes, wall hit points per level change in the same proportion. (§5.7)
+**wall hit points** — A wall has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. The hit points are counted for each cell of the wall, whatever the length of its segment (`Q-GEN-021`). When soldier damage changes, wall hit points per level change in the same proportion. (§5.7)
 
 **wall segment** — One wall between two nodes. Its height is chosen per segment, independent of the towers or gates at its ends. Short form: "segment". (§5.1, §5.2)
 
@@ -1126,12 +1136,12 @@ Until 2026-12-09 the GDD used two or more words for each of these concepts. The 
 | channel | water channel | |
 | range | attack range | |
 | tower range | weapon range | "tower's weapon" is a different term with its own entry |
-| merging | combining (as a verb for units) | the building keeps the name combining center |
+| merging | combining (as a verb for units) | the building keeps the name combining center; "combined unit" is the chosen word for the result; two or three spies "combine" into a combo spy (§12.1) |
 | combined unit | merged unit | |
 | mixed dual | hybrid | |
 | hill speed | hill-climbing speed | |
 | map state | map knowledge | |
-| barracks | | "base production building", once, in §11.1 |
+| barracks | | "base production building", once, in §11.1: "Each base production building is a barracks and produces the soldiers of its type." |
 | tech tree | research tree | |
 | building conversion | building appropriation, take over | |
 | launchpad top | glider launchpad top, launch platform | |
@@ -1153,26 +1163,28 @@ Until 2026-12-09 the GDD used two or more words for each of these concepts. The 
 
 The group "counter (rewind): counter-rewind, cancel" of the first version no longer exists: the rule was removed (answer TR-02).
 
-Terms that the changes of 2026-12-09 removed from the GDD, with the term that replaces each, if any: spoil (dug soil), spoil site (pile site), human chain (none), swimming and swimming speed (movement at water speed), cavity and cavity span (support column), support model (support zone, roof, support column), deep foundation (none), rewind pause (none), counter of a rewind (rewind allowance), reference values of a soldier (hit points and damage of §10.2), spacing of units and the symbols w and d (none), map's base ground level (the ground looked at, §10.6), structure weight (none), projectile (hit).
+Terms that the changes of 2026-12-09 removed from the GDD, with the term that replaces each, if any: spoil (dug soil), spoil site (pile site), human chain (none; §21 still names it, as an open design decision), swimming and swimming speed (movement at water speed; "swims" remains for mutants, §10.10), cavity and cavity span (support column), support model (support zone, roof, support column), deep foundation (none), rewind pause (none), counter of a rewind (rewind allowance), reference values of a soldier (hit points and damage of §10.2), spacing of units and the symbols w and d (none), map's base ground level (the ground looked at, §10.6), structure weight (none), projectile (hit).
 
 ### Short forms
 
-The GDD defines the full name and then writes a short form. The full name holds the definition, and each short form has an entry that points to it. The short form is used more often than the full name in most cases; the counts show where it is not. The counts were taken from the GDD of 2026-12-08 and have not been taken again.
+The GDD defines the full name and then writes a short form. The full name holds the definition, and each short form has an entry that points to it. The short form is used more often than the full name in most cases; the counts show where it is not. The counts were taken from `GDD.md` on 2026-12-09, after the corrections of task `PP1-00d`, in any letter case; "in all" counts every occurrence of the word, the full name included.
 
 | Full name | Short form | Counts | Section |
 |---|---|---|---|
-| siege brute | brute | "siege brute" 35; "brute" 110 in all | §5.6, §5.7 |
-| sluice gate | sluice | "sluice gate" 14; "sluice" 28 in all | §7.8 |
-| Time Crystal | time crystal, crystal | "time crystal" in either letter case 30; "crystal" 112 in all | §15.1 |
-| zone of control | zone | "zone of control" 14 | §5.8 |
-| wall segment | segment | "segment" 45 in all, which includes altitude segments | §5.1 |
+| siege brute | brute | "siege brute" 36; "brute" 117 in all | §5.6, §5.7 |
+| sluice gate | sluice | "sluice gate" 14; "sluice" 32 in all | §7.8 |
+| Time Crystal | time crystal, crystal | "time crystal" in either letter case 38; "crystal" 116 in all | §15.1 |
+| zone of control | zone | "zone of control" 22 | §5.8 |
+| wall segment | segment | "segment" 48 in all, which includes altitude segments | §5.1 |
 | altitude segment | segment | see above | §13.2 |
-| sight radius | sight | "sight radius" 9 | §10.6 |
+| sight radius | sight | "sight radius" 12, with "sight radii" | §10.6 |
 | type symbol | torso symbol, symbol | "type symbol" 1; "torso symbol" 4; "symbol" 20 in all | §18.2 |
-| charge | spy charge | "charge" 14 in all; "spy charge" 2 | §6.5, §12.4 |
+| charge | spy charge | "charge" 18 in all; "spy charge" 3 | §6.5, §12.4 |
 | count | intelligence count | "intelligence count" 6 | §10.7, §15.2 |
-| reversible state | reversible world state | "reversible state" 7; "reversible world state" 3 | §15.2, §19.5 |
-| base unit type | base type, type | "base unit type" 4; "base type" 4 | §10.1, §10.2 |
+| reversible state | reversible world state | "reversible state" 8; "reversible world state" 3 | §15.2, §19.5 |
+| base unit type | base type, type | "base unit type" 4; "base type" 5 | §10.1, §10.2 |
+| rewind allowance | allowance | "rewind allowance" 3; "allowance" 10 in all | §15.4 |
+| trade carrier | carrier | "trade carrier" 14; "carrier" 24 in all | §8.8 |
 | complete Melee-Magic-Ranged set | complete set | 4 and 3 | §5.7, §10.8, §18.2 |
 
 ### One word for two concepts
@@ -1180,6 +1192,7 @@ The GDD defines the full name and then writes a short form. The full name holds 
 These words each name two different things in the GDD. The entries above separate them with a word in brackets.
 
 - **counter**: a unit that defeats another unit (§10.3). §8.8 also writes "counter" for the higher prices that follow a broken deal, in the sense of §2.2.
+- **job**: an independent part of a tick's work (§19.3, §19.4), and a piece of work of a worker (§9.4). The entry is "job (of a tick)"; "job (of a worker)" is in "Terms used without definition".
 - **mine**: the metal building (§8.6), and a spy charge set as a timed mine or a proximity mine (§12.4).
 - **segment**: a wall segment (§5.1), and an altitude segment of a glider flight (§13.2).
 - **stack**: brutes stacked as a ladder (§5.6), and the university on the combining center (§11.2). The GDD also writes that resistance "stacks" (§10.2).
@@ -1203,28 +1216,30 @@ The GDD uses each of these terms as a fixed concept and gives no sentence that d
 
 | Term | Sections that use it | Note |
 |---|---|---|
-| soldier unit | §10.6, §18.2 | |
-| foundation | §3.3, §3.4, §5.3, §6.5 | |
-| footprint | §3.3, §6.5 | |
+| soldier unit | §5.7, §7.6, §9.1, §10.1, §10.2, §10.6, §10.8, §10.10, §10.11, §11.2, §18.2, §19.7, §22, §23 | §10.1 states it as "a soldier unit of 1 to 6 soldiers". |
+| foundation | §2.2, §3.3, §3.4, §4.3, §6.1, §6.3, §13.2, §14.1, §18.5, §18.9, §20 | |
+| footprint | §3.3, §6.5, §21, §23 | |
 | earthworks | §3.3, §6.3, §7.2, §7.7, §16 | §16 lists "berms and ramps" as earthworks. |
 | berm | §6.3, §7.7, §16 | |
-| underground chamber | §3.1, §6.5, §16, §18.5 | |
-| tunnel mouth | §6.3, §18.5, §18.9 | |
+| underground chamber | §3.1, §16, §18.5 | §18.5 writes "chambers". |
+| tunnel mouth | §6.3, §18.5 | |
 | fog of war | §10.6 (title), §19.1, §20 | §10.6 defines the map state "fog". |
 | black map | §19.1, §20 | §10.6 defines the map state "black". |
 | base | §5.1, §7.7, §9.2, §12.2 | |
 | settlement | §7.2, §8.1, §9.2 | |
-| infrastructure | §1.1, §5.8, §16 (title) | |
+| infrastructure | §1.1, §1.2, §5.8, §9.1, §16 (title) | |
 | stream; spring; pond; reservoir | §7.1, §7.2, §7.7, §16 | §7.1 lists them as water sources and states how each gets water. |
 | bank; bank cell | §7.5, §7.8, §16 | |
-| carrying capacity | §7.3, §17.1 | |
+| carrying capacity | §7.3 | |
 | foraging | §8.1 | |
 | outcropping | §8.1, §15.5 | |
-| ruin; ruins | §5.8, §8.7, §15.7 | |
+| ruin; ruins | §5.8, §15.7, §16, §22 | The ruins of a time tower have an entry; §5.8 and §15.7 define them. §16 and §22 use the word for the same thing. |
+| trench; pit | §6.3, §7.2, §7.8, §18.9 | "pit" occurs in §6.3 only. |
+| job (of a worker) | §2.1, §6.3, §9.4, §21, §23 | §9.4 states how jobs are given out. The entry "job (of a tick)" is the other meaning. |
 | dismantled building | §8.6, §8.7 | |
 | scavenge; scrap | §8.7, §12.2, §13.5, §13.6 | |
 | counter army | §10.7, §22 | |
-| composition; make-up | §10.7, §10.9, §18.2 | |
+| composition; make-up | §1.1, §10.6, §10.7, §10.9, §18.2, §22 | |
 | research level | §12.5 | |
 | wormhole | §15.8 | |
 | worker queue | §18.9 | |
@@ -1234,8 +1249,8 @@ The GDD uses each of these terms as a fixed concept and gives no sentence that d
 | recruit; produce (of workers, soldiers, spies) | §4.4, §5.8, §9.3, §11.1, §12.1 | "produce" has an entry that points here. |
 | structural support | §3.2, §6.5 | §6.5 defines the support zone, the roof and the support column. |
 | Collapsing; Destroyed | §6.5 | §6.5 states the limits of Stable, Compromised and Critical, and says of these two only how they are shown. |
-| territory | §1.1, §1.2, §10.10 | Used in descriptions only; every rule writes "zone of control" (§5.8). |
-| map generator | §3.2, §9.2 | §3.2 states what a generated map must hold and not how the generator makes it. |
+| territory | §1.1, §1.2, §9.2, §10.3, §10.10, §22 | Used in descriptions only; every rule writes "zone of control" (§5.8). |
+| map generator | §3.2, §7.1 | §3.2 states what a generated map must hold and not how the generator makes it. |
 | patrol; stop; gather; move; enter; leave; rally point (orders) | §18.10 | §18.10 lists the orders and defines none of them; §10.11 states hold position and attack-move. |
 | low-performance computer | §9.2, §21 | The computer on which the population target is to be measured. |
 | notice (of a rewind) | §15.4 | |
@@ -1270,6 +1285,8 @@ Each row gives a symbol of a GDD formula, the quantity it stands for, the entry 
 | v_0 | normal speed | normal speed | §5.5 |
 | R_gate(G) | cost of a gate of height G | gate cost | §5.5 |
 | n | number of soldiers in a unit | size | §5.5 |
+| v | speed of a unit that ducks through a gate | ducking speed | §5.5 |
+| e | base of the natural logarithm, about 2.718 | ducking speed; recycling fraction | §5.5, §8.7 |
 | S(n) | height of a unit of n soldiers | unit height | §5.5 |
 | n_G | soldiers in the largest unit that passes a gate of height G at normal speed | n_G | §5.5 |
 | k | soldiers more than n_G, or more than the breach size | ducking speed; breach size | §5.5, §5.7 |
@@ -1295,6 +1312,7 @@ Each row gives a symbol of a GDD formula, the quantity it stands for, the entry 
 | Δh | difference between the upstream and downstream water levels | orifice equation | §7.8 |
 | F | fertility | fertility | §8.2 |
 | F_0 | fertility when a farming method starts | F_0 | §8.2 |
+| t | minutes under a farming method | F_0 | §8.2 |
 | Y | yield of a farm | yield | §8.2 |
 | Y_max | yield of a standard farm on fresh land | Y_max | §8.2 |
 | m | yield factor of a farming method | yield factor | §8.2 |
@@ -1309,7 +1327,11 @@ Each row gives a symbol of a GDD formula, the quantity it stands for, the entry 
 | S_0 | cubes of a deposit at the surface, 10 | S_0 | §8.5 |
 | d | depth of a deposit, at level −d | deposit size | §8.5 |
 | q | recycling fraction, 1 − 1/e | recycling fraction | §8.7 |
+| M_n, M_{n+1} | material left after n and after n + 1 recycling cycles | recycling fraction | §8.7 |
 | p_i | price of resource i at the nonplayer market | price | §8.8 |
+| x, y | units of the resource sold and units of the resource bought in one trade | price | §8.8 |
+| V | value of a trade | price | §8.8 |
+| p_A, p_B | prices of the resource sold and of the resource bought | price | §8.8 |
 | λ | rate at which nonplayer market prices move | λ | §8.8 |
 | r | resistance, 0.33 | resistance | §10.2 |
 | k | number of soldiers that resist a damage type | resistance | §10.2 |

@@ -9,7 +9,7 @@
 
 ## How to read this document
 
-**Rule language.** A sentence in the present tense or with "must" is a decided rule. "Open (§21)" marks something not yet decided; §21 lists every open item. "Provisional" marks a decided rule whose number may change in playtesting. A paragraph that starts "Consequence:" explains what a rule leads to and adds no rule of its own. "Real basis" paragraphs and numbered sources record where a number came from.
+**Rule language.** A sentence in the present tense or with "must" is a decided rule. "Open (§21)" marks something not yet decided; §21 lists every open item. "Provisional" marks a decided rule whose number may change in playtesting. A paragraph that starts "Consequence:" explains what a rule leads to and adds no rule of its own. "Real basis" paragraphs and numbered sources record where a number came from. A rule followed by a question identifier in brackets, such as (`Q-GEN-023`), is written for the recommended option of a question in `spec/questions.md` that the owner has not yet answered.
 
 **Section numbers are permanent.** A new section takes the next free number in its chapter, and the number of a removed section is not reused. Code, tests, and other documents cite rules by section number, so a citation stays correct as the document grows.
 
@@ -29,7 +29,7 @@
 | Population | §4.4, §5.8 city centers, §9, §12.1 spies |
 | Reversible state | §15.2, §15.3 ledger, §19.5 |
 | Units without orders, and orders | §9.4 workers, §10.11 soldiers, §18.10 list of orders |
-| Teams | §5.8, §5.1 passing, §10.5 passing, §10.6 shared sight |
+| Teams | §5.8, §5.1 passing, §5.7 breaches, §10.5 passing, §10.6 shared sight |
 
 ---
 
@@ -162,13 +162,12 @@ The simulation divides the world into cells: square columns of the map, each spl
 
 **Map size.** The map's width and height in cells are set independently, in steps of one cell, at match setup or by the map generator. A unit crosses a map at 2 cells/s (§10.5), so a map 200 cells wide takes 100 s to cross. The smallest map is 128 cells on each side (provisional). The largest size is open (§21): it is set by measured server speed and memory, since the server simulates every cube.
 
-**Map generation.** The map generator offers two kinds of map. On a symmetric map, every player's share of the map has the same terrain, wild sources and water. On a balanced map, the shares differ in shape, but each holds identical amounts of every resource, water included: the inflow of its springs and streams and the volume of its ponds and reservoirs (§7.1). A player's share is the cells closer to its entry point (§5.8, Start) than to any other player's. Every generated map has a number, and the generator makes the same map again from that number.
+**Map generation.** The map generator offers two kinds of map. On a symmetric map, every player's share of the map has the same terrain, wild sources and water. On a balanced map, the shares differ in shape, but each holds identical amounts of every resource, water included: the inflow of its springs and streams and the volume of its ponds and reservoirs (§7.1). A player's share is the cells closer to its entry point (§5.8, Start) than to any other player's. The generator places the stone that sets the population target (§9.2). Every generated map has a number, and the generator makes the same map again from that number (`Q-GEN-036`).
 
 Each cell holds, for each level:
 
 - Material: soil, stone, metal ore, time crystal, or open space (§6.2).
 - For a soil cube that is rubble: the stone and metal it records (§6.3).
-- Deposit size, for resource materials (§8.5).
 - Water: full or dry (§7.1).
 - Occupancy by a building, wall, or tunnel.
 - Each player's map state: black, fog, or visible (§10.6).
@@ -295,7 +294,7 @@ Each tower level houses one unit of population, and every tower adds one more:
 P_{\mathrm{tower}}=H+1
 \]
 
-where \(H\) is the tower's height in levels. A tower 7 levels tall raises the population cap by 8. Population counts one per soldier and one per worker (§9.2).
+where \(H\) is the tower's height in levels. A tower 7 levels tall raises the population cap by 8. Population counts one per soldier, one per worker and one per spy (§9.2).
 
 A player's population cap is the sum of the housing of its towers and city centers (§5.8, §9.2).
 
@@ -420,7 +419,7 @@ R_{\mathrm{gate}}(G)=C\left(e^{(G-H_0)/a}-1\right)
 
 Each additional level of opening height therefore costs more than the previous level.
 
-**Unit height.** A unit made of \(n\) combined soldiers (§10.3) has height:
+**Unit height.** A unit made of \(n\) merged soldiers (§10.3) has height:
 
 \[
 S(n)=1+\left\lfloor\frac{n}{3}\right\rfloor
@@ -445,7 +444,7 @@ v=v_0\,e^{-k}
 
 where \(v_0\) is the unit's normal speed and \(e\approx2.718\). One soldier over gives about 37% speed. Two soldiers over gives about 14% speed. Three soldiers over raises the unit's height above \(G\), so the unit is blocked.
 
-| Soldiers combined | Unit height \(S(n)\) | Size class | Gate 1 | Gate 2 | Gate 3 |
+| Soldiers merged | Unit height \(S(n)\) | Size class | Gate 1 | Gate 2 | Gate 3 |
 |---|---|---|---|---|---|
 | 1 | 1 | Full | Normal | Normal | Normal |
 | 2 | 1 | Interim | 37% speed | Normal | Normal |
@@ -458,7 +457,7 @@ The formula \(v_0e^{-k}\) is the rule. The percentages in this table and in the 
 
 Consequence: merging trades mobility through the player's own fortifications for unit power. A unit made of one melee, one ranged, and one magic soldier has height 2 and cannot leave through a height-1 gate. A player who merges must build gates at least as tall as the largest combined unit, at tower cost per level, or that unit stays inside the walls. Interim-sized units clog narrow gates and slow every unit queued behind them.
 
-## 5.6 Siege ladders
+## 5.6 Ladders
 
 A ladder lets units cross an enemy wall without a gate. There are no built ladders: the only ladders are balanced siege brutes (§5.7) that convert themselves into ladders. All timing and damage values in this section are provisional and need playtesting.
 
@@ -471,7 +470,7 @@ Other siege brutes, such as 2 Melee · 1 Magic · 1 Ranged, keep their structure
 
 **Cost.** A siege brute pays the cost of merging (§11.2), like any combined unit, and timber on top for its ladder (amount open, §21). Siege brutes are forged only at the combining center (§11.2); merging units in the field cannot make one (§10.8).
 
-**Ladder mode and breach mode.** Each balanced brute is in ladder mode or breach mode, which the player sets. A brute in ladder mode converts into a ladder as soon as it reaches an enemy wall segment. A brute in breach mode attacks the segment instead (§5.7). When the player orders a selected group that holds two or more balanced brutes to an enemy wall, to attack it or to cross it, a panel lists the group's brutes and the player sets the mode of each, so that, for example, one brute becomes a ladder and three attack the wall. A brute whose mode the player has not set takes ladder mode on an order to cross the wall and breach mode on an order to attack it. Brutes that are not balanced cannot become ladders and always attack.
+**Ladder mode and breach mode.** Each balanced brute is in ladder mode or breach mode, which the player sets. A brute in ladder mode converts into a ladder as soon as it reaches an enemy wall segment. A brute in breach mode attacks the segment instead (§5.7). When the player orders a selected group that holds two or more siege brutes to an enemy wall, to attack it or to cross it, a panel lists the group's brutes and the player sets the mode of each balanced brute, so that, for example, one brute becomes a ladder and three attack the wall. The panel lists the brutes that are not balanced in breach mode: they cannot become ladders and always attack. The player gives the order to cross a wall by clicking the wall, as for the order to attack it (§18.10). A brute whose mode the player has not set takes ladder mode on an order to cross the wall and breach mode on an order to attack it.
 
 **Conversion.** A brute in ladder mode converts into a ladder as soon as it reaches an enemy wall segment, with no delay. The ladder stands across the segment and reaches both sides. It cannot be placed against a tower or a gate. A unit climbing it can step off onto the wall top instead of climbing down the far side, and fight and move along the wall (§5.1). Its reach \(L\) must be at least the wall's height: \(L\geq H_{\mathrm{wall}}\). The brute converts back just as quickly, once no unit is on the ladder, and walks away as an ordinary siege brute. It can then be split into smaller units by the field rules of §10.8.
 
@@ -516,7 +515,7 @@ Consequence: a 2 Melee · 2 Magic · 2 Ranged brute reaches the same height as t
 
 ## 5.7 Destroying walls and towers
 
-Towers, walls, and gates are structures. A structure has hit points and moves through the structural states of §6.5 as it takes damage. A structure is damaged in six ways: direct attack by units, undermining (§6.5), spy explosives (§12.4), burial under soil (§6.3), flooding (§6.6), and mutant hits (§10.10). All values in this section are provisional and need playtesting.
+Towers, walls, gates and every other building are structures. A structure has hit points and moves through the structural states of §6.5 as it takes damage. A structure is damaged in six ways: direct attack by units, undermining (§6.5), spy explosives (§12.4), burial under soil (§6.3), flooding (§6.6), and mutant hits (§10.10). Burial destroys only ordinary buildings (§6.3); flooding acts on a structure that water covers completely (§6.6). All values in this section are provisional and need playtesting.
 
 **Structure hit points.** A structure's hit points rise with its height, so a taller tower or wall takes longer to destroy. Walls have a fixed number per level (rule 1 below). Hit points of towers, gates, and other buildings are open (§21); those of sluices are stated in §7.8.
 
@@ -559,7 +558,7 @@ As a ladder, a Melee-magic-ranged brute under fire from two single-soldier garri
 
 Consequence: a defender cannot hold a wall against brutes with towers alone. Heavy tower garrisons shorten a brute's survival, so they force the attacker to bring larger brutes or more of them, but the decisive defence is units that kill the brutes at the wall.
 
-**Breaches.** A destroyed wall segment leaves a breach: an opening one unit wide, so units pass through it in single file. The breach's size \(m\) is the number of soldiers in the largest siege brute that damaged the segment. A unit of \(n\) soldiers passes the breach:
+**Breaches.** Where a wall is destroyed it leaves a breach: an opening one unit wide, so units pass through it in single file. The breach is the cell of the wall whose hit points reached 0 (rule 1 below, `Q-GEN-021`). The breach's size \(m\) is the number of soldiers in the largest siege brute that damaged the destroyed cell. A unit of \(n\) soldiers passes the breach:
 
 - \(n\leq m\): at normal speed.
 - \(n=m+k\) with \(k=1\) or \(2\): at \(v_0\,e^{-k}\), the ducking speed of §5.5, about 37% for 1 soldier over and 14% for 2 over. Units queued behind it wait.
@@ -574,15 +573,15 @@ Consequence: a defender cannot hold a wall against brutes with towers alone. Hea
 
 Consequence: a Melee-magic-ranged breach lets 4- and 5-soldier units in slowly, which a Melee-magic-ranged ladder never does, but a 6-soldier unit needs a breach made with a 6-soldier brute or a 2 Melee · 2 Magic · 2 Ranged ladder. One squeezed unit slows every unit queued behind it.
 
-The segment's cells become rubble (§6.3), which records the segment's stone and metal; a recycle order recovers 63% of them (§8.7). A tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless they lose their own support (§6.5).
+The cells of the wall that were destroyed become rubble (§6.3), which records their stone and metal (`Q-GEN-021`); a recycle order recovers 63% of them (§8.7). A tower attached to the breached segment stays standing, and the walls on its other sides are unaffected unless they lose their own support (§6.5).
 
 **Movement through breaches and over ladders.** Units cross both at their normal movement: through a breach at walking speed, over a ladder at ladder climbing speed (§5.6). A unit too large for the breach follows the gate ducking rule above. A unit too large for the ladder cannot climb it (§5.6).
 
 **Breach and ladder rules.**
 
-1. **Wall hit points.** A wall segment has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three Melee-magic-ranged brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 Melee · 2 Magic · 2 Ranged brutes break a 7-level segment (9,800 hit points) in 54 s. When soldier damage changes (§10.2), wall hit points per level change in the same proportion.
-2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit.
-3. **Repair.** Defender workers rebuild a breached segment from the rubble on site. The rubble returns the recycling fraction \(q\approx63\%\) of the segment's stone (§8.7); the remaining 37% comes from the player's stock. Repair uses up the rubble's record, and the cells turn back into plain soil. Repair by one worker takes provisionally twice as long as the breach took to make; with several workers that time divides by their number (§9.1). Repair cannot proceed while an enemy unit stands in the breach.
+1. **Wall hit points.** A wall has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. The hit points are counted for each cell of the wall, whatever the length of its segment (`Q-GEN-021`). Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three Melee-magic-ranged brutes break a 4-level segment (5,600 hit points) in 62 s, and three 2 Melee · 2 Magic · 2 Ranged brutes break a 7-level segment (9,800 hit points) in 54 s. When soldier damage changes (§10.2), wall hit points per level change in the same proportion.
+2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit. A player's own units and its teammates' units pass each other in a breach (§5.8).
+3. **Repair.** Defender workers rebuild a breached segment from the rubble on site. The rubble returns the recycling fraction \(q\approx63\%\) of the stone and metal it still records (§8.7); the rest of the cost of the destroyed part comes from the player's stock. Rubble that was recycled or dug away returns nothing. Repair uses up the rubble's record, and the cells turn back into plain soil. Repair by one worker takes provisionally twice as long as the breach took to make; with several workers that time divides by their number (§9.1). Repair cannot proceed while an enemy unit stands in the breach.
 4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.8). A wall has no sight of its own (§5.1), so brutes at an unwatched segment break it without warning.
 
 **Ladders against breaches.** The two follow the two ways real armies took walled places. Escalade, going over the wall by ladder, was fast and could surprise a garrison, but the attackers climbed one at a time, could not fight while climbing, and reached the top in small numbers that the defenders could kill before the rest arrived. A breach, made by battering or mining, took long work in plain view, so the defenders knew where the attack would come and gathered there; but once open, the attackers could pour through in strength, fighting as they went.
@@ -609,7 +608,7 @@ Consequence: a player who wants to break a fortification needs siege brutes, whi
 
 ## 5.8 Zone of control and victory
 
-A player's zone of control is the ground where that player can build and no enemy can build. City centers and the time tower (§15.7) anchor it.
+A player's zone of control is the ground where that player can build and no enemy can build. City centers and time towers (§15.7) anchor it.
 
 **City centers.** Besides anchoring the zone, a city center:
 
@@ -618,9 +617,9 @@ A player's zone of control is the ground where that player can build and no enem
 - Accepts every gathered ordinary resource, and time crystals while the player has no time tower (§15.7), and stores a bare minimum of each, far less than the resource buildings (§8.1).
 - Houses population and raises the population cap (§9.2), so a player with no towers yet can support a starting population.
 
-**Extent.** The zone spreads outward from each of the player's city centers and its time tower and stops at the player's walls. Every area enclosed by the player's walls that contains a city center or a time tower lies in the zone. The zone is therefore everywhere between a player's walls and its city centers and time tower. A city center or time tower that no wall encloses gives a zone out to 5 cells around it. Ground outside every player's zone is neutral, and any player can build there.
+**Extent.** The zone spreads outward from each of the player's city centers and time towers and stops at the player's walls. Every area enclosed by the player's walls that contains a city center or a time tower lies in the zone. The zone is therefore everywhere between a player's walls and its city centers and time towers. A city center or time tower that no wall encloses gives a zone out to 5 cells around it. Ground outside every player's zone is neutral, and any player can build there.
 
-**Closed rings.** An area counts as enclosed only while its ring of walls, towers and gates is closed. A gate, open or closed, is part of the ring. A breach (§5.7) opens the ring: until it is repaired, the area is not enclosed, and each city center and time tower in it gives a zone of 5 cells around it only. A ring that has not yet been closed encloses nothing. Where the 5-cell zones of two players overlap, the overlap belongs to the player whose city center or time tower there was completed first.
+**Closed rings.** An area counts as enclosed only while its ring of walls, towers and gates is closed. A gate, open or closed, is part of the ring. A breach (§5.7) opens the ring: until it is repaired, the area is not enclosed, and each city center and time tower in it gives a zone of 5 cells around it only (`Q-GEN-025`). A ring that has not yet been closed encloses nothing. Where the 5-cell zones of two players overlap, the overlap belongs to the player whose city center or time tower there was completed first.
 
 Consequence: an attacker who breaches a ring can build inside it, for example a tower, until the breach is repaired, so breach repair (§5.7) becomes urgent.
 
@@ -628,29 +627,29 @@ Consequence: an attacker who breaches a ring can build inside it, for example a 
 
 **Capture.** An enemy who builds both a city center and a time tower inside the walls of a player who has neither takes control of all that player's remaining buildings and infrastructure.
 
-**Victory.** A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. Building there is possible once the ruins lie outside the enemy's zone: after the enemy has lost every city center and time tower, or while its ring is breached and the ruins lie more than 5 cells from its remaining city centers and time towers. In a match of two players, eliminating the enemy wins. In a match of more than two, it eliminates only that enemy, and the last player, or the last team with a player, not eliminated wins.
+**Victory.** A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy, if that enemy then has no time tower standing (`Q-GEN-019`). The ruins of a time tower are the cells it stood on. They stay its ruins whether or not their rubble (§6.3) has been recycled, dug away or built on (`Q-GEN-024`). Building there is possible once the ruins lie outside the enemy's zone: after the enemy has lost every city center and time tower, or while its ring is breached and the ruins lie more than 5 cells from its remaining city centers and time towers. In a match of two players, eliminating the enemy wins. In a match of more than two, it eliminates only that enemy, and the last player, or the last team with a player, not eliminated wins.
 
 **Players without a time tower.** A player who has no time tower is eliminated when every one of its units and buildings has been destroyed, as under Annihilation (below), or by the countdown.
 
-**Countdown.** When a player has no city center and no time tower, a countdown of 5 minutes starts (provisional). If the player has not completed a new city center when it ends, the player is eliminated. Completing a city center or a time tower stops the countdown. The countdown runs on game time and is part of the reversible state (§15.2). A player who is captured (Capture, above) has neither, so it is eliminated after 5 minutes unless it rebuilds. Consequence: a player cannot avoid elimination by hiding a few units underground.
+**Countdown.** When a player has no city center and no time tower, a countdown of 5 minutes starts (provisional). At the start of a match it starts only when the player's starting glider has landed (`Q-GEN-032`). If the player has not completed a new city center when it ends, the player is eliminated. Completing a city center or a time tower stops the countdown. The countdown runs on game time and is part of the reversible state (§15.2). A player who is captured (Capture, above) has neither, so its countdown is already running, and it is eliminated when the countdown ends unless it rebuilds. Consequence: a player cannot avoid elimination by hiding a few units underground.
 
 **Players.** A match has 2 to 8 players.
 
-**Teams.** Match setup can put players in teams. Teammates share sight (§10.6), cannot harm each other, pass each other on wall tops, in breaches and on open ground (§5.1, §5.7, §10.5), and win together. Each teammate keeps its own zone of control, economy and time crystals. "Cannot harm each other" covers attacks; ground that a teammate digs away still lets a structure collapse (§6.5), because that is a physical consequence (§2.2).
+**Teams.** Match setup can put players in teams. An enemy of a player is every player who is not on its team; a teammate is not an enemy. A teammate cannot build in another teammate's zone of control (`Q-GEN-031`). Teammates share sight (§10.6), cannot harm each other, pass each other on wall tops, in breaches and on open ground (§5.1, §5.7, §10.5), and win together. Each teammate keeps its own zone of control, economy and time crystals. "Cannot harm each other" covers attacks; ground that a teammate digs away still lets a structure collapse (§6.5), because that is a physical consequence (§2.2).
 
-**Start.** Each player starts with 3 workers and nothing else: no buildings, no resources and no crystals. The 3 workers arrive together on one glider that enters from outside the map at altitude +14 (provisional) and flies by the rules of §13.2 to §13.9. The map sets one entry point per player on its edge, equally far from the other players' entry points, and every glider enters heading into the map. The player steers the glider to choose a site and lands it, and the workers build the player's first city center there. Each player's first city center costs nothing. The glider stays where it landed as an ordinary glider built for a unit of 3 soldiers (§13.6).
+**Start.** Each player starts with 3 workers (provisional) and nothing else: no buildings, no resources and no crystals. The 3 workers arrive together on one glider that enters from outside the map at altitude +14 (provisional) and flies by the rules of §13.2 to §13.9. The map sets one entry point per player on its edge. Each entry point is as far from its nearest neighbour as every other entry point is from its nearest neighbour. Every glider enters heading into the map. The player steers the glider to choose a site and lands it, and the workers build the player's first city center there. Each player's first city center costs nothing. The cost of a city center after the first and the population a city center houses are open (§21). The glider stays where it landed as an ordinary glider built for a unit of 3 soldiers (§13.6).
 
 **Surrender, pauses, messages.** A player may surrender; surrender counts as elimination. In a match with more than one human player, each player may pause the match 3 times, for up to 60 s each (provisional), and any player can resume it. Players can send text messages to all players or to their teammates.
 
 **Match speed.** Match setup offers a match speed that scales every economic and construction timer together: farm fertility rates, tree growth, digging, mining, building, and production times. The default speed uses the timings in this document, which suit matches of 1.5 to 3 hours. Faster speeds divide those timers by a fixed factor. Match setup offers four speeds, with factors 1×, 1.5×, 2× and 2.5× (provisional). Combat, movement, and crystal costs are the same at every speed.
 
-**Victory conditions.** Match setup offers two victory conditions. **Standard** is the rule above. **Annihilation** eliminates a player whose every unit and building has been destroyed.
+**Victory conditions.** Match setup offers two victory conditions. **Standard** is the rule above. Under **Annihilation**, a player is eliminated only when every one of its units and buildings has been destroyed, or when it surrenders; a time tower built on ruins and the countdown do not eliminate (`Q-GEN-033`).
 
 **Eliminated players' units.** When a player is eliminated, that player's units stay on the map as neutral units that defend themselves when attacked. Spies convert them faster than other units; the factor is open (§21).
 
-**Eliminated players' buildings.** An eliminated player's buildings stay standing as neutral structures that no player controls. Any player can recycle one (§8.7) or convert it with a spy (§12.5). Converting a neutral building takes the time of a building conversion, costs no crystals, and is permanent, because no duration is bought and no owner can convert it back. Stored resources and gliders stay inside a building and pass to the player who converts it. A player who converts a neutral city center or time tower gains, as zone of control, the area that the eliminated player's standing walls, towers and gates enclose around it (Closed rings, above), and takes every neutral building in that area, those walls, towers and gates included. The time tower that eliminates a player, built on the ruins of that player's time tower (Victory, above), counts as converting it: its builder gains the enclosed area and its buildings at once.
+**Eliminated players' buildings.** An eliminated player's buildings stay standing as neutral structures that no player controls. Any player can recycle one (§8.7) or convert it with a spy (§12.5). Converting a neutral building takes the time of a building conversion, costs no crystals, and is permanent, because no duration is bought and no owner can convert it back. Stored resources and gliders stay inside a building and pass to the player who converts it. A player who converts a neutral city center or time tower gains, as zone of control, the area that the eliminated player's standing walls, towers and gates enclose around it (Closed rings, above), and takes every neutral building in that area, those walls, towers and gates included (`Q-GEN-035`). The time tower that eliminates a player, built on the ruins of that player's time tower (Victory, above), counts as converting it: its builder gains the enclosed area and its buildings at once.
 
-Consequence: city centers and the time tower are the structures a player must protect to stay in the game. Destroying them all opens the enemy's land to building, and the attacker then races the defender: the attacker to build on the time tower's ruins, the defender to rebuild a city center or time tower first. Mutants (§10.10) never strike enemy city centers, and strike an enemy time tower only when their maker has no time tower.
+Consequence: city centers and time towers are the structures a player must protect to stay in the game. Destroying them all opens the enemy's land to building, and the attacker then races the defender: the attacker to build on a time tower's ruins, the defender to rebuild a city center or time tower first. Mutants (§10.10) never strike enemy city centers, and strike an enemy time tower only when their maker has no time tower.
 
 ---
 
@@ -756,13 +755,13 @@ Consequence: a ramp is another way across a wall, beside gates, ladders (§5.6),
 
 Excavation beneath or near a building removes structural support.
 
-**Support zone and roof.** A structure's support zone is the cells of its footprint and every cell next to the footprint, diagonals included: a ring one cell wide all around it (provisional). A tower on 2 × 2 cells (§5.1) has a support zone of 4 × 4 cells. In each column of the support zone, the roof is the top \(H\) cubes of ground below the surface the structure stands on, where \(H\) is the structure's height in levels (provisional). A wall segment and a gate each have their own support zone.
+**Support zone and roof.** A structure's support zone is the cells of its footprint and every cell next to the footprint, diagonals included: a ring one cell wide all around it (provisional). A tower on 2 × 2 cells (§5.1) has a support zone of 4 × 4 cells. In each column of the support zone, the roof is the top \(H\) cubes of ground below the surface the structure stands on, where \(H\) is the structure's height in levels (provisional). A gate has its own support zone. For a wall, support is counted for each cell of the wall: the support zone of a wall cell is that cell and the 8 cells around it, and a wall cell whose last supporting column breaks collapses alone (`Q-GEN-023`).
 
 **Support column.** A column of the support zone supports the structure while every cube in it from the bottom of the roof down to level −7 is solid: soil, stone, metal ore, time crystal, or part of a structure such as an underground wall (§5.3). One open cube anywhere below the roof breaks the column, whether or not solid ground lies between that cube and the roof.
 
 **Collapse by undermining.** A structure stands while at least one column of its support zone supports it. A single column left standing holds the whole structure up. When the last supporting column breaks, the structure collapses at once.
 
-**What falls.** In each column of the support zone, the solid cubes above the open cubes drop into them, so the column keeps all its material and its surface sinks by the number of open cubes it held. Nothing disappears. An ordinary building, wall segment, gate or sluice that collapses is destroyed and leaves rubble (§6.3) on the cells where it stood.
+**What falls.** In each column of the support zone, the solid cubes above the open cubes drop into them, so the column keeps all its material and its surface sinks by the number of open cubes it held. Nothing disappears. An ordinary building, wall cell, gate or sluice that collapses is destroyed and leaves rubble (§6.3) on the cells where it stood.
 
 **Towers sink.** A collapse does not destroy a tower by itself. The tower sinks by as many levels as the ground under its footprint sank (the most that any of its four cells sank), keeps its height, its garrison and its housed units, and goes on working. It loses \(1/7\) of its maximum hit points, 14.285%, for each level it sinks (provisional), whatever its height. A tower whose top ends below the level of the ground around its support zone is destroyed.
 
@@ -778,7 +777,7 @@ Buildings move through structural states:
 4. Collapsing.
 5. Destroyed.
 
-The state is shown only: a structure works fully in every state until it is destroyed. The state follows the structure's hit points: Stable above 2/3 of its maximum hit points, Compromised from 1/3 to 2/3, Critical below 1/3 (provisional limits). Collapsing is shown while a structure falls; in the rules it is already destroyed. Destroyed is a ruin or rubble.
+The state is shown only: a structure works fully in every state until it is destroyed. The state follows the structure's hit points: Stable above 2/3 of its maximum hit points, Compromised from 1/3 to 2/3, Critical below 1/3 (provisional limits). Collapsing is shown while a structure falls; in the rules it is already destroyed. A destroyed structure leaves rubble (§6.3).
 
 Lost support never changes the state. A structure that is being undermined shows the state of its hit points until the moment it collapses. Its owner learns of the digging only by seeing the dug cells (§10.6, §18.5).
 
@@ -790,7 +789,7 @@ Countermeasures are underground walls (§5.3), backfilling (§6.3), which makes 
 
 After the subterranean building research (§11.3), a player can build ordinary buildings in excavated space. The space must be open and its floor flat (§3.3), and the building must fit under the ceiling.
 
-A building, underground or on the surface, that water covers completely loses 50% of its maximum hit points once per flooding (provisional) and stops working. It works again only after the water is drained (§7.9) and the building repaired. Water that does not rise over the building's top does it no harm.
+A building, underground or on the surface, that water covers completely loses 50% of its maximum hit points once per flooding (provisional) and stops working. Water covers a building completely when it stands as deep as the building's height in levels (§16). The rule holds for every building type of §16, towers, walls and gates included (`Q-GEN-038`). It works again only after the water is drained (§7.9) and the building repaired. Water that does not rise over the building's top does it no harm.
 
 Consequence: underground buildings are hidden from the surface (§10.6) and safe from surface attack, but one breach of water into their tunnels disables every one that the water covers completely.
 
@@ -827,13 +826,13 @@ The simulation is discrete: water moves between neighbouring cells toward lower 
 
 Water must have finite volume. Diverting water into one channel reduces the amount available elsewhere.
 
-**Whole levels.** Water is counted in whole cubes: each cube of open space is either full of water or dry, and the depth of water is a whole number of levels (provisional). Water never rises above the water level of its source: a spring, stream, pond or reservoir fills the cells connected to it only up to its own level. An inflow or a sluice flow that is a fraction of a cube per second is counted up until a whole cube has built up, and that cube then moves.
+**Whole levels.** Water is counted in whole cubes: each cube of open space is either full of water or dry, and the depth of water is a whole number of levels (provisional). Water never rises above the water level of its source by flowing: a spring, stream, pond or reservoir fills the cells connected to it only up to its own level. Only a pump lifts water higher (§7.9). An inflow or a sluice flow that is a fraction of a cube per second is counted up until a whole cube has built up, and that cube then moves.
 
-**Renewal.** Springs and streams add water at a fixed inflow per second that the map sets. Ponds and reservoirs hold only the water that flows into them. Whether a map's water is scarce or abundant is a map trait chosen by the map's designer.
+**Renewal.** Springs and streams add water at a fixed inflow per second that the map sets. Ponds and reservoirs hold only the water that flows into them. Whether a map's water is scarce or abundant is a map trait that the map generator sets (§3.2).
 
 ## 7.2 Channel construction and control
 
-**What a channel is.** A channel is any waterway. Every surface cell full of water, natural or dug, is navigable: units and workers float in it and move at water speed (§7.3). A channel built for transport is usually a trench one cell wide and as long as the route, dug with the excavation tool (§18.9) and filled by letting water in. No separate channel building or tool exists.
+**What a channel is.** A channel is any waterway. Every surface cell full of water, natural or dug, is navigable: units and workers float in it and move at water speed (§7.3). A trench or bed that held water and has drained is called a drained channel; it is not navigable. A channel built for transport is usually a trench one cell wide and as long as the route, dug with the excavation tool (§18.9) and filled by letting water in. No separate channel building or tool exists.
 
 Players can create channels to transport water and improve logistics.
 
@@ -942,7 +941,7 @@ Consequence: water released above a low base disables every building it covers c
 
 ## 7.8 Sluice gates
 
-A sluice gate is a building on a channel cell that opens or closes water flow through that cell. The owner changes channel routing with one action instead of earthwork (§7.2).
+A sluice gate is a building on a cell of a channel, or of a trench dug for one, that opens or closes water flow through that cell. The owner changes channel routing with one action instead of earthwork (§7.2).
 
 - An open sluice passes water the way an opening under a head difference does in nature, by the orifice equation:
 
@@ -961,7 +960,7 @@ Consequence: the owner can send water to farms or production sites, or divert it
 
 ## 7.9 Pumps
 
-A pump is a building that lifts water from its cell to any higher level. Its flow rate is open (§21). A pump is a structure and can be destroyed, which stops the lift.
+A pump is a building that lifts water from its cell to any higher level. Its flow rate, and whether the rate depends on the lift height, are open (§21). A pump is a structure and can be destroyed, which stops the lift.
 
 Consequence: water can reach high ground and be lifted out of flooded tunnels, and every pump that does so is a target.
 
@@ -981,7 +980,7 @@ Ordinary resources:
 Special resources:
 
 - Time Crystals.
-- Explosives, supplied as part of spy production rather than a general resource inventory.
+- Explosives, supplied to each spy when it is recruited (§12.4) and not held as a general resource inventory.
 
 **Wild sources.** Players start with no resource stock and build their first city center at no cost (§5.8). Workers gather from wild sources on the map, with no building and no research, and carry what they gather to a city center (§5.8):
 
@@ -993,7 +992,7 @@ Special resources:
 | Metal outcroppings | Metal |
 | Time crystal outcroppings | Time crystals |
 
-Wild sources pay for a player's first research at the city center (§11.3).
+Wild sources pay for a player's first research at the city center (§11.3). How much each wild source holds is open (§21), and so is whether any wild source other than time crystal (§15.5) regrows.
 
 **Resource buildings and storage.** Each ordinary resource has one building that extracts it, processes it, and stores it. There are no separate processing or storage buildings. Every resource building has a storage maximum, and a player's storage for a resource is the sum of the maxima of the buildings that hold it.
 
@@ -1004,7 +1003,7 @@ Wild sources pay for a player's first research at the city center (§11.3).
 | Stone | Quarry, which also cuts and dresses | §8.5 |
 | Timber | Lumber mill, which also cuts and stores | §8.4 |
 
-City centers also store every resource, but only a bare minimum of each, enough to start a settlement before it has resource buildings.
+City centers also store every resource, but only a bare minimum of each, enough to start a settlement before it has resource buildings. The storage maximum of each resource building and the city center's bare minimum are open (§21).
 
 **Drop-off.** A worker carries what it gathers to the nearest building that stores that resource: a city center or one of the resource's own buildings. Time crystals go to the nearest of the player's time towers; only a player with no time tower drops crystals at a city center (§15.7). If that building is full, the worker goes on to the next nearest, and so on.
 
@@ -1147,7 +1146,7 @@ Sources:
 [5] Loblolly pine genetic gain studies, USDA Forest Service: https://research.fs.usda.gov/download/treesearch/62931.pdf
 [6] McKeand, success of tree breeding in the southern US: https://bioresources.cnr.ncsu.edu/BioRes_10/BioRes_10_01_McKeand_Editorial_Success_Tree_Breeding_South_US_6490.pdf
 
-The multipliers come from summaries of these papers, not full readings. A separate single-site Brazilian study found irrigation raised growth by 52%, so the 1.3 irrigation factor is the lower, multi-site figure. The source of the 10–40% clone gain was not confirmed. Recheck all four multipliers against the full papers before final balancing.
+The multipliers come from summaries of these papers, not full readings. A separate single-site Brazilian study found irrigation raised growth by 52%, so the 1.3 irrigation factor is the lower, multi-site figure. The source of the 10–40% clone gain was not confirmed. The multipliers are provisional. Recheck all four against the full papers before final balancing.
 
 ## 8.5 Stone and mining
 
@@ -1177,7 +1176,7 @@ M_{n+1}=qM_n,\qquad q=1-\frac1e\approx0.632
 
 Recycling 100 of a material returns 63. Recycling those 63 again returns 40. Each cycle loses the fraction \(1/e\), the same share that any exponential decay in the game loses in one time constant.
 
-**How to recycle.** A worker ordered to a ruin, rubble, a dismantled building, or a scrapped glider mines it like a deposit (§6.2) and carries the recovered material to storage. It recovers the fraction \(q\) of the stone and metal in it. Mining rubble removes no soil: the rubble cube turns back into plain soil (§6.3). Any player's workers can recycle rubble.
+**How to recycle.** A worker ordered to rubble, a dismantled building, or a scrapped glider mines it like a deposit (§6.2) and carries the recovered material to storage. It recovers the fraction \(q\) of the stone and metal in it. Mining rubble removes no soil: the rubble cube turns back into plain soil (§6.3). Any player's workers can recycle rubble.
 
 Recycling never creates an infinite material loop.
 
@@ -1187,11 +1186,11 @@ A market lets a player trade resources.
 
 **Trade between players.** Two players who each have a market can make trade deals with each other: any exchange of resources both agree to. A deal between players has no slippage; its terms are whatever the two players accept.
 
-**Trade carriers.** The goods of a deal travel. When a deal is agreed, each market sends a trade carrier with its side's goods toward the other market: a wagon on land and a boat on water, moving at the speeds of §10.5 and §7.3. The two carriers set out together and meet on the way, about halfway; there they swap goods, and each returns to its own market. The deal is complete when both are back. A carrier can be attacked. A destroyed carrier drops its load where it stood, and any player's workers can pick it up. No player gives a carrier orders, so a carrier is not a unit (§10.1).
+**Trade carriers.** The goods of a deal travel. When a deal is agreed, each market sends a trade carrier with its side's goods toward the other market: a wagon on land and a boat on water. A carrier moves at unit speed on land (§10.5) and at water speed on water (§7.3) (`Q-GEN-027`). Its hit points and its capacity are open (§21). The two carriers set out together and meet on the way, about halfway; there they swap goods, and each returns to its own market. The deal is complete when both are back. A carrier can be attacked, but only on an attack order: soldiers without orders do not attack it (§10.11, `Q-GEN-028`). A destroyed carrier drops its load where it stood, and any player's workers can pick it up. No player gives a carrier orders, so a carrier is not a unit (§10.1).
 
-**Breaking a deal.** A player who destroys the other side's carrier during an agreed trade pays the nonplayer market 1.5 times its shared prices when buying, and the player whose carrier was destroyed pays half (provisional). Both factors last 10 minutes of match clock (§15.8) and change buying prices only. Only the destruction of a carrier sets them; damage that does not destroy it changes nothing. The stated reason for this counter (§2.2): the nonplayer market charges a player who broke a deal more and gives the other player better terms, so that breaking a deal has a cost.
+**Breaking a deal.** A player who destroys the other side's carrier during an agreed trade pays the nonplayer market 1.5 times its shared prices when buying, and the player whose carrier was destroyed pays half (provisional). Only a party to the deal sets these factors: a third player who destroys a carrier changes no prices (`Q-GEN-029`). Both factors last 10 minutes of match clock (§15.8) and change buying prices only. Only the destruction of a carrier sets them; damage that does not destroy it changes nothing. The stated reason for this counter (§2.2): the nonplayer market charges a player who broke a deal more and gives the other player better terms, so that breaking a deal has a cost.
 
-**Trade with the nonplayer market.** A market can also trade with a nonplayer market at prices that move with every trade. Each resource \(i\) has a price \(p_i\). Selling a resource lowers its price and buying one raises it, exponentially in the amount traded:
+**Trade with the nonplayer market.** A market can also trade with a nonplayer market at prices that move with every trade. Each resource \(i\) has a price \(p_i\); its starting price is open (§21). Selling a resource lowers its price and buying one raises it, exponentially in the amount traded:
 
 - Selling \(x\) units of resource \(A\) returns a value of \(\dfrac{p_A\left(1-e^{-\lambda x}\right)}{\lambda}\), and its price falls to \(p_A e^{-\lambda x}\).
 - Spending that value \(V\) on resource \(B\) buys \(y=\dfrac{1}{\lambda}\ln\!\left(1+\dfrac{\lambda V}{p_B}\right)\) units, and its price rises to \(p_B e^{\lambda y}\).
@@ -1244,20 +1243,20 @@ Consequence: a base cannot grow without end. As walls are broken and rebuilt fro
 
 Destroying a tower reduces population cap.
 
-Existing workers and soldiers do not die when the population cap falls. Recruitment of workers and soldiers stops until population is back under the cap.
+Existing workers and soldiers do not die when the population cap falls. Recruitment of workers, soldiers and spies stops until population is back under the cap.
 
 ## 9.4 Workers without orders
 
 Workers act on their own between orders:
 
-- Jobs are done in the order they were queued (§18.9). An idle worker takes the nearest open job.
+- Open jobs are given out in the order they were queued (§18.9): the earliest queued open job goes to the nearest worker that has no job (`Q-GEN-026`). A worker is idle when it has no job and is not walking to one.
 - Gathering and farming repeat until the source is empty; the worker then moves to the nearest source of the same resource that it can see.
 - A blocked job is set aside and tried again every 10 s (provisional) while the worker does its next job.
 - A worker under attack runs to the nearest tower or city center.
 
 **Priorities.** The player sets an order of priority among kinds of work: building, digging, and each resource.
 
-**Switch order.** One order of the player sends one worker to the kind of work at the top of the priority list. The worker sent is an idle one if there is any, otherwise the worker that delivered the least in the last 60 s (provisional). It finds the nearest source of that work and starts.
+**Switch order.** One order of the player sends one worker to the kind of work at the top of the priority list. The worker sent is an idle one if there is any, otherwise, among the workers that gather or farm, the one that delivered the least in the last 60 s (provisional) (`Q-GEN-026`). It finds the nearest source of that work and starts.
 
 **After construction.** A worker that finishes a construction job and has no other construction job waits idle for a set time (open, §21), so that the player can give it a new construction job nearby, and then takes work from the priority list.
 
@@ -1299,9 +1298,9 @@ The winner of a base matchup wins because it resists the loser's damage. In a on
 
 **Hit points and damage.** Every soldier of every type has 100 hit points and deals 10 damage per second (provisional). These are starting values. Testing is expected to lower the damage per second so that fights last long enough to be played: at 10 per second, two singles settle a fight in about 10 s. Any change keeps the symmetry rule below.
 
-**Hits.** A unit deals its damage in separate hits. Each attack of a unit deals one hit every \(t_{\mathrm{hit}}\) seconds, of damage per second times \(t_{\mathrm{hit}}\), before resistance. \(t_{\mathrm{hit}}\) is the same for every unit and is set in testing (open, §21); the first tests use 1 s, one hit of 10 damage per attack. A hit lands at the moment it is dealt and cannot miss; shots and whip strikes are drawn for show. Hits that two units deal each other in the same tick both land.
+**Hits.** A unit deals its damage in separate hits. Each attack of a unit deals one hit every \(t_{\mathrm{hit}}\) seconds, of damage per second times \(t_{\mathrm{hit}}\), before resistance. \(t_{\mathrm{hit}}=1\) s (provisional) and is the same for every unit, so each attack deals one hit of 10 damage every second. Testing tunes it (§21). A hit lands at the moment it is dealt and cannot miss; shots and whip strikes are drawn for show. Hits that two units deal each other in the same tick both land.
 
-**Fight results in this document.** Every fight result this document states, in this section, in §5.7, §10.3, §10.7, §10.8 and §10.10 and in `docs/matchups.html`, is computed for damage dealt as an even flow, which is what hits approach as \(t_{\mathrm{hit}}\) becomes short. With hits, a fight that the even flow decides by less than one hit can end differently, or with both units dead. The results are computed again once \(t_{\mathrm{hit}}\) is set (§21), and the text is changed wherever a winner changes.
+**Fight results in this document.** Every fight result this document states, in this section, in §5.7, §10.3, §10.7, §10.8 and §10.10 and in `docs/matchups.html`, is computed for damage dealt as an even flow, which is what hits approach as \(t_{\mathrm{hit}}\) becomes short. With hits, a fight that the even flow decides by less than one hit can end differently, or with both units dead. The results are computed again with the provisional \(t_{\mathrm{hit}}\) (task `PP3-50` of `PLAN.md`) and each time it changes (§21), and the text is changed wherever a winner changes.
 
 **Range and movement.** A one-soldier unit has a range of 5 cells and moves 2 cells per second. Melee soldiers fight with whips that reach as far as the other types' weapons, so all three types share one range. Range grows by 0.4 cells for each soldier beyond the first:
 
@@ -1451,13 +1450,13 @@ Units can travel by land, through tunnels, through channels where appropriate, a
 
 Every unit moves 2 cells per second on flat ground, whatever its size. A step to a neighbouring cell 1 level higher or lower can be walked; a difference of 2 levels or more is a cliff, which no path crosses. Going uphill a unit moves at \(1/\varphi\approx61.8\%\) of its flat speed, 1.236 cells per second, and going downhill at \(\varphi\approx161.8\%\), 3.236 cells per second (provisional; \(\varphi\) as in §3.2). The two factors multiply to 1. Over equal distances up and down, the average speed is \(2/\sqrt5\approx89.4\%\) of flat speed, 1.789 cells per second.
 
-**Room on open ground.** Each unit stands on one cell, whatever its size. A player's own units and its teammates' units pass each other; enemy units block each other, as on wall tops (§5.1).
+**Room on open ground.** Each unit stands on one cell, whatever its size, and a cell holds at most one standing unit. A player's own units and its teammates' units pass through each other's cells but do not stop there; enemy units block each other, as on wall tops (§5.1). Whether units larger than a given size take more than one cell and block by size is open (§21).
 
 **Falling.** A unit whose ground is dug away, slides or caves in falls to the ground below it. A fall of 1 level does no damage (provisional). A unit that falls or jumps 2 levels or more loses 5% of its maximum hit points for each level it falls, the first level included. The same rate applies to every fall: from a broken ladder (§5.6), a glider hitting a wall (§13.5), a jump from a wall top (§5.1), or ground that gives way. A unit jumps only from a wall top (§5.1); it never jumps down a cliff. Climbing a ladder has its own speed (§5.6).
 
 Movement must account for terrain state.
 
-Ordinary land, muddy channels, flooded tunnels, and water transport have different movement characteristics.
+Ordinary land, mud and water have different movement speeds (§7.3, §7.5); a flooded tunnel is water (§7.6).
 
 ## 10.6 Line of sight and fog of war
 
@@ -1554,7 +1553,7 @@ Example. The selected group is 2 Melee and 8 Magic singles. The count holds 2 ×
 | 2 | 3 Magic, 1 Melee · 3 Magic, 1 Melee · 2 Magic | 3 of 3, fewer hit points kept |
 | — | 1 Melee · 4 Magic, 1 Melee · 4 Magic | 2 of 3 |
 
-Without siege brutes, the best field answer to Melee-magic-ranged is 2 Melee · 2 Magic, which keeps 47% of its hit points. No field-merged unit beats 2 Melee · 2 Magic · 2 Ranged.
+Without siege brutes, the best field answer to Melee-magic-ranged is 2 Melee · 2 Magic, which keeps 47% of its hit points. No unit merged in the field beats 2 Melee · 2 Magic · 2 Ranged.
 
 Consequence: field merging lets an army reshape itself against what intelligence has seen, but the army stands unable to fight for twice the forging time, so merging in contact with the enemy is dangerous. Answers that need a siege brute must come from the combining center.
 
@@ -1565,7 +1564,7 @@ Damage to units stays until healed. Two things heal units:
 - **Hospital.** A building that heals units inside it.
 - **Spy as field medic.** A spy can heal units in the field (§12.6).
 
-**Healing time.** A unit heals from any damage to full hit points in 90% of the time it takes to produce a new unit of the same composition, so healing is 10% faster than replacing. A hospital heals every unit inside it at once, up to its capacity, which is open (§21). A field medic heals one unit at a time.
+**Healing time.** A unit heals from any damage to full hit points in 90% of the time it takes to recruit or produce a new unit of the same composition, so healing is 10% faster than replacing. A hospital heals every unit inside it at once, up to its capacity, which is open (§21). A field medic heals one unit at a time.
 
 ## 10.10 Mutants
 
@@ -1586,7 +1585,7 @@ A merge of more than 6 soldiers, in the field or at the combining center, makes 
 **Strength.**
 
 - Its attacks are the attacks of all its soldiers under the fight model of §10.2, as for any unit: a 3 Melee · 3 Magic · 3 Ranged mutant deals 3 attacks of each damage type.
-- Its look is described in §18.2. Its resistances are the stacked resistances of all its soldiers (§10.2). On top of them it takes only 25% of all damage, from units and towers alike. This replaces the 10% tower protection of siege brutes.
+- Its look is described in §18.2. Its resistances are the stacked resistances of all its soldiers (§10.2). On top of them it takes only 25% of all damage (provisional), from units and towers alike. This replaces the 10% tower protection of siege brutes.
 - Killing a mutant kills all its soldiers; nothing reverts.
 
 With soldiers of 100 hit points dealing 10 damage per second:
@@ -1599,7 +1598,7 @@ With soldiers of 100 hit points dealing 10 damage per second:
 
 A mutant of mixed types beats every unit one-on-one and takes several of the strongest units to kill. A mutant of one type still loses to a 6-soldier unit of its counter type.
 
-**Destruction.** The mutant kills every unit and smashes every structure in its path, of any player, except enemy city centers and enemy time towers, which it walks around unless an enemy time tower is its target. It hits every structure that stands in its path. Each mutant hit removes 1/3 of a structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. A wall segment a mutant destroys leaves a breach that every unit passes at normal speed (§5.7). Against units, a mutant fights by the rules of §10.2 with the hit points and attacks of all its soldiers.
+**Destruction.** The mutant kills every unit and smashes every structure in its path, of any player, except enemy city centers and enemy time towers, which it walks around unless an enemy time tower is its target. It hits every structure that stands in its path; the rate of its hits is open (§21). Each mutant hit removes 1/3 of a structure's maximum hit points, and hits add up, so three hits destroy any building, wall, or tower. A wall segment a mutant destroys leaves a breach that every unit passes at normal speed (§5.7). Against units, a mutant fights by the rules of §10.2 with the hit points and attacks of all its soldiers.
 
 Consequence: a mutant destroys its maker's city centers and time towers and eats the maker's crystals. That leaves the maker with no zone of control (§5.8) and open to elimination unless the maker kills the mutant first or rebuilds.
 
@@ -1629,15 +1628,15 @@ Each base unit type has its own production building.
 
 The production architecture includes:
 
-1. Melee production building.
-2. Ranged production building.
-3. Magic production building.
+1. Melee barracks.
+2. Ranged barracks.
+3. Magic barracks.
 4. Combining center.
 5. University.
 
-Each base production building produces its associated unit type. A base production building is a barracks. A barracks is shaped as its type's symbol in its type's colour (§18.2): the Melee barracks a yellow diamond building, the Magic barracks a magenta circular building, the Ranged barracks a cyan triangular building. A barracks can connect to a face of the combining center through a tube, a physical passage that carries its units into the center (§11.2).
+Each base production building is a barracks and produces the soldiers of its type. A barracks is shaped as its type's symbol in its type's colour (§18.2): the Melee barracks a yellow diamond building, the Magic barracks a magenta circular building, the Ranged barracks a cyan triangular building. A barracks can connect to a face of the combining center through a tube, a physical passage that carries its units into the center (§11.2).
 
-**Cost.** A worker and a single of each base type cost food only. The amounts and production times are open (§21).
+**Cost.** A worker and a single of each base type cost food only. The amounts, the time to recruit a worker and the time to produce a single are open (§21).
 
 ## 11.2 Combining center
 
@@ -1651,9 +1650,9 @@ The combining center is a black hexagon, matching the symbol of 2 Melee · 2 Mag
 
 **Cost of merging.** Merging soldiers into a combined unit costs food, timber and metal (amounts open, §21), at the center and in the field alike (§10.8).
 
-**Types it can combine.** The center combines only the soldiers it has received, from its barracks or from any other source. A center with Melee and Ranged barracks but no Magic barracks can still make units that hold Magic soldiers once Magic units walk in, but not before. A siege brute needs the center to have received at least one soldier of each type.
+**Types it can merge.** The center merges only the soldiers it has received, from its barracks or from any other source. A center with Melee and Ranged barracks but no Magic barracks can still make units that hold Magic soldiers once Magic units walk in, but not before. A siege brute needs the center to have received at least one soldier of each type.
 
-**Stacking.** The university stacks on top of the combining center (§11.3). Undermining the combining center (§6.5) destroys the whole stack: center and university.
+**Stacking.** The university stacks on top of the combining center (§11.3). Undermining the combining center (§6.5) destroys the whole stack: center and university. The height of the stack, for the roof of §6.5 and for flooding (§6.6), is the height of the center and the university together.
 
 This creates a spatial investment and defensive trade-off.
 
@@ -1671,7 +1670,7 @@ The university is the only research building. It is not a separate building: it 
 
 **City centers research first.** Until a player builds a first university, the player's city centers carry out the early research. A new player researches the combining center at a city center, builds it, and puts the university on top. From then on all research happens in a university. A player whose university is destroyed cannot research at all until it builds another one, on a combining center.
 
-**One tech tree.** Every research item, of every kind, is in the university's tech tree window.
+**One tech tree.** Every research item, of every kind, is in the university's tech tree window. The cost and the duration of each research item are open (§21).
 
 **Parallel research.** Each resource building a player owns lets the university research one item related to that building's resource at the same time. A player with 3 mines can research 3 metal items at once, and with 2 granaries 2 food items. Research not related to a resource building runs one item at a time.
 
@@ -1685,9 +1684,9 @@ Research items beyond those listed in this section and in §8, §12, and §13 ar
 
 ## 12.1 Spy population cap
 
-The maximum spy population is three. Spies are recruited at the university. A spy costs and is recruited like one soldier: food (§11.1), plus one time crystal for each researched ability (§12.2). Each spy also counts 1 toward its owner's population cap (§9.2).
+The maximum spy population is three. Spies are recruited at the university. A spy costs food only, as a single does (§11.1), plus one time crystal for each researched ability (§12.2). Its food cost and its recruiting time are values of their own and are open (§21, `Q-GEN-040`). Each spy also counts 1 toward its owner's population cap (§9.2).
 
-**Hit points and fighting.** A spy has 100 hit points and takes 50% of the damage of every attack except attacks by spies (provisional). A spy attacks only spies, at 10 damage per second before the zone factor of §12.2 (provisional).
+**Hit points and fighting.** A spy has 100 hit points and takes 50% of all damage, from attacks, flooding (§7.6) and falls (§10.5) alike, except damage dealt by spies (provisional). A spy attacks only spies, at 10 damage per second before the zone factor of §12.2 (provisional). Consequence: a spy cannot attack a worker, so a worker ordered to attack a spy is not attacked back.
 
 Spies are specialized infiltration units rather than ordinary frontline combat units.
 
@@ -1767,12 +1766,12 @@ A converted unit stays converted until an enemy spy converts it back.
 
 ## 12.4 Explosive sabotage
 
-Each newly produced spy starts with a fixed volume of explosive, \(V_0=7^3=343\) blast cubes. One blast cube is one cube of the world (§3.2). The spy divides it into charges of any size it chooses. The total of all charges a spy ever sets cannot exceed \(V_0\), and the explosive cannot be replenished: a new spy is the only way to get more.
+Each newly recruited spy starts with a fixed volume of explosive, \(V_0=7^3=343\) blast cubes. One blast cube is one cube of the world (§3.2). The spy divides it into charges of any size it chooses. The total of all charges a spy ever sets cannot exceed \(V_0\), and the explosive cannot be replenished: a new spy is the only way to get more.
 
 A charge is set in one of three ways:
 
 - **Timed mine:** explodes after a delay the player sets.
-- **Proximity mine:** explodes when a unit comes within range.
+- **Proximity mine:** explodes when a unit comes within its trigger range, which is open (§21).
 - **Instant detonation:** explodes at once.
 
 **Stasis bombs.** A spy can also make stasis bombs. A stasis bomb stops time for every unit within its radius for a duration: soldiers, workers, spies, and mutants alike are held in place. Units held in stasis can still be damaged, so a stasis bomb holds enemies still while other units attack them. It costs 1 time crystal per second per cell of area, drawn from the player's time towers through the spy's crystal link (§12.2): a stasis covering \(A\) cells for \(T\) seconds costs \(A\,T\) crystals.
@@ -1821,7 +1820,7 @@ A spy can act as a field medic and heal units in the field (§10.9).
 
 Flying units use hang-glider-style equipment.
 
-A glider must be launched from the top of a tower. Units cannot launch gliders from arbitrary ground locations.
+A glider must be launched from the top of a tower. Units cannot launch gliders from arbitrary ground locations. The starting glider of §5.8 is the one exception: it enters from outside the map.
 
 Any controllable unit can be transported by glider: workers, spies, soldiers, combined units, and siege brutes. Mutants cannot, because no player controls them.
 
@@ -1831,7 +1830,7 @@ Gliders allow players to cross walls, bypass ground defenses, reach distant loca
 
 ## 13.2 Tower height determines flight duration
 
-Glider altitude is an elevation, counted in levels on the same scale as terrain: a tower's top stands at its foundation's terrain elevation plus its height, and so does a wall's top. A glider launches from the top of a tower and first flies one level above that tower's top.
+Glider altitude is an elevation, counted in levels on the same scale as terrain: a tower's top stands at its foundation's terrain elevation plus its height, and so does a wall's top. A glider launches from the top of a tower and first flies one level above that tower's top. The starting glider (§5.8) first flies at altitude +14 instead and then descends by the same rule.
 
 It remains at that altitude for a defined period \(T\).
 
@@ -1921,7 +1920,7 @@ Every launched unit requires a glider.
 
 **Cost.** A glider costs 25 timber, 25 food, and 25 metal for each soldier in the unit it is built for (provisional). A glider for a worker or a spy costs the same as one for a single.
 
-**Building gliders.** Only a tower with a glider launchpad top builds and launches gliders. The launchpad top is built onto the top of a tower. The tower stores at most one glider per level of its height, and holds a launch queue of as many units as it has stored gliders: a tower of height \(H\) stores up to \(H\) gliders and queues up to \(H\) units. A tower cannot fire while it builds a glider (§13.8).
+**Building gliders.** Only a tower with a launchpad top builds and launches gliders. The launchpad top is built onto the top of a tower. The tower stores at most one glider per level of its height, and holds a launch queue of as many units as it has stored gliders: a tower of height \(H\) stores up to \(H\) gliders and queues up to \(H\) units. A tower cannot fire while it builds a glider (§13.8).
 
 **Reuse and salvage.** A glider that lands safely can fly again, carrying a unit of the size it was built for or smaller, from any launch tower. A glider carries one unit of any size; its cost follows the unit's soldier count. The starting glider of §5.8 is the one exception: it carries 3 workers, and after landing it counts as a glider built for a unit of 3 soldiers. A ruined or unwanted glider can be scavenged by any player's worker for the recycling fraction of its resources, \(1-1/e\approx63\%\) (§8.7).
 
@@ -2048,7 +2047,7 @@ This makes tower height one of the game's most important investment decisions.
 
 ## 14.5 Effect of a hit on a glider
 
-A glider has no hit points, and tower fire does not harm the unit it carries. Each hit turns the glider to a new heading (§13.9): the one of its four headings that points most directly away from the tower. If that is the heading it already flies, it turns 90° clockwise instead. The forced turn costs no altitude. The player must turn the glider back toward its target, and each 90° turn the player makes costs one level of altitude (§13.9), so a glider that is hit lands sooner and may then hit a wall (§13.5). The rule is provisional. Every hit of the tower's garrison turns the glider (§10.2), so a unit with two attacks turns it twice per hit interval.
+A glider has no hit points, and tower fire does not harm the unit it carries. Each hit turns the glider to a new heading (§13.9): the one of its four headings that points most directly away from the tower. If that is the heading it already flies, it turns 90° clockwise instead. The forced turn costs no altitude. The player must turn the glider back toward its target, and each 90° turn the player makes costs one level of altitude (§13.9), so a glider that is hit lands sooner and may then hit a wall (§13.5). The rule is provisional. Whether a later research item lets towers drop a glider one level per hit is open (§21). Every hit of the tower's garrison turns the glider (§10.2), so a unit with two attacks turns it twice per hit interval.
 
 ---
 
@@ -2087,7 +2086,7 @@ Reversible world state includes:
 - Channel states.
 - Sluice gate states and held water.
 - Gate open or closed states.
-- Brute ladder positions and stacks, climbing units, and structure hit points.
+- Ladder positions and stacks, climbing units, and structure hit points.
 - Units in the middle of merging, and mutants with their path state.
 - City centers, time towers, zones of control, and elimination countdowns (§5.8).
 - Trade carriers, their loads, and players' price factors (§8.8).
@@ -2130,7 +2129,7 @@ Time Crystals are scarce and separate from ordinary construction materials.
 
 Time crystal outcroppings are the first source: workers gather them with no building and no research (§8.1).
 
-Time crystal also occurs underground and is mined there (§6.2). Every time crystal outcropping sits on top of an underground lode that runs downward and grows larger at each deeper level, by the deposit rule of §8.5. These are the only sources, and no source regrows: the total of time crystals on a map is fixed when the map is made. Consequence: an outcropping shows where a lode lies, while other geology stays hidden until dug (§18.5).
+Time crystal also occurs underground and is mined there (§6.2). Every time crystal outcropping sits on top of an underground lode that runs downward and grows larger at each deeper level, by the deposit rule of §8.5. Stone and metal outcroppings (§8.1) sit on no lode (`Q-GEN-030`). These are the only sources, and no source regrows: the total of time crystals on a map is fixed when the map is made. Consequence: an outcropping shows where a lode lies, while other geology stays hidden until dug (§18.5).
 
 ## 15.6 Temporal architecture
 
@@ -2142,12 +2141,12 @@ A player may build a time tower on clear ground only while it has none. A player
 
 **Crystal storage.**
 
-- Time crystals are stored only in the player's time towers, except while a player has none (below), and except the crystals each spy holds for its abilities (§12.2). When a time tower is destroyed, its crystals stay in the ruins. The owner can recover them only to build a new time tower; until then they cannot pay for rewinds or spy abilities.
-- An enemy who builds a time tower on the ruins of a player's time tower wins those crystals along with the elimination (§5.8).
-- A player with no time tower stores crystals in city centers until there are enough to build one. City centers together hold at most the crystal cost of a time tower.
-- A player with no time tower cannot rewind (§15.4). Crystals in city centers serve only to build the time tower.
-- A mutant that destroys a city center eats the crystals stored there, up to the number it needs (§10.10). A mutant that reaches the time tower destroys it and eats the crystals stored there, up to the number it needs (§10.10).
-- Each time tower anchors the player's zone of control together with city centers (§5.8). A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy (§5.8).
+- Time crystals are stored only in the player's time towers, except while a player has none (below), and except the crystals each spy holds for its abilities (§12.2). When a time tower is destroyed, its crystals stay in the ruins. They are held by the cells of the ruins (§5.8), not by the record of the rubble, so recycling or digging the rubble neither recovers nor removes them (`Q-GEN-024`). The owner can recover them only to build a new time tower; until then they cannot pay for rewinds or spy abilities. A player may rebuild a time tower on the ruins of its own time tower whatever time towers it has, and then recovers the crystals in the ruins (`Q-GEN-034`).
+- An enemy who builds a time tower on the ruins of a player's time tower wins those crystals, and eliminates the player if the player then has no time tower standing (§5.8, `Q-GEN-019`).
+- A player with no time tower stores crystals in city centers until there are enough to build one. City centers together hold at most the crystal cost of a time tower, which is open (§21).
+- A player with no time tower cannot rewind (§15.4). Crystals in city centers serve only to build a time tower.
+- A mutant that destroys a city center eats the crystals stored there, up to the number it needs (§10.10). A mutant that reaches a time tower destroys it and eats the crystals stored there, up to the number it needs (§10.10).
+- Each time tower anchors the player's zone of control together with city centers (§5.8). A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy by the rule of §5.8.
 
 ## 15.8 Time worms
 
@@ -2179,7 +2178,7 @@ The building types are listed below. Every type except the city center must be r
 | Time tower | Stores time crystals; anchors the zone of control; its ruins are the victory site (§5.8, §15.7) |
 | Combining center | Black hexagon; each face connects by a tube to one barracks, two of each type; university stacks on top; produces combined units; only place to forge siege brutes |
 | University | The only research building; recruits spies; stacks on top of the combining center (§11.3, §12.1) |
-| Glider launchpad top | Built on top of a tower; lets the tower build, store, and launch gliders, one stored per level of height (§13.6) |
+| Launchpad top | Built on top of a tower; lets the tower build, store, and launch gliders, one stored per level of height (§13.6) |
 | Farm | Field of 3 × 3 cells worked by one worker, at any distance from a granary; standard, intensive, or permaculture (§8.2) |
 | Granary | Food building: receives food from farms, stores food, adds an agricultural research slot; storage maximum |
 | Mine | Extracts metal ore, smelts it, stores metal, adds a mining research slot; storage maximum |
@@ -2192,13 +2191,15 @@ The building types are listed below. Every type except the city center must be r
 
 Other built features, which are terrain rather than buildings:
 
-- Water channels (§7.2) and drainage channels (§7.6).
+- Channels (§7.2) and drainage channels (§7.6).
 - Reservoirs (§7.7).
 - Tunnels and underground chambers (§6.1).
 - Pile sites (§6.3).
 - Earthworks: berms and ramps (§6.4).
 
 Every ordinary building needs flat terrain (§3.3). Towers and walls are exempt.
+
+Each ordinary building has a height in levels, which sets its roof for undermining (§6.5) and the depth of water that covers it completely (§6.6). The heights are open (§21).
 
 ---
 
@@ -2481,13 +2482,13 @@ Long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by ce
 
 **Tunnels.** The player first sets the tunnel's width and height with the bracket keys; the preview shows which unit sizes fit through it (§6.1). The player then clicks the start, on the surface for a new mouth or on an existing tunnel, and clicks points along the route. The number keys (§18.5) set the level of the next point; between two points at different levels the tunnel slopes evenly. Enter ends the tunnel.
 
-**Excavation volumes.** In a level view, the player drags a rectangle on the cut level to set the \(x\) and \(y\) size, then moves the mouse up or down, or uses the wheel, to set the depth \(z\) in levels downward from the cut. The ghost is labelled with its size and volume, for example 8 × 5 × 3 = 120 cubes. Workers dig every soil cell in the volume. Stone, ore, and crystal cells are left in place unless the player turns on mining for the order (§6.2), in which case the workers mine them and the cubes go to storage. The same tool, with F held, fills a volume with soil instead (§6.3). A trench dug to water fills and becomes a channel (§7.2).
+**Excavation volumes.** In a level view, the player drags a rectangle on the cut level to set the \(x\) and \(y\) size, then moves the mouse up or down, or uses the wheel, to set the depth \(z\) in levels downward from the cut. The ghost is labelled with its size and volume, for example 8 × 5 × 3 = 120 cubes. Workers dig every soil cell in the volume. Stone, ore, and crystal cells are left in place unless the player turns on mining for the order (§6.2), in which case the workers mine them and their loads go to storage. The same tool, with F held, fills a volume with soil instead (§6.3). A trench dug to water fills and becomes a channel (§7.2).
 
 Consequence: a player can lay out a ring of walls, a tunnel to an enemy foundation, or a basement for an underground building (§6.6) in one action, and sees its full cost and its pile before committing a worker.
 
 ## 18.10 Orders
 
-A player can give units these orders: move; attack, a unit or a structure; attack-move; patrol; hold position (§10.11); stop; gather; build; dig; fill; repair; recycle (§8.7); enter, a tower or a building; leave; launch glider; land (§13.9); merge and split (§10.8); and a rally point for new units. Special orders stated in their own rules: open and close a gate (§5.5); set a brute's ladder mode or breach mode (§5.6); detection mode and enemy control of spies (§12.2); cloak, phase, set a charge and convert (§12); the workers' switch order and priority list (§9.4); surrender and pause (§5.8); request a rewind (§15.4); and the drawing tools of §18.9.
+A player can give units these orders: move; attack, a unit, a structure or a trade carrier (§8.8); attack-move; patrol; hold position (§10.11); stop; gather; build; dig; fill; repair; recycle (§8.7); enter, a tower or a building; leave; launch glider; land (§13.9); merge and split (§10.8); and a rally point for new units. Special orders stated in their own rules: jump down from a wall top (§5.1); open and close a gate (§5.5); cross a wall by ladder, and set a brute's ladder mode or breach mode (§5.6); open and close a sluice (§7.8); choose a farm's method (§8.2); burn a forest cell (§8.4); make a trade deal (§8.8); the workers' switch order and priority list (§9.4); start a research item (§11.3); combine spies into a combo spy (§12.1); detection mode and enemy control of spies (§12.2); cloak, phase, set a charge or a stasis bomb, and convert, with the time a building stays converted (§12); heal as a field medic (§12.6); turn a glider (§13.9); relaunch from an enemy tower or take it (§13.11); surrender and pause (§5.8); request a rewind (§15.4); and the drawing tools of §18.9.
 
 ---
 
@@ -2605,7 +2606,7 @@ Consequence: `crates/sim` compiles for any processor that Rust's compiler suppor
 The world state is split into two parts:
 
 - **Reversible state:** everything §15.2 lists, including each player's map state and intelligence count, and the random generator's state.
-- **Ledger:** what a rewind must not undo — the crystal expenditure ledger (§15.3), each player's rewind seconds used (§15.4), the match clock that counts real time played (§15.8), and the time-worm window. The ledger is stored apart from the reversible state and only moves forward.
+- **Ledger:** what a rewind must not undo — the crystal expenditure ledger (§15.3), each player's rewind seconds used (§15.4), the pauses each player has used (§5.8, `Q-GEN-037`), the match clock that counts real time played (§15.8), and the time-worm window. The ledger is stored apart from the reversible state and only moves forward.
 
 The server keeps every command the players gave, stamped with its tick, for the whole match. It saves a snapshot of the reversible state every 10 s (provisional) and keeps those of the last 10 minutes of game time. Each snapshot stores only what changed since the previous one. To rewind to tick \(t\), the server restores the last snapshot at or before \(t\) and replays the recorded commands up to \(t\). Commands after \(t\) are discarded, because the players act again from the restored world.
 
@@ -2627,7 +2628,7 @@ The network library and the online platform services (matchmaking, accounts) are
 
 `crates/sim` carries the tests. Every number this document states as a result of its rules becomes a test, so a rule change that alters a stated result fails a test that cites the section. Examples:
 
-- **Range head start (§10.2):** with damage dealt as an even flow, all 195 fights in which a smaller unit beats a larger one on flat ground keep their winner. The test is restated from the list computed with hits once \(t_{\mathrm{hit}}\) is set (§10.2).
+- **Range head start (§10.2):** with damage dealt as an even flow, all 195 fights in which a smaller unit beats a larger one on flat ground keep their winner. The test is restated from the list computed with hits (§10.2).
 - **Siege brute damage (§5.7):** Melee-magic-ranged deals 30/s, 2 Melee · 1 Magic · 1 Ranged 32.5/s, 2 Melee · 2 Magic · 2 Ranged 60/s.
 - **Ladders (§5.6, §5.7):** a unit crosses a 4-level ladder in 4.0 s and a 7-level ladder in 7.1 s; 55 units cross a 4-level ladder before its brute falls.
 - **Forging (§10.8):** a 6-soldier unit merges in 120 s and splits in 30 s.
@@ -2822,22 +2823,23 @@ Two checks remain that only a licensed porting company can make, and they are th
 
 # 21. OPEN DESIGN DECISIONS
 
-The following details need to be settled before the specification becomes a final implementation contract. Design decisions change how a system works. Playtesting values are numbers a prototype can start with as placeholders and tune in play; several already have provisional values in the sections cited.
+The following details need to be settled before the specification becomes a final implementation contract. Design decisions change how a system works. Playtesting values are numbers a prototype can start with as placeholders and tune in play; several already have provisional values in the sections cited. §23 lists every provisional value with its status.
 
 ## Design decisions
 
 - The largest map width and height (§3.2), set by measured server speed and memory.
 - Population the map's stone allows, 300 per player provisional, to be confirmed by measuring how many units a low-performance computer can simulate (§9.2).
 - Research items beyond those listed in §8, §11.3, §12 and §13 (§11.3).
-- Fight results with hits: every fight table of this document, computed again once \(t_{\mathrm{hit}}\) is set (§10.2).
-- Whether the human chain returns. It was removed on 2026-12-09: workers standing at equal distances along a route and handing loads on with no time lost move no more loads than the same workers carrying (§6.2). It is considered again only if testing shows that carrying limits digging at a full dig face.
+- Fight results with hits: every fight table of this document, computed again with the provisional \(t_{\mathrm{hit}}\) and each time it changes (§10.2).
+- Whether the human chain returns. It was removed on 2026-12-09: workers standing at equal distances along a route and handing loads on with no time lost move no more loads than the same workers carrying at the rate of §6.2. It is considered again only if testing shows that carrying limits digging at a full dig face.
 - Whether units larger than a given size take more than one cell and block by size (§10.5).
 - Whether a later research item lets towers drop a glider one level per hit (§14.5).
+- The questions of `spec/questions.md` that the owner has not yet answered. Each is marked by its identifier in the section it concerns.
 
 ## Playtesting values
 
 - Food, timber and metal cost of merging (§11.2), and the extra timber of a brute's ladder (§5.6).
-- Hit points of towers, gates, sluices, and buildings (§5.7, §7.8); ordinary damage to structures (25%), siege brute damage (4×), and brute protection from towers (10%) (§5.7).
+- Hit points of towers, gates, sluices, and buildings (§5.7, §7.8); ordinary damage to structures (25%), siege brute damage (4×, `Q-GEN-039`), and brute protection from towers (10%) (§5.7).
 - Wall hit points per level (1,400) and repair time (2× the breach time) (§5.7).
 - Support ring (1 cell), roof thickness (the structure's height), tower sinking damage (1/7 per level), and the limits between structural states (§6.5).
 - Pump flow rate, and whether it depends on the lift height (§7.9).
@@ -2845,20 +2847,20 @@ The following details need to be settled before the specification becomes a fina
 - Timber a permaculture farm yields every 15 minutes (§8.2).
 - Most timber one cell can hold, \(B_{\max}\) (§8.4).
 - Surface deposit size \(S_0\) (10 cubes), and the ratio of 2 per level of depth (§8.5).
-- Effects of the agricultural and mining research items (§8.3, §8.6); cost and duration of every research item (§11.3).
+- Effects of the agricultural and mining research items (§8.3, §8.6); forestry research multipliers (§8.4); cost and duration of every research item (§11.3).
 - Mutant damage taken (25%), derived from a target such as the share of mutants that reach the maker's time tower against a given defence (§10.10).
 - Crystal cost of a time tower, which also caps crystal storage in city centers (§15.7).
 - Hospital capacity (§10.9).
 - \(\beta\), the fraction of tower cost that a wall costs (§5.2).
 - How much each wild source holds, and whether any wild source other than time crystal regrows (§8.1, §15.5).
 - Storage maximum of each resource building, and the city center's bare minimum (§8.1).
-- Nonplayer market price-movement rate \(\lambda\) (§8.8); the price factors after a destroyed trade carrier and how long they last; hit points, speed and capacity of a trade carrier (§8.8).
+- Nonplayer market price-movement rate \(\lambda\) (§8.8); the starting price of each resource; the price factors after a destroyed trade carrier and how long they last; hit points and capacity of a trade carrier (§8.8).
 - Time one spy takes to convert a unit, and a building (§12.3, §12.5).
 - How much faster spies convert an eliminated player's neutral units (§5.8).
 - Tower cost constants \(C\), \(a\), \(H_0\), and the share of stone, timber, and metal (above level 7) in each level's cost (§4.2).
-- Food cost and production time of workers and of each soldier type (§11.1).
-- Soldier damage per second and the time between hits, \(t_{\mathrm{hit}}\) (§10.2).
-- Worker damage (9 per second) and spy damage taken (50%) (§9.1, §12.1).
+- Food cost of workers and of each soldier type, the time to recruit a worker and the time to produce a soldier (§11.1); food cost and recruiting time of a spy (§12.1).
+- Soldier hit points (100), soldier damage per second (10) and the time between hits, \(t_{\mathrm{hit}}\) (1 s) (§10.2).
+- Worker hit points (100) and worker damage (9 per second) (§9.1); spy hit points (100), spy damage (10 per second) and spy damage taken (50%) (§12.1); spy against spy, 2× and 0.5× by zone (§12.2).
 - Time a launch tower takes to build one glider (§13.7); glider speed (§13.3); the heading a hit gives a glider (§14.5).
 - Rate of a mutant's hits on structures (§10.10).
 - Trigger range of a proximity mine (§12.4).
@@ -2869,9 +2871,20 @@ The following details need to be settled before the specification becomes a fina
 - Size of a load in resource units (§6.2).
 - Soil pile slope, 1 level per cell along the grid and 2 per diagonal cell (§6.3); shoring timber per underground cube (§6.2).
 - Level height as a fraction of cell width, and the hill speed factors (§3.2, §10.5).
-- Idle time of a worker after construction before it takes work from the priority list (§9.4).
+- Smallest map, 128 cells on each side (§3.2).
+- Wall thickness (1 cell), tower footprint (2 × 2 cells) and gate depth (1 cell) (§5.1).
+- Gate closing time, 3 s (§5.5).
+- Ladder climbing speed, 90% up and 110% down (§5.6).
+- Attackers on one cell of a wall, 3 from each side (§5.7).
+- Damage to a building that water covers completely, 50% (§6.6); height in levels of each ordinary building (§16).
+- Water counted in whole levels (§7.1); gravitational acceleration \(g\) (7.0 levels per second squared) and discharge coefficient \(C_d\) (0.6) of a sluice (§7.8).
+- Fall without damage, 1 level (§10.5).
+- Splitting time, a quarter of the field merging time (§10.8).
+- Glider cost, 25 of each resource per soldier (§13.6); launch time, about 1 s (§13.7).
+- Hold time of the several-level view (1 s) and the keys of the control groups (§18.5).
+- Idle time of a worker after construction before it takes work from the priority list; blocked job retry (10 s) and switch order look-back (60 s) (§9.4).
 - Cost of city centers after the first and of the time tower, and the population a city center houses (§5.8, §15.7).
-- Starting altitude of the first glider, the elimination countdown, the match speed factors, and the number and length of player pauses (§5.8).
+- Number of starting workers, starting altitude of the first glider, the elimination countdown, the match speed factors, and the number and length of player pauses (§5.8).
 
 ## Technical decisions
 
@@ -2915,8 +2928,8 @@ Its defining systems are interconnected:
 - Barracks, the combining center, and the university stacked on it determine military capabilities.
 - Combining centers create combined units and are the only place to forge siege brutes.
 - Each soldier unit wears a torso symbol whose paint-mixed colour and blended shape state its make-up, on greyscale ground that grows lighter with elevation.
-- Units merge in the field at twice the forging time of 10 s per soldier, guided by intelligence. Units also split. A merge of more than 6 soldiers makes a hard-to-kill mutant that crosses any terrain and smashes its way home to destroy its maker's city centers and time tower.
-- City centers and the time tower anchor a zone of control. A player who loses them all opens their land to enemy building, and an enemy who builds a time tower on the ruins of theirs eliminates them.
+- Units merge in the field at twice the forging time of 10 s per soldier, guided by intelligence. Units also split. A merge of more than 6 soldiers makes a hard-to-kill mutant that crosses any terrain and smashes its way home to destroy its maker's city centers and time towers.
+- City centers and time towers anchor a zone of control. A player who loses them all opens their land to enemy building, and an enemy who builds a time tower on the ruins of theirs eliminates them.
 - Three base types form a cycle: Ranged beats Melee, Melee beats Magic, Magic beats Ranged. Each type resists the damage of the type it beats.
 - Combined units of up to 6 soldiers add up hit points, attacks, and stacked resistances. Up to 3 soldiers the larger unit always wins; from 4 soldiers up a smaller counter unit can beat a larger one.
 - Spies pass as enemy workers, can even take the enemy's orders, see twice as far as workers, and infiltrate, convert, sabotage, and convert enemy production buildings for a time.
@@ -2938,10 +2951,11 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 
 | Parameter | Value | Status | Section |
 |---|---|---|---|
-| Terrain levels | 15, from −7 to +7 | settled | §3.1 |
+| Levels | 15, from −7 to +7 | settled | §3.1 |
 | Cube | volume of one cell at one level | settled | §3.2 |
 | Level height | \(1/\varphi\) of a cell's width, about 0.618 | provisional | §3.2 |
 | Smallest map | 128 cells on each side | provisional | §3.2 |
+| Largest map | — | open | §3.2 |
 | Players in a match | 2 to 8 | settled | §5.8 |
 | Soil pile slope | at most 1 level above a neighbour along the grid, 2 levels above a diagonal neighbour | provisional | §6.3 |
 | Soil slides per tick | — | open | §19.4 |
@@ -2953,6 +2967,8 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Parameter | Value | Status | Section |
 |---|---|---|---|
 | Tower cost to reach height \(H\) | \(C\left(e^{(H-H_0)/a}-1\right)\) | settled form; \(C\), \(a\), \(H_0\) open | §4.2 |
+| Tower metal cost | metal for every level above 7 | settled | §4.2 |
+| Share of stone, timber and metal in the cost of a tower | — | open | §4.2 |
 | Tower range and sight | \(6+h\); \(h\) is the height of the tower's top above the target's ground and never negative | settled | §4.3 |
 | Tower housing | height + 1; also the most soldiers and workers the tower holds in its lower levels | settled | §4.4 |
 | Wall cost | \(\beta\) × tower cost at the same height | \(\beta\) open | §5.2 |
@@ -2968,6 +2984,7 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Ducking speed | \(v_0e^{-k}\); about 37% for 1 soldier over and about 14% for 2; the formula governs | settled | §5.5 |
 | Ladder reach | brute soldiers + 1 levels; stack of at most 12 brute soldiers, 13 levels | settled | §5.6 |
 | Ladder climbing speed | 90% up, 110% down | provisional | §5.6 |
+| Largest unit on a mixed ladder stack | 5 soldiers, on a stack that holds both kinds of balanced brute | settled | §5.6 |
 | Damage by ordinary units to structures | 25% | provisional | §5.7 |
 | Siege brute damage to structures | full damage per complete Melee-Magic-Ranged set, 4× ordinary | provisional | §5.7 |
 | Tower damage to siege brutes | 10% | provisional | §5.7 |
@@ -2989,7 +3006,7 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Size of a load | — | open | §6.2 |
 | Shoring | 1 timber per cube removed under ground | provisional | §6.2 |
 | Flooded building | loses 50% of maximum hit points once per flooding, when water covers it completely | provisional | §6.6 |
-| Water depth | steps of 1 level; never above the level of its source | provisional | §7.1 |
+| Water depth | steps of 1 level; never above the level of its source unless a pump lifts it | provisional | §7.1 |
 | Movement in water | 2× land speed | settled | §7.3 |
 | Movement in mud | 0.5× land speed | settled | §7.5 |
 | Mud drying time | 90 s, banks first | settled | §7.5 |
@@ -3019,7 +3036,8 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Mining research effects | faster mining −30% time, prospecting 2 cells | provisional | §8.6 |
 | Market price movement \(\lambda\) | — | open | §8.8 |
 | Price factor after a destroyed trade carrier | 1.5× for the player who destroyed it, 0.5× for the player who lost it, on buying prices, for 10 minutes | provisional | §8.8 |
-| Trade carrier hit points, speed and capacity | — | open | §8.8 |
+| Trade carrier hit points and capacity | — | open | §8.8 |
+| Starting prices of the nonplayer market | — | open | §8.8 |
 | Population target | about 300 per player | provisional | §9.2 |
 | Blocked job retry | 10 s | provisional | §9.4 |
 | Switch order look-back | 60 s | provisional | §9.4 |
@@ -3030,18 +3048,19 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Parameter | Value | Status | Section |
 |---|---|---|---|
 | Soldier hit points and damage | 100 hit points, 10 damage per second, every type | provisional | §10.2 |
-| Time between hits \(t_{\mathrm{hit}}\) | — | open | §10.2 |
+| Time between hits \(t_{\mathrm{hit}}\) | 1 s | provisional | §10.2 |
 | Resistance \(r\) | 0.33 per soldier of the resisting type | settled | §10.2 |
 | Range | \(4.6+0.4n\) cells for \(n\) soldiers | settled | §10.2 |
 | Movement | 2 cells/s | settled | §10.5 |
+| Largest step a unit walks | 1 level up or down | settled | §10.5 |
 | Hill speed | uphill \(1/\varphi\) of flat speed, about 61.8%; downhill \(\varphi\) times flat speed, about 161.8% | provisional | §10.5 |
-| Fall damage | 5% of maximum hit points per level | settled | §10.5 |
+| Fall damage | 5% of maximum hit points per level, the first level included, for a fall longer than the fall without damage | settled | §10.5 |
 | Fall without damage | 1 level | provisional | §10.5 |
 | Sight | workers 5, spies 10, soldier units range + 1, empty buildings in the zone 5 | settled | §10.6 |
 | Largest controllable unit | 6 soldiers | settled | §10.3 |
 | Forging time | 10 s per soldier; field merge 2× | settled | §10.8, §11.2 |
 | Splitting time | the field merging time divided by 4 | provisional | §10.8 |
-| Healing time | 90% of the unit's production time | settled | §10.9 |
+| Healing time | 90% of the time to recruit or produce the unit | settled | §10.9 |
 | Hospital capacity | — | open | §10.9 |
 | Mutant speed | 50% of walking speed on every terrain | settled | §10.10 |
 | Mutant damage taken | 25% | provisional | §10.10 |
@@ -3055,9 +3074,10 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 |---|---|---|---|
 | Spy cap | 3 | settled | §12.1 |
 | Spy hit points | 100 | provisional | §12.1 |
-| Spy damage taken | 50% of every attack except attacks by spies | provisional | §12.1 |
+| Spy damage taken | 50% of all damage except damage dealt by spies | provisional | §12.1 |
 | Spy damage | 10 damage per second, against spies only | provisional | §12.1 |
 | Combo spy conversion speed | \(e^{n-1}\): 1×, 2.7×, 7.4× | settled | §12.1 |
+| Automatic spy detection | within 1 cell | settled | §12.2 |
 | Spy against spy | 2× damage in own zone, 0.5× in the enemy's zone | provisional | §12.2 |
 | Spy seen acting | shown as a spy for 30 s | provisional | §12.2 |
 | Cloaking | 1 crystal per second | settled | §12.2 |
@@ -3066,6 +3086,7 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Spy explosive | 343 blast cubes per spy | settled | §12.4 |
 | Glider cost | 25 timber, 25 food, 25 metal per soldier | provisional | §13.6 |
 | Glider speed \(v_g\) | 4 cells per second | provisional | §13.3 |
+| Glider launch altitude | 1 level above the launch tower's top | settled | §13.2 |
 | Glider altitude step | 1 level per map-crossing time \(T\) | settled | §13.2 |
 | Glider turn | 1 level per 90° turn | settled | §13.9 |
 | Launch time | about 1 s | provisional | §13.7 |
@@ -3098,12 +3119,15 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Glider storage and launch queue | 1 glider per level of tower height | settled | §13.6 |
 | Glider build time | — | open | §13.7 |
 | Tower cost constants \(C\), \(a\), \(H_0\) | — | open | §4.2 |
-| Worker and soldier cost and production time | — | open | §11.1 |
+| Worker and soldier cost (food only); time to recruit a worker and to produce a soldier | — | open | §11.1 |
+| Spy cost (food only) and recruiting time | — | open | §12.1 |
 | Cost of merging | — | open | §11.2 |
+| Combining center slots | 2 barracks of each type | settled | §11.2 |
 | Brute timber cost | — | open | §5.6 |
 | Research item cost and duration | — | open | §11.3 |
 | Time tower crystal cost | — | open | §15.7 |
 | City center cost and population | — | open | §5.8 |
+| Building heights | — | open | §16 |
 | Storage maximum of each resource building; city center minimum | — | open | §8.1 |
 | Amount in each wild source | — | open | §8.1 |
 | Spy conversion speed against neutral units | — | open | §5.8 |
@@ -3111,3 +3135,14 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Proximity mine trigger range | — | open | §12.4 |
 | Tower, gate, and building hit points | — | open | §5.7 |
 | Sluice hit points | — | open | §7.8 |
+
+## Drawing
+
+| Parameter | Value | Status | Section |
+|---|---|---|---|
+| Figure height, one soldier | 1.28 levels | settled | §18.2 |
+| Head height | 0.24 of the figure's height | settled | §18.2 |
+| Figure height, six soldiers | 3 levels | settled | §18.2 |
+| Smallest jump between figure sizes | 11% | settled | §18.2 |
+| Drawn height of an opening | \(0.6+0.8\,G\) levels for rated height \(G\) | settled | §18.2 |
+| Mutant figure height | 2 times the height of the largest figure | settled | §18.2 |

@@ -22,7 +22,7 @@ formula_only = true
 unit = "levels"
 status = "decided"
 gdd = "§3.1"
-gdd_rows = ['Terrain levels']
+gdd_rows = ['Levels']
 gdd_results = ['15,']
 formula = 'level count = level_max - level_min + 1'
 derived_from = ["terrain.level.max", "terrain.level.min"]
@@ -32,7 +32,7 @@ value = "-7"
 unit = "levels"
 status = "decided"
 gdd = "§3.1"
-gdd_rows = ['Terrain levels']
+gdd_rows = ['Levels']
 gdd_text = 'from −7'
 
 [terrain.level.max]
@@ -40,7 +40,7 @@ value = "7"
 unit = "levels"
 status = "decided"
 gdd = "§3.1"
-gdd_rows = ['Terrain levels']
+gdd_rows = ['Levels']
 gdd_text = 'to +7'
 
 [terrain.cube.volume]
@@ -72,6 +72,14 @@ gdd_rows = ['Smallest map']
 gdd_text = '128 cells'
 note = "Cells on each side of the smallest map."
 
+[map.size.side_max]
+value_missing = true
+unit = "cells"
+status = "provisional"
+gdd = "§3.2"
+gdd_rows = ['Largest map']
+note = "Cells on the longer side of the largest map. Set by measured server speed and memory (§21)."
+
 [match.player.count_min]
 value = "2"
 unit = "players"
@@ -79,6 +87,7 @@ status = "decided"
 gdd = "§5.8"
 gdd_rows = ['Players in a match']
 gdd_text = '2 to'
+question = "Q-GEN-010"
 
 [match.player.count_max]
 value = "8"
@@ -87,6 +96,7 @@ status = "decided"
 gdd = "§5.8"
 gdd_rows = ['Players in a match']
 gdd_text = 'to 8'
+question = "Q-GEN-010"
 
 [soil.pile.slope_max]
 value = "1"
@@ -130,6 +140,7 @@ gdd = "§19.4"
 gdd_rows = ['Server speed requirement']
 gdd_text = '20 times'
 note = "The server steps the simulation at least this many times faster than real time, with no rendering."
+question = "Q-GEN-011"
 
 # ----------------------------------------------------------------------
 # GDD §23: Towers, walls, gates
@@ -172,6 +183,39 @@ gdd_rows = ['Tower cost to reach height \(H\)', 'Tower cost constants \(C\), \(a
 formula = 'R(H) = C * (exp((H - H_0) / a) - 1)'
 note = "Constant H_0, the initial height."
 
+[tower.metal.free_levels_max]
+value = "7"
+unit = "levels"
+status = "decided"
+gdd = "§4.2"
+gdd_rows = ['Tower metal cost']
+gdd_text = 'above 7'
+note = "The highest level of a tower, wall or gate that costs no metal. Every level above it costs some metal."
+
+[tower.build.stone_cost_fraction]
+value_missing = true
+unit = "none"
+status = "provisional"
+gdd = "§4.2"
+gdd_rows = ['Share of stone, timber and metal in the cost of a tower']
+note = "Share of stone in the cost of one level (§4.2, §21)."
+
+[tower.build.timber_cost_fraction]
+value_missing = true
+unit = "none"
+status = "provisional"
+gdd = "§4.2"
+gdd_rows = ['Share of stone, timber and metal in the cost of a tower']
+note = "Share of timber in the cost of one level (§4.2, §21)."
+
+[tower.build.metal_cost_fraction]
+value_missing = true
+unit = "none"
+status = "provisional"
+gdd = "§4.2"
+gdd_rows = ['Share of stone, timber and metal in the cost of a tower']
+note = "Share of metal in the cost of one level above the level of tower.metal.free_levels_max (§4.2, §21)."
+
 [tower.range.base]
 value = "6"
 unit = "cells"
@@ -200,6 +244,7 @@ gdd = "§5.2"
 gdd_rows = ['Wall cost']
 formula = 'C_wall(H) = beta * R(H)'
 note = "Constant beta, a fraction of the tower cost at the same height. §5.2 states 0 < beta < 1; both limits are excluded."
+question = "Q-GEN-006"
 
 [wall.segment.thickness]
 value = "1"
@@ -225,7 +270,7 @@ status = "provisional"
 gdd = "§5.1"
 gdd_rows = ['Gate depth']
 gdd_text = '1 cell'
-note = "Cells a unit crosses to pass the gate."
+note = "Depth of a gate in cells (§5.1)."
 
 [wall.underground.depth_cost]
 formula_only = true
@@ -277,16 +322,16 @@ gdd = "§5.5"
 gdd_rows = ['Gate closing time']
 gdd_text = '3 s'
 question = "Q-GEN-015"
-note = "The number that testing changes. It no longer follows from a wall thickness and a spacing of units."
+note = "The number that testing changes."
 
-[gate.under_attack.time]
+[player.under_attack.window_time]
 value = "10"
 unit = "s"
 status = "decided"
 gdd = "§5.5"
 gdd_rows = ['Under-attack window']
 gdd_text = '10 s'
-note = "Counted since the last attack or seen ladder."
+note = "Time for which a player stays under attack after the last attack or seen ladder. The same state plays the attack alert (§18.8)."
 
 [unit.height.base]
 value = "1"
@@ -367,6 +412,15 @@ gdd_text = '110% down'
 question = "Q-GEN-001"
 note = "Percent of normal speed. One level counts as one cell of distance. A value of its own, changed apart from the hill speed."
 
+[ladder.mixed_stack.soldiers_max]
+value = "5"
+unit = "soldiers"
+status = "decided"
+gdd = "§5.6"
+gdd_rows = ['Largest unit on a mixed ladder stack']
+gdd_text = '5 soldiers'
+note = "Largest unit that climbs a stack that holds both kinds of balanced brute. On a stack of one kind the limit is the soldier count of that brute: 3 or 6."
+
 [structure.damage.ordinary_percent]
 value = "25"
 unit = "percent"
@@ -385,7 +439,8 @@ gdd_rows = ['Siege brute damage to structures']
 gdd_results = ['4× ordinary']
 formula = 'factor = 100 / ordinary percent'
 derived_from = ["structure.damage.ordinary_percent"]
-note = "The soldiers that form complete Melee-Magic-Ranged sets deal full damage. The row states the result: 4 times the damage of ordinary units to structures."
+note = "The soldiers that form complete Melee-Magic-Ranged sets deal full damage. The row states the result: 4 times the damage of ordinary units to structures. §21 lists the 4 times as a playtesting value of its own; Q-GEN-039 asks which of the two holds."
+question = "Q-GEN-039"
 
 [brute.tower_fire.damage_percent]
 value = "10"
@@ -403,6 +458,8 @@ status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Wall hit points']
 gdd_text = '1,400 per level'
+question = "Q-GEN-021"
+note = "Counted for each cell of a wall (§5.7, rule 1; Q-GEN-021)."
 
 [structure.wall.repair_time_factor]
 value = "2"
@@ -414,12 +471,15 @@ gdd_text = '2×'
 note = "Times the time the breach took."
 
 [structure.attack.units_per_side]
-value = "3"
+formula_only = true
 unit = "units"
 status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Attackers on one cell of a straight wall']
-gdd_text = '3 units'
+gdd_results = ['3 units']
+formula = 'the cell straight in front of the wall cell and the two cells diagonal to it'
+derived_from = []
+question = "Q-GEN-021"
 note = "A result of two rules: a unit attacks a structure only from a touching cell, diagonal cells included, and one unit stands on one cell. Counted for each side of the wall."
 
 [zone.unwalled.radius]
@@ -541,7 +601,7 @@ status = "provisional"
 gdd = "§7.1"
 gdd_rows = ['Water depth']
 gdd_text = 'steps of 1 level'
-note = "Water depth is counted in whole levels and never stands above the level of its source."
+note = "Water depth is counted in whole levels and never stands above the level of its source unless a pump lifts it (§7.9)."
 
 [unit.move.water_factor]
 value = "2"
@@ -644,14 +704,15 @@ gdd = "§8.2"
 gdd_rows = ['Farm yield factor']
 gdd_text = 'permaculture 0.6'
 
-[farm.permaculture.yield_max]
+[farm.permaculture.yield_max_factor]
 value = "2"
 unit = "none"
 status = "decided"
 gdd = "§8.2"
 gdd_rows = ['Farm yield factor']
 gdd_text = 'capped at 2'
-note = "Times Y_max."
+note = "Times Y_max, the yield of a standard farm on fresh land (farm.standard.yield_max)."
+formula = 'yield cap = 2 * Y_max'
 
 [farm.standard.fertility_change_percent]
 value = "-1"
@@ -784,6 +845,7 @@ gdd_rows = ['Burned fertility']
 formula = 'F_burn = B / B_h; B_h / B_max = (1 - exp(-1))^3'
 derived_from = ["forest.growth.curve_exponent"]
 note = "B_h as a fraction of B_max. The row and §8.4 state the rounded result, about 0.25; the formula gives 0.2526."
+question = "Q-GEN-009"
 
 [forest.research.fertilization_factor]
 value = "1.39"
@@ -901,21 +963,43 @@ value_missing = true
 unit = "hit points"
 status = "provisional"
 gdd = "§8.8"
-gdd_rows = ['Trade carrier hit points, speed and capacity']
-
-[trade_carrier.move.speed]
-value_missing = true
-unit = "cells per second"
-status = "provisional"
-gdd = "§8.8"
-gdd_rows = ['Trade carrier hit points, speed and capacity']
+gdd_rows = ['Trade carrier hit points and capacity']
+note = "A carrier moves at unit speed and at water speed (§8.8, Q-GEN-027) and has no speed entry of its own."
 
 [trade_carrier.load.amount_max]
 value_missing = true
 unit = "not stated in GDD"
 status = "provisional"
 gdd = "§8.8"
-gdd_rows = ['Trade carrier hit points, speed and capacity']
+gdd_rows = ['Trade carrier hit points and capacity']
+
+[market.start.food_price]
+value_missing = true
+unit = "not stated in GDD"
+status = "provisional"
+gdd = "§8.8"
+gdd_rows = ['Starting prices of the nonplayer market']
+
+[market.start.timber_price]
+value_missing = true
+unit = "not stated in GDD"
+status = "provisional"
+gdd = "§8.8"
+gdd_rows = ['Starting prices of the nonplayer market']
+
+[market.start.stone_price]
+value_missing = true
+unit = "not stated in GDD"
+status = "provisional"
+gdd = "§8.8"
+gdd_rows = ['Starting prices of the nonplayer market']
+
+[market.start.metal_price]
+value_missing = true
+unit = "not stated in GDD"
+status = "provisional"
+gdd = "§8.8"
+gdd_rows = ['Starting prices of the nonplayer market']
 
 [population.player.target]
 value = "300"
@@ -926,7 +1010,7 @@ gdd_rows = ['Population target']
 gdd_text = 'about 300'
 note = "Population per player that the stone of the map allows. A measurement on a low-performance computer confirms or changes it (§21)."
 
-[worker.job.retry_time]
+[worker.job.retry_interval]
 value = "10"
 unit = "s"
 status = "provisional"
@@ -974,12 +1058,14 @@ question = "Q-GEN-007"
 note = "Every soldier of every type. Damage arrives in hits; one hit deals this rate times the time between hits."
 
 [soldier.hit.interval]
-value_missing = true
+value = "1"
 unit = "s"
 status = "provisional"
 gdd = "§10.2"
 gdd_rows = ['Time between hits \(t_{\mathrm{hit}}\)']
-note = "Constant t_hit. §10.2 states 1 s for the first tests and leaves the value open."
+gdd_text = '1 s'
+question = "Q-GEN-018"
+note = "Constant t_hit, the same for every unit. A number that the proposal chose (docs/decisions/2026-12-09-gdd-changes-approved.md, section 1, rule 4)."
 
 [unit.resistance.soldier_fraction]
 value = "0.33"
@@ -1016,6 +1102,15 @@ status = "decided"
 gdd = "§10.5"
 gdd_rows = ['Movement']
 gdd_text = '2 cells/s'
+
+[unit.move.step_levels_max]
+value = "1"
+unit = "levels"
+status = "decided"
+gdd = "§10.5"
+gdd_rows = ['Largest step a unit walks']
+gdd_text = '1 level'
+note = "Largest difference in level between two neighbouring cells that a unit walks. A larger difference is a cliff."
 
 [unit.move.uphill_percent]
 value = "61.8"
@@ -1116,9 +1211,9 @@ status = "decided"
 gdd = "§10.9"
 gdd_rows = ['Healing time']
 gdd_text = '90%'
-note = "Percent of the production time of the unit."
+note = "Percent of the time to recruit or produce the unit."
 
-[hospital.bed.units_max]
+[hospital.capacity.units_max]
 value_missing = true
 unit = "units"
 status = "provisional"
@@ -1196,7 +1291,7 @@ status = "provisional"
 gdd = "§12.1"
 gdd_rows = ['Spy damage taken']
 gdd_text = '50%'
-note = "Percent of the damage of every attack except attacks by spies."
+note = "Percent of all damage, from attacks, flooding and falls alike, except damage dealt by spies."
 
 [spy.attack.damage_rate]
 value = "10"
@@ -1217,6 +1312,15 @@ gdd_results = ['1×, 2.7×, 7.4×']
 formula = 'speed factor = exp(n - 1), for n spies'
 derived_from = []
 note = "No constant. Times the speed of one spy. The row states three results: 1, 2.7 and 7.4."
+
+[spy.detection.radius]
+value = "1"
+unit = "cells"
+status = "decided"
+gdd = "§12.2"
+gdd_rows = ['Automatic spy detection']
+gdd_text = '1 cell'
+note = "A spy recognises, without inspecting, any spy that comes within this distance. A cloaked spy is not found."
 
 [spy.duel.own_zone_damage_factor]
 value = "2"
@@ -1324,8 +1428,18 @@ status = "provisional"
 gdd = "§13.3"
 gdd_rows = ['Glider speed \(v_g\)']
 gdd_text = '4 cells per second'
-formula = 'T = map width / v_g'
+formula = 'T = D_map / v_g, D_map = the larger of the width and the height of the map'
 note = "Constant v_g."
+
+[glider.launch.altitude_offset]
+value = "1"
+unit = "levels"
+status = "decided"
+gdd = "§13.2"
+gdd_rows = ['Glider launch altitude']
+gdd_text = '1 level'
+formula = 'Z(t) = Z_launch + 1 - floor(t / T)'
+note = "Levels above the top of the launch tower at which a glider first flies."
 
 [glider.altitude.step]
 value = "1"
@@ -1413,7 +1527,8 @@ status = "provisional"
 gdd = "§5.8"
 gdd_rows = ['Elimination countdown']
 gdd_text = '5 minutes'
-note = "Counted while the player has neither a city center nor a time tower."
+note = "Counted while the player has neither a city center nor a time tower; at the start of a match from the landing of the starting glider (Q-GEN-032)."
+question = "Q-GEN-032"
 
 [match.speed.first_factor]
 value = "1"
@@ -1555,7 +1670,7 @@ status = "provisional"
 gdd = "§15.8"
 gdd_rows = ['Number and speed of time worms']
 
-[snapshot.recent.interval]
+[snapshot.save.interval]
 value = "10"
 unit = "s"
 status = "provisional"
@@ -1563,7 +1678,7 @@ gdd = "§19.5"
 gdd_rows = ['Snapshots']
 gdd_text = 'every 10 s'
 
-[snapshot.recent.window_time]
+[snapshot.keep.window_time]
 value = "10"
 unit = "minutes"
 status = "provisional"
@@ -1656,26 +1771,29 @@ status = "provisional"
 gdd = "§13.7"
 gdd_rows = ['Glider build time']
 
-[worker.production.cost]
+[worker.production.food_cost]
 value_missing = true
-unit = "not stated in GDD"
+unit = "food"
 status = "provisional"
 gdd = "§11.1"
-gdd_rows = ['Worker and soldier cost and production time']
+gdd_rows = ['Worker and soldier cost (food only); time to recruit a worker and to produce a soldier']
+question = "Q-GEN-016"
+note = "Food only (§11.1)."
 
 [worker.production.time]
 value_missing = true
 unit = "s"
 status = "provisional"
 gdd = "§11.1"
-gdd_rows = ['Worker and soldier cost and production time']
+gdd_rows = ['Worker and soldier cost (food only); time to recruit a worker and to produce a soldier']
+note = "Time to recruit one worker at a city center."
 
-[soldier.melee.cost]
+[soldier.melee.food_cost]
 value_missing = true
 unit = "food"
 status = "provisional"
 gdd = "§11.1"
-gdd_rows = ['Worker and soldier cost and production time']
+gdd_rows = ['Worker and soldier cost (food only); time to recruit a worker and to produce a soldier']
 question = "Q-GEN-016"
 note = "Food only (§11.1)."
 
@@ -1684,14 +1802,14 @@ value_missing = true
 unit = "s"
 status = "provisional"
 gdd = "§11.1"
-gdd_rows = ['Worker and soldier cost and production time']
+gdd_rows = ['Worker and soldier cost (food only); time to recruit a worker and to produce a soldier']
 
-[soldier.ranged.cost]
+[soldier.ranged.food_cost]
 value_missing = true
 unit = "food"
 status = "provisional"
 gdd = "§11.1"
-gdd_rows = ['Worker and soldier cost and production time']
+gdd_rows = ['Worker and soldier cost (food only); time to recruit a worker and to produce a soldier']
 question = "Q-GEN-016"
 note = "Food only (§11.1)."
 
@@ -1700,14 +1818,14 @@ value_missing = true
 unit = "s"
 status = "provisional"
 gdd = "§11.1"
-gdd_rows = ['Worker and soldier cost and production time']
+gdd_rows = ['Worker and soldier cost (food only); time to recruit a worker and to produce a soldier']
 
-[soldier.magic.cost]
+[soldier.magic.food_cost]
 value_missing = true
 unit = "food"
 status = "provisional"
 gdd = "§11.1"
-gdd_rows = ['Worker and soldier cost and production time']
+gdd_rows = ['Worker and soldier cost (food only); time to recruit a worker and to produce a soldier']
 question = "Q-GEN-016"
 note = "Food only (§11.1)."
 
@@ -1716,15 +1834,60 @@ value_missing = true
 unit = "s"
 status = "provisional"
 gdd = "§11.1"
-gdd_rows = ['Worker and soldier cost and production time']
+gdd_rows = ['Worker and soldier cost (food only); time to recruit a worker and to produce a soldier']
 
-[unit.merge.cost]
+[spy.production.food_cost]
 value_missing = true
-unit = "not stated in GDD"
+unit = "food"
+status = "provisional"
+gdd = "§12.1"
+gdd_rows = ['Spy cost (food only) and recruiting time']
+question = "Q-GEN-040"
+note = "Food only, plus one time crystal for each researched ability (spy.ability.crystals)."
+
+[spy.production.time]
+value_missing = true
+unit = "s"
+status = "provisional"
+gdd = "§12.1"
+gdd_rows = ['Spy cost (food only) and recruiting time']
+question = "Q-GEN-040"
+
+[unit.merge.food_cost]
+value_missing = true
+unit = "food"
 status = "provisional"
 gdd = "§11.2"
 gdd_rows = ['Cost of merging']
-note = "Food, timber and metal. A field merge costs the same as merging at the combining center (§10.8)."
+question = "Q-GEN-016"
+note = "A field merge costs the same as merging at the combining center (§10.8). The GDD does not state whether the amount is for one merge or for each soldier."
+
+[unit.merge.timber_cost]
+value_missing = true
+unit = "timber"
+status = "provisional"
+gdd = "§11.2"
+gdd_rows = ['Cost of merging']
+question = "Q-GEN-016"
+note = "A field merge costs the same as merging at the combining center (§10.8). The GDD does not state whether the amount is for one merge or for each soldier."
+
+[unit.merge.metal_cost]
+value_missing = true
+unit = "metal"
+status = "provisional"
+gdd = "§11.2"
+gdd_rows = ['Cost of merging']
+question = "Q-GEN-016"
+note = "A field merge costs the same as merging at the combining center (§10.8). The GDD does not state whether the amount is for one merge or for each soldier."
+
+[combining_center.slot.type_count_max]
+value = "2"
+unit = "none"
+status = "decided"
+gdd = "§11.2"
+gdd_rows = ['Combining center slots']
+gdd_text = '2 barracks'
+note = "Barracks of each type that one combining center connects. The six faces are the result for three types."
 
 [brute.forge.timber_cost]
 value_missing = true
@@ -1772,6 +1935,14 @@ unit = "population"
 status = "provisional"
 gdd = "§5.8"
 gdd_rows = ['City center cost and population']
+
+[building.size.height]
+value_missing = true
+unit = "levels"
+status = "provisional"
+gdd = "§16"
+gdd_rows = ['Building heights']
+note = "One value for each ordinary building type; the GDD states none. The height sets the roof for undermining (§6.5) and the depth of water that covers the building (§6.6)."
 
 [storage.granary.amount_max]
 value_missing = true
@@ -1872,6 +2043,7 @@ unit = "hit points"
 status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Tower, gate, and building hit points']
+note = "§5.7: the hit points rise with the height of the structure; the GDD states no value and no form of the rise."
 
 [structure.gate.hit_points]
 value_missing = true
@@ -1879,6 +2051,7 @@ unit = "hit points"
 status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Tower, gate, and building hit points']
+note = "§5.7: the hit points rise with the height of the structure; the GDD states no value and no form of the rise."
 
 [structure.sluice.hit_points]
 value_missing = true
@@ -1894,3 +2067,73 @@ unit = "hit points"
 status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Tower, gate, and building hit points']
+note = "One value for each building type; the GDD states none. §5.7: the hit points rise with the height of the structure; the GDD states no form of the rise."
+
+# ----------------------------------------------------------------------
+# GDD §23: Drawing
+# ----------------------------------------------------------------------
+
+[figure.single.height]
+value = "1.28"
+unit = "levels"
+status = "decided"
+gdd = "§18.2"
+gdd_rows = ['Figure height, one soldier']
+gdd_text = '1.28 levels'
+note = "Drawn height of a 1-soldier figure. Used only in drawing."
+
+[figure.head.height_fraction]
+value = "0.24"
+unit = "none"
+status = "decided"
+gdd = "§18.2"
+gdd_rows = ['Head height']
+gdd_text = '0.24 of'
+formula = 'h(2) = h(1) / (1 - 0.24)'
+note = "Height of the head as a fraction of the height of the figure."
+
+[figure.largest.height]
+value = "3"
+unit = "levels"
+status = "decided"
+gdd = "§18.2"
+gdd_rows = ['Figure height, six soldiers']
+gdd_text = '3 levels'
+note = "Drawn height of a 6-soldier figure."
+
+[figure.size.smallest_jump_percent]
+value = "11"
+unit = "percent"
+status = "decided"
+gdd = "§18.2"
+gdd_rows = ['Smallest jump between figure sizes']
+gdd_text = '11%'
+note = "Percent by which the 6-soldier figure is taller than the 5-soldier figure; no jump between neighbouring sizes is smaller. The fall of 3.05 points per step that §18.2 states is a result of this number and the three heights."
+
+[opening.draw.height_base]
+value = "0.6"
+unit = "levels"
+status = "decided"
+gdd = "§18.2"
+gdd_rows = ['Drawn height of an opening']
+gdd_text = '0.6+'
+formula = 'D(G) = 0.6 + 0.8 * G'
+
+[opening.draw.height_per_level]
+value = "0.8"
+unit = "levels"
+status = "decided"
+gdd = "§18.2"
+gdd_rows = ['Drawn height of an opening']
+gdd_text = '+0.8'
+formula = 'D(G) = 0.6 + 0.8 * G'
+note = "Drawn levels for each level of rated height."
+
+[figure.mutant.height_factor]
+value = "2"
+unit = "none"
+status = "decided"
+gdd = "§18.2"
+gdd_rows = ['Mutant figure height']
+gdd_text = '2 times'
+note = "Times the drawn height of a 6-soldier figure."

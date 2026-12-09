@@ -12,7 +12,7 @@ Each question has this form:
 ### Q-W2-001: <the question in one sentence>
 
 - Status: open
-- Asked: <date as YYYY-MM-DD>, task <task code>
+- Asked: <date as YYYY-MM-DD>, task <task code>; if the work that raised the question had no task code, a description of that work
 - Rules: <rule identifiers the answer affects, or "none yet">
 - Parameters: <identifiers of the entries of params.toml the answer affects; the line is left out if there is none>
 - GDD says: <what GDD.md states, with section numbers>
@@ -30,12 +30,13 @@ Rules for entries:
 3. When the owner answers, the session that records the answer sets "Status" to `answered` and writes into "Decision" the date and the decision file in `docs/decisions/`. The entry stays in this file.
 4. A specification file cannot be accepted while one of its questions is open.
 5. An entry of `params.toml` that a question concerns cites the question with the key `question` (`README.md` section 5.1). The tool `tools/spec-index` fails if the cited question is not a heading of this file.
+6. While the owner is not available (`docs/decisions/2026-12-09-pipeline.md`), a session writes the rule in `GDD.md` for the recommended option of an open question and marks that rule with the question identifier in brackets. The question stays open. If the owner chooses another option, the marked rule is corrected by the change procedure.
 
 ## Questions
 
 ## General
 
-The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-GEN-001` to `Q-GEN-007` are the seven differences between §23 and the sections it cites that the result of `docs/tasks/PP0-08.md` lists. `Q-GEN-008` to `Q-GEN-011` are the four numbers that the rules use and §23 does not list. `Q-GEN-012` to `Q-GEN-017` come from the review `docs/tasks/PP0-08-review.md`. The owner answered `Q-GEN-001` to `Q-GEN-017` on 2026-12-09; "GDD says" in each of them restates the GDD as it was before that date. `Q-GEN-018` to `Q-GEN-022` were found while the answers were applied to `GDD.md`; the session that writes the specification file each one concerns puts it to the owner (`PLAN.md` Part 5.7).
+The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-GEN-001` to `Q-GEN-007` are the seven differences between §23 and the sections it cites that the result of `docs/tasks/PP0-08.md` lists. `Q-GEN-008` to `Q-GEN-011` are the four numbers that the rules use and §23 does not list. `Q-GEN-012` to `Q-GEN-017` come from the review `docs/tasks/PP0-08-review.md`. The owner answered `Q-GEN-001` to `Q-GEN-010` and `Q-GEN-012` to `Q-GEN-017` on 2026-12-09; `Q-GEN-011` has no effect in play, and a session settled it by a default without asking the owner (`CLAUDE.md`, "What the owner is asked"). "GDD says" in each of these 17 restates the GDD as it was before that date. `Q-GEN-018` to `Q-GEN-022` were found while the answers were applied to `GDD.md`. `Q-GEN-023` to `Q-GEN-040` come from the three reviews of the changed design document (`docs/tasks/PP1-00a-review.md`, `PP1-00b-review.md`, `PP1-00c-review.md`) and were recorded by task `PP1-00d` (`docs/decisions/2026-12-09-gdd-review-corrections.md`). For `Q-GEN-019`, `Q-GEN-021` and `Q-GEN-023` to `Q-GEN-040`, `GDD.md` is written for the recommended option and marks the rule with the identifier (rule 6 above); `Q-GEN-018`, `Q-GEN-020` and `Q-GEN-022` concern points on which `GDD.md` states nothing. The owner answers the open questions in one form (`docs/decisions/2026-12-09-pipeline.md`, item 3).
 
 ### Q-GEN-001: Is the ladder climbing speed settled or provisional?
 
@@ -87,7 +88,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. \(S_0\) is open: the owner or a balance round supplies the first value. Effect: no deposit can be generated until the value exists; a deposit at level −7 holds 128 times this value.
   2. \(S_0\) receives a provisional value now. Effect: map generation can be programmed and tested at once; the value changes later by a balance change.
 - Recommendation: Option 2, with a value proposed in the question of the file `E4-mining-recycling.md`, because the first playable version needs deposits. §8.5 should then state the value.
-- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item SW-04. Option 2. \(S_0\) is 10 cubes, provisional; every cube yields one load (item EC-03).
+- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item SW-04. Option 2: the owner's answer is "Give S0 a starting number now". The number, 10 cubes, is the proposal's (`docs/decisions/2026-12-09-gdd-change-proposal.md`), which the owner approved as a provisional number (`docs/decisions/2026-12-09-gdd-changes-approved.md`, section 1, rule 4). Every cube yields one load (item EC-03).
 
 ### Q-GEN-005: Which section defines the hit points of a sluice?
 
@@ -100,7 +101,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. §5.7 defines the hit points of every structure, sluices included, and §7.8 only refers to it. Effect: none in play; the row of §23 stays as it is.
   2. §7.8 defines the hit points of a sluice. Effect: none in play; the row of §23 cites "§5.7, §7.8", and the entry follows.
 - Recommendation: Option 2. It makes §23 and §21 cite the same sections. The owner approves the changed cell of §23.
-- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item SW-05. Option 2. §7.8 states the hit points of a sluice. §23 has the row "Sluice hit points" with the section §7.8, and the entry cites §7.8.
+- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item SW-05. Option 2. §7.8 states the hit points of a sluice. §23 cites §5.7 in the row "Tower, gate, and building hit points" and §7.8 in the row "Sluice hit points", and the entry cites §7.8.
 
 ### Q-GEN-006: Does the wall fraction \(\beta\) apply to the depth cost of an underground wall?
 
@@ -139,7 +140,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. \(g\) is a parameter of its own with a provisional value in game units (cells, levels, seconds). Effect: a balance round can change how fast every sluice discharges without changing \(C_d\).
   2. \(g\) is combined with \(C_d\) into one flow constant. Effect: the same in play; the formula of §7.8 then has one number to tune, and \(C_d=0.6\) loses its physical meaning.
 - Recommendation: Option 1. It keeps the formula of §7.8 as written. The value is proposed in the question of the file `W5-flooding-sluices-pumps.md`, and §23 receives a row.
-- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item SW-06. Option 1. \(g\) is a parameter of its own: 7.0 levels per second squared, provisional, entry `water.gravity.acceleration`.
+- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item SW-06. Option 1: the owner's answer is that \(g\) gets its own starting value and a row in §23. The number, 7.0 levels per second squared, is the proposal's (`docs/decisions/2026-12-09-gdd-change-proposal.md`), which the owner approved as a provisional number (`docs/decisions/2026-12-09-gdd-changes-approved.md`, section 1, rule 4). The entry is `water.gravity.acceleration`.
 
 ### Q-GEN-009: Does §23 receive a row for the exponent 3 of the tree growth curve?
 
@@ -159,6 +160,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: answered
 - Asked: 2026-12-08, task PP0-08 (correction)
 - Rules: none yet
+- Parameters: `match.player.count_min`, `match.player.count_max`
 - GDD says: §5.8: "A match has 2 to 8 players." §23 has no row for 2 or 8. `params.toml` has no entry for them.
 - Options:
   1. §23 receives the row "Players in a match, 2 to 8, settled, §5.8", and `params.toml` two entries. Effect: none in play; the limits become parameters that the code reads.
@@ -171,12 +173,13 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: answered
 - Asked: 2026-12-08, task PP0-08 (correction)
 - Rules: none yet
+- Parameters: `sim.server.speed_factor`
 - GDD says: §19.4: "The server must step the simulation at least 20 times faster than real time with no rendering." §23 has no row for 20. `params.toml` has no entry for it.
 - Options:
   1. §23 receives the row "Server speed requirement, 20 times real time, settled, §19.4", and `params.toml` one entry. Effect: none in play; the performance test reads the number from the parameter file.
   2. The number stays a requirement on the program and is not a parameter. Effect: none in play; the performance test holds the number itself.
 - Recommendation: Option 1. §19.4 derives a result from it (a rewind of 10 s takes at most 0.5 s), so a test needs the number.
-- Decision: 2026-12-09, `docs/decisions/2026-12-09-gdd-changes-applied.md`, section "Defaults". Option 1, taken by the session as a default: the question has no effect in play, and the row restates a sentence of §19.4. §23 has the row "Server speed requirement"; the entry is `sim.server.speed_factor`.
+- Decision: 2026-12-09, `docs/decisions/2026-12-09-gdd-changes-applied.md`, section "Defaults". Option 1, taken by the session as a default. The owner did not answer this question and was not asked: it has no effect in play, and `CLAUDE.md` ("What the owner is asked") leaves such a point to the session. The row restates a sentence of §19.4. §23 has the row "Server speed requirement"; the entry is `sim.server.speed_factor`.
 
 ### Q-GEN-012: Is the interval of the permaculture timber bonus settled?
 
@@ -202,7 +205,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. One worker per cell is settled; only the 0.5 s is provisional. Effect: 20 workers always form a chain of at most 20 cells; a balance round changes only the cubes per second.
   2. Both numbers are provisional. Effect: a balance round can also change the spacing of a chain, for example one worker per 2 cells.
 - Recommendation: Option 1. §6.2 marks only the passing time. The status cell of the row then reads "settled; passing time provisional".
-- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item SW-10. Neither option. The human chain is removed from the GDD, and the two entries with it; §21 states when it is considered again.
+- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item SW-10, and `docs/decisions/2026-12-09-gdd-changes-approved.md`, section 1, rule 2. The owner's answer left option 1 preselected and added a note that describes another chain ("they walk and pass to each other equidistant with no time penalty for passing") and ends "may need more work or be overcomplicated for benefit it brings to game". The proposal recommended to remove the human chain, and the owner approved every recommended reading. The human chain is removed from the GDD, and the two entries with it; §21 states when it is considered again.
 
 ### Q-GEN-014: Is the glider cost provisional?
 
@@ -236,13 +239,13 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: answered
 - Asked: 2026-12-08, task PP0-08 (correction)
 - Rules: none yet
-- Parameters: `soldier.melee.cost`, `soldier.ranged.cost`, `soldier.magic.cost`, `worker.production.cost`
+- Parameters: `soldier.melee.food_cost`, `soldier.ranged.food_cost`, `soldier.magic.food_cost`, `worker.production.food_cost`, `unit.merge.food_cost`, `unit.merge.timber_cost`, `unit.merge.metal_cost` (the first four were named `soldier.melee.cost`, `soldier.ranged.cost`, `soldier.magic.cost` and `worker.production.cost` when the question was asked)
 - GDD says: §5.6: "A siege brute costs timber on top of the food cost of its soldiers." §11.2: siege brutes "cost timber on top of food (§5.6)". §21 lists "Resource cost and production time of workers and of each soldier type (§11.1)" as open. §11.1, which the row of §23 cites, states no cost and does not mention workers. The GDD names food and does not say whether a soldier costs another resource. The entries have the unit food and no value.
 - Options:
   1. A soldier costs food only. Effect: farms alone limit the size of an army; metal and timber go to buildings, gliders and siege brutes.
   2. A soldier costs food and a second resource that depends on its type. Effect: each soldier type needs its own supply, so a player who loses a mine can still produce some types; three more numbers are needed.
 - Recommendation: Option 1. It is what §5.6 and §11.2 imply. The amounts stay open until the question of the file `P1-production-combining.md`.
-- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item UC-08. Option 1. Workers and soldiers cost food only. Merging costs food, timber and metal (entry `unit.merge.cost`, open).
+- Decision: 2026-12-09, `docs/decisions/2026-12-09-form-answers.md` item UC-08. Option 1. Workers and soldiers cost food only. Merging costs food, timber and metal (entries `unit.merge.food_cost`, `unit.merge.timber_cost` and `unit.merge.metal_cost`, open).
 
 ### Q-GEN-017: Does §23 receive a row for the splitting time?
 
@@ -263,9 +266,9 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Asked: 2026-12-09, application of the approved GDD changes
 - Rules: none yet
 - Parameters: `soldier.hit.interval`
-- GDD says: §10.2: "Each attack of a unit deals one hit every \(t_{\mathrm{hit}}\) seconds" and "A hit lands at the moment it is dealt". The GDD does not state whether the first hit lands at the moment the target comes into range or \(t_{\mathrm{hit}}\) later. The fight tables of §10 were computed with damage as an even flow.
+- GDD says: §10.2: "Each attack of a unit deals one hit every \(t_{\mathrm{hit}}\) seconds" and "A hit lands at the moment it is dealt". §10.2 gives \(t_{\mathrm{hit}}\) = 1 s (provisional). The GDD does not state whether the first hit lands at the moment the target comes into range or \(t_{\mathrm{hit}}\) later. The fight tables of §10 were computed with damage as an even flow.
 - Options:
-  1. The first hit lands in the tick in which the target comes into range, and the next ones every \(t_{\mathrm{hit}}\) after it. Effect: with \(t_{\mathrm{hit}}\) = 1 s, a unit that reaches its range 1 s before its enemy lands 2 hits before the enemy lands its first; a longer range is worth one more hit than with option 2.
+  1. The first hit lands in the tick in which the target comes into range, and the next ones every \(t_{\mathrm{hit}}\) after it. Effect: with \(t_{\mathrm{hit}}\) = 1 s, a unit that reaches its range 1 s before its enemy lands 1 hit before the enemy's first hit, and its second hit in the same tick as the enemy's first; both of those land (§10.2). A longer range is worth one more hit than with option 2.
   2. The first hit lands \(t_{\mathrm{hit}}\) after the target comes into range. Effect: a unit that is in range for less than \(t_{\mathrm{hit}}\) deals no damage, so a unit can cross the edge of an enemy's range unharmed.
 - Recommendation: Option 1. A player who gives an attack order sees damage at once, and the advantage of range that §10.2 describes stays at least as large as in the tables.
 - Decision:
@@ -275,10 +278,10 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: open
 - Asked: 2026-12-09, application of the approved GDD changes
 - Rules: none yet
-- GDD says: §5.8: "A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy." §15.7: a player can hold more than one time tower, because building on an enemy's ruins is allowed whatever time towers the player already has. No section states the case of an enemy that still has another time tower.
+- GDD says: §5.8: "A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy." §15.7: a player can hold more than one time tower, because building on an enemy's ruins is allowed whatever time towers the player already has. §5.8, Victory: "Building there is possible once the ruins lie outside the enemy's zone: after the enemy has lost every city center and time tower, or while its ring is breached and the ruins lie more than 5 cells from its remaining city centers and time towers." This sentence allows building on the ruins while the enemy has other time towers. Until task `PP1-00d` the sentence before it eliminated the enemy without exception, so the GDD stated option 1; no section stated that this was meant for a player that still has another time tower. Since `PP1-00d`, §5.8 and §15.7 are written for option 2 ("if that enemy then has no time tower standing") and marked with this question.
 - Options:
   1. The player is eliminated as soon as an enemy builds on the ruins of any one of its time towers. Effect: a second time tower is a second place to defend, and losing either loses the match.
-  2. The player is eliminated only when it has no time tower left and an enemy builds on the ruins of one. Effect: a player who took a second time tower from an eliminated enemy survives the loss of its first; a match of several players lasts longer.
+  2. The player is eliminated only when it has no time tower left and an enemy builds on the ruins of one. This changes the sentence of §5.8 as it stood. Effect: a player who took a second time tower from an eliminated enemy survives the loss of its first; a match of several players lasts longer.
 - Recommendation: Option 2. Option 1 turns the reward for eliminating an enemy into a weakness.
 - Decision:
 
@@ -300,10 +303,10 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Asked: 2026-12-09, application of the approved GDD changes
 - Rules: none yet
 - Parameters: `structure.wall.level_hit_points`, `structure.attack.units_per_side`
-- GDD says: §5.7: "A wall segment has 1,400 hit points per level". §5.1: "A segment has no greatest length." §5.7: at most 3 units attack one cell of a straight wall from each side. The GDD does not state whether a segment of 50 cells has the same hit points as a segment of 2 cells, nor how many cells of a segment a breach opens.
+- GDD says: until task `PP1-00d`, §5.7 stated: "A wall segment has 1,400 hit points per level"; "A destroyed wall segment leaves a breach: an opening one unit wide"; "The segment's cells become rubble (§6.3)"; "three Melee-magic-ranged brutes break a 4-level segment (5,600 hit points)". §5.1: "A segment has no greatest length." §5.7: at most 3 units attack one cell of a straight wall from each side. As written, a segment had 1,400 hit points per level whatever its length, its breach was one unit wide, and all its cells became rubble. For a long segment the statements "one unit wide" and "the segment's cells become rubble" do not fit each other; that contradiction is the question. Since `PP1-00d`, §5.7 is written for option 1 and marked with this question: hit points are counted for each cell, the breach is the cell whose hit points reached 0, and the destroyed cells become rubble.
 - Options:
   1. Hit points are counted for each cell of a wall: 1,400 per level in each cell, and a breach opens the cell that reaches 0. Effect: breaking through takes the same time anywhere on any wall; 3 brutes on one cell break a 4-level wall in 62 s, as §5.7 states; a wider breach needs more cells broken.
-  2. Hit points are counted once for a whole segment, and a breach opens a fixed number of cells where the last hit landed. Effect: attackers spread along a long segment add up their damage, so a long segment falls faster than a short one of the same height.
+  2. Hit points are counted once for a whole segment, and the breach is one unit wide where the last hit landed; the other cells of the segment stay standing. Effect: attackers spread along a long segment add up their damage, so a long segment falls faster than a short one of the same height.
 - Recommendation: Option 1. It makes the time to breach independent of how the defender divided the wall into segments.
 - Decision:
 
@@ -317,4 +320,231 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A player opens its market, chooses another player's market, what it gives and what it asks for, and sends the offer; the other player sees it in its market and accepts or refuses; an offer ends after a fixed time. The goods of both sides leave storage when the offer is accepted. Effect: a deal needs two actions, one by each player, and neither side can spend the goods again after accepting.
   2. Each player posts standing offers at its market ("I give X for Y"), and any other player takes one with a single action. Effect: trade needs no waiting for the other player; a player must keep the offered goods in storage while the offer stands.
 - Recommendation: Option 1. It has the fewest rules, and no goods are reserved for an offer that nobody takes.
+- Decision:
+
+### Q-GEN-023: Is the support of a wall counted for the whole segment or for each cell of the wall?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 2 of `docs/tasks/PP1-00a-review.md`)
+- Rules: none yet
+- Parameters: `undermining.support.ring_width`
+- GDD says: §6.5: "A structure stands while at least one column of its support zone supports it." §5.1: "A segment has no greatest length." Until task `PP1-00d`, §6.5 stated: "A wall segment and a gate each have their own support zone." A segment 40 cells long then stood while one column anywhere under its 42 × 3 cells was unbroken. The owner's answer TD-01 speaks of a building and of towers and does not speak of walls. §1.2 and §6.5 name walls among the structures that undermining brings down. §6.5 is now written for option 2 and marked with this question.
+- Options:
+  1. Support is counted once for a whole segment. Effect: undermining a wall needs a dug layer under its whole length, so a long wall is in practice safe from undermining, and a wall divided into short segments is weaker than one long segment.
+  2. Support is counted for each cell of a wall; the support zone of a wall cell is that cell and the 8 cells around it. Effect: a dug layer under 3 × 3 cells, deeper than the wall is tall, brings down that one cell of wall and opens a breach there.
+- Recommendation: Option 2. Option 1 makes the undermining of walls nearly impossible, and option 2 fits the recommended option of `Q-GEN-021`, which counts wall hit points for each cell.
+- Decision:
+
+### Q-GEN-024: What are the ruins of a time tower, and what happens to them when their rubble is recycled, dug away or built on?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 4 of `docs/tasks/PP1-00a-review.md`)
+- Rules: none yet
+- GDD says: §6.3 (answer TD-04): a destroyed structure leaves no material of its own; the soil cube at the surface of each cell it stood on becomes rubble, and a rubble cube that is recycled or dug turns back into plain soil. §5.8: a player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. §15.7: "When a time tower is destroyed, its crystals stay in the ruins." Until task `PP1-00d` no section stated what the ruins are. §5.8 and §15.7 are now written for option 1 and marked with this question.
+- Options:
+  1. The ruins of a time tower are the cells it stood on. They stay its ruins whether or not their rubble has been recycled, dug away or built on, and the crystals are held by the cells, not by the record of the rubble. Effect: no player can remove the victory site or the crystals by recycling or digging; an enemy who wants to build there must first destroy a building that stands on the ruins.
+  2. The ruins are the rubble cubes. Recycling or digging the rubble removes the ruins, and the crystals go to the player whose worker recycles it. Effect: a player whose time tower fell can prevent its own elimination by recycling or digging its rubble before the enemy builds, and an enemy can take the crystals without building a time tower.
+- Recommendation: Option 1. Under option 2 the race that §5.8 describes ("the attacker to build on a time tower's ruins, the defender to rebuild") is decided by one worker with a dig order.
+- Decision:
+
+### Q-GEN-025: Does a breached ring leave a zone of 5 cells around each city center and time tower in it, or no zone at all?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 9 of `docs/tasks/PP1-00a-review.md`)
+- Rules: none yet
+- Parameters: `zone.unwalled.radius`
+- GDD says: §5.8, Closed rings: "A breach (§5.7) opens the ring: until it is repaired, the area is not enclosed, and each city center and time tower in it gives a zone of 5 cells around it only." The owner's answer WT-02: "a hole in the wall means there is no ZOC in the cells between there and the other therefore no ZOC". The sentence of §5.8 is the proposal's reading of that answer (`docs/decisions/2026-12-09-gdd-changes-applied.md`, section 2, item 8). The text stays and is marked with this question.
+- Options:
+  1. A breached ring leaves a zone of 5 cells around each city center and time tower in it. Effect: an attacker who breaches the wall can build inside the ring, but not within 5 cells of a city center or time tower; it can build a time tower on the ruins of the defender's time tower only if the ruins lie more than 5 cells from the defender's remaining city centers and time towers.
+  2. A breached ring has no zone at all until the breach is repaired. Effect: the attacker can build directly beside the defender's city center, and on the ruins of the defender's time tower even beside a standing city center. Inside its own walls the defender's soldiers chase only to their sight radius (§10.11), its spies lose their double damage (§12.2), and its empty buildings see nothing (§10.6).
+- Recommendation: Option 1. It is the rule that §5.8 has for a city center that no wall encloses; under option 2 a center inside a breached ring would have less zone than a center with no walls.
+- Decision:
+
+### Q-GEN-026: In which order do workers without a job take jobs, and which workers can the switch order send?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 2 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- Parameters: `worker.switch.window_time`, `worker.idle.time`
+- GDD says: until task `PP1-00d`, §9.4 stated three rules without an order between them: "Jobs are done in the order they were queued (§18.9)"; "An idle worker takes the nearest open job"; and a worker that finishes a construction job waits idle and then "takes work from the priority list". It did not define "idle". The switch order sends "an idle one if there is any, otherwise the worker that delivered the least in the last 60 s"; a worker that builds or digs delivers nothing and is therefore always the one that delivered the least. The owner's answer EC-04 names the switch order for "the least productive worker" and the idle time after construction and does not state the order of the rules. §9.4 is now written for option 1 and marked with this question.
+- Options:
+  1. Open jobs are given out in the order they were queued: the earliest queued open job goes to the nearest worker that has no job. A worker is idle when it has no job and is not walking to one. The switch order chooses, when no worker is idle, only among the workers that gather or farm. Effect: what the player queued first is done first, and a switch order never takes a worker off a building site or a dig.
+  2. Each worker without a job takes the open job nearest to it, whatever its place in the queue, and the switch order chooses among all workers. Effect: walking distances are shorter, but a job queued first can wait behind later jobs, and a switch order usually takes a builder or a digger, because those deliver nothing.
+- Recommendation: Option 1. It keeps the queue of §18.9 meaningful and sends the worker that the owner's answer names, the least productive one among those that produce.
+- Decision:
+
+### Q-GEN-027: Does a trade carrier move at unit speed, or does it have a speed of its own?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 3 of `docs/tasks/PP1-00b-review.md`, difference 12 of `docs/tasks/PP1-00c-review.md`)
+- Rules: none yet
+- Parameters: none with option 1; the entry `trade_carrier.move.speed` was removed and returns with option 2
+- GDD says: §8.8: a carrier is "a wagon on land and a boat on water, moving at the speeds of §10.5 and §7.3", which is 2 cells per second on land and twice that on water. Until task `PP1-00d`, §21 and the row "Trade carrier hit points, speed and capacity" of §23 called the speed open. Both statements come from the approved proposal, and the owner's answer EC-05 does not mention the speed. §8.8, §21 and §23 are now written for option 1 and marked with this question.
+- Options:
+  1. A carrier moves at unit speed on land and at water speed on water. Effect: a carrier is exactly as fast as the soldiers that hunt it or escort it; the duration of a deal follows from the distance between the two markets.
+  2. The speed of a carrier is a number of its own, open until testing. Effect: a balance round can make carriers slower than soldiers, so that they are easier to catch, or faster.
+- Recommendation: Option 1. It needs no new number, and the sentence of §8.8 states it.
+- Decision:
+
+### Q-GEN-028: Do soldiers without orders attack an enemy's trade carrier?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 4 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- GDD says: §8.8: "A carrier can be attacked" and "a carrier is not a unit (§10.1)". §10.11: a soldier unit that has no order "attacks enemy units in its range". Until task `PP1-00d`, the attack order of §18.10 named "a unit or a structure" as its targets, so no order and no behaviour fitted a carrier. §18.10 now names the trade carrier as a target of the attack order. §8.8 is written for option 1 and marked with this question.
+- Options:
+  1. A carrier is attacked only on an attack order. Effect: a deal is broken only by a player's decision; soldiers that stand beside a trade route do not break their own player's deals by themselves.
+  2. Soldiers without orders attack enemy carriers in range like enemy units. Effect: every carrier that passes within range of idle enemy soldiers is destroyed, and the price factors of §8.8 follow without the player's decision.
+- Recommendation: Option 1. The price factors of §8.8 are a cost for a deliberate act, which the owner calls a "defector strategy".
+- Decision:
+
+### Q-GEN-029: Does a third player who destroys a trade carrier set the price factors?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 5 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- Parameters: `trade.broken_deal.attacker_price_factor`, `trade.broken_deal.victim_price_factor`, `trade.broken_deal.price_time`
+- GDD says: §8.8: "A player who destroys the other side's carrier during an agreed trade pays the nonplayer market 1.5 times its shared prices when buying, and the player whose carrier was destroyed pays half". The owner's answer EC-05: the price falls "for the side who's wagon was attacked during agreed trade" and rises "for the one who killed the trade wagons". §8.8 names only a party to the deal. The text now states option 1 in a sentence of its own and marks it with this question.
+- Options:
+  1. Only a party to the deal sets the factors. Effect: a third player can raid the carriers of two other players at no cost in prices, and the raided players get no better prices.
+  2. Whoever destroys a carrier pays 1.5 times, and the owner of the carrier pays half. Effect: raiding any carrier costs the raider 10 minutes of higher prices and gives the raided player 10 minutes of lower prices.
+- Recommendation: Option 1. The owner calls the act a "defector strategy", and only a party to a deal can defect from it.
+- Decision:
+
+### Q-GEN-030: Do stone and metal outcroppings sit on an underground lode, as time crystal outcroppings do?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 7 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- GDD says: §15.5: "Every time crystal outcropping sits on top of an underground lode that runs downward and grows larger at each deeper level". §8.1 lists stone outcroppings and metal outcroppings as wild sources and states no lode for them. The owner's answer TR-01, to a question about time crystals: "all outcroppings are attached to underground lode that gets bigger with each deeper level but the total level of time crystals is fixed". §15.5 now states option 1 in a sentence of its own and marks it with this question.
+- Options:
+  1. Only time crystal outcroppings sit on a lode. Effect: a stone or metal outcropping tells a player nothing about the ground below it; deep stone and ore are found only by tunnels (§18.5).
+  2. Every outcropping, of stone and metal too, sits on a lode of its material. Effect: each outcropping shows where to dig for a deep deposit of that material, and less scouting by tunnel is needed.
+- Recommendation: Option 1. The question that the owner answered was about time crystals.
+- Decision:
+
+### Q-GEN-031: Can a player build in the zone of control of a teammate?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 8 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- GDD says: §5.8: "A player's zone of control is the ground where that player can build and no enemy can build." The owner's answer MS-01: teammates share sight, cannot harm each other, pass each other and win together; "each keeps its own zone, economy and crystals". Until task `PP1-00d` no section stated that a teammate is not an enemy, so the sentence of §5.8 did not say whether a teammate can build there. §5.8 now defines an enemy as every player who is not on the player's team, is written for option 1 and marked with this question.
+- Options:
+  1. A teammate cannot build in a teammate's zone. Effect: each player decides alone what stands inside its walls; teammates help each other with units and with trade.
+  2. A teammate can build in a teammate's zone. Effect: one teammate can place towers and walls inside the other's base, to help it or by mistake in its way; the two bases can grow into one.
+- Recommendation: Option 1. It follows "each keeps its own zone".
+- Decision:
+
+### Q-GEN-032: Does the elimination countdown run from the start of a match?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 11 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- Parameters: `match.elimination.countdown_time`
+- GDD says: §5.8, Countdown: "When a player has no city center and no time tower, a countdown of 5 minutes starts (provisional)." §5.8, Start: each player starts with 3 workers on a glider and no building. As written, the countdown therefore starts for every player at the start of the match. The owner's answer MS-03: "if the player destroys all their city centers it starts a countdown and after 5 minutes they don't have another city center built they are out of the game .that way if they just go hide with a few people underground or something they can't stalemate teh game." §5.8 is now written for option 3 and marked with this question.
+- Options:
+  1. The countdown runs from the start of the match. Effect: the flight of the starting glider and the building of the first city center must fit into 5 minutes of game time, or the player is eliminated.
+  2. The countdown starts only when a player loses its last city center. Effect: a player may fly and search without limit; a player who never builds a city center is never eliminated by the countdown.
+  3. The countdown starts when a player loses its last city center and, at the start of a match, when its starting glider has landed. Effect: the first flight has no time limit beyond the altitude of the glider; after landing, the player has 5 minutes to complete the first city center.
+- Recommendation: Option 3. It keeps the purpose the owner states, that a player cannot stall the match, and puts no time limit on the first flight.
+- Decision:
+
+### Q-GEN-033: What does the victory condition Annihilation change?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 12 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- GDD says: §5.8, Victory conditions, until task `PP1-00d`: "**Standard** is the rule above. **Annihilation** eliminates a player whose every unit and building has been destroyed." §5.8, Players without a time tower (answer MS-03): under Standard, a player with no time tower is eliminated when every one of its units and buildings has been destroyed, or by the countdown. A player whose every building has been destroyed has no time tower, so Standard already contains the whole rule of Annihilation, and the text did not state what the choice changes. §5.8 is now written for option 1 and marked with this question.
+- Options:
+  1. Under Annihilation a player is eliminated only when every one of its units and buildings has been destroyed, or when it surrenders. A time tower built on ruins and the countdown do not eliminate. Effect: a match under Annihilation lasts until the last unit of each loser is found and killed; hiding units prolongs it.
+  2. Annihilation is removed as a choice, because Standard contains it. Effect: every match uses the same rules.
+- Recommendation: Option 1. It gives the second victory condition a meaning of its own; the owner chose in MS-03 to keep annihilation as a way to be eliminated.
+- Decision:
+
+### Q-GEN-034: Can a player that still has a time tower rebuild a time tower on the ruins of its own?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 14 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- GDD says: §15.7: "A player may build a time tower on clear ground only while it has none." A player may hold two time towers (answer MS-04). "When a time tower is destroyed, its crystals stay in the ruins. The owner can recover them only to build a new time tower". No section stated whether a player with two time towers that loses one can rebuild on its own ruins or recover the crystals in them. §15.7 is now written for option 1 and marked with this question.
+- Options:
+  1. A player may rebuild a time tower on the ruins of its own time tower whatever time towers it has, and then recovers the crystals in the ruins. Effect: a player that lost one of two time towers can restore it and its crystals.
+  2. A player that still has a time tower cannot rebuild on its own ruins. Effect: the crystals in those ruins stay out of reach of their owner until it has lost its other time tower too; an enemy can still build there and win them.
+- Recommendation: Option 1. Under option 2 a player would have to lose its second time tower to recover what was in the first.
+- Decision:
+
+### Q-GEN-035: Does one converted city center or time tower of an eliminated player give the whole area its ring encloses?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 16 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- GDD says: §5.8, Eliminated players' buildings: "A player who converts a neutral city center or time tower gains, as zone of control, the area that the eliminated player's standing walls, towers and gates enclose around it (Closed rings, above), and takes every neutral building in that area". The owner's answer MS-05: "taking over the vanquished city centers and time tower then extends your ZOC between their old walls and towers if they still stand and takes the rest of the buildings within that ZOC". The text stays and is marked with this question.
+- Options:
+  1. One converted city center or time tower gives the whole enclosed area and every neutral building in it. Effect: the first player whose spy converts one of them takes the whole ring, the other neutral city centers in it included.
+  2. The area is gained only when all the neutral city centers and the time tower in the ring are converted by one player. Effect: two players can each hold one of them in the same ring, and neither gains the area until one holds all.
+- Recommendation: Option 1. It needs no rule for a ring in which two players each hold a city center.
+- Decision:
+
+### Q-GEN-036: Does every generated map have a number from which the generator makes the same map again?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 17 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- GDD says: §3.2, Map generation: "Every generated map has a number, and the generator makes the same map again from that number." §20, Phase 1, names "the map number". The owner's answer MS-07 chose "Other" and does not mention a number; the sentence comes from the text of an option the owner did not choose (`docs/decisions/2026-12-09-gdd-changes-applied.md`, section 2, item 10). The sentence stays and is marked with this question.
+- Options:
+  1. A generated map has a number that the players see and can enter at match setup to play the same map again. Effect: players can repeat a map they liked, learn it, and agree on a map for a match.
+  2. No map number is shown. Effect: every match is played on a map that no player has seen before. The generator still starts from a stored value, because tests and recordings need the same map again (§19.4).
+- Recommendation: Option 1. The value exists in the program in both options, and showing it costs nothing.
+- Decision:
+
+### Q-GEN-037: Does a rewind give a player its used pauses back?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 18 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- Parameters: `match.pause.player_count_max`
+- GDD says: §5.8 (answer MS-09): "each player may pause the match 3 times, for up to 60 s each". §19.5 lists in the ledger what a rewind must not undo. Until task `PP1-00d` the number of pauses a player has used stood neither in that list nor in §15.2, so by §19.5 it was reversible state. §19.5 is now written for option 1 and marked with this question.
+- Options:
+  1. The pauses a player has used are kept in the ledger; a rewind does not restore them. Effect: each player has 3 pauses in a match, whatever is rewound.
+  2. The pauses used are reversible state. Effect: a rewind of 10 minutes gives back every pause used in those 10 minutes, so a player with crystals can pause more than 3 times.
+- Recommendation: Option 1. The rewind seconds used are kept in the ledger for the same reason (§15.4).
+- Decision:
+
+### Q-GEN-038: Does water that covers a tower, a wall or a gate completely damage it and stop it working?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 20 of `docs/tasks/PP1-00b-review.md`)
+- Rules: none yet
+- Parameters: `building.flood.damage_percent`
+- GDD says: §6.6: "A building, underground or on the surface, that water covers completely loses 50% of its maximum hit points once per flooding (provisional) and stops working." §5.7 lists flooding among the six ways a structure is damaged. §16 lists the tower, the wall and the gate as building types; §3.3 and §6.3 separate "towers and walls" from "ordinary buildings". The owner's answer WA-01: "its a weapon that only shuts down buildings if it covers them completely". No section stated whether §6.6 holds for towers, walls and gates. §6.6 is now written for option 1 and marked with this question.
+- Options:
+  1. The rule holds for every building type, towers, walls and gates included. Effect: a tower, wall or gate that stands entirely under water, for example in a flooded pit or an underground wall in a flooded tunnel, loses 50% of its maximum hit points once; a covered tower does not fire and a covered gate does not open or close until drained and repaired.
+  2. The rule holds for ordinary buildings only. Effect: water never damages fortifications; flooding is a weapon against the economy and against units only.
+- Recommendation: Option 1. It is one rule for every structure, and the case is rare, because water must stand as deep as the tower or wall is tall.
+- Decision:
+
+### Q-GEN-039: Is the damage of a siege brute to structures "full damage", or 4 times the damage of ordinary units as a number of its own?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 9 of `docs/tasks/PP1-00c-review.md`)
+- Rules: none yet
+- Parameters: `structure.damage.brute_set_factor`, `structure.damage.ordinary_percent`
+- GDD says: §5.7: every unit deals 25% of its normal damage to a structure; a siege brute "deals full damage to structures with the soldiers that form complete Melee-Magic-Ranged sets, 4 times what ordinary soldiers deal". §21 lists "ordinary damage to structures (25%)" and "siege brute damage (4×)" as two playtesting values. The entry of `params.toml` derives the factor 4 from the 25% and cites this question.
+- Options:
+  1. The rule is "full damage"; the 4 times is a result of the 25%. Effect: if testing changes the 25% to 50%, the soldiers of a complete set still deal 100% of their damage, which is then 2 times what ordinary soldiers deal.
+  2. The rule is "4 times ordinary damage", a number of its own. Effect: if testing changes the 25% to 50%, the soldiers of a complete set deal 200% of their damage to structures.
+- Recommendation: Option 1. §5.7 states "full damage" first and the 4 times as its comparison. §21 then lists one value, the 25%.
+- Decision:
+
+### Q-GEN-040: Does a spy have a food cost and a recruiting time of its own?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-00d (difference 25 of `docs/tasks/PP1-00c-review.md`)
+- Rules: none yet
+- Parameters: `spy.production.food_cost`, `spy.production.time`
+- GDD says: until task `PP1-00d`, §12.1 stated: "A spy costs and is recruited like one soldier: food (§11.1), plus one time crystal for each researched ability (§12.2)." §11.1 and §23 hold a food cost and a production time for each of the three soldier types, all open. The GDD did not state which type "one soldier" means if the three differ. §12.1, §21 and §23 are now written for option 1 and marked with this question.
+- Options:
+  1. A spy costs food only, and its food cost and recruiting time are two values of their own, open until testing. Effect: a balance round can make a spy cheaper or dearer than a soldier without changing a soldier.
+  2. A spy costs the food and takes the time of one soldier, and the three soldier types have one food cost and one production time in common. Effect: no new number; a balance round cannot give the three types different costs.
+- Recommendation: Option 1. It does not tie the three soldier types to one cost.
 - Decision:
