@@ -5,8 +5,8 @@
 - Systems: `A-CI`
 - GDD sections: §19.3, §19.4, §19.7
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md
-- Status: draft
-- Version: 4
+- Status: reviewed
+- Version: 5
 
 ## 2. Function
 
@@ -1213,3 +1213,4 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 - Version 2, 2026-12-09: corrected after the reviews `docs/tasks/PP1-03b-review.md` and `docs/tasks/PP1-03c-review.md`, task `PP1-03d`. New rules A-CI.032 to A-CI.044; A-CI.002 divided into A-CI.002 and A-CI.034 to A-CI.037; A-CI.014 divided into A-CI.014, A-CI.041 and A-CI.043; the speed match (A-CI.042) apart from the build match; new cases 54 to 63; question Q-A1-001.
 - Version 3, 2026-12-09: corrected after the closing review `docs/tasks/PP1-03e-review.md`, task `PP1-03f`. New rule A-CI.045, taken out of A-CI.003: a file that names no version of the compiler or of Godot, and a version that cannot be installed. A-CI.026 and A-CI.030 state the failure of their own build, A-CI.030 also the program that ends early, and A-CI.028 a Godot process that does not start. A-CI.037 states the order of the lines of several comparisons. A-CI.041 cites the kinds of a probe command. Cases 2, 8, 39, 43, 46, 61 and 63 changed; new cases 64 and 65; the paragraph on the cases that need a rule file names every case that reads a match file.
 - Version 4, 2026-12-09: corrected after the second closing review `docs/tasks/PP1-03g-review.md`, task `PP1-03h`. Case 8 has a seventh and an eighth start, for a file that names a version with no character, and states which given results the check program takes. The paragraph on the cases that need a rule file states what is given in every other case in place of a match file. The comparisons of case 65 end in an order that is neither the order of the report nor its reverse.
+- Version 5, 2026-12-09: status "reviewed" after the third closing review `docs/tasks/PP1-03i-review.md`, task `PP1-03i`, which found no open difference. No rule and no case changed.
