@@ -1,4 +1,5 @@
 """Expected numbers of the tests of A1-automated-build.md."""
+import re
 import sys
 import tomllib
 from fractions import Fraction
@@ -161,6 +162,37 @@ def report_lines(failed, time_limit=False, entry_lines=0):
 def exit_code(failed, time_limit=False):
     """A-CI.036, A-CI.037"""
     return 1 if failed or time_limit else 0
+
+
+def comparison_order(comparisons):
+    """A-CI.037: the order of the groups of lines of several comparisons.
+    A comparison is None for the comparison of A-CI.018, or the pair (name of
+    the rule file, case number) of a determinism case. Python compares two
+    texts character by character by character code."""
+    return sorted(comparisons, key=lambda comparison: (0, "", 0) if comparison is None else (1, comparison[0], comparison[1]))
+
+
+def names_compiler_version(text):
+    """A-CI.045: `text` is the content of rust-toolchain.toml, None if the
+    file is absent."""
+    if text is None:
+        return False
+    channel = tomllib.loads(text).get("toolchain", {}).get("channel", "")
+    return isinstance(channel, str) and len(channel) > 0
+
+
+def names_godot_version(text):
+    """A-CI.045: `text` is the content of tools/setup.sh, None if the file
+    is absent."""
+    if text is None:
+        return False
+    return any(re.fullmatch(r'GODOT_TAG="(.+)"', line) for line in text.split("\n"))
+
+
+def parts_that_fail_without_version(toolchain_text):
+    """A-CI.045, part (a): without a named version of the compiler the check
+    program makes no build, and every build of the machine fails."""
+    return [] if names_compiler_version(toolchain_text) else list(PARTS)
 
 
 def dependency_check(named):
@@ -333,26 +365,33 @@ KNOWN_KINDS = {"add": ("content",), "create": ("content",), "order": ("content",
 
 def match_file_readable(file):
     """A-CI.041: `file` is None for an absent file, else a dictionary."""
-    if file is None or sorted(file) != sorted(MATCH_FILE_KEYS):
+    if file is None:
+        return False
+    if any(key not in file for key in MATCH_FILE_KEYS) or any(key not in MATCH_FILE_KEYS for key in file):
         return False
     if not isinstance(file["tick_count"], int):
         return False
     for command in file["commands"]:
         if any(key not in command for key in COMMAND_KEYS) or command["kind"] not in KNOWN_KINDS:
             return False
-        arguments = [key for key in command if key not in COMMAND_KEYS]
-        if sorted(arguments) != sorted(KNOWN_KINDS[command["kind"]]):
+        arguments = KNOWN_KINDS[command["kind"]]
+        if any(argument not in command for argument in arguments):
+            return False
+        if any(key not in COMMAND_KEYS and key not in arguments for key in command):
             return False
     return True
 
 
-def compute_match(tick_count, commands, interval_ticks):
+def compute_match(tick_count, commands, interval_ticks, rejected_in_step=()):
     """A-CI.043, with the probe commands of F2: `commands` is a list of
-    (kind, stamp, content) in the order of the list. Returns the tick
-    numbers of the records (A-CI.016), the count of ticks outside a replay,
-    the count of replayed ticks, `sim.tick` at the stop, `probe.value`, the
-    list of applied kinds (A-CI.015), the count of rejected commands and
-    `snapshot.replaying` at the stop."""
+    (kind, stamp, content) in the order of the list. `rejected_in_step`
+    names the kinds that a probe rejects in `step_commands`: such a command
+    is applied, covers its kind (A-CI.015) and changes no state value.
+    Returns the tick numbers of the records (A-CI.016), the count of ticks
+    outside a replay, the count of replayed ticks, `sim.tick` at the stop,
+    `probe.value`, the list of applied kinds (A-CI.015), the count of
+    rejected commands, `snapshot.replaying` at the stop and the count of
+    probe things."""
     sim_tick = 0
     stored = []
     rejected = 0
@@ -366,6 +405,8 @@ def compute_match(tick_count, commands, interval_ticks):
     replayed = 0
     probe_value = 0
     saved_probe_value = {0: 0}
+    things = 0
+    saved_things = {0: 0}
     applied_kinds = []
     while tick_count >= 1:
         sim_tick += 1
@@ -374,28 +415,37 @@ def compute_match(tick_count, commands, interval_ticks):
         for kind, stamp, content in stored:
             if stamp == sim_tick:
                 applied_kinds.append(kind)
+                if kind in rejected_in_step:
+                    continue
                 if kind == "add":
                     probe_value += content
+                if kind == "create":
+                    things += 1
                 if kind == "order":
                     target = content
         if sim_tick % interval_ticks == 0:
             saved_probe_value[sim_tick] = probe_value
+            saved_things[sim_tick] = things
         records.append(sim_tick)
         if target is not None and 0 <= target <= sim_tick:
             snapshot_tick = (target // interval_ticks) * interval_ticks
             probe_value = saved_probe_value[snapshot_tick]
+            things = saved_things[snapshot_tick]
             stored = [command for command in stored if command[1] <= target]
             sim_tick = snapshot_tick
             while sim_tick < target:
                 sim_tick += 1
                 replayed += 1
                 for kind, stamp, content in stored:
-                    if stamp == sim_tick and kind == "add":
-                        probe_value += content
+                    if stamp == sim_tick and kind not in rejected_in_step:
+                        if kind == "add":
+                            probe_value += content
+                        if kind == "create":
+                            things += 1
                 records.append(sim_tick)
         if sim_tick == tick_count:
             break
-    return records, not_replayed, replayed, sim_tick, probe_value, applied_kinds, rejected, 0
+    return records, not_replayed, replayed, sim_tick, probe_value, applied_kinds, rejected, 0, things
 
 
 def command_kind_check(kinds, applied_kinds):
@@ -625,9 +675,9 @@ def tool_test_check(failing_tests):
     return 1 if failing_tests > 0 else 0
 
 
-def tool_check(exit_code):
-    """A-CI.026"""
-    return 1 if exit_code != 0 else 0
+def tool_check(exit_code, built=True):
+    """A-CI.026: `exit_code` is None if the tool could not be built."""
+    return 1 if not built or exit_code != 0 else 0
 
 
 def index_check(written, committed):
@@ -635,9 +685,9 @@ def index_check(written, committed):
     return 1 if written != committed else 0
 
 
-def godot_start_check(library_loaded, exit_code):
+def godot_start_check(library_loaded, exit_code, process_started=True):
     """A-CI.028, last sentence."""
-    return 1 if not library_loaded or exit_code != 0 else 0
+    return 1 if not process_started or not library_loaded or exit_code != 0 else 0
 
 
 def scripted_match_exit_code(tick_count, stamps=(), readable=True):
@@ -684,6 +734,19 @@ def speed_check(tick_times, gaps=None, speed_factor=None, has_factor=True):
     return window, len(times), limit, slowest, 1 if slowest > limit else 0
 
 
+def speed_test(tick_times, program_built=True, program_stopped=True, below_largest=(0, 0, 0)):
+    """A-CI.030 and A-CI.042: the failure of the speed test. The check fails
+    if its build produces no program, if the program ends before it has
+    stopped, or if the table `setup` of the speed match names a width, a
+    height or a count of players below the largest; `below_largest` holds
+    the largest value minus the named value for the three."""
+    if not program_built or not program_stopped:
+        return 1
+    if any(difference > 0 for difference in below_largest):
+        return 1
+    return speed_check(tick_times)[4]
+
+
 def time_limit_seconds(minutes=None):
     """A-CI.031: the limit in seconds. `minutes` is the decimal text of the
     entry in the test repository of a case; without it, of params.toml."""
@@ -722,12 +785,15 @@ show(1, "commit_of_run_for_two", commit_of_run(2))
 show(1, "first_run_failures", run_result(own_failures=["A-CI.026"], not_produced=["index"])[2])
 show(1, "second_run_failures", run_result()[2])
 
-# Case 2
+# Case 2: in a test repository in which the two entries have a value, the
+# count of A-CI.005 is 0, and the report holds no line of that rule.
 evaluated, failed, failure = run_result()
 show(2, "checks_evaluated", evaluated)
 show(2, "checks_failed", failed)
 show(2, "run_failures", failure)
-show(2, "report_lines", report_lines(failed_checks())[0])
+entries_of_repository = [name for name in REPOSITORY_VALUES if REPOSITORY_VALUES[name] is None]
+ENTRY_LINES = 0 if not entries_of_repository else len(entries_of_repository) + 1
+show(2, "report_lines", report_lines(failed_checks(), entry_lines=ENTRY_LINES)[0])
 show(2, "exit_code", exit_code(failed_checks()))
 
 # Case 3
@@ -736,7 +802,7 @@ shown = failed_checks(own_failures=["A-CI.027"])
 show(3, "checks_evaluated", evaluated)
 show(3, "checks_failed", failed)
 show(3, "rules_shown", report_lines(shown)[1])
-show(3, "report_lines", report_lines(shown)[0])
+show(3, "report_lines", report_lines(shown, entry_lines=ENTRY_LINES)[0])
 show(3, "run_failures", failure)
 show(3, "exit_code", exit_code(shown))
 
@@ -781,7 +847,34 @@ show(8, "tests_on_linux", tests_on_linux)
 show(8, "server_builds", server_builds)
 show(8, "programs_received", received)
 show(8, "machine_files", machines - 1)
-show(8, "build_check_failures_without_compiler_version", build_check(parts_that_fail=PARTS)[1])
+TOOLCHAIN = '[toolchain]\nchannel = "1.0.0"\n'
+SETUP = '#!/usr/bin/env bash\nGODOT_TAG="1.0-stable"\n'
+assert parts_that_fail_without_version(TOOLCHAIN) == [] and names_godot_version(SETUP)
+# Second start: the file is absent. No build is made, so the tool is not
+# built (A-CI.026) and the speed test has no program (A-CI.030).
+failing = parts_that_fail_without_version(None)
+parts_built, build_failure = build_check(parts_that_fail=failing)
+show(8, "builds_made_without_compiler_version", parts_built)
+show(8, "build_check_failures_without_compiler_version", build_failure)
+show(8, "tool_failures_without_compiler_version", tool_check(None, built=not failing))
+show(8, "speed_failures_without_compiler_version",
+     speed_test([1] * 400, program_built="server" not in parts_not_built(failing)))
+# Third start: the file holds no key `channel`.
+show(8, "build_check_failures_without_channel",
+     build_check(parts_that_fail=parts_that_fail_without_version('[toolchain]\nprofile = "minimal"\n'))[1])
+# Fourth start: no line names the version of Godot. No Godot process
+# starts, and no count file is written.
+started = names_godot_version('#!/usr/bin/env bash\nset -euo pipefail\n')
+show(8, "godot_start_failures_without_godot_version", godot_start_check(True, 0, process_started=started))
+show(8, "view_failures_without_godot_version", view_check(1 if started else None))
+show(8, "build_check_failures_without_godot_version",
+     build_check(parts_that_fail=parts_that_fail_without_version(TOOLCHAIN))[1])
+# Fifth start: the file is absent.
+show(8, "godot_start_failures_without_setup_file",
+     godot_start_check(True, 0, process_started=names_godot_version(None)))
+# Sixth start: the file names a version, and no Godot process starts.
+show(8, "godot_start_failures_without_godot_process",
+     godot_start_check(True, 0, process_started=False))
 
 # Case 9
 parts_built, build_failure = build_check()
@@ -1120,6 +1213,9 @@ show(39, "float_check_failures_in_test_directory", float_check(F64_LINE, place="
 show(39, "float_check_failures_in_server", float_check(F64_LINE, place="crates/server"))
 reading = float_check([("identifier", "a"), ("identifier", "f32"), ("identifier", "x")])
 show(39, "build_check_failures_with_type", build_check(reading_failures=["A-CI.022"] if reading else [])[1])
+# The build of the program for A-CI.030 makes the same reading (A-CI.004).
+show(39, "speed_failures_with_type",
+     speed_test([1] * 400, program_built="server" not in parts_not_built(["sim"] if reading else [])))
 
 # Case 40
 show(40, "collection_check_failures_with_hash_map", collection_check([("identifier", "m"), ("identifier", "HashMap")]))
@@ -1156,6 +1252,7 @@ show(42, "tool_test_failures_with_changed_value", tool_test_check(1))
 show(43, "tool_failures", tool_check(0))
 show(43, "tool_failures_with_duplicate", tool_check(1))
 show(43, "tool_failures_with_script", tool_check(1))
+show(43, "tool_failures_without_build", tool_check(None, built=False))
 
 # Case 44
 index = ["line 1", "line 2", "line 3"]
@@ -1182,6 +1279,11 @@ for case, views in ((46, 0), (47, 1), (48, 2)):
 # Case 46: the count does not change the exit code (A-CI.029).
 show(46, "godot_start_failures", godot_start_check(True, scripted_match_exit_code(20)))
 show(46, "view_failures_without_count_file", view_check(None))
+# Third start: the script writes the count before it ends the process.
+views = 1
+show(46, "views_counted_with_rejected_command", views)
+show(46, "view_failures_with_rejected_command", view_check(views))
+show(46, "godot_start_failures_with_rejected_command", godot_start_check(True, scripted_match_exit_code(20, stamps=[0])))
 
 # Cases 49 to 51: 400 ticks of 1000000 nanoseconds; the tick 250 is slower.
 TICK = 1000000
@@ -1324,9 +1426,18 @@ show(61, "build_match_failures_with_unknown_kind",
 show(61, "build_match_failures_with_unknown_argument",
      match_failure(changed(commands=[{"stamp": 5, "player": 0, "arrival": 0, "kind": "add", "amount": 3}])))
 show(61, "build_match_failures_with_text_as_tick_count", match_failure(changed(tick_count="200")))
-# A-CI.042: a width below the largest width fails the check of A-CI.030.
-largest_width_minus_named_width = 1
-show(61, "speed_failures_with_smaller_map", 1 if largest_width_minus_named_width > 0 else 0)
+# A-CI.042: a width, a height or a count of players below the largest fails
+# the check of A-CI.030. Each triple holds the largest value minus the named
+# value of the width, of the height and of the count of players.
+show(61, "speed_failures_with_smaller_map", speed_test([TICK] * 400, below_largest=(1, 0, 0)))
+show(61, "speed_failures_with_smaller_height", speed_test([TICK] * 400, below_largest=(0, 1, 0)))
+show(61, "speed_failures_with_fewer_players", speed_test([TICK] * 400, below_largest=(0, 0, 1)))
+assert speed_test([TICK] * 400) == 0
+show(61, "build_match_failures_with_fourth_key", match_failure(changed(notes="a text")))
+show(61, "build_match_failures_with_additional_argument",
+     match_failure(changed(commands=[{"stamp": 5, "player": 0, "arrival": 0, "kind": "add", "content": 3, "amount": 3}])))
+show(61, "build_match_failures_without_argument",
+     match_failure(changed(commands=[{"stamp": 5, "player": 0, "arrival": 0, "kind": "add"}])))
 
 # Case 62
 show(62, "check_program_test_failures", test_check())
@@ -1341,3 +1452,46 @@ applied = sorted(set(computed[5]))
 show(63, "kinds_applied", len(applied))
 for kind in ("order", "add", "create"):
     show(63, f"{kind}_covered", 1 if kind in applied else 0)
+# Second start: a probe in `step_commands` rejects the one command, of the
+# kind `create`. The command is applied and covers its kind (A-CI.015).
+computed = compute_match(TICK_COUNT, [("create", 3, 4)], small_interval, rejected_in_step=["create"])
+applied = sorted(set(computed[5]))
+show(63, "kinds_applied_with_rejected_command", len(applied))
+show(63, "create_covered_with_rejected_command", 1 if "create" in applied else 0)
+show(63, "things_with_rejected_command", computed[8])
+
+# Case 64
+show(64, "speed_failures_without_program", speed_test([TICK] * 400, program_built=False))
+show(64, "speed_failures_with_early_end", speed_test([TICK] * 150, program_stopped=False))
+
+# Case 65: five comparisons that find a difference, in the order in which
+# they end. Each finds lists of different length, which is one line
+# `records:` (A-CI.019, part (d)); a determinism case has its line `case`
+# before it.
+A1_FILE, B1_FILE, F1_FILE = "A1-automated-build.md", "B1-test.md", "F1-numbers-time-jobs.md"
+ended = [(F1_FILE, 72), (B1_FILE, 10), (B1_FILE, 2), (A1_FILE, 29), None]
+without_last_of_macos = lists_of_case_31()
+without_last_of_macos[MACOS].pop()
+without_last_of_linux = lists_of_case_31()
+without_last_of_linux[LINUX].pop()
+own = []
+if comparison_check(without_last_of_macos):
+    own.append("A-CI.018")
+if determinism_case(without_last_of_linux, 0)[1]:
+    own.append("A-CI.020")
+shown = failed_checks(own_failures=own)
+show(65, "checks_failed", len(shown))
+lines, rules_shown = report_lines(shown, entry_lines=ENTRY_LINES)
+show(65, "rules_shown", rules_shown)
+line_of = {}
+for comparison in comparison_order(ended):
+    lists = without_last_of_macos if comparison is None else without_last_of_linux
+    assert "counts" in first_difference(lists, NAMES)
+    line_of[comparison] = lines + 1
+    lines += 1 if comparison is None else 2
+show(65, "report_lines", lines)
+show(65, "line_of_build_match_difference", line_of[None])
+show(65, "line_of_case_29_of_first_file", line_of[(A1_FILE, 29)])
+show(65, "line_of_case_2_of_second_file", line_of[(B1_FILE, 2)])
+show(65, "line_of_case_10_of_second_file", line_of[(B1_FILE, 10)])
+show(65, "line_of_case_72_of_third_file", line_of[(F1_FILE, 72)])

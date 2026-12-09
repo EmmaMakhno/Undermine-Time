@@ -856,7 +856,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **report (of a job)** — A change that a job of a tick cannot write, because the changed value does not belong to a cell of its region. The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
 
-**report (of a run)** — The lines of text that the check program of the Linux machine writes for a run: the result, one line for each check that failed, the entries without a value, and the first difference that a comparison of records found. Not to be confused with "report (of a job)". (§19.7; `A1-automated-build.md`)
+**report (of a run)** — The lines of text that the check program of the Linux machine writes for a run: the result, one line for each check that failed, the entries without a value, and, for each comparison of records that found a difference, its first difference: the comparison of the build match first, then the determinism cases in the order of the names of their rule files and of their case numbers. Not to be confused with "report (of a job)". (§19.7; `A1-automated-build.md`)
 
 **request** — A player's demand for a rewind of X seconds, for which the player pays X crystals. No other player can cancel or shorten it, and there is no waiting pause. Every crystal spent on a request that goes ahead stays spent. (§15.4)
 

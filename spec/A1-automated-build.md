@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4, §19.7
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md
 - Status: draft
-- Version: 2
+- Version: 3
 
 ## 2. Function
 
@@ -76,8 +76,8 @@ The automated build checks every change to the repository before a player receiv
 | §19.7 | Rewind (§15): stepping a match, rewinding to tick \(t\) and comparing | Other file: `T1-crystals-rewind.md` states the rewind allowance, the simultaneous requests and the opening of time worms, and holds their test cases; the comparison with a saved copy is F-SNAP.016 |
 | §19.7 | Undermining (§6.5): a structure with one supporting column stands, and falls | Other file: `W6-structural-support.md` states support, collapse and tower sinking and holds the test cases |
 | §19.7 | Hill speed (§10.5): a unit walks 10 cells uphill and 10 | Other file: `U2-movement.md` states the hill speed and holds the test case |
-| §19.7 | Two further tests run on every change: | A-CI.001, A-CI.002, A-CI.003, A-CI.031, A-CI.034, A-CI.035, A-CI.036, A-CI.037, A-CI.038 |
-| §19.7 | Determinism: the same recorded match runs on Windows, macOS and Linux, | A-CI.003, A-CI.014, A-CI.015, A-CI.016, A-CI.017, A-CI.018, A-CI.019, A-CI.020, A-CI.041, A-CI.043 |
+| §19.7 | Two further tests run on every change: | A-CI.001, A-CI.002, A-CI.003, A-CI.031, A-CI.034, A-CI.035, A-CI.036, A-CI.037, A-CI.038, A-CI.045 |
+| §19.7 | Determinism: the same recorded match runs on Windows, macOS and Linux, | A-CI.003, A-CI.014, A-CI.015, A-CI.016, A-CI.017, A-CI.018, A-CI.019, A-CI.020, A-CI.041, A-CI.043, A-CI.045 |
 | §19.7 | No standard library: `crates/sim` and `crates/protocol` compile for `aarch64-unknown-none`, a | A-CI.021 |
 | §19.7 | Any code that needs the standard library fails this build on | A-CI.021 |
 | §19.7 | The automated build also starts the Godot project with no window | A-CI.028, A-CI.029 |
@@ -126,13 +126,19 @@ Origin: GDD §19.7
 
 ### A-CI.037
 
-The check program of the Linux machine writes the report of a run as lines of text to its standard output, and the workflow files show these lines for the commit of the run. The first line is `result: passed` or `result: failed`, with the result of A-CI.036. For each check that failed, one line `failed: <rule identifier>` follows, with the identifier of the rule of the check; these lines stand in ascending order of the numbers of the identifiers. If A-CI.031 ended the run or let it evaluate no check, the line `failed: A-CI.031` stands among these lines at the place of its number. The lines that A-CI.005 states follow, and then the lines that A-CI.019 states. The report holds no other line. The check program ends with the exit code 0 if the result is "passed" and with the exit code 1 if it is "failed".
+The check program of the Linux machine writes the report of a run as lines of text to its standard output, and the workflow files show these lines for the commit of the run. The first line is `result: passed` or `result: failed`, with the result of A-CI.036. For each check that failed, one line `failed: <rule identifier>` follows, with the identifier of the rule of the check; these lines stand in ascending order of the numbers of the identifiers. If A-CI.031 ended the run or let it evaluate no check, the line `failed: A-CI.031` stands among these lines at the place of its number. The lines that A-CI.005 states follow, and then the lines that A-CI.019 states, as one group of lines for each comparison that found a difference. The group of the comparison of A-CI.018 stands first. The groups of the comparisons of A-CI.020 follow in ascending order of the names of the rule files of their determinism cases, compared character by character by character code, and the groups of several determinism cases of one rule file in ascending order of their case numbers, compared as whole numbers. The order in which the comparisons end changes nothing in the order of the groups. The report holds no other line. The check program ends with the exit code 0 if the result is "passed" and with the exit code 1 if it is "failed".
 
 Origin: GDD §19.7
 
 ### A-CI.003
 
-A run uses three machines: one whose operating system is Windows, one whose operating system is macOS and one whose operating system is Linux. A check whose statement names no machine is evaluated on the Linux machine. Each machine holds the files of the commit of the run, the Rust compiler of the version that the file `rust-toolchain.toml` of the commit names and, where a check starts Godot, the Godot of the version that the file `tools/setup.sh` of the commit names. Each machine builds from the source text of the commit every program and every library of the repository that it runs: the check program, the five Rust parts of A-CI.004 and the tool `tools/spec-index`. No machine receives such a program or library from another machine; the compiler, Godot and `python3` are not built by a machine. A machine on which a named version cannot be installed, because the file is absent or names no version, makes no build and starts no Godot process, and every build of that machine fails.
+A run uses three machines: one whose operating system is Windows, one whose operating system is macOS and one whose operating system is Linux. A check whose statement names no machine is evaluated on the Linux machine. Each machine holds the files of the commit of the run, the Rust compiler of the version that the file `rust-toolchain.toml` of the commit names and, where a check starts Godot, the Godot of the version that the file `tools/setup.sh` of the commit names. The workflow files (A-CI.038) install the compiler on a machine before the machine builds the check program, and Godot on the Linux machine before the check program starts there. Each machine builds from the source text of the commit every program and every library of the repository that it runs: the check program, the five Rust parts of A-CI.004 and the tool `tools/spec-index`. No machine receives such a program or library from another machine; the compiler, Godot and `python3` are not built by a machine. A-CI.045 states what a run does where one of the two files names no version and where a named version cannot be installed.
+
+Origin: GDD §19.7
+
+### A-CI.045
+
+The file `rust-toolchain.toml` names the version of the Rust compiler as the value of the key `channel` of its table `toolchain`. The file `tools/setup.sh` names the version of Godot in a line of the form `GODOT_TAG="<version>"`. A file names no version if it is absent, if it does not hold that key or that line, or if the value holds no character. The check program finds a file that names no version, in this way. (a) Where the file `rust-toolchain.toml` of the commit names no version, the workflow files install on each machine the compiler of the version that the workflow files name for a commit without a named version, and each machine builds the check program with that compiler. When the check program starts on a machine, before its first build, it reads the file `rust-toolchain.toml` of the commit. If the file names no version, the check program makes no build on that machine, runs no test and starts no program of the repository there. Every build that a rule of this file states for that machine then fails and produces no program and no library; the build of the tool `tools/spec-index` and the build of the check program for its tests (A-CI.039) are among these builds. Each check fails that names the failure of such a build in its statement or that needs what the build did not produce (A-CI.035). The check program of the Windows machine and the check program of the macOS machine write their machine files with these failed builds, and the check program of the Linux machine writes the report. (b) Where the file `tools/setup.sh` of the commit names no version, the workflow files install no Godot. Before the check program of the Linux machine starts Godot for the check of A-CI.028, it reads the file `tools/setup.sh` of the commit. If the file names no version, the check program starts no Godot process, and the check of A-CI.028 fails. (c) Where the installation of a named version ends with an error, the check program does not find it by a reading. If the compiler was not installed on a machine, the check program is not built on that machine: for the Linux machine A-CI.038 states the result, and from the Windows machine or the macOS machine no machine file reaches the Linux machine (A-CI.035). If Godot was not installed, no Godot process starts, and the check of A-CI.028 fails.
 
 Origin: GDD §19.7
 
@@ -222,7 +228,7 @@ Origin: GDD §19.7
 
 ### A-CI.041
 
-A match file is a file in the form TOML with three keys and no other. The key `setup` is a table that holds the values from which match setup makes the start of a match, under the names that `F3-parameters-match-setup.md` lists. The key `tick_count` is a whole number. The key `commands` is a list of commands of a match recording, in the order in which the server receives them. Each command is a table with the keys `stamp`, `player` and `arrival`, which are whole numbers (F-TICK.007), the key `kind`, which is the name of the command as the heading of the section "Commands and events" of its rule file writes it, and one key for each argument of the command, under the name that the line `Arguments:` of the command gives the argument. A probe command has the one argument `content`. A match file cannot be read if the file is absent, if it does not have this form, or if a command names a kind that the program which reads the file does not hold, lacks an argument of its kind, or holds a key that is no argument of its kind. The repository holds three match files, in the directory `tools/build-check/matches`: `build-match.toml` (A-CI.014), `speed-match.toml` (A-CI.042) and `scripted-match.toml` (A-CI.028).
+A match file is a file in the form TOML with three keys and no other. The key `setup` is a table that holds the values from which match setup makes the start of a match, under the names that `F3-parameters-match-setup.md` lists. The key `tick_count` is a whole number. The key `commands` is a list of commands of a match recording, in the order in which the server receives them. Each command is a table with the keys `stamp`, `player` and `arrival`, which are whole numbers (F-TICK.007), the key `kind`, which is the name of the command as the heading of the section "Commands and events" of its rule file writes it, and one key for each argument of the command, under the name that the line `Arguments:` of the command gives the argument. A probe command has one of the three kinds that `F2-state-snapshots.md` states in its section "Tests" under the words "Probe commands", and it has the one argument `content`. A match file cannot be read if the file is absent, if it does not have this form, or if a command names a kind that the program which reads the file does not hold, lacks an argument of its kind, or holds a key that is no argument of its kind. The repository holds three match files, in the directory `tools/build-check/matches`: `build-match.toml` (A-CI.014), `speed-match.toml` (A-CI.042) and `scripted-match.toml` (A-CI.028).
 
 Origin: GDD §19.7
 
@@ -306,7 +312,7 @@ Origin: docs/decisions/2026-12-09-plan-revised.md
 
 ### A-CI.026
 
-In every run the Linux machine runs the tool `tools/spec-index` on the directory `spec` of the commit, with no network and with a program `python3` whose version is not below the version that `spec/README.md` states for calculation scripts. The tool runs the calculation script of every rule file that has one and compares its output with the expected numbers of the file, as `spec/README.md` states under the heading "How expected numbers are computed"; a script that fails and a number that differs are errors of the tool. The check fails if the tool ends with an exit code other than 0.
+In every run the Linux machine runs the tool `tools/spec-index` on the directory `spec` of the commit, with no network and with a program `python3` whose version is not below the version that `spec/README.md` states for calculation scripts. The tool runs the calculation script of every rule file that has one and compares its output with the expected numbers of the file, as `spec/README.md` states under the heading "How expected numbers are computed"; a script that fails and a number that differs are errors of the tool. The check fails if the tool could not be built, or if the tool ends with an exit code other than 0.
 
 Origin: docs/decisions/2026-12-09-plan-revised.md
 
@@ -324,7 +330,7 @@ Origin: GDD §19.7
 
 ### A-CI.028
 
-In every run the Linux machine starts Godot with no window on the Godot project `godot/` and hands it two arguments of the command line: the path of the scripted match and the path of the count file (A-CI.029). The scripted match is the match file `tools/build-check/matches/scripted-match.toml` (A-CI.041). A Godot project that receives the two arguments runs the scripted match in place of the game: a script hands the file to the bridge; the in-process server of the library `crates/godot-bridge` computes it as A-CI.043 states, one tick directly after another, without waiting for real time; and the script ends the Godot process with the exit code 0 when the server has stopped. The script ends the process with an exit code other than 0 if the scripted match cannot be read (A-CI.041), if its tick count is below 1, or if the in-process server rejects a command of the list. The check fails if Godot does not load the library `crates/godot-bridge`, or if the Godot process ends with an exit code other than 0.
+In every run the Linux machine starts Godot with no window on the Godot project `godot/` and hands it two arguments of the command line: the path of the scripted match and the path of the count file (A-CI.029). The scripted match is the match file `tools/build-check/matches/scripted-match.toml` (A-CI.041). A Godot project that receives the two arguments runs the scripted match in place of the game: a script hands the file to the bridge; the in-process server of the library `crates/godot-bridge` computes it as A-CI.043 states, one tick directly after another, without waiting for real time; and the script ends the Godot process with the exit code 0 when the server has stopped. The script ends the process with an exit code other than 0 if the scripted match cannot be read (A-CI.041), if its tick count is below 1, or if the in-process server rejects a command of the list. The check fails if no Godot process starts (A-CI.045), if Godot does not load the library `crates/godot-bridge`, or if the Godot process ends with an exit code other than 0.
 
 Origin: GDD §19.7
 
@@ -343,7 +349,7 @@ Question: Q-A1-001
 
 ### A-CI.030
 
-The speed test is this check. In every run the Linux machine builds the program `crates/server` with the parameter file of the run (A-CI.005), and that program, started in its speed mode, computes the speed match (A-CI.042) as A-CI.043 states, with no rendering and with the thread count that the program chooses. In the speed mode the program writes no record, and it reads a clock of the operating system that never goes backwards, in whole nanoseconds, at two moments of each tick that is not a replayed tick: directly before `step_commands` of the tick starts, and directly after `step_snapshot` of the tick has ended, before F-SNAP.009 reads `snapshot.rewind_pending`. The program keeps the readings in memory and writes them into a file when it has stopped. A window is a row of consecutive ticks that are not replayed ticks, in the order in which the server computes them, whose count is the count of ticks that F-TICK.030 states. The real time of a window is the reading after its last tick minus the reading before its first tick, so that the real time of a rewind that the server carries out between two ticks of the window is part of it. The windows of the check are all windows that lie completely within the ticks of the speed match, one starting at each tick. The allowed real time of a window, in nanoseconds, is the exact decimal text of param:snapshot.save.interval, which is in seconds, multiplied exactly by one thousand million and divided exactly by the exact decimal text of param:sim.server.speed_factor; the check program reads both entries from the parameter file of the run, and the quotient is not rounded. The check fails if the real time of at least one window is above the allowed real time, or if the entry of param:sim.server.speed_factor has no value or a value that is not above 0. The check states the speed for the Linux machine that the workflow files name, and for no other machine.
+The speed test is this check. In every run the Linux machine builds the program `crates/server` with the parameter file of the run (A-CI.005), and that program, started in its speed mode, computes the speed match (A-CI.042) as A-CI.043 states, with no rendering and with the thread count that the program chooses. In the speed mode the program writes no record, and it reads a clock of the operating system that never goes backwards, in whole nanoseconds, at two moments of each tick that is not a replayed tick: directly before `step_commands` of the tick starts, and directly after `step_snapshot` of the tick has ended, before F-SNAP.009 reads `snapshot.rewind_pending`. The program keeps the readings in memory and writes them into a file when it has stopped. A window is a row of consecutive ticks that are not replayed ticks, in the order in which the server computes them, whose count is the count of ticks that F-TICK.030 states. The real time of a window is the reading after its last tick minus the reading before its first tick, so that the real time of a rewind that the server carries out between two ticks of the window is part of it. The windows of the check are all windows that lie completely within the ticks of the speed match, one starting at each tick. The allowed real time of a window, in nanoseconds, is the exact decimal text of param:snapshot.save.interval, which is in seconds, multiplied exactly by one thousand million and divided exactly by the exact decimal text of param:sim.server.speed_factor; the check program reads both entries from the parameter file of the run, and the quotient is not rounded. The check fails if the build fails and produces no program, if the program ends before it has stopped as A-CI.043 states, so that it wrote no file of readings, if the real time of at least one window is above the allowed real time, or if the entry of param:sim.server.speed_factor has no value or a value that is not above 0. The check states the speed for the Linux machine that the workflow files name, and for no other machine.
 
 Origin: GDD §19.4
 Question: Q-A1-001
@@ -389,7 +395,7 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 
 **Where a test stands, and what is given.** The test of a case of this file is a test function of the check program (A-CI.039), with three exceptions: case 29 is a determinism case (A-CI.020), and its test function stands in `crates/sim`; the tests of cases 14, 15 and 16 stand in `crates/sim`; the tests of cases 23, 24, 25, 27, 56, 57 and 63 stand in `crates/server` and build that program with the compiler. A test of the check program gives the check program given values in place of the work of a machine: the result of a build, of a test run, of a program and of the Godot process, a machine file, a list of records, a list of applied kinds, clock readings, an exit code and a count file are given wherever the case states them, and then no compiler, no Godot and no second machine works. The check program really evaluates what reads files of the test repository: the rule lines, the cases, the tokens, the manifests, the match files, the tool `tools/spec-index`, the comparison of records, the windows and the time limit. A case whose line `Action:` says "real build" makes the builds that it names with the compiler. In a case whose line `Action:` says "one run", the check program forms the result of a run (A-CI.031, A-CI.034 to A-CI.037) from the result of every check; each check that the case does not name has the given result "passed".
 
-**Cases that need a rule file that does not exist yet.** Cases 22 to 25, 27, 28, 56, 57, 61 and 63 compute a match file, whose table `setup` holds values that `F3-parameters-match-setup.md` lists; case 61 also needs the largest map and the largest count of players of that file. Cases 45 to 48 need the in-process server, the bridge and the views that `N1-protocol-server-bridge.md` states. Neither file exists. The test in code of each of these cases is written when the file that it needs exists.
+**Cases that need a rule file that does not exist yet.** The test of each of the cases 22 to 28, 45 to 52, 56 to 58, 61, 63 and 64 reads or computes a match file, whose table `setup` holds values under the names that `F3-parameters-match-setup.md` lists; in none of these cases is the reading of the match file a given result. The match file of the cases 49 to 52, 58 and 64, and of the seventh, eighth and ninth start of case 61, is the speed match: its table `setup` names the largest width of the map, the largest height of the map and the largest count of players of that file, or, where the case says so, a value below one of them. Cases 45 to 48 also need the in-process server, the bridge and the views that `N1-protocol-server-bridge.md` states. Neither file exists. The test in code of each of these cases is written when every file that it needs exists. In every other case of this file the check that reads a match file has a given result, and its test reads no match file.
 
 **What a test counts.** A name that ends with `_failures` is 1 if the named check or the run fails, and 0 if it does not; a longer name that holds `_failures_` is the same value for the start that the rest of the name describes. run_failures is the value for the run (A-CI.036). checks_evaluated is the count of checks to which the run gave a result, "passed" or "failed"; checks_failed is the count of checks with the result "failed". rules_shown is the count of lines `failed:` of the report (A-CI.037). A test of A-CI.018 and A-CI.019 gives the comparison three lists of records that the case states, in the order Windows, macOS, Linux, in place of the lists of three machines. A test of A-CI.030 and of A-CI.031 gives the check the clock readings that the case states in place of a clock.
 
@@ -411,8 +417,8 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 ### Case 2: a run in which no check fails
 
 - Rules: A-CI.002, A-CI.034, A-CI.036, A-CI.037
-- Start: a test repository; every check has the given result "passed"
-- Action: one run. report_lines is the count of lines of the report; exit_code is the exit code of the check program
+- Start: a test repository in which the two entries have a value; every check has the given result "passed"
+- Action: one run. The count of A-CI.005 is 0, so the report holds no line of that rule. report_lines is the count of lines of the report; exit_code is the exit code of the check program
 - Expected: checks_evaluated = 24; computed A1.py
 - Expected: checks_failed = 0; computed A1.py
 - Expected: run_failures = 0; computed A1.py
@@ -476,16 +482,25 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 
 ### Case 8: the three machines of a run
 
-- Rules: A-CI.003, A-CI.038
-- Start: a test repository; every build and every test has the given result "passed". Second start: the test repository lacks the file `rust-toolchain.toml`
-- Action: one run with each start. machines is the count of machines that the run uses. machines_that_ran_the_tests is the count of machines on which the check of A-CI.009 was evaluated, and tests_on_linux is 1 if the Linux machine is among them. server_builds is the count of machines that built the program `crates/server` for the check of A-CI.016. programs_received is the count of programs and libraries of the repository that a machine ran and did not build itself. machine_files is the count of machine files that the Linux machine received
+- Rules: A-CI.003, A-CI.038, A-CI.045
+- Start: a test repository; every build and every test has the given result "passed". Second start: the test repository lacks the file `rust-toolchain.toml`. Third start: the file `rust-toolchain.toml` of the test repository holds no key `channel`. Fourth start: the file `tools/setup.sh` of the test repository holds no line of the form `GODOT_TAG="<version>"`. Fifth start: the test repository lacks the file `tools/setup.sh`. Sixth start: the first start, with the given result that no Godot process starts, as it is when the installation of Godot ended with an error. In the second and in the third start the test gives the check program no result of a build, of a test or of a program; in the fourth and in the fifth start it gives no result of a Godot process and no count file. The check program has been built in every start, and it really reads the two files
+- Action: one run with each start. machines is the count of machines that the run uses. machines_that_ran_the_tests is the count of machines on which the check of A-CI.009 was evaluated, and tests_on_linux is 1 if the Linux machine is among them. server_builds is the count of machines that built the program `crates/server` for the check of A-CI.016. programs_received is the count of programs and libraries of the repository that a machine ran and did not build itself. machine_files is the count of machine files that the Linux machine received. builds_made_without_compiler_version is the count of builds that the check program of the Linux machine makes in the second start. The other names that end with without_compiler_version are the results of the checks of A-CI.004, of A-CI.026 and of A-CI.030 in the second start, and build_check_failures_without_channel is the result of the check of A-CI.004 in the third start. The names that end with without_godot_version are the results of the checks of A-CI.028, of A-CI.029 and of A-CI.004 in the fourth start: no Godot process starts, so no count file is written (A-CI.035), and the builds are made. godot_start_failures_without_setup_file is the result of the check of A-CI.028 in the fifth start, and godot_start_failures_without_godot_process the result in the sixth start
 - Expected: machines = 3; computed A1.py
 - Expected: machines_that_ran_the_tests = 1; computed A1.py
 - Expected: tests_on_linux = 1; computed A1.py
 - Expected: server_builds = 3; computed A1.py
 - Expected: programs_received = 0; computed A1.py
 - Expected: machine_files = 2; computed A1.py
+- Expected: builds_made_without_compiler_version = 0; computed A1.py
 - Expected: build_check_failures_without_compiler_version = 1; computed A1.py
+- Expected: tool_failures_without_compiler_version = 1; computed A1.py
+- Expected: speed_failures_without_compiler_version = 1; computed A1.py
+- Expected: build_check_failures_without_channel = 1; computed A1.py
+- Expected: godot_start_failures_without_godot_version = 1; computed A1.py
+- Expected: view_failures_without_godot_version = 1; computed A1.py
+- Expected: build_check_failures_without_godot_version = 0; computed A1.py
+- Expected: godot_start_failures_without_setup_file = 1; computed A1.py
+- Expected: godot_start_failures_without_godot_process = 1; computed A1.py
 
 ### Case 9: the five parts are built
 
@@ -823,9 +838,9 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 
 ### Case 39: floating-point types and literals in the simulation
 
-- Rules: A-CI.022, A-CI.004
+- Rules: A-CI.022, A-CI.004, A-CI.030
 - Start: a test repository in which no check fails. In each of ten runs the simulation holds one line: `let a: f32 = x;`; `let a = 1.5;`; `let a = 2e3;`; `let a = 1f64;`; `// a value of the type f64`; `let a = "1.5";`; `let f32_bits = 15;`; `for i in 1..5 {}`; `let a = pair.0.1;`; `let a = 0x1f32 + 0x2e3;`. In each of six more runs one file holds the line `let a: f64 = x;`: inside a test function of a file of `crates/sim/src`; the build script of `crates/sim`; a file of `crates/sim/src` that the compiler reads only when it builds for Windows; a file of the directory `src` of a library outside the repository that `crates/sim` depends on; a file of `crates/sim/tests`; a file of `crates/server`
-- Action: the check of A-CI.022 with each line. build_check_failures_with_type is the result of the check of A-CI.004 in the first run, with the given result that the compiler reports no error
+- Action: the check of A-CI.022 with each line. build_check_failures_with_type is the result of the check of A-CI.004 in the first run, with the given result that the compiler reports no error. speed_failures_with_type is the result of the check of A-CI.030 in the first run, with the same given result: the build of the program `crates/server` for that check makes the reading of A-CI.022 first (A-CI.004), the reading fails, and the build produces no program
 - Expected: float_check_failures_with_type = 1; computed A1.py
 - Expected: float_check_failures_with_decimal_point = 1; computed A1.py
 - Expected: float_check_failures_with_exponent = 1; computed A1.py
@@ -843,6 +858,7 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 - Expected: float_check_failures_in_test_directory = 0; computed A1.py
 - Expected: float_check_failures_in_server = 0; computed A1.py
 - Expected: build_check_failures_with_type = 1; computed A1.py
+- Expected: speed_failures_with_type = 1; computed A1.py
 
 ### Case 40: rejected collection types in the simulation
 
@@ -885,11 +901,12 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 ### Case 43: the tool on the specification
 
 - Rules: A-CI.026
-- Start: a test repository in which no check fails. Second start: a rule file holds one rule identifier twice. Third start: the calculation script of a rule file ends with the exit code 1
+- Start: a test repository in which no check fails. Second start: a rule file holds one rule identifier twice. Third start: the calculation script of a rule file ends with the exit code 1. Fourth start: the first start, with the given result that the build of the tool fails with an error of the Rust compiler, so that no tool runs
 - Action: one run with each start
 - Expected: tool_failures = 0; computed A1.py
 - Expected: tool_failures_with_duplicate = 1; computed A1.py
 - Expected: tool_failures_with_script = 1; computed A1.py
+- Expected: tool_failures_without_build = 1; computed A1.py
 
 ### Case 44: the committed index
 
@@ -917,13 +934,16 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 
 ### Case 46: no view reaches Godot
 
-- Rules: A-CI.029, A-CI.035
-- Start: the first start of case 45, with a bridge that hands no view to the scripts. Second start: the Godot process ends with the exit code 0 and writes no count file
-- Action: the checks of A-CI.028 and of A-CI.029 with each start
+- Rules: A-CI.029, A-CI.035, A-CI.028
+- Start: the first start of case 45, with a bridge that hands no view to the scripts. Second start: the Godot process ends with the exit code 0 and writes no count file. Third start: the seventh start of case 45, with a bridge that hands exactly one view to the scripts; the script writes the count file and then ends the Godot process with an exit code other than 0, because the in-process server rejected the command
+- Action: the checks of A-CI.028 and of A-CI.029 with each start. The three names that end with with_rejected_command are the count of the count file and the results of the two checks in the third start
 - Expected: views_counted = 0; computed A1.py
 - Expected: view_failures = 1; computed A1.py
 - Expected: godot_start_failures = 0; computed A1.py
 - Expected: view_failures_without_count_file = 1; computed A1.py
+- Expected: views_counted_with_rejected_command = 1; computed A1.py
+- Expected: view_failures_with_rejected_command = 0; computed A1.py
+- Expected: godot_start_failures_with_rejected_command = 1; computed A1.py
 
 ### Case 47: one view reaches Godot
 
@@ -1085,8 +1105,8 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 ### Case 61: a match file that cannot be read
 
 - Rules: A-CI.041, A-CI.014, A-CI.042, A-CI.035
-- Start: a test repository in which no check fails. Second start: the test repository lacks the build match. Third start: the build match lacks the key `tick_count`. Fourth start: one command of the build match names the kind `test_unknown`, which the program does not hold. Fifth start: one probe command of the build match holds the key `amount` in place of the key `content`. Sixth start: the tick count of the build match is the text "200" in double quotes. Seventh start: the table `setup` of the speed match names a width of the map that is 1 cell below the largest width
-- Action: the check of A-CI.014 with each of the first six starts, one run with the second start, and the check of A-CI.030 with the seventh start. checks_failed_without_build_match is the count of failed checks of the run: the checks of A-CI.014, A-CI.015, A-CI.016 and A-CI.018
+- Start: a test repository in which no check fails. Second start: the test repository lacks the build match. Third start: the build match lacks the key `tick_count`. Fourth start: one command of the build match names the kind `test_unknown`, which the program does not hold. Fifth start: one probe command of the build match holds the key `amount` in place of the key `content`. Sixth start: the tick count of the build match is the text "200" in double quotes. Seventh start: the table `setup` of the speed match names a width of the map that is 1 cell below the largest width. Eighth start: the table `setup` of the speed match names a height of the map that is 1 cell below the largest height, and the largest width. Ninth start: the table `setup` of the speed match names a count of players that is 1 below the largest count, and the largest width and height. Tenth start: the build match holds a fourth key, `notes`, whose value is a text. Eleventh start: one probe command of the build match holds the key `content` and one more key, `amount`. Twelfth start: one probe command of the build match holds no key `content` and no key in its place
+- Action: the check of A-CI.014 with each of the first six starts and with the tenth, the eleventh and the twelfth start, one run with the second start, and the check of A-CI.030 with the seventh, the eighth and the ninth start; in these three starts the speed match is that of case 49, and every tick takes 1000000 nanoseconds. checks_failed_without_build_match is the count of failed checks of the run: the checks of A-CI.014, A-CI.015, A-CI.016 and A-CI.018
 - Expected: build_match_failures = 0; computed A1.py
 - Expected: build_match_failures_without_file = 1; computed A1.py
 - Expected: checks_failed_without_build_match = 4; computed A1.py
@@ -1095,6 +1115,11 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 - Expected: build_match_failures_with_unknown_argument = 1; computed A1.py
 - Expected: build_match_failures_with_text_as_tick_count = 1; computed A1.py
 - Expected: speed_failures_with_smaller_map = 1; computed A1.py
+- Expected: speed_failures_with_smaller_height = 1; computed A1.py
+- Expected: speed_failures_with_fewer_players = 1; computed A1.py
+- Expected: build_match_failures_with_fourth_key = 1; computed A1.py
+- Expected: build_match_failures_with_additional_argument = 1; computed A1.py
+- Expected: build_match_failures_without_argument = 1; computed A1.py
 
 ### Case 62: the tests of the check program
 
@@ -1108,12 +1133,37 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 ### Case 63: the kinds of command that a computed match applies
 
 - Rules: A-CI.015
-- Start: a test build with the small test parameter file. A match file with the tick count 12 and four probe commands, in this order: kind `add`, stamp 13, player 0, arrival number 0, content 1; kind `create`, stamp 9, player 0, arrival number 1, content 4; kind `order`, stamp 6, player 1, arrival number 0, content 5; kind `create`, stamp 0, player 1, arrival number 1, content 4. The server rejects the fourth command when it receives it. The rewind that the third command orders goes to the tick 5 and removes the second command from `command.stored` before its tick
-- Action: the server computes the match file and writes the list of applied kinds. kinds_applied is the count of different kinds in the list; each name that ends with _covered is 1 if the list holds that kind
+- Start: a test build with the small test parameter file. A match file with the tick count 12 and four probe commands, in this order: kind `add`, stamp 13, player 0, arrival number 0, content 1; kind `create`, stamp 9, player 0, arrival number 1, content 4; kind `order`, stamp 6, player 1, arrival number 0, content 5; kind `create`, stamp 0, player 1, arrival number 1, content 4. The server rejects the fourth command when it receives it. The rewind that the third command orders goes to the tick 5 and removes the second command from `command.stored` before its tick. Second start: the same test build with one probe in `step_commands`, which rejects every probe command of the kind `create`: the command creates no probe thing and changes no state value. The match file has the tick count 12 and one probe command: kind `create`, stamp 3, player 0, arrival number 0, content 4
+- Action: the server computes the match file of each start and writes the list of applied kinds. kinds_applied is the count of different kinds in the list in the first start; each name that ends with _covered is 1 if the list holds that kind in the first start. In the second start, kinds_applied_with_rejected_command is the count of different kinds in the list, create_covered_with_rejected_command is 1 if the list holds the kind `create`, and things_with_rejected_command is the count of probe things that exist when the server stops
 - Expected: kinds_applied = 1; computed A1.py
 - Expected: order_covered = 1; computed A1.py
 - Expected: add_covered = 0; computed A1.py
 - Expected: create_covered = 0; computed A1.py
+- Expected: kinds_applied_with_rejected_command = 1; computed A1.py
+- Expected: create_covered_with_rejected_command = 1; computed A1.py
+- Expected: things_with_rejected_command = 0; computed A1.py
+
+### Case 64: a speed test whose program is not built, or ends early
+
+- Rules: A-CI.030
+- Start: the start of case 49, in which every tick takes 1000000 nanoseconds. First start: the given result of the build of the program `crates/server` for the check of A-CI.030 is a failure with an error of the Rust compiler; no program runs, and the test gives no clock reading. Second start: the given result of the program is that it ends after the tick 150 and writes no file of readings
+- Action: the check with each start
+- Expected: speed_failures_without_program = 1; computed A1.py
+- Expected: speed_failures_with_early_end = 1; computed A1.py
+
+### Case 65: the differences of several comparisons in one report
+
+- Rules: A-CI.037, A-CI.019, A-CI.020
+- Start: the test repository of case 2 with one more rule file, `B1-test.md`. The determinism cases of the test repository are case 29 of `A1-automated-build.md`, the cases 2 and 10 of `B1-test.md` and case 72 of `F1-numbers-time-jobs.md`; each expects state_differences = 0. The given lists of records of the build match are the lists of case 31, in which the list of the macOS machine lacks its last record. The given lists of records of each of the four determinism cases are the lists of case 31, in which the list of the Linux machine lacks its last record. The comparisons end in this order: case 72 of `F1-numbers-time-jobs.md`, case 10 of `B1-test.md`, case 2 of `B1-test.md`, case 29 of `A1-automated-build.md`, the build match
+- Action: one run. The checks of A-CI.018 and of A-CI.020 fail. Each comparison adds its group of lines to the report: one line `records:` for the build match, and one line `case <number> of <file name>` and one line `records:` for each determinism case. line_of_build_match_difference is the position, counted from 1 among all lines of the report, of the line `records:` of the build match. Each name that starts with line_of_case is the position of the line `case <number> of <file name>` of that determinism case; the first file is `A1-automated-build.md`, the second `B1-test.md` and the third `F1-numbers-time-jobs.md`
+- Expected: checks_failed = 2; computed A1.py
+- Expected: rules_shown = 2; computed A1.py
+- Expected: report_lines = 12; computed A1.py
+- Expected: line_of_build_match_difference = 4; computed A1.py
+- Expected: line_of_case_29_of_first_file = 5; computed A1.py
+- Expected: line_of_case_2_of_second_file = 7; computed A1.py
+- Expected: line_of_case_10_of_second_file = 9; computed A1.py
+- Expected: line_of_case_72_of_third_file = 11; computed A1.py
 
 ## 10. Questions for the owner
 
@@ -1125,8 +1175,8 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 |---|---|---|
 | A change is the newest commit that reaches the branch `main`; commits that reach it together with a newer one have no run of their own | A-CI.001 | A player receives a program only from a commit that a release names, and that commit is the newest commit of its push or is checked when the release is made. The choice changes only how many runs are made |
 | The automated build is the workflow files and one check program, `tools/build-check`, which is built on each machine; the Windows machine and the macOS machine hand their results to the Linux machine in a machine file | A-CI.038, A-CI.039 | The check program is a tool of the repository and no part of a program that a player receives. The choice decides where the rules of this file are programmed and tested |
-| Every check is evaluated also after another check has failed, and a check that lacks what a failed build did not produce fails; the rule lists what each check needs | A-CI.034, A-CI.035 | The result of the run is "failed" in both readings. The choice changes only how many failed checks a session sees at once |
-| The report of a run is lines of text of a fixed form on the standard output of the check program, with the failed checks in ascending order of their identifiers | A-CI.036, A-CI.037 | A report is read by sessions and by the owner on the page of the build service; no player receives it |
+| Every check is evaluated also after another check has failed, and a check that lacks what a failed build did not produce fails; the rule lists what each check needs. A check whose own build fails, or whose program ends early, fails | A-CI.034, A-CI.035, A-CI.026, A-CI.030 | The result of the run is "failed" in both readings. The choice changes only how many failed checks a session sees at once |
+| The report of a run is lines of text of a fixed form on the standard output of the check program, with the failed checks in ascending order of their identifiers and with the differences of several comparisons in one order: the build match first, then the determinism cases by the name of their rule file and by their case number | A-CI.036, A-CI.037 | A report is read by sessions and by the owner on the page of the build service; no player receives it |
 | A check that names no machine runs on the Linux machine; every machine builds what it runs of the repository; the versions of the compiler and of Godot are those of two named files | A-CI.003, A-CI.009, A-CI.021, A-CI.028, A-CI.030 | §19.7 requires three operating systems for the determinism test only. A rule that gives another state on Windows or macOS fails the check of A-CI.018. A program that one machine built for another would hide a difference between the compilers of two machines, which the determinism test exists to find |
 | Every build of the five Rust parts in a run, and every test build, uses the release settings | A-CI.040 | The determinism test and the tests then compare and run what the compiler makes for the programs that players receive. With other settings a difference between two machines could stay unseen in the build and appear in a match |
 | The build fails in the cases that the rules of the other files state, and this file lists those rules; the three readings of the source text are made in every build of the library `crates/sim` | A-CI.004 | A failed build never reaches a player |
@@ -1141,6 +1191,7 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 | A match file is a TOML file of a fixed form, and the repository holds three of them in one directory; a file that cannot be read fails its check | A-CI.041, A-CI.014, A-CI.042, A-CI.028 | A match file is a file of the repository that no player receives |
 | A match file is computed with all its commands received before the first tick; a rejected command is left out and the match is computed further; the server stops when a tick outside a replay has ended, the rewind after it has ended and the tick count is reached | A-CI.043 | The order of receiving follows F-TICK.007. The stop decides only how many ticks the checks compare and measure |
 | The build match serves the determinism test. Its tick count is at least one snapshot interval, and it applies each kind of command whose rules are implemented in a tick outside a replay | A-CI.014, A-CI.015 | The build match is a file of the repository that no player receives. A longer or richer match makes the determinism test find more defects and changes no rule of the game |
+| The workflow files install the compiler and Godot. The check program, which is built before, reads the two files that name the versions: on a machine without a named version of the compiler it makes no build, so that every build of that machine fails and the report shows the failed checks; without a named version of Godot no Godot process starts, and the check of the Godot project fails. An installation that ends with an error leaves a machine without the check program or without Godot | A-CI.045, A-CI.028 | A commit without a named version fails its run in each reading, and no program is released from it. The choice decides only whether a session reads the failed checks in a report or the word "failed" without a report |
 | Each machine runs with the thread count that its program chooses | A-CI.016, A-CI.030 | F-JOBS.005 states that the state is the same for every thread count, so the choice changes no state; different counts on the three machines make the determinism test also compare thread counts |
 | The server program has a record mode and a speed mode for the automated build; in the record mode a record is written at the end of match setup, before the first command is received, and after every tick, replayed ticks included; a record holds both parts of the world state in the order of the keys, as text with one written form for each value | A-CI.016, A-CI.017 | §19.7 requires the state at every tick. F-TICK.031 states equality for every bit of every state value, and the ledger holds state values. A server that players start is in neither mode. The order and the written form of a record change only which difference is shown first and how |
 | Records are compared position by position; the first difference shown is the state entry with the lowest key at the lowest position, in lines of a fixed form | A-CI.018, A-CI.019 | The check fails for every difference in each reading. The choice decides only which of several differences a session reads first |
@@ -1158,3 +1209,4 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 
 - Version 1, 2026-12-09: first version, task `PP1-03a`.
 - Version 2, 2026-12-09: corrected after the reviews `docs/tasks/PP1-03b-review.md` and `docs/tasks/PP1-03c-review.md`, task `PP1-03d`. New rules A-CI.032 to A-CI.044; A-CI.002 divided into A-CI.002 and A-CI.034 to A-CI.037; A-CI.014 divided into A-CI.014, A-CI.041 and A-CI.043; the speed match (A-CI.042) apart from the build match; new cases 54 to 63; question Q-A1-001.
+- Version 3, 2026-12-09: corrected after the closing review `docs/tasks/PP1-03e-review.md`, task `PP1-03f`. New rule A-CI.045, taken out of A-CI.003: a file that names no version of the compiler or of Godot, and a version that cannot be installed. A-CI.026 and A-CI.030 state the failure of their own build, A-CI.030 also the program that ends early, and A-CI.028 a Godot process that does not start. A-CI.037 states the order of the lines of several comparisons. A-CI.041 cites the kinds of a probe command. Cases 2, 8, 39, 43, 46, 61 and 63 changed; new cases 64 and 65; the paragraph on the cases that need a rule file names every case that reads a match file.
