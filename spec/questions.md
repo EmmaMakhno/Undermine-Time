@@ -672,3 +672,21 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. The events of the replayed ticks are shown again. Effect: at the moment of a rewind every player hears and sees, within at most 0.5 s, all sounds and messages of up to 10 s of game time that already happened before. In the example the alert of the fallen tower and three death sounds play at once, for things that happened before the moment to which the world returned.
 - Recommendation: Option 1. §15.4 names the notice of the rewind as what a player sees, and the replay is a means of the server (§15.6) and no part of the match. F-SNAP.022 is written for it. If the owner chooses option 2, F-SNAP.022 reports the events to the view in a replayed tick as in every other tick.
 - Decision:
+
+## A1-automated-build.md
+
+The question of this group was raised by the corrections of `spec/A1-automated-build.md` in task `PP1-03d`. The rules that it names are written for the recommended option.
+
+### Q-A1-001: On which computer and with which match does the automated build measure that the server steps the simulation at least 20 times faster than real time?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-03d (difference 24 of `docs/tasks/PP1-03b-review.md`, difference 34 of `docs/tasks/PP1-03c-review.md`)
+- Rules: A-CI.030, A-CI.042
+- Parameters: `sim.server.speed_factor`
+- GDD says: §19.4: "The server must step the simulation at least 20 times faster than real time with no rendering. A rewind replays up to 10 s of recorded game time from the nearest snapshot (§19.5), which then takes at most 0.5 s." §19.7 names "a recorded match of at least 200 ticks" for the determinism test and names no match for the speed. §3.2: "The largest size is open (§21): it is set by measured server speed and memory, since the server simulates every cube." §21 lists the population, "300 per player provisional, to be confirmed by measuring how many units a low-performance computer can simulate (§9.2)". The GDD names neither the computer nor the map, the count of players and the commands with which the requirement is measured. The speed of a match depends on all four.
+- Options:
+  1. The automated build measures the speed on its Linux machine with the same recorded match that the determinism test computes: a short match on a small map. Effect: the automated build passes also when a match on the largest map with the largest count of players runs slower than the requirement. In such a match a rewind stops the world for longer than 0.5 s, and the players learn this only in play.
+  2. The automated build measures the speed on its Linux machine with a recorded match of its own, on the largest map and with the largest count of players that match setup allows. Effect: every change that makes the largest match slower than the requirement on that machine fails the automated build before it reaches a player, so that a rewind stops the world for at most 0.5 s on a server computer that is as fast as that machine. A player who runs a local match on a slower computer can wait longer than 0.5 s. While the largest map is open (§21), the match uses the largest map that the specification allows at that time.
+  3. The requirement holds on the low-performance computer that §21 names, and the owner names that computer. The automated build measures on its Linux machine against a speed that is higher by the measured ratio of the two computers. Effect: a rewind stops the world for at most 0.5 s also in a local match on the low-performance computer. The largest map and the population become smaller than with option 2, because both are set by measured server speed (§3.2, §21). The ratio is measured once per computer and again when the machine of the automated build changes.
+- Recommendation: Option 2. It tests the requirement in the match that costs the most time, and it needs no computer that the automated build does not have. A-CI.030 and A-CI.042 are written for it: the speed match names the largest width, height and count of players, and the check states the speed for the Linux machine of the automated build and for no other machine. If the owner chooses option 1, A-CI.042 names the build match. If the owner chooses option 3, A-CI.030 divides the allowed real time by a parameter that holds the ratio.
+- Decision:

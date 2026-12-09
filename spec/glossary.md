@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)").
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)".
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 617 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 639 entries.
 
 ## Entries
 
@@ -52,7 +52,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **auto-merge** — The player's choice that applies the best grouping from the merge interface. (§10.8)
 
-**automated build** — The build that runs the tests. It also starts the Godot project with no window and runs a short scripted match, which checks that the bridge loads and that views reach Godot. (§19.7)
+**automated build** — The build that runs the tests. It also starts the Godot project with no window and runs a short scripted match, which checks that the bridge loads and that views reach Godot. `A1-automated-build.md` states it as two things: the workflow files and the check program. (§19.7; `A1-automated-build.md`)
 
 **automatic detection** — A spy recognises, without inspecting, any spy that comes within one cell of it. (§12.2)
 
@@ -106,7 +106,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **brute** — Short form of **siege brute**. (§5.6)
 
-**build match** — The one recorded match that the repository holds for the determinism test and for the speed test of the automated build. It holds the values from which match setup makes the start of a match, a list of commands of a match recording, and a tick count. (§19.7; `A1-automated-build.md`)
+**build match** — The match file `tools/build-check/matches/build-match.toml`, which the server program computes on each of the three machines for the determinism test. Its tick count is at least the snapshot interval in ticks. (§19.7; `A1-automated-build.md`)
 
 **building conversion** — Spies temporarily changing the allegiance of an enemy building, which then produces for the converting player. The converting player chooses the duration at the start and pays 1 time crystal per second of it up front. Converting a neutral building costs no crystals and is permanent. (§12.5, §5.8)
 
@@ -128,6 +128,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **carrying** — A worker moving one load at a time along a route. At 2 cells/s, carrying moves N/L loads per second for N workers on a route of L cells. (§6.2)
 
+**case line** — A comment line of the form `// Case <number> of <file name>.` that stands directly below a rule line in the comment block of a test function. It names the test case of a rule file that the test function proves. (`spec/README.md`, section 15; `A1-automated-build.md`)
+
 **cell** — A square column of the map, split into the 15 levels. A level's height is 1/φ, about 0.618, of a cell's width (provisional): a level is about 1.4 m tall and a cell about 2.27 m wide. (§3.2)
 
 **cell-to-cell flow rule** — The rule by which water moves between neighbouring cells toward lower hydraulic head, collects in depressions, and fills connected underground spaces. The exact rule is open and is chosen by measured speed in Phase 4. (§7.1, §21)
@@ -147,6 +149,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **chasing** — A soldier unit without an order follows an enemy that moves out of its range. Inside its player's zone of control it follows anywhere. Outside the zone it follows only while the enemy stays within the unit's sight radius of the cell where the chase began, and then returns to that cell. (§10.11)
 
 **check (of the automated build)** — One rule of `A1-automated-build.md` that states when a run fails: a build, the tests, a comparison or a reading of source text. A run evaluates every check. (§19.7; `A1-automated-build.md`)
+
+**check program** — The Rust program of the directory `tools/build-check`. Each machine of a run builds it from the files of the commit and starts it. It evaluates the checks, and on the Linux machine it forms the result of the run and writes the report. No program that players receive holds it. (§19.7; `A1-automated-build.md`)
+
+**checked source text** — Every file of Rust source text in the directories of the five Rust parts of the repository and in the directory `tools/build-check`, build scripts included, and every file of GDScript source text in the directory `godot`. The checks of rule lines read it. (§19.7; `A1-automated-build.md`)
 
 **city center** — A building that anchors the zone of control, recruits workers, carries out research until the player builds a first university, accepts every gathered ordinary resource, and time crystals while the player has no time tower, and stores a bare minimum of each, and houses population. It is the only building that needs no research, and each player's first city center costs nothing. (§5.8, §15.7, §16)
 
@@ -180,6 +186,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **command** — What a client sends to the server from player input. Each command is stamped with a tick, and the server applies it at the start of its tick. (§19.2, §19.4)
 
+**comment block (of a function)** — The unbroken row of comment lines that ends directly above a function, or directly above the lines of its attributes. No empty line stands inside the row or between the row and the function. (§19.7; `A1-automated-build.md`)
+
 **complete engagement conditions** — A tower can engage a glider only if the glider's altitude is at or below the elevation of the tower's top, the glider is within the tower's range, counted toward the ground below the glider, the tower has a unit in its top position, the tower is not building a glider, and the tower has a valid line of sight. (§14.2)
 
 **complete Melee-Magic-Ranged set** — One Melee, one Magic, and one Ranged soldier of the same unit, taken together. The number of complete sets in a unit is k, the smallest of m, g, and r, the numbers of its Melee, Magic, and Ranged soldiers. A siege brute deals full damage to structures with the soldiers that form complete sets, and splitting a brute can keep each complete set in it as a brute. Short form: "complete set". (§5.7, §10.8, §18.2)
@@ -208,6 +216,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **count** — The record of enemy soldier units a player has seen, each counted once under its composition the first time it enters the player's sight. Also written "intelligence count". (§10.7)
 
+**count file** — The file into which a script of the Godot project writes the count of the views that the bridge handed to the scripts during the scripted match. The check fails if the count is below 1. (§19.7; `A1-automated-build.md`)
+
 **countdown** — The 5 minutes (provisional) that start when a player has no city center and no time tower. At the start of a match the countdown starts only when the player's starting glider has landed (`Q-GEN-032`). If the player has not completed a new city center when it ends, the player is eliminated; completing a city center or a time tower stops it. It runs on game time and is part of the reversible state. (§5.8)
 
 **counter-conversion** — The owner converting a converted building back. (§12.5)
@@ -218,7 +228,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **covered building** — A building on which soil has come to rest because the pile rose above the building's roof. It collapses and is destroyed. Soil piled against a building does it no harm, and towers and walls never collapse from soil, however deep. The table in "How to read this document" names this "burial". (§6.3)
 
-**covered (of a kind of command)** — A kind of command is covered if the list of commands of the build match holds at least one command of that kind. (§19.7; `A1-automated-build.md`)
+**covered (of a kind of command)** — A kind of command is covered if the list of applied kinds holds it: while the server program of the Linux machine computed the build match, it applied at least one command of that kind in `step_commands` of a tick that is not a replayed tick. (§19.7; `A1-automated-build.md`)
 
 **`crates/godot-bridge`** — The Rust library loaded by Godot. It holds Godot classes that connect to a server, send commands, and hand each received view to Godot scripts, and it runs an in-process server for single-player and local matches. (§19.3)
 
@@ -271,6 +281,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **detection (of a ladder)** — A ladder raised where any of the defender's units or structures can see it counts as an attack: it puts the defender in the under-attack state and plays the attack alert. A ladder raised out of every defender's sight sets off nothing until a defender sees it or a unit crossing it attacks. (§5.6)
 
 **determinism** — The same starting state and the same commands always produce the same state, bit for bit, on every machine. (§19.4)
+
+**determinism case** — A test case of a rule file whose line `Action:` holds the words "each machine of the determinism test". Its test function runs once on each of the three machines, and the check program compares the three lists of records with the expected number named `state_differences`. (§19.7; `A1-automated-build.md`)
 
 **determinism test** — The test, run on every change, in which the same recorded match runs on Windows, macOS and Linux, and the state at every tick compares equal across all three. (§19.7)
 
@@ -506,7 +518,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **idle time after construction** — The time a worker that finishes a construction job and has no other construction job waits before it takes work from the priority list. It is open. (§9.4)
 
-**implemented (of a rule)** — A rule is implemented if a function that is no test function carries the identifier of the rule in a rule line directly above it. (§19.7; `A1-automated-build.md`)
+**implemented (of a rule)** — A rule is implemented if at least one function of the checked source text that is no test function has, in its comment block, a rule line that names the identifier of the rule. (§19.7; `A1-automated-build.md`)
 
 **improved seed** — An agricultural research item after which farms yield 20% more (provisional). (§8.3)
 
@@ -541,6 +553,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **key layout** — The assignment of keys. Every key is rebindable. The number keys are taken by level views, so F1 to F8 select control groups 1 to 8 and Ctrl with F1 to F8 assigns them (provisional). (§18.5)
 
 **key (of a state entry)** — The row of whole numbers by which the state entries of a snapshot are ordered: the position of the name of the state entry among the names of the state registry, then two numbers of its owner. (§19.5; `F2-state-snapshots.md`)
+
+**kind (of a command)** — The name of one command of the section "Commands and events" of a rule file. (§19.7; `A1-automated-build.md`)
 
 **kite** — The first step of the symbol shape: a four-pointed outline set by the leftover Melee and Ranged soldiers. (§18.2)
 
@@ -584,11 +598,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **list** — A collection that keeps its entries in the order in which they were added, and that a rule walks from its first entry to its last. (§19.4; `F2-state-snapshots.md`)
 
+**list of applied kinds** — The list into which the server program of the Linux machine writes the kind of each command that it applies in `step_commands` of a tick that is not a replayed tick, while it computes the build match. (§19.7; `A1-automated-build.md`)
+
 **load** — What a worker carries in one trip: one cube of dug soil, or one load of a resource. A mined cube yields one load, and food and timber are carried in loads of the same size. The size of a load in resource units is open. (§6.2)
 
 **lode** — The underground body of time crystal below a time crystal outcropping. It runs downward and grows larger at each deeper level, by the deposit rule. Stone and metal outcroppings sit on no lode (`Q-GEN-030`). (§15.5)
 
 **lumber mill** — The timber building. It cuts and stores timber up to its storage maximum, and its workers plant trees on the empty cells nearest the mill. (§8.4)
+
+**machine file** — The file that the check program of the Windows machine, and that of the macOS machine, writes in a run. It holds the result of every build and of every test of that machine and the lists of records that the machine wrote. The workflow files hand it to the Linux machine. (§19.7; `A1-automated-build.md`)
 
 **machine (of a run)** — One of the three computers on which a run of the automated build is evaluated: one with Windows, one with macOS and one with Linux. A check that names no machine is evaluated on the Linux machine. (§19.7; `A1-automated-build.md`)
 
@@ -613,6 +631,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **match** — A match has 2 to 8 players. (§5.8)
 
 **match clock** — The clock that counts real time played and only moves forward. It does not run while the match is paused. (§15.8)
+
+**match file** — A file in the form TOML with three keys: `setup`, the values from which match setup makes the start of a match; `tick_count`, a whole number; and `commands`, a list of commands of a match recording. The repository holds three: the build match, the speed match and the scripted match. (§19.7; `A1-automated-build.md`)
 
 **match speed** — A match setup option that scales every economic and construction timer together. Match setup offers four speeds, with factors 1×, 1.5×, 2× and 2.5× (provisional). Combat, movement, and crystal costs are the same at every speed. (§5.8)
 
@@ -766,6 +786,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **probe** — A rule that exists only in a test case of a rule file. It does what the case states and nothing else. (`F1-numbers-time-jobs.md`, section 9)
 
+**probe file** — A file of the directory `crates/sim/probes` that holds the probes, the probe values, the probe commands or the probe events of test cases. A test build receives the names of the probe files of its case; no build of a run reads the directory. (§19.7; `A1-automated-build.md`)
+
 **produce** — Same concept as "recruit", the chosen word, where the GDD writes it for soldiers: each base production building is a barracks and produces the soldiers of its type. The GDD does not define "recruit", so it has no entry; it is listed in "Terms used without definition". (§11.1)
 
 **production building** — A building of the production architecture: the Melee, Ranged, and Magic production buildings, the combining center, and the university. (§11.1)
@@ -804,7 +826,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **recommendation** — For each counted enemy unit, the unit with the fewest soldiers that beats it in the fight model of §10.2, with ties broken by the most hit points kept. (§10.7)
 
-**record (of the determinism test)** — What a machine writes at the end of match setup and after every tick of the determinism test: the tick number and every state entry of the world state, of the reversible state and of the ledger, in ascending order of the keys. The records of the three machines are compared. (§19.7; `A1-automated-build.md`)
+**record mode** — The mode of the program `crates/server` in which it writes the records of the determinism test. A server that is not started in the record mode writes no record. (§19.7; `A1-automated-build.md`)
+
+**record (of the determinism test)** — What the server program writes in its record mode at the end of match setup, before it receives the first command, and after every tick that it computes, replayed ticks included: the tick number and every state entry of the world state, each with its name, its owner and its value in its written form, in ascending order of the keys. The test of a determinism case writes the same records. The lists of records of the three machines are compared. (§19.7; `A1-automated-build.md`)
 
 **recycling** — The recovery of stone and metal by a worker who mines a ruin, rubble, a dismantled building, or a scrapped glider like a deposit. Mining rubble removes no soil: the rubble cube turns back into plain soil. (§8.7)
 
@@ -820,6 +844,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **relaunch** — The action of a unit that has landed on an enemy tower with a launchpad top: it launches again, and its flight starts over as if launched from that tower. (§13.11)
 
+**release settings** — The settings of the Rust compiler that the profile named `release` of the file `Cargo.toml` at the root of the repository states. The programs that players receive, every build of the five Rust parts in a run and every test build are made with them. (§19.4; `A1-automated-build.md`)
+
 **renewal** — How water sources get water: springs and streams add water at a fixed inflow per second that the map sets, and ponds and reservoirs hold only the water that flows into them. (§7.1)
 
 **repair (of a breach)** — Defender workers rebuild the destroyed cells of a wall from the rubble on site (`Q-GEN-021`). The rubble returns the recycling fraction q ≈ 63% of the stone and metal it still records, and the rest of the cost of the destroyed part comes from the player's stock. Rubble that was recycled or dug away returns nothing. Repair uses up the rubble's record. Repair by one worker takes provisionally twice as long as the breach took to make, with several workers that time divides by their number, and repair cannot proceed while an enemy unit stands in the breach. (§5.7)
@@ -829,6 +855,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **replayed tick** — A tick that the server computes again during a rewind, after the restored snapshot and up to the tick to which the rewind goes. In a replayed tick no value of the ledger changes, and no event is reported to the view (`Q-F2-004`). (§19.5; `F2-state-snapshots.md`)
 
 **report (of a job)** — A change that a job of a tick cannot write, because the changed value does not belong to a cell of its region. The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
+
+**report (of a run)** — The lines of text that the check program of the Linux machine writes for a run: the result, one line for each check that failed, the entries without a value, and the first difference that a comparison of records found. Not to be confused with "report (of a job)". (§19.7; `A1-automated-build.md`)
 
 **request** — A player's demand for a rewind of X seconds, for which the player pays X crystals. No other player can cancel or shorten it, and there is no waiting pause. Every crystal spent on a request that goes ahead stays spent. (§15.4)
 
@@ -870,9 +898,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **rule for any two units of equal size** — Add up the damage each unit deals per attack round after the enemy unit's stacked resistance. The unit with the higher total wins, because both have equal hit points. (§10.3)
 
-**rule line** — A comment line of source text in which the text `Rule:` follows the comment sign and one space. It names the rules that the function or the test below it implements or proves. (`spec/README.md`, section 15; `A1-automated-build.md`)
+**rule line** — A line of the checked source text whose first characters other than spaces and tabs are a comment sign, one space and the text `Rule:`. It stands in the comment block of a function and names the rules that the function implements or that the test function proves. (`spec/README.md`, section 15; `A1-automated-build.md`)
 
-**run (of the automated build)** — The evaluation of every check of the automated build on the files of one change. Its result is "passed" if no check fails, and "failed" otherwise. (§19.7; `A1-automated-build.md`)
+**run (of the automated build)** — The evaluation of every check of the automated build on the files of one change. Its result is "failed" if at least one check failed, if the time limit ended the run or if the time limit has no value above 0, and "passed" otherwise. (§19.7; `A1-automated-build.md`)
 
 **Rust** — The language used for every rule that decides an outcome. (§19.2)
 
@@ -884,7 +912,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **same-type dual cycle** — Ranged-ranged defeats Melee-melee, Melee-melee defeats Magic-magic, Magic-magic defeats Ranged-ranged. (§10.3)
 
-**scripted match** — The short match that the Godot project runs with no window in the automated build. The in-process server of the bridge computes it from a file that holds the values for match setup, a list of commands and a tick count. (§19.7; `A1-automated-build.md`)
+**scripted match** — The match file `tools/build-check/matches/scripted-match.toml`, which the Godot project runs with no window in the automated build. The in-process server of the bridge computes it, one tick directly after another. (§19.7; `A1-automated-build.md`)
 
 **see-through ground** — Ground above underground cells that the player has seen, drawn partly transparent. The player switches between three settings: graded, in sight only, and off. (§18.5)
 
@@ -960,7 +988,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **solid** — Walls, gates, towers, buildings and unexcavated ground each count as a solid for phasing. A body of connected ground counts as one solid. (§12.2)
 
-**source text of the simulation** — Every file of Rust source text that the compiler reads when it builds the library `crates/sim`, for a program or for the tests inside these files, together with the files that the build of the library generates. A test program in a file of its own is not part of it. (§19.4; `A1-automated-build.md`)
+**source text of the simulation** — Three groups of files of Rust source text: the files of the directory `crates/sim`, the build script included, except the files of the directories `crates/sim/tests` and `crates/sim/probes`; the files that the build of the library generates; and the files of the directory `src` of each library outside the repository that the library `crates/sim` depends on. A file belongs to it whether or not the compiler reads it for one build. (§19.4; `A1-automated-build.md`)
 
 **span** — The time within which a changeable value that is no state value lives: one tick that is not a replayed tick, a rewind that the server carries out after it, and the taking of the commands that waited. The program holds no such value when the span ends. (§15.6; `F2-state-snapshots.md`)
 
@@ -968,7 +996,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **special resource** — Time Crystals, or explosives. Explosives are supplied as part of spy production. (§8.1)
 
+**speed match** — The match file `tools/build-check/matches/speed-match.toml`, which the speed test computes. Its table `setup` names the largest width of the map, the largest height of the map and the largest count of players that match setup allows; this is written for the recommended option of the open question `Q-A1-001`. (§19.4; `A1-automated-build.md`)
+
+**speed mode** — The mode of the program `crates/server` in which it writes no record and reads a clock before and after each tick that is not a replayed tick. The speed test starts the program in this mode. (§19.4; `A1-automated-build.md`)
+
 **speed requirement** — The server must step the simulation at least 20 times faster than real time with no rendering. A rewind replays at most 10 s of game time, which then takes at most 0.5 s. (§19.4, §19.5)
+
+**speed test** — The check of the automated build that measures the speed requirement of §19.4: the server program of the Linux machine computes the speed match, and the check fails if the real time of at least one window is above the allowed real time. (§19.4; `A1-automated-build.md`)
 
 **splitting** — Dividing a unit into any smaller units made of its soldiers. It takes a quarter of the time of merging the same unit in the field (provisional) and costs nothing. (§10.8)
 
@@ -1070,6 +1104,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **test build** — A build of the program for one test case: with the test parameter file of the case, with its probes, with the probe values that the case uses, and with the rows of the tables "State" that the case states with another mark. (`F2-state-snapshots.md`, section 9)
 
+**test function** — A Rust function that carries the attribute `test`. A GDScript function is never a test function, and a test in a documentation comment is none. (§19.7; `A1-automated-build.md`)
+
+**test in code** — One test function. (§19.7; `A1-automated-build.md`)
+
 **test parameter file** — A copy of `params.toml` in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick, and in which the entries that a test case names have the values that the case states. The case builds the program with it. A case that names no parameter file builds the program with the test parameter file in which no entry is named. (`F1-numbers-time-jobs.md`, section 9)
 
 **test repository** — A copy of the files of a commit in which the files that a test case names have the content that the case states. A test of a check of the automated build gives the check a test repository in place of the commit. (`A1-automated-build.md`, section 9)
@@ -1089,6 +1127,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **timber stock** — The timber on a surface cell. Symbol B. (§3.2, §8.4)
 
 **Time Crystal** — A special resource. One Time Crystal provides one second of rewind. The GDD also writes "time crystal"; short form: "crystal". (§15.1)
+
+**time limit (of a run)** — The real time, counted from the start of the check program on the Linux machine, after which the check program ends a run. Every check that has not ended at that moment fails. Parameter `build.run.time_max`. (§19.7; `A1-automated-build.md`)
 
 **time tower** — The building that stores a player's time crystals and anchors the zone of control together with city centers. A player may build one on clear ground only while it has none, may build one on the ruins of an enemy's time tower whatever time towers it already has, and may rebuild one on the ruins of its own (`Q-GEN-034`), so a player can hold more than one. A player with none cannot request a rewind. (§15.7, §5.8)
 
@@ -1220,7 +1260,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **wild source** — A source on the map from which workers gather with no building and no research: foraging (food), wild forest (timber), stone outcroppings, metal outcroppings, and time crystal outcroppings. (§8.1)
 
-**window (of the speed test)** — A row of consecutive ticks that are not replayed ticks, whose count is the snapshot interval in ticks. The speed test measures the real time of every window of the build match. (§19.4; `A1-automated-build.md`)
+**window (of the speed test)** — A row of consecutive ticks that are not replayed ticks, whose count is the snapshot interval in ticks. The speed test measures the real time of every window that lies completely within the ticks of the speed match; the real time of a rewind between two ticks of a window is part of it. (§19.4; `A1-automated-build.md`)
 
 **work under disguise** — A spy working as a worker in an enemy's zone of control. It gathers twice as fast as a worker, and what it gathers goes to the enemy. (§12.2)
 
@@ -1230,11 +1270,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **workers without orders** — How workers act between orders: jobs are done in the order they were queued, and an idle worker takes the nearest open job; gathering and farming repeat until the source is empty; a blocked job is tried again every 10 s (provisional); a worker under attack runs to the nearest tower or city center. (§9.4)
 
+**workflow files** — The files of the directory `.github/workflows` of the repository. They start the three machines of a run for the commits that reach the branch `main`, hand the machine files to the Linux machine and show the report for the commit. (§19.7; `A1-automated-build.md`)
+
 **working unit** — The fraction that the values inside the fixed-point routines for the exponential and the natural logarithm count. It is smaller than the smallest unit. (§19.4; `F1-numbers-time-jobs.md`)
 
 **working value** — A whole number that counts working units, inside the fixed-point routines for the exponential and the natural logarithm. (§19.4; `F1-numbers-time-jobs.md`)
 
 **world state** — The state of the world, split into two parts: reversible state and ledger. (§19.5)
+
+**written form (of a value)** — The one text with which a record holds a value: decimal digits for a number, `1` and `0` for true and false, double quotes around a text, and brackets around the entries of a list, of an ordered map and of a value of several parts. Two values of one state entry are equal exactly if their written forms are the same. (§19.7; `A1-automated-build.md`)
 
 **yield** — The food a farm produces: Y = Y_max m F, where Y_max is the yield of a standard farm on fresh land and m is the method's yield factor. (§8.2)
 
