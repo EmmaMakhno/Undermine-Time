@@ -179,7 +179,7 @@ An entry has these keys. The tool fails for a key that is not in this table.
 | `origin` | one of `gdd_rows` and `origin` | For an entry that no row of §23 states: what requires the entry. The text starts with `PLAN.md Part ` and the number of the part, or with `docs/decisions/` and the name of a decision file |
 | `gdd_text` | for every entry with `value` and `gdd_rows` | The exact part of the value cell of the §23 row that states the value (section 5.3) |
 | `gdd_results` | no; only with `formula_only` and `gdd_rows` | The exact parts of the value cell of the §23 row that state results of the formula (section 5.3) |
-| `formula` | for `formula_only` | The formula as plain text. For an entry with `value` or `value_missing`: the formula in which the number is a constant. Every constant of a formula has its own entry. The numbers e and pi are not parameters |
+| `formula` | for `formula_only` | The formula as plain text. For an entry with `value` or `value_missing`: the formula in which the number is a constant. Every constant of a formula has its own entry. The numbers e, pi and the golden ratio phi are not parameters; a value that the GDD states as a rounded result of phi, such as `unit.move.uphill_percent`, is an entry with that rounded value |
 | `derived_from` | for `formula_only`; not allowed otherwise | The identifiers of the entries that the formula uses. The array is empty if the formula uses no entry. Each identifier must be another entry |
 | `rules` | no | The rule identifiers that use the number. If the key is present, it must name exactly the rules whose text refers to the entry |
 | `range` | no | Two decimal texts: the lower and the upper limit for balance searches. Absent for decided values |
@@ -213,16 +213,16 @@ GDD §23 is the table of numbers for readers. `params.toml` is the file the code
 **Linking method.** Every entry that comes from §23 has the key `gdd_rows`. It is an array of strings. Each string is the exact text of the first cell of one row of §23, the cell in the column "Parameter". An entry with a value also has the key `gdd_text`: the exact part of the value cell of the row that states the value. The strings are TOML literal strings in single quotes, so the backslashes of a formula such as `\(C_d\)` stay unchanged:
 
 ```toml
-[unit.move.uphill_percent]
+[ladder.climb.up_percent]
 value = "90"
 unit = "percent"
-status = "decided"
-gdd = "§10.5"
-gdd_rows = ['Movement']
-gdd_text = '90% uphill'
+status = "provisional"
+gdd = "§5.6"
+gdd_rows = ['Ladder climbing speed']
+gdd_text = '90% up'
 ```
 
-The value cell of the row "Movement" is `2 cells/s; 90% uphill, 110% downhill`. The text `90% uphill` occurs in it once and holds one number, 90, which is the value of the entry. The words around the number show which number of the cell the entry holds, so two entries of one row cannot exchange their values without a failure of the test.
+The value cell of the row "Ladder climbing speed" is `90% up, 110% down`. The text `90% up` occurs in it once and holds one number, 90, which is the value of the entry. The words around the number show which number of the cell the entry holds, so two entries of one row cannot exchange their values without a failure of the test.
 
 An entry with `formula_only = true` can have the key `gdd_results`, an array of such texts. Each text marks numbers of the cell that are results of the formula, for example `'13 levels'` for `ladder.reach.max`.
 
@@ -274,7 +274,7 @@ A unit that starts with `percent` is allowed only for an identifier that ends wi
 
 Five more last words fix the unit: `time` allows `s` and `minutes`; `interval` allows `s`, `minutes` and `ticks`; `radius` allows `cells`; `speed` allows `cells per second`; `hit_points` allows `hit points` and `hit points per level`.
 
-**Units.** `unit` holds one text of this list: `none`, `not stated in GDD`, `percent`, `percent per minute`, `percent per second`, `percent per level`, `s`, `minutes`, `ticks`, `ticks per second`, `cells`, `cells per second`, `cells per soldier`, `levels`, `degrees`, `cubes`, `hit points`, `hit points per level`, `hit points per second`, `damage per second`, `hits per second`, `soldiers`, `workers`, `spies`, `units`, `worms`, `gliders`, `population`, `resources`, `food`, `timber`, `stone`, `metal`, `crystals`, `crystals per second`. `none` is for a number without unit. `not stated in GDD` is for a number whose unit the GDD does not give. A session that needs a new unit adds it to the list `ALLOWED_UNITS` of the tool and to this paragraph in the same commit.
+**Units.** `unit` holds one text of this list: `none`, `not stated in GDD`, `percent`, `percent per minute`, `percent per second`, `percent per level`, `s`, `minutes`, `ticks`, `ticks per second`, `cells`, `cells per second`, `cells per soldier`, `levels`, `degrees`, `cubes`, `hit points`, `hit points per level`, `hit points per second`, `damage per second`, `hits per second`, `soldiers`, `workers`, `spies`, `units`, `worms`, `gliders`, `population`, `players`, `slides per tick`, `levels per second squared`, `resources`, `food`, `timber`, `stone`, `metal`, `crystals`, `crystals per second`. `none` is for a number without unit. `not stated in GDD` is for a number whose unit the GDD does not give. A session that needs a new unit adds it to the list `ALLOWED_UNITS` of the tool and to this paragraph in the same commit.
 
 ## 6. `questions.md` and `changes.md`
 

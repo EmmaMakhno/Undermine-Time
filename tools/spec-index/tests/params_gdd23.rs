@@ -496,29 +496,32 @@ fn every_row_of_gdd_23_has_an_entry_and_the_values_agree() {
 // passed the first version of this test and must fail now.
 
 // Change 1. The review exchanged gate.open_time (1) and gate.close_time (3).
-// The opening time is now derived and has no value, so the change is made
-// to the closing time, and to the result that the opening time claims.
+// Since the decision of 2026-12-09 (item WT-04) §23 has one row for the
+// closing time, 3 s, and one for the opening time, "the closing time
+// divided by 3". The change is made to the closing time, and then to the
+// divisor, which is moved to the row of the closing time.
 #[test]
 fn mutation_1_gate_times_exchanged_fails() {
     let errors = differences_after(|p| set_key(p, "gate.close.time", "value", "\"1\""));
-    assert_reported(&errors, "[gate.close.time]: value is `1`, and `gdd_text` (`and 3 s`) states 3");
+    assert_reported(&errors, "[gate.close.time]: value is `1`, and `gdd_text` (`3 s`) states 3");
     let errors = differences_after(|p| {
-        let p = set_key(p, "gate.close.time", "gdd_text", "'1 s'");
-        set_key(&p, "gate.close.time", "value", "\"1\"")
+        let p = set_key(p, "gate.open.time_divisor", "gdd_rows", "['Gate closing time']");
+        set_key(&p, "gate.open.time_divisor", "gdd_text", "'3 s'")
     });
-    assert_reported(&errors, "states the number 1 (`1 s and 3 s`), and [gate.close.time] and [gate.open.time] claim it");
-    assert_reported(&errors, "states the number 3 (`1 s and 3 s`), and no entry and no line of NOT_A_PARAMETER claims it");
+    assert_reported(&errors, "states the number 3 (`3 s`), and [gate.close.time] and [gate.open.time_divisor] claim it");
+    assert_reported(&errors, "states the number 3 (`the closing time divided by 3`), and no entry and no line of NOT_A_PARAMETER claims it");
 }
 
-// Change 2.
+// Change 2. Since the decision of 2026-12-09 (item TD-05) the hill speeds
+// are 61.8% and 161.8%, in the row "Hill speed".
 #[test]
 fn mutation_2_uphill_and_downhill_exchanged_fails() {
     let errors = differences_after(|p| {
-        let p = set_key(p, "unit.move.uphill_percent", "value", "\"110\"");
-        set_key(&p, "unit.move.downhill_percent", "value", "\"90\"")
+        let p = set_key(p, "unit.move.uphill_percent", "value", "\"161.8\"");
+        set_key(&p, "unit.move.downhill_percent", "value", "\"61.8\"")
     });
-    assert_reported(&errors, "[unit.move.uphill_percent]: value is `110`, and `gdd_text` (`90% uphill`) states 90");
-    assert_reported(&errors, "[unit.move.downhill_percent]: value is `90`, and `gdd_text` (`110% downhill`) states 110");
+    assert_reported(&errors, "[unit.move.uphill_percent]: value is `161.8`, and `gdd_text` (`about 61.8%`) states 61.8");
+    assert_reported(&errors, "[unit.move.downhill_percent]: value is `61.8`, and `gdd_text` (`about 161.8%`) states 161.8");
 }
 
 // Change 3.
