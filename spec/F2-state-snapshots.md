@@ -6,7 +6,7 @@
 - GDD sections: §15.2, §15.3, §15.6, §19.4, §19.5
 - Needs: F1-numbers-time-jobs.md
 - Status: reviewed
-- Version: 6
+- Version: 7
 
 ## 2. Function
 
@@ -395,12 +395,12 @@ This file has no command and no event.
 | F-SNAP.018 | is read by | A-CI.017 | `snapshot.rewinds` |
 | F-SNAP.019 | is read by | A-CI.017 | `snapshot.discarded_commands` |
 | F-SNAP.007 | reads | F-SETUP.006 | `setup.player_count` |
-| F-STATE.010 | is changed by | F-SETUP.002 | `state.next_identifier` |
-| F-SNAP.009 | is changed by | F-SETUP.002 | `snapshot.rewind_pending` |
-| F-SNAP.009 | is changed by | F-SETUP.002 | `snapshot.rewind_target` |
-| F-SNAP.014 | is changed by | F-SETUP.002 | `snapshot.replaying` |
-| F-SNAP.018 | is changed by | F-SETUP.002 | `snapshot.rewinds` |
-| F-SNAP.019 | is changed by | F-SETUP.002 | `snapshot.discarded_commands` |
+| F-STATE.010 | is changed by | F-SETUP.035 | `state.next_identifier` |
+| F-SNAP.009 | is changed by | F-SETUP.035 | `snapshot.rewind_pending` |
+| F-SNAP.009 | is changed by | F-SETUP.035 | `snapshot.rewind_target` |
+| F-SNAP.014 | is changed by | F-SETUP.035 | `snapshot.replaying` |
+| F-SNAP.018 | is changed by | F-SETUP.035 | `snapshot.rewinds` |
+| F-SNAP.019 | is changed by | F-SETUP.035 | `snapshot.discarded_commands` |
 
 ## 9. Tests
 
@@ -1159,3 +1159,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 4, 2026-12-09: status "reviewed" after the second closing review `docs/tasks/PP1-02g-review.md`, task `PP1-02g`, which found no open difference. No rule and no case changed.
 - Version 5, 2026-12-09: section 8 receives the seven rows of the interactions with `A1-automated-build.md` (`spec/README.md`, section 10.5), task `PP1-03a`: the record of a tick reads the seven state values of this file (A-CI.017). No rule, no case and no number changed.
 - Version 6, 2026-12-09: section 8 receives the seven rows of the interactions with `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04a`: match setup sets the starting values, the rules of this file read the count of players of the match. No rule, no case and no number changed.
+- Version 7, 2026-12-09: 6 rows of section 8 corrected for version 2 of `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04d`: the rule of match setup that gives the state values their starting values is F-SETUP.035, not F-SETUP.002. No rule, no case and no number changed.

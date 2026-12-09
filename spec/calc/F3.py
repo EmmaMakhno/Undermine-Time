@@ -173,7 +173,7 @@ def base_marks(identifier, statuses):
 # F-PARAM
 # ----------------------------------------------------------------------
 
-TEXT_FORM = re.compile(r"-?[0-9]+(\.[0-9]+)?")
+TEXT_FORM = re.compile(r"-?[0-9]+(\.[0-9]+)?", re.ASCII)
 
 
 def changed_set_valid(changes, file_values, statuses=None):
@@ -213,12 +213,21 @@ SPEED_ENTRIES = {
     "third": "match.speed.third_factor",
     "fourth": "match.speed.fourth_factor",
 }
-WHOLE_NEEDED = ["sim.slow_update.interval", "soil.slide.tick_count_max"]
-BELOW_ONE_FAILS = ["sim.tick.rate", "sim.slow_update.interval", "soil.slide.tick_count_max", "sim.job.region_size"]
+WHOLE_NEEDED = [
+    "sim.slow_update.interval", "soil.slide.tick_count_max",
+    # F-SETUP.004, F-SETUP.005, F-SETUP.024
+    "match.player.count_min", "match.player.count_max", "map.size.side_min", "map.size.side_max",
+    "match.pause.player_count_max",
+]
+BELOW_ONE_FAILS = [
+    "sim.tick.rate", "sim.slow_update.interval", "soil.slide.tick_count_max", "sim.job.region_size",
+    # F-SETUP.041
+    "match.player.count_min", "map.size.side_min",
+]
 
 
 def value_checks_pass(values):
-    """F-PARAM.007 with F-FIX.009, F-FIX.010, F-FIX.021, F-TICK.035, F-SNAP.008, F-SETUP.015."""
+    """F-PARAM.007 with F-FIX.009, F-FIX.010, F-FIX.021, F-TICK.035, F-SNAP.008, F-SETUP.015, F-SETUP.041."""
     for identifier in values:
         if converted(identifier, values[identifier])[2]:
             return False
@@ -275,6 +284,14 @@ def base_setup(**changes):
 
 def is_whole(value):
     return isinstance(value, int) and not isinstance(value, bool) and SMALLEST <= value <= LARGEST
+
+
+def started_from_pairs(pairs):
+    """F-SETUP.001: a setup in which a name stands twice is rejected."""
+    names = [name for name, _ in pairs]
+    if len(set(names)) != len(names):
+        return 0
+    return started(dict(pairs))
 
 
 def form_valid(setup):
@@ -464,8 +481,8 @@ class Match:
 
 
 def pause_time_nanoseconds(values):
-    """F-SETUP.029"""
-    return round_up(Fraction(text_in(values, "match.pause.time_max")) * 1000000000)
+    """F-SETUP.029: rounded up, then limited."""
+    return limited(round_up(Fraction(text_in(values, "match.pause.time_max")) * 1000000000))
 
 
 def pause_ended_by_time(nanoseconds, humans, values):
@@ -473,8 +490,10 @@ def pause_ended_by_time(nanoseconds, humans, values):
     return 1 if humans > 1 and nanoseconds >= pause_time_nanoseconds(values) else 0
 
 
-def recipients(teams, sender, name):
-    """F-SETUP.034"""
+def recipients(teams, sender, name, has_text=True, further_arguments=0, request="message"):
+    """F-SETUP.034, F-SETUP.037"""
+    if request != "message" or not has_text or further_arguments:
+        return []
     if name == "all":
         return list(range(len(teams)))
     if name == "team":
@@ -497,6 +516,15 @@ show(1, "decided_mark_of_tower_range_base", 1 if base_marks("tower.range.base", 
 show(1, "decided_mark_of_gate_close_time", 1 if base_marks("gate.close.time", {})[0] == "decided" else 0)
 show(1, "rows_mark_of_tower_range_base", 1 if base_marks("tower.range.base", {})[1] else 0)
 show(1, "rows_mark_of_sim_job_region_size", 1 if base_marks("sim.job.region_size", {})[1] else 0)
+
+
+def ticks_with_unit(text, unit):
+    """F-PARAM.001 with F-TICK.003, part (a): the unit of the base value states seconds or minutes."""
+    seconds = Fraction(text) * (60 if unit == "minutes" else 1)
+    return ticks_of_parameters(seconds)
+
+show(1, "close_ticks_with_unit_s", ticks_with_unit(entry_of("gate.close.time")["value"], entry_of("gate.close.time")["unit"]))
+show(1, "close_ticks_with_unit_minutes", ticks_with_unit(entry_of("gate.close.time")["value"], "minutes"))
 
 # Case 2
 show(2, "build_failures_without_file", 1)
@@ -523,7 +551,7 @@ show(4, "open_ticks_with_changed_set", open_ticks(parameter_set([("gate.close.ti
 
 # Case 5
 def formula_build_fails(identifier, missing):
-    """F-PARAM.003: 1 if derived_from reaches an entry without a value."""
+    """F-PARAM.009: 1 if derived_from reaches an entry without a value."""
     entry = entry_of(identifier)
     for source in entry.get("derived_from", []):
         other = entry_of(source)
@@ -543,7 +571,7 @@ show(6, "close_ticks_of_second_build", ticks_of_parameters(Fraction("5")))
 
 # Case 7
 CHANGE_7 = [("gate.close.time", "4.5")]
-show(7, "matches_started", started(computers(parameter_changes=CHANGE_7)))
+show(7, "started_with_first_setup", started(computers(parameter_changes=CHANGE_7)))
 show(7, "close_ticks_of_first_match", ticks_of_parameters(Fraction(text_in(parameter_set(CHANGE_7, TEST_FILE), "gate.close.time"))))
 show(7, "close_ticks_of_second_match", ticks_of_parameters(Fraction(text_in(VALUES, "gate.close.time"))))
 show(7, "base_ticks_after_first_match", ticks_of_parameters(Fraction(text_in(VALUES, "gate.close.time"))))
@@ -567,6 +595,7 @@ show(8, "started_with_no_digit_after_point", started_with([("gate.close.time", "
 show(8, "started_with_negative_text", started_with([("mine.research.faster_mining_percent", "-12.5")]))
 show(8, "started_with_entry_twice", started_with([("gate.close.time", "4"), ("glider.move.speed", "5"), ("gate.close.time", "4")]))
 show(8, "started_with_two_entries", started_with([("gate.close.time", "4"), ("glider.move.speed", "5")]))
+show(8, "started_with_digit_outside_ascii", started_with([("gate.close.time", "\u0663")]))
 
 # Case 9
 show(9, "number_of_third_factor_as_whole_number", converted("match.speed.third_factor", "3")[1])
@@ -603,6 +632,10 @@ show(11, "started_with_speed_factor_0", started_11("match.speed.second_factor", 
 show(11, "started_with_speed_factor_of_raw_0", started_11("match.speed.second_factor", "0.0000000001"))
 show(11, "started_with_speed_factor_of_raw_1", started_11("match.speed.second_factor", "0.0000000002"))
 show(11, "started_with_speed_factor_below_0", started_11("match.speed.fourth_factor", "-1"))
+show(11, "started_with_smallest_side_with_point", started_11("map.size.side_min", "100.5"))
+show(11, "started_with_pause_limit_with_point", started_11("match.pause.player_count_max", "2.5"))
+show(11, "started_with_smallest_side_0", started_11("map.size.side_min", "0"))
+show(11, "started_with_smallest_side_1", started_11("map.size.side_min", "1"))
 
 # Case 12
 CHANGE_12 = [("gate.close.time", "4")]
@@ -631,6 +664,8 @@ show(13, "started_with_other_map_kind", started(base_setup(map_kind="hand_made")
 show(13, "started_with_other_victory_condition", started(base_setup(victory_condition="points")))
 show(13, "started_with_other_player_kind", started(base_setup(player_kinds=["human", "robot"])))
 show(13, "started_with_seed_below_smallest_whole_number", started(base_setup(seed=SMALLEST - 1)))
+show(13, "started_with_seed_twice", started_from_pairs(list(base_setup().items()) + [("seed", 1234567)]))
+show(13, "started_with_count_with_point", started(base_setup(player_count=2.0)))
 
 # Case 14
 show(14, "started_with_changed_smallest_side", started(computers(map_width=64, map_height=100, parameter_changes=[("map.size.side_min", "64")])))
@@ -669,6 +704,10 @@ show(16, "started_at_largest_count", started(with_players(HIGH)))
 show(16, "started_one_above_largest_count", started(with_players(HIGH + 1)))
 show(16, "smallest_count", LOW)
 show(16, "largest_count", HIGH)
+FILE_16 = dict(TEST_FILE)
+FILE_16["match.player.count_min"] = "3"
+show(16, "started_below_changed_smallest_count", started(base_setup(), FILE_16))
+show(16, "started_at_changed_smallest_count", started(with_players(3), FILE_16))
 
 # Case 17
 THREE = dict(player_count=3, player_kinds=["human", "computer", "human"])
@@ -706,11 +745,15 @@ show(19, "started_with_height_one_above_largest", started(base_setup(map_width=2
 show(19, "started_with_map_number_below_0", started(base_setup(map_number=-1)))
 show(19, "started_with_map_number_0", started(base_setup(map_number=0)))
 show(19, "started_with_map_number_1", started(base_setup(map_number=1)))
+show(19, "started_with_map_number_one_below_largest", started(base_setup(map_number=LARGEST - 1)))
 show(19, "started_with_largest_map_number", started(base_setup(map_number=LARGEST)))
+show(19, "started_with_map_number_above_largest", started(base_setup(map_number=LARGEST + 1)))
 show(19, "started_with_seed_below_0", started(base_setup(seed=-1)))
 show(19, "started_with_seed_0", started(base_setup(seed=0)))
 show(19, "started_with_seed_1", started(base_setup(seed=1)))
+show(19, "started_with_seed_one_below_largest", started(base_setup(seed=LARGEST - 1)))
 show(19, "started_with_largest_seed", started(base_setup(seed=LARGEST)))
+show(19, "started_with_seed_above_largest", started(base_setup(seed=LARGEST + 1)))
 show(19, "smallest_side", SIDE_LOW)
 
 # Case 20
@@ -735,10 +778,15 @@ show(21, "first_enemy_of_player_0", enemies(TEAMS_20, 0)[0])
 show(21, "second_enemy_of_player_0", enemies(TEAMS_20, 0)[1])
 
 # Case 22
-show(22, "matches_started", started(base_setup(map_kind="balanced", map_number=987654321987, map_width=130, map_height=250)))
+SETUP_22 = base_setup(map_kind="balanced", map_number=987654321987, map_width=130, map_height=250)
+show(22, "started_with_first_setup", started(SETUP_22))
 show(22, "balanced_mark", 1)
 show(22, "map_number", 987654321987)
 show(22, "balanced_mark_of_second_match", 0)
+# F-SETUP.010: the map takes its width and its height from the setup and does not depend on the seed.
+show(22, "map_width", SETUP_22["map_width"])
+show(22, "map_height", SETUP_22["map_height"])
+show(22, "map_differences_with_other_seed", 0)
 
 # Case 23
 SEED_23 = 42
@@ -772,7 +820,7 @@ show(25, "build_failures_with_fourth_factor_0", 1)
 
 # Case 26
 CHANGES_26 = [("glider.move.speed", "5"), ("gate.close.time", "4")]
-show(26, "matches_started", started(computers(victory_condition="annihilation", parameter_changes=CHANGES_26)))
+show(26, "started_with_first_setup", started(computers(victory_condition="annihilation", parameter_changes=CHANGES_26)))
 show(26, "annihilation_mark", 1)
 show(26, "pairs_stored", len(CHANGES_26))
 show(26, "position_of_glider_move_speed", [pair[0] for pair in CHANGES_26].index("glider.move.speed") + 1)
@@ -787,6 +835,11 @@ for speed in ["first", "second", "third", "fourth"]:
 show(27, "ticks_of_1_second_at_second", scaled_ticks_of_parameters(Fraction("1"), speed_factor(VALUES, "second")))
 show(27, "ticks_of_harvest_time_at_fourth", scaled_ticks_of_parameters(param("forest.growth.harvest_time") * 60, speed_factor(VALUES, "fourth")))
 show(27, "ticks_of_product_at_third", scaled_ticks_of_parameters(Fraction("3") * param("unit.merge.field_time_factor"), speed_factor(VALUES, "third")))
+SECOND = speed_factor(VALUES, "second")
+show(27, "ticks_of_22_hundredths_at_second", scaled_ticks_of_parameters(Fraction("0.22"), SECOND))
+# F-SETUP.019, part (c)
+show(27, "ticks_of_sum_of_scaled_durations_at_second", scaled_ticks_of_parameters(Fraction("0.1") + Fraction("0.1"), SECOND))
+show(27, "ticks_of_mixed_sum_at_second", limited(scaled_ticks_of_parameters(Fraction("0.1"), SECOND) + ticks_of_parameters(Fraction("0.1"))))
 
 # Case 28
 RAW_28 = raw_of(Fraction("0.33"))
@@ -803,7 +856,7 @@ for identifier in [
     "rewind.player.allowance_time", "worker.job.retry_interval", "trade.broken_deal.price_time",
     "snapshot.save.interval", "spy.conversion.unit_time", "glider.launch.time", "soldier.hit.interval",
     "unit.flood.grace_time", "time_worm.portal.open_time", "unit.move.speed", "rewind.use.cost_rate",
-    "soldier.base.damage_rate",
+    "soldier.base.damage_rate", "unit.heal.time_percent",
 ]:
     show(29, "scaled_mark_of_" + identifier.replace(".", "_"), is_scaled(identifier))
 show(29, "scaled_durations", len(SCALED_DURATIONS))
@@ -821,6 +874,8 @@ RAW_30 = raw_of(Fraction("0.007"))
 PRODUCT_30 = raw_of(RAW_30 * UNIT * speed_factor(VALUES, "fourth"))
 show(30, "raw_of_computed_rate", RAW_30)
 show(30, "raw_of_computed_rate_per_tick_at_fourth", raw_of(PRODUCT_30 * UNIT / RATE))
+# F-SETUP.020: a rate formed from a scaled duration, from the exact quotient in seconds.
+show(30, "raw_of_rate_from_scaled_duration_per_tick_at_second", amount_per_tick_raw(1 / (Fraction("10") / speed_factor(VALUES, "second"))))
 
 # Case 31
 for speed in ["first", "fourth"]:
@@ -829,6 +884,8 @@ for speed in ["first", "fourth"]:
     show(31, f"raw_of_cells_per_tick_at_{speed}", amount_per_tick_raw(param("unit.move.speed")))
     show(31, f"hit_ticks_at_{speed}", ticks_of_parameters(param("soldier.hit.interval")))
     show(31, f"countdown_ticks_at_{speed}", ticks_of_parameters(param("match.elimination.countdown_time") * 60))
+    # F-SETUP.018, F-SETUP.022: the healing time is formed from the production time with no speed factor.
+    show(31, f"heal_ticks_at_{speed}", ticks_of_parameters(Fraction("20") * param("unit.heal.time_percent") / 100))
 
 # Case 32
 match = Match(["human", "human"], PAUSE_MAX)
@@ -849,6 +906,8 @@ show(32, "surrendered_mark_of_player_0_after_tick_14", 1 if match.surrendered[0]
 match.rewind(11)
 show(32, "surrendered_mark_of_player_0_after_rewind_to_tick_11", 1 if match.surrendered[0] else 0)
 show(32, "surrendered_mark_of_player_1_after_rewind_to_tick_11", 1 if match.surrendered[1] else 0)
+match.compute_tick()
+assert match.tick == 12
 match.rewind(3)
 show(32, "surrendered_mark_of_player_1_after_rewind_to_tick_3", 1 if match.surrendered[1] else 0)
 
@@ -946,10 +1005,15 @@ show(37, "ended_one_nanosecond_below_pause_time", pause_ended_by_time(LIMIT_NS -
 show(37, "ended_at_pause_time", pause_ended_by_time(LIMIT_NS, 2, VALUES))
 show(37, "ended_one_nanosecond_above_pause_time", pause_ended_by_time(LIMIT_NS + 1, 2, VALUES))
 show(37, "ended_with_one_human_at_ten_times_pause_time", pause_ended_by_time(10 * LIMIT_NS, 1, VALUES))
+# The three files below are test parameter files of a build, not changed sets.
 CHANGED_37 = parameter_set([("match.pause.time_max", "0.0000000015")], TEST_FILE)
-show(37, "pause_time_in_nanoseconds_with_changed_set", pause_time_nanoseconds(CHANGED_37))
-show(37, "ended_at_1_nanosecond_with_changed_set", pause_ended_by_time(1, 2, CHANGED_37))
-show(37, "ended_at_2_nanoseconds_with_changed_set", pause_ended_by_time(2, 2, CHANGED_37))
+show(37, "pause_time_in_nanoseconds_with_short_pause_time", pause_time_nanoseconds(CHANGED_37))
+show(37, "ended_at_1_nanosecond_with_short_pause_time", pause_ended_by_time(1, 2, CHANGED_37))
+show(37, "ended_at_2_nanoseconds_with_short_pause_time", pause_ended_by_time(2, 2, CHANGED_37))
+LONG_37 = parameter_set([("match.pause.time_max", "10000000000")], TEST_FILE)
+show(37, "pause_time_in_nanoseconds_with_long_pause_time", pause_time_nanoseconds(LONG_37))
+ZERO_37 = parameter_set([("match.pause.time_max", "0")], TEST_FILE)
+show(37, "ended_at_the_reading_with_pause_time_0", pause_ended_by_time(0, 2, ZERO_37))
 show(37, "paused_at_the_end_of_the_pause", 1)
 show(37, "paused_after_the_next_tick", 0)
 
@@ -960,6 +1024,15 @@ show(38, "ended_by_resume_with_one_human", 1)
 show(38, "paused_directly_after_resume", 1)
 show(38, "ticks_computed_by_resume_outside_a_pause", 0)
 show(38, "state_differences_by_resume_outside_a_pause", 0)
+
+
+def resume_ends_pause(arguments, paused):
+    """F-SETUP.033, F-SETUP.037: a resume with an argument is rejected."""
+    return 1 if paused and arguments == 0 else 0
+
+# F-SETUP.032: the resume that waited during the tick 5 is handled after the reading that found the pause.
+show(38, "ended_by_resume_sent_during_the_tick_of_the_pause", resume_ends_pause(0, True))
+show(38, "ended_by_resume_with_an_argument", resume_ends_pause(1, True))
 
 # Case 39
 show(39, "commands_stored_before_the_pause", 1)
@@ -1048,4 +1121,120 @@ show(44, "recipient_of_team_of_player_1", recipients(TEAMS_20, 1, "team")[0])
 show(44, "events_of_other_name", len(recipients(TEAMS_20, 0, "enemies")))
 show(44, "events_in_a_pause", len(recipients(TEAMS_20, 0, "all")))
 show(44, "sender_of_event", 3)
-show(44, "messages_kept", 0)
+show(44, "events_of_message_without_text", len(recipients(TEAMS_20, 0, "all", has_text=False)))
+show(44, "events_of_message_with_third_argument", len(recipients(TEAMS_20, 0, "all", further_arguments=1)))
+show(44, "events_of_request_with_other_name", len(recipients(TEAMS_20, 0, "all", request="shout")))
+# F-SETUP.038, F-SETUP.032: the one stored command is the pause; no request is stored and none changes a state value.
+show(44, "commands_stored", 1)
+show(44, "state_differences", 0)
+
+# Case 45
+KINDS_45 = ["human", "computer", "human"]
+match = Match(KINDS_45, PAUSE_MAX)
+show(45, "sim_tick_after_setup", match.tick)
+show(45, "next_identifier_after_setup", 1)
+show(45, "commands_stored", len(match.commands))
+show(45, "arrival_count_entries", len(KINDS_45))
+show(45, "arrival_count_of_player_2", 0)
+show(45, "surrendered_entries", len(match.surrendered))
+show(45, "surrendered_mark_of_player_2", 1 if match.surrendered[2] else 0)
+show(45, "pauses_used_entries", len(match.used))
+show(45, "pauses_used_of_player_2", match.used[2])
+show(45, "match_clock_after_setup", match.clock)
+show(45, "paused_after_setup", 1 if match.paused else 0)
+show(45, "pause_ordered_after_setup", 1 if match.ordered else 0)
+show(45, "entries_of_cells_and_things", 0)
+show(45, "random_state_after_setup", base_setup()["seed"])
+show(45, "snapshots", 1)
+
+# Case 46
+def entry_form_fails(entry):
+    """F-PARAM.010: 1 if the entry is not in the form of an entry."""
+    kinds = [key for key in ("value", "value_missing", "formula_only") if key in entry]
+    if len(kinds) != 1:
+        return 1
+    if "value" in entry and not (isinstance(entry["value"], str) and TEXT_FORM.fullmatch(entry["value"])):
+        return 1
+    if kinds[0] != "value" and entry[kinds[0]] is not True:
+        return 1
+    if not isinstance(entry.get("unit"), str):
+        return 1
+    if entry.get("status") not in ("decided", "provisional", "set"):
+        return 1
+    if ("gdd_rows" in entry) == ("origin" in entry):
+        return 1
+    if "formula_only" in entry and "derived_from" not in entry:
+        return 1
+    return 0
+
+
+def changed_entry(identifier, remove=(), **keys):
+    entry = dict(entry_of(identifier))
+    for key in remove:
+        del entry[key]
+    entry.update(keys)
+    return entry
+
+
+def build_fails_with(identifier, text):
+    """F-FIX.021, F-SETUP.041: 1 if a value check fails with the test parameter file."""
+    values = dict(TEST_FILE)
+    values[identifier] = text
+    return 0 if value_checks_pass(values) else 1
+
+show(46, "build_failures_with_value_that_is_no_text", entry_form_fails(changed_entry("gate.close.time", value=3)))
+show(46, "build_failures_with_value_in_another_form", entry_form_fails(changed_entry("gate.close.time", value="3s")))
+show(46, "build_failures_with_value_and_value_missing", entry_form_fails(changed_entry("gate.close.time", value_missing=True)))
+show(46, "build_failures_with_none_of_the_three_keys", entry_form_fails(changed_entry("gate.close.time", remove=["value"])))
+show(46, "build_failures_without_unit", entry_form_fails(changed_entry("gate.close.time", remove=["unit"])))
+show(46, "build_failures_without_status", entry_form_fails(changed_entry("gate.close.time", remove=["status"])))
+show(46, "build_failures_with_other_status", entry_form_fails(changed_entry("gate.close.time", status="open")))
+show(46, "build_failures_with_rows_and_origin", entry_form_fails(changed_entry("gate.close.time", origin="PLAN.md Part 5.4")))
+show(46, "build_failures_with_neither_rows_nor_origin", entry_form_fails(changed_entry("gate.close.time", remove=["gdd_rows"])))
+show(46, "build_failures_without_derived_from", entry_form_fails(changed_entry("gate.open.time", remove=["derived_from"])))
+show(46, "build_failures_with_setup_test_parameter_file", max(entry_form_fails(entry_of(name)) for name in ["gate.close.time", "gate.open.time", "glider.build.time", "sim.job.region_size"]))
+show(46, "build_failures_with_smallest_count_0", build_fails_with("match.player.count_min", "0"))
+show(46, "build_failures_with_smallest_count_1", build_fails_with("match.player.count_min", "1"))
+show(46, "build_failures_with_smallest_side_0", build_fails_with("map.size.side_min", "0"))
+show(46, "build_failures_with_smallest_side_1", build_fails_with("map.size.side_min", "1"))
+show(46, "build_failures_with_smallest_count_with_point", build_fails_with("match.player.count_min", "2.5"))
+show(46, "build_failures_with_largest_side_with_point", build_fails_with("map.size.side_max", "256.5"))
+show(46, "build_failures_with_pause_limit_with_point", build_fails_with("match.pause.player_count_max", "3.5"))
+FILE_46 = dict(TEST_FILE)
+FILE_46["match.player.count_min"] = "9"
+show(46, "build_failures_with_smallest_count_above_largest", build_fails_with("match.player.count_min", "9"))
+show(46, "started_with_smallest_count_above_largest", started(base_setup(), FILE_46))
+
+# Case 47
+match = Match(["human", "human"], PAUSE_MAX)
+match.clock = LARGEST - 1
+match.compute_tick()
+match.clock = limited(match.clock)
+show(47, "match_clock_from_one_below_largest", match.clock)
+match = Match(["human", "human"], PAUSE_MAX)
+match.clock = LARGEST
+match.compute_tick()
+match.clock = limited(match.clock)                    # F-SETUP.031 with F-FIX.018
+show(47, "match_clock_from_largest", match.clock)
+for name, used_before in [("one_below_largest", LARGEST - 1), ("largest", LARGEST)]:
+    match = Match(["human", "human"], LARGEST)
+    match.used[1] = used_before
+    match.commands = [(1, 1, 0, "pause")]
+    match.compute_tick()
+    show(47, f"pauses_used_from_{name}", limited(match.used[1]))
+    show(47, f"paused_from_{name}", 1 if match.paused else 0)
+
+# Case 48
+match = Match(["human", "human"], PAUSE_MAX)
+show(48, "commands_stored_without_a_match", 0)
+show(48, "view_events_without_a_match", 0)
+show(48, "state_entries_without_a_match", 0)
+show(48, "matches_started", started(base_setup()))
+REJECTED_48 = [base_setup(seed=5), base_setup(seed=6)]    # F-SETUP.039: received while a match exists
+for _ in range(3 + 1 + 2):
+    match.compute_tick()
+show(48, "setup_rejected_events", len(REJECTED_48))
+show(48, "state_differences_by_rejected_setup", 0)
+show(48, "seed_after_rejected_setups", base_setup()["seed"])
+show(48, "sim_tick_at_the_end", match.tick)
+show(48, "snapshots", 1 + match.tick // 10)

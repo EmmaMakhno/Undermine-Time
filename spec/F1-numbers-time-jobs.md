@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4
 - Needs: none
 - Status: reviewed
-- Version: 10
+- Version: 11
 
 ## 2. Function
 
@@ -517,9 +517,9 @@ This file has no command and no event.
 | F-TICK.007 | reads | F-SETUP.006 | `setup.player_count` |
 | F-TICK.008 | reads | F-SETUP.006 | `setup.player_count` |
 | F-TICK.024 | is changed by | F-SETUP.012 | `random.state` |
-| F-TICK.001 | is changed by | F-SETUP.002 | `sim.tick` |
-| F-TICK.006 | is changed by | F-SETUP.002 | `command.arrival_count` |
-| F-TICK.005 | is changed by | F-SETUP.002 | `command.stored` |
+| F-TICK.001 | is changed by | F-SETUP.035 | `sim.tick` |
+| F-TICK.006 | is changed by | F-SETUP.035 | `command.arrival_count` |
+| F-TICK.005 | is changed by | F-SETUP.035 | `command.stored` |
 
 ## 9. Tests
 
@@ -1530,3 +1530,4 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 8, 2026-12-09: section 8 receives the five rows of the interactions with `A1-automated-build.md` (`spec/README.md`, section 10.5), task `PP1-03a`: the build match reads `sim.tick` (A-CI.014), and the record of a tick reads the four state values of this file (A-CI.017). No rule, no case and no number changed.
 - Version 9, 2026-12-09: one row of section 8 corrected for version 2 of `A1-automated-build.md` (`spec/README.md`, section 10.5), task `PP1-03d`: the rule that reads `sim.tick` when a match file is computed is A-CI.043, not A-CI.014. No rule, no case and no number changed.
 - Version 10, 2026-12-09: section 8 receives the six rows of the interactions with `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04a`: match setup sets the starting values, the rules of this file read the count of players of the match. No rule, no case and no number changed.
+- Version 11, 2026-12-09: 3 rows of section 8 corrected for version 2 of `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04d`: the rule of match setup that gives the state values their starting values is F-SETUP.035, not F-SETUP.002. No rule, no case and no number changed.

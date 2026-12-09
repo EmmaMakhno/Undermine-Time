@@ -693,7 +693,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## F3-parameters-match-setup.md
 
-`Q-F3-001` to `Q-F3-009` were recorded by task `PP1-04a`. The file `F3-parameters-match-setup.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+`Q-F3-001` to `Q-F3-009` were recorded by task `PP1-04a`, and `Q-F3-010` to `Q-F3-014` by task `PP1-04d` from the reviews `docs/tasks/PP1-04b-review.md` and `docs/tasks/PP1-04c-review.md`. The file `F3-parameters-match-setup.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
 
 ### Q-F3-001: How many cells can the longer side of a map have until the server speed has been measured?
 
@@ -738,12 +738,12 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.018, F-SETUP.020
-- GDD says: §5.8: "Match setup offers a match speed that scales every economic and construction timer together: farm fertility rates, tree growth, digging, mining, building, and production times. The default speed uses the timings in this document, which suit matches of 1.5 to 3 hours. Faster speeds divide those timers by a fixed factor. ... Combat, movement, and crystal costs are the same at every speed." The sentence says "every economic and construction timer" and then names six. The GDD has further durations that are neither named there nor combat, movement or a crystal cost: the research of an item, the building of a glider, forging and the merging and splitting in the field that take a multiple of a production time, healing, the time between two timber bonuses of a permaculture farm, the yield of a farm, the drying of mud, the closing of a gate, the elimination countdown, the times of the market, the waiting times of a worker, and the conversion by a spy. A program has to know for each whether the speed factor divides it.
+- GDD says: §5.8: "Match setup offers a match speed that scales every economic and construction timer together: farm fertility rates, tree growth, digging, mining, building, and production times. The default speed uses the timings in this document, which suit matches of 1.5 to 3 hours. Faster speeds divide those timers by a fixed factor. ... Combat, movement, and crystal costs are the same at every speed." The sentence says "every economic and construction timer" and then names six. The GDD has further durations that are neither named there nor combat, movement or a crystal cost: the research of an item, the building of a glider, forging and the merging and splitting in the field that take a multiple of a production time, healing, the repairing of a wall (§23, "Wall repair time": 2× the time to breach it, for one worker), the recycling of a structure (§8.7), the time between two timber bonuses of a permaculture farm, the yield of a farm, the drying of mud, the closing of a gate, the elimination countdown, the times of the market, the waiting times of a worker, and the conversion by a spy. A program has to know for each whether the speed factor divides it.
 - Options:
   1. The six named kinds and no other. Effect: at the speed 2.5×, soldiers are produced in 40% of the time, and the research of an item, the building of a glider and forging take as long as at the default speed. The economy outruns research, so a fast match is decided with fewer researched items.
-  2. The six named kinds and every other duration of producing, building and growing: research, glider building, forging with the merging and splitting that take a multiple of a production time, the timber bonus of a permaculture farm and the yield of a farm. Not scaled: mud, water, gates, the elimination countdown, the market, the waiting times of a worker, time worms, healing and the conversion by a spy. Effect: at a faster speed the whole economy, research included, runs faster in the same proportion, and a match keeps its order of events in less time. What an army does in the field takes the same time at every speed.
+  2. The six named kinds and every other duration of producing, building and growing: research, glider building, forging with the merging and splitting that take a multiple of a production time, the repairing of a structure by workers, the recycling of a structure, the timber bonus of a permaculture farm and the yield of a farm. Not scaled: mud, water, gates, the elimination countdown, the market, the waiting times of a worker, time worms, healing and the conversion by a spy. Effect: at a faster speed the whole economy, research included, runs faster in the same proportion, and a match keeps its order of events in less time. At the speed 2.5× a wall is built and repaired in 40% of the time. What an army does in the field takes the same time at every speed; a wounded unit heals in the same time at every speed, although its healing time is 90% of a production time that is scaled.
   3. As option 2, and also the elimination countdown, the drying of mud and the times of the market. Effect: a player who has lost every city center has 2 minutes in place of 5 at the speed 2.5× to build a new one.
-- Recommendation: Option 2. It is the reading of "every economic and construction timer", and it keeps research in step with the economy that pays for it. F-SETUP.018 and F-SETUP.020 are written for it. Healing is not scaled, because §5.8 keeps combat the same at every speed and healing decides how long a fight lasts. The rule files of the single systems cite F-SETUP.019 or F-SETUP.021 for the durations and rates that are scaled.
+- Recommendation: Option 2. It is the reading of "every economic and construction timer", and it keeps research in step with the economy that pays for it. F-SETUP.018 and F-SETUP.020 are written for it. Healing is not scaled, because §5.8 keeps combat the same at every speed and healing decides how long a fight lasts. Repairing and recycling are scaled, because both are work of workers on structures, which §5.8 calls construction, and a wall that is built in 40% of the time and repaired in 100% would change what a breach is worth. The rule files of the single systems cite F-SETUP.019 or F-SETUP.021 for the durations and rates that are scaled. Task `PP1-04d` added repairing, recycling and the sentence on the healing time to this question (differences 11 and 12 of `docs/tasks/PP1-04b-review.md`).
 - Decision:
 
 ### Q-F3-005: Is the pause limited in a match with exactly one human player?
@@ -802,11 +802,72 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-09, task PP1-04a
-- Rules: F-SETUP.034
+- Rules: F-SETUP.038
 - GDD says: §5.8: "Players can send text messages to all players or to their teammates." The GDD says nothing more about messages. A match recording (§19.4) holds the starting state and the commands, from which the match is computed again. A message changes nothing in the world, so a recording does not need it.
 - Options:
   1. No. The server passes a message to its recipients and keeps nothing. Effect: a person who watches a recording sees the match without the messages. No text that a player wrote to teammates is stored or shown to anyone else later.
   2. Yes, all messages, each with its moment. Effect: a person who watches a recording reads what the players wrote, the messages to teammates included; a player's former enemy can read them.
   3. Yes, only the messages to all players. Effect: a recording shows what every player could read during the match and nothing that was written to a team.
-- Recommendation: Option 1. It stores no text of a person, which needs no rule about who can read it later and no decision about the storing of personal texts. F-SETUP.034 is written for it. If the owner chooses option 2 or 3, `A3-saving-recordings-spectators.md` states the stored form.
+- Recommendation: Option 1. It stores no text of a person, which needs no rule about who can read it later and no decision about the storing of personal texts. F-SETUP.038 is written for it. If the owner chooses option 2 or 3, `A3-saving-recordings-spectators.md` states the stored form.
+- Decision:
+
+### Q-F3-010: What does a player have to enter to play the same map again: the map number alone, or the number with the size, the kind and the count of players?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04d (difference 10 of `docs/tasks/PP1-04b-review.md`)
+- Rules: F-SETUP.010
+- GDD says: §3.2: "The map's width and height in cells are set independently, in steps of one cell, at match setup or by the map generator." and "Every generated map has a number, and the generator makes the same map again from that number (`Q-GEN-036`)." §5.8: "The map sets one entry point per player on its outer edge." The GDD does not say whether the number alone fixes the size of the map, its kind (symmetric or balanced) and the count of players for which it has entry points, or whether the same number gives another map when one of these is changed. `Q-GEN-036` asks whether the players see the number at all; this question asks what the number stands for.
+- Options:
+  1. The map follows from the map number together with the kind, the width, the height and the count of players, which are chosen at match setup. Effect: a player who wants the same map again enters the number and the same four choices; the setup screen can show all five as one line to note. The same number with another size or another count of players gives another map. The size is always chosen at match setup and never by the generator.
+  2. The map number alone fixes the map: the generator takes the kind, the width, the height and the count of players from the number, and match setup offers these choices only when no number is entered. Effect: a player notes one number. A group that enters a number cannot change the size or play the map with another count of players.
+- Recommendation: Option 1. §3.2 lets the width and the height be set independently at match setup, and the two kinds of map and 2 to 8 players are choices of match setup too (§5.8); one number that overrides them would take these choices away. F-SETUP.010 is written for it: the rules of the map receive the five setup values, and the map does not depend on the seed of the random generator, so the draws of a match do not change the map. If the owner chooses option 2, `W7-map-generation.md` states how the number holds the other four values, and F-SETUP.001 lets a setup leave them out.
+- Decision:
+
+### Q-F3-011: Can an eliminated player end a pause?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04d (difference 14 of `docs/tasks/PP1-04b-review.md`)
+- Rules: F-SETUP.033
+- GDD says: §5.8: "each player may pause the match 3 times, for up to 60 s each (provisional), and any player can resume it." and "When a player is eliminated, that player's units stay on the map". The GDD does not say whether "any player" includes a player who has been eliminated. An eliminated player cannot pause: its commands are refused.
+- Options:
+  1. Yes. Every player of the match can end a pause, an eliminated player included. Effect: a player who was eliminated and still watches can end the pause of the players who still play, at once. A pause is never held by fewer people than started the match.
+  2. No. Only a player who is not eliminated can end a pause. Effect: the players who still play decide about their pauses alone. In a match in which the only human player is eliminated and a computer player pauses, no person can end the pause.
+- Recommendation: Option 1. It is the wording of §5.8, "any player", and ending a pause only shortens a wait of at most 60 s. F-SETUP.033 is written for it. If the owner chooses option 2, F-SETUP.037 rejects the `resume` of an eliminated player.
+- Decision:
+
+### Q-F3-012: Can an eliminated player send and receive text messages?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04d (difference 16 of `docs/tasks/PP1-04b-review.md`)
+- Rules: F-SETUP.034
+- GDD says: §5.8: "Players can send text messages to all players or to their teammates." and "Teammates ... win together." The GDD does not say whether a player who has been eliminated can still write to all players and to its team, or whether messages still reach it.
+- Options:
+  1. Yes, both. An eliminated player sends messages to all players and to its team, and receives the messages to all players and those of its team. Effect: an eliminated teammate can go on advising its team, which still can win for it. An eliminated enemy can go on writing to all players.
+  2. An eliminated player receives messages and sends none. Effect: it can follow what is written and cannot advise its team or write to its former enemies.
+  3. An eliminated player sends and receives messages only to and from its team. Effect: the team keeps its adviser, and the messages to all players come only from players who still play.
+- Recommendation: Option 1. §5.8 gives messages to "players", and an eliminated player stays a player of the match whose team can still win. F-SETUP.034 is written for it. If the owner chooses option 2 or 3, F-SETUP.037 rejects the messages that the option excludes.
+- Decision:
+
+### Q-F3-013: Does a rewind undo a surrender?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04d (difference 23 of `docs/tasks/PP1-04b-review.md`)
+- Rules: F-SETUP.023
+- GDD says: §5.8: "A player may surrender; surrender counts as elimination." §15.2 lists what a rewind restores, the elimination countdowns among it; it does not name a surrender. §19.5 lists what a rewind never undoes: the crystals spent, the rewind seconds used, the pauses used, the match clock and the time-worm window. A surrender is in neither list.
+- Options:
+  1. Yes. A rewind to a moment before the surrender restores a player who has not surrendered, with its units and buildings as they were. Effect: a player who surrendered and left is in the match again, and nobody plays it until it surrenders again or is eliminated in another way. A player can surrender and be brought back by the rewind of a teammate or of an enemy.
+  2. No. A surrender is final: after a rewind to a moment before it, the player is eliminated again at once. Effect: a player who has surrendered stays out, whatever is rewound. The units and buildings that the rewind restored for that player become neutral again in the first moment after the rewind.
+- Recommendation: Option 1. A rewind restores the whole world as it was at the earlier moment (§15.2), and a surrender is a command like every other command after that moment, which a rewind discards (§19.5). F-SETUP.023 is written for it: `match.surrendered` is a value of the reversible state. If the owner chooses option 2, `match.surrendered` becomes a value of the ledger, and `S5-zone-victory.md` states the elimination that follows a rewind.
+- Decision:
+
+### Q-F3-014: Who chooses the seed of the random generator, and can a player know it during the match?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04d (difference 22 of `docs/tasks/PP1-04b-review.md`)
+- Rules: F-SETUP.011
+- GDD says: §19.3: "Randomness: a seeded random generator whose state is part of the world state, so a replay from a snapshot draws the same numbers." §15.8: "A unit that touches a portal teleports to a random other portal." The GDD does not say who chooses the seed. A player who knows the seed and the rules can compute every draw of the match beforehand, such as the portal to which a unit teleports.
+- Options:
+  1. The server forms the seed by chance when a match with at least one human player is set up, and no player learns it before the match has ended. Effect: no player can compute a draw beforehand. A recording holds the seed, so the match can be computed again afterwards. Matches between computer players and tests name their seed.
+  2. A player can enter the seed at match setup, like the map number, and all players see it. Effect: a group can repeat a match with the same draws. A player who computes the draws beforehand knows where each portal leads.
+- Recommendation: Option 1. It keeps every draw unknown to all players alike. F-SETUP.011 is written for it; `N1-protocol-server-bridge.md` states how the server program forms the seed and that no client receives it during the match.
 - Decision:

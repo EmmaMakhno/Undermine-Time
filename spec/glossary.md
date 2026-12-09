@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source.
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup".
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -78,7 +78,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **base unit type** — One of the three types of the military: Melee, Ranged, and Magic. Each type defeats one other type and loses to the third. Short forms: "base type", "type". (§10.1)
 
-**base value** — The constant that the build makes for an entry of the parameter file that has a value: the identifier, the decimal text, the status, a mark for the row of the parameter table, and the number. No rule changes a base value. (§23; `F3-parameters-match-setup.md`)
+**base value** — The constant that the build makes for an entry of the parameter file of the build that has a value: the identifier, the decimal text, the status, a mark for the row of the parameter table, the unit, and the number. No rule changes a base value. (§23; `F3-parameters-match-setup.md`)
 
 **B_h** — The timber any cell holds at harvest age: B_h = B_max (1 − e^(−1))^3 ≈ 0.25 B_max. (§8.4)
 
@@ -296,7 +296,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **digging** — The removal of a cube of soil by a worker. Only soil is dug: ordinary ground, farmland, and rubble. (§6.2)
 
-**direct request** — What a client sends to the server and the server handles itself, without the simulation: it is not stamped, not stored and not applied in a tick, and it changes no state value. There are two, `resume` and `message`. (§5.8; `F3-parameters-match-setup.md`)
+**direct request** — What a client sends to the server and the server handles itself, without the simulation: it is not stamped, not stored and not applied in a tick, and it changes no state value. There are two, `resume` and `message`. A direct request that reaches the server during a tick or a rewind waits until the reading of the pause that follows the tick. (§5.8; `F3-parameters-match-setup.md`)
 
 **discharge coefficient** — The factor C_d ≈ 0.6 (provisional) of the orifice equation, the discharge coefficient of a sharp-edged opening. Symbol C_d. (§7.8)
 
@@ -407,6 +407,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **flooding** — Diverting water into tunnels, underground production facilities, underground resource deposits, underground defensive structures, or underground infiltration routes, so that their cells fill with water. (§7.6)
 
 **flow rate (of a sluice)** — The quantity Q that the orifice equation gives for an open sluice. Symbol Q. (§7.8)
+
+**foundation build** — A test build that holds the rules of `F1-numbers-time-jobs.md`, of `F2-state-snapshots.md` and of `F3-parameters-match-setup.md`, the probes of its case, and no rule of another rule file. (`F3-parameters-match-setup.md`, section 9)
 
 **fog** — The map state of a cell seen before and not in sight now. The player sees terrain and structures as they were when last seen, and no units. (§10.6)
 
@@ -630,7 +632,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **map generation** — The making of a map by the map generator, as a symmetric map or as a balanced map. The generator places the stone that sets the population target. Every generated map has a number, and the generator makes the same map again from that number (`Q-GEN-036`). (§3.2)
 
-**map number** — The whole number of a generated map, from which the map generator makes the same map again. It is a setup value. (§3.2; `F3-parameters-match-setup.md`)
+**map number** — The whole number of a generated map, from which the map generator makes the same map again. It is a setup value. The map follows from the map number together with the kind, the width, the height and the count of players of the setup, and not from the seed of the match (`Q-F3-010`). (§3.2; `F3-parameters-match-setup.md`)
 
 **map size** — The map's width and height in cells, set independently in steps of one cell at match setup or by the map generator. The smallest map is 128 cells on each side (provisional); the largest size is open. (§3.2)
 
@@ -751,6 +753,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **owner (of a state entry)** — What a state value exists once for: the match, one player, one cell or one thing. It is not the player to whom a unit or a building belongs. (§19.5; `F2-state-snapshots.md`)
 
 **parallel research** — The rule that each resource building a player owns lets the university research one item related to that building's resource at the same time. Research not related to a resource building runs one item at a time. (§11.3)
+
+**parameter file of a build** — The file from which a build of the library `crates/sim` makes its base values: `spec/params.toml`, or, in a test build, the test parameter file of the test. The build fails if the file is absent, is not in the form TOML or holds an entry that is not in the form of an entry. (§23; `F3-parameters-match-setup.md`)
 
 **parameter file of a run** — The parameter file with which a run of the automated build builds its programs: `params.toml`, or, while an implemented rule cites an entry without a value, the test parameter file in which no entry is named. (§19.3; `A1-automated-build.md`)
 
@@ -888,6 +892,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **restoring land** — Raising the fertility of depleted land. Permaculture and slash and burn restore it: under permaculture fertility rises 2% per minute from whatever level it was depleted to, and a forest cell burned at harvest age gives fresh land. (§8.2, §8.4)
 
+**resume** — The direct request with which the client of a player ends a pause. It has no argument, and it changes nothing while the match is not paused. §5.8 says that any player can resume a paused match. (§5.8; `F3-parameters-match-setup.md`)
+
 **retaking a tower** — The owner sends units into a taken tower. The fight inside starts 10 s after the first of them enters. (§13.11)
 
 **reuse and salvage** — A glider that lands safely can fly again, carrying a unit of the size it was built for or smaller, from any launch tower. A ruined or unwanted glider can be scavenged by any player's worker for the recycling fraction of its resources. (§13.6)
@@ -936,7 +942,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **see-through ground** — Ground above underground cells that the player has seen, drawn partly transparent. The player switches between three settings: graded, in sight only, and off. (§18.5)
 
-**seed (of a match)** — The whole number that match setup gives the random generator as its starting state. It is a setup value. (§19.4; `F3-parameters-match-setup.md`)
+**seed (of a match)** — The whole number that match setup gives the random generator as its starting state. It is a setup value. In a match with a human player the server program forms it, and no player learns it during the match (`Q-F3-014`). (§19.4; `F3-parameters-match-setup.md`)
 
 **seeded random generator** — The simulation's source of randomness. Its state is part of the world state, so a replay from a snapshot draws the same numbers. (§19.3)
 
@@ -948,7 +954,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **settled** — The parameter status that means decided by design. (§23)
 
-**setup** — The set of values from which match setup makes the start of one match. Each of them is a setup value with a fixed name: the count of players, the kind and the team of each player, the kind, the width, the height and the number of the map, the seed, the match speed, the victory condition and the changed set. (§5.8; `F3-parameters-match-setup.md`)
+**setup** — The set of values from which match setup makes the start of one match. The server rejects a setup that it receives while a match exists. Each of them is a setup value with a fixed name: the count of players, the kind and the team of each player, the kind, the width, the height and the number of the map, the seed, the match speed, the victory condition and the changed set. (§5.8; `F3-parameters-match-setup.md`)
 
 **several levels at once** — A level view of two or more levels together, shown while the player holds their number keys for 1 s (provisional). Every other level is hidden entirely. (§18.5)
 
@@ -1137,6 +1143,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **test parameter file** — A copy of `params.toml` in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick, and in which the entries that a test case names have the values that the case states. The case builds the program with it. A case that names no parameter file builds the program with the test parameter file in which no entry is named. (`F1-numbers-time-jobs.md`, section 9)
 
 **test repository** — A copy of the files of a commit in which the files that a test case names have the content that the case states. A test of a check of the automated build gives the check a test repository in place of the commit. (`A1-automated-build.md`, section 9)
+
+**text message** — A text that a player sends to all players of the match or to its team. The client sends it as the direct request `message`, and the server reports it to the view of each recipient, the sender included, and keeps nothing of it (`Q-F3-009`). In rule text, "message" names this text and the request that carries it. (§5.8; `F3-parameters-match-setup.md`)
 
 **thing** — A unit, a structure, or another object of the world that a rule creates or removes during a match. Every thing has an identifier and at least one state entry of the reversible state. (§19.4; `F2-state-snapshots.md`)
 
