@@ -790,7 +790,13 @@ for prefix, follows in (
 ):
     for position, identifier in enumerate(rule_order(PROBES, follows), start=1):
         show(49, prefix + "position_of_" + identifier_name(identifier), position)
-SKIPPED = [i for i in rule_order(PROBES, {"F-FIX.004": "F-JOBS.001"}) if i != "F-JOBS.001"]
+# Fourth run: the interval of the test parameter file of case 55; sim.tick = 0, so the tick has the tick number 1.
+TEST_INTERVAL = 4
+SKIPPED = [
+    i
+    for i in rule_order(PROBES, {"F-FIX.004": "F-JOBS.001"})
+    if i != "F-JOBS.001" or is_update_tick(0 + 1, TEST_INTERVAL)
+]
 for position, identifier in enumerate(SKIPPED, start=1):
     show(49, "skipped_position_of_" + identifier_name(identifier), position)
 
@@ -822,8 +828,7 @@ show(54, "number_of_probe_in_step_movement", (FIRST * 1000) // MODULUS)
 show(54, "number_of_probe_in_step_combat", (SECOND * 1000) // MODULUS)
 show(54, "random.state", STATE)
 
-# Cases 55 to 57: the interval of the test parameter file.
-TEST_INTERVAL = 4
+# Cases 55 to 57: the interval of the test parameter file, TEST_INTERVAL of case 49.
 show(55, "update_ticks", is_update_tick(7, TEST_INTERVAL))
 show(56, "update_ticks", is_update_tick(8, TEST_INTERVAL))
 show(57, "update_ticks", is_update_tick(9, TEST_INTERVAL))
@@ -935,6 +940,10 @@ show(85, "stamp_of_command_during_step_commands", stamp_of_client_command(tick_o
 show(85, "stamp_of_command_during_step_work", stamp_of_client_command(tick_of_receipt(6)))
 show(85, "commands_applied_in_tick_6", 0)
 show(85, "commands_applied_in_tick_7", 2)
+# F-TICK.034: the waiting commands are received in the order in which they reached the server.
+WAITING = arrival_numbers([0, 0])[0]
+show(85, "arrival_of_command_during_step_commands", WAITING[0])
+show(85, "arrival_of_command_during_step_work", WAITING[1])
 
 # Case 86
 show(86, "build_failures", 1 if rule_order(PROBES, {"F-FIX.004": "F-JOBS.001", "F-JOBS.001": "F-FIX.004"}) is None else 0)
@@ -973,3 +982,14 @@ show(94, "end_tick_of_1_tick_started_after_owner", timer_end(5, 1, started_befor
 
 # Case 95
 show(95, "value_read_by_job", 0 + 5)
+
+# Case 96: F-TICK.010, the rules of one command in the order of F-TICK.023, each command completely before the next.
+COMMAND_PROBES = ["F-TICK.003", "F-FIX.004"]
+for prefix, follows in (("", {}), ("named_", {"F-FIX.004": "F-TICK.003"})):
+    entries = [
+        (identifier, arrival)
+        for player, arrival in command_order(7, 1, [(0, 0), (0, 1)])
+        for identifier in rule_order(COMMAND_PROBES, follows)
+    ]
+    for position, (identifier, arrival) in enumerate(entries, start=1):
+        show(96, f"{prefix}position_of_{identifier_name(identifier)}_of_arrival_{arrival}", position)

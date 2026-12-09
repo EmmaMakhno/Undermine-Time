@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4
 - Needs: none
 - Status: draft
-- Version: 2
+- Version: 3
 
 ## 2. Function
 
@@ -144,7 +144,7 @@ Origin: GDD §19.4
 
 ### F-FIX.009
 
-The build converts every parameter that has a value and whose decimal text holds a decimal point to a fixed-point number: the exact value of the text is divided exactly by the smallest unit, and the quotient is rounded by the default rounding of F-FIX.004 to the raw value. The raw value is not limited: if it lies above the largest whole number or below the smallest whole number, the build fails and produces no program.
+The build converts every parameter that has a value, whose decimal text holds a decimal point and whose identifier does not end with `_percent` to a fixed-point number: the exact value of the text is divided exactly by the smallest unit, and the quotient is rounded by the default rounding of F-FIX.004 to the raw value. The raw value is not limited: if it lies above the largest whole number or below the smallest whole number, the build fails and produces no program.
 
 Origin: GDD §19.4
 
@@ -278,7 +278,7 @@ Origin: GDD §19.4
 
 ### F-TICK.010
 
-`step_commands` is the step in which the commands of the players are applied (F-TICK.008). For each command, the rules that state what the command changes when it is applied, and the rules that reject the command at that moment, are evaluated in this step, before the next command is applied.
+`step_commands` is the step in which the commands of the players are applied (F-TICK.008). For each command, the rules that state what the command changes when it is applied, and the rules that reject the command at that moment, are evaluated in this step, before the next command is applied. The rules of one command are evaluated one after another, each completely before the next, in the order that F-TICK.023 states for the rules of a step: the rules that are followers of no rule in ascending order of their rule identifiers, and the followers of a rule directly after it. The build failure that F-TICK.023 states for a rule that is a follower of itself holds for these rules.
 
 Origin: GDD §19.4
 
@@ -506,7 +506,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 A probe is a rule that exists only in a test. It does what the line `Start:` of its case states and nothing else, and it is evaluated in the step that the case names.
 
-A test parameter file is a copy of `params.toml` in which the entries that the case names have the values that the case states. A case that names a test parameter file builds the program with that file. `sim.slow_update.interval` and `soil.slide.tick_count_max` have no value in `params.toml` (Q-F1-002, Q-F1-003); cases 55 to 61 give them the values 4 and 500 in a test parameter file. These two numbers are starting values of the cases and stay as they are when the two entries receive a value. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program.
+A test parameter file is a copy of `params.toml` in which the entries that the case names have the values that the case states. A case that names a test parameter file builds the program with that file. A case that names no parameter file builds the program with the test parameter file in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick; no other entry of that file differs from `params.toml`. `sim.slow_update.interval` and `soil.slide.tick_count_max` have no value in `params.toml` (Q-F1-002, Q-F1-003); cases 55 to 61 give them the values 4 and 500 in a test parameter file. These two numbers are starting values of the cases and stay as they are when the two entries receive a value. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program.
 
 ### Case 1: the limits of a whole number and of a fixed-point number
 
@@ -781,7 +781,7 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 ### Case 27: the error of the natural logarithm
 
 - Rules: F-FIX.016
-- Start: the fixed-point numbers with these raw values: every power of two from 2 to the power 0 to 2 to the power 62; each of these powers from 2 to the power 1 minus 1; each of these powers up to 2 to the power 61 plus 1; every power of three from 3 to the power 1 to 3 to the power 39; and every fixed-point number above 0 and not above 64 whose value is a whole multiple of one sixteenth
+- Start: the fixed-point numbers with these raw values: every power of two from 2 to the power 0 to 2 to the power 62; 2 to the power i, minus 1, for every whole number i from 1 to 63; each of these powers up to 2 to the power 61 plus 1; every power of three from 3 to the power 1 to 3 to the power 39; and every fixed-point number above 0 and not above 64 whose value is a whole multiple of one sixteenth
 - Action: for each number, the result of F-FIX.013 is compared with a reference value of the natural logarithm; a number whose result breaks the bound of F-FIX.016 counts as a failure. The test computes the reference value outside the simulation, with whole numbers that count 2 to the power −256, by the series of the function `exact_ln` of `spec/calc/F1.py`; its error is below 2 to the power −200
 - Expected: error_failures = 0; computed F1.py
 
@@ -1009,7 +1009,7 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 ### Case 49: the order of the rules of one step
 
 - Rules: F-TICK.023
-- Start: four probes in `step_work`, given to the simulation in this order and under these identifiers: F-FIX.012, F-TICK.003, F-FIX.004, F-JOBS.001. Each probe adds its identifier to a list. First run: no probe follows another. Second run: the probe F-FIX.004 states that it follows F-JOBS.001. Third run: the probes F-FIX.012 and F-TICK.003 both state that they follow F-JOBS.001, and the probe F-FIX.004 states that it follows F-FIX.012. Fourth run: the second run, and the probe F-JOBS.001 is evaluated in update ticks only and the tick is no update tick, so that it adds nothing to the list
+- Start: four probes in `step_work`, given to the simulation in this order and under these identifiers: F-FIX.012, F-TICK.003, F-FIX.004, F-JOBS.001. Each probe adds its identifier to a list. First run: no probe follows another. Second run: the probe F-FIX.004 states that it follows F-JOBS.001. Third run: the probes F-FIX.012 and F-TICK.003 both state that they follow F-JOBS.001, and the probe F-FIX.004 states that it follows F-FIX.012. Fourth run: the second run, built with the test parameter file of case 55, with `sim.tick` = 0, and the probe F-JOBS.001 is evaluated in update ticks only; the tick that is computed has the tick number 1, which is no update tick, so that the probe adds nothing to the list
 - Action: one tick is computed in each run. Each position is counted from 1; the names that start with "named" belong to the second run, with "nested" to the third run and with "skipped" to the fourth run
 - Expected: position_of_f_fix_004 = 1; computed F1.py
 - Expected: position_of_f_fix_012 = 2; computed F1.py
@@ -1339,13 +1339,15 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 
 ### Case 85: commands that reach the server while a tick is computed
 
-- Rules: F-TICK.034, F-TICK.033
-- Start: `sim.tick` = 5; `command.stored` is empty. While the tick with the tick number 6 is computed, one command of the client of player 0 reaches the server during `step_commands` and one during `step_work`
-- Action: the ticks with the tick numbers 6 and 7 are computed. Each stamp is the stamp of the command in `command.stored`
+- Rules: F-TICK.034, F-TICK.033, F-TICK.006
+- Start: `sim.tick` = 5; `command.arrival_count` of player 0 = 0; `command.stored` is empty. While the tick with the tick number 6 is computed, one command of the client of player 0 reaches the server during `step_commands` and one during `step_work`
+- Action: the ticks with the tick numbers 6 and 7 are computed. Each stamp is the stamp of the command in `command.stored`, and each arrival number is the arrival number of the command in `command.stored`
 - Expected: stamp_of_command_during_step_commands = 7; computed F1.py
 - Expected: stamp_of_command_during_step_work = 7; computed F1.py
 - Expected: commands_applied_in_tick_6 = 0; computed F1.py
 - Expected: commands_applied_in_tick_7 = 2; computed F1.py
+- Expected: arrival_of_command_during_step_commands = 0; computed F1.py
+- Expected: arrival_of_command_during_step_work = 1; computed F1.py
 
 ### Case 86: two rules that follow each other
 
@@ -1432,6 +1434,20 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 - Action: one tick is computed. value_read_by_job is the second number of the first cell of region 0
 - Expected: value_read_by_job = 5; computed F1.py
 
+### Case 96: the order of the rules of one command
+
+- Rules: F-TICK.010, F-TICK.023
+- Start: a match of 1 player with the player number 0; `sim.tick` = 6. Two commands of a match recording carry the stamp 7, the player number 0 and the arrival numbers 0 and 1. Both are of a kind for which two probes hold, given to the simulation in this order and under these identifiers: F-TICK.003, F-FIX.004. Each probe adds its identifier and the arrival number of the command to a list. First run: no probe follows another. Second run: the probe F-FIX.004 states that it follows F-TICK.003
+- Action: one tick is computed in each run, the tick with the tick number 7. Each position is the position of the entry in the list, counted from 1; the names that start with "named" belong to the second run
+- Expected: position_of_f_fix_004_of_arrival_0 = 1; computed F1.py
+- Expected: position_of_f_tick_003_of_arrival_0 = 2; computed F1.py
+- Expected: position_of_f_fix_004_of_arrival_1 = 3; computed F1.py
+- Expected: position_of_f_tick_003_of_arrival_1 = 4; computed F1.py
+- Expected: named_position_of_f_tick_003_of_arrival_0 = 1; computed F1.py
+- Expected: named_position_of_f_fix_004_of_arrival_0 = 2; computed F1.py
+- Expected: named_position_of_f_tick_003_of_arrival_1 = 3; computed F1.py
+- Expected: named_position_of_f_fix_004_of_arrival_1 = 4; computed F1.py
+
 ## 10. Questions for the owner
 
 - Q-F1-001 (written for the recommended option)
@@ -1449,9 +1465,9 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 | A whole number is converted to a fixed-point number before it is added to one, subtracted or compared with one | F-FIX.002, F-FIX.003 | The two readings differ only for a whole number above 2 billion, which no quantity of a match reaches |
 | The default rounding goes to the nearest number, and a tie goes away from 0 | F-FIX.004, F-FIX.019, F-FIX.005, F-FIX.006 | One rounding moves a result by at most half a smallest unit. The rounding is the same for a value and for its negative, so a movement toward lower coordinates and one toward higher coordinates are rounded alike and no side of the map is favoured |
 | A division by 0 gives the largest number, the smallest number or 0 | F-FIX.006, F-FIX.008 | No formula of the GDD divides by a quantity that can be 0 in a match; the rule only keeps two programs equal if a later rule has a defect |
-| A parameter whose decimal text holds a decimal point is a fixed-point number, and every other parameter is a whole number; a percentage is always a fixed-point ratio. Decimal text that the format cannot hold exactly is rounded to the nearest fixed-point number; a value beyond the limits, a missing value and a fraction in a count stop the build | F-FIX.009, F-FIX.010, F-FIX.021, F-FIX.022 | A whole number and the fixed-point number of the same value give the same result in every sum, product and quotient. The converted value differs from the text by at most half a smallest unit. A failed build never reaches a player |
+| A parameter whose decimal text holds a decimal point is a fixed-point number, and every other parameter is a whole number; a percentage is always a fixed-point ratio. Decimal text that the format cannot hold exactly is rounded to the nearest fixed-point number; a value beyond the limits, a missing value, a fraction in a count, and an offset or a multiplier of the random generator that is below 0 or above 2 to the power 64 minus 1 stop the build | F-FIX.009, F-FIX.010, F-FIX.021, F-FIX.022, F-TICK.024 | A whole number and the fixed-point number of the same value give the same result in every sum, product and quotient. The converted value differs from the text by at most half a smallest unit. A failed build never reaches a player |
 | The method of the exponential and of the natural logarithm: the working unit, the count of terms, the order of the operations | F-FIX.011, F-FIX.012, F-FIX.013 | Any method with the error of F-FIX.015 and F-FIX.016 gives results that differ by at most a few smallest units, below anything a player reads. The method is fixed so that all machines give the same bits |
-| The square root is rounded down; the square root of a number below 0 is 0; the natural logarithm of 0 or of a number below 0 is the smallest fixed-point number | F-FIX.013, F-FIX.014 | The rounding moves a result by less than one smallest unit. No formula of the GDD takes the root of a number below 0 or the logarithm of a number that is not above 0: §4.2 and §8.8 take the logarithm of 1 plus a quantity that is not below 0 |
+| The square root is rounded down; the square root of a number below 0 is 0; the whole cube root of a number that is not above 0 is 0; the natural logarithm of 0 or of a number below 0 is the smallest fixed-point number | F-FIX.013, F-FIX.014, F-FIX.017 | The rounding moves a result by less than one smallest unit. No formula of the GDD takes the root of a number below 0 or the logarithm of a number that is not above 0: §4.2 and §8.8 take the logarithm of 1 plus a quantity that is not below 0. No charge holds fewer than 1 blast cube: §12.4 takes the cube root of the count of blast cubes of a charge and names the charge of 1 blast cube as the charge that clears one cube |
 | The error bounds of the exponential and of the natural logarithm | F-FIX.015, F-FIX.016 | The bounds are below anything a player reads; they state what a later rule can rely on |
 | A duration of parameters that is not a whole count of ticks is rounded up; a duration that a rule computed is rounded to the nearest count of ticks | F-TICK.003 | Either rounding moves the end of a timer by less than one tick, 0.05 s at the provisional tick rate. A computed duration differs from its exact value by a few smallest units; rounded up, a computed duration of exactly 6 ticks would last 7 ticks whenever its fixed-point number lies above the exact value (case 35) |
 | A rate is divided by the tick rate and rounded once; a rate per minute and a rate in percent are divided in one division | F-TICK.004, F-TICK.028 | One rounding moves the amount of a tick by at most half a smallest unit. Over a match of 3 hours, 216,000 ticks, the sum differs from the exact amount by at most 0.00003 units |
@@ -1460,7 +1476,7 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 | The server stamps a command of a client with the next tick, and it receives commands only between two ticks | F-TICK.033, F-TICK.034 | §19.6 states that a command takes effect one round trip after the player gives it. The next tick is the earliest tick in which the command can be applied; a command that reaches the server during a tick waits less than one tick, 0.05 s |
 | A command of a match recording whose stamp is not above the count of ticks, or whose player number the match does not have, is rejected | F-TICK.007 | A recording that the server wrote holds no such command (F-TICK.033); the case arises only from a changed recording |
 | The twelve steps of a tick and their order | F-TICK.009, F-TICK.010, F-TICK.011, F-TICK.012, F-TICK.013, F-TICK.014, F-TICK.015, F-TICK.016, F-TICK.017, F-TICK.018, F-TICK.019, F-TICK.020, F-TICK.021, F-TICK.022 | Another order moves an effect to the next tick at most, 0.05 s at the provisional tick rate. A rule file whose rule needs a result within the same tick places the rule in a later step |
-| Within one step, rules are evaluated in the order of their identifiers, and the followers of a rule directly after it | F-TICK.023 | The order within a step moves an effect by less than one tick. A rule file whose rules depend on each other within a step states their order |
+| Within one step, and for one command in `step_commands`, rules are evaluated in the order of their identifiers, and the followers of a rule directly after it | F-TICK.010, F-TICK.023 | The order within a step moves an effect by less than one tick. The order of the rules of one command decides only which of two rules of that command is evaluated first within `step_commands`. A rule file whose rules depend on each other within a step or for one command states their order |
 | The random generator: one addition, two multiplications and three shifts on 64 bits. It is the generator SplitMix64, and its constants were compared with the source text of its author (https://prng.di.unimi.it/splitmix64.c); a draw below n multiplies and keeps the upper bits, and a draw of a fraction keeps the upper 32 bits | F-TICK.024, F-TICK.025, F-TICK.036 | A player sees only outcomes that look random. With a draw below n, one result is more likely than another by less than n divided by 2 to the power 64 |
 | Every rule draws from one generator, in the order in which the rules are evaluated | F-TICK.026 | Another fixed order gives other random numbers of the same kind |
 | Update ticks are the ticks whose number is a whole multiple of the interval, and water flow and terrain settling update in the same ticks | F-TICK.027 | Another phase moves every update by less than one interval and changes no speed in game time |
@@ -1474,3 +1490,4 @@ A test parameter file is a copy of `params.toml` in which the entries that the c
 
 - Version 1, 2026-12-09: first version, task `PP1-01a`.
 - Version 2, 2026-12-09: corrected after the reviews `docs/tasks/PP1-01b-review.md` and `docs/tasks/PP1-01c-review.md`, task `PP1-01d`. New rules F-FIX.017 to F-FIX.022, F-TICK.033 to F-TICK.036 and F-JOBS.007; new state value `command.stored`; new questions Q-F1-004 and Q-F1-005; cases 73 to 95.
+- Version 3, 2026-12-09: corrected after the closing review `docs/tasks/PP1-01e-review.md`, task `PP1-01f`. F-TICK.010 states the order of the rules of one command; F-FIX.009 does not hold for a parameter whose identifier ends with `_percent`; section 9 states the parameter file of a case that names none; cases 27, 49 and 85 changed; new case 96; three rows of section 11 changed.
