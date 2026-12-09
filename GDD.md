@@ -317,7 +317,7 @@ There are no tower classes. Height affects tower range, housing, glider flight, 
 
 - Defensive firing tower.
 - Housing tower.
-- Glider launch tower.
+- Launch tower.
 - Anti-air tower.
 - General-purpose fortification tower.
 
@@ -1603,6 +1603,10 @@ A mutant of mixed types beats every unit one-on-one and takes several of the str
 
 Consequence: a mutant destroys its maker's city centers and time towers and eats the maker's crystals. That leaves the maker with no zone of control (§5.8) and open to elimination unless the maker kills the mutant first or rebuilds.
 
+A mutant made where its straight path home crosses enemy territory smashes enemy walls, towers, and buildings on the way, at that cost to its maker. A maker with an empty time tower loses every structure the mutant reaches until the maker kills it or stores new crystals for it to eat.
+
+**Rewind.** Crystals a mutant eats return only if the game is rewound to a time before the mutant was made (§15.3).
+
 ## 10.11 Soldier behaviour without orders
 
 A soldier unit that has no order attacks enemy units in its range. Among them it picks the one it beats one-on-one (§10.3) with the most hit points kept; among equals, the closest. When that enemy dies, it picks the next by the same rule. When it beats none of the enemies in range, it attacks the one that would keep the fewest hit points against it; among equals, the closest.
@@ -1613,9 +1617,7 @@ A soldier unit that has no order attacks enemy units in its range. Among them it
 
 **Attack-move.** A unit on an attack-move order (§18.10) picks its targets by the same rule.
 
-**Spies and workers.** A spy attacks only spies (§12.1). A worker attacks only when ordered to (§9.1). A mutant made where its straight path home crosses enemy territory smashes enemy walls, towers, and buildings on the way, at that cost to its maker. A maker with an empty time tower loses every structure the mutant reaches until the maker kills it or stores new crystals for it to eat.
-
-**Rewind.** Crystals a mutant eats return only if the game is rewound to a time before the mutant was made (§15.3).
+**Spies and workers.** A spy attacks only spies (§12.1). A worker attacks only when ordered to (§9.1).
 
 ---
 
