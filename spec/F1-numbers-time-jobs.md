@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4
 - Needs: none
 - Status: reviewed
-- Version: 5
+- Version: 6
 
 ## 2. Function
 
@@ -498,7 +498,15 @@ This file has no command and no event.
 
 ## 8. Interactions
 
-This file has no interaction.
+| Rule | Kind | Other rule | State value |
+|---|---|---|---|
+| F-TICK.021 | is read by | F-SNAP.006 | `sim.tick` |
+| F-TICK.001 | is read by | F-SNAP.007 | `sim.tick` |
+| F-TICK.001 | is read by | F-SNAP.010 | `sim.tick` |
+| F-TICK.001 | is read by | F-SNAP.018 | `sim.tick` |
+| F-TICK.022 | is changed by | F-SNAP.011 | `sim.tick` |
+| F-TICK.022 | is changed by | F-SNAP.011 | `random.state` |
+| F-TICK.005 | is changed by | F-SNAP.013 | `command.stored` |
 
 ## 9. Tests
 
@@ -1504,3 +1512,4 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 3, 2026-12-09: corrected after the closing review `docs/tasks/PP1-01e-review.md`, task `PP1-01f`. F-TICK.010 states the order of the rules of one command; F-FIX.009 does not hold for a parameter whose identifier ends with `_percent`; section 9 states the parameter file of a case that names none; cases 27, 49 and 85 changed; new case 96; three rows of section 11 changed.
 - Version 4, 2026-12-09: corrected after the second closing review `docs/tasks/PP1-01g-review.md`, task `PP1-01h`. Section 9 defines a test parameter file as a file that holds 4 ticks and 500 soil slides per tick and names the cases that build with `params.toml`; case 62 states its parameter file; F-TICK.010 states one order of all rules of `step_commands` and the place of a follower of a rule that is not a rule of the command; new case 97.
 - Version 5, 2026-12-09: status "reviewed" after the third closing review `docs/tasks/PP1-01i-review.md`, task `PP1-01i`, which found no open difference. No rule, no case and no number changed.
+- Version 6, 2026-12-09: section 8 receives the seven rows of the interactions with `F2-state-snapshots.md` (`spec/README.md`, section 10.5), task `PP1-02a`. No rule, no case and no number changed.

@@ -501,7 +501,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 - Status: open
 - Asked: 2026-12-09, task PP1-00d (difference 18 of `docs/tasks/PP1-00b-review.md`)
-- Rules: none yet
+- Rules: F-STATE.005
 - Parameters: `match.pause.player_count_max`
 - GDD says: §5.8 (answer MS-09): "each player may pause the match 3 times, for up to 60 s each". §19.5 lists in the ledger what a rewind must not undo. Until task `PP1-00d` the number of pauses a player has used stood neither in that list nor in §15.2, so by §19.5 it was reversible state. §19.5 is now written for option 1 and marked with this question.
 - Options:
@@ -618,4 +618,33 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A job reads the state as it was at the end of the previous tick. Effect: a parallel rule does not see what the earlier steps of the same tick did. Water starts to flow into a cell one tick, 0.05 s, later than in option 2 after a worker has dug it open. The server keeps a second copy of every value that a parallel rule reads, which costs memory and computing time on large maps. A rule that is not parallel reads the present state, so two rules of one step can read two different worlds.
   2. A job reads the state as it is at the moment at which the jobs of its rule start, with what the earlier steps of the same tick changed. No job reads what another job of the same rule writes. Effect: water starts to flow into a cell in the tick in which a worker dug it open. No second copy of the world is kept. The outcome is the same for every thread count, as §19.4 requires.
 - Recommendation: Option 2. It keeps what the sentence of §19.4 is there to secure: no job reads a value that another job is writing, so the result does not depend on the thread count. It needs no second copy of the world, and every rule of a tick reads the same world. The difference to option 1 is at most one tick, 0.05 s. If the owner chooses option 2, the sentence of §19.4 is changed to "reads the state as it is when the jobs start" by the change procedure; until then F-JOBS.003 carries the mark of this question.
+- Decision:
+
+## F2-state-snapshots.md
+
+`Q-F2-001` and `Q-F2-002` were recorded by task `PP1-02a`. The file `F2-state-snapshots.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+
+### Q-F2-001: Does the server keep the commands that a rewind discards, so that a match recording can show the match with its rewinds?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-02a
+- Rules: F-SNAP.013, F-SNAP.018
+- GDD says: §19.5: "The server keeps every command the players gave, stamped with its tick, for the whole match." and, three sentences later: "Commands after \(t\) are discarded, because the players act again from the restored world." §19.4: "a match recording replays exactly". The two sentences of §19.5 do not say whether a discarded command is deleted or only no longer applied. A match recording is made from the commands that the server keeps. Example: a player loses a battle at minute 12 and rewinds 60 s. The commands of those 60 s, and the rewind request itself, are commands after \(t\).
+- Options:
+  1. A discarded command is deleted. Effect: a match recording holds only the commands of the time that was never rewound. A viewer of the recording sees a match without any rewind: the lost battle of the example and the rewind that undid it do not appear. The server holds less data.
+  2. A discarded command is no longer applied, and the server keeps it in a separate list together with a record of each rewind (the tick in which it was carried out and the tick to which it went). Effect: a match recording can show the match as the players lived it, with every rewind and with what each rewind undid; the rule file of recordings decides what a viewer is shown. The server holds a few more bytes for each discarded command. The match itself is the same as with option 1.
+- Recommendation: Option 2. It keeps both sentences of §19.5: every command is kept for the whole match, and no discarded command is applied again. Rewinds are the events that a viewer of a recording of this game most wants to see, and option 1 removes them from every recording for good. F-SNAP.013 moves the discarded commands to `snapshot.discarded_commands`, and F-SNAP.018 records each rewind in `snapshot.rewinds`. If the owner chooses option 1, the two state values and F-SNAP.018 are removed, and F-SNAP.013 deletes the commands.
+- Decision:
+
+### Q-F2-002: After one player's rewind, can another player rewind further back than 10 minutes before the latest moment that the match had reached?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-02a
+- Rules: F-SNAP.007
+- Parameters: `snapshot.keep.window_time`
+- GDD says: §19.5: the server "saves a snapshot of the reversible state every 10 s (provisional) and keeps those of the last 10 minutes of game time" and "One rewind goes back at most 10 minutes from the moment of its request, because that is a player's whole allowance (§15.4), so no rewind needs a snapshot older than 10 minutes of game time." §15.4: each player may rewind at most 600 s in total per match, and "a player answers an enemy's rewind only with a rewind of its own, out of its own allowance and crystals". The conclusion of §19.5 holds for one rewind. It does not hold for two rewinds one after the other: a rewind sets the game time back, and the second rewind is counted from the earlier game time. Example with 2 players: at minute 30 player A rewinds 8 minutes, to minute 22. Player B answers at once with a rewind of 5 minutes, to minute 17. Minute 17 lies 13 minutes before minute 30, and the server removed the snapshots older than minute 20 when the match reached minute 30. In a match of 8 players, rewinds one after another can go back up to 8 times 10 minutes.
+- Options:
+  1. The server keeps the snapshots of the last 10 minutes before the latest game time that the match reached, as §19.5 writes. A request that would go back further than the oldest kept snapshot cannot be made. Effect: in the example, player B can rewind at most 2 minutes, to minute 20, although it has allowance and crystals for 5. The player who rewinds first takes away part of what the others can still rewind, until the match has moved forward again.
+  2. The server keeps the snapshots of 10 minutes for each player of the match: 20 minutes in a match of 2 players, 80 minutes in a match of 8. Effect: every request within the requester's allowance and crystals can be made at any moment, as §15.4 states; in the example, player B rewinds its 5 minutes. All players together cannot rewind further than this, because their allowances add up to exactly this time. The server holds up to 8 times as many snapshots; each snapshot stores only what changed, and task `PP2-03` measures the memory.
+- Recommendation: Option 2. §15.4 names the allowance, the crystals and the time tower as the only limits of a request, and it names the rewind as the one answer to an enemy's rewind; with option 1 that answer fails exactly when a player needs it. F-SNAP.007 keeps the snapshots of `snapshot.keep.window_time` multiplied by the count of players. One rewind still goes back at most 10 minutes (F-SNAP.010). If the owner chooses option 1, F-SNAP.007 loses the count of players, and the rule file of rewind requests states the shorter limit.
 - Decision:
