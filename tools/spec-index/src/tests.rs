@@ -3,9 +3,9 @@
 
 use super::*;
 
-const GDD: &str = "# 4. TOWERS\n\n## 4.3 Range\n\n# 7. WATER\n\n## 7.2 Pressure\n\n## 7.6 Flooding\n";
+pub(crate) const GDD: &str = "# 4. TOWERS\n\n## 4.3 Range\n\n# 7. WATER\n\n## 7.2 Pressure\n\n## 7.6 Flooding\n";
 
-const PARAMS: &str = r#"
+pub(crate) const PARAMS: &str = r#"
 [tower.range.base]
 value  = "6"
 unit   = "cells"
@@ -31,23 +31,66 @@ formula = 'p = rho * g * h'
 derived_from = []
 "#;
 
-fn file(name: &str, text: &str) -> (String, String) {
+pub(crate) fn file(name: &str, text: &str) -> (String, String) {
     (name.to_string(), text.to_string())
 }
 
-/// A complete rule file. `rules` is the content of the section "Rules";
-/// its first line is line 21 of the file.
-fn rule_file(rules: &str) -> String {
+/// A complete rule file with the twelve sections. `rules` is the content
+/// of the section "Rules"; its first line is line 21 of the file. The
+/// coverage table and one test case name every rule of `rules`, and the
+/// section "Parameters" lists the parameters of [`PARAMS`] that `rules` cites.
+pub(crate) fn rule_file(rules: &str) -> String {
+    rule_file_listing(rules, true)
+}
+
+/// As [`rule_file`]. With `list_parameters` false, the section
+/// "Parameters" lists nothing.
+pub(crate) fn rule_file_listing(rules: &str, list_parameters: bool) -> String {
+    let mut ids: Vec<&str> = Vec::new();
+    let mut fence: Fence = None;
+    for line in rules.lines() {
+        if fence_step(&mut fence, line) {
+            continue;
+        }
+        if let Some(id) = line.strip_prefix("### ") {
+            if is_rule_identifier(id) && !ids.contains(&id) {
+                ids.push(id);
+            }
+        }
+    }
+    let (stated_by, tests) = if ids.is_empty() {
+        ("Explanation: it states no rule".to_string(), "This file has no test.\n".to_string())
+    } else {
+        let all = ids.join(", ");
+        (
+            all.clone(),
+            format!("### Case 1: every rule\n\n- Rules: {all}\n- Start: text\n- Action: text\n- Expected: result = 1; GDD §4.3\n"),
+        )
+    };
+    let mut listed = String::new();
+    for param in ["tower.range.base", "unit.swim.speed", "water.pressure.head"] {
+        if list_parameters && rules.contains(&format!("param:{param}")) {
+            listed.push_str(&format!("- param:{param}\n"));
+        }
+    }
+    if listed.is_empty() {
+        listed.push_str("This file uses no parameter.\n");
+    }
     format!(
-        "# S2 Towers\n\n## 1. Header\n\n- Systems: `S-TOWER`, `W-WATER`\n- GDD sections: §4.3\n- Needs: none\n\
-         - Status: draft\n- Version: 1\n\n## 2. Function\n\nText.\n\n## 3. State\n\nText.\n\n## 4. Rules\n\n{rules}\n\
-         ## 5. Parameters\n\n## 6. Commands and events\n\n## 7. Interactions\n\n## 8. Tests\n\n\
-         ## 9. Questions for the owner\n\n## 10. Change history\n"
+        "# S2 Towers\n## 1. Header\n- Systems: `S-TOWER`, `W-WATER`\n- GDD sections: §4.3\n- Needs: none\n\
+         - Status: draft\n- Version: 1\n## 2. Function\nText.\n## 3. Coverage of the GDD\n\
+         | GDD section | Sentence | Stated by |\n|---|---|---|\n| §4.3 | A tower | {stated_by} |\n\
+         ## 4. State\nThis file stores no value.\n\n\n\n## 5. Rules\n\n{rules}\n\
+         ## 6. Parameters\n\n{listed}\n## 7. Commands and events\n\nThis file has no command and no event.\n\n\
+         ## 8. Interactions\n\nThis file has no interaction.\n\n## 9. Tests\n\n{tests}\n\
+         ## 10. Questions for the owner\n\nThis file has no question.\n\n\
+         ## 11. Choices of the specification\n\nThis file makes no choice.\n\n\
+         ## 12. Change history\n\n- Version 1, 2026-12-09: first version.\n"
     )
 }
 
 /// One rule with a statement and an origin.
-fn rule(id: &str) -> String {
+pub(crate) fn rule(id: &str) -> String {
     format!("### {id}\n\nText.\n\nOrigin: GDD §4.3\n\n")
 }
 
@@ -178,10 +221,10 @@ fn unknown_system_identifier_fails() {
     assert!(is_known_system("Y-SPY") && is_known_system("A-ACCESS"));
 }
 
-// Review finding 4: a rule under a section heading that is not "4. Rules".
+// Review finding 4: a rule under a section heading that is not "5. Rules".
 #[test]
 fn identifier_heading_outside_rules_section_fails() {
-    let text = rule_file(&rule("W-WATER.001")).replace("## 4. Rules", "## 4. Rule");
+    let text = rule_file(&rule("W-WATER.001")).replace("## 5. Rules", "## 5. Rule");
     let errors = errors_of(&text);
     assert!(errors.iter().any(|e| matches!(e, CheckError::MalformedFile { line: 19, .. })), "{errors:?}");
     assert!(
@@ -191,7 +234,7 @@ fn identifier_heading_outside_rules_section_fails() {
         "{errors:?}"
     );
     assert!(
-        errors.iter().any(|e| matches!(e, CheckError::MissingSection { section, .. } if section == "4. Rules")),
+        errors.iter().any(|e| matches!(e, CheckError::MissingSection { section, .. } if section == "5. Rules")),
         "{errors:?}"
     );
 }
@@ -211,22 +254,25 @@ fn identifier_heading_of_level_4_fails() {
 fn rule_file_without_rules_section_fails() {
     let text = "# W3 Channels\n\nText.\n";
     let errors = build_index(&[file("W3-channels.md", text)], "", GDD).unwrap_err();
-    assert_eq!(errors.len(), 10, "{errors:?}");
+    assert_eq!(errors.len(), 12, "{errors:?}");
     assert!(errors.contains(&CheckError::MissingSection {
         file: "W3-channels.md".to_string(),
-        section: "4. Rules".to_string(),
+        section: "5. Rules".to_string(),
     }));
 }
 
-// Review finding 10: header and the ten sections.
+// Review finding 10: header and the twelve sections (`PLAN.md` Part 5.9, check 1).
 #[test]
 fn sections_and_header_are_checked() {
     let good = rule_file(&rule("S-TOWER.001"));
     for (from, to, wanted) in [
-        ("## 7. Interactions\n\n", "", "`## 7. Interactions` is missing"),
-        ("## 4. Rules", "## Rules", "`## Rules` is not one of the ten"),
-        ("## 4. Rules", "## 9.9 RULES", "is not one of the ten"),
-        ("## 2. Function\n\nText.\n\n## 3. State", "## 3. State\n\nText.\n\n## 2. Function", "stands after a later section"),
+        ("## 8. Interactions\n\nThis file has no interaction.\n\n", "", "`## 8. Interactions` is missing"),
+        ("## 3. Coverage of the GDD\n", "", "`## 3. Coverage of the GDD` is missing"),
+        ("## 11. Choices of the specification\n\nThis file makes no choice.\n\n", "", "`## 11. Choices of the specification` is missing"),
+        ("## 5. Rules", "## Rules", "`## Rules` is not one of the twelve"),
+        ("## 5. Rules", "## 9.9 RULES", "is not one of the twelve"),
+        ("## 4. State\nThis file stores no value.\n\n\n\n## 5. Rules\n", "## 5. Rules\n\n\n\n## 4. State\nThis file stores no value.\n", "stands after a later section"),
+        ("## 12. Change history", "## 12. Change history\n\n## 2. Function", "`## 2. Function` stands twice"),
         ("- Needs: none\n", "", "no line `- Needs:`"),
         ("- Status: draft", "- Status: banana", "allowed are draft, reviewed and accepted"),
         ("- Version: 1", "- Version: one", "whole number"),
@@ -290,7 +336,7 @@ fn citation_of_nonexistent_rule_fails() {
         ]
     );
     // A citation in another section of the file is checked too.
-    let text = rule_file(&rule("S-TOWER.001")).replace("## 7. Interactions\n", "## 7. Interactions\n\n- F-FIX.003\n");
+    let text = rule_file(&rule("S-TOWER.001")).replace("## 8. Interactions\n", "## 8. Interactions\n\n- F-FIX.003\n");
     assert!(matches!(errors_of(&text).as_slice(), [CheckError::UnknownRule { id, .. }] if id == "F-FIX.003"));
 }
 
@@ -406,7 +452,8 @@ fn reference_to_parameter_without_value_is_accepted_and_shown() {
 
 #[test]
 fn parameter_reference_fails_when_params_file_is_empty() {
-    let text = rule_file("### S-TOWER.007\n\nRange is param:tower.range.base.\n\nOrigin: GDD §4.3\n");
+    // The section "Parameters" lists nothing here, so the one reference is the one error.
+    let text = rule_file_listing("### S-TOWER.007\n\nRange is param:tower.range.base.\n\nOrigin: GDD §4.3\n", false);
     let errors = build_index(&[file("S2-towers.md", &text)], "", GDD).unwrap_err();
     assert!(matches!(errors.as_slice(), [CheckError::UndefinedParameter { param, .. }] if param == "tower.range.base"));
 }

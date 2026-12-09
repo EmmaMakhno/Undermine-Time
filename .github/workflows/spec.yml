@@ -2,6 +2,10 @@
 # 1. the tests of `tools/spec-index`;
 # 2. the tool on `spec/`;
 # 3. a comparison of the `spec/index.md` the tool wrote with the committed one.
+# Since task PP1-18 the tool and one of its tests run the calculation scripts
+# `spec/calc/<file code>.py` with `python3` (`spec/README.md` section 14). The
+# scripts use the standard library of Python 3.11 or later and no network.
+# The runner image has `python3`; nothing is downloaded for it.
 name: spec
 
 on:
@@ -37,6 +41,12 @@ jobs:
 
       - name: Show the Rust version
         run: cargo --version
+
+      # The calculation scripts need Python 3.11 or later (module `tomllib`).
+      - name: Show the Python version
+        run: |
+          python3 --version
+          python3 -c 'import sys, tomllib, fractions; sys.exit(0 if sys.version_info >= (3, 11) else 1)'
 
       - name: Run the tests of tools/spec-index
         run: cargo test --locked --manifest-path tools/spec-index/Cargo.toml

@@ -1,7 +1,9 @@
 //! Command line entry of `spec-index`.
 //!
 //! Usage: `spec-index [SPEC_DIRECTORY]`. The default directory is `spec`.
-//! The program also reads `GDD.md` in the directory above it.
+//! The program also reads `GDD.md` in the directory above it, and runs
+//! each calculation script `<SPEC_DIRECTORY>/calc/<file code>.py` of a rule
+//! file with `python3` (`spec/README.md` section 14).
 //! Exit code 0: `index.md` was written. Exit code 1: at least one check
 //! failed and `index.md` was not written. Exit code 2: a file could not be
 //! read or written.

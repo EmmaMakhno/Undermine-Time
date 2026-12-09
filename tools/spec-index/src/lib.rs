@@ -14,6 +14,9 @@
 //!   and not used: not implemented. They need tests and source code to
 //!   exist (`spec/README.md` section 9).
 //!
+//! The ten checks of `PLAN.md` Part 5.9 are implemented in the module
+//! [`forms`]. Its documentation names the kind of [`CheckError`] of each.
+//!
 //! A parameter is an entry of `spec/params.toml` with a value, with
 //! `value_missing = true` or with `formula_only = true`. A rule file may
 //! refer to all three kinds.
@@ -42,23 +45,28 @@ pub const CITING_FILES: [&str; 2] = ["tests.md", "first-playable.md"];
 /// The file of `spec/` that holds the questions for the owner.
 pub const QUESTIONS_FILE: &str = "questions.md";
 
-/// The ten level-2 headings of a rule file, in their order
+/// The file of `spec/` that holds the table of chosen words.
+pub const GLOSSARY_FILE: &str = "glossary.md";
+
+/// The twelve level-2 headings of a rule file, in their order
 /// (`PLAN.md` Part 5.2, `spec/README.md` section 2).
-pub const SECTIONS: [&str; 10] = [
+pub const SECTIONS: [&str; 12] = [
     "1. Header",
     "2. Function",
-    "3. State",
-    "4. Rules",
-    "5. Parameters",
-    "6. Commands and events",
-    "7. Interactions",
-    "8. Tests",
-    "9. Questions for the owner",
-    "10. Change history",
+    "3. Coverage of the GDD",
+    "4. State",
+    "5. Rules",
+    "6. Parameters",
+    "7. Commands and events",
+    "8. Interactions",
+    "9. Tests",
+    "10. Questions for the owner",
+    "11. Choices of the specification",
+    "12. Change history",
 ];
 
 /// Position of the section "Rules" in [`SECTIONS`].
-const RULES_SECTION: usize = 3;
+const RULES_SECTION: usize = 4;
 
 /// The five lines of the header of a rule file.
 const HEADER_KEYS: [&str; 5] = ["Systems", "GDD sections", "Needs", "Status", "Version"];
@@ -147,7 +155,7 @@ const ENTRY_KEYS: &[&str] = &[
 ];
 
 /// The marker that starts a parameter reference in a rule file.
-const PARAM_MARKER: &str = "param:";
+pub(crate) const PARAM_MARKER: &str = "param:";
 
 /// What an entry of `params.toml` holds in place of a number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -266,7 +274,7 @@ pub enum CheckError {
         file: String,
         line: usize,
     },
-    /// A rule file lacks one of the ten sections.
+    /// A rule file lacks one of the twelve sections.
     MissingSection {
         file: String,
         section: String,
@@ -302,6 +310,80 @@ pub enum CheckError {
     /// `spec/README.md` section 5.
     InvalidParameter {
         id: String,
+        message: String,
+    },
+    /// `PLAN.md` Part 5.9, check 2: a rule that no row of the coverage
+    /// table cites, or a row that cites no rule and carries no mark.
+    Coverage {
+        file: String,
+        line: usize,
+        message: String,
+    },
+    /// Part 5.9, check 3: an active rule that no test case of section 9 names.
+    RuleWithoutTest {
+        id: String,
+        file: String,
+        line: usize,
+    },
+    /// Part 5.9, check 4: section 6 and the rules of the file do not name
+    /// the same parameters.
+    ParameterList {
+        file: String,
+        line: usize,
+        message: String,
+    },
+    /// Part 5.9, check 5: a value of section 4 without the mark
+    /// "reversible" or "ledger".
+    StateWithoutKind {
+        file: String,
+        line: usize,
+        name: String,
+        found: String,
+    },
+    /// Part 5.9, check 6: an interaction that cites a rule that does not
+    /// exist, or that the other file does not list.
+    Interaction {
+        file: String,
+        line: usize,
+        message: String,
+    },
+    /// Part 5.9, check 7, first half: a rule contains a word that leaves
+    /// a reading open.
+    OpenWording {
+        id: String,
+        file: String,
+        line: usize,
+        word: String,
+    },
+    /// Part 5.9, check 7, second half: a rule contains a word that the
+    /// glossary lists as replaced.
+    ReplacedWord {
+        id: String,
+        file: String,
+        line: usize,
+        word: String,
+        chosen: String,
+    },
+    /// Part 5.9, check 8: a number stands in a rule outside a parameter
+    /// reference.
+    NumberInRule {
+        id: String,
+        file: String,
+        line: usize,
+        number: String,
+    },
+    /// Part 5.9, check 9: an expected number marked "computed" differs
+    /// from the output of the calculation script, or the script gave none.
+    ComputedNumber {
+        file: String,
+        line: usize,
+        message: String,
+    },
+    /// Part 5.9, check 10: a reviewed or accepted file has an open question.
+    OpenQuestion {
+        file: String,
+        line: usize,
+        question: String,
         message: String,
     },
 }
@@ -379,6 +461,41 @@ impl fmt::Display for CheckError {
             CheckError::InvalidParameter { id, message } => {
                 write!(f, "params.toml: [{id}]: {message}")
             }
+            CheckError::Coverage { file, line, message } => {
+                write!(f, "{file}:{line}: coverage of the GDD: {message}")
+            }
+            CheckError::RuleWithoutTest { id, file, line } => write!(
+                f,
+                "{file}:{line}: rule {id} is named by no test case of the section \"9. Tests\""
+            ),
+            CheckError::ParameterList { file, line, message } => {
+                write!(f, "{file}:{line}: parameters: {message}")
+            }
+            CheckError::StateWithoutKind { file, line, name, found } => write!(
+                f,
+                "{file}:{line}: the state value `{name}` has the kind \"{found}\"; it must be reversible or ledger"
+            ),
+            CheckError::Interaction { file, line, message } => {
+                write!(f, "{file}:{line}: interaction: {message}")
+            }
+            CheckError::OpenWording { id, file, line, word } => write!(
+                f,
+                "{file}:{line}: rule {id} contains \"{word}\", which leaves a reading open"
+            ),
+            CheckError::ReplacedWord { id, file, line, word, chosen } => write!(
+                f,
+                "{file}:{line}: rule {id} contains \"{word}\"; the glossary chose \"{chosen}\""
+            ),
+            CheckError::NumberInRule { id, file, line, number } => write!(
+                f,
+                "{file}:{line}: rule {id} contains the number {number} outside a parameter reference"
+            ),
+            CheckError::ComputedNumber { file, line, message } => {
+                write!(f, "{file}:{line}: computed number: {message}")
+            }
+            CheckError::OpenQuestion { file, line, question, message } => {
+                write!(f, "{file}:{line}: question {question}: {message}")
+            }
         }
     }
 }
@@ -398,7 +515,7 @@ pub struct Index {
 /// Splits a text of the form `<letters>-<letter><letters or digits>.<digits>`
 /// into the system identifier and the number. Returns `None` for any other
 /// text. The number may have any count of digits.
-fn identifier_parts(text: &str) -> Option<(&str, &str)> {
+pub(crate) fn identifier_parts(text: &str) -> Option<(&str, &str)> {
     let (system, number) = text.split_once('.')?;
     let (group, name) = system.split_once('-')?;
     let well_formed = !group.is_empty()
@@ -428,7 +545,7 @@ pub fn is_known_system(system: &str) -> bool {
 /// Returns every text in `line` that has the form of a rule identifier,
 /// with any count of digits. The text must not touch a letter, a digit or
 /// a hyphen on either side.
-fn rule_citations(line: &str) -> Vec<String> {
+pub(crate) fn rule_citations(line: &str) -> Vec<String> {
     let bytes = line.as_bytes();
     let mut found = Vec::new();
     let mut i = 0;
@@ -507,6 +624,34 @@ pub fn question_identifiers(questions_md: &str) -> BTreeSet<String> {
                     found.insert(id.trim().to_string());
                 }
             }
+        }
+    }
+    found
+}
+
+/// Returns the status of every question of `questions.md`: the text of the
+/// line `- Status:` that follows the heading of the question. A question
+/// without such a line has the status "" (empty).
+pub fn question_statuses(questions_md: &str) -> BTreeMap<String, String> {
+    let mut found = BTreeMap::new();
+    let mut fence = None;
+    let mut current: Option<String> = None;
+    for line in questions_md.lines() {
+        if fence_step(&mut fence, line) {
+            continue;
+        }
+        if let Some((level, title)) = heading(line) {
+            current = None;
+            if level == 3 {
+                if let Some((id, _)) = title.split_once(':') {
+                    if id.starts_with("Q-") {
+                        found.insert(id.trim().to_string(), String::new());
+                        current = Some(id.trim().to_string());
+                    }
+                }
+            }
+        } else if let (Some(id), Some(status)) = (&current, line.trim().strip_prefix("- Status:")) {
+            found.insert(id.clone(), status.trim().to_string());
         }
     }
     found
@@ -832,7 +977,7 @@ fn check_entry(id: &str, table: &toml::Table, context: &EntryContext, errors: &m
 /// the text `param:` followed directly by the identifier. The identifier
 /// ends at the first character that is not a small letter, a digit, an
 /// underscore or a dot; dots at its end are not part of it.
-fn parameter_references(line: &str) -> Vec<String> {
+pub(crate) fn parameter_references(line: &str) -> Vec<String> {
     let mut found = Vec::new();
     let mut rest = line;
     while let Some(position) = rest.find(PARAM_MARKER) {
@@ -847,7 +992,7 @@ fn parameter_references(line: &str) -> Vec<String> {
 }
 
 /// Returns the level and the text of a Markdown heading line, or `None`.
-fn heading(line: &str) -> Option<(usize, &str)> {
+pub(crate) fn heading(line: &str) -> Option<(usize, &str)> {
     let level = line.bytes().take_while(|b| *b == b'#').count();
     if level == 0 || level > 6 {
         return None;
@@ -860,7 +1005,7 @@ fn heading(line: &str) -> Option<(usize, &str)> {
 }
 
 /// The open fenced code block: its character and the length of its fence.
-type Fence = Option<(char, usize)>;
+pub(crate) type Fence = Option<(char, usize)>;
 
 /// Follows the fenced code blocks of a Markdown text. Call it once per
 /// line, in order. Returns true if the line is a fence line or stands
@@ -870,7 +1015,7 @@ type Fence = Option<(char, usize)>;
 /// three or more tildes. It closes with a line that holds only the same
 /// character, at least as many times as the opening line. A shorter fence
 /// or a fence of the other character inside the block is text of the block.
-fn fence_step(fence: &mut Fence, line: &str) -> bool {
+pub(crate) fn fence_step(fence: &mut Fence, line: &str) -> bool {
     let trimmed = line.trim();
     let marker = trimmed.chars().next().filter(|c| *c == '`' || *c == '~');
     let length = marker.map_or(0, |c| trimmed.chars().take_while(|x| *x == c).count());
@@ -903,6 +1048,8 @@ struct Scan {
     rules: Vec<Rule>,
     rule_citations: Vec<Citation>,
     errors: Vec<CheckError>,
+    /// What the checks of [`forms`] need of each rule file.
+    files: Vec<forms::RuleFile>,
 }
 
 impl Scan {
@@ -1016,6 +1163,7 @@ fn scan_rule_file(
     // Inside the section "Rules": text was found that belongs to no rule.
     let mut loose_text_reported = false;
     let mut fence: Fence = None;
+    let mut data = forms::RuleFile::new(name);
 
     for (index, raw) in text.lines().enumerate() {
         let line_number = index + 1;
@@ -1038,7 +1186,7 @@ fn scan_rule_file(
                     None => {
                         scan.errors.push(malformed(
                             line_number,
-                            format!("the heading `## {title}` is not one of the ten section headings of a rule file"),
+                            format!("the heading `## {title}` is not one of the twelve section headings of a rule file"),
                         ));
                         section = None;
                     }
@@ -1109,6 +1257,7 @@ fn scan_rule_file(
         if found_heading.is_none() && !trimmed.is_empty() {
             if section == Some(0) {
                 check_header_line(name, line_number, trimmed, &mut seen_header_keys, &mut scan.errors);
+                data.read_header_line(trimmed);
             }
             if in_rules {
                 match open.as_mut() {
@@ -1120,8 +1269,11 @@ fn scan_rule_file(
                             stored.origin = value.trim().to_string();
                         } else if let Some(value) = trimmed.strip_prefix("Withdrawn by:") {
                             stored.withdrawn_by = value.trim().to_string();
+                        } else if let Some(value) = trimmed.strip_prefix("Question:") {
+                            data.rule_questions.push((rule.position, line_number, value.trim().to_string()));
                         } else {
                             rule.has_statement = true;
+                            data.statements.push((rule.position, line_number, trimmed.to_string()));
                         }
                     }
                     None if !loose_text_reported => {
@@ -1142,8 +1294,15 @@ fn scan_rule_file(
         if let Some(rule) = &open {
             scan.rules[rule.position].params.extend(params);
         }
+        if let Some(position) = section {
+            if !matches!(found_heading, Some((level, _)) if level <= 2) {
+                data.sections[position].push((line_number, line.to_string()));
+            }
+        }
     }
     close_rule(open.take(), scan);
+    data.seen_sections = seen_sections;
+    scan.files.push(data);
 
     for (position, seen) in seen_sections.iter().enumerate() {
         if !seen {
@@ -1239,6 +1398,23 @@ pub fn build_index(
     params_toml: &str,
     gdd: &str,
 ) -> Result<Index, Vec<CheckError>> {
+    build_index_with(files, params_toml, gdd, &BTreeMap::new())
+}
+
+/// The output of the calculation scripts, by file code (`F1` for
+/// `F1-numbers-time-jobs.md`): the text a script printed, or the reason
+/// why it gave no output. A file code without an entry has no script.
+pub type CalcOutputs = BTreeMap<String, Result<String, String>>;
+
+/// As [`build_index`], with the output of the calculation scripts
+/// (`PLAN.md` Part 5.9, check 9). `glossary.md` among `files` gives the
+/// replaced words of check 7.
+pub fn build_index_with(
+    files: &[(String, String)],
+    params_toml: &str,
+    gdd: &str,
+    calc: &CalcOutputs,
+) -> Result<Index, Vec<CheckError>> {
     let mut scan = Scan::default();
     let params_table = match parse_params(params_toml) {
         Ok(table) => table,
@@ -1253,11 +1429,16 @@ pub fn build_index(
         .filter_map(|(path, table)| Some((path.clone(), parameter_kind(table)?)))
         .collect();
     let sections = gdd_sections(gdd);
-    let questions = files
+    let questions_text = files
         .iter()
         .find(|(name, _)| name == QUESTIONS_FILE)
-        .map(|(_, text)| question_identifiers(text))
-        .unwrap_or_default();
+        .map_or("", |(_, text)| text.as_str());
+    let questions = question_identifiers(questions_text);
+    let question_statuses = question_statuses(questions_text);
+    let glossary = files
+        .iter()
+        .find(|(name, _)| name == GLOSSARY_FILE)
+        .map_or("", |(_, text)| text.as_str());
 
     let mut sorted: Vec<&(String, String)> =
         files.iter().filter(|(name, _)| name.ends_with(".md")).collect();
@@ -1280,6 +1461,7 @@ pub fn build_index(
         mut rules,
         rule_citations,
         mut errors,
+        files: rule_file_data,
     } = scan;
 
     let mut first_seen: BTreeMap<&str, &Rule> = BTreeMap::new();
@@ -1330,6 +1512,18 @@ pub fn build_index(
             check_entry(path, table, &context, &mut errors);
         }
     }
+
+    forms::check_rule_files(
+        &rule_file_data,
+        &rules,
+        &forms::Context {
+            parameters: &parameters,
+            question_statuses: &question_statuses,
+            words: &forms::glossary_words(glossary),
+            calc,
+        },
+        &mut errors,
+    );
 
     if !errors.is_empty() {
         return Err(errors);
@@ -1448,7 +1642,31 @@ fn read_or_empty(path: &Path) -> Result<String, RunError> {
     }
 }
 
-/// Reads `<dir>/*.md`, `<dir>/params.toml` and `<dir>/../GDD.md`, and
+/// The program that runs the calculation scripts. The environment variable
+/// `SPEC_INDEX_PYTHON` names another one.
+const PYTHON: &str = "python3";
+
+/// Runs `python3 <script> <params.toml>` and returns what the script
+/// printed. The script needs no network: it may import only the standard
+/// library of Python. An exit code other than 0, or a program that cannot
+/// be started, gives the reason as the error.
+fn run_calc_script(script: &Path, params: &Path) -> Result<String, String> {
+    let python = std::env::var("SPEC_INDEX_PYTHON").unwrap_or_else(|_| PYTHON.to_string());
+    let output = std::process::Command::new(&python)
+        .arg(script)
+        .arg(params)
+        .output()
+        .map_err(|e| format!("cannot start `{python}`: {e}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let last = stderr.lines().last().unwrap_or("no message");
+        return Err(format!("{} ended with {}: {last}", script.display(), output.status));
+    }
+    String::from_utf8(output.stdout).map_err(|_| format!("{} printed text that is not UTF-8", script.display()))
+}
+
+/// Reads `<dir>/*.md`, `<dir>/params.toml` and `<dir>/../GDD.md`, runs
+/// each `<dir>/calc/<file code>.py` that belongs to a rule file, and
 /// writes `<dir>/index.md`. A missing `params.toml` is treated as a file
 /// without parameters. A missing `GDD.md` is treated as a file without
 /// sections, so every citation of a GDD section then fails.
@@ -1471,7 +1689,20 @@ pub fn run(dir: &Path) -> Result<Summary, RunError> {
     let params = read_or_empty(&dir.join("params.toml"))?;
     let gdd = read_or_empty(&dir.join("..").join("GDD.md"))?;
 
-    let index = build_index(&files, &params, &gdd).map_err(RunError::Checks)?;
+    // PLAN.md Part 5.9, check 9: run the calculation script of each rule file.
+    let mut calc = CalcOutputs::new();
+    for (name, _) in &files {
+        if NON_RULE_FILES.contains(&name.as_str()) {
+            continue;
+        }
+        let code = forms::file_code(name);
+        let script = dir.join("calc").join(format!("{code}.py"));
+        if script.is_file() {
+            calc.insert(code.to_string(), run_calc_script(&script, &dir.join("params.toml")));
+        }
+    }
+
+    let index = build_index_with(&files, &params, &gdd, &calc).map_err(RunError::Checks)?;
     let index_path = dir.join("index.md");
     fs::write(&index_path, &index.text)
         .map_err(|e| RunError::Io(format!("cannot write {}: {e}", index_path.display())))?;
@@ -1482,5 +1713,10 @@ pub fn run(dir: &Path) -> Result<Summary, RunError> {
     })
 }
 
+pub mod forms;
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod forms_tests;

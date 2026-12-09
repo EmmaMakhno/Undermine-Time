@@ -2,7 +2,7 @@
 name = "spec-index"
 version = "0.1.0"
 edition = "2021"
-description = "Reads spec/*.md and spec/params.toml, checks rule identifiers and parameter references, and writes spec/index.md"
+description = "Reads spec/*.md and spec/params.toml, checks the form of every rule file (PLAN.md Part 5.3 and 5.9), and writes spec/index.md"
 publish = false
 
 [dependencies]
