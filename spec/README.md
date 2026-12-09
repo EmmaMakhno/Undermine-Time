@@ -626,6 +626,8 @@ Which cases a file needs (`PLAN.md` Part 5.2, section 9):
 2. For each limit that a rule states, three cases: at the limit, one step below it, and one step above it. A step is the smallest difference the value can have.
 3. One case for every number that the GDD states as a result of a rule of the file (GDD §19.7), with the source `GDD`.
 
+**A probe and a test parameter file.** Section 9 of `F1-numbers-time-jobs.md` and the glossary define two things that a case of any rule file can use. A probe is a rule that exists only in a test; it does what the line `Start:` of its case states, in the step that the case names. A test parameter file is a copy of `params.toml` in which the entries that the case names have the values that the case states. A case whose rules cite an entry without a value names a test parameter file, because the build with `params.toml` fails for such an entry (F-FIX.022). A case that needs a rule of a rule file that does not exist yet says so, names that file, and states that the test in code is written when the file exists.
+
 The tool checks point 1 by the line `Rules:` (section 7, case 17), the form of a case (case 10) and the computed numbers (case 24). The review of step b checks points 2 and 3, and the review of step c checks whether a wrong program could pass a case.
 
 ### 10.7 Section 10, "Questions for the owner"
@@ -695,7 +697,7 @@ Each condition below has one rule that meets it and one that fails it. The rules
 - Meets it: "In the tick step of gate movement, a gate whose `gate.state` is opening raises `gate.open_ticks` by 1."
 - Fails it: "A gate that is opening raises `gate.open_ticks` by 1, and units that stand in the gate are moved out of it." The second effect is a rule of its own, with its own test.
 
-**2. Complete condition.** The rule states when it applies: the state that must hold, and the step of the tick in which the rule is evaluated. File `F1` lists the steps of a tick in their fixed order, each step as a rule; a rule of a later file cites the rule of its step.
+**2. Complete condition.** The rule states when it applies: the state that must hold, and the step of the tick in which the rule is evaluated. File `F1` lists the steps of a tick in their fixed order, each step as a rule; a rule of a later file cites the rule of its step. A step enters the list only as a new rule of file `F1`, and that rule names the step directly before it and the step directly after it. A session of another file that needs a step which the list lacks does not add it: it records the missing step as a line in `STATUS.md` under "Defects outside tasks", and file `F1` is changed by the change procedure of `CLAUDE.md`.
 
 - Meets it: "In the tick step of gate movement, a gate whose `gate.state` is opening and whose `gate.open_ticks` equals param:gate.open.time, converted to ticks, sets `gate.state` to open."
 - Fails it: "A gate becomes open when it has finished opening." The rule names no step of the tick, and "finished" is no state value.
@@ -983,7 +985,7 @@ The script prints six lines, the first of which is `case 1: height_advantage = 5
 
 ## 13. The five steps of a rule file
 
-Every rule file passes through five steps (`PLAN.md` Part 5.7). Each step is one task and one session. A session of step b, c or e starts without the conversation, the notes and the result section of an earlier step; it has the repository and what its task file lists. Steps b and c run at the same time.
+Every rule file passes through five steps (`PLAN.md` Part 5.7). Each step is one task and one session. A session of step b, c or e starts without the conversation, the notes and the result section of an earlier step; it has the repository and what its task file lists. Steps b and c run at the same time. Two sessions that run at the same time do not write the same file: each of the two writes its report and the result section of its own task file, and nothing else. The session of step d then writes both counts into `STATUS.md` and commits both reports (`docs/decisions/2026-12-09-pipeline.md`, item 6). A session of step b or c that runs alone writes its own line in `STATUS.md` and commits its report.
 
 | Step | Task code | Reads | Produces |
 |---|---|---|---|
@@ -1014,8 +1016,19 @@ Every rule file passes through five steps (`PLAN.md` Part 5.7). Each step is one
 15. Add every term that the file uses and the glossary lacks to `glossary.md`, in the same commit.
 16. Write section 12, "Change history", and section 2, "Function".
 17. Run the tool (section 7) until it reports no error. Never change a check of the tool to make the file pass.
-18. Read the file once from the first line to the last against the nine conditions of section 11, with one question per rule: could two sessions program this rule differently?
+18. Read the file once from the first line to the last against the nine conditions of section 11, with one question per rule: could two sessions program this rule differently? Then make the eight checks that follow this list, each over the whole file, and correct what they find.
 19. Commit the file, the script, `questions.md`, `index.md` and the other changed files together.
+
+**The eight checks of point 18.** Task `PP1-19` added them from the 55 differences that steps b and c found in version 1 of file `F1` (`docs/measurements/PP1-19.md`). Each check prevents one kind of defect of which that file had more than 2; the count stands in brackets. The rules of `F1` that a check names are examples of the defect and of its correction.
+
+1. **A case that no rule states (10).** Write for every rule the line that step c writes: the inputs it reads, the state values it changes, the step of the tick. A cell that cannot be filled is a defect. For every condition of a rule, name the rule that holds when the condition is false. For every value that a rule says is "set", state who sets it and to which value. For everything that reaches the system from outside a step of the tick (a command, a message, a restored snapshot), state the moment at which it is received. For every parameter that the file cites, check four things: whether the build reads it as a whole number, as a fixed-point number or as a percentage (F-FIX.009, F-FIX.010, F-FIX.021); which values it may have; what the build does for a value outside them; and what the build does while the entry has no value (F-FIX.022).
+2. **An order that is not fixed (4).** F-TICK.023 orders the rules of one step, and F-TICK.010 the rules of one command. Where a rule of the file states another order for the same things, state in both rules which of the two holds. For every list that a rule builds or reads in order, state the order by values of the entries (a row number, a column number, an identifier) and never by the division of the work (regions, jobs, threads). For a rule that is evaluated directly after a named rule, state its place in a tick in which the named rule is not evaluated.
+3. **A rounding or a limiting that is not stated (4).** For every formula with more than one operation, state after which operation the value is rounded. Limiting holds after each single operation (F-FIX.018). For every operand, state whether it is a whole number, a fixed-point number or the exact decimal text of a parameter, and cite the rule that converts one into the other (F-FIX.020, F-TICK.003, F-TICK.004). A quantity formed from parameters alone and a quantity that reads a state value are converted by different parts of those rules; state which part holds.
+4. **A stored value that is not listed (3).** Search the rules for everything that is kept from one tick to the next: what a rule "stores", "keeps" or "holds", and what "waits" or "is due". Each is a state value of section 4 with its mark, or the rule names the rule file that lists it. For each, state what a rewind does to it. Where the other file does not exist yet, the rule names it, and the session of that file adds the row of section 8 to both files.
+5. **A rule with more than one behaviour, or with none (5).** Count the effects of every rule; each effect beyond the first is a rule of its own with its own case. A sentence that states how a rule file is written states no behaviour of the game, and no case can fail when it is removed: it belongs in this file. Remove it from the rule and record it as a line in `STATUS.md` under "Defects outside tasks".
+6. **A term that the glossary lacks or defines differently (4).** After the rules and the cases are written, list every term that they use for a concept of the game or of the specification. Each has a glossary entry. Read the definition of each entry beside the rule that states the thing: the two state the same, and where the GDD and the rule differ, a question records the difference.
+7. **A test that a wrong program passes (9).** For every case, write one wrong program that obeys every other rule of the file, and name the line `Expected:` that fails for it. A rule that states several results (one for each sign, each branch, each equal case) has one line for each. Inputs are given in an order that is neither the expected order nor its reverse. A value that a program could hold in a narrower type has one input above the range of that type. Every limit has its three cases, and every number that the GDD states as a result has its line, in each precision in which the GDD states it (section 10.6, points 2 and 3).
+8. **A test that cannot be written from the file (9).** For every case, everything that the lines `Start:` and `Action:` name is a state value that a section 4 lists, a command of a section 7, an entry of a test parameter file, or a probe (section 10.6). Every name of a line `Expected:` is a state value or a count that a probe makes; a rejection is observed as an unchanged state value. Every starting value is a value that the number format holds. A reference value that the simulation cannot compute has its method in the case. A case that needs a rule file that does not exist yet says so (section 10.6).
 
 ### 13.2 Step b: review against the GDD
 
@@ -1035,7 +1048,7 @@ The session does not open the file before point 3.
    9. A limit of a rule without its three cases (section 10.6, point 2).
 4. Write an own calculation script for the numbers marked `computed`, from the rules of the file and `params.toml`, without reading `calc/<file code>.py`. Write it in the scratch directory of the session, outside the repository; it is not committed. Compare its output with the numbers of the file.
 5. Run the tool, and try each form of the file that looks unusual on a copy outside the repository.
-6. End the report with the count of differences, and write the count into `STATUS.md`.
+6. End the report with the count of differences, and write the count into `STATUS.md`, unless step c runs at the same time (section 13, first paragraph).
 
 ### 13.3 Step c: read as the programmer
 
@@ -1051,7 +1064,7 @@ The session does not read `GDD.md`.
    4. A test case that a wrong program could pass, with the wrong program in one sentence.
    5. A rule whose test in code the session could not write from the file alone, with what is missing.
    6. A term or a state value that the session had to guess.
-5. End the report with the count of differences, and write the count into `STATUS.md`.
+5. End the report with the count of differences, and write the count into `STATUS.md`, unless step b runs at the same time (section 13, first paragraph).
 
 ### 13.4 Step d: correct
 
@@ -1062,18 +1075,26 @@ The session does not read `GDD.md`.
 5. Enter the owner's answers: set the status of the question, correct the rules if the owner chose another option, remove the `Question:` lines and the text in brackets of section 10 (section 10.7).
 6. Keep every rule identifier. A rule that is removed before the file is accepted is deleted, and its number is not used again. A rule that is split keeps its identifier for the first part (section 3).
 7. Run the calculation script again and copy changed numbers into the cases. Never change an expected number by hand to make it agree.
-8. Raise the version of the header, add a line to the change history, run the tool until it reports no error, and commit.
+8. Treat every rule and every case that a correction changed or added as new: read it against the nine conditions of section 11, make the eight checks of section 13.1, point 18, for it, and give every detail that it adds to its origin a row of section 11 of the file or a question.
+9. For every sentence that a correction changed or added, search the file, the glossary and the questions of the file for every rule, case, row of section 11 and entry that names the same rule identifier, state value, parameter or defined term. Read each against the new sentence. Two of them state different things: correct one. An existing case no longer builds, or no longer tests what it tested: correct the case.
+10. Where a correction takes a case out of the condition of a rule, name the rule that now holds for that case. Where a correction repeats an order or a definition of another rule, cite that rule, or repeat every statement of it.
+11. Read the diff of the rule file and of the script from the first hunk to the last. Every hunk belongs to a difference of the reports.
+12. Raise the version of the header, add a line to the change history, run the tool until it reports no error, and commit.
+
+A correction that needs a file outside the write list of the task is not made. The session records it as a line in `STATUS.md` under "Defects outside tasks" and states this in the disposition.
+
+Points 8 to 11 were added by task `PP1-19`. In file `F1` the corrections of step d closed all 55 differences and introduced 5 new ones; the correction that followed the closing review introduced 3 more (`docs/measurements/PP1-19.md`, question 3). A correction task that follows a closing review obeys the same twelve points.
 
 ### 13.5 Step e: closing review
 
 1. Read `spec/README.md` completely, the task file, both reports with their dispositions, the corrected file and its GDD sections.
 2. For every difference of both reports: is it closed? A difference marked "corrected" is closed if the corrected file no longer has it. A difference marked "not a defect" is closed if its reason cites the GDD or an owner decision and the citation states what the reason says.
-3. Read every rule that step d changed or added against the nine conditions of section 11.
+3. Read every rule that step d changed or added against the nine conditions of section 11. The diff of the commit of step d shows them; assign every hunk of that diff to a difference of the reports. For every changed sentence, read the other rules and cases of the file that name the same rule identifier, state value, parameter or defined term.
 4. Read the whole file once more against its GDD sections, for anything that the corrections broke: a coverage row that lost its rule, a test that no longer fits its rule, a parameter that is no longer cited.
 5. Run the tool and the calculation script.
 6. Write the report (section 13.6). It lists every difference of the two reports with "closed" or "open", and every new difference.
 7. If no difference is open: set the status of the header to "reviewed", raise the version, add a line to the change history, and write the page `docs/acceptance/<file code>.md` in ordinary words: what the system does in a match, the answers the owner gave, the questions that are not answered with their recommended options, the provisional numbers the file proposes, and the choices of the specification. Do not set the status "accepted".
-8. If a difference is open: leave the status "draft", set the task to "split", and write two task files: a correction and a second closing review.
+8. If a difference is open: leave the status "draft", set the task to "split", and write two task files: a correction and a second closing review. `docs/tasks/PP1-01f.md` and `docs/tasks/PP1-01g.md`, down to the heading "Result", show their form. Do not open the task file of step d to find the form: its result section is a note of the step that this session reviews.
 9. Write the count of open differences into `STATUS.md`.
 
 ### 13.6 Form of a review report
