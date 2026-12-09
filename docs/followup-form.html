@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undermine Time: follow-up questions</title>
+<meta name="claude:search" content="A one-column follow-up form of rule questions about a game in development, grouped by game area. Each card repeats the decision already taken, asks one remaining question, and has the recommended answer preselected with alternatives, an own-answer box and notes; the reader changes only what they disagree with and copies or downloads all answers as text. Light grey cards on a warm grey ground with one blue accent.">
+<style>
+/* A short second form for one designer, answered on a phone or a computer.
+   One card per question left open by the proposed changes to the design document.
+   The recommended answer is preselected; the count shows how many answers were changed.
+   Same look and the same saving code as the first form, with its own storage names. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5e0,#16161a);--ink:light-dark(#17171b,#ecebe8);--mute:light-dark(#55534f,#a9a7a2);--panel:light-dark(#f6f4f1,#202026);--line:light-dark(#cfcac2,#3a3a42);--acc:light-dark(#0b57d0,#8ab4ff);--accbg:light-dark(#e3ecfb,#1d2a44)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#e8e5e0;--ink:#17171b;--mute:#55534f;--panel:#f6f4f1;--line:#cfcac2;--acc:#0b57d0;--accbg:#e3ecfb}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+main{max-width:760px;margin:0 auto;padding:0 max(4vw,12px) 40vh}
+h1{font-size:21px;line-height:1.2;margin:18px 0 4px}
+.lede{color:var(--mute);font-size:14px;margin:0 0 8px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.count{font-weight:600;font-size:15px}
+.rvc{font-size:13px;color:var(--mute);white-space:nowrap}
+.meter{height:6px;border-radius:3px;background:var(--line);margin:6px 0 0;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);width:0}
+button.b{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+#status{font-size:12px;color:var(--mute);margin-top:4px;min-height:1.2em}
+nav.toc{font-size:13px;margin:8px 0 0;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+nav.toc a{color:var(--acc);text-decoration:none;white-space:nowrap}
+h2{font-size:17px;margin:28px 0 6px;scroll-margin-top:var(--barh,140px)}
+.card{background:var(--panel);border-radius:12px;padding:12px 12px 10px;margin:10px 0;border:1.5px solid transparent;scroll-margin-top:var(--barh,140px)}
+.card.rv{border-color:var(--line)}
+.card.chg{border-color:var(--acc)}
+.qid{font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.02em;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.src{font-size:11.5px;color:var(--mute);margin:2px 0 0}
+.qt{font-weight:600;font-size:16.5px;margin:4px 0 8px;line-height:1.35}
+.bg{background:var(--bg);border-left:3px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0 8px;font-size:14px}
+.bg p{margin:4px 0}
+.bgh{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.ask{font-size:15px;margin:6px 0 10px}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;position:relative}
+label.o:has(input:checked),label.o.on{border-color:var(--acc);background:var(--accbg)}
+label.o input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0}
+.l{flex:none;width:26px;height:26px;border-radius:13px;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+label.o:has(input:checked) .l,label.o.on .l{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+.ot{font-weight:500;font-size:15px;line-height:1.35}
+.od{color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:2px}
+.chip{display:inline-block;font-size:11px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 6px;margin-left:6px;vertical-align:1px}
+textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;resize:vertical;min-height:2.6em}
+.notelab{font-size:12px;color:var(--mute);margin-top:8px}
+.saved{font-weight:500;white-space:nowrap}
+.hide{display:none}
+.foot{font-size:13px;color:var(--mute);margin-top:24px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Saving: a red bar when this window cannot keep answers, a "Saved" mark beside the count, a paste-back box, a reminder to copy. */
+body{padding-top:var(--wh,0px)}
+.bar{top:var(--wh,0px)}
+.nosave{position:fixed;top:0;left:0;right:0;z-index:50;background:#b00020;color:#fff;font-weight:600;font-size:15px;line-height:1.35;padding:10px max(4vw,12px);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cnt{margin-right:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.sv{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.sv.warn{color:light-dark(#8a4b00,#ffb860)}
+.sv.bad{color:#fff;background:#b00020;padding:1px 8px;border-radius:6px}
+.restore{background:var(--panel);border-radius:12px;padding:8px 12px;margin:10px 0 0;font-size:14px}
+.restore summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.restore p{margin:4px 0;color:var(--mute)}
+.restore .row{margin-top:8px}
+#pastemsg{font-size:13px;margin-top:4px;min-height:1.2em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;width:min(520px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:14px}
+.toast[hidden],.nosave[hidden]{display:none}
+.toast span{flex:1 1 200px}
+.toast button.b{border-color:var(--bg);color:var(--bg)}
+</style>
+</head>
+<body>
+<div class="nosave" id="nosave" role="alert" hidden>This window cannot save your answers. Open the file in your own browser, or press 'Copy my answers' often.</div>
+<main>
+<h1>Undermine Time: follow-up questions</h1>
+<p class="lede">Your answers to the first form were turned into exact changes to the design document. Most of them are clear. The cards below hold every point that is still open, and one card that asks whether the changes may be made. Each card repeats what you answered, asks one question, and has the recommended answer (A) already selected. Read each card and change only what you disagree with; leave the rest as it is. Write your own answer under "Other", or add a note.</p>
+<p class="lede">The count at the top shows how many answers you changed from the recommended one. A card counts as reviewed once you scroll past it or touch it; "Next unreviewed" takes you to the first card you have not reviewed. Answers are saved as you go. Press "Copy my answers" from time to time and keep the text; "Paste answers back" restores it. When you are done, press "Copy my answers" or "Download answers" and send the text.</p>
+<div class="bar" id="bar">
+<div class="row"><span class="cnt"><span class="count" id="count"></span><span class="rvc" id="rvc"></span><span class="sv" id="saved" aria-live="polite"></span></span><button class="b" id="next" type="button">Next unreviewed</button></div>
+<div class="row" style="margin-top:6px"><button class="b" id="copy" type="button">Copy my answers</button><button class="b" id="dl" type="button">Download answers</button></div>
+<div class="meter"><i id="meter"></i></div>
+<div id="status" aria-live="polite"></div>
+</div>
+<details class="restore" id="restore"><summary>Paste answers back</summary>
+<p>Paste the whole text that "Copy my answers" gave you, then press "Restore these answers". Every answer on this page is replaced by the pasted ones.</p>
+<textarea id="pastebox" rows="4" placeholder="Paste the copied answers here" aria-label="Copied answers to restore"></textarea>
+<div class="row"><button class="b" id="pastego" type="button">Restore these answers</button><button class="b hide" id="undo" type="button">Undo the restore</button></div>
+<div id="pastemsg" aria-live="polite"></div>
+</details>
+<nav class="toc" id="toc"></nav>
+<div id="list"></div>
+<p class="foot">This page works without a network connection. Answers are kept in this browser's storage, in this tab, and in the page address, apart from the answers of the first form. Only the copied text is safe from a cleared browser.</p>
+</main>
+<div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button class="b" id="toastcopy" type="button">Copy my answers</button><button class="b" id="toastx" type="button">Close</button></div>
+<script>
+"use strict";
+{
+/* Each item: code, ans = the owner's decision as read, sec = sections of the design document, qs = its open questions.
+   Each question: t = title, q = the question, o = options [answer, effect in a match]; o[0] is the recommended reading.
+   A question may carry its own ans, which then replaces the item's. */
+const AREAS=[
+{a:"Approval",items:[
+{code:"Approval",ans:"",sec:"the whole proposal",approve:true,qs:[
+{t:"Do you approve the changes to the design document?",q:"Every answer you gave in the first form has been written out as an exact change to the design document: 67 points, 38 of them clear and 29 with one more question on this form. The document stays as it is until you approve. Points you want held back can be named by their code (for example TD-05 or MS-02) in the box below; they are then left out and kept open.",
+o:[["Yes: apply every change in the proposal, with my answers on this form","The design document is changed at once, and work on the changed rules can start."],
+["Apply them, but show me the changed sections afterwards","The changes are made, and you get the changed sections to read and correct before work builds on them."],
+["No: I want to read the proposal first","Nothing changes until you have read the proposal; work that depends on these rules waits."]]}]}
+]},
+{a:"Terrain and digging",items:[
+{code:"TD-01",sec:"§6.5",ans:"A structure is held up by the ground under it and under a ring 1 cell wide around it. The top layers of that ground, as many as the structure is tall in levels (its roof), do not count; the structure stands while at least one unbroken column of ground runs down below the roof. A tower whose ground gives way sinks instead of falling, and loses 1/7 of its maximum hit points for each level it sinks.",qs:[
+{t:"Must the dug space reach up to the roof?",q:"Under your rule as written, a dug-out layer that stretches under the whole footprint and ring at any depth below the roof brings the structure down, even with solid ground left between that layer and the roof. Example: under a building 2 levels tall the roof is the top 2 cubes of ground; a layer dug out 5 cubes down, with 3 solid cubes between it and the roof, still brings it down. Is that what you mean?",
+o:[["Yes: a dug layer anywhere below the roof is enough","Simplest to check. An attacker can bring a structure down from a deep tunnel, far below where a defender expects digging."],
+["No: the dug space must reach up to the bottom of the roof","Solid ground left right under the roof keeps the structure standing; an attacker must dig up close beneath it, where it is easier to notice."]]},
+{t:"Tall structures on shallow ground cannot be undermined",q:"Ground goes down to level −7 at most. A structure at least as tall as the ground beneath it is deep has no ground below its roof, so digging can never bring it down. Example: a tower 7 levels tall on ground at level 0 has 7 levels of ground below it, and all of them are its roof. Is that intended?",
+o:[["Yes, intended","The tallest towers are safe from digging. They can still be destroyed by attack and by spy charges."],
+["No: the roof never reaches the bottom; the lowest level of ground always counts as support","Every structure can be undermined; for the tallest towers the attacker must dig out the deepest level, −7."]]},
+{t:"How much does a sinking tower lose?",q:"Does a tower lose 1/7 of its maximum hit points per level it sinks whatever its height, or 1/H for a tower H levels tall, so that sinking by its own height always destroys it? Example: a tower 3 levels tall on level 0 whose ground sinks 2 levels loses 2/7, 29%, and stands with its top at +1.",
+o:[["1/7 per level for every tower","Short towers lose little per level: the 3-level tower of the example keeps 71% of its hit points. A tower whose top reaches the surrounding ground is destroyed either way."],
+["1/H per level for a tower H levels tall","The 3-level tower of the example loses 2/3, 67%, and keeps 33%. Short towers suffer much more for each level; a 7-level tower loses the same as under A."]]}]},
+{code:"TD-03",sec:"§6.5, §18.7",ans:"The five structural states are only shown: a structure works fully until it is destroyed, and its state follows its hit points. Undermining shows nothing until the collapse.",qs:[
+{t:"Where do the structural states change?",q:"Proposed: Stable above 2/3 of maximum hit points, Compromised from 1/3 to 2/3, Critical below 1/3; Collapsing is shown only while the structure falls. Example: a tower with 900 maximum hit points shows cracks (Compromised) below 600 and heavy cracks (Critical) below 300. Are these limits right?",
+o:[["Yes: thirds, as proposed","The look of a structure changes twice, in even steps, before it falls."],
+["Quarters: Compromised below 3/4, Critical below 1/4","Damage shows earlier, and the Critical look warns only in the last quarter, so a Critical structure is close to falling."]]}]},
+{code:"TD-04",sec:"§6.2, §6.3, §12.4",ans:"There is no spoil: dug soil stays soil. When a wall or tower is destroyed, the soil cells where it stood look like rubble and keep a record of its stone and metal. A recycle order returns 63% of that stone and metal, and the cell turns back into plain soil with no change of volume.",qs:[
+{t:"Digging away or building on rubble",q:"What happens to a rubble cell's record of stone and metal when a worker digs it away with an ordinary dig order, or when a building is placed on it?",
+o:[["A dig order moves it as plain soil and the record is lost; a building placed on rubble keeps the record under it, to be recycled once the building is gone","Players choose between clearing fast (dig) and recovering stone slowly (recycle). Building over rubble wastes nothing."],
+["Any order that removes or covers rubble recovers the 63% at once","Clearing rubble always pays; there is no choice between speed and stone."],
+["The record is lost in both cases","Building on rubble throws its stone away, so players recycle before they build."]]},
+{t:"What does a spy charge leave behind?",q:"With no spoil, what becomes of the ground a spy charge blows out? Example: a charge of 27 blast cubes clears a block 3 cells wide, 3 cells deep and 3 levels high, 27 cubes of ground.",
+o:[["The cubes become open space, and their material lands as soil on the open cells around the blast and settles like a pile; stone, ore and crystal in the blast also become soil","No material disappears. A blast leaves a hole with piled soil around it, and blasting through a deposit destroys its resources."],
+["The blown-out material disappears","A blast leaves a clean hole; this is the one case where material is not kept."],
+["As A, but stone, ore and crystal land as loose cubes of their own material that workers can collect","Blasting a deposit does not waste it; workers gather the scattered cubes."]]}]},
+{code:"TD-05",sec:"§3.2, §6.3, §10.5",ans:"A level is 0.618 of a cell wide (the golden scale), so piles slope at about 31.7°. Units walk steps of 1 level, at uphill and downhill speeds based on the golden ratio; a fall of 1 level does no damage; each underground cube dug costs 1 timber.",qs:[
+{t:"Which pair of hill speeds?",q:"Your answer lists four pairs of uphill and downhill speed factors. Which pair applies? Your first line ties the slope to the golden scale, whose uphill factor is 61.8%. Walking speed on flat ground is 2 cells per second.",
+o:[["Golden Reciprocal: uphill 61.8% (1.236 cells per second), downhill 161.8% (3.236 cells per second)","Over equal distances up and down, a unit averages 89.4% of flat speed, 1.789 cells per second. An attack uphill is clearly slower; a charge downhill is fast."],
+["The present pair: uphill 90%, downhill 110%","Hills matter little: over equal distances up and down a unit averages 99% of flat speed."]]},
+{t:"Golden scale or 2:3 scale?",q:"Your first line chooses the golden scale: a level is 0.618 of a cell's width, and a pile slopes at 31.7°. Your note also recommends a 2:3 scale (a level is 0.667 of a cell's width, 33.7°), and its code line uses 0.6667. Which scale?",
+o:[["Golden scale: 0.618, 31.7°","Piles slope close to the 32° at which dry sand comes to rest. The rules count whole cells and levels, so the scale changes only how the world is drawn."],
+["2:3 scale: 0.667, 33.7°","Slopes look slightly steeper. Play is the same, because the rules count whole cells and levels."]]},
+{t:"Which length stays about 1.4 m: the level or the cell?",q:"A level and a cell can no longer both be 1.4 m. If the level stays 1.4 m, figures stay 1.8 m tall and a cell becomes 2.27 m wide. If the cell stays 1.4 m, a level becomes 0.87 m. Which one stays 1.4 m?",
+o:[["The level stays 1.4 m; a cell becomes 2.27 m wide","Figures keep their height. A unit walking 2 cells per second covers 4.5 m per second, a fast run. Gravity in the sluice formula is 7.0 levels per second squared."],
+["The cell stays 1.4 m; a level becomes 0.87 m","Units walk 2.8 m per second, but a single soldier (1.28 levels tall) is only 1.1 m tall, and gravity becomes 11.3 levels per second squared."]]},
+{t:"Falls of 2 levels or more, and jumping down cliffs",q:"A fall of 1 level does no damage. Does a fall of 2 levels or more cost 5% of maximum hit points for every level fallen, the first included? And may a unit choose to jump down a cliff of 2 levels or more, as it may jump from a wall top? Example: today a jump from 10 levels costs 50% of hit points, and a unit dies from 20 levels or more.",
+o:[["Every level counts once a fall is 2 levels or more; units jump only from wall tops, never down cliffs","A fall of 2 levels costs 10%, and the examples stay true. Paths use only steps of 1 level, so a cliff of 2 levels stops an army that has no ramp."],
+["The first level of every fall is free: a fall of L levels costs 5% for each level after the first","A fall of 2 levels costs 5%; a jump from 10 levels costs 45%, and a unit dies only from 21 levels."],
+["Every level counts, and units may jump down cliffs","A cliff stops an army only going up; going down costs 5% of hit points per level."]]},
+{t:"Do the sides of an open trench slide?",q:"Your answer implies that soil not held by timber slides until it slopes no steeper than 1 level per cell. Does that apply to the sides of a pit or trench dug open from the surface? Example: a trench 1 cell wide dug 3 levels deep cannot keep straight sides; its soil slides in until each side slopes 1 level per cell.",
+o:[["Yes for soil sides; sides of stone, ore and crystal never slide","An open trench can be walked down and up in steps of 1 level, so it stops an army only when it is filled with water or lined with walls."],
+["No: sides dug from the surface stand at any steepness","A trench 2 levels deep or more is a cliff and stops an army; trenches become a cheap defence."],
+["Sides stand if held with timber (1 timber per cube dug, as underground); sides without timber slide","A player pays timber for a trench that holds an army back."]]}]}
+]},
+{a:"Water",items:[
+{code:"WA-01",sec:"§6.6, §7.1",ans:"Water depth counts in whole levels and never rises above the level of its source. A building that water covers completely loses 50% of its maximum hit points and stops working.",qs:[
+{t:"Whole cubes of water, or parts of a cube?",q:"Sluices and springs pass water in parts of a cube per second. Is water stored only in whole cubes, with the flow counted until a whole cube has built up and then moved, or may a cell hold part of a cube while only full cubes count for effects? Example: a sluice that passes 0.3 cubes per second fills one cube in a little over 3 s.",
+o:[["Whole cubes only; flows are counted until a cube is complete","Every cell is full or dry, which is simple to show and to check. Water advances one cube at a time."],
+["A cell may hold part of a cube; only full cubes count for floating, flooding and drowning","Water spreads smoothly and shallow water can be shown, but a cell's look and its effect can differ."]]},
+{t:"What does water do to a farm?",q:"A farm lies flat on the ground, so any water on it covers it completely. What does flooding do to it?",
+o:[["A farm cell under water produces nothing while flooded and loses no fertility","Flooding stops a farm's food only while the water stays; draining it restores the farm."],
+["As A, and the cell also loses fertility each time it floods (amount set in testing)","Flooding does lasting harm to food; berms around farms matter."]]}]},
+{code:"WA-02",sec:"§7.3, §7.6",ans:"Every cell full of water can be travelled: units float in it and move at twice land speed. A channel is any waterway, usually a trench dug 1 cell wide.",qs:[
+{t:"Speed in a flooded tunnel",q:"Underground, a unit in a flooded cell has no air: it takes no damage for 7 s, then loses 10 hit points per second. In a flooded underground cell, does a unit move at water speed (twice land speed, as on every water cell) or at a separate swimming speed?",
+o:[["Twice land speed everywhere","One rule for all water. A unit still drowns after 7 s without air; in those 7 s it can swim 28 cells."],
+["A separate, slower swimming speed underground, set in testing","Flooded tunnels trap units more; one more number to tune."]]}]}
+]},
+{a:"Walls and towers",items:[
+{code:"WT-01",sec:"§4.4",ans:"A tower holds inside as many soldiers and workers as its housing (its height plus 1); a combined unit counts its soldiers.",qs:[
+{t:"Does the top unit count toward the room inside a tower?",q:"The top position of a tower holds one unit of any size. Does that unit count toward the room inside? Example: a tower 2 levels tall houses 3; if the top unit counted, a unit of 6 soldiers could not stand on top.",
+o:[["No: the room inside counts only the units in the lower levels","A 2-level tower holds a 6-soldier unit on top and 3 soldiers or workers inside."],
+["Yes: the top unit counts","A short tower can hold only a small unit on top; a 6-soldier unit on top needs a tower at least 5 levels tall."]]}]},
+{code:"WT-02",sec:"§5.8",ans:"An area counts as enclosed only while its ring of walls, towers and gates is closed. A breach opens the ring: until it is repaired, the zone of control shrinks to 5 cells around each city center and time tower.",qs:[
+{t:"Does an open gate open the ring?",q:"Does an open gate open the ring as a breach does?",
+o:[["No: a gate, open or closed, is part of the ring","A sortie through a gate does not shrink the zone; only a breach does."],
+["Yes: an open gate counts as a gap","Each time a gate opens, the zone shrinks to 5 cells around the centers; defenders keep gates shut during attacks."]]},
+{t:"Who owns ground where two 5-cell zones overlap?",q:"A city center or time tower that no closed ring encloses gives a zone of 5 cells around it. Where two players' zones overlap, who owns the overlap? Example: two unwalled city centers 8 cells apart share a strip about 2 cells wide.",
+o:[["The player whose city center was completed first","The player who settles first keeps the ground; a late neighbour cannot build there."],
+["Each cell goes to the nearer city center","The border runs halfway between the two."],
+["Nobody: neither zone covers the overlap","Any player may build in the strip; close bases have contested ground between them."]]},
+{t:"Can a breach let an enemy eliminate a player who still has a city center?",q:"While a ring is breached, the ruins of a player's time tower may lie outside the remaining 5-cell zones. May an enemy then build a time tower on those ruins, and so eliminate a player who still has a city center? Example: the time tower stood 12 cells from the last city center; with the ring breached, its ruins lie 7 cells outside that city center's zone.",
+o:[["Yes","It follows from the zone rule. A breach near a destroyed time tower is dangerous, and repairing it is urgent."],
+["No: building on time tower ruins still needs the player to have lost every city center and time tower","A breach lets an enemy build only ordinary structures inside; elimination still needs every anchor of the zone destroyed."]]}]},
+{code:"WT-05",sec:"§5.3",ans:"The cost of an underground wall rises with each level of depth, counted from the surface the wall stands on, in the same way as it rises with height.",qs:[
+{t:"Depth cost: like the wall's height or like a tower's height?",q:"A wall costs less per level of height than a tower, by the wall factor β (a number between 0 and 1). Does a level of depth cost the same as a level of the wall's own height (with β) or the same as a level of tower height (without β)? Example: with β = 0.5, a level of depth costs half as much under A as under B.",
+o:[["Like the wall's own height, with β","Walling against tunnels costs the same per level as walling against ladders."],
+["Like tower height, without β","Depth costs 1/β times as much as the same height of wall; deep walls protect only key places."]]}]},
+{code:"WT-06",sec:"§5.7, §9.1",ans:"Any number of workers can build or repair one structure, and the time divides by their number. Workers and attackers work from the 8 cells around a wall cell, so 3 on each side.",qs:[
+{t:"From where are structures attacked?",q:"Every unit has a range of at least 5 cells, so any number of units within range could strike one wall cell. Your answer limits attackers to 3 per side of a wall cell. Are attacks on a structure made only from a cell touching it, while attacks on units keep their range?",
+o:[["Yes: structures are attacked only from a touching cell","At most 3 units per side strike one wall cell, 6 from both sides; ranged units must come up to the wall to break it."],
+["No: units attack structures from their full range","Any number of units can strike one wall cell, so a large army breaks a wall much faster; the limit of 3 per side applies to workers only."]]},
+{t:"Does breach repair time divide by the number of workers?",q:"A breach takes twice as long to repair as it took to make. Is that the time for one worker, divided by the number of workers repairing? Example: a breach made in 60 s takes one worker 120 s and 3 workers 40 s.",
+o:[["Yes","Many workers close a breach fast: 6 workers, 3 on each side, close it in 20 s, a third of the time it took to make."],
+["No: repair always takes twice the breach time, whatever the number of workers","Extra workers do not help with a breach; defenders must stop the breach from being made."]]}]}
+]},
+{a:"Units and combat",items:[
+{code:"UC-02",sec:"§10.2, §15.2",ans:"Damage arrives in separate hits. The time between hits is tuned in testing; the first tests use one hit of 10 damage every second.",qs:[
+{t:"Do hits land at once or fly?",q:"Does a hit land at the moment it is dealt, or does a shot fly for a time and land later?",
+o:[["It lands at once and cannot miss; shots and whip strikes are drawn for show only","Fights are decided by the numbers alone, and shots in the air need not be saved or rewound."],
+["Shots fly at a set speed and land later; they can miss a target that moves","Moving units can dodge; results depend on movement, and the fight tables become approximate."]]}]},
+{code:"UC-03",sec:"new §10.11",ans:"An idle soldier attacks the enemy in range that it beats with the most hit points kept, the nearest of those first. It chases anywhere inside its zone of control, and outside it no farther than its sight from where it started.",qs:[
+{t:"How far does a soldier chase outside its zone?",q:"What exactly limits a chase outside the zone? Example: a soldier that sees 6 cells starts chasing an enemy.",
+o:[["It chases while the enemy stays within 6 cells (its sight) of the cell where the chase began, then returns to that cell; an enemy chased out of the zone is followed by the same limit, measured from that cell","Units cannot be lured more than one sight distance from where they stood."],
+["It chases as long as it can see the enemy, wherever it has got to","A unit can be led step by step far away by an enemy that stays just in sight."]]},
+{t:"Whom does a soldier attack when it beats none in range?",q:"If every enemy in range would beat this soldier one-on-one, which one does it attack? Example: a single soldier faces a unit of 2 soldiers and a unit of 3 soldiers.",
+o:[["The one it loses to by the smallest margin (the enemy that would keep the fewest hit points); among equals, the nearest","It attacks the 2-soldier unit; a weak unit does the most damage it can before it dies."],
+["The nearest","Simple to predict; a weak unit may attack the strongest enemy beside it."],
+["None: it attacks only when attacked","Outmatched units do not start hopeless fights; the player decides."]]}]},
+{code:"UC-06",sec:"§5.6",ans:"Each siege brute has a ladder mode and a breach mode. When a group with several brutes is ordered to a wall, a panel lets the player set each brute's mode, for example one ladder and three attacking the wall.",qs:[
+{t:"A brute's mode when none is set",q:"Which mode does a brute have when the player has not set one, for example a single brute ordered to a wall?",
+o:[["Ladder mode on an order to cross the wall, breach mode on an order to attack it","The order the player gives anyway decides; one brute needs no panel."],
+["Always ladder mode until set","As today, a brute becomes a ladder at the wall; to break a wall the player must set breach mode."],
+["Always breach mode until set","Brutes break walls unless told otherwise; a ladder needs the mode set."]]}]},
+{code:"UC-07",sec:"§9.1, §12.1",ans:"A worker has 100 hit points and fights, with the highest damage at which it still loses one-on-one to every other unit (9 per second proposed). A spy has 100 hit points and takes half damage from everything except spies.",qs:[
+{t:"Whom do spies attack, and how hard?",q:"Do spies attack only spies, or any unit, and with what base damage? If a spy cannot attack a worker, a worker cannot lose to it, so \"every other unit\" in your answer would mean every soldier unit.",
+o:[["Spies attack only spies, at 10 damage per second, doubled in their own zone and halved in the enemy's","Spies stay infiltrators; workers are weaker than every soldier."],
+["Spies attack any unit at 10 damage per second","A spy in a base can kill workers, and since it takes half damage, it beats a single soldier: it kills the soldier in 10 s and would itself last 20 s."]]},
+{t:"At what range does a worker attack?",q:"A single soldier attacks from 5 cells. At what range does a worker attack?",
+o:[["5 cells, like a single soldier","With 9 damage per second against a soldier's 10, a worker loses to a single soldier narrowly; 2 workers together beat a lone soldier."],
+["Only from a touching cell","A worker must reach a soldier before it can strike, so it loses by more; workers defend themselves only at close quarters."]]}]},
+{code:"UC-08",sec:"§5.6, §10.8, §11.2",ans:"Workers and single soldiers cost food only. Merging soldiers into a stronger unit at the combining center costs food, timber and metal.",qs:[
+{t:"Merging in the field, and the brute's ladder",q:"Does merging in the field cost the same food, timber and metal as at the combining center, and does a siege brute still pay extra timber for its ladder?",
+o:[["Yes to both","Merging costs the same wherever it is done; a brute costs more than another unit of its size because of its ladder."],
+["Field merging costs the same; a brute pays no extra timber","A brute costs the same as any unit of its size; its ladder is free."],
+["Field merging is free and only takes longer; a brute pays extra timber","Players merge in the field to save resources and accept twice the time."]]}]}
+]},
+{a:"Economy",items:[
+{code:"EC-04",sec:"new §9.4",ans:"Workers act on their own between orders, follow a priority list of kinds of work, and wait a set time after finishing construction before returning to the list. One order sends the least productive worker to the work at the top of the list.",qs:[
+{t:"The switch to the top-priority work",q:"Is the switch to the top-priority work an order the player gives (one press moves one worker), or does it happen by itself? And which worker counts as the least productive?",
+o:[["An order the player gives; it picks an idle worker if there is one, otherwise the one that delivered the least in the last 60 s","The player decides when workers move, one press at a time."],
+["It happens by itself: every 60 s the least productive worker moves to the top-priority work","The economy shifts toward the priority without orders, but workers may leave jobs the player wanted done."]]}]},
+{code:"EC-05",sec:"§8.8",ans:"Traded goods travel in wagons and boats that meet halfway. A player who destroys the other side's carrier during an agreed trade pays 50% more at the nonplayer market, and the player who lost the carrier pays 50% less.",qs:[
+{t:"How long do the price changes last, and what starts them?",q:"How long do the 50% price changes last, do they apply to selling as well as buying, and does any hit on a carrier start them or only its destruction? Example: stone priced at 10 food.",
+o:[["10 minutes of match time; buying prices only; only destroying a carrier starts them","For 10 minutes the attacker pays 15 food for the stone and the victim 5. Breaking a deal costs something, for a limited time."],
+["For the rest of the match, buying and selling (the attacker buys at 1.5 times and sells at half; the victim the reverse)","Breaking a deal is costly for good; one broken deal can decide a long match."]]}]}
+]},
+{a:"Spies",items:[
+{code:"SP-02",sec:"§9.2",ans:"A spy counts 1 toward population and costs like one soldier, plus its crystals. A disguised spy in enemy ground does not show in the population count.",qs:[
+{t:"Whose count leaves out a disguised spy?",q:"Whose population count leaves out the disguised spy: the enemy's (which would otherwise count the spy as one of its own workers), or the spy owner's (who could then recruit one more unit while the spy is away)?",
+o:[["The enemy's; the spy still counts toward its owner's cap","A player who compares its workers with its count can learn that a spy is present: for example it counts 40 population but sees 41 workers."],
+["The owner's: while disguised in enemy ground, the spy frees a place in its owner's population","Spies take no housing while they work; a player can keep 3 spies abroad and its full army at home."]]}]}
+]},
+{a:"Gliders",items:[
+{code:"GL-02",sec:"new §14.5",ans:"A tower hit turns a glider to a new heading. The player must turn it back, and each turn back costs a level of height, so the glider lands sooner.",qs:[
+{t:"Which way does a hit turn a glider?",q:"A glider flies in one of four headings (north, east, south, west). Which heading does a hit give, and does the forced turn itself cost a level?",
+o:[["It turns to the heading that points most directly away from the tower (if that is its current heading, it turns 90° clockwise); the forced turn costs no level, only the player's turns back do","Example: a glider flying north is hit by a tower to its east and turns west; turning back north costs 1 level."],
+["As A, and the forced turn also costs a level","Each hit costs at least 1 level, 2 with the turn back; towers bring gliders down twice as fast."]]}]}
+]},
+{a:"Time and rewind",items:[
+{code:"TR-02",sec:"§15.4",ans:"No player can cancel another's rewind any more. Each player may rewind at most 10 minutes in total per match.",qs:[
+{t:"Is there still a pause at a rewind?",q:"Today the match pauses for up to 5 s at a rewind request so that opponents can answer it. With nothing left to answer, is there still a pause?",
+o:[["No waiting pause: the world stops only for the short time the server needs to restore it, at most about 0.5 s, and every player sees a notice","Rewinds interrupt the match very little."],
+["A fixed pause of a few seconds, so every player sees what is being rewound","Players have time to understand the rewind; each request stops the match for everyone."]]}]}
+]},
+{a:"Match setup and players",items:[
+{code:"MS-02",sec:"§5.8, §8.1, §13.6",ans:"A player starts with 3 workers on one glider that flies in from outside the map at height +14. The player lands it, and the workers build the first city center there.",qs:[
+{t:"What pays for the first city center?",q:"Players start with no resources and have no building to bring resources to. What pays for the first city center?",
+o:[["The first city center costs nothing","The workers start building as soon as they land; the match starts at once."],
+["Workers gather first; what they gather lies on the ground beside the site until the city center stands","The first minutes are slower, and the wild sources near a site decide where to land."]]},
+{t:"Where do starting gliders enter?",q:"Where on the edge of the map does each player's starting glider come in?",
+o:[["The map sets one entry point per player on its edge, equally far from the other players' entry points, with every glider heading into the map","Fair starts; players know roughly where enemies come from."],
+["Each player chooses a point on the edge before the match","More choice; two players can come in close together and fight at once."]]},
+{t:"What becomes of the starting glider?",q:"What becomes of the starting glider after it lands?",
+o:[["It stays as an ordinary glider built for a unit of 3 soldiers","Every player has one glider from the start, worth 75 timber, 75 food and 75 metal."],
+["It is used up on landing","Gliders are built only later; nobody starts with one."],
+["It becomes scrap that workers can recycle","The workers can recover 63% of its metal, 47 metal, at the start."]]}]},
+{code:"MS-03",sec:"§5.8",ans:"A player without a time tower is eliminated when all its units and buildings are destroyed, or 5 minutes after losing its last city center unless it builds a new one.",qs:[
+{t:"When does the 5-minute countdown start?",q:"Does the countdown start for any player who has lost its last city center, or only for one that also has no time tower?",
+o:[["Only when the player has neither a city center nor a time tower","A player who still has a time tower keeps its zone and is beaten the usual way, by a time tower built on its time tower's ruins."],
+["For any player who has lost its last city center","A player with a time tower but no city center also has 5 minutes to rebuild, or it is out; matches end sooner."]]}]},
+{code:"MS-05",sec:"§5.8",ans:"An eliminated player's buildings stay as neutral structures. A player who takes over its city center or time tower gains the area inside its standing walls and the buildings in it.",qs:[
+{t:"Does the eliminating time tower take over the walled area?",q:"A player eliminates an enemy by building a time tower on the ruins of the enemy's time tower. Does that count as taking over the time tower, so that the eliminator gains the walled area and its buildings at once?",
+o:[["Yes; the walls, towers and gates around the area pass to it too","An elimination gives the enemy's base whole: a strong reward, which helps the leader in matches of 3 or more players."],
+["No; the other buildings stay neutral until taken one by one","Every player can still compete for the remains."]]},
+{t:"A spy's conversion of a neutral building",q:"A spy's conversion of an enemy building is temporary and paid in crystals per second. A neutral building has no owner to take it back. Is a spy's conversion of a neutral building permanent, and what does it cost?",
+o:[["Permanent; it takes the time of a building conversion and costs no crystals","Spies are the fast way to collect an eliminated player's buildings."],
+["Temporary, as for any building: it returns to neutral when the paid time runs out","Neutral buildings are taken for good only through their city center or time tower."]]}]},
+{code:"MS-07",sec:"§3.2",ans:"Two kinds of map are offered: symmetric, and balanced but not symmetric. Each player's share holds identical amounts of every resource, water included.",qs:[
+{t:"How small can a map be?",q:"What is the smallest map? A unit walks 2 cells per second, so crossing 128 cells takes 64 s.",
+o:[["128 cells on each side","Short matches for 2 players; with 8 players each share is about 45 by 45 cells."],
+["256 cells on each side","Room for 8 players (each share about 90 by 90 cells); crossing the map takes over 2 minutes."]]}]},
+{code:"MS-08",sec:"§9.2",ans:"300 units is the provisional population target, to be confirmed by measuring what a low-performance computer can simulate.",qs:[
+{t:"300 per player or per match?",q:"Is 300 the population of each player or of the whole match?",
+o:[["Each player: up to 2,400 units with 8 players","The measurement then shows whether 2,400 units fit; that is more than the 2,000 units of the planned speed test."],
+["The whole match: 150 each with 2 players, about 37 each with 8","Light on the computer; matches of many players have small armies."]]}]}
+]},
+{a:"Interface",items:[
+{code:"UI-02",sec:"§18.5",ans:"F1 to F8 select control groups. Holding several number keys for 1 s shows those levels together, with the other levels completely transparent.",qs:[
+{t:"Other levels: hidden or faint?",q:"When several levels are shown together, are the other levels hidden entirely or drawn faintly?",
+o:[["Hidden entirely","Only the chosen levels are seen; they keep their grey shades by depth, so they can be told apart."],
+["Drawn faintly","The player keeps a sense of what lies around them, but the chosen levels are harder to read."]]}]}
+]},
+{a:"Small wording points",items:[
+{code:"SW-04",sec:"§8.5",ans:"The surface deposit size gets a starting number now, which testing changes later. A deposit d levels down holds that number times 2 to the power d, in cubes.",qs:[
+{t:"Starting size of a surface deposit",q:"Which starting size for a deposit at the surface? A deposit at level −7 holds 128 times as many cubes.",
+o:[["10 cubes","A surface deposit lasts 10 trips; one at −7 holds 1,280 cubes."],
+["5 cubes","Surface deposits run out fast (640 cubes at −7); players dig sooner."],
+["20 cubes","2,560 cubes at −7; less need to dig early."]]}]},
+{code:"SW-10",sec:"§6.2",ans:"In a human chain, workers stand at equal distances along the route; each walks its own stretch and hands the load on with no time lost. A chain is useful only where the dig face is full of miners and carrying limits the work.",qs:[
+{t:"Keep or drop the human chain?",q:"With no time lost in passing, a chain moves as many loads per second as the same workers each carrying the whole way: N workers on a route of L cells move N/L loads per second. Example: 20 workers on a 20-cell route move 1 load per second either way. Keep the chain or drop it?",
+o:[["Drop it","Less to build and explain. If testing shows that miners at a full dig face need help, a simpler rule can be added later."],
+["Keep it as you described","Miners at the dig face hand their loads on and keep mining; the total moved per second is the same."]]}]},
+{code:"SW-24",sec:"§12.2",ans:"Walls, gates, towers, buildings and undug ground each count as a solid that a spy can phase through. You did not know how phasing through ground would work.",qs:[
+{t:"Phasing through ground",q:"Proposed: a spy phasing through ground moves at walking speed in any direction, and a body of connected ground counts as one solid, so the crystal cost grows with every second inside: t seconds cost t(t+1)/2 crystals. Example: 10 s inside, about 20 cells, costs 55 crystals.",
+o:[["As proposed","A spy can reach a sealed tunnel or chamber at a high price; long passages stay rare."],
+["Ground is not a solid; spies phase only through structures","Sealed tunnels are safe from spies; phasing is a way through walls only."]]}]}
+]}
+];
+const KEY='ut-followup-form-v1';
+const NAMEP='ut-followup-form:',HASHP='#utf=';
+const L='ABCD';
+/* Flatten: one entry per card. id is used in storage; code is shown and exported. */
+const ALL=[];
+AREAS.forEach(g=>g.items.forEach(it=>it.qs.forEach((q,i)=>{
+  const code=it.approve?it.code:it.code+' · '+(i+1);
+  const id=it.approve?'APPROVE':it.code+'-'+(i+1);
+  ALL.push(Object.assign({g:g.a,id,code,item:it.code,ans:q.ans||it.ans,sec:it.sec,approve:!!it.approve},q))})));
+const QMAP={},CMAP={};ALL.forEach(q=>{QMAP[q.id]=q;CMAP[q.code]=q});
+/* Answer state: st maps a card id to {c: chosen option (-1 untouched = A, 0-2 A-C, 4 Other), w: own answer (approval card: items held back), n: notes, t};
+   rv holds the ids of reviewed cards; T is the time of the last change, used to pick the newest of the stored copies. */
+let st={},rv={},T=0;
+const get=id=>st[id]||(st[id]={c:-1,w:'',n:'',t:0});
+const choice=q=>{const s=st[q.id];return s&&s.c>=0?s.c:0};
+const isChanged=id=>{const q=QMAP[id],s=st[id];if(!s)return false;return choice(q)!==0||(q.approve&&s.w.trim()!=='')};
+const hasNote=id=>{const s=st[id];return !!s&&s.n.trim()!==''};
+const anyInput=()=>Object.keys(st).some(id=>{const s=st[id];return s&&(s.c>=0||s.w||s.n)});
+const list=document.getElementById('list'),statusEl=document.getElementById('status'),savedEl=document.getElementById('saved');
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const cards={};let progFocus=false;
+
+/* ---- Encoding: compact JSON {v:2,t,a:{id:[c,w,n]},r:[reviewed ids]}, carried as base64url of its UTF-8 bytes. ---- */
+function b64e(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder().decode(b)}
+function pack(){const a={};Object.keys(st).sort().forEach(id=>{const s=st[id];if(!s||(s.c===-1&&!s.w&&!s.n))return;const r=[s.c];if(s.w||s.n)r.push(s.w||'');if(s.n)r.push(s.n);a[id]=r});
+  return {v:2,t:T,a,r:Object.keys(rv).filter(id=>QMAP[id]).sort()}}
+const okC=c=>Number.isInteger(c)&&c>=-1&&c<=4;
+function unpack(p){
+  if(!p||typeof p!=='object'||p.v!==2||!p.a||typeof p.a!=='object')return null;const out={},r={};const t=Number(p.t)||0;
+  Object.keys(p.a).forEach(id=>{const x=p.a[id];if(!QMAP[id]||!Array.isArray(x))return;out[id]={c:okC(x[0])?x[0]:-1,w:typeof x[1]==='string'?x[1]:'',n:typeof x[2]==='string'?x[2]:'',t:0}});
+  if(Array.isArray(p.r))p.r.forEach(id=>{if(QMAP[id])r[id]=1});
+  return {t,st:out,rv:r};
+}
+
+/* ---- Stores: localStorage, sessionStorage, the address fragment, window.name; the server store when the page has one. ---- */
+function testStore(name){try{const s=window[name];const k=KEY+':test',v=String(Math.random());s.setItem(k,v);const ok=s.getItem(k)===v;s.removeItem(k);return ok}catch(e){return false}}
+const lsOK=testStore('localStorage'),ssOK=testStore('sessionStorage');
+function readAll(){const found=[];
+  const rd=(src,fn)=>{try{const raw=fn();if(!raw)return;const u=unpack(JSON.parse(raw));if(u)found.push(Object.assign({src},u))}catch(e){}};
+  if(lsOK)rd('browser storage',()=>localStorage.getItem(KEY));
+  if(ssOK)rd('tab storage',()=>sessionStorage.getItem(KEY));
+  rd('page address',()=>{const h=location.hash;return h.startsWith(HASHP)?b64d(h.slice(HASHP.length)):null});
+  rd('window name',()=>{const n=window.name;return typeof n==='string'&&n.startsWith(NAMEP)?b64d(n.slice(NAMEP.length)):null});
+  return found}
+let lastOk=[],lastAt=null,lsWrote=false;
+const srv={on:false,ready:false,ok:false,savedT:-1,at:null,err:''};
+function mirror(){
+  const json=JSON.stringify(pack()),enc=b64e(json),ok=[];
+  if(lsOK){try{localStorage.setItem(KEY,json);if(localStorage.getItem(KEY)===json)ok.push('browser storage')}catch(e){}}
+  if(ssOK){try{sessionStorage.setItem(KEY,json);if(sessionStorage.getItem(KEY)===json)ok.push('tab storage')}catch(e){}}
+  try{history.replaceState(history.state,'',HASHP+enc)}catch(e){try{location.replace(HASHP+enc)}catch(_){}}
+  try{if(location.hash===HASHP+enc)ok.push('page address')}catch(e){}
+  try{window.name=NAMEP+enc;if(window.name===NAMEP+enc)ok.push('window name')}catch(e){}
+  lastOk=ok;lsWrote=ok.includes('browser storage');lastAt=new Date();
+  return ok}
+const persistent=()=>lsWrote||(srv.ok&&srv.savedT===T);
+const hms=d=>[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+function showSaved(){
+  const where=lastOk.slice();if(srv.ok&&srv.savedT===T)where.unshift('server');
+  if(!T){savedEl.textContent='';savedEl.className='sv';return}
+  if(!where.length){savedEl.textContent='NOT SAVED';savedEl.className='sv bad';savedEl.title='No store accepted the last change. Press "Copy my answers".';return}
+  const at=(srv.ok&&srv.savedT===T&&srv.at&&(!lastAt||srv.at>lastAt))?srv.at:(lastAt||srv.at);
+  const keep=persistent();
+  savedEl.textContent='Saved '+hms(at)+(keep?'':' (this tab only)');savedEl.className='sv'+(keep?'':' warn');
+  savedEl.title='Kept in: '+where.join(', ')}
+let pend=null,dirty=new Set();
+function flush(){if(pend){clearTimeout(pend);pend=null}if(!T)return;const ok=mirror();
+  dirty.forEach(id=>{if(cards[id])cards[id].sv.textContent=ok.length?'Saved':'NOT SAVED'});dirty.clear();showSaved();srvPush()}
+function save(id){if(id)dirty.add(id);if(pend)clearTimeout(pend);pend=setTimeout(flush,250)}
+const bar=document.getElementById('nosave'),stick=document.getElementById('bar');
+function sizeBar(){document.documentElement.style.setProperty('--wh',bar.hidden?'0px':bar.offsetHeight+'px');document.documentElement.style.setProperty('--barh',(stick.offsetHeight+(bar.hidden?0:bar.offsetHeight)+8)+'px')}
+function setBar(show){bar.hidden=!show;sizeBar()}
+addEventListener('resize',sizeBar);
+addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+addEventListener('beforeunload',e=>{flush();if(anyInput()&&!persistent()){e.preventDefault();e.returnValue=''}});
+
+/* Takes a state from outside (another store, the server, a pasted copy) and shows it. */
+function adopt(newSt,newRv,t){st=newSt;rv=newRv||{};T=t;ALL.forEach(q=>paint(q.id));totals(true)}
+
+function areaId(i){return 'area-'+i}
+function build(){
+  const toc=document.getElementById('toc');let i=0;
+  AREAS.forEach((g,gi)=>{
+    const qs=ALL.filter(q=>q.g===g.a);
+    const h=el('h2',null,g.a);h.id=areaId(gi);list.appendChild(h);
+    /* Section links scroll by script so that the address fragment keeps its copy of the answers. */
+    const a=el('a',null,g.a+' ('+qs.length+')');a.href='#'+areaId(gi);a.addEventListener('click',e=>{e.preventDefault();jump(h)});toc.appendChild(a);
+    qs.forEach(buildCard);
+  });
+}
+function buildCard(q){
+  const id=q.id;const c=el('section','card');c.id='q-'+id;
+  const head=el('div','qid');head.appendChild(el('span',null,q.code+' · '+q.g));const sv=el('span','saved');head.appendChild(sv);c.appendChild(head);
+  c.appendChild(el('div','src','Design document: '+q.sec));
+  c.appendChild(el('div','qt',q.t));
+  if(q.ans){const d=el('div','bg');d.appendChild(el('div','bgh','What you answered'));d.appendChild(el('p',null,q.ans));c.appendChild(d)}
+  c.appendChild(el('p','ask',q.q));
+  const radios=[];
+  q.o.forEach(([ti,de],k)=>{
+    const lab=el('label','o');const inp=document.createElement('input');inp.type='radio';inp.name='r-'+id;inp.value=k;radios.push(inp);
+    lab.appendChild(inp);lab.appendChild(el('span','l',L[k]));
+    const box=el('span');const tt=el('div','ot',ti);if(k===0)tt.appendChild(el('span','chip','Recommended'));box.appendChild(tt);box.appendChild(el('div','od',de));
+    lab.appendChild(box);c.appendChild(lab);
+    inp.addEventListener('change',()=>{const s=get(id);s.c=k;changed(id)});
+  });
+  let ta=null;
+  if(q.approve){
+    c.appendChild(el('div','notelab','Items to hold back (codes, for example TD-05, MS-02)'));
+    ta=document.createElement('textarea');ta.rows=1;ta.placeholder='None';ta.setAttribute('aria-label','Items to hold back');c.appendChild(ta);
+    ta.addEventListener('input',()=>{get(id).w=ta.value;changed(id)});
+  }else{
+    const lab=el('label','o');const inp=document.createElement('input');inp.type='radio';inp.name='r-'+id;inp.value=4;radios.push(inp);
+    lab.appendChild(inp);lab.appendChild(el('span','l','O'));const box=el('span');box.style.flex='1';box.appendChild(el('div','ot','Other'));
+    ta=document.createElement('textarea');ta.rows=2;ta.placeholder='Your own answer';ta.setAttribute('aria-label','Your own answer to '+q.code);box.appendChild(ta);lab.appendChild(box);c.appendChild(lab);
+    inp.addEventListener('change',()=>{const s=get(id);s.c=4;changed(id);ta.focus()});
+    ta.addEventListener('input',()=>{const s=get(id);s.w=ta.value;if(s.c!==4){s.c=4;inp.checked=true}changed(id)});
+  }
+  c.appendChild(el('div','notelab','Notes (optional)'));
+  const note=document.createElement('textarea');note.rows=1;note.placeholder='A note or a change to the chosen answer';note.setAttribute('aria-label','Notes for '+q.code);c.appendChild(note);
+  note.addEventListener('input',()=>{get(id).n=note.value;changed(id)});
+  /* Touching a card counts as reviewing it. */
+  ['pointerdown','focusin'].forEach(ev=>c.addEventListener(ev,()=>{if(!progFocus)markRv([id])}));
+  list.appendChild(c);cards[id]={c,radios,ta,note,sv,q};
+}
+function paint(id){const s=st[id],k=cards[id];if(!k)return;const v=choice(k.q),i4=k.q.approve?-1:4;
+  k.radios.forEach((r,i)=>{const on=(i<k.q.o.length?i:i4)===v;r.checked=on;r.closest('label').classList.toggle('on',on)});
+  if(k.ta&&document.activeElement!==k.ta)k.ta.value=s?s.w:'';
+  if(document.activeElement!==k.note)k.note.value=s?s.n:'';
+  k.c.classList.toggle('rv',!!rv[id]);k.c.classList.toggle('chg',isChanged(id));
+}
+/* Every 10 reviewed cards, a reminder to copy the answers; it does not block the page. */
+let remindAt=0;
+const toast=document.getElementById('toast');let toastTimer=null;
+function hideToast(){toast.hidden=true;if(toastTimer){clearTimeout(toastTimer);toastTimer=null}}
+function showToast(n){document.getElementById('toastmsg').textContent=n+' cards reviewed. Press "Copy my answers" and keep the text somewhere safe.';toast.hidden=false;if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,12000)}
+const nRv=()=>ALL.filter(q=>rv[q.id]).length;
+function totals(quiet){const n=ALL.filter(q=>isChanged(q.id)).length,r=nRv(),nn=ALL.filter(q=>hasNote(q.id)).length;
+  document.getElementById('count').textContent=n+(n===1?' answer':' answers')+' changed'+(nn?', '+nn+(nn===1?' note':' notes'):'');
+  document.getElementById('rvc').textContent=r+' of '+ALL.length+' cards reviewed';
+  document.getElementById('meter').style.width=(100*r/ALL.length)+'%';
+  if(quiet||r<remindAt)remindAt=Math.floor(r/10)*10;
+  else if(r>=remindAt+10){remindAt=Math.floor(r/10)*10;showToast(r)}}
+function changed(id){const s=get(id);s.t=Date.now();rv[id]=1;T=Math.max(Date.now(),T+1);save(id);paint(id);totals()}
+function markRv(ids){let any=false;ids.forEach(id=>{if(!rv[id]){rv[id]=1;any=true;paint(id)}});if(any){T=Math.max(Date.now(),T+1);save();totals()}}
+
+/* ---- Reviewed by scrolling: a card counts once its end has moved up past the sticky bar during the reader's own scrolling.
+   Jumps made by the page (section links, "Next unreviewed") mark nothing. ---- */
+try{history.scrollRestoration='manual'}catch(e){}
+const lineY=()=>stick.getBoundingClientRect().bottom;
+let lastY=window.scrollY;
+function onScroll(){const y=window.scrollY;if(y>lastY){const line=lineY(),ids=[];
+  ALL.forEach(q=>{const b=cards[q.id].c.getBoundingClientRect().bottom;if(b<=line&&b+(y-lastY)>line)ids.push(q.id)});if(ids.length)markRv(ids)}
+  lastY=y}
+addEventListener('scroll',onScroll,{passive:true});
+function jump(target){target.scrollIntoView({block:'start'});lastY=window.scrollY}
+let lastJump=null;
+document.getElementById('next').addEventListener('click',()=>{
+  /* Cards whose end is on screen have been seen; so has the card the button showed last, while it is still on screen. */
+  const vh=window.innerHeight,line=lineY(),ids=[];
+  ALL.forEach(q=>{const r=cards[q.id].c.getBoundingClientRect();if(r.bottom<=vh&&r.bottom>line)ids.push(q.id)});
+  if(lastJump){const r=cards[lastJump].c.getBoundingClientRect();if(r.top<vh&&r.bottom>line)ids.push(lastJump)}
+  markRv(ids);
+  const q=ALL.find(q=>!rv[q.id]);if(!q){statusEl.textContent='Every card has been reviewed.';lastJump=null;return}
+  lastJump=q.id;jump(cards[q.id].c);const k=cards[q.id];const r=k.radios.find(x=>x.checked)||k.radios[0];progFocus=true;r.focus({preventScroll:true});progFocus=false});
+
+function exportText(){
+  const out=[];const d=new Date();
+  out.push('# Undermine Time: answers to the follow-up questions');out.push('');
+  out.push('Exported '+d.toISOString().slice(0,10)+'. '+ALL.length+' cards; '+ALL.filter(q=>isChanged(q.id)).length+' changed from the recommended answer; '+nRv()+' reviewed.');
+  let g='';
+  ALL.forEach(q=>{
+    if(q.g!==g){g=q.g;out.push('');out.push('## '+g)}
+    const s=st[q.id];const v=choice(q);out.push('');out.push('### '+q.code+' '+q.t);
+    if(v>=0&&v<q.o.length)out.push('Chosen: '+L[v]+' '+q.o[v][0]+(v===0?' (recommended)':'')+((!s||s.c<0)?' [left at the preselected answer]':''));
+    else if(v===4){out.push('Chosen: Other');out.push('Own answer: '+((s&&s.w.trim())||'(none written)'))}
+    if(q.approve)out.push('Held back: '+((s&&s.w.trim())||'none'));
+    else if(s&&s.c!==4&&s.w&&s.w.trim())out.push('Own answer text (not selected): '+s.w.trim());
+    if(s&&s.n&&s.n.trim())out.push('Notes: '+s.n.trim());
+    out.push('Reviewed: '+(rv[q.id]?'yes':'no'));
+  });
+  out.push('');out.push('## Machine-readable copy');
+  out.push('The line below holds every answer exactly. Paste this whole text into "Paste answers back" on the form to restore them.');
+  out.push('STATE: '+b64e(JSON.stringify(pack())));
+  return out.join('\n')+'\n';
+}
+/* Reads a copied export. The STATE line restores everything exactly; without it, the readable lines are used. */
+function parseText(txt){
+  const m=txt.lastIndexOf('STATE:');
+  if(m>=0){try{const u=unpack(JSON.parse(b64d(txt.slice(m+6).replace(/\s+/g,''))));if(u)return u}catch(e){}}
+  const out={},r={};let cur=null,field=null;
+  txt.split(/\r?\n/).forEach(line=>{
+    let x;
+    if((x=line.match(/^### (Approval|[A-Z]{2}-\d\d · \d+) /))){const q=CMAP[x[1]];cur=q?q.id:null;field=null;if(cur)out[cur]={c:-1,w:'',n:'',t:0};return}
+    if(/^##? /.test(line)){cur=null;field=null;return}
+    if(!cur)return;const s=out[cur];
+    if((x=line.match(/^Chosen: ([ABCD]) /))){s.c=L.indexOf(x[1]);if(/\[left at the preselected answer\]$/.test(line))s.c=-1;field=null}
+    else if(/^Chosen: Other/.test(line)){s.c=4;field=null}
+    else if((x=line.match(/^Own answer(?: text \(not selected\))?: (.*)$/))){s.w=x[1]==='(none written)'?'':x[1];field='w'}
+    else if((x=line.match(/^Held back: (.*)$/))){s.w=x[1]==='none'?'':x[1];field='w'}
+    else if((x=line.match(/^Notes: (.*)$/))){s.n=x[1];field='n'}
+    else if((x=line.match(/^Reviewed: (yes|no)$/))){if(x[1]==='yes')r[cur]=1;field=null}
+    else if(field)s[field]+='\n'+line;
+  });
+  Object.keys(out).forEach(id=>{out[id].w=out[id].w.replace(/\s+$/,'');out[id].n=out[id].n.replace(/\s+$/,'');const s=out[id];if(s.c===-1&&!s.w&&!s.n)delete out[id]});
+  return Object.keys(out).length||Object.keys(r).length?{t:0,st:out,rv:r}:null;
+}
+async function doCopy(){
+  const txt=exportText();
+  try{await navigator.clipboard.writeText(txt);statusEl.textContent='Your answers are on the clipboard.'}
+  catch(e){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.top='0';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){ok=false}t.remove();statusEl.textContent=ok?'Your answers are on the clipboard.':'The browser blocked copying. Use "Download answers" instead.'}}
+document.getElementById('copy').addEventListener('click',doCopy);
+document.getElementById('toastcopy').addEventListener('click',()=>{doCopy();hideToast()});
+document.getElementById('toastx').addEventListener('click',hideToast);
+let dlNS=null;
+document.getElementById('dl').addEventListener('click',async()=>{
+  const name='undermine-time-followup-answers-'+new Date().toISOString().slice(0,10)+'.md',txt=exportText();
+  if(dlNS){try{await dlNS.save({filename:name,data:txt});statusEl.textContent='The answers file was offered for saving.'}catch(e){statusEl.textContent='The file was not saved. Use "Copy my answers" instead.'}return}
+  const blob=new Blob([txt],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),2000);statusEl.textContent='The answers file was saved.'});
+let undoSt=null;
+const pasteMsg=document.getElementById('pastemsg'),undoBtn=document.getElementById('undo');
+document.getElementById('pastego').addEventListener('click',()=>{
+  const box=document.getElementById('pastebox');const u=parseText(box.value||'');
+  if(!u){pasteMsg.textContent='No answers were found in the pasted text. Paste the whole text from "Copy my answers".';return}
+  undoSt=JSON.parse(JSON.stringify({st,rv}));
+  adopt(u.st,u.rv,Math.max(Date.now(),T+1));flush();
+  box.value='';undoBtn.classList.remove('hide');
+  pasteMsg.textContent='Restored the answers: '+Object.keys(u.st).length+' cards with an answer or note, '+Object.keys(u.rv).length+' reviewed.'});
+undoBtn.addEventListener('click',()=>{if(!undoSt)return;adopt(undoSt.st,undoSt.rv,Math.max(Date.now(),T+1));flush();undoSt=null;undoBtn.classList.add('hide');pasteMsg.textContent='The restore was undone.'});
+
+/* ---- Server store (only where the page is served with one): one document, loaded at start and written on every change. ---- */
+let srvRef=null,srvBusy=false,srvAgain=false;
+function srvPush(){if(!srvRef||!srv.ready||!T)return;if(srvBusy){srvAgain=true;return}srvWrite()}
+async function srvWrite(tries){srvBusy=true;srvAgain=false;const t=T,p=JSON.stringify(pack());
+  try{await srvRef.set({t,p});srv.ok=true;srv.err='';srv.savedT=t;srv.at=new Date();if(srv.savedT===T)setBar(false)}
+  catch(e){const code=e&&e.code;if(code==='unavailable'&&!tries){srvBusy=false;setTimeout(()=>{if(!srvBusy)srvWrite(1)},500+Math.random()*1000);return}srv.ok=false;srv.err=code||'error'}
+  srvBusy=false;showSaved();if(srvAgain||srv.savedT!==T)srvPush()}
+async function srvInit(){
+  if(!(window.claude&&typeof window.claude.use==='function'))return;
+  try{const dl=await window.claude.use('downloads');if(dl)dlNS=dl;else if(!dlNS)document.getElementById('dl').classList.add('hide')}catch(e){}
+  let db=null;try{db=await window.claude.use('db')}catch(e){db=null}
+  if(!db)return;
+  try{srvRef=db.doc('followup/owner')}catch(e){srvRef=null;return}
+  srv.on=true;
+  const slow=setTimeout(()=>{if(!srv.ready)statusEl.textContent='The server copy of your answers cannot be reached yet. Answers are kept on this device meanwhile.'},10000);
+  srvRef.onSnapshot(snap=>{
+    if(snap.metadata.hasPendingWrites)return;
+    let rt=0,rs=null,rr=null;
+    if(snap.exists){const d=snap.data()||{};try{const u=unpack(JSON.parse(d.p));if(u){rs=u.st;rr=u.rv;rt=Number(d.t)||u.t}}catch(e){}}
+    if(rs&&rt>T){adopt(rs,rr,rt);mirror();srv.ok=true;srv.savedT=rt;srv.at=new Date();setBar(false);showSaved()}
+    else if(rs&&rt===T){srv.ok=true;srv.savedT=rt;if(!srv.at)srv.at=new Date();setBar(false);showSaved()}
+    if(!snap.metadata.fromCache&&!srv.ready){srv.ready=true;clearTimeout(slow);
+      if(!srv.ok)setBar(!lsOK);
+      if(T>rt)srvPush();
+      statusEl.textContent='Answers are saved on the server and on this device as you go.'}
+  },e=>{clearTimeout(slow);srv.ok=false;srv.err=(e&&e.code)||'error';showSaved();statusEl.textContent='The server copy of your answers is not available. Press "Copy my answers" often.'});
+}
+
+/* ---- Start: build the cards, load the newest stored copy, write it back to every store. ---- */
+build();
+const found=readAll();
+if(found.length){const best=found.reduce((a,b)=>b.t>a.t?b:a);st=best.st;rv=best.rv;T=best.t}
+ALL.forEach(q=>paint(q.id));totals(true);
+setBar(!lsOK);
+if(T)flush();else showSaved();
+lastY=window.scrollY;
+let inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
+statusEl.textContent=!lsOK?'Answers are kept only in this tab. Press "Copy my answers" often.'
+  :inFrame?'This page is shown inside another window, which may clear what it saves. Press "Copy my answers" often.'
+  :'Answers are saved in this browser as you go.';
+if(found.length&&T)statusEl.textContent+=' Answers were loaded from the '+found.reduce((a,b)=>b.t>a.t?b:a).src+'.';
+window.utExport=exportText;window.utImport=txt=>{const u=parseText(txt);if(u){adopt(u.st,u.rv,Math.max(Date.now(),T+1));flush()}return !!u};
+srvInit();
+}
+</script>
+</body>
+</html>
