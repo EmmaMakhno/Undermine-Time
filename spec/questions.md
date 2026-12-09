@@ -690,3 +690,123 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   3. The requirement holds on the low-performance computer that §21 names, and the owner names that computer. The automated build measures on its Linux machine against a speed that is higher by the measured ratio of the two computers. Effect: a rewind stops the world for at most 0.5 s also in a local match on the low-performance computer. The largest map and the population become smaller than with option 2, because both are set by measured server speed (§3.2, §21). The ratio is measured once per computer and again when the machine of the automated build changes.
 - Recommendation: Option 2. It tests the requirement in the match that costs the most time, and it needs no computer that the automated build does not have. A-CI.030 and A-CI.042 are written for it: the speed match names the largest width, height and count of players, and the check states the speed for the Linux machine of the automated build and for no other machine. If the owner chooses option 1, A-CI.042 names the build match. If the owner chooses option 3, A-CI.030 divides the allowed real time by a parameter that holds the ratio.
 - Decision:
+
+## F3-parameters-match-setup.md
+
+`Q-F3-001` to `Q-F3-009` were recorded by task `PP1-04a`. The file `F3-parameters-match-setup.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+
+### Q-F3-001: How many cells can the longer side of a map have until the server speed has been measured?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-SETUP.005
+- GDD says: §3.2: "The smallest map is 128 cells on each side (provisional). The largest size is open (§21): it is set by measured server speed and memory, since the server simulates every cube." §23 has the row "Largest map" with the value "—" and the status "open". `spec/params.toml` holds the entry `map.size.side_max` without a value. Match setup needs an upper limit: without one a setup can name a map that no server can hold, and the speed check of the automated build (A-CI.042) reads the largest width and height that this file allows. The measurement that §21 names can be made only when the simulation of terrain and water exists.
+- Options:
+  1. 256 cells on each side until the measurement. Effect: the largest map is four times the area of the smallest. A unit crosses it in 128 s at 2 cells per second. Matches of 8 players have 8,192 cells for each player, an eighth of the area.
+  2. 512 cells on each side until the measurement. Effect: the largest map is sixteen times the area of the smallest. A unit crosses it in 256 s. Matches of 8 players have 32,768 cells for each player, twice the area that each of 2 players has on the smallest map. The server holds 512 × 512 × 15 cubes, which are 3,932,160.
+  3. 1024 cells on each side until the measurement. Effect: a unit crosses the map in 512 s, more than 8 minutes. The server holds 15,728,640 cubes; whether it computes a tick of such a map in time is not known.
+- Recommendation: Option 2, as a provisional value that the measurement of §21 replaces. It gives 8 players room, and it is the middle of the three loads. Until the owner decides, `map.size.side_max` has no value, F-SETUP.005 cites the entry, and the tests of `F3-parameters-match-setup.md` use a test parameter file with 256 cells, a number that states nothing about the game. If the owner chooses an option, one commit gives the entry and the row of §23 that value with the status "provisional".
+- Decision:
+
+### Q-F3-002: Which divisions of the players into teams does match setup allow?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-SETUP.004
+- GDD says: §5.8: "A match has 2 to 8 players. Match setup can put players in teams. An enemy of a player is every player who is not on its team; a teammate is not an enemy." and "Teammates ... win together." The GDD does not say how many teams a match has, whether teams have equal counts of players, or whether all players can be in one team. In a match in which all players are teammates, no player has an enemy, and no player can be eliminated by another.
+- Options:
+  1. Every division with at least two teams. Effect: 3 players against 1, 2 against 2 against 1, and every player alone are all possible. Players can set a handicap match. A match always has at least two sides.
+  2. Only divisions in which every team has the same count of players. Effect: 2 against 2, 4 against 4, 2 against 2 against 2 and every player alone are possible; 3 against 1 and every match of 3, 5 or 7 players with teams are not.
+  3. Every division, also all players in one team. Effect: as option 1, and a group can play one match together against no enemy; such a match ends only when the players surrender or leave.
+- Recommendation: Option 1. It allows every match that has two sides and refuses only the match that nobody can win. F-SETUP.004 is written for it. If the owner chooses option 2, part (e) of F-SETUP.004 also rejects teams of unequal counts; with option 3, part (e) is removed.
+- Decision:
+
+### Q-F3-003: Can a match in which a person plays use changed numbers?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-PARAM.008
+- GDD says: §23: "Status: **settled** means decided by design; **provisional** means decided but expected to change in playtesting; **open** means no value yet (§21)." The GDD does not say how a value is tried in playtesting. `PLAN.md` plans balance matches between computer players that compare values. F-PARAM.005 lets a setup carry a changed set: other values of provisional numbers that hold for one match. The setup screen that the GDD describes (§5.8) offers the count of players, the teams, the map, the match speed and the victory condition, and no changed numbers.
+- Options:
+  1. No. A match with at least one human player uses the numbers of the game as they are; only matches between computer players can use a changed set. Effect: every match that a person plays follows the same numbers. A player never meets a tower that costs half as much because of a setting that someone else chose. To try a number with people, the owner has a build made with the changed parameter file.
+  2. Yes, in every match. Effect: a setup tool, or a later setup screen, can start a match with changed provisional numbers for people. Players of such a match play by other numbers than the GDD states, and each such match has to tell its players so.
+- Recommendation: Option 1. The GDD names no setting of this kind for players, and a second set of numbers in matches of people makes results hard to compare. F-PARAM.008 is written for it. If the owner chooses option 2, F-PARAM.008 is withdrawn, and `V7-menus-setup-screen.md` states how the players of a match are told of the changed numbers.
+- Decision:
+
+### Q-F3-004: Which timers and rates does the match speed scale?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-SETUP.018, F-SETUP.020
+- GDD says: §5.8: "Match setup offers a match speed that scales every economic and construction timer together: farm fertility rates, tree growth, digging, mining, building, and production times. The default speed uses the timings in this document, which suit matches of 1.5 to 3 hours. Faster speeds divide those timers by a fixed factor. ... Combat, movement, and crystal costs are the same at every speed." The sentence says "every economic and construction timer" and then names six. The GDD has further durations that are neither named there nor combat, movement or a crystal cost: the research of an item, the building of a glider, forging and the merging and splitting in the field that take a multiple of a production time, healing, the time between two timber bonuses of a permaculture farm, the yield of a farm, the drying of mud, the closing of a gate, the elimination countdown, the times of the market, the waiting times of a worker, and the conversion by a spy. A program has to know for each whether the speed factor divides it.
+- Options:
+  1. The six named kinds and no other. Effect: at the speed 2.5×, soldiers are produced in 40% of the time, and the research of an item, the building of a glider and forging take as long as at the default speed. The economy outruns research, so a fast match is decided with fewer researched items.
+  2. The six named kinds and every other duration of producing, building and growing: research, glider building, forging with the merging and splitting that take a multiple of a production time, the timber bonus of a permaculture farm and the yield of a farm. Not scaled: mud, water, gates, the elimination countdown, the market, the waiting times of a worker, time worms, healing and the conversion by a spy. Effect: at a faster speed the whole economy, research included, runs faster in the same proportion, and a match keeps its order of events in less time. What an army does in the field takes the same time at every speed.
+  3. As option 2, and also the elimination countdown, the drying of mud and the times of the market. Effect: a player who has lost every city center has 2 minutes in place of 5 at the speed 2.5× to build a new one.
+- Recommendation: Option 2. It is the reading of "every economic and construction timer", and it keeps research in step with the economy that pays for it. F-SETUP.018 and F-SETUP.020 are written for it. Healing is not scaled, because §5.8 keeps combat the same at every speed and healing decides how long a fight lasts. The rule files of the single systems cite F-SETUP.019 or F-SETUP.021 for the durations and rates that are scaled.
+- Decision:
+
+### Q-F3-005: Is the pause limited in a match with exactly one human player?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-SETUP.024, F-SETUP.026, F-SETUP.029
+- GDD says: §5.8: "In a match with more than one human player, each player may pause the match 3 times, for up to 60 s each (provisional), and any player can resume it." The sentence states the limits for a match with more than one human player. It does not say whether a person who plays alone against computer players can pause, how often, and for how long.
+- Options:
+  1. One human player can pause as often and as long as the player likes; only that player's resume ends the pause. Effect: a person who plays against the computer can leave the game and come back. No other person waits.
+  2. The same limits hold in every match: 3 pauses of up to 60 s. Effect: a person who plays alone and is called away for 10 minutes finds the match running, and can have lost it.
+  3. One human player cannot pause at all. Effect: a match against the computer runs without a stop from its start to its end, up to 3 hours.
+- Recommendation: Option 1. The limits protect other people from waiting, and in such a match there is no other person. F-SETUP.024, F-SETUP.026 and F-SETUP.029 are written for it: with exactly one human player the count of pauses is not limited and not counted, and no pause ends by time. A match without a human player cannot be paused.
+- Decision:
+
+### Q-F3-006: Can a player pause while the match is paused, or directly after a pause has ended?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-SETUP.024
+- GDD says: §5.8: "each player may pause the match 3 times, for up to 60 s each (provisional), and any player can resume it." The GDD does not say what a pause command does while the match is paused, and it states no time that has to pass between two pauses. With 8 human players and 3 pauses of 60 s each, pauses that follow each other directly stop a match for 24 minutes.
+- Options:
+  1. A pause command during a pause is refused and uses none of the player's pauses. After a pause has ended, any player can pause again at once. Effect: a player cannot lengthen a running pause. A group that wants to wait for a player can pause again as soon as the match runs; the match then runs for one tick, 0.05 s, between two pauses.
+  2. A pause command during a pause starts a new 60 s when the running pause ends, and uses one of the player's pauses. Effect: pauses can be queued, and the match stays stopped without a break.
+  3. As option 1, and after a pause has ended no player can pause for a fixed time, such as 60 s. Effect: every pause is followed by at least that time of play. A player who needs a second minute cannot have it.
+- Recommendation: Option 1. It needs no further number, and the count of 3 pauses for each player already limits the total. F-SETUP.024 is written for it. If the owner chooses option 3, the time is a new number of §23.
+- Decision:
+
+### Q-F3-007: Can a player give orders while the match is paused?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-SETUP.030
+- GDD says: §5.8 states who can pause and resume. It does not say what a player can do during a pause. §15.8: "The match clock does not run while the match is paused (§5.8)." During a pause the world stands still. If the server accepted commands in that time, they would all be carried out in the first tick after the pause.
+- Options:
+  1. No. The server refuses every command during a pause, in every match; a player can look at the map, send messages and resume. Effect: a pause is no time to act. In a match of several people nobody gains from a pause by giving 60 s of orders that all take effect at once.
+  2. Yes. Every command given during a pause is carried out in the first tick after it. Effect: a player can plan a whole attack during a pause, and the player who pauses chooses the moment at which all players get this time.
+  3. Only in a match with exactly one human player. Effect: a person who plays against the computer can stop the match to think and to give orders, as in many strategy games for one player; in a match of several people option 1 holds.
+- Recommendation: Option 1. It is the same rule in every match, and it keeps the pause what §5.8 treats it as: a stop that any player can end. F-SETUP.030 is written for it. If the owner chooses option 3, F-SETUP.030 holds only when the count of human players is above 1.
+- Decision:
+
+### Q-F3-008: What happens when a pause and a rewind are ordered at the same moment?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-SETUP.027, F-SETUP.028
+- GDD says: §5.8 states the pause, §15.4 and §19.5 state the rewind. Neither says what happens when one player's pause and another player's rewind are carried out in the same tick, which lasts 0.05 s. `Q-GEN-037` (recommended option) keeps the count of used pauses outside the world that a rewind restores.
+- Options:
+  1. The rewind is carried out first, and then the match stands paused at the restored moment. The pause counts as used. Effect: the players see the notice of the rewind and the restored world, and the match waits there until a player resumes or the 60 s have passed. The player who paused gets the pause that was asked for.
+  2. The rewind removes the pause: the match runs on from the restored moment, and the pause counts as used. Effect: the player who paused loses one of 3 pauses and gets no stop.
+  3. The rewind removes the pause, and the pause does not count as used. Effect: as option 2, and the player keeps the pause. A count that a rewind lowers contradicts the recommended option of `Q-GEN-037`.
+- Recommendation: Option 1. Both players get what they ordered. F-SETUP.027 and F-SETUP.028 are written for it: the two values that hold a pause are in the ledger, so a rewind does not change them, and the server reads the pause after the rewind has ended. For the same reason a pause that started before a rewind's target moment does not start a second time when the rewind is carried out.
+- Decision:
+
+### Q-F3-009: Does a match recording keep the text messages of the players?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-04a
+- Rules: F-SETUP.034
+- GDD says: §5.8: "Players can send text messages to all players or to their teammates." The GDD says nothing more about messages. A match recording (§19.4) holds the starting state and the commands, from which the match is computed again. A message changes nothing in the world, so a recording does not need it.
+- Options:
+  1. No. The server passes a message to its recipients and keeps nothing. Effect: a person who watches a recording sees the match without the messages. No text that a player wrote to teammates is stored or shown to anyone else later.
+  2. Yes, all messages, each with its moment. Effect: a person who watches a recording reads what the players wrote, the messages to teammates included; a player's former enemy can read them.
+  3. Yes, only the messages to all players. Effect: a recording shows what every player could read during the match and nothing that was written to a team.
+- Recommendation: Option 1. It stores no text of a person, which needs no rule about who can read it later and no decision about the storing of personal texts. F-SETUP.034 is written for it. If the owner chooses option 2 or 3, `A3-saving-recordings-spectators.md` states the stored form.
+- Decision:

@@ -1,0 +1,1343 @@
+# F3 Parameters and match setup
+
+## 1. Header
+
+- Systems: `F-PARAM`, `F-SETUP`
+- GDD sections: §3.2, §5.8, §15.8, §23
+- Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md
+- Status: draft
+- Version: 1
+
+## 2. Function
+
+Every number of the game rules stands in one parameter file, and the program reads it from there, so that a number can be changed without a change of the program. Before a match starts, match setup takes the choices for that match: how many players take part, which of them a person plays and which the computer plays, the teams, the size and the kind of the map, the match speed and the victory condition. Match setup refuses a set of choices that the rules do not allow, and from an allowed set it makes the start of the match. A faster match speed shortens digging, building, production and the other work of the economy, and leaves combat and movement as they are. During a match a player can surrender, pause the match and send text messages to all players or to its team. A match clock counts the time that was played; it stands still during a pause, and a rewind does not set it back.
+
+## 3. Coverage of the GDD
+
+| GDD section | Sentence | Stated by |
+|---|---|---|
+| §3.2 | The simulation divides the world into cells: square columns of | Other file: `W1-terrain.md` states the cells, the levels and the columns of the map |
+| §3.2 | A cube is the volume of one cell at one | Other file: `W1-terrain.md` states the cube |
+| §3.2 | A level is not as tall as a cell is | Other file: `V2-terrain-water-drawing.md` states the height at which a level is drawn; the simulation counts whole levels |
+| §3.2 | A level is about 1.4 m tall, the height of | Explanation: gives sizes in metres as an example; no rule reads a metre |
+| §3.2 | A slope of 1 level per cell, which piles and | Explanation: a consequence of the height of a level for the angle at which a slope is drawn |
+| §3.2 | The simulation counts whole cells and whole levels; the ratio | Other file: `W1-terrain.md` states that the simulation counts whole cells and whole levels |
+| §3.2 | The map's width and height in cells are set independently, | F-SETUP.001, F-SETUP.005 |
+| §3.2 | A unit crosses a map at 2 cells/s (§10.5), so | Explanation: an example of the time that a unit needs to cross a map; it follows from the movement speed and F-SETUP.005 |
+| §3.2 | The smallest map is 128 cells on each side (provisional). | F-SETUP.005 |
+| §3.2 | The largest size is open (§21): it is set by | Question: Q-F3-001 |
+| §3.2 | The map generator offers two kinds of map. | F-SETUP.001, F-SETUP.010 |
+| §3.2 | On a symmetric map, every player's share of the map | Other file: `W7-map-generation.md` states the symmetric map |
+| §3.2 | On a balanced map, the shares differ in shape, but | Other file: `W7-map-generation.md` states the balanced map |
+| §3.2 | A player's share is the cells closer to its entry | Other file: `W7-map-generation.md` states the share of a player |
+| §3.2 | The generator places the stone that sets the population target | Other file: `W7-map-generation.md` states where the generator places stone |
+| §3.2 | Every generated map has a number, and the generator makes | F-SETUP.001, F-SETUP.005, F-SETUP.010 |
+| §3.2 | Each cell holds, for each level: | Other file: `W1-terrain.md` states what a cell holds for each level |
+| §3.2 | Material: soil, stone, metal ore, time crystal, or open space | Other file: `W1-terrain.md` states the material of a cube |
+| §3.2 | For a soil cube that is rubble: the stone and | Other file: `W1-terrain.md` states the record of a rubble cube |
+| §3.2 | Water: full or dry (§7.1). | Other file: `W2-water.md` states the water of a cube |
+| §3.2 | Occupancy by a building, wall, or tunnel. | Other file: `S1-buildings.md` states the occupancy of a cube |
+| §3.2 | Each player's map state: black, fog, or visible (§10.6). | Other file: `U5-sight-fog.md` states the map state of each player |
+| §3.2 | Each surface cell also holds its fertility (§8.2), timber stock | Other file: `W1-terrain.md` states what a surface cell holds |
+| §3.2 | A surface cell full of water is a channel cell | Other file: `W3-channels.md` states the channel cell |
+| §3.2 | Structural support is not stored either: it follows from the | Other file: `W6-structural-support.md` states that support is computed and not stored |
+| §3.2 | Movement speed follows from slope (§10.5), mud, and water (§7.3), | Other file: `U2-movement.md` states the movement speed of a cell |
+| §3.2 | Godot draws the terrain smoothed. | Other file: `V2-terrain-water-drawing.md` states how the terrain is drawn |
+| §3.2 | The simulation stays discrete and deterministic (§19.4). | F-SETUP.011, F-SETUP.012 |
+| §5.8 | A player's zone of control is the ground where that | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | City centers and time towers (§15.7) anchor it. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Besides anchoring the zone, a city center: | Explanation: introduces the list of four items that follows |
+| §5.8 | Recruits workers. | Other file: `P1-production-combining.md` states the recruiting of workers |
+| §5.8 | Carries out the player's early research, until the player builds | Other file: `P2-research.md` states the early research of a city center |
+| §5.8 | Accepts every gathered ordinary resource, and time crystals while the | Other file: `E1-resources.md` states where gathered resources are accepted |
+| §5.8 | Houses population and raises the population cap (§9.2), so a | Other file: `E6-population.md` states housing and the population cap |
+| §5.8 | The zone spreads outward from each of the player's city | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Every area enclosed by the player's walls that contains a | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | The zone is therefore everywhere between a player's walls and | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A city center or time tower that no wall encloses | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Ground outside every player's zone is neutral, and any player | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | An area counts as enclosed only while its ring of | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A gate, open or closed, is part of the ring. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A breach (§5.7) opens the ring: until it is repaired, | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A ring that has not yet been closed encloses nothing. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Where the 5-cell zones of two players overlap, the overlap | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Consequence: an attacker who breaches a ring can build inside | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A player with no city center and no time tower | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | The ground the zone covered becomes open: enemies can build | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | The player can also still build there, so the player | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | An enemy who builds both a city center and a | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A player who builds a time tower on the ruins | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | The ruins of a time tower are the cells it | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | They stay its ruins whether or not their rubble (§6.3) | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Building there is possible once the ruins lie outside the | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | In a match of two players, eliminating the enemy wins. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | In a match of more than two, it eliminates only | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A player who has no time tower is eliminated when | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | When a player has no city center and no time | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | At the start of a match it starts only when | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | If the player has not completed a new city center | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Completing a city center or a time tower stops the | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | The countdown runs on game time and is part of | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A player who is captured (Capture, above) has neither, so | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Consequence: a player cannot avoid elimination by hiding a few | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A match has 2 to 8 players. | F-SETUP.004, F-SETUP.006 |
+| §5.8 | Match setup can put players in teams. | F-SETUP.001, F-SETUP.002, F-SETUP.003, F-SETUP.004, F-SETUP.008 |
+| §5.8 | An enemy of a player is every player who is | F-SETUP.009 |
+| §5.8 | A teammate cannot build in another teammate's zone of control | Other file: `S5-zone-victory.md` states where a teammate can build |
+| §5.8 | Teammates share sight (§10.6), cannot harm each other, pass each | Other file: `U5-sight-fog.md` states the shared sight of teammates; the rule files of combat, of movement and of victory state the other three effects and read F-SETUP.009 |
+| §5.8 | Each teammate keeps its own zone of control, economy and | Other file: `S5-zone-victory.md` states that each teammate keeps its own zone of control |
+| §5.8 | "Cannot harm each other" covers attacks; ground that a teammate | Other file: `U4-combat.md` states what teammates cannot do to each other |
+| §5.8 | Each player starts with 3 workers (provisional) and nothing else: | Other file: `G1-gliders-anti-air.md` states the start of each player with workers on a glider |
+| §5.8 | The 3 workers arrive together on one glider that enters | Other file: `G1-gliders-anti-air.md` states the starting glider |
+| §5.8 | The map sets one entry point per player on its | Other file: `W7-map-generation.md` states the entry points of a map |
+| §5.8 | Each entry point is as far from its nearest neighbour | Other file: `W7-map-generation.md` states the distance between entry points |
+| §5.8 | Every glider enters heading into the map. | Other file: `G1-gliders-anti-air.md` states the heading of a starting glider |
+| §5.8 | The player steers the glider to choose a site and | Other file: `S5-zone-victory.md` states the founding of the first city center |
+| §5.8 | Each player's first city center costs nothing. | Other file: `S5-zone-victory.md` states the cost of the first city center |
+| §5.8 | The cost of a city center after the first and | Other file: `S5-zone-victory.md` states the cost of every later city center |
+| §5.8 | The glider stays where it landed as an ordinary glider | Other file: `G1-gliders-anti-air.md` states what the starting glider is after it has landed |
+| §5.8 | A player may surrender; surrender counts as elimination. | F-SETUP.023 |
+| §5.8 | In a match with more than one human player, each | F-SETUP.007, F-SETUP.024, F-SETUP.025, F-SETUP.026, F-SETUP.027, F-SETUP.028, F-SETUP.029, F-SETUP.030, F-SETUP.033 |
+| §5.8 | Players can send text messages to all players or to | F-SETUP.032, F-SETUP.034 |
+| §5.8 | Match setup offers a match speed that scales every economic | F-SETUP.013, F-SETUP.018, F-SETUP.019, F-SETUP.020, F-SETUP.021 |
+| §5.8 | The default speed uses the timings in this document, which | F-SETUP.014 |
+| §5.8 | Faster speeds divide those timers by a fixed factor. | F-SETUP.019, F-SETUP.021 |
+| §5.8 | Match setup offers four speeds, with factors 1×, 1.5×, 2× | F-SETUP.001, F-SETUP.014, F-SETUP.015 |
+| §5.8 | Combat, movement, and crystal costs are the same at every | F-SETUP.022 |
+| §5.8 | Match setup offers two victory conditions. | F-SETUP.001, F-SETUP.016 |
+| §5.8 | **Standard** is the rule above. | Other file: `S5-zone-victory.md` states elimination under the standard victory condition |
+| §5.8 | Under **Annihilation**, a player is eliminated only when every one | Other file: `S5-zone-victory.md` states elimination under the victory condition annihilation |
+| §5.8 | When a player is eliminated, that player's units stay on | Other file: `S5-zone-victory.md` states what happens to the units of an eliminated player |
+| §5.8 | Spies convert them faster than other units; the factor is | Other file: `Y3-conversion.md` states the conversion of the units of an eliminated player |
+| §5.8 | An eliminated player's buildings stay standing as neutral structures that | Other file: `S5-zone-victory.md` states the neutral buildings of an eliminated player |
+| §5.8 | Any player can recycle one (§8.7) or convert it with | Other file: `Y3-conversion.md` states the conversion of a neutral building |
+| §5.8 | Converting a neutral building takes the time of a building | Other file: `Y3-conversion.md` states the time of that conversion |
+| §5.8 | Stored resources and gliders stay inside a building and pass | Other file: `Y3-conversion.md` states what passes to the player who converts |
+| §5.8 | A player who converts a neutral city center or time | Other file: `S5-zone-victory.md` states the zone of a converted city center or time tower |
+| §5.8 | The time tower that eliminates a player, built on the | Other file: `S5-zone-victory.md` states the time tower on the ruins |
+| §5.8 | Consequence: city centers and time towers are the structures a | Other file: `S5-zone-victory.md` states which structures a player has to defend |
+| §5.8 | Destroying them all opens the enemy's land to building, and | Other file: `S5-zone-victory.md` states what follows when all of them are destroyed |
+| §5.8 | Mutants (§10.10) never strike enemy city centers, and strike an | Other file: `U8-mutants-healing.md` states what a mutant strikes |
+| §15.8 | Time worms open when the rewinds made within the last | Other file: `T2-time-worms.md` states when time worms open |
+| §15.8 | Rewinds spread out over a match are safe; a burst | Other file: `T2-time-worms.md` states the time worms and the portals |
+| §15.8 | The sum counts every player's rewinds together, because the timeline | Other file: `T2-time-worms.md` states that the rewinds of all players are summed |
+| §15.8 | The 10 minutes run on the match clock, which counts | F-SETUP.031 |
+| §15.8 | The match clock does not run while the match is | F-SETUP.028, F-SETUP.031 |
+| §15.8 | When the timeline tears, time worms come out of a | Other file: `T2-time-worms.md` states the time worms and the portals |
+| §15.8 | A unit that touches a portal teleports to a random | Other file: `T2-time-worms.md` states the time worms and the portals |
+| §15.8 | The portals last 100 s. | Other file: `T2-time-worms.md` states the time worms and the portals |
+| §15.8 | The first 60 s are a grace period: crossing is | Other file: `T2-time-worms.md` states the time worms and the portals |
+| §15.8 | After that, a unit that crosses loses 1% of its | Other file: `T2-time-worms.md` states the time worms and the portals |
+| §15.8 | The number and speed of the worms are open (§21). | Other file: `T2-time-worms.md` states the time worms and the portals |
+| §15.8 | Consequence: a burst of rewinding throws every army around the | Other file: `T2-time-worms.md` states the time worms and the portals |
+| §23 | Every number the rules use, in one place. | F-PARAM.001, F-PARAM.004, F-PARAM.006, F-PARAM.007 |
+| §23 | Status: **settled** means decided by design; **provisional** means decided but | F-PARAM.001, F-PARAM.005, F-PARAM.008, F-SETUP.017 |
+| §23 | The defining section governs; this table must match it. | Other file: `A1-automated-build.md` states the test of the build that compares the parameter file with this table |
+| §23 | Levels \| 15, from −7 to +7 | F-PARAM.001, F-PARAM.002, F-PARAM.003 |
+| §23 | Cube \| volume of one cell at one | F-PARAM.002, F-PARAM.003 |
+| §23 | Level height \| \(1/\varphi\) of a cell's width, about | F-PARAM.001 |
+| §23 | Smallest map \| 128 cells on each side | F-PARAM.001, F-SETUP.005 |
+| §23 | Largest map \| — | F-PARAM.002, F-SETUP.005 |
+| §23 | Players in a match \| 2 to 8 | F-PARAM.001, F-SETUP.004 |
+| §23 | Soil pile slope \| at most 1 level above a | F-PARAM.001 |
+| §23 | Soil slides per tick \| — | F-PARAM.002 |
+| §23 | Simulation ticks \| 20 per second | F-PARAM.001 |
+| §23 | Server speed requirement \| 20 times real time, with no | F-PARAM.001 |
+| §23 | Tower cost to reach height \(H\) \| \(C\left(e^{(H-H_0)/a}-1\right)\) | F-PARAM.002, F-PARAM.003 |
+| §23 | Tower metal cost \| metal for every level above 7 | F-PARAM.001 |
+| §23 | Share of stone, timber and metal in the cost of a tower \| — | F-PARAM.002 |
+| §23 | Tower range and sight \| \(6+h\); \(h\) is the height of | F-PARAM.001 |
+| §23 | Tower housing \| height + 1; also the most | F-PARAM.001 |
+| §23 | Wall cost \| \(\beta\) × tower cost at the | F-PARAM.002 |
+| §23 | Wall thickness \| 1 cell | F-PARAM.001 |
+| §23 | Tower footprint \| 2 cells on each side | F-PARAM.001 |
+| §23 | Gate depth \| 1 cell | F-PARAM.001 |
+| §23 | Underground wall depth cost \| \(\beta\,C\left(e^{D/a}-1\right)\) on top of the surface | F-PARAM.002, F-PARAM.003 |
+| §23 | Gate cost \| tower cost at the same height | F-PARAM.002, F-PARAM.003 |
+| §23 | Gate closing time \| 3 s | F-PARAM.001 |
+| §23 | Gate opening time \| the closing time divided by 3 | F-PARAM.001, F-PARAM.002, F-PARAM.003 |
+| §23 | Under-attack window \| 10 s since the last attack | F-PARAM.001 |
+| §23 | Unit height \| \(1+\lfloor n/3\rfloor\) for \(n\) soldiers | F-PARAM.001 |
+| §23 | Ducking speed \| \(v_0e^{-k}\); about 37% for 1 soldier | F-PARAM.002, F-PARAM.003 |
+| §23 | Ladder reach \| brute soldiers + 1 levels; stack | F-PARAM.001, F-PARAM.002, F-PARAM.003 |
+| §23 | Ladder climbing speed \| 90% up, 110% down | F-PARAM.001 |
+| §23 | Largest unit on a mixed ladder stack \| 5 soldiers, on a stack that | F-PARAM.001 |
+| §23 | Damage by ordinary units to structures \| 25% | F-PARAM.001 |
+| §23 | Siege brute damage to structures \| full damage per complete Melee-Magic-Ranged set, | F-PARAM.002, F-PARAM.003 |
+| §23 | Tower damage to siege brutes \| 10% | F-PARAM.001 |
+| §23 | Wall hit points \| 1,400 per level | F-PARAM.001 |
+| §23 | Wall repair time \| 2× the time to breach it, | F-PARAM.001 |
+| §23 | Attackers on one cell of a straight wall \| 3 units from each side | F-PARAM.002, F-PARAM.003 |
+| §23 | Unwalled zone radius \| 5 cells | F-PARAM.001 |
+| §23 | Undermining support zone \| the footprint and a ring 1 | F-PARAM.001 |
+| §23 | Roof thickness \| the structure's height in levels | F-PARAM.002, F-PARAM.003 |
+| §23 | Tower sinking damage \| maximum hit points divided by 7, | F-PARAM.001 |
+| §23 | Structural states \| 3 equal bands of hit points: | F-PARAM.001 |
+| §23 | Time to dig a cube of soil; to mine a cube of stone, ore, crystal \| — | F-PARAM.002 |
+| §23 | Load a worker carries \| 1 cube of soil or one | F-PARAM.001 |
+| §23 | Size of a load \| — | F-PARAM.002 |
+| §23 | Shoring \| 1 timber per cube removed under | F-PARAM.001 |
+| §23 | Flooded building \| loses 50% of maximum hit points | F-PARAM.001 |
+| §23 | Water depth \| steps of 1 level; never above | F-PARAM.001 |
+| §23 | Movement in water \| 2× land speed | F-PARAM.001 |
+| §23 | Movement in mud \| 0.5× land speed | F-PARAM.001 |
+| §23 | Mud drying time \| 90 s, banks first | F-PARAM.001 |
+| §23 | Flooded unit \| 7 s without damage, then 10 | F-PARAM.001 |
+| §23 | Sluice discharge coefficient \(C_d\) \| 0.6 | F-PARAM.001 |
+| §23 | Gravitational acceleration \(g\) \| 7.0 levels per second squared | F-PARAM.001 |
+| §23 | Pump flow rate \| — | F-PARAM.002 |
+| §23 | Farm yield factor \| standard 1, intensive 2, permaculture 0.6 | F-PARAM.001 |
+| §23 | Fertility change \| standard −1%, intensive −2%, permaculture +2% | F-PARAM.001 |
+| §23 | Barren fertility \| 0.1 | F-PARAM.001 |
+| §23 | Farm \| a square 3 cells on each | F-PARAM.001 |
+| §23 | Yield of a standard farm on fresh land \(Y_{\max}\) \| — | F-PARAM.002 |
+| §23 | Permaculture timber interval \| every 15 minutes | F-PARAM.001 |
+| §23 | Permaculture timber amount \| — | F-PARAM.002 |
+| §23 | Agricultural research effects \| irrigated fields +30% yield, improved seed | F-PARAM.001 |
+| §23 | Tree growth rate \(k\) \| \(G F/30\) per minute; harvest age | F-PARAM.001 |
+| §23 | Tree growth curve exponent \| 3 | F-PARAM.001 |
+| §23 | Most timber per cell \(B_{\max}\) \| — | F-PARAM.002 |
+| §23 | Burned fertility \| \(B/B_h\), \(B_h\approx0.25\,B_{\max}\) | F-PARAM.002, F-PARAM.003 |
+| §23 | Forestry research multipliers \| fertilization 1.39, irrigation 1.3, orchard seed | F-PARAM.001 |
+| §23 | Deposit size at level \(-d\) \| \(S_0\,2^d\) cubes; \(S_0\) = 10 | F-PARAM.001 |
+| §23 | Mining research effects \| faster mining −30% time, prospecting 2 | F-PARAM.001 |
+| §23 | Market price movement \(\lambda\) \| — | F-PARAM.002 |
+| §23 | Price factor after a destroyed trade carrier \| 1.5× for the player who destroyed | F-PARAM.001 |
+| §23 | Trade carrier hit points and capacity \| — | F-PARAM.002 |
+| §23 | Starting prices of the nonplayer market \| — | F-PARAM.002 |
+| §23 | Population target \| about 300 per player | F-PARAM.001 |
+| §23 | Blocked job retry \| 10 s | F-PARAM.001 |
+| §23 | Switch order look-back \| 60 s | F-PARAM.001 |
+| §23 | Idle time after construction \| — | F-PARAM.002 |
+| §23 | Soldier hit points and damage \| 100 hit points, 10 damage per | F-PARAM.001 |
+| §23 | Time between hits \(t_{\mathrm{hit}}\) \| 1 s | F-PARAM.001 |
+| §23 | Resistance \(r\) \| 0.33 per soldier of the resisting | F-PARAM.001 |
+| §23 | Range \| \(4.6+0.4n\) cells for \(n\) soldiers | F-PARAM.001 |
+| §23 | Movement \| 2 cells/s | F-PARAM.001 |
+| §23 | Largest step a unit walks \| 1 level up or down | F-PARAM.001 |
+| §23 | Hill speed \| uphill \(1/\varphi\) of flat speed, about | F-PARAM.001 |
+| §23 | Fall damage \| 5% of maximum hit points per | F-PARAM.001 |
+| §23 | Fall without damage \| 1 level | F-PARAM.001 |
+| §23 | Sight \| workers 5, spies 10, soldier units | F-PARAM.001 |
+| §23 | Largest controllable unit \| 6 soldiers | F-PARAM.001 |
+| §23 | Forging time \| 10 s per soldier; field merge | F-PARAM.001 |
+| §23 | Splitting time \| the field merging time divided by | F-PARAM.001 |
+| §23 | Healing time \| 90% of the time to recruit | F-PARAM.001 |
+| §23 | Hospital capacity \| — | F-PARAM.002 |
+| §23 | Mutant speed \| 50% of walking speed on every | F-PARAM.001 |
+| §23 | Mutant damage taken \| 25% | F-PARAM.001 |
+| §23 | Mutant hit on a structure \| 1/3 of its maximum hit points | F-PARAM.001 |
+| §23 | Worker hit points \| 100 | F-PARAM.001 |
+| §23 | Worker damage \| 9 damage per second | F-PARAM.001 |
+| §23 | Spy cap \| 3 | F-PARAM.001 |
+| §23 | Spy hit points \| 100 | F-PARAM.001 |
+| §23 | Spy damage taken \| 50% of all damage except damage | F-PARAM.001 |
+| §23 | Spy damage \| 10 damage per second, against spies | F-PARAM.001 |
+| §23 | Combo spy conversion speed \| \(e^{n-1}\): 1×, 2.7×, 7.4× | F-PARAM.002, F-PARAM.003 |
+| §23 | Automatic spy detection \| within 1 cell | F-PARAM.001 |
+| §23 | Spy against spy \| 2× damage in own zone, 0.5× | F-PARAM.001 |
+| §23 | Spy seen acting \| shown as a spy for 30 | F-PARAM.001 |
+| §23 | Cloaking \| 1 crystal per second | F-PARAM.001 |
+| §23 | Phasing \| \(t(t+1)/2\) crystals for \(t\) seconds inside | F-PARAM.002, F-PARAM.003 |
+| §23 | Spy conversion time, units and buildings \| — | F-PARAM.002 |
+| §23 | Spy explosive \| 343 blast cubes per spy | F-PARAM.001 |
+| §23 | Glider cost \| 25 timber, 25 food, 25 metal | F-PARAM.001 |
+| §23 | Glider speed \(v_g\) \| 4 cells per second | F-PARAM.001 |
+| §23 | Glider launch altitude \| 1 level above the launch tower's | F-PARAM.001 |
+| §23 | Glider altitude step \| 1 level per map-crossing time \(T\) | F-PARAM.001 |
+| §23 | Glider turn \| 1 level per 90° turn | F-PARAM.001 |
+| §23 | Launch time \| about 1 s | F-PARAM.001 |
+| §23 | Retaking a tower \| fight starts 10 s after the | F-PARAM.001 |
+| §23 | Starting units \| 3 workers on one glider | F-PARAM.001 |
+| §23 | Starting glider altitude \| level +14 | F-PARAM.001 |
+| §23 | Elimination countdown \| 5 minutes without a city center | F-PARAM.001 |
+| §23 | Match speeds \| 1×, 1.5×, 2×, 2.5× | F-PARAM.001, F-SETUP.014, F-SETUP.015 |
+| §23 | Player pauses \| 3 per player, up to 60 | F-PARAM.001, F-SETUP.024, F-SETUP.029 |
+| §23 | Control groups \| 8 | F-PARAM.001 |
+| §23 | Several-level view hold time \| 1 s | F-PARAM.001 |
+| §23 | Rewind cost \| 1 crystal per second | F-PARAM.001 |
+| §23 | Rewind allowance \| 10 minutes per player per match | F-PARAM.001 |
+| §23 | Time worm trigger \| more than 5 minutes of rewinds | F-PARAM.001 |
+| §23 | Time worm portals \| last 100 s; 60 s grace; | F-PARAM.001 |
+| §23 | Number and speed of time worms \| — | F-PARAM.002 |
+| §23 | Snapshots \| every 10 s, kept for the | F-PARAM.001 |
+| §23 | Water and terrain update interval \| — | F-PARAM.002 |
+| §23 | Recycling recovery \| \(1-1/e\approx63\%\) per cycle | F-PARAM.002, F-PARAM.003 |
+| §23 | Combo spy work rate under disguise \| \(n+1\) times a worker for \(n\) | F-PARAM.001 |
+| §23 | Spy ability crystals \| 1 crystal per researched ability, carried | F-PARAM.001 |
+| §23 | Stasis bomb \| 1 crystal per second per cell | F-PARAM.001 |
+| §23 | Building conversion \| 1 crystal per second of conversion, | F-PARAM.001 |
+| §23 | Mutant crystal need \| 1 crystal per second from its | F-PARAM.001 |
+| §23 | Glider storage and launch queue \| 1 glider per level of tower | F-PARAM.001 |
+| §23 | Glider build time \| — | F-PARAM.002 |
+| §23 | Tower cost constants \(C\), \(a\), \(H_0\) \| — | F-PARAM.002 |
+| §23 | Worker and soldier cost (food only); time to recruit a worker and to produce a soldier \| — | F-PARAM.002 |
+| §23 | Spy cost (food only) and recruiting time \| — | F-PARAM.002 |
+| §23 | Cost of merging \| — | F-PARAM.002 |
+| §23 | Combining center slots \| 2 barracks of each type | F-PARAM.001 |
+| §23 | Brute timber cost \| — | F-PARAM.002 |
+| §23 | Research item cost and duration \| — | F-PARAM.002 |
+| §23 | Time tower crystal cost \| — | F-PARAM.002 |
+| §23 | City center cost and population \| — | F-PARAM.002 |
+| §23 | Building heights \| — | F-PARAM.002 |
+| §23 | Storage maximum of each resource building; city center minimum \| — | F-PARAM.002 |
+| §23 | Amount in each wild source \| — | F-PARAM.002 |
+| §23 | Spy conversion speed against neutral units \| — | F-PARAM.002 |
+| §23 | Mutant hit rate on structures \| — | F-PARAM.002 |
+| §23 | Proximity mine trigger range \| — | F-PARAM.002 |
+| §23 | Tower, gate, and building hit points \| — | F-PARAM.002 |
+| §23 | Sluice hit points \| — | F-PARAM.002 |
+| §23 | Figure height, one soldier \| 1.28 levels | F-PARAM.001 |
+| §23 | Head height \| 0.24 of the figure's height | F-PARAM.001 |
+| §23 | Figure height, six soldiers \| 3 levels | F-PARAM.001 |
+| §23 | Smallest jump between figure sizes \| 11% | F-PARAM.001 |
+| §23 | Drawn height of an opening \| \(0.6+0.8\,G\) levels for rated height \(G\) | F-PARAM.001 |
+| §23 | Mutant figure height \| 2 times the height of the | F-PARAM.001 |
+
+## 4. State
+
+| Name | Type | Unit | Range | Start | Kind |
+|---|---|---|---|---|---|
+| `setup.player_count` | whole number (F-FIX.001), one for the match | players | param:match.player.count_min to param:match.player.count_max | set by F-SETUP.006 | reversible |
+| `setup.player_kind` | one of: human, computer; one for each player | none | human or computer | set by F-SETUP.007 | reversible |
+| `setup.team` | whole number (F-FIX.001), one for each player | none | 0 to `setup.player_count` minus 1 | set by F-SETUP.008 | reversible |
+| `setup.map_kind` | one of: symmetric, balanced; one for the match | none | symmetric or balanced | set by F-SETUP.010 | reversible |
+| `setup.map_number` | whole number (F-FIX.001), one for the match | none | 0 to the largest whole number | set by F-SETUP.010 | reversible |
+| `setup.seed` | whole number (F-FIX.001), one for the match | none | 0 to the largest whole number | set by F-SETUP.011 | reversible |
+| `setup.speed` | one of: first, second, third, fourth; one for the match | none | first, second, third or fourth | set by F-SETUP.013 | reversible |
+| `setup.victory_condition` | one of: standard, annihilation; one for the match | none | standard or annihilation | set by F-SETUP.016 | reversible |
+| `setup.parameter_changes` | list of pairs, each of the identifier of an entry of the parameter file and a decimal text, in the order of the setup; one for the match | none | 0 pairs or more | set by F-SETUP.017 | reversible |
+| `match.surrendered` | true or false, one for each player | none | true or false | false | reversible |
+| `match.pause_ordered` | true or false, one for the match | none | true or false | false | ledger |
+| `match.paused` | true or false, one for the match | none | true or false | false | ledger |
+| `match.pauses_used` | whole number (F-FIX.001), one for each player | none | 0 to the largest whole number | 0 | ledger |
+| `match.clock` | whole number (F-FIX.001), one for the match | ticks | 0 to the largest whole number | 0 | ledger |
+
+## 5. Rules
+
+### F-PARAM.001
+
+The parameter file of a build is the file `spec/params.toml` of the repository, or, in a test build, the test parameter file of the test, which the section "Tests" of `F1-numbers-time-jobs.md` defines. When the library `crates/sim` is built, the build reads the parameter file of the build and makes one base value for each entry that has the key `value`. A base value holds five things: the identifier of the entry; the decimal text of the key `value`; the status of the entry; a mark that is true if the entry has the key `gdd_rows` and false if it has the key `origin`; and the number that the build forms from the decimal text by F-FIX.009, by F-FIX.010 or by F-FIX.021, or, for the offset and the two multipliers of the random generator, as F-TICK.024 states. The base values are constants of the program: no rule changes one. The build fails and produces no program if the parameter file of the build is absent or is not in the form TOML.
+
+Origin: GDD §23
+
+### F-PARAM.002
+
+The build makes no base value for an entry that is marked `value_missing`, and none for an entry that is marked `formula_only`: the program holds no number and no decimal text for such an entry. An entry of one of these two kinds that no rule of the program cites does not fail the build. F-FIX.022 states the build failure for a rule that cites an entry marked `value_missing`, and F-PARAM.003 states how a rule computes the number of an entry marked `formula_only`.
+
+Origin: GDD §23
+
+### F-PARAM.003
+
+A rule that the program holds and whose statement cites an entry marked `formula_only` computes the number of that entry itself, each time the rule is evaluated: by the formula that the statement of the rule states, from the values that the parameter set of the match (F-PARAM.006) holds for the entries that the key `derived_from` of the entry names, and from the state values and the arguments that the formula names. The program stores no result of the formula between two evaluations. The build fails and produces no program if a rule that the program holds cites an entry marked `formula_only` whose key `derived_from` names an entry marked `value_missing`, directly or through one or more further entries marked `formula_only`.
+
+Origin: GDD §23
+
+### F-PARAM.004
+
+A rule whose statement cites a parameter reads, each time it is evaluated in a match, the number or the decimal text that the parameter set of the match (F-PARAM.006) holds for that entry. A rule or a value check (F-PARAM.007) that the build evaluates reads the base value. The source text of the simulation states no value of an entry of the parameter file: the base values (F-PARAM.001) are the one place at which a value of the parameter file enters the program, so that two programs that are built from the same source text with two parameter files differ in their base values and in nothing else.
+
+Origin: GDD §23
+
+### F-PARAM.005
+
+The changed set of a setup is the setup value `parameter_changes` (F-SETUP.001): a list of pairs, each of the identifier of an entry and a decimal text. An empty list is a valid changed set. Match setup rejects the setup (F-SETUP.003) if one of these holds for a pair of the list. (a) The program holds no base value with the identifier of the pair. (b) The status of that base value is `decided`. (c) The mark of that base value is false: the entry has the key `origin` and no row of the parameter table. (d) The text of the pair does not have this form: the sign `-` or no sign, then at least one digit, and then either nothing or a decimal point followed by at least one digit. (e) An earlier pair of the list has the same identifier.
+
+Origin: GDD §23
+
+### F-PARAM.006
+
+The parameter set of a match holds, for each base value of the program, the identifier, one decimal text and one number. For an entry that the changed set of the setup names (F-PARAM.005), the decimal text is the text of the pair, and the number is the number that F-FIX.009, F-FIX.010 or F-FIX.021 states for a parameter with that identifier and that decimal text. For every other entry, the decimal text and the number are those of the base value. Match setup forms the parameter set once (F-SETUP.002). After that the parameter set does not change: no rule, no command and no rewind changes it, and it is the same in every tick of the match, replayed ticks included. The parameter set is no state value; `setup.parameter_changes` holds the changed set from which it was formed. A changed set changes no base value: the next match of the same program starts from the same base values. A program that was built with a test parameter file forms the parameter set from the base values of that file, so that a test parameter file changes the values of every match of one program, and a changed set changes the values of one match.
+
+Origin: GDD §23
+
+### F-PARAM.007
+
+A value check is a part of a rule that states that the build fails for a value of a parameter. The value checks are: the limits of the largest and of the smallest whole number in F-FIX.009, in F-FIX.010 and in F-FIX.021; the whole number that F-FIX.021 requires for a parameter in a place where a rule needs a whole number; F-TICK.035; F-SNAP.008; F-SETUP.015; and every such part of a rule of another rule file. The build evaluates each value check with the base values. Match setup evaluates each value check once more with the texts and the numbers of the parameter set of the match (F-SETUP.002), and it rejects the setup (F-SETUP.003) if at least one value check fails with them.
+
+Origin: GDD §23
+
+### F-PARAM.008
+
+Match setup rejects a setup (F-SETUP.003) whose changed set holds at least one pair and whose setup value `player_kinds` holds at least one entry `human`.
+
+Origin: GDD §23
+Question: Q-F3-003
+
+### F-SETUP.001
+
+A setup is the set of values from which match setup makes the start of one match. It holds exactly these setup values, each under its name. `player_count` is a whole number. `player_kinds` is a list of names, each of which is `human` or `computer`. `teams` is a list of whole numbers. `map_kind` is the name `symmetric` or the name `balanced`. `map_width` and `map_height` are whole numbers of cells. `map_number` is a whole number. `seed` is a whole number. `match_speed` is one of the names `first`, `second`, `third` and `fourth`. `victory_condition` is the name `standard` or the name `annihilation`. `parameter_changes` is a list of pairs, each of two texts (F-PARAM.005). A whole number is a whole number of F-FIX.001. Match setup rejects a setup (F-SETUP.003) that lacks one of these setup values, that holds a value under another name, or that holds under one of these names a value that this rule does not allow.
+
+Origin: GDD §5.8
+
+### F-SETUP.002
+
+Match setup is evaluated once for each setup, outside a step (F-TICK.022), at the moment at which the server receives the setup; this moment lies before the server receives the first command of the match and before the first tick is computed. Match setup makes these acts in this order, each completely before the next. (a) The check of F-SETUP.001. (b) The checks of F-PARAM.005 and of F-PARAM.008. (c) The forming of the parameter set of the match (F-PARAM.006). (d) The value checks (F-PARAM.007). (e) The checks of F-SETUP.004 and of F-SETUP.005, which read the parameter set of the match. (f) Each state value whose row of a section "State" states a starting value and names no rule that sets it receives that starting value: once if its owner (F-SNAP.001) is the match, and once for each player number from 0 to `player_count` minus 1 if its owner is a player. (g) F-SETUP.006, F-SETUP.007, F-SETUP.008, F-SETUP.010, F-SETUP.011, F-SETUP.012, F-SETUP.013, F-SETUP.016 and F-SETUP.017 set their state values, in this order. (h) The rules of other rule files whose statements say that they are evaluated in match setup are evaluated in the order that F-TICK.023 states for the rules of a step; each of them receives the setup values and the parameter set of the match. (i) F-SNAP.005 saves the full snapshot of the tick number 0. If a check of the acts (a), (b), (d) or (e) fails, match setup rejects the setup (F-SETUP.003), and no later act is made.
+
+Origin: GDD §5.8
+
+### F-SETUP.003
+
+When match setup rejects a setup, no match starts from it: no state value is set, the program keeps no parameter set, no snapshot is saved, the server computes no tick, and the server reports the event `setup_rejected` once to the view. A setup that the server receives after a rejected setup is a setup of its own, and match setup evaluates it from act (a) of F-SETUP.002.
+
+Origin: GDD §5.8
+
+### F-SETUP.004
+
+Match setup rejects a setup (F-SETUP.003) if one of these holds. (a) `player_count` is below param:match.player.count_min or above param:match.player.count_max. (b) `player_kinds` does not hold exactly `player_count` entries. (c) `teams` does not hold exactly `player_count` entries. (d) An entry of `teams` is below 0, or is not below `player_count`. (e) All entries of `teams` are equal. Every other division of the players into teams is accepted, whatever the count of players of each team.
+
+Origin: GDD §5.8
+Question: Q-F3-002
+
+### F-SETUP.005
+
+Match setup rejects a setup (F-SETUP.003) if one of these holds. (a) `map_width` is below param:map.size.side_min or above param:map.size.side_max. (b) `map_height` is below param:map.size.side_min or above param:map.size.side_max. (c) `map_number` is below 0. (d) `seed` is below 0. The width and the height are checked apart from each other: every pair of a width and a height within these limits is accepted.
+
+Origin: GDD §3.2
+Question: Q-F3-001
+
+### F-SETUP.006
+
+In act (g) of F-SETUP.002, match setup sets `setup.player_count` to the setup value `player_count`. The players of the match are the player numbers from 0 to `setup.player_count` minus 1 (F-TICK.008). No rule changes `setup.player_count` during the match: an eliminated player stays a player of the match.
+
+Origin: GDD §5.8
+
+### F-SETUP.007
+
+In act (g) of F-SETUP.002, match setup sets `setup.player_kind` of the player with the player number n to the entry of `player_kinds` at the position n, counted from 0, for every player number of the match. A player whose `setup.player_kind` is `human` is a human player, and every other player is a computer player. The count of human players of a match is the count of players whose `setup.player_kind` is `human`. No rule changes `setup.player_kind` during the match.
+
+Origin: GDD §5.8
+
+### F-SETUP.008
+
+In act (g) of F-SETUP.002, match setup sets `setup.team` of the player with the player number n to the entry of `teams` at the position n, counted from 0, for every player number of the match. No rule changes `setup.team` during the match.
+
+Origin: GDD §5.8
+
+### F-SETUP.009
+
+Two different players of a match are teammates if their values of `setup.team` are equal. A player is an enemy of every player of the match that is neither that player itself nor a teammate of it. The team of a player is the player together with its teammates. A rule of another rule file that names teammates, enemies or a team reads `setup.team` in this way.
+
+Origin: GDD §5.8
+
+### F-SETUP.010
+
+In act (g) of F-SETUP.002, match setup sets `setup.map_kind` to the setup value `map_kind` and `setup.map_number` to the setup value `map_number`. The setup values `map_width` and `map_height` become the width and the height of the map, which are state values that `W1-terrain.md` lists (F-JOBS.001); the rules that set them and that make the cells of the map are rules of `W1-terrain.md` and of `W7-map-generation.md`, and they are evaluated in act (h) of F-SETUP.002. No rule changes `setup.map_kind` or `setup.map_number` during the match.
+
+Origin: GDD §3.2
+
+### F-SETUP.011
+
+In act (g) of F-SETUP.002, match setup sets `setup.seed` to the setup value `seed`. No rule changes `setup.seed` during the match.
+
+Origin: GDD §3.2
+
+### F-SETUP.012
+
+In act (g) of F-SETUP.002, directly after F-SETUP.011, match setup sets `random.state` to the value of `setup.seed`. That value is not below 0 and not above the largest whole number (F-SETUP.001, F-SETUP.005), so it is a number that `random.state` can hold (F-TICK.024).
+
+Origin: GDD §3.2
+
+### F-SETUP.013
+
+In act (g) of F-SETUP.002, match setup sets `setup.speed` to the setup value `match_speed`. No rule changes `setup.speed` during the match.
+
+Origin: GDD §5.8
+
+### F-SETUP.014
+
+The speed factor of a match is the parameter that `setup.speed` names: param:match.speed.first_factor for `first`, param:match.speed.second_factor for `second`, param:match.speed.third_factor for `third` and param:match.speed.fourth_factor for `fourth`. A rule reads the speed factor from the parameter set of the match (F-PARAM.004). The speed `first` is the default speed.
+
+Origin: GDD §5.8
+
+### F-SETUP.015
+
+The build fails and produces no program if the number that the base value of param:match.speed.first_factor, of param:match.speed.second_factor, of param:match.speed.third_factor or of param:match.speed.fourth_factor holds (F-PARAM.001) is not above 0. For a fixed-point number, this is a raw value that is not above 0.
+
+Origin: GDD §5.8
+
+### F-SETUP.016
+
+In act (g) of F-SETUP.002, match setup sets `setup.victory_condition` to the setup value `victory_condition`. No rule changes `setup.victory_condition` during the match. The rules that eliminate a player under each of the two victory conditions are rules of `S5-zone-victory.md`.
+
+Origin: GDD §5.8
+
+### F-SETUP.017
+
+In act (g) of F-SETUP.002, match setup sets `setup.parameter_changes` to the changed set of the setup (F-PARAM.005): the pairs of the list, in the order of the list. No rule changes `setup.parameter_changes` during the match.
+
+Origin: GDD §23
+
+### F-SETUP.018
+
+A scaled duration is the duration of one of these activities, and of no other. This rule names the entries of the parameter file that state such a duration; it reads no value of them. (a) The digging of a cube of soil and the mining of a cube of stone, of metal ore or of time crystal: `excavation.soil.cube_time`, `excavation.stone.cube_time`, `excavation.ore.cube_time`, `excavation.crystal.cube_time`. (b) The building and the raising of a structure by workers; the parameter file has no entry for these durations yet. (c) The recruiting of a worker or of a spy and the producing of a soldier: `worker.production.time`, `soldier.melee.production_time`, `soldier.ranged.production_time`, `soldier.magic.production_time`, `spy.production.time`. (d) Forging: `unit.forge.soldier_time`. (e) The research of one item: `research.item.time`. (f) The building of a glider: `glider.build.time`. (g) The growth of a tree to its harvest age: `forest.growth.harvest_time`. (h) The time between two timber bonuses of a permaculture farm: `farm.permaculture.timber_interval`. A duration that a rule forms by multiplying or dividing a scaled duration by a quantity that is no duration is a scaled duration too.
+
+Origin: GDD §5.8
+Question: Q-F3-004
+
+### F-SETUP.019
+
+A rule that starts a timer from a scaled duration (F-SETUP.018) converts the duration to ticks in this way, and not by F-TICK.003 alone. (a) A scaled duration that is formed from parameters alone is formed in seconds, exactly, from the decimal texts of the parameter set of the match; it is divided exactly by the decimal text of the speed factor (F-SETUP.014), and the exact quotient is converted by part (a) of F-TICK.003. (b) Every other scaled duration is a fixed-point number that a rule computed: as its last operation the rule divides it by the number of the speed factor (F-FIX.006), and the quotient is converted by part (b) of F-TICK.003.
+
+Origin: GDD §5.8
+
+### F-SETUP.020
+
+A scaled rate is one of these rates, and no other. This rule names the entries of the parameter file that state such a rate; it reads no value of them. (a) The fertility change of a farm: `farm.standard.fertility_change_percent`, `farm.intensive.fertility_change_percent`, `farm.permaculture.fertility_change_percent`. (b) The rate at which a farm yields food; the entry `farm.standard.yield_max` has no unit yet, and `E2-farming.md` states the rate. A rate that a rule forms from a scaled duration (F-SETUP.018), such as the growth rate of a tree from its harvest age, is formed from the duration after the division of F-SETUP.019 and is not multiplied again by this rule.
+
+Origin: GDD §5.8
+Question: Q-F3-004
+
+### F-SETUP.021
+
+A rule that uses a scaled rate (F-SETUP.020) converts the rate to an amount in this way, and not by F-TICK.004 or F-TICK.028 alone. (a) A scaled rate that is formed from parameters alone is formed exactly from the decimal texts of the parameter set of the match, as part (a) of F-TICK.004 states; it is multiplied exactly by the decimal text of the speed factor (F-SETUP.014), and the exact product is converted by part (a) of F-TICK.004, or by F-TICK.028 in a rule that is evaluated in update ticks only. (b) Every other scaled rate is a fixed-point number that a rule computed: as its last operation the rule multiplies it by the number of the speed factor (F-FIX.005), and the product is converted by part (b) of F-TICK.004, or by F-TICK.028.
+
+Origin: GDD §5.8
+
+### F-SETUP.022
+
+A rule converts with the speed factor only a scaled duration (F-SETUP.018) and a scaled rate (F-SETUP.020). Every other duration is converted by F-TICK.003, and every other rate by F-TICK.004 or by F-TICK.028, with no speed factor. No count of hit points, no damage, no time between two hits, no speed of movement, no range and no cost in time crystals is multiplied or divided by the speed factor.
+
+Origin: GDD §5.8
+
+### F-SETUP.023
+
+In `step_commands`, a command `surrender` of a player whose `match.surrendered` is false sets `match.surrendered` of that player to true. A command `surrender` of a player whose `match.surrendered` is true is rejected: no state value changes. `match.surrendered` is a value of the reversible state, so a rewind to a tick before the command restores the value false. The rule that eliminates a player whose `match.surrendered` is true is a rule of `S5-zone-victory.md`.
+
+Origin: GDD §5.8
+
+### F-SETUP.024
+
+In `step_commands`, a command `pause` of a player is rejected, and no state value changes, if one of these holds. (a) The count of human players (F-SETUP.007) is 0. (b) `match.paused` is true, or `match.pause_ordered` is true. (c) The count of human players is above 1, and `match.pauses_used` of the player is not below param:match.pause.player_count_max. In a match with exactly one human player, part (c) rejects no command. The command of a computer player is treated like the command of a human player.
+
+Origin: GDD §5.8
+Question: Q-F3-005
+Question: Q-F3-006
+
+### F-SETUP.025
+
+In `step_commands`, a command `pause` that F-SETUP.024 does not reject sets `match.pause_ordered` to true.
+
+Origin: GDD §5.8
+
+### F-SETUP.026
+
+This rule follows F-SETUP.025 in `step_commands`. When F-SETUP.025 has set `match.pause_ordered` to true for the command of a player and the count of human players (F-SETUP.007) is above 1, `match.pauses_used` of that player rises by 1, limited as F-FIX.018 states. In a match with exactly one human player, `match.pauses_used` does not change. `match.pauses_used` is a value of the ledger: a rewind does not lower it.
+
+Origin: GDD §5.8
+Question: Q-GEN-037
+Question: Q-F3-005
+
+### F-SETUP.027
+
+In `step_control` of every tick, `match.paused` receives the value that `match.pause_ordered` has, and `match.pause_ordered` then becomes false. Both are values of the ledger, so in a replayed tick the program leaves both changes out (F-SNAP.015), and a rewind changes neither value.
+
+Origin: GDD §5.8
+Question: Q-F3-008
+
+### F-SETUP.028
+
+Directly after a tick that is not a replayed tick, after the reading of F-SNAP.009 and after the rewind that this reading carries out has ended, and after the server has received or rejected the last waiting command (F-TICK.034, F-SNAP.021), the server reads `match.paused`, outside a step. If the value is false, nothing follows from the reading. If the value is true, the match is paused from this moment: the server computes no tick until the pause ends (F-SETUP.029). The reading changes no state value. While the match is paused, `sim.tick`, `match.clock` and every other state value keep their values, because no tick is computed. A server that takes the commands of a match from a match recording and from no client does not wait: for it the pause ends at the moment of the reading.
+
+Origin: GDD §5.8
+Question: Q-F3-008
+
+### F-SETUP.029
+
+A pause ends at the first of these moments. (a) The server handles a direct request `resume` (F-SETUP.033). (b) In a match whose count of human players (F-SETUP.007) is above 1: the real time of the pause is not below the pause time. The real time of the pause is counted from the reading of F-SETUP.028, in whole nanoseconds that have fully passed, with a clock of the operating system that never goes backwards; the server program holds the reading of the clock, which is no state value and which no rule reads. The pause time in nanoseconds is the exact decimal text of param:match.pause.time_max, multiplied exactly by one thousand million, which is the count of nanoseconds of one second, and rounded up to a whole number (F-FIX.007). When the pause ends, the server computes the next tick. The ending changes no state value: `match.paused` stays true until F-SETUP.027 is evaluated in that tick. In a match with exactly one human player, part (b) ends no pause.
+
+Origin: GDD §5.8
+Question: Q-F3-005
+
+### F-SETUP.030
+
+While the match is paused, from the reading of F-SETUP.028 that finds `match.paused` true to the end of the pause (F-SETUP.029), the server rejects every command that reaches it from the client of a player: it does not add the command to `command.stored`, `command.arrival_count` does not change, the simulation does not apply the command, and no state value changes. For this time, this rule holds in place of F-TICK.033, F-TICK.006 and F-TICK.005. A command of a match recording is received as F-TICK.007 states. A direct request is no command (F-SETUP.032), and this rule does not hold for it.
+
+Origin: GDD §5.8
+Question: Q-F3-007
+
+### F-SETUP.031
+
+In `step_control` of every tick, `match.clock` rises by 1, limited as F-FIX.018 states. `match.clock` is a value of the ledger: in a replayed tick the program leaves the change out (F-SNAP.015), and a rewind does not lower the value. No tick is computed while the match is paused (F-SETUP.028), so the value does not rise during a pause. The match clock in seconds is `match.clock` divided exactly by param:sim.tick.rate.
+
+Origin: GDD §15.8
+
+### F-SETUP.032
+
+A direct request is what a client sends to the server and the server handles itself, without the simulation: the server does not stamp it, does not add it to `command.stored` and does not change `command.arrival_count`, and no rule applies it in a tick. There are two direct requests, `resume` (F-SETUP.033) and `message` (F-SETUP.034). The server handles a direct request at the first moment, at or after the moment at which the request reaches the server, at which the server computes no tick and carries out no rewind; the time in which a match is paused is such a moment. Direct requests are handled one after another, in the order in which they reached the server. The handling of a direct request changes no state value. A match recording holds no direct request.
+
+Origin: GDD §5.8
+
+### F-SETUP.033
+
+The direct request `resume` has no argument. The client of every player of the match can send it, the client of an eliminated player included. When the server handles a `resume` while the match is paused (F-SETUP.028), the pause ends (F-SETUP.029). When the server handles a `resume` while the match is not paused, nothing happens.
+
+Origin: GDD §5.8
+
+### F-SETUP.034
+
+The direct request `message` has two arguments: `recipients`, which is the name `all` or the name `team`, and `text`, whose form `N1-protocol-server-bridge.md` states. The client of every player of the match can send it, the client of an eliminated player included. When the server handles a `message` of a player, it reports the event `message_received` once to the view of each recipient, in ascending order of the player numbers of the recipients. For `all`, the recipients are all players of the match. For `team`, the recipients are the sender and the teammates of the sender (F-SETUP.009). A `message` whose `recipients` is neither of the two names is rejected: the server reports no event. The server keeps no message: after the events are reported, the program holds neither the text nor a record that the message was sent.
+
+Origin: GDD §5.8
+Question: Q-F3-009
+
+## 6. Parameters
+
+- param:match.player.count_min
+- param:match.player.count_max
+- param:map.size.side_min
+- param:map.size.side_max
+- param:match.speed.first_factor
+- param:match.speed.second_factor
+- param:match.speed.third_factor
+- param:match.speed.fourth_factor
+- param:match.pause.player_count_max
+- param:match.pause.time_max
+- param:sim.tick.rate
+
+## 7. Commands and events
+
+### Command: `surrender`
+
+- Given by: every player of the match that is not eliminated
+- Arguments: none
+- Rejected by: F-SETUP.023 for a player that has surrendered already; F-SETUP.030 while the match is paused. The rule that rejects the command of an eliminated player is a rule of `S5-zone-victory.md` (F-TICK.008)
+
+### Command: `pause`
+
+- Given by: every player of the match that is not eliminated
+- Arguments: none
+- Rejected by: F-SETUP.024; F-SETUP.030 while the match is paused. The rule that rejects the command of an eliminated player is a rule of `S5-zone-victory.md` (F-TICK.008)
+
+### Event: `setup_rejected`
+
+- Reported to: the view
+- Content: none
+- Reported by: F-SETUP.003
+
+### Event: `message_received`
+
+- Reported to: the view of each recipient of the message
+- Content: sender (player number of the player who sent the message), recipients (the name `all` or the name `team`), text (the text of the message)
+- Reported by: F-SETUP.034
+
+## 8. Interactions
+
+| Rule | Kind | Other rule | State value |
+|---|---|---|---|
+| F-SETUP.006 | is read by | F-TICK.007 | `setup.player_count` |
+| F-SETUP.006 | is read by | F-TICK.008 | `setup.player_count` |
+| F-SETUP.006 | is read by | F-SNAP.007 | `setup.player_count` |
+| F-SETUP.012 | changes | F-TICK.024 | `random.state` |
+| F-SETUP.002 | changes | F-TICK.001 | `sim.tick` |
+| F-SETUP.002 | changes | F-TICK.006 | `command.arrival_count` |
+| F-SETUP.002 | changes | F-TICK.005 | `command.stored` |
+| F-SETUP.002 | changes | F-STATE.010 | `state.next_identifier` |
+| F-SETUP.002 | changes | F-SNAP.009 | `snapshot.rewind_pending` |
+| F-SETUP.002 | changes | F-SNAP.009 | `snapshot.rewind_target` |
+| F-SETUP.002 | changes | F-SNAP.014 | `snapshot.replaying` |
+| F-SETUP.002 | changes | F-SNAP.018 | `snapshot.rewinds` |
+| F-SETUP.002 | changes | F-SNAP.019 | `snapshot.discarded_commands` |
+
+## 9. Tests
+
+A probe, a test parameter file and a raw value in a name are those that section 9 of `F1-numbers-time-jobs.md` defines. The small test parameter file, a test build, the probe values `probe.value` and `probe.thing_value`, a probe thing and the probe commands of the kinds `add` and `order` are those that section 9 of `F2-state-snapshots.md` defines.
+
+**The setup test parameter file.** It is the small test parameter file in which `map.size.side_max` is 256 cells. `map.size.side_max` has no value in `params.toml` (Q-F3-001), and F-SETUP.005 cites it, so a program that holds this file is built with a test parameter file until the entry receives a value. The number 256 is a starting value of the cases and states nothing about the game. Every case builds the program with the setup test parameter file, with the further values that the case states. Where a case says that the parameter file of a build marks an entry `value_missing`, or states another status for an entry, the file of that build differs from the setup test parameter file in that entry too.
+
+**The base setup.** It holds these setup values: `player_count` 2; `player_kinds` human, human; `teams` 0, 1; `map_kind` symmetric; `map_width` 128; `map_height` 128; `map_number` 7; `seed` 1234567; `match_speed` first; `victory_condition` standard; `parameter_changes` empty. The computer setup is the base setup with the `player_kinds` computer, computer. A case that names a setup value states the setup that differs from the base setup, or from the computer setup where the case says so, in that value and in no other.
+
+**The map in a test build.** The rule files of the map do not exist yet. In a test build of this file no rule of act (h) of F-SETUP.002 makes a cell, so the map has no cell, as in the cases of `F2-state-snapshots.md`. The test in code of case 22 receives the reading of the width and of the height when `W1-terrain.md` lists them.
+
+**The pause match.** Several cases start from it. It is a match of the base setup, with the kinds of players that the case states. The commands `pause` and `surrender` reach the server as commands of a match recording (F-TICK.007), each with the stamp, the player number and the arrival number that the case states, unless the case says that a client sends them. Where a case says that the server takes commands from clients, the last sentence of F-SETUP.028 does not hold for that server, and a pause lasts until F-SETUP.029 ends it.
+
+**The test clock.** In a test build the clock that F-SETUP.029 names is a clock that the test sets. The test sets it to a count of nanoseconds since the reading of F-SETUP.028 and lets the server check the end of the pause.
+
+**What a test counts.** A value that is true or false is written as 1 or 0. A name that starts with started is 1 if match setup starts a match from the setup that the name describes, and 0 if match setup rejects it. matches_started is the count of matches that started. build_failures is 1 if the build fails and produces no program, and 0 if it produces a program. waits is the count of readings of F-SETUP.028 that found `match.paused` true; a name such as waits_after_tick_5 is 1 if the reading after that tick found it true. pauses_rejected and surrenders_rejected are the counts of commands that F-SETUP.024 and F-SETUP.023 rejected. pauses_used is `match.pauses_used`. A name that ends with ticks is the count of ticks to which a rule converts a duration; close_ticks is the count for `gate.close.time`, which is no scaled duration and stands in the cases for a parameter that a rule reads. state_differences is the count of state entries of the reversible state and of the ledger whose value differs from the value before the action. view_events is the count of events `message_received` that views have received. state_entries, snapshots, commands_stored, replayed_ticks and the arrival counts are those of `F2-state-snapshots.md`.
+
+### Case 1: the base values of a build
+
+- Rules: F-PARAM.001
+- Start: the setup test parameter file. `tower.range.base` has the value 6 and the status `decided`; `unit.range.per_soldier` has the value 0.4; `ladder.climb.up_percent` has the value 90; `gate.close.time` has the status `provisional`; `sim.job.region_size` has the key `origin` and no key `gdd_rows`
+- Action: the build builds the program. The test reads the base values: the number of `tower.range.base`, which is a whole number (F-FIX.021); the raw values of the two fixed-point numbers (F-FIX.009, F-FIX.010); the status of two entries, written as 1 for `decided`; and the mark of two entries
+- Expected: value_of_tower_range_base = 6; computed F3.py
+- Expected: raw_of_unit_range_per_soldier = 1717986918; computed F3.py
+- Expected: raw_of_ladder_climb_up_percent = 3865470566; computed F3.py
+- Expected: decided_mark_of_tower_range_base = 1; computed F3.py
+- Expected: decided_mark_of_gate_close_time = 0; computed F3.py
+- Expected: rows_mark_of_tower_range_base = 1; computed F3.py
+- Expected: rows_mark_of_sim_job_region_size = 0; computed F3.py
+
+### Case 2: a build without a parameter file
+
+- Rules: F-PARAM.001
+- Start: three builds. First: no parameter file exists at the place of the parameter file of the build. Second: the file at that place holds the one line `value = = 3`, which is not in the form TOML. Third: the setup test parameter file
+- Action: the build builds the program three times
+- Expected: build_failures_without_file = 1; computed F3.py
+- Expected: build_failures_with_file_not_toml = 1; computed F3.py
+- Expected: build_failures_with_file = 0; computed F3.py
+
+### Case 3: entries without a base value
+
+- Rules: F-PARAM.002
+- Start: the parameter file of the build marks `gate.close.time` `value_missing`. `gate.open.time` is marked `formula_only` in `params.toml`. The program holds no rule that cites `gate.close.time` or `gate.open.time`
+- Action: the build builds the program. The test reads whether the program holds a base value for each of three entries
+- Expected: build_failures = 0; computed F3.py
+- Expected: base_value_of_gate_close_time = 0; computed F3.py
+- Expected: base_value_of_gate_open_time = 0; computed F3.py
+- Expected: base_value_of_gate_open_time_divisor = 1; computed F3.py
+
+### Case 4: a rule computes the number of a formula entry
+
+- Rules: F-PARAM.003, F-PARAM.006
+- Start: a probe stands in the place of a rule that cites `gate.open.time`, which is marked `formula_only` with the formula T_open = T_close / 3 and the `derived_from` entries `gate.close.time` (3 s) and `gate.open.time_divisor` (3). In each evaluation the probe forms the exact quotient of the two decimal texts of the parameter set and converts it by part (a) of F-TICK.003. First match: the computer setup. Second match of the same program: the computer setup with the `parameter_changes` (`gate.close.time`, 6.5)
+- Action: the probe is evaluated once in each match. 3 / 3 is 1 s, which is 20 ticks. 6.5 / 3 is 2.1666... s, which is 43.33... ticks and is rounded up to 44
+- Expected: open_ticks = 20; computed F3.py
+- Expected: open_ticks_with_changed_set = 44; computed F3.py
+
+### Case 5: a formula entry that reaches an entry without a value
+
+- Rules: F-PARAM.003
+- Start: three builds, each with a probe that stands in the place of a rule that cites one entry marked `formula_only`. First: the probe cites `gate.open.time`, and the parameter file of the build marks `gate.close.time` `value_missing`. Second: the probe cites `gate.build.cost`, whose `derived_from` names the entry `tower.build.cost` marked `formula_only`, whose `derived_from` names `tower.build.cost_scale`, which `params.toml` marks `value_missing`. Third: the probe cites `ladder.reach.max`, whose `derived_from` reaches neither of the two entries, and both are marked `value_missing`
+- Action: the build builds the program three times
+- Expected: build_failures_of_gate_open_time = 1; computed F3.py
+- Expected: build_failures_of_gate_build_cost = 1; computed F3.py
+- Expected: build_failures_of_ladder_reach_max = 0; computed F3.py
+
+### Case 6: a rule reads the parameter set and no number of the source text
+
+- Rules: F-PARAM.004
+- Start: a probe stands in the place of a rule that cites `gate.close.time` and converts it by part (a) of F-TICK.003. Two builds from the same source text: the first with the setup test parameter file, in which `gate.close.time` is 3 s; the second with the setup test parameter file in which `gate.close.time` is 5 s
+- Action: each program starts a match of the base setup, and the probe is evaluated once
+- Expected: close_ticks_of_first_build = 60; computed F3.py
+- Expected: close_ticks_of_second_build = 100; computed F3.py
+
+### Case 7: a changed set holds for one match
+
+- Rules: F-PARAM.005, F-PARAM.006
+- Start: the probe of case 6 in one program. First match: the computer setup with the `parameter_changes` (`gate.close.time`, 4.5). Second match of the same program, after the first: the computer setup
+- Action: the probe is evaluated once in each match. 4.5 s are 90 ticks, 3 s are 60 ticks. After the first match the test reads the base value of `gate.close.time` and converts it
+- Expected: matches_started = 1; computed F3.py
+- Expected: close_ticks_of_first_match = 90; computed F3.py
+- Expected: close_ticks_of_second_match = 60; computed F3.py
+- Expected: base_ticks_after_first_match = 60; computed F3.py
+
+### Case 8: the changed sets that match setup rejects
+
+- Rules: F-PARAM.005
+- Start: the computer setup with each of these `parameter_changes`, one setup for each: (`gate.close.speed`, 4), an identifier that `params.toml` does not hold; (`glider.build.time`, 30), an entry marked `value_missing`; (`gate.open.time`, 2), an entry marked `formula_only`; (`tower.range.base`, 7), status `decided`; (`sim.job.region_size`, 16), an entry with the key `origin`; (`gate.close.time`, 4), status `provisional`; the same pair in a build whose parameter file states the status `set` for `gate.close.time`; (`gate.close.time`, 1e3); (`gate.close.time`, the empty text); (`gate.close.time`, +2); (`gate.close.time`, .5); (`gate.close.time`, 5.); (`mine.research.faster_mining_percent`, -12.5); the three pairs (`gate.close.time`, 4), (`glider.move.speed`, 5), (`gate.close.time`, 4); the two pairs (`gate.close.time`, 4), (`glider.move.speed`, 5)
+- Action: match setup is evaluated for each setup
+- Expected: started_with_unknown_identifier = 0; computed F3.py
+- Expected: started_with_entry_without_value = 0; computed F3.py
+- Expected: started_with_formula_entry = 0; computed F3.py
+- Expected: started_with_decided_entry = 0; computed F3.py
+- Expected: started_with_origin_entry = 0; computed F3.py
+- Expected: started_with_provisional_entry = 1; computed F3.py
+- Expected: started_with_set_entry = 1; computed F3.py
+- Expected: started_with_exponent_text = 0; computed F3.py
+- Expected: started_with_empty_text = 0; computed F3.py
+- Expected: started_with_plus_sign = 0; computed F3.py
+- Expected: started_with_no_digit_before_point = 0; computed F3.py
+- Expected: started_with_no_digit_after_point = 0; computed F3.py
+- Expected: started_with_negative_text = 1; computed F3.py
+- Expected: started_with_entry_twice = 0; computed F3.py
+- Expected: started_with_two_entries = 1; computed F3.py
+
+### Case 9: the numbers of a changed set
+
+- Rules: F-PARAM.006
+- Start: the computer setup with one pair of `parameter_changes` in each of five matches: (`match.speed.third_factor`, 3) in a test build in which a probe needs this parameter as a whole number (F-FIX.021); (`match.speed.third_factor`, 2.25); (`ladder.climb.up_percent`, 95); (`gate.close.time`, 0.1); (`mine.research.faster_mining_percent`, -12.5)
+- Action: the test reads the number that the parameter set holds for the entry of the pair, as a raw value in the last four matches, and the decimal text that the parameter set holds in the fourth match. 95 percent is the raw value of 0.95 (F-FIX.010); the raw value of 0.1 is rounded by the default rounding, and the decimal text stays exact
+- Expected: number_of_third_factor_as_whole_number = 3; computed F3.py
+- Expected: raw_of_third_factor = 9663676416; computed F3.py
+- Expected: raw_of_ladder_climb_up_percent = 4080218931; computed F3.py
+- Expected: raw_of_gate_close_time = 429496730; computed F3.py
+- Expected: raw_of_faster_mining_percent = -536870912; computed F3.py
+- Expected: text_kept_for_gate_close_time = 0.1; computed F3.py
+
+### Case 10: the parameter set after a rewind
+
+- Rules: F-PARAM.006
+- Start: the probe of case 6, evaluated in `step_work` of every tick; it writes its count of ticks into `probe.value`. The computer setup with the `parameter_changes` (`gate.close.time`, 4.5). A probe command of the kind `order` with the stamp 27 and the content 17
+- Action: 27 ticks are computed, the rewind to the tick 17 is carried out, and 1 more tick is computed. The test reads `probe.value` after the tick 27, after the replayed tick 15 and after the tick 18
+- Expected: close_ticks_before_rewind = 90; computed F3.py
+- Expected: close_ticks_in_replayed_tick = 90; computed F3.py
+- Expected: close_ticks_after_rewind = 90; computed F3.py
+
+### Case 11: the value checks at match setup
+
+- Rules: F-PARAM.007
+- Start: the computer setup with one pair of `parameter_changes` in each setup, in a test build whose parameter file gives every entry of the pairs a value, the status `provisional` and the key `gdd_rows`: (`sim.tick.rate`, 0) and (`sim.tick.rate`, 1) for F-TICK.035; (`snapshot.save.interval`, 0), which is 0 ticks, and (`snapshot.save.interval`, 0.01), which is rounded up to 1 tick at 20 ticks per second, for F-SNAP.008; (`snapshot.keep.window_time`, 0.04), (`snapshot.keep.window_time`, 0.05) and (`rewind.player.allowance_time`, 0.06) against the 0.05 minutes of the other entry, for F-SNAP.008; (`sim.slow_update.interval`, 2.5), (`sim.slow_update.interval`, 2) and (`sim.slow_update.interval`, 0) for F-FIX.021 and F-TICK.035; (`soil.slide.tick_count_max`, 9223372036854775808) and (`soil.slide.tick_count_max`, 9223372036854775807) for the limit of F-FIX.021; (`gate.close.time`, 2147483648.5) and (`gate.close.time`, 2147483647.5) for the limit of F-FIX.009; (`match.speed.second_factor`, 0), (`match.speed.second_factor`, 0.0000000001), whose raw value is 0, (`match.speed.second_factor`, 0.0000000002), whose raw value is 1, and (`match.speed.fourth_factor`, -1) for F-SETUP.015
+- Action: match setup is evaluated for each setup
+- Expected: started_with_tick_rate_0 = 0; computed F3.py
+- Expected: started_with_tick_rate_1 = 1; computed F3.py
+- Expected: started_with_snapshot_interval_0 = 0; computed F3.py
+- Expected: started_with_snapshot_interval_of_1_tick = 1; computed F3.py
+- Expected: started_with_window_below_allowance = 0; computed F3.py
+- Expected: started_with_window_equal_to_allowance = 1; computed F3.py
+- Expected: started_with_allowance_above_window = 0; computed F3.py
+- Expected: started_with_update_interval_with_point = 0; computed F3.py
+- Expected: started_with_update_interval_2 = 1; computed F3.py
+- Expected: started_with_update_interval_0 = 0; computed F3.py
+- Expected: started_with_slides_above_largest = 0; computed F3.py
+- Expected: started_with_slides_at_largest = 1; computed F3.py
+- Expected: started_with_close_time_above_largest = 0; computed F3.py
+- Expected: started_with_close_time_below_largest = 1; computed F3.py
+- Expected: started_with_speed_factor_0 = 0; computed F3.py
+- Expected: started_with_speed_factor_of_raw_0 = 0; computed F3.py
+- Expected: started_with_speed_factor_of_raw_1 = 1; computed F3.py
+- Expected: started_with_speed_factor_below_0 = 0; computed F3.py
+
+### Case 12: a changed set and a human player
+
+- Rules: F-PARAM.008
+- Start: three setups. First: the base setup with the `player_kinds` computer, human and the `parameter_changes` (`gate.close.time`, 4). Second: the computer setup with the same `parameter_changes`. Third: the base setup, with two human players and an empty changed set
+- Action: match setup is evaluated for each setup
+- Expected: started_with_one_human = 0; computed F3.py
+- Expected: started_with_no_human = 1; computed F3.py
+- Expected: started_with_humans_and_empty_set = 1; computed F3.py
+
+### Case 13: the form of a setup
+
+- Rules: F-SETUP.001
+- Start: ten setups: the base setup; the base setup without `seed`; the base setup without `parameter_changes`; the base setup with one further value under the name `difficulty`; `player_count` as the text "2"; `match_speed` fifth; `map_kind` hand_made; `victory_condition` points; `player_kinds` human, robot; `seed` -9223372036854775808, which is below the smallest whole number
+- Action: match setup is evaluated for each setup
+- Expected: started_with_base_setup = 1; computed F3.py
+- Expected: started_without_seed = 0; computed F3.py
+- Expected: started_without_parameter_changes = 0; computed F3.py
+- Expected: started_with_further_name = 0; computed F3.py
+- Expected: started_with_count_as_text = 0; computed F3.py
+- Expected: started_with_fifth_speed = 0; computed F3.py
+- Expected: started_with_other_map_kind = 0; computed F3.py
+- Expected: started_with_other_victory_condition = 0; computed F3.py
+- Expected: started_with_other_player_kind = 0; computed F3.py
+- Expected: started_with_seed_below_smallest_whole_number = 0; computed F3.py
+
+### Case 14: the order of the acts of match setup
+
+- Rules: F-SETUP.002
+- Start: two setups for the acts (c) and (e): the computer setup with `map_width` 64, `map_height` 100 and the `parameter_changes` (`map.size.side_min`, 64), and the same setup with an empty changed set. A third match for the acts (f) to (i): the base setup, in a test build with three probes that are evaluated in match setup and that carry, for the order of F-TICK.023, the rule identifiers F-FIX.012, F-TICK.003 and F-FIX.004; the statement of the third names the second as the rule that it follows. Each of the three appends its position to `probe.list`. The first also sets `probe.value` to 5, creates one probe thing and makes one draw below 1000 (F-TICK.025). A probe in `step_work` raises `probe.value` by 1 in every tick. A probe command of the kind `order` with the stamp 3 and the content 0
+- Action: match setup is evaluated for the two setups. In the third match, match setup is evaluated, 3 ticks are computed and the rewind to the tick 0 is carried out. The check of act (e) reads the changed smallest side, so act (c) came before it. The probe thing receives the identifier 1, so act (f) had set `state.next_identifier` to 1 before act (h). The draw starts from the `random.state` 1234567, so F-SETUP.012 came before act (h). The snapshot of the tick 0 holds `probe.value` 5, so act (i) came after act (h)
+- Expected: started_with_changed_smallest_side = 1; computed F3.py
+- Expected: started_without_changed_smallest_side = 0; computed F3.py
+- Expected: position_of_f_tick_003 = 2; computed F3.py
+- Expected: position_of_f_fix_004 = 3; computed F3.py
+- Expected: position_of_f_fix_012 = 1; computed F3.py
+- Expected: identifier_of_probe_thing = 1; computed F3.py
+- Expected: next_identifier_after_setup = 2; computed F3.py
+- Expected: number_drawn_in_setup = 350; computed F3.py
+- Expected: probe_value_after_3_ticks = 8; computed F3.py
+- Expected: probe_value_after_rewind_to_tick_0 = 5; computed F3.py
+
+### Case 15: a rejected setup
+
+- Rules: F-SETUP.003
+- Start: the base setup with `player_count` 1. Then, to the same server, the base setup
+- Action: match setup is evaluated for the first setup; the test reads the count of matches, of state entries, of snapshots, of events `setup_rejected` and of ticks. Then match setup is evaluated for the second setup
+- Expected: matches_started = 0; computed F3.py
+- Expected: state_entries = 0; computed F3.py
+- Expected: snapshots = 0; computed F3.py
+- Expected: setup_rejected_events = 1; computed F3.py
+- Expected: ticks_computed = 0; computed F3.py
+- Expected: matches_started_by_second_setup = 1; computed F3.py
+- Expected: setup_rejected_events_after_second_setup = 1; computed F3.py
+
+### Case 16: the limits of the count of players
+
+- Rules: F-SETUP.004
+- Start: six setups with all players human and each player in a team of its own: `player_count` 1, 2, 3, 7, 8 and 9, with as many entries of `player_kinds` and with the `teams` 0, 1, 2 and so on up to the count minus 1
+- Action: match setup is evaluated for each setup. The test reads the two limits from the parameter set
+- Expected: started_one_below_smallest_count = 0; computed F3.py
+- Expected: started_at_smallest_count = 1; computed F3.py
+- Expected: started_one_above_smallest_count = 1; computed F3.py
+- Expected: started_one_below_largest_count = 1; computed F3.py
+- Expected: started_at_largest_count = 1; computed F3.py
+- Expected: started_one_above_largest_count = 0; computed F3.py
+- Expected: smallest_count = 2; computed F3.py
+- Expected: largest_count = 8; computed F3.py
+
+### Case 17: the lists of a setup and the team numbers
+
+- Rules: F-SETUP.004
+- Start: setups with `player_count` 3. First: `player_kinds` human, computer, human and `teams` 2, 0, 1. Then the first setup with 2 entries of `player_kinds`; with 4 entries of `player_kinds`; with the `teams` 2, 0; with the `teams` 2, 0, 1, 1; with the `teams` -1, 0, 1; with the `teams` 0, 0, 1; with the `teams` 2, 2, 1; with the `teams` 3, 0, 1
+- Action: match setup is evaluated for each setup
+- Expected: started_with_3_players = 1; computed F3.py
+- Expected: started_with_2_kinds = 0; computed F3.py
+- Expected: started_with_4_kinds = 0; computed F3.py
+- Expected: started_with_2_teams_entries = 0; computed F3.py
+- Expected: started_with_4_teams_entries = 0; computed F3.py
+- Expected: started_with_team_number_below_0 = 0; computed F3.py
+- Expected: started_with_team_number_0 = 1; computed F3.py
+- Expected: started_with_team_number_count_minus_1 = 1; computed F3.py
+- Expected: started_with_team_number_count = 0; computed F3.py
+
+### Case 18: all players in one team
+
+- Rules: F-SETUP.004
+- Start: four setups: the base setup with the `teams` 0, 0; a setup of 3 players with the `teams` 1, 1, 1; with the `teams` 1, 0, 1; with the `teams` 1, 2, 0
+- Action: match setup is evaluated for each setup
+- Expected: started_with_2_players_of_one_team = 0; computed F3.py
+- Expected: started_with_3_players_of_one_team = 0; computed F3.py
+- Expected: started_with_teams_of_2_and_1 = 1; computed F3.py
+- Expected: started_with_3_teams_of_1 = 1; computed F3.py
+
+### Case 19: the limits of the map, of the map number and of the seed
+
+- Rules: F-SETUP.005
+- Start: the base setup with these values, one setup for each. `map_width` 127, 128, 129, 255, 256 and 257 with `map_height` 200. `map_height` 127, 128, 129, 255, 256 and 257 with `map_width` 200. `map_number` -1, 0, 1 and 9223372036854775807. `seed` -1, 0, 1 and 9223372036854775807
+- Action: match setup is evaluated for each setup. The test reads the smallest side from the parameter set
+- Expected: started_with_width_one_below_smallest = 0; computed F3.py
+- Expected: started_with_width_at_smallest = 1; computed F3.py
+- Expected: started_with_width_one_above_smallest = 1; computed F3.py
+- Expected: started_with_width_one_below_largest = 1; computed F3.py
+- Expected: started_with_width_at_largest = 1; computed F3.py
+- Expected: started_with_width_one_above_largest = 0; computed F3.py
+- Expected: started_with_height_one_below_smallest = 0; computed F3.py
+- Expected: started_with_height_at_smallest = 1; computed F3.py
+- Expected: started_with_height_one_above_smallest = 1; computed F3.py
+- Expected: started_with_height_one_below_largest = 1; computed F3.py
+- Expected: started_with_height_at_largest = 1; computed F3.py
+- Expected: started_with_height_one_above_largest = 0; computed F3.py
+- Expected: started_with_map_number_below_0 = 0; computed F3.py
+- Expected: started_with_map_number_0 = 1; computed F3.py
+- Expected: started_with_map_number_1 = 1; computed F3.py
+- Expected: started_with_largest_map_number = 1; computed F3.py
+- Expected: started_with_seed_below_0 = 0; computed F3.py
+- Expected: started_with_seed_0 = 1; computed F3.py
+- Expected: started_with_seed_1 = 1; computed F3.py
+- Expected: started_with_largest_seed = 1; computed F3.py
+- Expected: smallest_side = 128; computed F3.py
+
+### Case 20: the players of a match
+
+- Rules: F-SETUP.006, F-SETUP.007, F-SETUP.008
+- Start: the base setup with `player_count` 4, `player_kinds` computer, human, human, computer and `teams` 2, 0, 2, 1
+- Action: match setup is evaluated and 100 ticks are computed. The test reads `setup.player_count`, `setup.player_kind` of each player, written as 1 for human, `setup.team` of each player and the count of human players
+- Expected: matches_started = 1; computed F3.py
+- Expected: player_count = 4; computed F3.py
+- Expected: human_mark_of_player_0 = 0; computed F3.py
+- Expected: human_mark_of_player_1 = 1; computed F3.py
+- Expected: human_mark_of_player_2 = 1; computed F3.py
+- Expected: human_mark_of_player_3 = 0; computed F3.py
+- Expected: team_of_player_0 = 2; computed F3.py
+- Expected: team_of_player_1 = 0; computed F3.py
+- Expected: team_of_player_2 = 2; computed F3.py
+- Expected: team_of_player_3 = 1; computed F3.py
+- Expected: human_players = 2; computed F3.py
+- Expected: player_count_after_100_ticks = 4; computed F3.py
+
+### Case 21: teammates and enemies
+
+- Rules: F-SETUP.009
+- Start: the match of case 20, with the teams 2, 0, 2, 1
+- Action: the test reads, for each player, the count of its teammates and of its enemies, and for the player 0 the player numbers of its teammate and of its enemies in ascending order
+- Expected: teammates_of_player_0 = 1; computed F3.py
+- Expected: enemies_of_player_0 = 2; computed F3.py
+- Expected: teammates_of_player_1 = 0; computed F3.py
+- Expected: enemies_of_player_1 = 3; computed F3.py
+- Expected: teammates_of_player_2 = 1; computed F3.py
+- Expected: enemies_of_player_2 = 2; computed F3.py
+- Expected: teammates_of_player_3 = 0; computed F3.py
+- Expected: enemies_of_player_3 = 3; computed F3.py
+- Expected: teammate_of_player_0 = 2; computed F3.py
+- Expected: first_enemy_of_player_0 = 1; computed F3.py
+- Expected: second_enemy_of_player_0 = 3; computed F3.py
+
+### Case 22: the map values of a match
+
+- Rules: F-SETUP.010
+- Start: the base setup with `map_kind` balanced, `map_number` 987654321987, `map_width` 130 and `map_height` 250. A second match of the base setup
+- Action: match setup is evaluated for each setup. The test reads `setup.map_kind`, written as 1 for balanced, and `setup.map_number`
+- Expected: matches_started = 1; computed F3.py
+- Expected: balanced_mark = 1; computed F3.py
+- Expected: map_number = 987654321987; computed F3.py
+- Expected: balanced_mark_of_second_match = 0; computed F3.py
+
+### Case 23: the seed and the first draws
+
+- Rules: F-SETUP.011, F-SETUP.012
+- Start: the base setup with `seed` 42. A probe in `step_work` makes one draw below 1000 (F-TICK.025) in each of the ticks 1 and 2. A second match: the base setup with `seed` 9223372036854775807
+- Action: match setup is evaluated, and 2 ticks are computed in the first match. The test reads `setup.seed` and `random.state` after match setup, the two numbers drawn, and both values after the tick 2
+- Expected: seed = 42; computed F3.py
+- Expected: random_state_after_setup = 42; computed F3.py
+- Expected: first_number_drawn = 741; computed F3.py
+- Expected: second_number_drawn = 159; computed F3.py
+- Expected: seed_after_2_draws = 42; computed F3.py
+- Expected: random_state_after_2_draws = 4354685564936845396; computed F3.py
+- Expected: random_state_with_largest_seed = 9223372036854775807; computed F3.py
+
+### Case 24: the speed of a match and its factor
+
+- Rules: F-SETUP.013, F-SETUP.014
+- Start: four matches of the base setup with the `match_speed` first, second, third and fourth. A fifth match: the computer setup with `match_speed` third and the `parameter_changes` (`match.speed.third_factor`, 2.25)
+- Action: match setup is evaluated for each setup, and the test reads the speed factor of each match. In the third match 50 ticks are computed, and the test reads whether `setup.speed` is third
+- Expected: speed_factor_of_first = 1; computed F3.py
+- Expected: speed_factor_of_second = 1.5; computed F3.py
+- Expected: speed_factor_of_third = 2; computed F3.py
+- Expected: speed_factor_of_fourth = 2.5; computed F3.py
+- Expected: speed_factor_with_changed_third_factor = 2.25; computed F3.py
+- Expected: third_mark_after_50_ticks = 1; computed F3.py
+
+### Case 25: a speed factor that is not above 0
+
+- Rules: F-SETUP.015
+- Start: six builds, each with the setup test parameter file and one further value: `match.speed.second_factor` 0; 0.0000000001, whose raw value is 0; 0.0000000002, whose raw value is 1; -0.0000000002, whose raw value is -1; 0.5; and `match.speed.fourth_factor` 0
+- Action: the build builds the program six times
+- Expected: build_failures_with_factor_0 = 1; computed F3.py
+- Expected: build_failures_with_factor_of_raw_0 = 1; computed F3.py
+- Expected: build_failures_with_factor_of_raw_1 = 0; computed F3.py
+- Expected: build_failures_with_factor_of_raw_minus_1 = 1; computed F3.py
+- Expected: build_failures_with_factor_below_1 = 0; computed F3.py
+- Expected: build_failures_with_fourth_factor_0 = 1; computed F3.py
+
+### Case 26: the victory condition and the stored changed set
+
+- Rules: F-SETUP.016, F-SETUP.017
+- Start: the computer setup with `victory_condition` annihilation and the `parameter_changes` (`glider.move.speed`, 5), (`gate.close.time`, 4), in this order. A second match of the base setup
+- Action: match setup is evaluated for each setup. The test reads `setup.victory_condition`, written as 1 for annihilation, the count of pairs of `setup.parameter_changes` and the position of each pair, counted from 1
+- Expected: matches_started = 1; computed F3.py
+- Expected: annihilation_mark = 1; computed F3.py
+- Expected: pairs_stored = 2; computed F3.py
+- Expected: position_of_glider_move_speed = 1; computed F3.py
+- Expected: position_of_gate_close_time = 2; computed F3.py
+- Expected: annihilation_mark_of_second_match = 0; computed F3.py
+
+### Case 27: a scaled duration of parameters
+
+- Rules: F-SETUP.018, F-SETUP.019
+- Start: four matches of the base setup, one for each speed, with the speed factors 1, 1.5, 2 and 2.5. A probe stands in the place of the rules that start timers: from a digging time of 3 s, the value that the test parameter file of this case states for `excavation.soil.cube_time`; from `unit.forge.soldier_time`, 10 s; from a duration of 1 s; from `forest.growth.harvest_time`, 30 minutes; and from the product of the digging time of 3 s and `unit.merge.field_time_factor`, 2
+- Action: the probe converts each duration by part (a) of F-SETUP.019. 3 s are 60 ticks; divided by 1.5 they are 40, by 2 they are 30, by 2.5 they are 24. 10 s divided by 1.5 are 6.66... s, which is 133.33... ticks and is rounded up to 134. 1 s divided by 1.5 is 13.33... ticks, rounded up to 14. 30 minutes divided by 2.5 are 720 s. 6 s divided by 2 are 3 s
+- Expected: dig_ticks_at_first = 60; computed F3.py
+- Expected: dig_ticks_at_second = 40; computed F3.py
+- Expected: dig_ticks_at_third = 30; computed F3.py
+- Expected: dig_ticks_at_fourth = 24; computed F3.py
+- Expected: forge_ticks_at_first = 200; computed F3.py
+- Expected: forge_ticks_at_second = 134; computed F3.py
+- Expected: forge_ticks_at_third = 100; computed F3.py
+- Expected: forge_ticks_at_fourth = 80; computed F3.py
+- Expected: ticks_of_1_second_at_second = 14; computed F3.py
+- Expected: ticks_of_harvest_time_at_fourth = 14400; computed F3.py
+- Expected: ticks_of_product_at_third = 60; computed F3.py
+
+### Case 28: a scaled duration that a rule computed
+
+- Rules: F-SETUP.019
+- Start: four matches of the base setup, one for each speed. A probe holds a computed scaled duration, the fixed-point number with the raw value 1417339208, which is 0.33 s after the default rounding
+- Action: the probe divides the number by the number of the speed factor (F-FIX.006) and converts the quotient by part (b) of F-TICK.003. At the speed second the quotient has the raw value 944892805
+- Expected: raw_of_duration = 1417339208; computed F3.py
+- Expected: ticks_at_first = 7; computed F3.py
+- Expected: ticks_at_second = 4; computed F3.py
+- Expected: ticks_at_third = 3; computed F3.py
+- Expected: ticks_at_fourth = 3; computed F3.py
+- Expected: raw_of_quotient_at_second = 944892805; computed F3.py
+
+### Case 29: the durations and the rates that the speed scales
+
+- Rules: F-SETUP.018, F-SETUP.020, F-SETUP.022
+- Start: the list of the entries that the program marks as a scaled duration or as a scaled rate. The 17 entries that F-SETUP.018 and F-SETUP.020 name, and 16 entries that they do not name: `gate.close.time`, `water.mud.drying_time`, `match.elimination.countdown_time`, `match.pause.time_max`, `rewind.player.allowance_time`, `worker.job.retry_interval`, `trade.broken_deal.price_time`, `snapshot.save.interval`, `spy.conversion.unit_time`, `glider.launch.time`, `soldier.hit.interval`, `unit.flood.grace_time`, `time_worm.portal.open_time`, `unit.move.speed`, `rewind.use.cost_rate`, `soldier.base.damage_rate`
+- Action: the test reads the mark of each of the 33 entries, 1 for scaled, and the counts of the entries that are marked as scaled durations and as scaled rates
+- Expected: scaled_mark_of_excavation_soil_cube_time = 1; computed F3.py
+- Expected: scaled_mark_of_excavation_stone_cube_time = 1; computed F3.py
+- Expected: scaled_mark_of_excavation_ore_cube_time = 1; computed F3.py
+- Expected: scaled_mark_of_excavation_crystal_cube_time = 1; computed F3.py
+- Expected: scaled_mark_of_worker_production_time = 1; computed F3.py
+- Expected: scaled_mark_of_soldier_melee_production_time = 1; computed F3.py
+- Expected: scaled_mark_of_soldier_ranged_production_time = 1; computed F3.py
+- Expected: scaled_mark_of_soldier_magic_production_time = 1; computed F3.py
+- Expected: scaled_mark_of_spy_production_time = 1; computed F3.py
+- Expected: scaled_mark_of_unit_forge_soldier_time = 1; computed F3.py
+- Expected: scaled_mark_of_research_item_time = 1; computed F3.py
+- Expected: scaled_mark_of_glider_build_time = 1; computed F3.py
+- Expected: scaled_mark_of_forest_growth_harvest_time = 1; computed F3.py
+- Expected: scaled_mark_of_farm_permaculture_timber_interval = 1; computed F3.py
+- Expected: scaled_mark_of_farm_standard_fertility_change_percent = 1; computed F3.py
+- Expected: scaled_mark_of_farm_intensive_fertility_change_percent = 1; computed F3.py
+- Expected: scaled_mark_of_farm_permaculture_fertility_change_percent = 1; computed F3.py
+- Expected: scaled_mark_of_gate_close_time = 0; computed F3.py
+- Expected: scaled_mark_of_water_mud_drying_time = 0; computed F3.py
+- Expected: scaled_mark_of_match_elimination_countdown_time = 0; computed F3.py
+- Expected: scaled_mark_of_match_pause_time_max = 0; computed F3.py
+- Expected: scaled_mark_of_rewind_player_allowance_time = 0; computed F3.py
+- Expected: scaled_mark_of_worker_job_retry_interval = 0; computed F3.py
+- Expected: scaled_mark_of_trade_broken_deal_price_time = 0; computed F3.py
+- Expected: scaled_mark_of_snapshot_save_interval = 0; computed F3.py
+- Expected: scaled_mark_of_spy_conversion_unit_time = 0; computed F3.py
+- Expected: scaled_mark_of_glider_launch_time = 0; computed F3.py
+- Expected: scaled_mark_of_soldier_hit_interval = 0; computed F3.py
+- Expected: scaled_mark_of_unit_flood_grace_time = 0; computed F3.py
+- Expected: scaled_mark_of_time_worm_portal_open_time = 0; computed F3.py
+- Expected: scaled_mark_of_unit_move_speed = 0; computed F3.py
+- Expected: scaled_mark_of_rewind_use_cost_rate = 0; computed F3.py
+- Expected: scaled_mark_of_soldier_base_damage_rate = 0; computed F3.py
+- Expected: scaled_durations = 14; computed F3.py
+- Expected: scaled_rates = 3; computed F3.py
+
+### Case 30: a scaled rate
+
+- Rules: F-SETUP.020, F-SETUP.021
+- Start: four matches of the base setup, one for each speed. A probe stands in the place of the rule of the fertility change: `farm.standard.fertility_change_percent` is -1 percent per minute and `farm.permaculture.fertility_change_percent` is 2 percent per minute. A second probe holds a computed scaled rate, the fixed-point number with the raw value 30064771, which is 0.007 per second after the default rounding
+- Action: the first probe forms the exact rate per second from the decimal texts, multiplies it exactly by the speed factor and converts the product to an amount per tick by part (a) of F-TICK.004, and at the speed second also to an amount per update tick by F-TICK.028 with the update interval of 4 ticks. The second probe multiplies its number by the number of the speed factor 2.5 (F-FIX.005) and converts the product by part (b) of F-TICK.004
+- Expected: raw_of_standard_change_per_tick_at_first = -35791; computed F3.py
+- Expected: raw_of_standard_change_per_tick_at_second = -53687; computed F3.py
+- Expected: raw_of_standard_change_per_tick_at_third = -71583; computed F3.py
+- Expected: raw_of_standard_change_per_tick_at_fourth = -89478; computed F3.py
+- Expected: raw_of_permaculture_change_per_tick_at_fourth = 178957; computed F3.py
+- Expected: raw_of_standard_change_per_update_at_second = -214748; computed F3.py
+- Expected: raw_of_computed_rate = 30064771; computed F3.py
+- Expected: raw_of_computed_rate_per_tick_at_fourth = 3758096; computed F3.py
+
+### Case 31: what the speed does not scale
+
+- Rules: F-SETUP.022
+- Start: two matches of the base setup, with the `match_speed` first and fourth. A probe converts `gate.close.time` (3 s), `soldier.hit.interval` (1 s) and `match.elimination.countdown_time` (5 minutes) by F-TICK.003, and `rewind.use.cost_rate` (1 time crystal per second) and `unit.move.speed` (2 cells per second) by F-TICK.004
+- Action: the probe is evaluated once in each match
+- Expected: close_ticks_at_first = 60; computed F3.py
+- Expected: raw_of_crystals_per_tick_at_first = 214748365; computed F3.py
+- Expected: raw_of_cells_per_tick_at_first = 429496730; computed F3.py
+- Expected: hit_ticks_at_first = 20; computed F3.py
+- Expected: countdown_ticks_at_first = 6000; computed F3.py
+- Expected: close_ticks_at_fourth = 60; computed F3.py
+- Expected: raw_of_crystals_per_tick_at_fourth = 214748365; computed F3.py
+- Expected: raw_of_cells_per_tick_at_fourth = 429496730; computed F3.py
+- Expected: hit_ticks_at_fourth = 20; computed F3.py
+- Expected: countdown_ticks_at_fourth = 6000; computed F3.py
+
+### Case 32: surrender
+
+- Rules: F-SETUP.023
+- Start: the pause match with two human players. Three commands `surrender`: stamp 4, player 1, arrival number 0; stamp 9, player 1, arrival number 1; stamp 12, player 0, arrival number 0. No rule of `S5-zone-victory.md` exists in the test build
+- Action: 14 ticks are computed. Then a rewind to the tick 11 is carried out, and then a rewind to the tick 3; the snapshot of the tick 10 holds `match.surrendered` true for the player 1 and false for the player 0, and the snapshot of the tick 0 holds false for both
+- Expected: surrendered_mark_of_player_1_after_tick_3 = 0; computed F3.py
+- Expected: surrendered_mark_of_player_1_after_tick_4 = 1; computed F3.py
+- Expected: surrendered_mark_of_player_0_after_tick_4 = 0; computed F3.py
+- Expected: surrendered_mark_of_player_1_after_tick_9 = 1; computed F3.py
+- Expected: surrenders_rejected_after_tick_9 = 1; computed F3.py
+- Expected: surrendered_mark_of_player_0_after_tick_14 = 1; computed F3.py
+- Expected: surrendered_mark_of_player_0_after_rewind_to_tick_11 = 0; computed F3.py
+- Expected: surrendered_mark_of_player_1_after_rewind_to_tick_11 = 1; computed F3.py
+- Expected: surrendered_mark_of_player_1_after_rewind_to_tick_3 = 0; computed F3.py
+
+### Case 33: a pause
+
+- Rules: F-SETUP.025, F-SETUP.026, F-SETUP.027, F-SETUP.028
+- Start: the pause match with 3 players of the kinds human, computer, human and the teams 0, 1, 2. One command `pause`: stamp 5, player 2, arrival number 0
+- Action: 6 ticks are computed, and the test makes the reading of F-SETUP.028 after each. In `step_commands` of the tick 5 the command sets `match.pause_ordered` to true and raises `match.pauses_used` of the player 2; in `step_control` of the tick 5 `match.paused` becomes true and `match.pause_ordered` false. Between the reading after the tick 5 and the end of the pause the test reads the count of ticks computed, `sim.tick` and `match.clock`. In `step_control` of the tick 6 `match.paused` becomes false
+- Expected: paused_after_tick_4 = 0; computed F3.py
+- Expected: waits_after_tick_4 = 0; computed F3.py
+- Expected: pause_ordered_after_tick_5 = 0; computed F3.py
+- Expected: paused_after_tick_5 = 1; computed F3.py
+- Expected: pauses_used_of_player_2 = 1; computed F3.py
+- Expected: pauses_used_of_player_0 = 0; computed F3.py
+- Expected: pauses_used_of_player_1 = 0; computed F3.py
+- Expected: waits_after_tick_5 = 1; computed F3.py
+- Expected: ticks_computed_in_the_pause = 0; computed F3.py
+- Expected: sim_tick_in_the_pause = 5; computed F3.py
+- Expected: match_clock_in_the_pause = 5; computed F3.py
+- Expected: paused_after_tick_6 = 0; computed F3.py
+- Expected: waits_after_tick_6 = 0; computed F3.py
+- Expected: pauses_used_of_player_2_after_tick_6 = 1; computed F3.py
+
+### Case 34: the limit of the pauses of a player
+
+- Rules: F-SETUP.024, F-SETUP.026
+- Start: the pause match with two human players, four times. `match.pauses_used` of the player 1 starts at 2, at 3 and at 4, and one command `pause` of the player 1 has the stamp 1. In the fourth match `match.pauses_used` of the player 1 starts at 3, and one command `pause` of the player 0 has the stamp 1
+- Action: 1 tick is computed in each match. The test reads `match.paused` and `match.pauses_used` of the player who gave the command, and the limit from the parameter set
+- Expected: paused_one_below_limit = 1; computed F3.py
+- Expected: pauses_used_one_below_limit = 3; computed F3.py
+- Expected: paused_at_limit = 0; computed F3.py
+- Expected: pauses_used_at_limit = 3; computed F3.py
+- Expected: paused_one_above_limit = 0; computed F3.py
+- Expected: pauses_used_one_above_limit = 4; computed F3.py
+- Expected: paused_by_player_0_with_player_1_at_limit = 1; computed F3.py
+- Expected: pauses_used_of_player_0 = 1; computed F3.py
+- Expected: pause_limit = 3; computed F3.py
+
+### Case 35: the count of human players
+
+- Rules: F-SETUP.024, F-SETUP.026, F-SETUP.029
+- Start: four pause matches, each with commands `pause` of one player with the stamps 1, 3, 5 and so on and the arrival numbers 0, 1, 2 and so on. First: two computer players; 1 command of the player 0. Second: the kinds computer, human; 5 commands of the player 1. Third: the kinds computer, human; 1 command of the player 0. Fourth: the kinds human, human, computer and the teams 0, 1, 0; 5 commands of the player 2
+- Action: 2 ticks are computed for each command, and the test makes the reading of F-SETUP.028 after each tick
+- Expected: waits_with_no_human = 0; computed F3.py
+- Expected: pauses_rejected_with_no_human = 1; computed F3.py
+- Expected: waits_with_one_human = 5; computed F3.py
+- Expected: pauses_used_with_one_human = 0; computed F3.py
+- Expected: pauses_rejected_with_one_human = 0; computed F3.py
+- Expected: waits_of_computer_player_with_one_human = 1; computed F3.py
+- Expected: waits_of_computer_player_with_two_humans = 3; computed F3.py
+- Expected: pauses_used_of_computer_player_with_two_humans = 3; computed F3.py
+- Expected: pauses_rejected_with_two_humans = 2; computed F3.py
+
+### Case 36: pauses close together
+
+- Rules: F-SETUP.024, F-SETUP.027
+- Start: the pause match with 3 human players and the teams 0, 1, 2. Four commands `pause`: stamp 7, player 0, arrival number 0; stamp 7, player 2, arrival number 0; stamp 8, player 1, arrival number 0; stamp 9, player 1, arrival number 1
+- Action: 9 ticks are computed, and the test makes the reading of F-SETUP.028 after each. In the tick 7 the order of F-TICK.008 applies the command of the player 2 before the command of the player 0, so the command of the player 0 is rejected by part (b) of F-SETUP.024 because `match.pause_ordered` is true. In the tick 8 the command of the player 1 is rejected because `match.paused` is true. In the tick 9 both values are false when the command is applied, and it is accepted
+- Expected: player_of_first_command_of_tick_7 = 2; computed F3.py
+- Expected: paused_after_tick_7 = 1; computed F3.py
+- Expected: pauses_used_of_player_0_after_tick_7 = 0; computed F3.py
+- Expected: pauses_used_of_player_2_after_tick_7 = 1; computed F3.py
+- Expected: paused_after_tick_8 = 0; computed F3.py
+- Expected: pauses_used_of_player_1_after_tick_8 = 0; computed F3.py
+- Expected: paused_after_tick_9 = 1; computed F3.py
+- Expected: pauses_used_of_player_1_after_tick_9 = 1; computed F3.py
+- Expected: pauses_rejected = 2; computed F3.py
+- Expected: waits = 2; computed F3.py
+
+### Case 37: the time of a pause
+
+- Rules: F-SETUP.029
+- Start: the pause match with two human players and a server that takes commands from clients; a client sends a `pause` that receives the stamp 5. The test clock. `match.pause.time_max` is 60 s. A second match with the kinds human, computer. A third match: `match.pause.time_max` is 0.0000000015 s in the test parameter file of the build, which is 1.5 nanoseconds
+- Action: 5 ticks are computed, and the match is paused. The test sets the test clock to 59999999999, to 60000000000 and to 60000000001 nanoseconds, each in a match of its own, and reads whether the pause has ended. In the second match it sets the clock to 600000000000 nanoseconds. In the third match it sets the clock to 1 and to 2 nanoseconds. When a pause has ended, the test reads `match.paused` before the next tick and after it
+- Expected: pause_time_in_nanoseconds = 60000000000; computed F3.py
+- Expected: ended_one_nanosecond_below_pause_time = 0; computed F3.py
+- Expected: ended_at_pause_time = 1; computed F3.py
+- Expected: ended_one_nanosecond_above_pause_time = 1; computed F3.py
+- Expected: ended_with_one_human_at_ten_times_pause_time = 0; computed F3.py
+- Expected: pause_time_in_nanoseconds_with_changed_set = 2; computed F3.py
+- Expected: ended_at_1_nanosecond_with_changed_set = 0; computed F3.py
+- Expected: ended_at_2_nanoseconds_with_changed_set = 1; computed F3.py
+- Expected: paused_at_the_end_of_the_pause = 1; computed F3.py
+- Expected: paused_after_the_next_tick = 0; computed F3.py
+
+### Case 38: the request to resume
+
+- Rules: F-SETUP.029, F-SETUP.033
+- Start: the pause match with two human players and a server that takes commands from clients; the client of the player 0 sends a `pause` that receives the stamp 5. Three matches: in the first the client of the player 0 sends `resume` during the pause, in the second the client of the player 1. The third match has the kinds human, computer, and the client of the player 0 sends `resume`. A fourth match is not paused, and the client of the player 0 sends `resume` after the tick 3
+- Action: 5 ticks are computed in each of the first three matches, the test clock stays at 0, and the server handles the `resume`; the test reads whether the pause has ended and, in the first match, `match.paused` directly after the handling. In the fourth match the test reads the count of ticks that the handling made the server compute, and the state differences
+- Expected: ended_by_resume_of_player_0 = 1; computed F3.py
+- Expected: ended_by_resume_of_player_1 = 1; computed F3.py
+- Expected: ended_by_resume_with_one_human = 1; computed F3.py
+- Expected: paused_directly_after_resume = 1; computed F3.py
+- Expected: ticks_computed_by_resume_outside_a_pause = 0; computed F3.py
+- Expected: state_differences_by_resume_outside_a_pause = 0; computed F3.py
+
+### Case 39: commands during a pause
+
+- Rules: F-SETUP.030
+- Start: the pause match with two human players and a server that takes commands from clients. The client of the player 1 sends a `pause` that receives the stamp 5 and the arrival number 0. During the pause, in this order: the client of the player 0 sends a probe command of the kind `add`; a probe command of the kind `add` of a match recording reaches the server with the stamp 9, the player 0 and the arrival number 5; the client of the player 1 sends `resume`. After the tick 6 the client of the player 0 sends a probe command of the kind `add`
+- Action: the test reads the count of stored commands before the pause, after the first command of the pause and after the command of the match recording, and the arrival counts of both players. After the tick 6 the command of the player 0 is received and receives the stamp 7
+- Expected: commands_stored_before_the_pause = 1; computed F3.py
+- Expected: commands_stored_in_the_pause = 1; computed F3.py
+- Expected: arrival_count_of_player_0_in_the_pause = 0; computed F3.py
+- Expected: arrival_count_of_player_1_in_the_pause = 1; computed F3.py
+- Expected: commands_stored_with_recorded_command = 2; computed F3.py
+- Expected: commands_stored_after_the_pause = 3; computed F3.py
+- Expected: arrival_count_of_player_0_after_the_pause = 1; computed F3.py
+- Expected: stamp_of_command_after_the_pause = 7; computed F3.py
+
+### Case 40: a pause and a rewind in one tick
+
+- Rules: F-SETUP.027, F-SETUP.028
+- Start: the pause match with two human players. Commands of a match recording: a `pause` with the stamp 12, the player 0 and the arrival number 0; a `pause` with the stamp 27, the player 1 and the arrival number 0; a probe command of the kind `order` with the stamp 27, the player 0, the arrival number 1 and the content 17
+- Action: 27 ticks are computed with the reading of F-SETUP.028 after each. After the tick 27 the rewind to the tick 17 is carried out first: it restores the snapshot of the tick 10 and replays 7 ticks, and the replay leaves out every change of `match.pause_ordered`, `match.paused`, `match.pauses_used` and `match.clock`. Then the reading finds `match.paused` true. 1 more tick is computed
+- Expected: waits_before_tick_27 = 1; computed F3.py
+- Expected: paused_after_tick_27 = 1; computed F3.py
+- Expected: sim_tick_after_rewind = 17; computed F3.py
+- Expected: paused_after_rewind = 1; computed F3.py
+- Expected: pause_ordered_after_rewind = 0; computed F3.py
+- Expected: pauses_used_of_player_0_after_rewind = 1; computed F3.py
+- Expected: pauses_used_of_player_1_after_rewind = 1; computed F3.py
+- Expected: match_clock_after_rewind = 27; computed F3.py
+- Expected: waits_after_rewind = 1; computed F3.py
+- Expected: replayed_ticks = 7; computed F3.py
+- Expected: sim_tick_after_next_tick = 18; computed F3.py
+- Expected: paused_after_next_tick = 0; computed F3.py
+- Expected: waits_after_next_tick = 0; computed F3.py
+- Expected: pauses_used_of_player_1_after_next_tick = 1; computed F3.py
+
+### Case 41: a server that takes commands from a match recording
+
+- Rules: F-SETUP.028
+- Start: the pause match with two human players. One command `pause` of a match recording: stamp 5, player 1, arrival number 0. The test clock stays at 0
+- Action: 12 ticks are computed. The test reads the count of nanoseconds of the test clock for which the server waited
+- Expected: ticks_computed = 12; computed F3.py
+- Expected: nanoseconds_waited = 0; computed F3.py
+- Expected: pauses_used_of_player_1 = 1; computed F3.py
+- Expected: paused_after_tick_5 = 1; computed F3.py
+- Expected: paused_after_tick_6 = 0; computed F3.py
+
+### Case 42: the match clock
+
+- Rules: F-SETUP.031
+- Start: the pause match with two human players and a server that takes commands from clients. A `pause` of the player 0 receives the stamp 12. A probe command of the kind `order` with the stamp 27 and the content 17
+- Action: 12 ticks are computed, and the match is paused; the test reads `match.clock` during the pause. The client of the player 1 sends `resume`. 15 more ticks are computed, the rewind to the tick 17 is carried out, and 3 more ticks are computed. The match clock in seconds is 30 / 20, and the game time is 20 / 20
+- Expected: match_clock_after_tick_12 = 12; computed F3.py
+- Expected: match_clock_in_the_pause = 12; computed F3.py
+- Expected: match_clock_after_tick_27 = 27; computed F3.py
+- Expected: match_clock_after_rewind = 27; computed F3.py
+- Expected: sim_tick_after_rewind = 17; computed F3.py
+- Expected: match_clock_after_3_more_ticks = 30; computed F3.py
+- Expected: sim_tick_after_3_more_ticks = 20; computed F3.py
+- Expected: match_clock_in_seconds = 1.5; computed F3.py
+- Expected: game_time_in_seconds = 1; computed F3.py
+
+### Case 43: a direct request
+
+- Rules: F-SETUP.032
+- Start: a match of the base setup. After the tick 3 the client of the player 0 sends a `message` with the recipients all. While the tick 4 is computed, the client of the player 1 sends a `message` with the recipients all
+- Action: the server handles the first request after the tick 3; the test reads the stored commands, the arrival counts, the state differences and the events. The server handles the second request after `step_snapshot` of the tick 4 has ended; the test reads its events and the state differences that the tick 4 has against the same tick of a match without the request
+- Expected: commands_stored = 0; computed F3.py
+- Expected: arrival_count_of_player_0 = 0; computed F3.py
+- Expected: arrival_count_of_player_1 = 0; computed F3.py
+- Expected: state_differences = 0; computed F3.py
+- Expected: view_events = 2; computed F3.py
+- Expected: events_of_request_sent_during_tick = 2; computed F3.py
+- Expected: state_differences_after_one_tick = 0; computed F3.py
+
+### Case 44: the recipients of a message
+
+- Rules: F-SETUP.034
+- Start: the match of case 20, with the teams 2, 0, 2, 1 and a server that takes commands from clients. Requests `message`: of the player 3 with the recipients all; of the player 0 with team; of the player 2 with team; of the player 1 with team; of the player 0 with the name enemies; and, while the match is paused, of the player 0 with all
+- Action: the server handles each request. The test reads the count of events of each, the player numbers of the recipients in the order of the events, the sender in the content of an event of the first request, and the count of messages that the program holds after the last request
+- Expected: events_of_all = 4; computed F3.py
+- Expected: events_of_team_of_player_0 = 2; computed F3.py
+- Expected: first_recipient_of_team_of_player_2 = 0; computed F3.py
+- Expected: second_recipient_of_team_of_player_2 = 2; computed F3.py
+- Expected: events_of_team_of_player_1 = 1; computed F3.py
+- Expected: recipient_of_team_of_player_1 = 1; computed F3.py
+- Expected: events_of_other_name = 0; computed F3.py
+- Expected: events_in_a_pause = 4; computed F3.py
+- Expected: sender_of_event = 3; computed F3.py
+- Expected: messages_kept = 0; computed F3.py
+
+## 10. Questions for the owner
+
+- Q-GEN-037 (written for the recommended option)
+- Q-F3-001 (written for the recommended option)
+- Q-F3-002 (written for the recommended option)
+- Q-F3-003 (written for the recommended option)
+- Q-F3-004 (written for the recommended option)
+- Q-F3-005 (written for the recommended option)
+- Q-F3-006 (written for the recommended option)
+- Q-F3-007 (written for the recommended option)
+- Q-F3-008 (written for the recommended option)
+- Q-F3-009 (written for the recommended option)
+
+## 11. Choices of the specification
+
+| Choice | Rule | Why a player cannot see or use the difference |
+|---|---|---|
+| The build turns each entry of the parameter file that has a value into a constant of the program, with its decimal text, its status and a mark for its row of the parameter table. Each row of the table of §23 is stated by this one rule and not by a rule for each row | F-PARAM.001, F-PARAM.002 | The rule that uses a number is a rule of the file of its system and is tested there. A player sees a number only through that rule |
+| The number of an entry that is a formula is computed by the rule that cites it, each time the rule is evaluated, and is stored nowhere | F-PARAM.003 | The result is the same number as a stored result would be. Computed at the time of use, it follows a changed set without a second rule |
+| A setup can carry a changed set: other values for entries whose status is not `decided` and that have a row in the table of §23. The changed set holds for one match | F-PARAM.005, F-PARAM.006, F-SETUP.017 | §23 says that a provisional value is expected to change in playtesting, and `PLAN.md` plans balance matches between computer players with changed values. No screen of the game offers a changed set; whether a match with a human player can have one is the question Q-F3-003, and the rule is written for the answer no, so a player never meets a changed value |
+| An entry with the key `origin` and an entry with the status `decided` cannot be changed for a match | F-PARAM.005 | A `decided` value is a settled rule of the game. An entry with `origin` is a value of the program, such as the size of a job region, whose change the tests of its own rule file have to follow |
+| The parameter set is no state value; the changed set is one | F-PARAM.006, F-SETUP.017 | The parameter set never changes during a match and is formed again from the base values and from `setup.parameter_changes`, which a snapshot and a recording hold. A player sees neither |
+| Match setup evaluates every value check again with the parameter set of the match | F-PARAM.007 | A changed value that the build would have refused is refused before the match starts. No match starts with it |
+| A setup is a set of eleven named values with fixed kinds, and a setup with a value too few, too many or of another kind is rejected as a whole | F-SETUP.001, F-SETUP.003 | The setup screen offers only allowed values. The rejection only keeps a program equal to another when a setup comes from a file or from a tool |
+| Match setup has a fixed order of acts; the snapshot of the tick 0 is saved last | F-SETUP.002 | Every order that sets each value before it is read gives the same start. The order makes two programs agree in every bit, which F-TICK.031 requires |
+| A team is named by a whole number below the count of players, and two players with equal numbers are teammates | F-SETUP.004, F-SETUP.008, F-SETUP.009 | A player sees the teams on the setup screen and not their numbers. Which divisions into teams are allowed is the question Q-F3-002 |
+| The seed of the random generator is a setup value of its own, beside the map number | F-SETUP.011, F-SETUP.012 | §3.2 gives a map a number from which the generator makes the same map again. A second number for the draws of the match lets two matches on the same map differ, and lets a recorded match be computed again. A player sees neither number at work |
+| The speeds are named first, second, third and fourth, and each has its own entry for its factor | F-SETUP.013, F-SETUP.014 | The names are names of the program. The setup screen shows each speed by its factor |
+| A speed factor that is not above 0 stops the build | F-SETUP.015 | A failed build never reaches a player |
+| A scaled duration is divided by the speed factor before it is converted to ticks, and a scaled rate is multiplied by it before it is converted; the exact result is rounded once | F-SETUP.019, F-SETUP.021 | Dividing the count of ticks afterwards would round twice. The difference is at most one tick, 0.05 s at the provisional tick rate |
+| A surrender sets a value of the reversible state, and the rule file of elimination reads it | F-SETUP.023 | §5.8 says that surrender counts as elimination, and §15.2 lists the elimination countdowns under the reversible state. A rewind to a moment before the surrender restores a player who had not surrendered, as it restores every other elimination |
+| A pause is ordered by a command in a tick and starts when that tick has ended. The server holds the pause with two values of the ledger and reads one of them after each tick | F-SETUP.025, F-SETUP.027, F-SETUP.028 | The tick lasts 0.05 s at the provisional tick rate. A command gives every program the same tick for the pause, and a recorded match holds it. The values are in the ledger so that a rewind neither removes a pause that stands nor gives back a pause that was used (Q-GEN-037) |
+| The time of a pause is measured in nanoseconds of real time by the server, outside the simulation | F-SETUP.029 | A pause computes no tick, so no count of ticks can measure it. The world state does not change during the pause, so the measured time changes no result of the match |
+| A server that takes its commands from a match recording does not wait in a pause | F-SETUP.028 | No person waits for such a server. The state after each tick is the same with and without the wait |
+| The request to resume and a text message are direct requests: the server handles them without the simulation, and they change no state value | F-SETUP.032, F-SETUP.033, F-SETUP.034 | A resume has to act while no tick is computed, and a message changes nothing in the world. Whether a recording keeps messages is the question Q-F3-009 |
+| The match clock is a count of ticks in the ledger | F-SETUP.031 | §15.8 says that the match clock counts real time played and does not run during a pause. Every tick that is not a replayed tick is 0.05 s of play at the provisional tick rate, and no tick is computed in a pause. A count of ticks is the same on every machine; a count of real nanoseconds would not be |
+| The width and the height of the map are not state values of this file | F-SETUP.010 | F-JOBS.001 states that `W1-terrain.md` lists them. One file lists a value |
+
+## 12. Change history
+
+- Version 1, 2026-12-09: first version, task `PP1-04a`.

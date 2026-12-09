@@ -79,6 +79,7 @@ status = "provisional"
 gdd = "§3.2"
 gdd_rows = ['Largest map']
 note = "Cells on the longer side of the largest map. Set by measured server speed and memory (§21)."
+question = "Q-F3-001"
 
 [match.player.count_min]
 value = "2"
