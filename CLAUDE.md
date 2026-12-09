@@ -32,6 +32,12 @@ Repository for the video game Undermine Time. `GDD.md` holds the game design doc
 
 The owner is asked only about game rules and about what the owner sees or hears in the game. For every question about money, subscriptions, stores, hosting, legal form and tools, take the option that costs nothing and record it in `docs/decisions/`. A question to the owner states the facts with their numbers in ordinary words, explains each option by its effect, and marks the recommended option.
 
+## Who writes what
+
+`GDD.md`, `PLAN.md`, `spec/glossary.md`, `spec/params.toml` and every specification file are written, reviewed and corrected by the main model of a session the owner starts on their highest model. This work is never given to a subagent on a lower-priced model (`docs/decisions/2026-12-09-gdd-changes-approved.md`). Forms, tools and other code may be given to one.
+
+Questions for the owner are collected in a form that keeps answers outside the browser window (see `docs/questions-form.html`), with the recommended option preselected. The owner is not asked the same point twice.
+
 ## Rules of work
 
 1. One task per session. Write only the files in the task's write list.
