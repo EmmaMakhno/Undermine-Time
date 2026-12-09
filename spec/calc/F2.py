@@ -130,7 +130,7 @@ class Simulation:
         self.during_rewind = []  # (moment, command): commands that reach the server during a rewind (F-SNAP.020)
         self.rejected = 0  # commands of clients that F-SNAP.021 rejected
         self.view_events = 0  # probe events that the view has received (F-SNAP.022)
-        self.system_events = 0  # probe events of the present tick that the receiving probe has not yet read
+        self.event_list = []  # F-STATE.018: the event list of the tick; no state value
         self.names = list(REGISTRY_NAMES)  # the names of the state registry of the test build
         self.copies = {}  # the saved copies of the test: reversible state by tick number
         self.replayed_ticks = 0
@@ -141,12 +141,58 @@ class Simulation:
         # The saved copy of the tick 0: the reversible state at the end of match setup.
         self.copies[0] = dict(self.reversible)
 
-    def add_probe_list(self):
-        """A test build that holds probe.list: one more state entry of the match, the empty list."""
-        self.names.append("probe.list")
-        self.reversible[(MATCH, "probe.list")] = ()
+    def add_probe_collection(self, name, start):
+        """A test build that holds a probe collection: one more state entry of the match, which starts empty."""
+        self.names.append(name)
+        self.reversible[(MATCH, name)] = start
         self.snapshots = [{"tick": 0, "full": True, "held": dict(self.reversible), "removed": set()}]
         self.copies[0] = dict(self.reversible)
+
+    def add_probe_list(self):
+        """probe.list: a list, held as a row of its entries in the order in which they were added."""
+        self.add_probe_collection("probe.list", ())
+
+    def add_probe_map(self):
+        """probe.map: an ordered map, held as a row of pairs of key and value in ascending order of the keys."""
+        self.add_probe_collection("probe.map", ())
+
+    def set_map(self, key, value):
+        """F-STATE.007: an ordered map holds one entry for each key, in ascending order of the keys."""
+        entries = dict(self.reversible[(MATCH, "probe.map")])
+        entries[key] = value
+        self.reversible[(MATCH, "probe.map")] = tuple(sorted(entries.items()))
+
+    def remove_from_map(self, key):
+        self.reversible[(MATCH, "probe.map")] = tuple(entry for entry in self.reversible[(MATCH, "probe.map")] if entry[0] != key)
+
+    def add_to_list(self, entry):
+        """F-STATE.007: a list keeps its entries in the order in which they were added."""
+        self.reversible[(MATCH, "probe.list")] += (entry,)
+
+    def remove_from_list(self, entry):
+        self.reversible[(MATCH, "probe.list")] = tuple(e for e in self.reversible[(MATCH, "probe.list")] if e != entry)
+
+    def walk_collection(self, name, act):
+        """F-STATE.007 and F-STATE.016: the entries that the list or the ordered map holds when the
+        walk starts, in the order of the collection; an entry removed before the walk reaches it is
+        left out, and an entry added during the walk is not reached. The entries of a case differ
+        from one another, so an entry is known by its value. The count of entries reached."""
+        reached = 0
+        for entry in self.reversible[(MATCH, name)]:
+            if entry in self.reversible[(MATCH, name)]:
+                act(entry)
+                reached += 1
+        return reached
+
+    @staticmethod
+    def equal(first, second):
+        """F-SNAP.024: two values that are no collections are equal if they are the same in every
+        bit. Two lists, or two ordered maps, are equal if they hold the same count of entries and
+        the entries at each position of the walk are the same: for a list the entry, for an ordered
+        map the key and the entry. A collection is held here as a row in the order of its walk."""
+        if isinstance(first, tuple) and isinstance(second, tuple):
+            return len(first) == len(second) and all(a == b for a, b in zip(first, second))
+        return first == second
 
     # F-STATE: things and their identifiers.
 
@@ -204,9 +250,15 @@ class Simulation:
         if not self.ledger["snapshot.replaying"]:
             self.view_events += 1
 
-    def report_to_system(self):
-        """F-SNAP.022: an event to another system is reported in every tick."""
-        self.system_events += 1
+    def report_to_system(self, content=0):
+        """F-STATE.018: an event to another system is added to the end of the event list of the tick.
+        F-SNAP.022: this holds in a replayed tick as in every other tick."""
+        self.event_list.append(content)
+
+    def received_events(self):
+        """F-STATE.018: a rule of the receiving system receives every event of the list, in the
+        order of the list. The receiving removes no event."""
+        return list(self.event_list)
 
     def set_ledger(self, name, value):
         """F-SNAP.015: a change of a ledger value is left out in a replayed tick."""
@@ -238,7 +290,7 @@ class Simulation:
         if self.ledger["snapshot.replaying"]:
             raise ValueError("a replayed tick is a snapshot tick")
         before = self.state_of(len(self.snapshots) - 1)
-        held = {key: value for key, value in self.reversible.items() if key not in before or before[key] != value}
+        held = {key: value for key, value in self.reversible.items() if key not in before or not self.equal(before[key], value)}
         removed = {key for key in before if key not in self.reversible}
         self.snapshots.append({"tick": n, "full": False, "held": held, "removed": removed})
         first = 0
@@ -269,6 +321,8 @@ class Simulation:
 
     def compute_tick(self):
         n = self.tick() + 1
+        # F-STATE.018: the event list of a tick is empty when step_commands starts.
+        self.event_list = []
         for step in STEPS:
             if step == "step_commands":
                 self.apply_commands(n)
@@ -278,7 +332,8 @@ class Simulation:
                 self.reversible[(MATCH, "sim.tick")] = n
             if step == "step_snapshot":
                 self.save()
-        self.system_events = 0
+        # F-STATE.018: no event is kept when step_snapshot has ended.
+        self.event_list = []
         if self.ledger["snapshot.replaying"]:
             self.replayed_ticks += 1
             return
@@ -435,7 +490,7 @@ show(1, "build_failures_of_row_without_entry", registry_failures({"probe.value":
 show(2, "programs_built", 0)
 
 # Cases 3 and 4: the kinds of the reversible state and of the ledger (F-STATE.004, F-STATE.005).
-# The marks of the sections "State" of F1 and F2, and the named values of the two rules.
+# The marks of the rows of the sections "State" of F1 and F2, and the named values of the two rules.
 MARKS = {
     "sim.tick": "reversible",
     "random.state": "reversible",
@@ -449,21 +504,55 @@ MARKS = {
     "snapshot.rewinds": "ledger",
     "snapshot.discarded_commands": "ledger",
 }
-NAMED_REVERSIBLE = ["sim.tick", "random.state", "state.next_identifier"]
-NAMED_LEDGER = ["command.stored", "command.arrival_count", "snapshot.stored", "snapshot.rewind_pending", "snapshot.rewind_target", "snapshot.replaying"]
+NAMED_REVERSIBLE = {
+    "sim.tick": "sim_tick",
+    "random.state": "random_state",
+    "state.next_identifier": "next_identifier",
+}
+NAMED_LEDGER = {
+    "command.stored": "stored_commands",
+    "command.arrival_count": "arrival_count",
+    "snapshot.stored": "snapshot_stored",
+    "snapshot.rewind_pending": "rewind_pending",
+    "snapshot.rewind_target": "rewind_target",
+    "snapshot.replaying": "replaying",
+}
+OTHER_PART = {"reversible": "ledger", "ledger": "reversible"}
 
 
-def named_value_failures(registry, named, part):
-    """F-STATE.004 and F-STATE.005: a named value in the other part stops the build."""
-    return 1 if any(registry[name] != part for name in named) else 0
+def row_failures(rows, registry):
+    """F-STATE.002: 1 if an entry of the state registry has a name that no row holds, or a part
+    that differs from the mark of the row of that name."""
+    return 1 if any(rows.get(name) != part for name, part in registry.items()) else 0
+
+
+def named_value_failures(registry):
+    """F-STATE.004 and F-STATE.005: 1 if the state registry places a named value in the other part.
+    The check reads the state registry and no row."""
+    in_ledger = any(registry.get(name) == "ledger" for name in NAMED_REVERSIBLE)
+    in_reversible = any(registry.get(name) == "reversible" for name in NAMED_LEDGER)
+    return 1 if in_ledger or in_reversible else 0
+
+
+def build_with_other_mark(name):
+    """A test build whose row of one name carries the other mark, and whose state registry
+    agrees with every row. The check of F-STATE.002 does not fail for it; the build fails
+    only if the check of F-STATE.004 or of F-STATE.005 fails."""
+    rows = dict(MARKS, **{name: OTHER_PART[MARKS[name]]})
+    registry = dict(rows)
+    if row_failures(rows, registry) != 0:
+        raise ValueError("the check of F-STATE.002 fails for a registry that agrees with its rows")
+    return 1 if row_failures(rows, registry) or named_value_failures(registry) else 0
 
 
 show(3, "reversible_state_differences", 0)
 show(3, "named_values_in_reversible_state", sum(1 for name in NAMED_REVERSIBLE if MARKS[name] == "reversible"))
-show(3, "build_failures_with_sim_tick_in_ledger", named_value_failures(dict(MARKS, **{"sim.tick": "ledger"}), NAMED_REVERSIBLE, "reversible"))
+for name, text in NAMED_REVERSIBLE.items():
+    show(3, f"build_failures_with_{text}_in_ledger", build_with_other_mark(name))
 show(4, "ledger_differences", 0)
 show(4, "named_values_in_ledger", sum(1 for name in NAMED_LEDGER if MARKS[name] == "ledger"))
-show(4, "build_failures_with_stored_commands_in_reversible_state", named_value_failures(dict(MARKS, **{"command.stored": "reversible"}), NAMED_LEDGER, "ledger"))
+for name, text in NAMED_LEDGER.items():
+    show(4, f"build_failures_with_{text}_in_reversible_state", build_with_other_mark(name))
 
 # Case 5: a rule that reads the ledger (F-STATE.006).
 def ledger_reading_failures(reads, changes):
@@ -905,6 +994,53 @@ show(47, "things", len(case_47.things()))
 show(47, "state.next_identifier", value_of(case_47, "state.next_identifier"))
 show(47, "things_found_with_identifier_2", case_47.find(2))
 
+# Second run: a walk of probe.list during which entries are added and one entry is removed.
+case_47_list = small()
+case_47_list.add_probe_list()
+
+
+def probe_case_47_list(sim, n):
+    if n == 1:
+        for entry in (5, 2, 9, -4):
+            sim.add_to_list(entry)
+    if n == 2:
+        def act(entry):
+            sim.reversible[(MATCH, "probe.value")] += 1
+            sim.add_to_list(entry + 100)
+            if entry == 5:
+                sim.remove_from_list(2)
+        sim.walk_collection("probe.list", act)
+
+
+case_47_list.probes["step_work"] = [probe_case_47_list]
+case_47_list.compute(2)
+show(47, "list_entries_reached", value_of(case_47_list, "probe.value"))
+show(47, "list_entries", len(value_of(case_47_list, "probe.list")))
+
+# Third run: a walk of probe.map during which entries are added and one entry is removed.
+case_47_map = small()
+case_47_map.add_probe_map()
+
+
+def probe_case_47_map(sim, n):
+    if n == 1:
+        for key in (5, 2, 9):
+            sim.set_map(key, 0)
+    if n == 2:
+        def act(entry):
+            key = entry[0]
+            sim.reversible[(MATCH, "probe.value")] += 1
+            sim.set_map(key + 100, 0)
+            if key == 2:
+                sim.remove_from_map(5)
+        sim.walk_collection("probe.map", act)
+
+
+case_47_map.probes["step_work"] = [probe_case_47_map]
+case_47_map.compute(2)
+show(47, "map_entries_reached", value_of(case_47_map, "probe.value"))
+show(47, "map_entries", len(value_of(case_47_map, "probe.map")))
+
 # Case 48: the ledger and things (F-STATE.017, F-STATE.013).
 def ledger_owner_failures(registry):
     """F-STATE.017: 1 if an entry of the ledger has a thing as its owner."""
@@ -1006,8 +1142,7 @@ def probe_case_52_report(sim, n):
 
 def probe_case_52_receive(sim, n):
     """In step_combat: probe.value rises by 1 for each event received in the tick."""
-    sim.reversible[(MATCH, "probe.value")] += sim.system_events
-    sim.system_events = 0
+    sim.reversible[(MATCH, "probe.value")] += len(sim.received_events())
 
 
 case_52 = small()
@@ -1020,7 +1155,7 @@ show(52, "view_events", case_52.view_events)
 show(52, "probe.value", value_of(case_52, "probe.value"))
 show(52, "reversible_state_differences", case_52.differences(AT_52))
 
-# Case 53: the order of the state entries of a snapshot, and equal collections (F-SNAP.023, F-SNAP.002).
+# Case 53: the order of the state entries of a snapshot, and equal lists (F-SNAP.023, F-SNAP.024, F-SNAP.002).
 def probe_case_53(sim, n):
     if n == 3:
         for value in (30, 20, 10):
@@ -1047,3 +1182,69 @@ show(53, "position_of_sim_tick", ORDER_53.index((MATCH, "sim.tick")) + 1)
 show(53, "position_of_next_identifier", ORDER_53.index((MATCH, "state.next_identifier")) + 1)
 show(53, "probe_list_held_by_snapshot_20", 1 if (MATCH, "probe.list") in case_53.snapshots[2]["held"] else 0)
 show(53, "probe_list_held_by_snapshot_30", 1 if (MATCH, "probe.list") in case_53.snapshots[3]["held"] else 0)
+
+# Case 54: the event list of the tick (F-STATE.018).
+EVENTS_54 = (5, 2, 9)
+WEIGHT_OF_EARLIER_STEP = 100
+
+
+def probe_case_54_report(sim, n):
+    """In step_work: three events to the second probe, with the contents 5, 2 and 9."""
+    for content in EVENTS_54:
+        sim.report_to_system(content)
+
+
+def probe_case_54_movement(sim, n):
+    """In step_movement, before the report: probe.value rises by 100 for each event received."""
+    sim.reversible[(MATCH, "probe.value")] += WEIGHT_OF_EARLIER_STEP * len(sim.received_events())
+
+
+def probe_case_54_combat(sim, n):
+    """In step_combat: the content of each event received is added to probe.list."""
+    for content in sim.received_events():
+        sim.add_to_list(content)
+
+
+def probe_case_54_control(sim, n):
+    """In step_control: probe.value rises by 1 for each event received."""
+    sim.reversible[(MATCH, "probe.value")] += len(sim.received_events())
+
+
+case_54 = small()
+case_54.add_probe_list()
+case_54.probes["step_movement"] = [probe_case_54_movement]
+case_54.probes["step_work"] = [probe_case_54_report]
+case_54.probes["step_combat"] = [probe_case_54_combat]
+case_54.probes["step_control"] = [probe_case_54_control]
+case_54.compute(1)
+for content in EVENTS_54:
+    show(54, f"list_position_of_{content}", value_of(case_54, "probe.list").index(content) + 1)
+case_54.compute(1)
+show(54, "probe.value", value_of(case_54, "probe.value"))
+show(54, "list_entries", len(value_of(case_54, "probe.list")))
+show(54, "state_entries", len(case_54.reversible))
+
+
+# Case 55: equal ordered maps (F-SNAP.024, F-SNAP.002).
+def probe_case_55(sim, n):
+    if n == 3:
+        sim.set_map(5, 50)
+        sim.set_map(2, 20)
+    if n == SMALL_INTERVAL + 2:
+        sim.remove_from_map(5)
+        sim.remove_from_map(2)
+        sim.set_map(2, 20)
+        sim.set_map(5, 50)
+    if n == 2 * SMALL_INTERVAL + 2:
+        sim.set_map(5, 51)
+    if n == 3 * SMALL_INTERVAL + 2:
+        sim.remove_from_map(5)
+        sim.set_map(6, 51)
+
+
+case_55 = small()
+case_55.add_probe_map()
+case_55.probes["step_work"] = [probe_case_55]
+case_55.compute(4 * SMALL_INTERVAL)
+for index in (2, 3, 4):
+    show(55, f"probe_map_held_by_snapshot_{case_55.snapshots[index]['tick']}", 1 if (MATCH, "probe.map") in case_55.snapshots[index]["held"] else 0)

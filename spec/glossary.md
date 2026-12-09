@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing".
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build".
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 598 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 601 entries.
 
 ## Entries
 
@@ -316,11 +316,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **entry point** — The point on the edge of the map where a player's starting glider enters. The map sets one per player, equally far from the other players' entry points. (§5.8, §3.2)
 
+**equal (of two values of a state entry)** — Two values that are no collections are equal if they are the same in every bit. Two lists are equal if they hold the same entries in the same order, and two ordered maps if they hold the same keys with the same entries. A difference snapshot holds a state entry only if its value is not equal to its value in the state of the snapshot before it. (§19.5; `F2-state-snapshots.md`)
+
 **escalade** — Going over a wall by ladder. The GDD uses the word for real armies. (§5.7)
 
 **even flow** — Damage dealt continuously at the damage per second, which is what hits approach as t_hit becomes short. Every fight result that the GDD states is computed for it. (§10.2)
 
 **event** — A report that a rule of a system makes to other systems or to the view. The section "Commands and events" of a rule file lists the events of its systems. (`spec/README.md`, section 10.4; `F2-state-snapshots.md`)
+
+**event list (of a tick)** — The list in which the program holds the events that rules report to other systems during one tick. It is no state value: it is empty when a tick starts and when the tick has ended, and no snapshot holds it. (§15.6; `F2-state-snapshots.md`)
 
 **excavation** — Digging and mining together: removing any cube of ground, soil or not. (§6.2)
 
@@ -932,6 +936,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **solid** — Walls, gates, towers, buildings and unexcavated ground each count as a solid for phasing. A body of connected ground counts as one solid. (§12.2)
 
+**span** — The time within which a changeable value that is no state value lives: one tick that is not a replayed tick, a rewind that the server carries out after it, and the taking of the commands that waited. The program holds no such value when the span ends. (§15.6; `F2-state-snapshots.md`)
+
 **spatial alignment** — All views share one camera position and one cell grid, so a cell stays at the same place on screen when the player changes view. (§18.5)
 
 **special resource** — Time Crystals, or explosives. Explosives are supplied as part of spy production. (§8.1)
@@ -1036,7 +1042,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **terrain settling** — A slow system that §19.4 names beside water flow. The GDD gives no sentence that defines it; §12.4 writes that soil "settles by the pile rule". `F1-numbers-time-jobs.md` is written for the recommended option of `Q-F1-003`, in which soil slides are processed in every tick and are not terrain settling. (§19.4)
 
-**test build** — A build of the program for one test case: with the test parameter file of the case, with its probes and with the probe values that the case uses. (`F2-state-snapshots.md`, section 9)
+**test build** — A build of the program for one test case: with the test parameter file of the case, with its probes, with the probe values that the case uses, and with the rows of the tables "State" that the case states with another mark. (`F2-state-snapshots.md`, section 9)
 
 **test parameter file** — A copy of `params.toml` in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick, and in which the entries that a test case names have the values that the case states. The case builds the program with it. A case that names no parameter file builds the program with the test parameter file in which no entry is named. (`F1-numbers-time-jobs.md`, section 9)
 

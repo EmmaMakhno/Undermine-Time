@@ -1696,7 +1696,8 @@ status = "provisional"
 gdd = "§19.5"
 gdd_rows = ['Snapshots']
 gdd_text = 'last 10 minutes'
-note = "Minutes of game time. Older snapshots are not kept: no rewind goes further back than the rewind allowance."
+question = "Q-F2-002"
+note = "Minutes of game time. One rewind goes back at most this time (F-SNAP.010). For the recommended option of Q-F2-002 the server keeps the snapshots of this time multiplied by the count of players (F-SNAP.007)."
 
 [sim.slow_update.interval]
 value_missing = true
