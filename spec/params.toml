@@ -122,6 +122,7 @@ unit = "slides per tick"
 status = "provisional"
 gdd = "§19.4"
 gdd_rows = ['Soil slides per tick']
+question = "Q-F1-003"
 note = "Most slides of soil that one tick processes. Set by measurement; the owner's answer of 2026-12-09 suggests 500 to 1,000."
 
 [sim.tick.rate]
@@ -1703,6 +1704,7 @@ unit = "ticks"
 status = "provisional"
 gdd = "§19.4"
 gdd_rows = ['Water and terrain update interval']
+question = "Q-F1-002"
 note = "§19.4: set by measurement in Phase 4."
 
 # ----------------------------------------------------------------------
@@ -2147,3 +2149,100 @@ gdd = "§18.2"
 gdd_rows = ['Mutant figure height']
 gdd_text = '2 times'
 note = "Times the drawn height of a 6-soldier figure."
+
+# ----------------------------------------------------------------------
+# Numbers of the simulation that no row of GDD §23 states (file F1)
+# ----------------------------------------------------------------------
+
+[sim.number.bit_count]
+value = "64"
+unit = "none"
+status = "provisional"
+gdd = "§19.4"
+origin = "PLAN.md Part 1.1, system F-FIX: the width of the integer that holds a whole number and a fixed-point number"
+note = "Bits of the signed integer, the sign included. No player can see the value; task PP1-07 can change it only together with F1-numbers-time-jobs.md."
+
+[sim.fixed.fraction_bit_count]
+value = "32"
+unit = "none"
+status = "provisional"
+gdd = "§19.4"
+origin = "PLAN.md Part 1.1, system F-FIX: the fraction bits of a fixed-point number"
+note = "The smallest unit of a fixed-point number is 1 divided by 2 to this power. §19.4 names 1/65,536, which is 16 bits, as an example."
+
+[sim.function.work_bit_count]
+value = "62"
+unit = "none"
+status = "provisional"
+gdd = "§19.4"
+origin = "PLAN.md Part 1.1, system F-FIX: the fraction bits of the working values inside the exponential and logarithm routines"
+note = "Equal to sim.number.bit_count minus 2, so that every working value of F-FIX.013 is a whole number."
+
+[sim.function.term_count]
+value = "20"
+unit = "none"
+status = "provisional"
+gdd = "§19.4"
+origin = "PLAN.md Part 1.1, system F-FIX: the terms that the series of the exponential and logarithm routines add after the first"
+
+[sim.function.error_bit_count]
+value = "50"
+unit = "none"
+status = "provisional"
+gdd = "§19.4"
+origin = "PLAN.md Part 1.1, system F-FIX: the bound of the error of the exponential routine"
+note = "The result differs from the exact value by at most one smallest unit plus the exact value divided by 2 to this power."
+
+[sim.random.state_offset]
+value = "11400714819323198485"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system F-TICK: the number added to the state of the random generator at each draw"
+note = "Hexadecimal 9E3779B97F4A7C15, the increment of the generator SplitMix64."
+
+[sim.random.first_multiplier]
+value = "13787848793156543929"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system F-TICK: the first multiplier of the random generator"
+note = "Hexadecimal BF58476D1CE4E5B9."
+
+[sim.random.second_multiplier]
+value = "10723151780598845931"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system F-TICK: the second multiplier of the random generator"
+note = "Hexadecimal 94D049BB133111EB."
+
+[sim.random.first_shift]
+value = "30"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system F-TICK: the first shift of the random generator, in bits"
+
+[sim.random.second_shift]
+value = "27"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system F-TICK: the second shift of the random generator, in bits"
+
+[sim.random.third_shift]
+value = "31"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system F-TICK: the third shift of the random generator, in bits"
+
+[sim.job.region_size]
+value = "32"
+unit = "cells"
+status = "provisional"
+gdd = "§19.4"
+origin = "PLAN.md Part 1.1, system F-JOBS: the side of the square map region that one parallel job writes"
+range = ["8", "128"]
+note = "The result of a tick does not depend on this value (F-JOBS.003), so no player can see it. Task PP2-01 measures the fastest value."

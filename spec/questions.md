@@ -548,3 +548,48 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. A spy costs the food and takes the time of one soldier, and the three soldier types have one food cost and one production time in common. Effect: no new number; a balance round cannot give the three types different costs.
 - Recommendation: Option 1. It does not tie the three soldier types to one cost.
 - Decision:
+
+## F1-numbers-time-jobs.md
+
+`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+
+### Q-F1-001: When two players give commands in the same tick, whose command is applied first?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-01a
+- Rules: F-TICK.008
+- GDD says: §19.4: "The server applies each command at the start of its tick, in a fixed order by player and arrival, so simultaneous commands resolve the same way on replay." A tick lasts 0.05 s at the provisional 20 ticks per second. The GDD does not say which player comes first. The order matters only when two commands of one tick want the same thing: two players order a building onto the same free cell, or both buy the last units of a resource at the nonplayer market at the old price (§8.8). The command applied first succeeds or gets the better price. Simultaneous rewind requests are not affected: §15.4 resolves them by length and then at random.
+- Options:
+  1. The player with the lowest player number always comes first. Effect: in every such tie of a whole match the same player wins. In a match of 2 players, player 0 wins every tie against player 1.
+  2. The first player changes with every tick: in tick n the player whose number is the remainder of n divided by the count of players comes first, and the others follow in ascending number. Effect: over a match each player wins the same share of such ties. No player can choose the tick in which a command arrives to within 0.05 s, so no player can use the order.
+  3. The first player is drawn at random in every tick. Effect: over a long match each player wins the same share of such ties, as in option 2. Every tick uses one random number, and the order of a tie cannot be told from the tick number.
+- Recommendation: Option 2. It is a fixed order by player and arrival, as §19.4 requires, it favours no player, and it needs no random number.
+- Decision:
+
+### Q-F1-002: How often do water flow and terrain settling update until the measurement fixes the interval?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-01a
+- Rules: F-TICK.027, F-TICK.028
+- Parameters: `sim.slow_update.interval`
+- GDD says: §19.4: "Water flow and terrain settling may update every few ticks instead of every tick, on a fixed schedule, so they stay deterministic. The interval is set by measurement in Phase 4 (§20)." §23 lists the interval without a value. A tick lasts 0.05 s at the provisional 20 ticks per second. Task `PP2-01` measures the speed of the water rules. Until then the entry has no value, and no test that uses it can be computed from the parameter file.
+- Options:
+  1. Every 2 ticks, 10 updates per second. Effect: a water surface that rises or falls moves in steps of 0.1 s, which looks continuous. The water rules cost half of what they cost in every tick.
+  2. Every 4 ticks, 5 updates per second. Effect: water moves in steps of 0.2 s. A player who watches a flooding tunnel can see the steps when the camera is close; the speed of the water in game time is the same. The water rules cost a quarter.
+  3. Every 10 ticks, 2 updates per second. Effect: water moves in steps of 0.5 s, which every player sees as steps. The water rules cost a tenth.
+- Recommendation: Option 2, as the provisional value until `PP2-01` has measured. It leaves the most room for large maps among the options whose steps a player hardly sees. The file states the schedule by the parameter, so the measured value changes no rule. The entry keeps `value_missing` until the owner answers or the measurement is recorded; the test cases 55 to 58 take 4 ticks.
+- Decision:
+
+### Q-F1-003: How many soil slides does one tick process until the measurement fixes the number?
+
+- Status: open
+- Asked: 2026-12-09, task PP1-01a
+- Rules: F-TICK.029
+- Parameters: `soil.slide.tick_count_max`
+- GDD says: §19.4: "Soil sliding (§6.3) processes at most a fixed number of slides per tick, in a fixed order, so that a large slide costs the same time per tick as a small one. The number is set by measurement (§21); the owner's answer of 2026-12-09 suggests 500 to 1,000." §23 lists the number without a value. §19.4 also says that terrain settling may update every few ticks. The GDD does not say whether the limit then holds in every tick or only in the ticks in which terrain settling updates. One slide moves one cube of soil by one cell.
+- Options:
+  1. 500 slides in every tick. Effect: at 20 ticks per second, 10,000 cubes per second can slide. A collapse of 10,000 cubes of soil comes to rest within 1 s or a few seconds, depending on how far the soil slides.
+  2. 1,000 slides in every tick. Effect: 20,000 cubes per second; the same collapse comes to rest in half the time, and one tick can cost twice as much computing time.
+  3. 500 slides, and only in the ticks in which terrain settling updates (`Q-F1-002`). Effect: with an interval of 4 ticks, 2,500 cubes per second; a large collapse is seen sliding for several seconds.
+- Recommendation: Option 1, as the provisional value until `PP2-01` has measured. It is the lower end of the range the owner suggested, so it is the safer value for the time of a tick, and it keeps "per tick" as §19.4 writes it. The entry keeps `value_missing` until the owner answers or the measurement is recorded; the test cases 59 to 61 take 500.
+- Decision:
