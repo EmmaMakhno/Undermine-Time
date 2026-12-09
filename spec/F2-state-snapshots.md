@@ -6,7 +6,7 @@
 - GDD sections: §15.2, §15.3, §15.6, §19.4, §19.5
 - Needs: F1-numbers-time-jobs.md
 - Status: reviewed
-- Version: 4
+- Version: 5
 
 ## 2. Function
 
@@ -387,6 +387,13 @@ This file has no command and no event.
 | F-SNAP.011 | changes | F-TICK.024 | `random.state` |
 | F-SNAP.013 | changes | F-TICK.005 | `command.stored` |
 | F-SNAP.019 | reads | F-TICK.005 | `command.stored` |
+| F-STATE.010 | is read by | A-CI.017 | `state.next_identifier` |
+| F-SNAP.006 | is read by | A-CI.017 | `snapshot.stored` |
+| F-SNAP.009 | is read by | A-CI.017 | `snapshot.rewind_pending` |
+| F-SNAP.009 | is read by | A-CI.017 | `snapshot.rewind_target` |
+| F-SNAP.014 | is read by | A-CI.017 | `snapshot.replaying` |
+| F-SNAP.018 | is read by | A-CI.017 | `snapshot.rewinds` |
+| F-SNAP.019 | is read by | A-CI.017 | `snapshot.discarded_commands` |
 
 ## 9. Tests
 
@@ -1143,3 +1150,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 2, 2026-12-09: corrected after the reviews `docs/tasks/PP1-02b-review.md` and `docs/tasks/PP1-02c-review.md`, task `PP1-02d`. New rules F-STATE.014 to F-STATE.017 and F-SNAP.019 to F-SNAP.023; F-STATE.004 and F-STATE.005 name no rule file; F-SNAP.009 and F-SNAP.013 are split; new questions Q-F2-003 and Q-F2-004; cases 1 to 8, 10 to 13, 15, 20, 22, 30 to 32, 40, 43 and 45 changed; new cases 46 to 53; section 8 and section 11 corrected.
 - Version 3, 2026-12-09: corrected after the closing review `docs/tasks/PP1-02e-review.md`, task `PP1-02f`. F-STATE.003 states the time within which a value that is no state value lives and the check of the build; new rule F-STATE.018, the event list of the tick; F-STATE.004 and F-STATE.005 state that their checks read the state registry and no row; F-SNAP.023 keeps the key and the order, and the new rule F-SNAP.024 states when two values are equal; F-SNAP.002 and F-SNAP.022 cite the new rules; cases 3, 4, 47, 52 and 53 changed; new cases 54 and 55; section 9 ("A test build", "Probe values", "The walk of a probe", "Probe events", "What a test counts"), the coverage table and section 11 corrected.
 - Version 4, 2026-12-09: status "reviewed" after the second closing review `docs/tasks/PP1-02g-review.md`, task `PP1-02g`, which found no open difference. No rule and no case changed.
+- Version 5, 2026-12-09: section 8 receives the seven rows of the interactions with `A1-automated-build.md` (`spec/README.md`, section 10.5), task `PP1-03a`: the record of a tick reads the seven state values of this file (A-CI.017). No rule, no case and no number changed.

@@ -2247,3 +2247,15 @@ gdd = "§19.4"
 origin = "PLAN.md Part 1.1, system F-JOBS: the side of the square map region that one parallel job writes"
 range = ["8", "128"]
 note = "The result of a tick does not depend on this value (F-JOBS.003), so no player can see it. Task PP2-01 measures the fastest value."
+
+# ----------------------------------------------------------------------
+# Numbers of the automated build that no row of GDD §23 states (file A1)
+# ----------------------------------------------------------------------
+
+[build.run.time_max]
+value = "60"
+unit = "minutes"
+status = "provisional"
+gdd = "§19.7"
+origin = "PLAN.md Part 1.1, system A-CI: the longest real time of one run of the automated build"
+note = "A check that has not ended after this time fails, and the run ends (A-CI.031). No program of the game reads the value and no player can see it; task PP1-16 can change it from the measured time of a run."

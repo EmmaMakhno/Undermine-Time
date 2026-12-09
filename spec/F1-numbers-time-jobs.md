@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4
 - Needs: none
 - Status: reviewed
-- Version: 7
+- Version: 8
 
 ## 2. Function
 
@@ -509,6 +509,11 @@ This file has no command and no event.
 | F-TICK.024 | is changed by | F-SNAP.011 | `random.state` |
 | F-TICK.005 | is changed by | F-SNAP.013 | `command.stored` |
 | F-TICK.005 | is read by | F-SNAP.019 | `command.stored` |
+| F-TICK.001 | is read by | A-CI.014 | `sim.tick` |
+| F-TICK.001 | is read by | A-CI.017 | `sim.tick` |
+| F-TICK.024 | is read by | A-CI.017 | `random.state` |
+| F-TICK.006 | is read by | A-CI.017 | `command.arrival_count` |
+| F-TICK.005 | is read by | A-CI.017 | `command.stored` |
 
 ## 9. Tests
 
@@ -1516,3 +1521,4 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 5, 2026-12-09: status "reviewed" after the third closing review `docs/tasks/PP1-01i-review.md`, task `PP1-01i`, which found no open difference. No rule, no case and no number changed.
 - Version 6, 2026-12-09: section 8 receives the seven rows of the interactions with `F2-state-snapshots.md` (`spec/README.md`, section 10.5), task `PP1-02a`. No rule, no case and no number changed.
 - Version 7, 2026-12-09: section 8 corrected for difference 13 of `docs/tasks/PP1-02b-review.md`, task `PP1-02d`: the rows of F-SNAP.006 and F-SNAP.011 name the rules that set the values (F-TICK.001, F-TICK.024), and two rows are new (F-SNAP.014, F-SNAP.019). No rule, no case and no number changed.
+- Version 8, 2026-12-09: section 8 receives the five rows of the interactions with `A1-automated-build.md` (`spec/README.md`, section 10.5), task `PP1-03a`: the build match reads `sim.tick` (A-CI.014), and the record of a tick reads the four state values of this file (A-CI.017). No rule, no case and no number changed.
