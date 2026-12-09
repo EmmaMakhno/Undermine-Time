@@ -2,6 +2,24 @@
 
 Each session does one task. Start a new Claude Code session on your highest model with the `Undermine-Time` repository checked out, and paste the text below the line, with the task code of the table in its first line.
 
+## One prompt for every session
+
+The owner may paste this text unchanged into each new session instead of a task code. The session then selects the task itself.
+
+```
+Read `CLAUDE.md` first and follow it. Then open `STATUS.md` and `docs/prompts/next-session.md`.
+
+Select one task: the first task in `STATUS.md` with the state "open" whose task file `docs/tasks/<code>.md` exists and whose "Depends on" line lists only tasks that are done or, for a specification file, accepted by the owner. If a task has the state "in work", another session holds it: skip it. Tell me in one sentence which task you selected and why, then do that one task and no other.
+
+You do this work yourself, in the main model of this session. Do not give any part of the design document, the plan, the glossary, the parameter file or a specification file to a subagent or to a lower-priced model. Code for a form or for a tool may be given to one.
+
+If the task is a review (its code ends in b, c or e, or it is `PP1-00a`, `PP1-00b` or `PP1-00c`): do not read the result sections, conversations or notes of the tasks you review, beyond what the task file lists. Report differences and correct nothing.
+
+Ask me only about game rules and about what I see or hear in the game, in one form with the recommended option preselected, built like `docs/questions-form.html`. Do not ask a point I already answered. For money, stores, hosting and tools, take the option that costs nothing and record it in `docs/decisions/`. Write to me in plain, literal sentences. Never open a pull request; commit to `main` and push.
+
+End by telling me in a few plain sentences what the task found or produced, what I have to do before the next session, and whether I can start the next session now.
+```
+
 ## Order of the sessions
 
 | Step | Task codes | Sessions that may run at the same time | What you do afterwards |
