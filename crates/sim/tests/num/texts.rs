@@ -1,15 +1,19 @@
-//! Cases 11 to 15 and 76 to 78 of `F1-numbers-time-jobs.md`: the conversion of the decimal text
-//! of a parameter. A case of the build counts a build failure where the conversion that the
-//! build makes returns a failure; the loader of the parameter file (task PP1-12) stops the build
-//! with it.
+//! Cases 11 to 15, 76 to 78 and 87 to 89 of `F1-numbers-time-jobs.md`: the conversion of the
+//! decimal text of a parameter. A case of the build counts a build failure where the conversion
+//! that the build makes returns a failure; the loader of the parameter file (task PP1-12) stops
+//! the build with it.
 
 use sim::num::text::{
-    ParameterNumber, TextFailure, fixed_of_decimal_text, fixed_of_percent_text,
-    number_of_parameter, whole_of_decimal_text,
+    ParameterNumber, RANDOM_GENERATOR_IDENTIFIERS, TextFailure, fixed_of_decimal_text,
+    fixed_of_percent_text, number_of_parameter, whole_of_decimal_text,
+    without_sign_of_decimal_text,
 };
 use sim::num::{Fixed, Whole};
 
-use crate::support::{decimal_text, expected, expected_number, one_raw, parameter_text};
+use crate::support::{
+    decimal_text, expected, expected_number, one_raw, parameter_number, parameter_text,
+    rule_statement,
+};
 
 fn converted(text: &str) -> Result<Fixed, TextFailure> {
     fixed_of_decimal_text(text.as_bytes())
@@ -126,16 +130,27 @@ fn a_parameter_in_percent() {
     );
 }
 
-// Rule: F-FIX.009, F-FIX.021
+// Rule: F-PARAM.005
 // The texts that are not in the form of part (d) of F-PARAM.005 fail every conversion.
 #[test]
 fn a_text_outside_the_form_fails() {
     for text in [
         "", "-", ".5", "5.", "1e5", "+5", "1.2.3", " 1", "1_000", "0x10", "1,5",
     ] {
+        let bytes = text.as_bytes();
         assert_eq!(converted(text), Err(TextFailure::Form), "text {text:?}");
         assert_eq!(
-            whole_of_decimal_text(text.as_bytes()),
+            fixed_of_percent_text(bytes),
+            Err(TextFailure::Form),
+            "text {text:?}"
+        );
+        assert_eq!(
+            whole_of_decimal_text(bytes),
+            Err(TextFailure::Form),
+            "text {text:?}"
+        );
+        assert_eq!(
+            without_sign_of_decimal_text(bytes),
             Err(TextFailure::Form),
             "text {text:?}"
         );
@@ -212,4 +227,104 @@ fn a_parameter_one_step_above_the_largest_whole_number_and_a_decimal_point_in_a_
         Ok(ParameterNumber::Fixed(converted("20.5").unwrap()))
     );
     assert_eq!(whole_of_decimal_text(b"20.5"), Err(TextFailure::NotWhole));
+}
+
+/// The number that the build reads from `text` for `identifier`, one of the offset and the two
+/// multipliers of the random generator.
+fn generator_number(identifier: &str, text: &str) -> Result<u64, TextFailure> {
+    match number_of_parameter(identifier, text)? {
+        ParameterNumber::WithoutSign(value) => Ok(value),
+        other => panic!("{identifier} is read as {other:?}, not as a number without sign"),
+    }
+}
+
+// Rule: F-FIX.021, F-TICK.024
+// The offset and the two multipliers of `spec/params.toml` are read as F-TICK.024 states, not as
+// whole numbers: their values lie above the largest whole number.
+#[test]
+fn the_offset_and_the_multipliers_of_the_random_generator_are_numbers_without_sign() {
+    // The three identifiers are those that F-TICK.024 cites as the offset and the multipliers.
+    let statement = rule_statement("F-TICK.024");
+    for identifier in RANDOM_GENERATOR_IDENTIFIERS {
+        assert!(
+            statement.contains(&format!("param:{identifier}")),
+            "{identifier}"
+        );
+    }
+    for identifier in RANDOM_GENERATOR_IDENTIFIERS {
+        let text = parameter_text(identifier);
+        let value = generator_number(identifier, &text).unwrap();
+        // The exact value of the text, read by the test on its own.
+        assert_eq!(value, text.parse::<u64>().unwrap(), "{identifier}");
+        // F-FIX.021 does not read them: as whole numbers they would fail the build, and a rule
+        // cannot use them where it needs a whole number.
+        assert_eq!(
+            whole_of_decimal_text(text.as_bytes()),
+            Err(TextFailure::OutOfRange)
+        );
+        assert_eq!(
+            number_of_parameter(identifier, &text).and_then(ParameterNumber::whole),
+            Err(TextFailure::NotWhole)
+        );
+        // A decimal point followed only by zeros keeps the value; any other digit after the
+        // point makes a value that is not one of the numbers from 0 to M minus 1.
+        assert_eq!(
+            generator_number(identifier, &format!("{text}.0")),
+            Ok(value)
+        );
+        assert_eq!(
+            generator_number(identifier, &format!("{text}.5")),
+            Err(TextFailure::OutOfRange)
+        );
+    }
+}
+
+/// M minus 1, where M is two to the power `sim.number.bit_count` (F-TICK.024), formed by the test
+/// from the parameter.
+fn largest_without_sign() -> u128 {
+    (1u128 << parameter_number("sim.number.bit_count")) - 1
+}
+
+// Rule: F-TICK.024
+// Case 87 of F1-numbers-time-jobs.md.
+#[test]
+fn a_multiplier_of_the_random_generator_one_step_below_its_largest_value() {
+    let text = "18446744073709551614";
+    let result = generator_number("sim.random.first_multiplier", text);
+    assert_eq!(
+        build_failures(&result),
+        expected_number(87, "build_failures")
+    );
+    assert_eq!(result.unwrap() as u128, largest_without_sign() - 1);
+}
+
+// Rule: F-TICK.024
+// Case 88 of F1-numbers-time-jobs.md.
+#[test]
+fn a_multiplier_of_the_random_generator_at_its_largest_value() {
+    let text = "18446744073709551615";
+    let result = generator_number("sim.random.first_multiplier", text);
+    assert_eq!(
+        build_failures(&result),
+        expected_number(88, "build_failures")
+    );
+    assert_eq!(result.unwrap() as u128, largest_without_sign());
+}
+
+// Rule: F-TICK.024
+// Case 89 of F1-numbers-time-jobs.md.
+#[test]
+fn a_multiplier_of_the_random_generator_one_step_above_its_largest_value() {
+    let above = generator_number("sim.random.first_multiplier", "18446744073709551616");
+    let negative = generator_number("sim.random.state_offset", "-1");
+    assert_eq!(
+        build_failures(&above),
+        expected_number(89, "build_failures")
+    );
+    assert_eq!(
+        build_failures(&negative),
+        expected_number(89, "build_failures_negative")
+    );
+    assert_eq!(above, Err(TextFailure::OutOfRange));
+    assert_eq!(negative, Err(TextFailure::OutOfRange));
 }
