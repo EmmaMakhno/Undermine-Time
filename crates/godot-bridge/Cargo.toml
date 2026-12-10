@@ -1,0 +1,20 @@
+[package]
+name = "godot-bridge"
+description = "The library that Godot loads: classes that connect the Godot project to a match server (GDD §19.3, N-BRIDGE.001)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# A library that Godot loads at runtime; the Godot project names it in
+# godot/undermine_time.gdextension (N-BRIDGE.001).
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+# The parts that the bridge is allowed to name are crates/protocol and crates/server
+# (A-CI.032), beside godot-rust.
+[dependencies]
+protocol = { path = "../protocol" }
+server = { path = "../server" }
+godot = { workspace = true }

@@ -5,8 +5,8 @@
 - Systems: `N-PROTO`, `N-SERVER`, `N-BRIDGE`, `N-FFI`
 - GDD sections: §5.8, §19.3, §19.6, §19.8
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, A1-automated-build.md
-- Status: draft
-- Version: 6
+- Status: reviewed
+- Version: 7
 
 ## 2. Function
 
@@ -28,7 +28,7 @@ A match is computed by one server, and the game of each player is a client of th
 | §5.8 | The zone is therefore everywhere between a player's walls and | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A city center or time tower that no wall encloses | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | Ground outside every player's zone is neutral, and any player | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
-| §5.8 | An area counts as enclosed only while its ring of | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | An area counts as enclosed from the moment its | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A gate, open or closed, is part of the ring. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A breach (§5.7) opens a part of the area. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | For a breach and a city center or time | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
@@ -105,14 +105,16 @@ A match is computed by one server, and the game of each player is a client of th
 | §5.8 | In a match with more than one human player, each | Other file: `F3-parameters-match-setup.md` states the pauses of a match and the direct request `resume`; N-SERVER.011 and N-SERVER.012 of this file state how a request reaches the server (F-SETUP.007, F-SETUP.024, F-SETUP.025, F-SETUP.026, F-SETUP.027, F-SETUP.028, F-SETUP.029, F-SETUP.030, F-SETUP.033, F-SETUP.036) |
 | §5.8 | An eliminated player cannot pause. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.024) |
 | §5.8 | A pause ends at the first of these moments: | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.033) |
+| §5.8 | When no such other player exists, the pause ends | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.033) |
 | §5.8 | No other player ends a pause. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.033) |
-| §5.8 | In a match with exactly one human player, that | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.026, F-SETUP.033, F-SETUP.046) |
+| §5.8 | A surrender that a player orders during a pause | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.030, F-SETUP.049) |
+| §5.8 | In a match with exactly one human player, that | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.026, F-SETUP.029, F-SETUP.033, F-SETUP.046) |
 | §5.8 | A pause that is ordered while the match is | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.046) |
 | §5.8 | One player can queue several of its pauses (`Q-F3-021`). | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.046) |
 | §5.8 | When the running pause ends, the first queued pause | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.049) |
 | §5.8 | A queued pause of a player that is eliminated | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.049) |
 | §5.8 | During a pause the server refuses every order. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.030) |
-| §5.8 | The players can look at the map, send messages, | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.030, F-SETUP.033, F-SETUP.034, F-SETUP.046) |
+| §5.8 | The players can look at the map, send messages, | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.030, F-SETUP.032, F-SETUP.033, F-SETUP.034, F-SETUP.046, F-SETUP.048) |
 | §5.8 | Match setup offers the match rule "orders during a | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.001, F-SETUP.030, F-SETUP.042) |
 | §5.8 | When a pause and a rewind are ordered for | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.028, F-SETUP.049) |
 | §5.8 | No pause follows the rewind. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.027, F-SETUP.028) |
@@ -139,6 +141,7 @@ A match is computed by one server, and the game of each player is a client of th
 | §5.8 | The time tower that eliminates a player, built on the | Other file: `S5-zone-victory.md` states the time tower on the ruins |
 | §5.8 | Consequence: city centers and time towers are the structures a | Other file: `S5-zone-victory.md` states which structures a player has to defend |
 | §5.8 | Destroying them all opens the enemy's land to building, and | Other file: `S5-zone-victory.md` states what follows when all of them are destroyed |
+| §5.8 | Mining all the crystals of the ruins takes as | Other file: `S5-zone-victory.md` states the time tower on the ruins and the mining of the ruins |
 | §5.8 | Mutants (§10.10) never strike enemy city centers, and strike an | Other file: `U8-mutants-healing.md` states what a mutant strikes |
 | §19.3 | The repository holds one Rust workspace and one Godot project: | Other file: `A1-automated-build.md` states the parts of the repository that the automated build builds (A-CI.004) and the dependencies among them that it checks (A-CI.032) |
 | §19.3 | `crates/sim` Rust library, no standard library | N-PROTO.001 |
@@ -418,7 +421,7 @@ Origin: GDD §19.3
 
 ### N-SERVER.024
 
-When a rule of `S5-zone-victory.md` has ended the match in a tick (F-SETUP.039), a server that is started with clients makes act (a) of N-SERVER.012 after that tick, so that the views carry the events of that tick, and then the reading of F-SNAP.009, without the acts (b), (c) and (d). If that reading carries out no rewind, the server carries out the removal of the match as N-SERVER.017 states, directly after the reading. It then handles the waiting byte sequences as the acts (c) and (f) state, and it does not make act (g). It computes no further tick of that match. If the reading carries out a rewind, the server goes on with act (e) as after every other tick, and `S5-zone-victory.md` states whether the match has ended. For a server that is started without clients, A-CI.043 states the stop.
+When a rule of `S5-zone-victory.md` has ended the match in a tick (F-SETUP.039), a server that is started with clients makes these acts after that tick, in this order. (a) Act (a) of N-SERVER.012, so that the views carry the events of that tick. (b) Act (b) of N-SERVER.012, the reading of F-SETUP.028. (c) It handles the waiting `request` byte sequences and the waiting reports that a connection has ended, as act (c) of N-SERVER.012 states for them, and leaves every other waiting byte sequence waiting. (d) Act (d) of N-SERVER.012: while the match is paused, it waits for the end of the pause and of every queued pause. (e) The reading of F-SNAP.009. For the place of a recorded act (F-SETUP.050), the acts (c), (d) and (e) of this rule count as the acts (c), (d) and (e) of N-SERVER.012. A pause that was ordered in the tick in which the match ended therefore runs before the reading of F-SNAP.009, as after every other tick. If that reading carries out no rewind, the server carries out the removal of the match as N-SERVER.017 states, directly after the reading. It then handles the waiting byte sequences as the acts (c) and (f) of N-SERVER.012 state, and it does not make act (g) of N-SERVER.012. It computes no further tick of that match. If the reading carries out a rewind, the server goes on with that rewind and the acts that follow it in act (e) of N-SERVER.012, and then with the acts (f) and (g), as after every other tick, and `S5-zone-victory.md` states whether the match has ended. For a server that is started without clients, A-CI.043 states the stop.
 
 Origin: GDD §19.6
 Question: Q-N1-004
@@ -1461,6 +1464,19 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: matches_started_from_waiting_setup = 1; computed N1.py
 - Expected: tick_number_of_first_view_of_second_match = 0; computed N1.py
 
+### Case 61: a pause in the tick in which a rule ends the match
+
+- Rules: N-SERVER.024, F-SETUP.028, F-SETUP.033
+- Start: the match of case 54, without the setup of client 0. The client of the player 0 sends a `pause` that receives the stamp 3, and the probe in `step_work` of the tick 3 ends the match. While the tick 3 is computed, the `hello` of client 2 and a `resume` of the client of the player 1 reach the server
+- Action: the tick 3 and the acts after it. The pause starts after the views of the tick 3; the waiting `resume` of the player 1 is handled before the server waits for the end of the pause, and it is one agreement of one waiting player, so it ends the pause. The five positions are those of the byte sequences that the server sends after `step_commands` of the tick 3 has started
+- Expected: pauses_started_after_end = 1; computed N1.py
+- Expected: position_of_view_of_client_0 = 1; computed N1.py
+- Expected: position_of_view_of_client_1 = 2; computed N1.py
+- Expected: position_of_match_removed_of_client_0 = 3; computed N1.py
+- Expected: position_of_match_removed_of_client_1 = 4; computed N1.py
+- Expected: position_of_answer_to_hello = 5; computed N1.py
+- Expected: match_removed_before_the_end_of_the_pause = 0; computed N1.py
+
 ### Case 55: the values that the bridge hands to a script
 
 - Rules: N-BRIDGE.009, N-BRIDGE.001
@@ -1608,3 +1624,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 4, 2026-12-10: corrected after the second closing review `docs/tasks/PP1-05g-review.md`, task `PP1-05h`: the differences G 1 to G 3 (G 4 and G 5 are corrected in `spec/questions.md`). Changed rule: N-SERVER.022, the entry of the pause and two sentences about the state value `match.paused`. Changed case: 49, three new starts, the twelfth to the fourteenth, with three expected numbers.
 - Version 5, 2026-12-10: status "reviewed" after the third closing review `docs/tasks/PP1-05i-review.md`, task `PP1-05i`, which found no open difference. No rule and no case changed.
 - Version 6, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. Status "draft" until the closing review. Changed rules: N-PROTO.010 (the named values of a setup follow F-SETUP.001), N-SERVER.011 (the argument `player`), N-SERVER.012 (new order of the acts: the views, the reading of the pause, the pauses, the rewind with the views of its replayed ticks, the waiting commands), N-SERVER.013 (the pace of the replayed ticks), N-SERVER.014 and N-SERVER.016 (views and events of replayed ticks), N-SERVER.017 and N-BRIDGE.008 (the moment of a waiting removal), N-SERVER.020, N-SERVER.021 (the end of a connection and a pause, `match.departed`), N-SERVER.022 (the agreement set, the block sets, the kept messages) and N-SERVER.024. Changed cases: 4, 21, 24, 26, 35, 50, 52 and 53. The coverage table follows the sentences of the changed GDD. `Q-F2-005` and `Q-F3-015` in section 10.
+- Version 7, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). N-SERVER.024 makes the reading of F-SETUP.028 and the wait for the pause after the tick in which a rule ended the match, before the reading of F-SNAP.009, and handles the waiting direct requests and reports of an ended connection before that wait; the other waiting byte sequences still wait until after the removal (difference 7 of `PP1-21c`); for the place of a recorded act of F-SETUP.050 its acts (c), (d) and (e) count as those of N-SERVER.012 (difference 5 of `PP1-21c`). New case 61. The coverage table follows the sentences of §5.8 that `PP1-21d` changed or added (differences 3, 4, 12, 13, 14 and 20 of `PP1-21b`).

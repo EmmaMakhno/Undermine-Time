@@ -1,0 +1,15 @@
+[package]
+name = "protocol"
+description = "The protocol messages between server and client and their encoding, without the standard library of Rust (GDD §19.3)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+# The library depends on crates/sim and on no other part of the repository (A-CI.032,
+# N-PROTO.001), and only on libraries that need no standard library (A-CI.021).
+[dependencies]
+sim = { path = "../sim" }

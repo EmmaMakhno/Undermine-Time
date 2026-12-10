@@ -740,6 +740,8 @@ show(23, "tick_number_of_oldest_snapshot_after_two_windows", case_23.snapshots[0
 case_23.compute(INTERVAL)
 show(23, "snapshots", len(case_23.snapshots))
 show(23, "tick_number_of_oldest_snapshot", case_23.snapshots[0]["tick"])
+show(23, "kept_ticks", case_23.keep_ticks())
+show(23, "kept_ticks_of_8_players", Simulation(INTERVAL, WINDOW, players=8).keep_ticks())
 
 # Cases 24 to 29: the parameters that stop the build (F-SNAP.008).
 show(24, "ticks_of_interval", ticks_of_seconds(Fraction("0")))

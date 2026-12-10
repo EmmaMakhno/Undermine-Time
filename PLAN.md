@@ -125,7 +125,7 @@ The last two columns give the specification file that describes the system (Part
 | `F-SNAP` | Snapshots, command log, replay to a tick | §15.6, §19.5 | F-STATE | T-REWIND, N-SERVER, N-FFI, A-SAVE, A-REPLAY | F2 | PP1 |
 | `F-JOBS` | Parallel jobs that write separate data and merge in fixed order | §19.3, §19.4 | F-TICK | W-WATER | F1 | PP1 |
 | `F-PARAM` | Shared parameter file and its loader | §23 | F-FIX | F-SETUP, W-TERRAIN, U-UNIT, A-BALANCE | F3 | PP1 |
-| `F-SETUP` | Match setup: 2 to 8 players, teams, match speed, victory condition, map; surrender, pauses by a player, messages | §3.2, §5.8 | F-PARAM, F-STATE | W-MAPGEN, V-MENU | F3 | PP5 |
+| `F-SETUP` | Match setup: 2 to 8 players, teams, match speed, map; surrender, pauses by a player, messages | §3.2, §5.8 | F-PARAM, F-STATE | W-MAPGEN, V-MENU | F3 | PP5 |
 
 **World**
 
@@ -186,7 +186,7 @@ The last two columns give the specification file that describes the system (Part
 | `E-FOREST` | Forestry: wild forest, planting, growth curve, cutting, slash and burn, lumber mill | §8.4 | E-RES, S-BUILD, F-FIX | W-MAPGEN | E3 | PR2 |
 | `E-MINE` | Stone and metal: deposits by depth, quarry, mine and smelting, faster mining, prospecting | §8.5, §8.6 | E-RES, X-DIG, S-BUILD | — | E4 | PP5 |
 | `E-RECYCLE` | Recycling of ruins, rubble and gliders; recycled rubble becomes plain soil | §8.7 | E-RES, X-DIG, S-HP | G-BUILD | E4 | PR2 |
-| `E-MARKET` | Market: deals between players carried by trade carriers, breaking a deal, nonplayer market with moving prices | §8.8, §7.3, §17 | E-RES, S-BUILD, F-FIX, U-MOVE, U-COMBAT, W-CHANNEL | Y-SABOTAGE | E5 | PR2 |
+| `E-MARKET` | Market: trade offers and deals between players carried by trade carriers, trade embargoes, nonplayer market with moving prices | §8.8, §7.3, §17 | E-RES, S-BUILD, F-FIX, U-MOVE, U-COMBAT, W-CHANNEL | Y-SABOTAGE | E5 | PR2 |
 | `E-POP` | Population count with spies, housing cap, population loss, the population target of about 300 per player | §4.4, §9, §12.1 | S-TOWER, S-ZONE, U-UNIT, U-WORK | P-PROD, Y-SPY | E6 | PP5 |
 
 **Production and research**
@@ -952,7 +952,7 @@ Each row is five tasks, the steps a to e of Part 5.7, as in `PP1`, and every one
 | `PR2-03` | Forest: cutting, slash and burn, lumber mill; the burning numbers of §8.4 as tests | `E3` | `sim/forest` | T, R |
 | `PR2-04` | Recycling of ruins and rubble | `E4` | `sim/recycle` | T, R |
 | `PR2-05` | Nonplayer market with moving prices | `E5` | `sim/market` | T, R |
-| `PR2-06` | Deals between players; trade carriers on land and on water; a destroyed carrier; a broken deal | `E5` | `sim/market` | T, R |
+| `PR2-06` | Trade offers and deals between players; trade carriers on land and on water; a destroyed carrier; a trade embargo | `E5` | `sim/market` | T, R |
 | `PR2-07` | University, research tree, parallel slots, research as a condition for buildings | `P2` | `sim/research` | T, R |
 | `PR2-08` | Commands and views for economy and research | `N1`, `N2` | `crates/protocol` | T |
 | `PR2-09` | Unit behaviour: farm, forest and gathering work repeats; goods go to storage | `U3` | `sim/behaviour` | T, R |
@@ -985,7 +985,7 @@ Each row is five tasks, the steps a to e of Part 5.7, as in `PP1`, and every one
 | `PR4-01` | Map generation: heights, materials, deposits by depth, total stone | `W7` | `sim/mapgen` | T, R |
 | `PR4-02` | Map generation: water sources, wild sources, crystal outcroppings | `W7` | `sim/mapgen` | T, R |
 | `PR4-03` | Map generation: start positions for 2 to 8 players and starting units; the tool that measures how equal the start areas are | `W7` | `sim/mapgen`, `tools/map-check` | T, R |
-| `PR4-04` | Match setup, complete: 2 to 8 players, teams, match speeds, victory conditions, surrender, pauses, messages | `F3` | `sim/setup` | T, R |
+| `PR4-04` | Match setup, complete: 2 to 8 players, teams, match speeds, surrender, pauses, messages | `F3` | `sim/setup` | T, R |
 | `PR4-05` | Elimination, the countdown, and an eliminated player's units and buildings with 3 to 8 players; victory as a team | `S5` | `sim/zone` | T, R |
 | `PR4-06` | Setup screen with every option | `V7` | `godot/menu` | O |
 | `PR4-07` | Eight views per tick within the threshold of `RT-06` | `N2` | `crates/server` | T |
@@ -1363,6 +1363,8 @@ A file's layer is one more than the highest layer among the files it needs. File
 
 ## 5.7 Every file passes through five sessions
 
+**Changed on 2026-12-10** (`docs/decisions/2026-12-10-faster-procedure.md`): every file not yet past step b passes three steps, a, b and d. Step b applies the checklists of steps b and c below in one report. Step d also sets the status "reviewed" and writes the page for the owner (5.12). Steps c and e, and the second reviews `PP3-39` to `PP3-42`, are not performed. The text below describes the procedure of the files `F1`, `F2`, `F3`, `A1` and `N1`.
+
 Each step is one task and one session. No session of steps b, c and e has the conversation of an earlier step; it has the repository only. `spec/README.md` holds the checklists in full.
 
 | Step | Session | Reads | Produces |
@@ -1495,7 +1497,7 @@ Each question comes from §22 or from a risk of Part 1.3. The build records the 
 | Movement and pathfinding on changing ground | `U-MOVE` | 9 |
 | Unit behaviour without further orders | `U-AUTO` | 9 |
 | Sight and the three map states, underground included. A tunnel is a surprise only while the enemy has not seen it. | `U-SIGHT`, `N-VIEW` | 1, 4 |
-| City center, time tower, zone of control, the Standard victory condition (§5.8) | `S-ZONE` | 8 |
+| City center, time tower, zone of control, victory on the ruins of a time tower (§5.8) | `S-ZONE` | 8 |
 | Time crystals; rewind requests with the allowance of 600 s | `T-CRYSTAL`, `T-REWIND` | 3 |
 | The start of a match: each player steers a glider with 3 workers to a site and founds the first city center (§5.8) | `G-FLIGHT` (flight, steering, landing, crash) | 8 |
 | Level views, see-through ground, drawing tools, orders, first panels, minimal menu, minimal effects, the attack alert | `V-CAMERA`, `V-TERRAIN`, `V-VIEWS`, `V-UNITS`, `V-BUILD`, `V-ORDERS`, `V-DRAW`, `V-HUD`, `V-MENU`, `V-FX`, `V-AUDIO` | 4, 5, 7 |

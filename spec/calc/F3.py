@@ -1743,3 +1743,51 @@ for identifier in [
     for speed in ["first", "fourth"]:
         show(54, "ticks_of_" + identifier.replace(".", "_") + "_at_" + speed,
              scaled_ticks_of_parameters(seconds_of(identifier), speed_factor(VALUES, speed)))
+
+# Case 55: F-SETUP.050 and F-SETUP.051. A recorded act is (kind, player, place); a place is (tick, act of N-SERVER.012, replayed ticks).
+def replay_pauses(kinds, pause_player, used, acts):
+    """F-SETUP.051 with F-SETUP.036: the recorded pauses of one place are made before the running pause ends,
+    without the rejections of F-SETUP.046 and F-SETUP.047; every pause then ends at once."""
+    replay = Pause(kinds, pause_player, PAUSE_MAX, VALUES, used=used)
+    for kind, player, place in acts:
+        replay.queue.append(player)
+        if replay.humans > 1:
+            replay.used[player] += 1
+    while replay.running:
+        replay.end()
+    return replay
+
+# The first recording: the end of the connection of the player 1 in act (c) after the tick 14 (case 49).
+ACTS_55_FIRST = [("departure", 1, (14, "c", 0))]
+show(55, "recorded_acts_of_first_recording", len(ACTS_55_FIRST))
+show(55, "tick_of_place_of_departure", ACTS_55_FIRST[0][2][0])
+match = surrender_match("computer", any(kind == "departure" and player == 1 for kind, player, _ in ACTS_55_FIRST))
+show(55, "departed_mark_of_player_1_in_first_replay", 1 if match.departed[1] else 0)
+match.rewind(3)
+show(55, "computer_played_mark_of_player_1_after_rewind_in_first_replay", 1 if match.computer_played[1] else 0)
+
+# The second recording: the pauses that F-SETUP.046 did not reject in act (d) after the tick 5 (case 50).
+recording = Pause(THREE, 0, PAUSE_MAX, VALUES, used=[1, 0, PAUSE_MAX])
+ACTS_55_SECOND = []
+for sender in (1, 1, 0, 2):
+    rejected = recording.rejected
+    recording.pause(sender)
+    if recording.rejected == rejected:
+        ACTS_55_SECOND.append(("pause", sender, (5, "d", 0)))
+show(55, "recorded_acts_of_second_recording", len(ACTS_55_SECOND))
+replay = replay_pauses(THREE, 0, [1, 0, PAUSE_MAX], ACTS_55_SECOND)
+show(55, "pauses_used_of_player_0_in_second_replay", replay.used[0])
+show(55, "pauses_used_of_player_1_in_second_replay", replay.used[1])
+show(55, "pauses_used_of_player_2_in_second_replay", replay.used[2])
+show(55, "pauses_started_in_second_replay", replay.started)
+show(55, "queue_entries_at_the_end_of_second_replay", len(replay.queue))
+
+# The third recording: the pause of F-SETUP.047 and the queued pause of F-SETUP.046 after 3 replayed ticks (case 51).
+ACTS_55_THIRD = [("pause", 1, (27, "e", BEFORE_51)), ("pause", 0, (27, "e", BEFORE_51))]
+show(55, "recorded_acts_of_third_recording", len(ACTS_55_THIRD))
+show(55, "replayed_ticks_of_place_of_third_recording", ACTS_55_THIRD[0][2][2])
+# F-SETUP.047: the first act starts a pause of the player 1 and raises its count; the second is queued.
+replay = replay_pauses(TWO, 1, [0, 1], ACTS_55_THIRD[1:])
+show(55, "pauses_used_of_player_1_in_third_replay", replay.used[1])
+show(55, "pauses_used_of_player_0_in_third_replay", replay.used[0])
+show(55, "pauses_started_in_third_replay", replay.started)

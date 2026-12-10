@@ -1,0 +1,21 @@
+[package]
+name = "sim-ffi"
+description = "The C interface over crates/sim, a static library without the standard library of Rust (GDD §19.8, N-FFI.001)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# A static library, which a linker of the language C links into another program (A-CI.004,
+# N-FFI.001). Rust builds a static library without the standard library only with the panic
+# setting "abort" of the profiles in the root Cargo.toml, which a test build does not use; the
+# library therefore has no documentation tests and no tests in the directory `tests`, which
+# would build it with the setting of the tests. Its tests stand in its source files.
+[lib]
+crate-type = ["staticlib", "rlib"]
+doctest = false
+
+# The library depends on crates/sim and on no other part of the repository (A-CI.032,
+# N-FFI.001).
+[dependencies]
+sim = { path = "../sim" }

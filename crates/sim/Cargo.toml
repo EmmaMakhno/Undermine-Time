@@ -1,0 +1,24 @@
+[package]
+name = "sim"
+description = "Every game rule of Undermine Time, without the standard library of Rust (GDD §19.3)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+# The build script makes the three readings of A-CI.022, A-CI.023 and A-CI.024 on the
+# source text of the simulation before the compiler reads the library (A-CI.004), and adds
+# the probe files of a test build (A-CI.006, A-CI.008).
+build = "build.rs"
+
+[lib]
+# A test in a documentation comment is no test function (A-CI.044).
+doctest = false
+
+# The library depends on no other part of the repository (A-CI.032). A library that it
+# depends on is read by the build script as source text of the simulation (A-CI.022).
+[dependencies]
+
+# The build script reads the parameter file of the build, which is TOML (F-PARAM.001). A
+# dependency of the build script is no dependency of the library (A-CI.022, third group).
+[build-dependencies]
+toml = "0.8"
