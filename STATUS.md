@@ -100,7 +100,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 | `PP2-01` | Water and soil speed. Three candidate water rules on maps of 128, 256, 512 and 1,024 cells per side; four scenario tests each: dam break, U-shaped tunnel, pond from a spring, sluice opening. The pile rule of §6.3 with 8 neighbours, and the number of soil slides one tick can process (`RT-01`, `RT-02`; §21) | open | | |
-| `PP2-02` | Pathfinding. 2,400 units, with one unit per cell (§10.5), on a 512-cell map with 100 terrain changes per second (`RT-04`). The number of units at which the mean tick exceeds its limit, on the machine of the automated build and on the owner's PC: the measurement that §21 requires for the population per player | open | | |
+| `PP2-02` | Pathfinding. 2,400 units, with one unit per cell (§10.5), on a 512-cell map with 100 terrain changes per second (`RT-04`). The number of units at which the mean tick exceeds its limit, on the machine of the automated build and on the owner's PC: the measurement that §21 requires for the population per player | in work | | |
 | `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water, with snapshots every 10 s kept for 10 minutes and rewinds of up to 600 s (`RT-03`) | open | | |
 | `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | open | | |
 | `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | open | | |
