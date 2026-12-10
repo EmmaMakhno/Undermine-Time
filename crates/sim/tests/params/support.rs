@@ -52,6 +52,29 @@ pub fn expected(file: &str, case: u32, name: &str) -> String {
     panic!("case {case} of {file} has no expected number {name}");
 }
 
+/// The texts in double quotation marks of the line `Start:` of case `case` of the rule file
+/// `file`, in the order of the line.
+pub fn start_texts(file: &str, case: u32) -> Vec<String> {
+    let text = repository_file(file);
+    let heading = format!("### Case {case}:");
+    let mut inside = false;
+    for line in text.lines() {
+        if line.starts_with('#') {
+            inside = line.starts_with(&heading);
+            continue;
+        }
+        if let (true, Some(rest)) = (inside, line.strip_prefix("- Start: ")) {
+            return rest
+                .split('"')
+                .skip(1)
+                .step_by(2)
+                .map(str::to_string)
+                .collect();
+        }
+    }
+    panic!("case {case} of {file} has no line Start");
+}
+
 /// An expected number of `F3-parameters-match-setup.md` that is a whole number.
 pub fn f3(case: u32, name: &str) -> i128 {
     let text = expected(F3, case, name);

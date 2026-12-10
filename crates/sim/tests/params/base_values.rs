@@ -305,7 +305,6 @@ fn the_texts_of_a_unit_that_a_converting_rule_reads() {
 }
 
 // Rule: F-TICK.024
-// Question: Q-F1-006 (option 1).
 #[test]
 fn the_constants_of_the_random_generator_are_read_from_0_to_m_minus_1() {
     for identifier in sim::params::GENERATOR_CONSTANTS {
@@ -331,7 +330,13 @@ fn the_constants_of_the_random_generator_are_read_from_0_to_m_minus_1() {
     );
     assert!(Number::of_text(identifier, &(largest + 1).to_string()).is_err());
     assert!(Number::of_text(identifier, "-1").is_err());
-    // Q-F1-006, option 1: a text with a decimal point is no number of the generator.
-    assert!(Number::of_text(identifier, "7.0").is_err());
-    assert!(Number::of_text(identifier, "7.5").is_err());
+    // The exact value of the text: the base text followed by `.0` is the same number, and the
+    // base text followed by `.5` is no number from 0 to M minus 1.
+    let parameter = Parameter::find(identifier).expect(identifier);
+    let text = parameter.entry().text;
+    assert_eq!(
+        Number::of_text(identifier, &format!("{text}.0")),
+        Ok(parameter.base_number())
+    );
+    assert!(Number::of_text(identifier, &format!("{text}.5")).is_err());
 }

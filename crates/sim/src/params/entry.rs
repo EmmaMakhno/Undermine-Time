@@ -1,10 +1,9 @@
 //! A base value of the program and its number (F-PARAM.001), and an entry marked
 //! `formula_only` (F-PARAM.003).
 
-use crate::num::parameters::NUMBER_BIT_COUNT;
 use crate::num::text::{
-    PERCENT_ENDING, TextFailure, fixed_of_decimal_text, fixed_of_percent_text,
-    whole_of_decimal_text,
+    PERCENT_ENDING, RANDOM_GENERATOR_IDENTIFIERS, TextFailure, fixed_of_decimal_text,
+    fixed_of_percent_text, whole_of_decimal_text, without_sign_of_decimal_text,
 };
 use crate::num::{Fixed, Whole};
 
@@ -47,15 +46,10 @@ pub enum Number {
 }
 
 /// The identifiers of the offset and of the two multipliers that F-TICK.024 reads in place of
-/// F-FIX.021.
-pub const GENERATOR_CONSTANTS: [&str; 3] = [
-    "sim.random.state_offset",
-    "sim.random.first_multiplier",
-    "sim.random.second_multiplier",
-];
+/// F-FIX.021; the list of `crate::num::text`.
+pub const GENERATOR_CONSTANTS: &[&str] = RANDOM_GENERATOR_IDENTIFIERS;
 
-/// The sign and the decimal point of a decimal text.
-const MINUS: u8 = b'-';
+/// The decimal point of a decimal text.
 const POINT: u8 = b'.';
 
 /// True if the two texts are equal, byte by byte.
@@ -115,62 +109,6 @@ const fn is_generator_constant(identifier: &str) -> bool {
     false
 }
 
-/// Reads the offset or a multiplier of the random generator as a number from 0 to M minus 1,
-/// where M is two to the power param:sim.number.bit_count. The text has to be the text of such
-/// a number without a decimal point (Q-F1-006, option 1): a text with a decimal point, a text
-/// below 0 and a number from M on lie outside the numbers that the generator uses.
-/// Rule: F-TICK.024
-const fn generator_constant(text: &str) -> Result<u64, TextFailure> {
-    let bytes = text.as_bytes();
-    // The form of part (d) of F-PARAM.005 first, as for every other parameter.
-    let start = if !bytes.is_empty() && bytes[0] == MINUS {
-        1
-    } else {
-        0
-    };
-    if start == bytes.len() {
-        return Err(TextFailure::Form);
-    }
-    let negative = start == 1;
-    let mut index = start;
-    let mut point_seen = false;
-    let mut digits_after_point = false;
-    while index < bytes.len() {
-        if bytes[index] == POINT && !point_seen && index > start {
-            point_seen = true;
-        } else if bytes[index].is_ascii_digit() {
-            digits_after_point = point_seen;
-        } else {
-            return Err(TextFailure::Form);
-        }
-        index += 1;
-    }
-    if point_seen && !digits_after_point {
-        return Err(TextFailure::Form);
-    }
-    // Q-F1-006, option 1: a decimal point fails the build, as in a count (F-FIX.021); a text
-    // below 0 lies outside the numbers of the generator.
-    if point_seen || negative {
-        return Err(TextFailure::OutOfRange);
-    }
-    let modulus: u128 = 1 << NUMBER_BIT_COUNT;
-    let mut value: u128 = 0;
-    let mut index = 0;
-    while index < bytes.len() {
-        let byte = bytes[index];
-        value = value * DECIMAL_BASE + (byte - ZERO_DIGIT) as u128;
-        if value >= modulus {
-            return Err(TextFailure::OutOfRange);
-        }
-        index += 1;
-    }
-    Ok(value as u64)
-}
-
-/// The base of a decimal text, and its digit zero.
-const DECIMAL_BASE: u128 = 10;
-const ZERO_DIGIT: u8 = b'0';
-
 impl Number {
     /// The number of the decimal text `text` of the parameter `identifier`, or the reason why
     /// the build fails. A parameter whose identifier ends with `_percent` is a ratio
@@ -186,7 +124,9 @@ impl Number {
                 Err(failure) => Err(failure),
             }
         } else if is_generator_constant(identifier) {
-            match generator_constant(text) {
+            // The exact value of the text, one of the numbers from 0 to M minus 1, where M is
+            // two to the power sim.number.bit_count (F-TICK.024).
+            match without_sign_of_decimal_text(bytes) {
                 Ok(value) => Ok(Number::Generator(value)),
                 Err(failure) => Err(failure),
             }

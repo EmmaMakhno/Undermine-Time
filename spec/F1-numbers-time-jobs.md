@@ -1476,7 +1476,6 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Q-F1-003
 - Q-F1-004
 - Q-F1-005
-- Q-F1-006 (written for the recommended option)
 - Q-A1-002 (written for the recommended option)
 
 ## 11. Choices of the specification

@@ -1021,20 +1021,6 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Recommendation: Option 2. It keeps what the sentence of §19.4 is there to secure: no job reads a value that another job is writing, so the result does not depend on the thread count. It needs no second copy of the world, and every rule of a tick reads the same world. The difference to option 1 is at most one tick, 0.05 s. If the owner chooses option 2, the sentence of §19.4 is changed to "reads the state as it is when the jobs start" by the change procedure; until then F-JOBS.003 carries the mark of this question.
 - Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. A job reads the state as it is at the moment at which the jobs of its rule start. F-JOBS.003 stays; the sentence of §19.4 is changed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
-### Q-F1-006: Does the build accept a decimal point in the offset or in a multiplier of the random generator?
-
-- Status: open
-- Asked: 2026-12-10, task PP1-12
-- Rules: F-TICK.024, F-PARAM.001
-- Parameters: sim.random.state_offset, sim.random.first_multiplier, sim.random.second_multiplier
-- GDD says: §19.3 asks for a seeded random generator and states no number of it. F-TICK.024 states: "The build reads the offset and the two multipliers as numbers from 0 to M minus 1, and it fails and produces no program if one of them lies outside this range", where M is two to the power `sim.number.bit_count`, 18446744073709551616 at the provisional 64 bits. The generator adds and multiplies these numbers and takes the remainder of a division by M, so it can use whole numbers only. A text such as "7.5" lies inside the range from 0 to M minus 1 and is no whole number; the rule does not say whether the build fails for it, nor whether "7.0" counts as 7. The three entries of `params.toml` hold whole numbers without a decimal point, and they have the key `origin`, so no changed set of a match can change them (F-PARAM.005, part (c)); the point matters only for a test parameter file and for a later change of the file.
-- Options:
-  1. The build fails for a decimal point in the text of one of the three entries, as it fails for a decimal point in a count (F-FIX.021). Effect: "7.0" and "7.5" stop the build; every text that builds is the text of the number that the generator uses. No player can see the difference: the three numbers decide which random numbers a match draws, and the build of the game uses the texts of `params.toml`.
-  2. The build accepts a decimal point if every digit after it is 0, reads "7.0" as 7, and fails for "7.5". Effect: two texts give the same generator; a test parameter file may write the numbers either way.
-  3. The build reads the number rounded down to a whole number. Effect: "7.5" builds a generator with the multiplier 7; a mistyped value builds silently.
-- Recommendation: Option 1. It is the reading of F-FIX.021 for a number that a rule needs whole, it needs no further rule, and a text that the generator cannot use stops the build instead of being changed. Task PP1-12 builds option 1 in `crates/sim/src/params/entry.rs` (function `generator_constant`) and tests it in `crates/sim/tests/params/base_values.rs`.
-- Decision:
-
 ## F2-state-snapshots.md
 
 `Q-F2-001` and `Q-F2-002` were recorded by task `PP1-02a`, and `Q-F2-003` and `Q-F2-004` by task `PP1-02d`. The file `F2-state-snapshots.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered `Q-F2-001` to `Q-F2-004` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F2-004` with option 2, so F-SNAP.022 no longer states the decided rule; task `PP1-22` corrects it. `Q-F2-005` is the follow-up question `FQ-28` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, recorded by task `PP1-21a`.

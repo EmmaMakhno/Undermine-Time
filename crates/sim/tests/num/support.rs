@@ -49,6 +49,30 @@ pub fn expected(case: u32, name: &str) -> String {
     panic!("case {case} of {RULE_FILE} has no expected number {name}");
 }
 
+/// The statement of the rule `identifier` of `F1-numbers-time-jobs.md`: the text between its
+/// heading and the next heading.
+pub fn rule_statement(identifier: &str) -> String {
+    let text = repository_file(RULE_FILE);
+    let heading = format!("### {identifier}");
+    let mut inside = false;
+    let mut statement = String::new();
+    for line in text.lines() {
+        if line.starts_with('#') {
+            inside = line == heading;
+            continue;
+        }
+        if inside {
+            statement.push_str(line);
+            statement.push('\n');
+        }
+    }
+    assert!(
+        !statement.is_empty(),
+        "{RULE_FILE} has no rule {identifier}"
+    );
+    statement
+}
+
 /// An expected number that is a whole number.
 pub fn expected_number(case: u32, name: &str) -> i128 {
     let text = expected(case, name);

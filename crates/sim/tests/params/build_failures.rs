@@ -7,7 +7,7 @@
 //! to 14 and 76 to 79 of `F1-numbers-time-jobs.md`.
 
 use super::builds::{File, TestBuild, build_only, test_build};
-use super::support::{F1, ParameterFile, expected, f1, f3};
+use super::support::{F1, ParameterFile, expected, f1, f3, start_texts};
 
 /// 1 if the build failed for the rule `rule`, 0 if it produced a program or failed for another
 /// rule only.
@@ -396,6 +396,37 @@ fn f1_case_79_a_rule_cites_a_parameter_without_a_value() {
         f1(79, "build_failures_with_value"),
         "{}",
         build.errors
+    );
+}
+
+// Rule: F-TICK.024
+// Cases 87, 88 and 89 of F1-numbers-time-jobs.md: the decimal texts of the line `Start:` of each
+// case in place of `sim.random.first_multiplier`, and the second text of case 89 in place of
+// `sim.random.state_offset`.
+#[test]
+fn f1_cases_87_to_89_a_multiplier_of_the_random_generator_at_its_largest_value() {
+    for case in [87, 88, 89] {
+        let texts = start_texts(F1, case);
+        let file = ParameterFile::test().value("sim.random.first_multiplier", &texts[0]);
+        let build = build_only(&format!("f1-case-{case}"), File::Text(&file.text()), &[]);
+        assert_eq!(
+            build.build_failures(),
+            f1(case, "build_failures"),
+            "{}",
+            build.errors
+        );
+        if !build.succeeded {
+            assert!(build.errors.contains("F-TICK.024"), "{}", build.errors);
+        }
+    }
+    let texts = start_texts(F1, 89);
+    let file = ParameterFile::test().value("sim.random.state_offset", &texts[1]);
+    let negative = build_only("f1-case-89-negative", File::Text(&file.text()), &[]);
+    assert_eq!(
+        failures_for(&negative, "F-TICK.024"),
+        f1(89, "build_failures_negative"),
+        "{}",
+        negative.errors
     );
 }
 
