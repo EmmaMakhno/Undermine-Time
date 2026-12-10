@@ -110,7 +110,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | open | | |
 | `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | in work (session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-05, 2026-12-10T16:44Z) | | |
 | `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | open | | |
-| `PP2-07` | Art test: one soldier of each type, a 6-soldier unit, a worker, a tower, a wall with a gate, terrain, by the cheapest method (`RP-01`) | open | | |
+| `PP2-07` | Art test: one soldier of each type, a 6-soldier unit, a worker, a tower, a wall with a gate, terrain, by the cheapest method (`RP-01`) | in work (session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-07, 2026-12-10T16:44Z) | | |
 | `PP2-08` | Summary: each measured value beside its threshold; the list of decisions the owner must make | open | | |
 | `PP2-09` | Delete `prototypes/`. Record the decisions in `params.toml` and `docs/decisions/` | open | | |
 
