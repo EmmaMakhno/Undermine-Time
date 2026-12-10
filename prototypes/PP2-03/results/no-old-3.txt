@@ -1,0 +1,78 @@
+setup side=512 levels=15 players=8 things=1400 snapshot_interval_ticks=200 kept_ticks=96000 window_ticks=12000 allowance_ticks=12000 match_ticks=216000 keep_old=false setup_ms=81.866
+memory at_tick_72000 sim_tick=72000 computed_ticks=72000 snapshots=361 state_MiB=37.1 of_which_map_states_MiB=32.0 full_snapshot_MiB=37.1 diffs_new_MiB=85.9 diffs_old_MiB=0.0 shadow_MiB=37.1 command_log_MiB=2.0 commands=43200 discarded_MiB=0.0 sum_MiB=199.2 rss_MiB=198.3 peak_rss_MiB=198.3
+rewind player=0 from=72137 to=60137 snapshot=60000 restore_ms=72.195 replayed_ticks=137 replay_ms=519.771
+memory at_tick_72000 sim_tick=72000 computed_ticks=84137 snapshots=361 state_MiB=37.1 of_which_map_states_MiB=32.0 full_snapshot_MiB=37.1 diffs_new_MiB=85.7 diffs_old_MiB=0.0 shadow_MiB=37.1 command_log_MiB=2.0 commands=43200 discarded_MiB=0.3 sum_MiB=199.3 rss_MiB=217.6 peak_rss_MiB=248.5
+memory at_tick_144000 sim_tick=144000 computed_ticks=156137 snapshots=481 state_MiB=37.1 of_which_map_states_MiB=32.0 full_snapshot_MiB=37.1 diffs_new_MiB=109.1 diffs_old_MiB=0.0 shadow_MiB=37.1 command_log_MiB=4.0 commands=86400 discarded_MiB=0.3 sum_MiB=224.7 rss_MiB=254.7 peak_rss_MiB=254.7
+rewind player=1 from=150077 to=138077 snapshot=138000 restore_ms=98.824 replayed_ticks=77 replay_ms=534.330
+rewind player=2 from=138077 to=126077 snapshot=126000 restore_ms=75.524 replayed_ticks=77 replay_ms=537.185
+rewind player=3 from=126077 to=114077 snapshot=114000 restore_ms=54.452 replayed_ticks=77 replay_ms=507.414
+rewind player=4 from=114077 to=102077 snapshot=102000 restore_ms=60.358 replayed_ticks=77 replay_ms=509.861
+rewind player=5 from=102077 to=90077 snapshot=90000 restore_ms=40.227 replayed_ticks=77 replay_ms=397.111
+rewind player=6 from=90077 to=78077 snapshot=78000 restore_ms=47.463 replayed_ticks=77 replay_ms=521.189
+rewind player=7 from=78077 to=66077 snapshot=66000 restore_ms=27.035 replayed_ticks=77 replay_ms=439.159
+memory at_tick_72000 sim_tick=72000 computed_ticks=168676 snapshots=91 state_MiB=37.1 of_which_map_states_MiB=32.0 full_snapshot_MiB=37.1 diffs_new_MiB=20.8 diffs_old_MiB=0.0 shadow_MiB=37.1 command_log_MiB=4.0 commands=43200 discarded_MiB=2.5 sum_MiB=138.6 rss_MiB=239.6 peak_rss_MiB=292.1
+memory at_tick_144000 sim_tick=144000 computed_ticks=240676 snapshots=451 state_MiB=37.1 of_which_map_states_MiB=32.0 full_snapshot_MiB=37.1 diffs_new_MiB=101.6 diffs_old_MiB=0.0 shadow_MiB=37.1 command_log_MiB=4.0 commands=86400 discarded_MiB=2.5 sum_MiB=219.4 rss_MiB=243.0 peak_rss_MiB=292.1
+memory at_tick_216000 sim_tick=216000 computed_ticks=312676 snapshots=481 state_MiB=37.1 of_which_map_states_MiB=32.0 full_snapshot_MiB=37.1 diffs_new_MiB=106.2 diffs_old_MiB=0.0 shadow_MiB=37.1 command_log_MiB=4.0 commands=129600 discarded_MiB=2.5 sum_MiB=224.0 rss_MiB=258.2 peak_rss_MiB=292.1
+ticks computed=312000 replayed=676 mean_tick_ms=5.733 max_tick_ms=47.068 snapshots_saved=1560 mean_save_ms=9.853 max_save_ms=17.617 mean_prune_ms=0.083 max_prune_ms=5.911
+steps mean_ms_per_tick commands_and_things=0.022 water_and_soil=0.997 sight=4.660
+volumes soil_start=786432 soil_now=786432 soil_dug=239691 soil_put=239652 rock_mined=3423 water_start=32248 water_now=131091 spring_water=98843 things_digging=320
+memory end sim_tick=216000 computed_ticks=312676 snapshots=481 state_MiB=37.1 of_which_map_states_MiB=32.0 full_snapshot_MiB=37.1 diffs_new_MiB=106.2 diffs_old_MiB=0.0 shadow_MiB=37.1 command_log_MiB=4.0 commands=129600 discarded_MiB=2.5 sum_MiB=224.0 rss_MiB=258.2 peak_rss_MiB=292.1
+diff_part fog.last_crystal entries_per_snapshot=0 MiB_all=0.0
+diff_part fog.last_ore entries_per_snapshot=0 MiB_all=0.0
+diff_part fog.last_soil entries_per_snapshot=327 MiB_all=0.9
+diff_part fog.last_solid entries_per_snapshot=331 MiB_all=0.9
+diff_part fog.last_water entries_per_snapshot=178 MiB_all=0.5
+diff_part fog.seen entries_per_snapshot=37 MiB_all=0.1
+diff_part fog.visible entries_per_snapshot=29827 MiB_all=81.9
+diff_part terrain.crystal entries_per_snapshot=0 MiB_all=0.0
+diff_part terrain.ore entries_per_snapshot=0 MiB_all=0.0
+diff_part terrain.soil entries_per_snapshot=303 MiB_all=0.8
+diff_part terrain.solid entries_per_snapshot=300 MiB_all=0.8
+diff_part terrain.water entries_per_snapshot=232 MiB_all=0.6
+diff_part things MiB_all=17.6
+diff_part lists MiB_all=0.2
+diffs_newest_60_new_MiB=13.0 diffs_all_480_new_MiB=106.0
+wall_match_s=1793.4
+probe depth_s=10 method=forward rep=0 snapshot=215800 restore_ms=60.099 replayed_ticks=199 replay_ms=1333.979 total_ms=1394.078
+probe depth_s=10 method=forward rep=1 snapshot=215800 restore_ms=64.916 replayed_ticks=199 replay_ms=1915.019 total_ms=1979.934
+probe depth_s=10 method=forward rep=2 snapshot=215800 restore_ms=66.940 replayed_ticks=199 replay_ms=1870.383 total_ms=1937.323
+probe depth_s=10 method=forward rep=3 snapshot=215800 restore_ms=65.854 replayed_ticks=199 replay_ms=1835.364 total_ms=1901.218
+probe depth_s=10 method=forward rep=4 snapshot=215800 restore_ms=58.211 replayed_ticks=199 replay_ms=1597.243 total_ms=1655.454
+probe depth_s=60 method=forward rep=0 snapshot=214800 restore_ms=48.231 replayed_ticks=199 replay_ms=1227.014 total_ms=1275.245
+probe depth_s=60 method=forward rep=1 snapshot=214800 restore_ms=58.072 replayed_ticks=199 replay_ms=1253.305 total_ms=1311.377
+probe depth_s=60 method=forward rep=2 snapshot=214800 restore_ms=53.637 replayed_ticks=199 replay_ms=1072.919 total_ms=1126.556
+probe depth_s=60 method=forward rep=3 snapshot=214800 restore_ms=49.900 replayed_ticks=199 replay_ms=1234.536 total_ms=1284.436
+probe depth_s=60 method=forward rep=4 snapshot=214800 restore_ms=51.116 replayed_ticks=199 replay_ms=1270.667 total_ms=1321.782
+probe depth_s=300 method=forward rep=0 snapshot=210000 restore_ms=62.094 replayed_ticks=199 replay_ms=1274.216 total_ms=1336.310
+probe depth_s=300 method=forward rep=1 snapshot=210000 restore_ms=47.540 replayed_ticks=199 replay_ms=1230.382 total_ms=1277.922
+probe depth_s=300 method=forward rep=2 snapshot=210000 restore_ms=52.852 replayed_ticks=199 replay_ms=1304.447 total_ms=1357.300
+probe depth_s=300 method=forward rep=3 snapshot=210000 restore_ms=51.393 replayed_ticks=199 replay_ms=1419.389 total_ms=1470.782
+probe depth_s=300 method=forward rep=4 snapshot=210000 restore_ms=50.744 replayed_ticks=199 replay_ms=1206.911 total_ms=1257.655
+probe depth_s=600 method=forward rep=0 snapshot=204000 restore_ms=52.334 replayed_ticks=199 replay_ms=1450.477 total_ms=1502.811
+probe depth_s=600 method=forward rep=1 snapshot=204000 restore_ms=58.039 replayed_ticks=199 replay_ms=1692.537 total_ms=1750.576
+probe depth_s=600 method=forward rep=2 snapshot=204000 restore_ms=71.026 replayed_ticks=199 replay_ms=1697.673 total_ms=1768.699
+probe depth_s=600 method=forward rep=3 snapshot=204000 restore_ms=53.445 replayed_ticks=199 replay_ms=1501.552 total_ms=1554.997
+probe depth_s=600 method=forward rep=4 snapshot=204000 restore_ms=50.391 replayed_ticks=199 replay_ms=1597.146 total_ms=1647.537
+probe depth_s=1200 method=forward rep=0 snapshot=192000 restore_ms=46.892 replayed_ticks=199 replay_ms=1093.722 total_ms=1140.614
+probe depth_s=1200 method=forward rep=1 snapshot=192000 restore_ms=52.418 replayed_ticks=199 replay_ms=1259.608 total_ms=1312.026
+probe depth_s=1200 method=forward rep=2 snapshot=192000 restore_ms=36.439 replayed_ticks=199 replay_ms=1403.698 total_ms=1440.137
+probe depth_s=1200 method=forward rep=3 snapshot=192000 restore_ms=48.439 replayed_ticks=199 replay_ms=1664.522 total_ms=1712.962
+probe depth_s=1200 method=forward rep=4 snapshot=192000 restore_ms=52.418 replayed_ticks=199 replay_ms=1369.203 total_ms=1421.622
+probe depth_s=2400 method=forward rep=0 snapshot=168000 restore_ms=36.676 replayed_ticks=199 replay_ms=1565.610 total_ms=1602.286
+probe depth_s=2400 method=forward rep=1 snapshot=168000 restore_ms=36.248 replayed_ticks=199 replay_ms=1525.687 total_ms=1561.935
+probe depth_s=2400 method=forward rep=2 snapshot=168000 restore_ms=28.107 replayed_ticks=199 replay_ms=1475.875 total_ms=1503.982
+probe depth_s=2400 method=forward rep=3 snapshot=168000 restore_ms=39.403 replayed_ticks=199 replay_ms=1790.052 total_ms=1829.455
+probe depth_s=2400 method=forward rep=4 snapshot=168000 restore_ms=36.352 replayed_ticks=199 replay_ms=1725.264 total_ms=1761.616
+probe depth_s=3600 method=forward rep=0 snapshot=144000 restore_ms=22.165 replayed_ticks=199 replay_ms=1211.580 total_ms=1233.745
+probe depth_s=3600 method=forward rep=1 snapshot=144000 restore_ms=21.048 replayed_ticks=199 replay_ms=1089.151 total_ms=1110.199
+probe depth_s=3600 method=forward rep=2 snapshot=144000 restore_ms=20.788 replayed_ticks=199 replay_ms=1092.776 total_ms=1113.564
+probe depth_s=3600 method=forward rep=3 snapshot=144000 restore_ms=20.520 replayed_ticks=199 replay_ms=1378.627 total_ms=1399.147
+probe depth_s=3600 method=forward rep=4 snapshot=144000 restore_ms=22.054 replayed_ticks=199 replay_ms=1374.314 total_ms=1396.368
+probe depth_s=4800 method=forward rep=0 snapshot=120000 restore_ms=10.014 replayed_ticks=199 replay_ms=823.000 total_ms=833.014
+probe depth_s=4800 method=forward rep=1 snapshot=120000 restore_ms=9.917 replayed_ticks=199 replay_ms=1089.670 total_ms=1099.587
+probe depth_s=4800 method=forward rep=2 snapshot=120000 restore_ms=11.111 replayed_ticks=199 replay_ms=1122.768 total_ms=1133.879
+probe depth_s=4800 method=forward rep=3 snapshot=120000 restore_ms=10.592 replayed_ticks=199 replay_ms=1115.741 total_ms=1126.332
+probe depth_s=4800 method=forward rep=4 snapshot=120000 restore_ms=11.446 replayed_ticks=199 replay_ms=1320.972 total_ms=1332.418
+probe_state_unchanged=true
+memory after_probes sim_tick=216000 computed_ticks=312676 snapshots=481 state_MiB=37.1 of_which_map_states_MiB=32.0 full_snapshot_MiB=37.1 diffs_new_MiB=106.2 diffs_old_MiB=0.0 shadow_MiB=37.1 command_log_MiB=4.0 commands=129600 discarded_MiB=2.5 sum_MiB=224.0 rss_MiB=258.2 peak_rss_MiB=292.1
+wall_total_s=1851.0
