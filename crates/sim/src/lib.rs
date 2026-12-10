@@ -10,9 +10,20 @@
 
 extern crate alloc;
 
+// The parameters of the game: the base values that the build makes from the parameter file, the
+// macros `param!` and `formula!` through which a rule cites an entry, the parameter set of a
+// match and the value checks (F-PARAM). Task PP1-12. The module stands first, so that the
+// macros can be used in every later module.
+#[macro_use]
+pub mod params;
+
 // Whole numbers, fixed-point numbers and the routines of the exponential, the natural logarithm
 // and the square root (F-FIX). Task PP1-07.
 pub mod num;
+
+// The tick loop: ticks and their steps, the commands of the players in their fixed order, the
+// random generator, and the conversions of durations and rates (F-TICK). Task PP1-08.
+pub mod tick;
 
 // The probe files that a test build names (A-CI.006, A-CI.008). The build script writes this
 // file; it declares no module in every build that is no test build.

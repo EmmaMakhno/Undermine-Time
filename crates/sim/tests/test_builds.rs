@@ -215,18 +215,32 @@ fn a_library_outside_the_repository_that_the_simulation_depends_on_is_read() {
         simulation.join("build.rs"),
     )
     .unwrap();
-    // The library reads the parameter file of its repository when it is built (task PP1-07,
-    // `src/num/parameters.rs`).
+    // The build script reads the parameter file of its repository (F-PARAM.001, task PP1-12).
     fs::create_dir_all(repository.join("spec")).unwrap();
     fs::copy(
         repository_directory().join("spec").join("params.toml"),
         repository.join("spec").join("params.toml"),
     )
     .unwrap();
+    // The dependency stands in the table `dependencies` of the library; the manifest names a
+    // dependency of the build script after that table (task PP1-12).
     let manifest = fs::read_to_string(crate_directory().join("Cargo.toml")).unwrap();
+    let dependencies = "\n[dependencies]\n";
+    assert!(manifest.contains(dependencies));
     fs::write(
         simulation.join("Cargo.toml"),
-        format!("{manifest}outside = {{ path = \"../../../outside\" }}\n"),
+        manifest.replacen(
+            dependencies,
+            &format!("{dependencies}outside = {{ path = \"../../../outside\" }}\n"),
+            1,
+        ),
+    )
+    .unwrap();
+    // The versions of the libraries outside the repository on which the build script depends are
+    // those of the repository.
+    fs::copy(
+        repository_directory().join("Cargo.lock"),
+        repository.join("Cargo.lock"),
     )
     .unwrap();
     let root_manifest = fs::read_to_string(repository_directory().join("Cargo.toml")).unwrap();

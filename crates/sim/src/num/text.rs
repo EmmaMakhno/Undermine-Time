@@ -1,5 +1,6 @@
 //! The conversion of the decimal text of a parameter into a number: a fixed-point number
-//! (F-FIX.009), a ratio from a percentage (F-FIX.010), or a whole number (F-FIX.021).
+//! (F-FIX.009), a ratio from a percentage (F-FIX.010), a whole number (F-FIX.021), or, for the
+//! offset and the two multipliers of the random generator, a number without sign (F-TICK.024).
 //!
 //! The build makes these conversions when it reads the parameter file, and match setup makes
 //! them for the texts of a changed set (F-PARAM.006). Every conversion is exact: the text is
@@ -7,7 +8,7 @@
 //! instead of a number; the loader of the parameter file (task PP1-12) stops the build with it.
 
 use super::fixed::Fixed;
-use super::parameters::FRACTION_BIT_COUNT;
+use super::parameters::{FRACTION_BIT_COUNT, NUMBER_BIT_COUNT};
 use super::whole::Whole;
 
 /// Why the build fails for a decimal text.
@@ -18,7 +19,9 @@ pub enum TextFailure {
     /// digit.
     Form,
     /// The number lies above the largest whole number or below the smallest whole number
-    /// (F-FIX.009, F-FIX.021); for a fixed-point number, its raw value does.
+    /// (F-FIX.009, F-FIX.021); for a fixed-point number, its raw value does. For the offset and
+    /// the two multipliers of the random generator: the value is not one of the numbers from 0 to
+    /// M minus 1 (F-TICK.024).
     OutOfRange,
     /// A rule needs a whole number, and the decimal text holds a decimal point (F-FIX.021).
     NotWhole,
@@ -29,7 +32,20 @@ pub enum TextFailure {
 pub enum ParameterNumber {
     Whole(Whole),
     Fixed(Fixed),
+    /// The offset or a multiplier of the random generator: a number from 0 to M minus 1, where M
+    /// is two to the power `sim.number.bit_count`. It is not a whole number of F-FIX.001 and is
+    /// not limited (F-TICK.024).
+    WithoutSign(u64),
 }
+
+/// The identifiers of the offset and the two multipliers of the random generator. The build reads
+/// them as F-TICK.024 states, and not by F-FIX.009, F-FIX.010 or F-FIX.021 (F-FIX.021,
+/// F-PARAM.001).
+pub const RANDOM_GENERATOR_IDENTIFIERS: &[&str] = &[
+    "sim.random.state_offset",
+    "sim.random.first_multiplier",
+    "sim.random.second_multiplier",
+];
 
 /// The ending of the identifier of a parameter in percent (F-FIX.010).
 pub const PERCENT_ENDING: &str = "_percent";
@@ -66,7 +82,11 @@ struct Parts<'a> {
     fraction: &'a [u8],
 }
 
-/// Takes the text apart, or fails if it is not in the form of part (d) of F-PARAM.005.
+/// Takes the text apart, or fails if it is not in the form of part (d) of F-PARAM.005: the sign
+/// `-` or no sign, then at least one digit, and then either nothing or a decimal point followed by
+/// at least one digit. Match setup, which rejects a pair of a changed set whose text is outside
+/// this form, is built by a later task.
+/// Rule: F-PARAM.005
 const fn parts(text: &[u8]) -> Result<Parts<'_>, TextFailure> {
     let length = text.len();
     let negative = length > 0 && text[0] == MINUS;
@@ -247,14 +267,52 @@ pub const fn whole_of_decimal_text(text: &[u8]) -> Result<Whole, TextFailure> {
     }
 }
 
-/// The number that the build forms from the decimal text of the parameter `identifier`: a
-/// parameter whose identifier ends with `_percent` is a ratio (F-FIX.010); any other parameter
-/// whose text holds a decimal point is a fixed-point number (F-FIX.009); every other parameter is
-/// a whole number (F-FIX.021). The offset and the two multipliers of the random generator are not
-/// read by this function: F-TICK.024 states how they are read.
-/// Rule: F-FIX.009, F-FIX.010, F-FIX.021
+/// The number without sign of the decimal text of the offset or of a multiplier of the random
+/// generator: the exact value of the text, which has to be one of the numbers from 0 to M minus 1,
+/// where M is two to the power `sim.number.bit_count`. The build fails for any other value: a
+/// value below 0, a value above M minus 1, and a value whose digits after the decimal point are
+/// not all 0.
+/// Rule: F-TICK.024
+pub const fn without_sign_of_decimal_text(text: &[u8]) -> Result<u64, TextFailure> {
+    let parts = match parts(text) {
+        Ok(parts) => parts,
+        Err(failure) => return Err(failure),
+    };
+    let mut position = 0;
+    while position < parts.fraction.len() {
+        if parts.fraction[position] != ZERO_DIGIT {
+            return Err(TextFailure::OutOfRange);
+        }
+        position += 1;
+    }
+    let modulus: u128 = 1 << NUMBER_BIT_COUNT;
+    // The value stays below the modulus, so the next product and sum fit in 128 bits.
+    let mut value: u128 = 0;
+    let mut position = 0;
+    while position < parts.integer.len() {
+        value = value * DECIMAL_BASE + (parts.integer[position] - ZERO_DIGIT) as u128;
+        if value >= modulus {
+            return Err(TextFailure::OutOfRange);
+        }
+        position += 1;
+    }
+    if parts.negative && value != 0 {
+        return Err(TextFailure::OutOfRange);
+    }
+    Ok(value as u64)
+}
+
+/// The number that the build forms from the decimal text of the parameter `identifier`: the
+/// offset and the two multipliers of the random generator are numbers without sign, read as
+/// F-TICK.024 states; a parameter whose identifier ends with `_percent` is a ratio (F-FIX.010);
+/// any other parameter whose text holds a decimal point is a fixed-point number (F-FIX.009); every
+/// other parameter is a whole number (F-FIX.021).
+/// Rule: F-FIX.009, F-FIX.010, F-FIX.021, F-TICK.024
 pub fn number_of_parameter(identifier: &str, text: &str) -> Result<ParameterNumber, TextFailure> {
     let bytes = text.as_bytes();
+    if RANDOM_GENERATOR_IDENTIFIERS.contains(&identifier) {
+        return without_sign_of_decimal_text(bytes).map(ParameterNumber::WithoutSign);
+    }
     let parts = parts(bytes)?;
     if identifier.ends_with(PERCENT_ENDING) {
         raw_of_parts(&parts, PERCENT_DECIMAL_PLACES).map(ParameterNumber::Fixed)
@@ -274,7 +332,9 @@ impl ParameterNumber {
     pub const fn whole(self) -> Result<Whole, TextFailure> {
         match self {
             ParameterNumber::Whole(whole) => Ok(whole),
-            ParameterNumber::Fixed(_) => Err(TextFailure::NotWhole),
+            ParameterNumber::Fixed(_) | ParameterNumber::WithoutSign(_) => {
+                Err(TextFailure::NotWhole)
+            }
         }
     }
 }
