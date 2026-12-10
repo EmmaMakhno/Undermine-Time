@@ -98,7 +98,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP1-21b` | Review `GDD.md`, `spec/params.toml`, `spec/glossary.md` and `spec/questions.md` against the owner's answers `docs/decisions/2026-12-10-form-answers.md`, the proposal `docs/decisions/2026-12-10-gdd-change-proposal.md` and the record `docs/decisions/2026-12-10-gdd-changes-applied.md`. Report `docs/tasks/PP1-21b-review.md`; corrects nothing | in work (session session_01BsZbzXWZzc9Um7AZ5QnhBS, 2026-12-10 16:30 UTC) | | |
 | `PP1-21c` | Review the rule files `F1`, `F2`, `F3`, `A1` and `N1` as changed by `PP1-22` against the owner's answers of 2026-12-10. Report `docs/tasks/PP1-21c-review.md`; corrects nothing | in work (session session_01BsZbzXWZzc9Um7AZ5QnhBS, 2026-12-10 16:30 UTC) | | |
 | `PP1-21d` | Correct every difference of `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, and the open defect lines of `PP1-21a` and `PP1-22` that concern `spec/changes.md`, `spec/README.md`, the order of the glossary and the acceptance pages | open | | |
-| `PP1-21e` | Closing review of the changes of 2026-12-10: every difference of `PP1-21b` and `PP1-21c` is closed and the corrections introduced none; with no open difference the five rule files are "reviewed" again and `docs/acceptance/F1.md` to `N1.md` are rewritten | open | | |
+| `PP1-21e` | Closing review of the changes of 2026-12-10: every difference of `PP1-21b` and `PP1-21c` is closed and the corrections introduced none; with no open difference the five rule files are "reviewed" again and `docs/acceptance/F1.md` to `N1.md` are rewritten | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 
 ## `PP2` — Prototypes and measurements
 
@@ -120,198 +120,198 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 |---|---|---|---|---|
 | `PP3-01a` | write `W1-terrain.md` | open | | |
 | `PP3-01b` | review `W1-terrain.md` against the GDD | open | | |
-| `PP3-01c` | read `W1-terrain.md` as the programmer | open | | |
+| `PP3-01c` | read `W1-terrain.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-01d` | correct `W1-terrain.md` | open | | |
-| `PP3-01e` | closing review of `W1-terrain.md` | open | | |
+| `PP3-01e` | closing review of `W1-terrain.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-02a` | write `U1-units.md` | open | | |
 | `PP3-02b` | review `U1-units.md` against the GDD | open | | |
-| `PP3-02c` | read `U1-units.md` as the programmer | open | | |
+| `PP3-02c` | read `U1-units.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-02d` | correct `U1-units.md` | open | | |
-| `PP3-02e` | closing review of `U1-units.md` | open | | |
+| `PP3-02e` | closing review of `U1-units.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03a` | write `W2-water.md` | open | | |
 | `PP3-03b` | review `W2-water.md` against the GDD | open | | |
-| `PP3-03c` | read `W2-water.md` as the programmer | open | | |
+| `PP3-03c` | read `W2-water.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03d` | correct `W2-water.md` | open | | |
-| `PP3-03e` | closing review of `W2-water.md` | open | | |
+| `PP3-03e` | closing review of `W2-water.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-04a` | write `U2-movement.md` | open | | |
 | `PP3-04b` | review `U2-movement.md` against the GDD | open | | |
-| `PP3-04c` | read `U2-movement.md` as the programmer | open | | |
+| `PP3-04c` | read `U2-movement.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-04d` | correct `U2-movement.md` | open | | |
-| `PP3-04e` | closing review of `U2-movement.md` | open | | |
+| `PP3-04e` | closing review of `U2-movement.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-05a` | write `E1-resources.md` | open | | |
 | `PP3-05b` | review `E1-resources.md` against the GDD | open | | |
-| `PP3-05c` | read `E1-resources.md` as the programmer | open | | |
+| `PP3-05c` | read `E1-resources.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-05d` | correct `E1-resources.md` | open | | |
-| `PP3-05e` | closing review of `E1-resources.md` | open | | |
+| `PP3-05e` | closing review of `E1-resources.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-06a` | write `W3-channels.md` | open | | |
 | `PP3-06b` | review `W3-channels.md` against the GDD | open | | |
-| `PP3-06c` | read `W3-channels.md` as the programmer | open | | |
+| `PP3-06c` | read `W3-channels.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-06d` | correct `W3-channels.md` | open | | |
-| `PP3-06e` | closing review of `W3-channels.md` | open | | |
+| `PP3-06e` | closing review of `W3-channels.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-07a` | write `U4-combat.md` | open | | |
 | `PP3-07b` | review `U4-combat.md` against the GDD | open | | |
-| `PP3-07c` | read `U4-combat.md` as the programmer | open | | |
+| `PP3-07c` | read `U4-combat.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-07d` | correct `U4-combat.md` | open | | |
-| `PP3-07e` | closing review of `U4-combat.md` | open | | |
+| `PP3-07e` | closing review of `U4-combat.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-08a` | write `U3-workers-unit-behaviour.md` | open | | |
 | `PP3-08b` | review `U3-workers-unit-behaviour.md` against the GDD | open | | |
-| `PP3-08c` | read `U3-workers-unit-behaviour.md` as the programmer | open | | |
+| `PP3-08c` | read `U3-workers-unit-behaviour.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-08d` | correct `U3-workers-unit-behaviour.md` | open | | |
-| `PP3-08e` | closing review of `U3-workers-unit-behaviour.md` | open | | |
+| `PP3-08e` | closing review of `U3-workers-unit-behaviour.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-09a` | write `S1-buildings.md` | open | | |
 | `PP3-09b` | review `S1-buildings.md` against the GDD | open | | |
-| `PP3-09c` | read `S1-buildings.md` as the programmer | open | | |
+| `PP3-09c` | read `S1-buildings.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-09d` | correct `S1-buildings.md` | open | | |
-| `PP3-09e` | closing review of `S1-buildings.md` | open | | |
+| `PP3-09e` | closing review of `S1-buildings.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-10a` | write `X1-digging-tunnels.md` | open | | |
 | `PP3-10b` | review `X1-digging-tunnels.md` against the GDD | open | | |
-| `PP3-10c` | read `X1-digging-tunnels.md` as the programmer | open | | |
+| `PP3-10c` | read `X1-digging-tunnels.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-10d` | correct `X1-digging-tunnels.md` | open | | |
-| `PP3-10e` | closing review of `X1-digging-tunnels.md` | open | | |
+| `PP3-10e` | closing review of `X1-digging-tunnels.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-11a` | write `W4-soil.md` | open | | |
 | `PP3-11b` | review `W4-soil.md` against the GDD | open | | |
-| `PP3-11c` | read `W4-soil.md` as the programmer | open | | |
+| `PP3-11c` | read `W4-soil.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-11d` | correct `W4-soil.md` | open | | |
-| `PP3-11e` | closing review of `W4-soil.md` | open | | |
+| `PP3-11e` | closing review of `W4-soil.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-12a` | write `S2-towers.md` | open | | |
 | `PP3-12b` | review `S2-towers.md` against the GDD | open | | |
-| `PP3-12c` | read `S2-towers.md` as the programmer | open | | |
+| `PP3-12c` | read `S2-towers.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-12d` | correct `S2-towers.md` | open | | |
-| `PP3-12e` | closing review of `S2-towers.md` | open | | |
+| `PP3-12e` | closing review of `S2-towers.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-13a` | write `E2-farming.md` | open | | |
 | `PP3-13b` | review `E2-farming.md` against the GDD | open | | |
-| `PP3-13c` | read `E2-farming.md` as the programmer | open | | |
+| `PP3-13c` | read `E2-farming.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-13d` | correct `E2-farming.md` | open | | |
-| `PP3-13e` | closing review of `E2-farming.md` | open | | |
+| `PP3-13e` | closing review of `E2-farming.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-14a` | write `E3-forestry.md` | open | | |
 | `PP3-14b` | review `E3-forestry.md` against the GDD | open | | |
-| `PP3-14c` | read `E3-forestry.md` as the programmer | open | | |
+| `PP3-14c` | read `E3-forestry.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-14d` | correct `E3-forestry.md` | open | | |
-| `PP3-14e` | closing review of `E3-forestry.md` | open | | |
+| `PP3-14e` | closing review of `E3-forestry.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-15a` | write `E5-market.md` | open | | |
 | `PP3-15b` | review `E5-market.md` against the GDD | open | | |
-| `PP3-15c` | read `E5-market.md` as the programmer | open | | |
+| `PP3-15c` | read `E5-market.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-15d` | correct `E5-market.md` | open | | |
-| `PP3-15e` | closing review of `E5-market.md` | open | | |
+| `PP3-15e` | closing review of `E5-market.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-16a` | write `S3-walls.md` | open | | |
 | `PP3-16b` | review `S3-walls.md` against the GDD | open | | |
-| `PP3-16c` | read `S3-walls.md` as the programmer | open | | |
+| `PP3-16c` | read `S3-walls.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-16d` | correct `S3-walls.md` | open | | |
-| `PP3-16e` | closing review of `S3-walls.md` | open | | |
+| `PP3-16e` | closing review of `S3-walls.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-17a` | write `S4-structure-damage.md` | open | | |
 | `PP3-17b` | review `S4-structure-damage.md` against the GDD | open | | |
-| `PP3-17c` | read `S4-structure-damage.md` as the programmer | open | | |
+| `PP3-17c` | read `S4-structure-damage.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-17d` | correct `S4-structure-damage.md` | open | | |
-| `PP3-17e` | closing review of `S4-structure-damage.md` | open | | |
+| `PP3-17e` | closing review of `S4-structure-damage.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-18a` | write `S5-zone-victory.md` | open | | |
 | `PP3-18b` | review `S5-zone-victory.md` against the GDD | open | | |
-| `PP3-18c` | read `S5-zone-victory.md` as the programmer | open | | |
+| `PP3-18c` | read `S5-zone-victory.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-18d` | correct `S5-zone-victory.md` | open | | |
-| `PP3-18e` | closing review of `S5-zone-victory.md` | open | | |
+| `PP3-18e` | closing review of `S5-zone-victory.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-19a` | write `W5-flooding-sluices-pumps.md` | open | | |
 | `PP3-19b` | review `W5-flooding-sluices-pumps.md` against the GDD | open | | |
-| `PP3-19c` | read `W5-flooding-sluices-pumps.md` as the programmer | open | | |
+| `PP3-19c` | read `W5-flooding-sluices-pumps.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-19d` | correct `W5-flooding-sluices-pumps.md` | open | | |
-| `PP3-19e` | closing review of `W5-flooding-sluices-pumps.md` | open | | |
+| `PP3-19e` | closing review of `W5-flooding-sluices-pumps.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-20a` | write `W6-structural-support.md` | open | | |
 | `PP3-20b` | review `W6-structural-support.md` against the GDD | open | | |
-| `PP3-20c` | read `W6-structural-support.md` as the programmer | open | | |
+| `PP3-20c` | read `W6-structural-support.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-20d` | correct `W6-structural-support.md` | open | | |
-| `PP3-20e` | closing review of `W6-structural-support.md` | open | | |
+| `PP3-20e` | closing review of `W6-structural-support.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-21a` | write `W7-map-generation.md` | open | | |
 | `PP3-21b` | review `W7-map-generation.md` against the GDD | open | | |
-| `PP3-21c` | read `W7-map-generation.md` as the programmer | open | | |
+| `PP3-21c` | read `W7-map-generation.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-21d` | correct `W7-map-generation.md` | open | | |
-| `PP3-21e` | closing review of `W7-map-generation.md` | open | | |
+| `PP3-21e` | closing review of `W7-map-generation.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-22a` | write `U5-sight-fog.md` | open | | |
 | `PP3-22b` | review `U5-sight-fog.md` against the GDD | open | | |
-| `PP3-22c` | read `U5-sight-fog.md` as the programmer | open | | |
+| `PP3-22c` | read `U5-sight-fog.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-22d` | correct `U5-sight-fog.md` | open | | |
-| `PP3-22e` | closing review of `U5-sight-fog.md` | open | | |
+| `PP3-22e` | closing review of `U5-sight-fog.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-23a` | write `E4-mining-recycling.md` | open | | |
 | `PP3-23b` | review `E4-mining-recycling.md` against the GDD | open | | |
-| `PP3-23c` | read `E4-mining-recycling.md` as the programmer | open | | |
+| `PP3-23c` | read `E4-mining-recycling.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-23d` | correct `E4-mining-recycling.md` | open | | |
-| `PP3-23e` | closing review of `E4-mining-recycling.md` | open | | |
+| `PP3-23e` | closing review of `E4-mining-recycling.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-24a` | write `E6-population.md` | open | | |
 | `PP3-24b` | review `E6-population.md` against the GDD | open | | |
-| `PP3-24c` | read `E6-population.md` as the programmer | open | | |
+| `PP3-24c` | read `E6-population.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-24d` | correct `E6-population.md` | open | | |
-| `PP3-24e` | closing review of `E6-population.md` | open | | |
+| `PP3-24e` | closing review of `E6-population.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-25a` | write `T1-crystals-rewind.md` | open | | |
 | `PP3-25b` | review `T1-crystals-rewind.md` against the GDD | open | | |
-| `PP3-25c` | read `T1-crystals-rewind.md` as the programmer | open | | |
+| `PP3-25c` | read `T1-crystals-rewind.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-25d` | correct `T1-crystals-rewind.md` | open | | |
-| `PP3-25e` | closing review of `T1-crystals-rewind.md` | open | | |
+| `PP3-25e` | closing review of `T1-crystals-rewind.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-26a` | write `S6-gates-attack-alert.md` | open | | |
 | `PP3-26b` | review `S6-gates-attack-alert.md` against the GDD | open | | |
-| `PP3-26c` | read `S6-gates-attack-alert.md` as the programmer | open | | |
+| `PP3-26c` | read `S6-gates-attack-alert.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-26d` | correct `S6-gates-attack-alert.md` | open | | |
-| `PP3-26e` | closing review of `S6-gates-attack-alert.md` | open | | |
+| `PP3-26e` | closing review of `S6-gates-attack-alert.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-27a` | write `X2-spoil-underground-buildings.md` | open | | |
 | `PP3-27b` | review `X2-spoil-underground-buildings.md` against the GDD | open | | |
-| `PP3-27c` | read `X2-spoil-underground-buildings.md` as the programmer | open | | |
+| `PP3-27c` | read `X2-spoil-underground-buildings.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-27d` | correct `X2-spoil-underground-buildings.md` | open | | |
-| `PP3-27e` | closing review of `X2-spoil-underground-buildings.md` | open | | |
+| `PP3-27e` | closing review of `X2-spoil-underground-buildings.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-28a` | write `P1-production-combining.md` | open | | |
 | `PP3-28b` | review `P1-production-combining.md` against the GDD | open | | |
-| `PP3-28c` | read `P1-production-combining.md` as the programmer | open | | |
+| `PP3-28c` | read `P1-production-combining.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-28d` | correct `P1-production-combining.md` | open | | |
-| `PP3-28e` | closing review of `P1-production-combining.md` | open | | |
+| `PP3-28e` | closing review of `P1-production-combining.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-29a` | write `T2-time-worms.md` | open | | |
 | `PP3-29b` | review `T2-time-worms.md` against the GDD | open | | |
-| `PP3-29c` | read `T2-time-worms.md` as the programmer | open | | |
+| `PP3-29c` | read `T2-time-worms.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-29d` | correct `T2-time-worms.md` | open | | |
-| `PP3-29e` | closing review of `T2-time-worms.md` | open | | |
+| `PP3-29e` | closing review of `T2-time-worms.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-30a` | write `U7-siege-brutes.md` | open | | |
 | `PP3-30b` | review `U7-siege-brutes.md` against the GDD | open | | |
-| `PP3-30c` | read `U7-siege-brutes.md` as the programmer | open | | |
+| `PP3-30c` | read `U7-siege-brutes.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-30d` | correct `U7-siege-brutes.md` | open | | |
-| `PP3-30e` | closing review of `U7-siege-brutes.md` | open | | |
+| `PP3-30e` | closing review of `U7-siege-brutes.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-31a` | write `U8-mutants-healing.md` | open | | |
 | `PP3-31b` | review `U8-mutants-healing.md` against the GDD | open | | |
-| `PP3-31c` | read `U8-mutants-healing.md` as the programmer | open | | |
+| `PP3-31c` | read `U8-mutants-healing.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-31d` | correct `U8-mutants-healing.md` | open | | |
-| `PP3-31e` | closing review of `U8-mutants-healing.md` | open | | |
+| `PP3-31e` | closing review of `U8-mutants-healing.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-32a` | write `P2-research.md` | open | | |
 | `PP3-32b` | review `P2-research.md` against the GDD | open | | |
-| `PP3-32c` | read `P2-research.md` as the programmer | open | | |
+| `PP3-32c` | read `P2-research.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-32d` | correct `P2-research.md` | open | | |
-| `PP3-32e` | closing review of `P2-research.md` | open | | |
+| `PP3-32e` | closing review of `P2-research.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-33a` | write `G1-gliders-anti-air.md` | open | | |
 | `PP3-33b` | review `G1-gliders-anti-air.md` against the GDD | open | | |
-| `PP3-33c` | read `G1-gliders-anti-air.md` as the programmer | open | | |
+| `PP3-33c` | read `G1-gliders-anti-air.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-33d` | correct `G1-gliders-anti-air.md` | open | | |
-| `PP3-33e` | closing review of `G1-gliders-anti-air.md` | open | | |
+| `PP3-33e` | closing review of `G1-gliders-anti-air.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-34a` | write `U6-intelligence-field-merging.md` | open | | |
 | `PP3-34b` | review `U6-intelligence-field-merging.md` against the GDD | open | | |
-| `PP3-34c` | read `U6-intelligence-field-merging.md` as the programmer | open | | |
+| `PP3-34c` | read `U6-intelligence-field-merging.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-34d` | correct `U6-intelligence-field-merging.md` | open | | |
-| `PP3-34e` | closing review of `U6-intelligence-field-merging.md` | open | | |
+| `PP3-34e` | closing review of `U6-intelligence-field-merging.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-35a` | write `Y1-spies-detection.md` | open | | |
 | `PP3-35b` | review `Y1-spies-detection.md` against the GDD | open | | |
-| `PP3-35c` | read `Y1-spies-detection.md` as the programmer | open | | |
+| `PP3-35c` | read `Y1-spies-detection.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-35d` | correct `Y1-spies-detection.md` | open | | |
-| `PP3-35e` | closing review of `Y1-spies-detection.md` | open | | |
+| `PP3-35e` | closing review of `Y1-spies-detection.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-36a` | write `Y2-crystal-powers-explosives.md` | open | | |
 | `PP3-36b` | review `Y2-crystal-powers-explosives.md` against the GDD | open | | |
-| `PP3-36c` | read `Y2-crystal-powers-explosives.md` as the programmer | open | | |
+| `PP3-36c` | read `Y2-crystal-powers-explosives.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-36d` | correct `Y2-crystal-powers-explosives.md` | open | | |
-| `PP3-36e` | closing review of `Y2-crystal-powers-explosives.md` | open | | |
+| `PP3-36e` | closing review of `Y2-crystal-powers-explosives.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-37a` | write `Y4-sabotage-field-medic.md` | open | | |
 | `PP3-37b` | review `Y4-sabotage-field-medic.md` against the GDD | open | | |
-| `PP3-37c` | read `Y4-sabotage-field-medic.md` as the programmer | open | | |
+| `PP3-37c` | read `Y4-sabotage-field-medic.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-37d` | correct `Y4-sabotage-field-medic.md` | open | | |
-| `PP3-37e` | closing review of `Y4-sabotage-field-medic.md` | open | | |
+| `PP3-37e` | closing review of `Y4-sabotage-field-medic.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-38a` | write `Y3-conversion.md` | open | | |
 | `PP3-38b` | review `Y3-conversion.md` against the GDD | open | | |
-| `PP3-38c` | read `Y3-conversion.md` as the programmer | open | | |
+| `PP3-38c` | read `Y3-conversion.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-38d` | correct `Y3-conversion.md` | open | | |
-| `PP3-38e` | closing review of `Y3-conversion.md` | open | | |
-| `PP3-39` | Second review of file `W1` against the GDD, by a session that reads neither the first review nor its report, before step d of `W1` | open | | |
-| `PP3-40` | Second review of file `U1`, as `PP3-39` | open | | |
-| `PP3-41` | Second review of file `E1`, as `PP3-39` | open | | |
-| `PP3-42` | Second review of file `S1`, as `PP3-39` | open | | |
+| `PP3-38e` | closing review of `Y3-conversion.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-39` | Second review of file `W1` against the GDD, by a session that reads neither the first review nor its report, before step d of `W1` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-40` | Second review of file `U1`, as `PP3-39` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-41` | Second review of file `E1`, as `PP3-39` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-42` | Second review of file `S1`, as `PP3-39` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-43` | Search the world files for a sequence of legal actions that wins without an answer or prevents a match from ending (`RD-07`) | open | | |
 | `PP3-44` | The same search in the unit files | open | | |
 | `PP3-45` | The same search in the structure and excavation files | open | | |

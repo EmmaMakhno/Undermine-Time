@@ -1363,6 +1363,8 @@ A file's layer is one more than the highest layer among the files it needs. File
 
 ## 5.7 Every file passes through five sessions
 
+**Changed on 2026-12-10** (`docs/decisions/2026-12-10-faster-procedure.md`): every file not yet past step b passes three steps, a, b and d. Step b applies the checklists of steps b and c below in one report. Step d also sets the status "reviewed" and writes the page for the owner (5.12). Steps c and e, and the second reviews `PP3-39` to `PP3-42`, are not performed. The text below describes the procedure of the files `F1`, `F2`, `F3`, `A1` and `N1`.
+
 Each step is one task and one session. No session of steps b, c and e has the conversation of an earlier step; it has the repository only. `spec/README.md` holds the checklists in full.
 
 | Step | Session | Reads | Produces |
