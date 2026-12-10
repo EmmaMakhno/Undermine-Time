@@ -327,74 +327,74 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 |---|---|---|---|---|
 | `PP4-01a` | write `V7-menus-setup-screen.md` | open | | |
 | `PP4-01b` | review `V7-menus-setup-screen.md` against the GDD | open | | |
-| `PP4-01c` | read `V7-menus-setup-screen.md` as the programmer | open | | |
+| `PP4-01c` | read `V7-menus-setup-screen.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-01d` | correct `V7-menus-setup-screen.md` | open | | |
-| `PP4-01e` | closing review of `V7-menus-setup-screen.md` | open | | |
+| `PP4-01e` | closing review of `V7-menus-setup-screen.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02a` | write `A6-statistics-crash-reports.md` | open | | |
 | `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | open | | |
-| `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | open | | |
+| `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02d` | correct `A6-statistics-crash-reports.md` | open | | |
-| `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | open | | |
+| `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-03a` | write `V2-terrain-water-drawing.md` | open | | |
 | `PP4-03b` | review `V2-terrain-water-drawing.md` against the GDD | open | | |
-| `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | open | | |
+| `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-03d` | correct `V2-terrain-water-drawing.md` | open | | |
-| `PP4-03e` | closing review of `V2-terrain-water-drawing.md` | open | | |
+| `PP4-03e` | closing review of `V2-terrain-water-drawing.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-04a` | write `V3-units-buildings-look.md` | open | | |
 | `PP4-04b` | review `V3-units-buildings-look.md` against the GDD | open | | |
-| `PP4-04c` | read `V3-units-buildings-look.md` as the programmer | open | | |
+| `PP4-04c` | read `V3-units-buildings-look.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-04d` | correct `V3-units-buildings-look.md` | open | | |
-| `PP4-04e` | closing review of `V3-units-buildings-look.md` | open | | |
+| `PP4-04e` | closing review of `V3-units-buildings-look.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-05a` | write `N2-player-views.md` | open | | |
 | `PP4-05b` | review `N2-player-views.md` against the GDD | open | | |
-| `PP4-05c` | read `N2-player-views.md` as the programmer | open | | |
+| `PP4-05c` | read `N2-player-views.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-05d` | correct `N2-player-views.md` | open | | |
-| `PP4-05e` | closing review of `N2-player-views.md` | open | | |
+| `PP4-05e` | closing review of `N2-player-views.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-06a` | write `V1-camera-views.md` | open | | |
 | `PP4-06b` | review `V1-camera-views.md` against the GDD | open | | |
-| `PP4-06c` | read `V1-camera-views.md` as the programmer | open | | |
+| `PP4-06c` | read `V1-camera-views.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-06d` | correct `V1-camera-views.md` | open | | |
-| `PP4-06e` | closing review of `V1-camera-views.md` | open | | |
+| `PP4-06e` | closing review of `V1-camera-views.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-07a` | write `N3-network-online-services.md` | open | | |
 | `PP4-07b` | review `N3-network-online-services.md` against the GDD | open | | |
-| `PP4-07c` | read `N3-network-online-services.md` as the programmer | open | | |
+| `PP4-07c` | read `N3-network-online-services.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-07d` | correct `N3-network-online-services.md` | open | | |
-| `PP4-07e` | closing review of `N3-network-online-services.md` | open | | |
+| `PP4-07e` | closing review of `N3-network-online-services.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-08a` | write `V4-effects-sound.md` | open | | |
 | `PP4-08b` | review `V4-effects-sound.md` against the GDD | open | | |
-| `PP4-08c` | read `V4-effects-sound.md` as the programmer | open | | |
+| `PP4-08c` | read `V4-effects-sound.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-08d` | correct `V4-effects-sound.md` | open | | |
-| `PP4-08e` | closing review of `V4-effects-sound.md` | open | | |
+| `PP4-08e` | closing review of `V4-effects-sound.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-09a` | write `V5-orders-drawing-tools.md` | open | | |
 | `PP4-09b` | review `V5-orders-drawing-tools.md` against the GDD | open | | |
-| `PP4-09c` | read `V5-orders-drawing-tools.md` as the programmer | open | | |
+| `PP4-09c` | read `V5-orders-drawing-tools.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-09d` | correct `V5-orders-drawing-tools.md` | open | | |
-| `PP4-09e` | closing review of `V5-orders-drawing-tools.md` | open | | |
+| `PP4-09e` | closing review of `V5-orders-drawing-tools.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-10a` | write `A2-computer-players-balance-matches.md` | open | | |
 | `PP4-10b` | review `A2-computer-players-balance-matches.md` against the GDD | open | | |
-| `PP4-10c` | read `A2-computer-players-balance-matches.md` as the programmer | open | | |
+| `PP4-10c` | read `A2-computer-players-balance-matches.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-10d` | correct `A2-computer-players-balance-matches.md` | open | | |
-| `PP4-10e` | closing review of `A2-computer-players-balance-matches.md` | open | | |
+| `PP4-10e` | closing review of `A2-computer-players-balance-matches.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-11a` | write `V6-panels.md` | open | | |
 | `PP4-11b` | review `V6-panels.md` against the GDD | open | | |
-| `PP4-11c` | read `V6-panels.md` as the programmer | open | | |
+| `PP4-11c` | read `V6-panels.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-11d` | correct `V6-panels.md` | open | | |
-| `PP4-11e` | closing review of `V6-panels.md` | open | | |
+| `PP4-11e` | closing review of `V6-panels.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-12a` | write `A3-saving-recordings-spectators.md` | open | | |
 | `PP4-12b` | review `A3-saving-recordings-spectators.md` against the GDD | open | | |
-| `PP4-12c` | read `A3-saving-recordings-spectators.md` as the programmer | open | | |
+| `PP4-12c` | read `A3-saving-recordings-spectators.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-12d` | correct `A3-saving-recordings-spectators.md` | open | | |
-| `PP4-12e` | closing review of `A3-saving-recordings-spectators.md` | open | | |
+| `PP4-12e` | closing review of `A3-saving-recordings-spectators.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-13a` | write `A4-tutorial.md` | open | | |
 | `PP4-13b` | review `A4-tutorial.md` against the GDD | open | | |
-| `PP4-13c` | read `A4-tutorial.md` as the programmer | open | | |
+| `PP4-13c` | read `A4-tutorial.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-13d` | correct `A4-tutorial.md` | open | | |
-| `PP4-13e` | closing review of `A4-tutorial.md` | open | | |
+| `PP4-13e` | closing review of `A4-tutorial.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-14a` | write `A5-accessibility-localization.md` | open | | |
 | `PP4-14b` | review `A5-accessibility-localization.md` against the GDD | open | | |
-| `PP4-14c` | read `A5-accessibility-localization.md` as the programmer | open | | |
+| `PP4-14c` | read `A5-accessibility-localization.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-14d` | correct `A5-accessibility-localization.md` | open | | |
-| `PP4-14e` | closing review of `A5-accessibility-localization.md` | open | | |
+| `PP4-14e` | closing review of `A5-accessibility-localization.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-15` | Contradiction review: world, excavation and structure files against each other | open | | |
 | `PP4-16` | Contradiction review: unit, production and economy files against each other and against the first group | open | | |
 | `PP4-17` | Contradiction review: spy, glider and time files against all rule files | open | | |

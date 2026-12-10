@@ -1,0 +1,6 @@
+The workflow scripts in this folder are started by the orchestrating session with Workflow({scriptPath, args}).
+ready.py lists what can start; each script runs one chain of one task:
+  build-impl.js   args {code, review, owner}   builds a code task (PP1-06 to PP1-16)
+  build-review.js args {code, owner}           one review and one fix of a code task
+  spec-file.js    args {task, fc, name}        steps a, b and d of one rule file (PP3, PP4)
+Procedure: docs/decisions/2026-12-10-faster-procedure.md. Lanes: docs/decisions/2026-12-10-parallel-lanes.md.
