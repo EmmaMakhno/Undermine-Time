@@ -1,0 +1,257 @@
+//! A parallel rule: the work of its jobs (F-JOBS.003, F-JOBS.006), the reports that they make
+//! (F-JOBS.007), the merge of their results in a fixed order (F-JOBS.004), and the evaluation of
+//! the rule in a step of a tick.
+
+use alloc::vec::Vec;
+
+use crate::num::Whole;
+use crate::tick::Pass;
+
+use super::regions::{MapCell, Region, Regions};
+use super::runner::{Job, JobRunner};
+
+/// A report of a job (F-JOBS.007): a change that the job cannot write, because the changed value
+/// is not a value of a cell of its own region. It names the cell that the job was going through
+/// when it made the report, and the change, whose meaning the parallel rule states.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Report<R> {
+    /// The cell that the job was going through.
+    pub cell: MapCell,
+    /// The change.
+    pub change: R,
+}
+
+/// What a job can do for the cell that it is going through: write values of this cell and make
+/// reports that name it. It is all that a job receives besides the world, which it reads. It
+/// holds no `Pass` of the tick loop and no access to `random.state`, so a job can make no draw
+/// of F-TICK.024, F-TICK.025 or F-TICK.036 and cannot change `random.state` (F-JOBS.006).
+///
+/// A job writes values of the cell that it is going through only. That cell belongs to the
+/// region of the job (F-JOBS.003), and the value that the job writes for it depends on what the
+/// job read and on the cell, and not on the bounds of the regions: no bound of a region reaches
+/// the work of a cell. A change of a value of any other cell, or of a value that belongs to no
+/// cell, is a report.
+pub struct CellWork<'a, V, R> {
+    cell: MapCell,
+    written: &'a mut Vec<(MapCell, V)>,
+    reports: &'a mut Vec<Report<R>>,
+}
+
+impl<V, R> CellWork<'_, V, R> {
+    /// The cell that the job is going through.
+    pub fn cell(&self) -> MapCell {
+        self.cell
+    }
+
+    /// Writes `value`, a value of the cell that the job is going through. The job cannot read
+    /// what it has written: it becomes a state value at the merge of F-JOBS.004, and only then
+    /// can a rule read it (F-JOBS.003). Two values that a job writes for its cell become state
+    /// values in the order in which it wrote them.
+    /// Rule: F-JOBS.003
+    pub fn write(&mut self, value: V) {
+        self.written.push((self.cell, value));
+    }
+
+    /// Makes a report that names the cell that the job is going through and the change `change`
+    /// (F-JOBS.007). The reports of one cell keep the order in which the job made them
+    /// (F-JOBS.004).
+    /// Rule: F-JOBS.007
+    pub fn report(&mut self, change: R) {
+        self.reports.push(Report {
+            cell: self.cell,
+            change,
+        });
+    }
+}
+
+/// A rule whose work is parallel (F-JOBS.001). `W` is the world that its jobs read, `V` a value
+/// that a job writes for a cell, and `R` the change of a report.
+///
+/// - `work` is the work of one cell: the job of a region calls it for each cell of the region
+///   with the world as it is when the first job of the rule starts (F-JOBS.003).
+/// - `store` makes a written value a state value at the merge (F-JOBS.004).
+pub struct ParallelRule<W, V, R> {
+    work: fn(&W, &mut CellWork<'_, V, R>),
+    store: fn(&mut W, MapCell, V),
+}
+
+impl<W, V, R> Clone for ParallelRule<W, V, R> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<W, V, R> Copy for ParallelRule<W, V, R> {}
+
+impl<W, V, R> ParallelRule<W, V, R> {
+    /// The parallel rule whose jobs do `work` for each cell and whose merge stores a written
+    /// value with `store`.
+    pub const fn new(
+        work: fn(&W, &mut CellWork<'_, V, R>),
+        store: fn(&mut W, MapCell, V),
+    ) -> ParallelRule<W, V, R> {
+        ParallelRule { work, store }
+    }
+}
+
+/// The job of one region: the world that it reads, its region, and the values that it wrote and
+/// the reports that it made, which stay in the job until the merge.
+struct RegionJob<'w, W, V, R> {
+    world: &'w W,
+    region: Region,
+    work: fn(&W, &mut CellWork<'_, V, R>),
+    written: Vec<(MapCell, V)>,
+    reports: Vec<Report<R>>,
+    ended: bool,
+}
+
+impl<W, V, R> RegionJob<'_, W, V, R> {
+    /// Goes through the cells of the region in ascending row number and, within one row, in
+    /// ascending column number, and does the work of each cell. The job reads only the world
+    /// that it was given, writes only into its own lists, and makes no draw (F-JOBS.006). A job
+    /// that has ended does nothing.
+    /// Rule: F-JOBS.003, F-JOBS.006
+    fn go_through(&mut self) {
+        if self.ended {
+            return;
+        }
+        for cell in self.region.cells() {
+            let mut work = CellWork {
+                cell,
+                written: &mut self.written,
+                reports: &mut self.reports,
+            };
+            (self.work)(self.world, &mut work);
+        }
+        self.ended = true;
+    }
+}
+
+impl<W: Sync, V: Send, R: Send> Job for RegionJob<'_, W, V, R> {
+    /// Rule: F-JOBS.003, F-JOBS.005
+    fn run(&mut self) {
+        self.go_through();
+    }
+}
+
+/// The merged list of the reports of a parallel rule (F-JOBS.004): in ascending row number of the
+/// cell that each report names, within one row in ascending column number of that cell, and for
+/// one cell in the order in which the job made them.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Reports<R> {
+    list: Vec<Report<R>>,
+}
+
+impl<R> Reports<R> {
+    /// The count of reports in the list.
+    pub fn len(&self) -> usize {
+        self.list.len()
+    }
+
+    /// True if the list holds no report.
+    pub fn is_empty(&self) -> bool {
+        self.list.is_empty()
+    }
+
+    /// The reports in the order of the list.
+    pub fn iter(&self) -> core::slice::Iter<'_, Report<R>> {
+        self.list.iter()
+    }
+
+    /// Applies the reports one after another in the order of the list, each completely before the
+    /// next, with `apply`. The list is used up: no report is kept after this (F-JOBS.007).
+    /// Rule: F-JOBS.007
+    pub fn apply_in_order(self, mut apply: impl FnMut(Report<R>)) {
+        for report in self.list {
+            apply(report);
+        }
+    }
+}
+
+/// The results of the jobs, in ascending region number: the values that each job wrote, and the
+/// reports that it made.
+type Results<V, R> = Vec<(Vec<(MapCell, V)>, Vec<Report<R>>)>;
+
+/// Merges the results of the jobs when all jobs have ended. The values written become state
+/// values region by region in ascending region number, and within one region in the order in
+/// which the job wrote them. The reports of all jobs form one list in ascending row number of the
+/// cell that each report names and, within one row, in ascending column number; the sort keeps
+/// the order of two reports of the same cell, which one job made one after the other.
+/// Rule: F-JOBS.004
+fn merge<W, V, R>(
+    world: &mut W,
+    store: fn(&mut W, MapCell, V),
+    results: Results<V, R>,
+) -> Reports<R> {
+    let mut list = Vec::new();
+    for (written, reports) in results {
+        for (cell, value) in written {
+            store(world, cell, value);
+        }
+        list.extend(reports);
+    }
+    // `sort_by` keeps the order of equal elements.
+    list.sort_by(|first: &Report<R>, second: &Report<R>| first.cell.compare(second.cell));
+    Reports { list }
+}
+
+impl<W: Sync, V: Send, R: Send> ParallelRule<W, V, R> {
+    /// Divides the work of the rule into one job for each region of `regions` (F-JOBS.001), has
+    /// `runner` run the jobs (F-JOBS.005), and merges their results when all have ended
+    /// (F-JOBS.004). Every job reads `world` as it is when this function is called, with every
+    /// change that the earlier steps and rules of the tick made, and no job reads what another
+    /// job writes (F-JOBS.003). Returns the merged list of reports, which the rule applies in the
+    /// same step (F-JOBS.007).
+    ///
+    /// The jobs stand in ascending region number, and the results are merged in that order
+    /// whatever the order in which the jobs ran, so the state values after the merge and the
+    /// merged list are the same for every thread count and every order (F-JOBS.005).
+    /// Rule: F-JOBS.001, F-JOBS.003, F-JOBS.004, F-JOBS.005
+    pub fn run(&self, world: &mut W, regions: &Regions, runner: &dyn JobRunner) -> Reports<R> {
+        let read: &W = world;
+        let mut jobs: Vec<RegionJob<'_, W, V, R>> = regions
+            .iter()
+            .map(|region| RegionJob {
+                world: read,
+                region,
+                work: self.work,
+                written: Vec::new(),
+                reports: Vec::new(),
+                ended: false,
+            })
+            .collect();
+        let mut started: Vec<&mut dyn Job> =
+            jobs.iter_mut().map(|job| job as &mut dyn Job).collect();
+        runner.run_jobs(&mut started);
+        let results: Results<V, R> = jobs
+            .into_iter()
+            .map(|mut job| {
+                // A job that the runner did not run (F-JOBS.005).
+                job.go_through();
+                (job.written, job.reports)
+            })
+            .collect();
+        merge(world, self.store, results)
+    }
+
+    /// Evaluates the rule in a step of a tick: divides the map `width` cells wide and `height`
+    /// cells high into regions of `sim.job.region_size` cells (F-JOBS.001), runs the jobs with
+    /// `runner` and merges their results (F-JOBS.003 to F-JOBS.005), and then applies the reports
+    /// one after another in the order of the merged list with `apply`, in the same step; no
+    /// report is kept after the rule has ended (F-JOBS.007). The jobs receive no `Pass`; `apply`
+    /// receives it, so a rule that applies a report draws, if it draws, after its jobs have ended
+    /// (F-JOBS.006, F-TICK.026).
+    /// Rule: F-JOBS.001, F-JOBS.003, F-JOBS.004, F-JOBS.005, F-JOBS.006, F-JOBS.007
+    pub fn evaluate<C>(
+        &self,
+        pass: &mut Pass<'_, W, C>,
+        width: Whole,
+        height: Whole,
+        runner: &dyn JobRunner,
+        mut apply: impl FnMut(&mut Pass<'_, W, C>, Report<R>),
+    ) {
+        let regions = Regions::new(width, height, pass.parameters());
+        let reports = self.run(pass.world, &regions, runner);
+        reports.apply_in_order(|report| apply(pass, report));
+    }
+}
