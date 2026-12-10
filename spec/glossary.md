@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 724 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 732 entries.
 
 ## Entries
 
@@ -23,6 +23,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **`aarch64-unknown-none`** — The compile target of the no standard library test: a 64-bit ARM processor with no operating system. (§19.7)
 
 **active spy** — A spy that is converting a unit or a building. A spy sees every enemy spy within its sight that is doing so; a spy that is not converting is recognised only by inspection or within one cell. (§12.2)
+
+**addition of soil** — The change of an open cube to a cube of soil. Dug soil that a worker lays down, at a pile site or as fill, arrives in the terrain by additions of soil. (§6.2; `W1-terrain.md`)
 
 **aerial transport** — Gliders transporting individual units from launchpad tops. (§17.4)
 
@@ -302,6 +304,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **deposit size** — The number of cubes of a deposit. A deposit at level −d is S_0 2^d cubes, so one at −7 has 128 times as many as a surface deposit. S_0 = 10 cubes; S_0 and the ratio of 2 per level are provisional. (§8.5)
 
+**depth (of a level)** — For a level below 0, the count of levels from it up to level 0; for level 0 and for every level above 0, 0 (`Q-W1-001`). The deposit size at a level grows with its depth. (§3.1, §8.5; `W1-terrain.md`)
+
 **depth (of a list)** — 1 for a list that is no entry of a list, and otherwise the depth of the list that holds it, plus 1. A byte sequence with a list above the largest depth that the parameters state is no protocol message. (§19.3; `N1-protocol-server-bridge.md`)
 
 **design decision** — An open item that changes how a system works. (§21)
@@ -517,6 +521,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **gravitational acceleration** — The quantity g of the orifice equation, in game units: 7.0 levels per second squared (provisional). Symbol g. (§7.8)
 
 **greyscale ground** — The ground's lightness states its elevation: darkest grey at Z = −7 and lightest grey at Z = +7, in 15 even steps. Neither end is pure black or white. Within that grey, terrain materials and states are shown by surface pattern, not hue. (§18.4)
+
+**ground cube** — A cube whose material is soil, stone, metal ore or time crystal: every cube that is not open space. §6.2 writes "cube of ground", and §6.5 calls such a cube solid. (§6.2, §6.5; `W1-terrain.md`)
 
 **grouping** — One way to regroup the soldiers of a selected group into new units. The merge interface lists every allowed grouping, ranked by intelligence. (§10.8)
 
@@ -742,6 +748,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **module** — A part of Godot that is compiled into the engine itself, so it needs no runtime loading. (§19.8)
 
+**move (of a cube)** — The change that puts the material of a ground cube into an open cube and leaves open space where the ground cube was. A slide by the pile rule and the drop of a collapse are moves. A rubble cube keeps its record in a move (`Q-W1-003`). (§6.3, §6.5; `W1-terrain.md`)
+
 **movement speed** — Every unit moves 2 cells per second on flat ground, whatever its size, and at hill speed on a slope. (§10.5)
 
 **mud** — The condition of a surface cell that was full of water and has drained, in which movement speed is half the land speed. Mud dries from the banks inward over 90 s. (§7.5)
@@ -787,6 +795,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **occupancy** — What a cell holds for each level about what is built or made there: occupancy by a building, wall, or tunnel. (§3.2)
 
 **open** — The mark for something not yet decided. §21 lists every open item. (How to read this document, §23)
+
+**open cube** — A cube whose material is open space. (§3.2, §6.5; `W1-terrain.md`)
 
 **open triangle** — For a breach and a city center or time tower inside the breached ring: the triangle whose corners are the centre of that city center or time tower and the centres of the two standing wall cells, towers or gates between which the wall is missing. Until the breach is repaired, every cell of the enclosed area whose centre lies in or on an open triangle is outside the zone of control, except the cells within 5 cells of a city center or time tower of the ring (`Q-GEN-047`). (§5.8)
 
@@ -926,6 +936,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **record mode** — The mode of the program `crates/server` in which it writes the records of the determinism test. A server that is not started in the record mode writes no record. (§19.7; `A1-automated-build.md`)
 
+**record (of a rubble cube)** — The stone and the metal that a rubble cube records, from the structures that stood on it. A record given to a cube that already holds one is added to it. (§3.2, §6.3; `W1-terrain.md`)
+
 **record (of the determinism test)** — What the server program writes in its record mode at the end of match setup, before it receives the first command, and after every tick that it computes, replayed ticks included: the tick number and every state entry of the world state, each with its name, its owner and its value in its written form, in ascending order of the keys. The test of a determinism case writes the same records. The lists of records of the three machines are compared. (§19.7; `A1-automated-build.md`)
 
 **recorded act** — An act that a server started with clients makes outside a step and that changes a state value without a stored command: an end of a connection that sets `match.departed` of a player who has surrendered, or a command `pause` that the server handles during a pause or during the shown replay of a rewind and does not reject. A match recording holds each recorded act with its kind, the player number and its place: the last tick after which, the act of the server after that tick in which, and during a rewind the count of replayed ticks after which the server made it. A server started without clients makes each recorded act at its place. (§5.8; `F3-parameters-match-setup.md`)
@@ -949,6 +961,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **release order** — The order with which the player makes an assigned worker a free worker. (§9.4, §18.10)
 
 **release settings** — The settings of the Rust compiler that the profile named `release` of the file `Cargo.toml` at the root of the repository states. The programs that players receive, every build of the five Rust parts in a run and every test build are made with them. (§19.4; `A1-automated-build.md`)
+
+**removal (of a cube)** — The change of a ground cube to open space. Digging, mining and the blast of a charge remove cubes. A removed rubble cube loses its record. (§6.2; `W1-terrain.md`)
 
 **renewal** — How water sources get water: springs and streams add water at a fixed inflow per second that the map sets, and ponds and reservoirs hold only the water that flows into them. (§7.1)
 
@@ -1201,6 +1215,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **support zone** — The cells of a structure's footprint and every cell next to the footprint, diagonals included: a ring one cell wide all around it (provisional). A gate has its own support zone. For a wall, the support zone of each wall cell is that cell and the 8 cells around it. (§6.5)
 
 **surface condition** — A property of each surface cell: ordinary, farmland, or mud. (§3.2)
+
+**surface cube** — The ground cube of a cell with the highest level. Its level is the terrain elevation of the cell. (§3.1; `W1-terrain.md`)
 
 **surface view** — The default view, which shows the world from above with ground opaque except where the see-through setting makes it transparent. (§18.5)
 
