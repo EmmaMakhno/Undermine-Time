@@ -219,11 +219,11 @@ pub fn bench_run(p: &Params, rule: &str, n: usize, ticks: u64) -> (BenchRun, Str
     )
 }
 
-/// The soil slide measurement: a soil plateau of 64 x 64 cells standing 8
-/// levels above stone ground (top at level +7) collapses. Each update
-/// processes at most `limit` slides. Returns (slides, ns spent in slides,
-/// updates, largest update ns).
-pub fn slides_run(p: &Params, n: usize, limit: usize, updates: u64) -> (u64, u128, u64, u128) {
+/// The soil slide measurement: soil towers 8 levels above stone ground (top
+/// at level +7), one on every 6th cell in each direction, all collapse at
+/// once. Each update processes at most `limit` slides. Returns (slides,
+/// columns checked, ns spent in slides, updates, largest update ns).
+pub fn slides_run(p: &Params, n: usize, limit: usize, updates: u64) -> (u64, u64, u128, u64, u128) {
     let l = p.level_count;
     let mut w = World::new(n, l);
     let g = p.idx(-1);
@@ -231,9 +231,8 @@ pub fn slides_run(p: &Params, n: usize, limit: usize, updates: u64) -> (u64, u12
         w.set_ground(c, g, l);
     }
     let mut soil = Soil::new(p, n * n, limit);
-    let h = 32.min(n / 2);
-    for y in n / 2 - h..n / 2 + h {
-        for x in n / 2 - h..n / 2 + h {
+    for y in (3..n - 3).step_by(6) {
+        for x in (3..n - 3).step_by(6) {
             let c = w.col(x, y);
             w.set_ground(c, l - 1, g + 1);
             soil.touch(c);
@@ -243,6 +242,7 @@ pub fn slides_run(p: &Params, n: usize, limit: usize, updates: u64) -> (u64, u12
     let mut ns = 0u128;
     let mut max_u = 0u128;
     let mut u = 0;
+    let mut checks = 0u64;
     let start_soil = w.soil_total();
     while u < updates {
         changed.clear();
@@ -251,11 +251,12 @@ pub fn slides_run(p: &Params, n: usize, limit: usize, updates: u64) -> (u64, u12
         let e = s.elapsed().as_nanos();
         ns += e;
         max_u = max_u.max(e);
+        checks += soil.last_checks as u64;
         u += 1;
         if soil.last == 0 {
             break;
         }
     }
     assert_eq!(w.soil_total(), start_soil, "soil volume changed");
-    (soil.slides, ns, u, max_u)
+    (soil.slides, checks, ns, u, max_u)
 }

@@ -68,10 +68,10 @@ fn main() {
             let runs: usize = args.get(5).map(|s| s.parse().unwrap()).unwrap_or(p.bench_runs);
             let mut per = Vec::new();
             for i in 0..runs {
-                let (slides, ns, u, max_u) = bench::slides_run(&p, n, limit, updates);
+                let (slides, checks, ns, u, max_u) = bench::slides_run(&p, n, limit, updates);
                 let ns_per = ns as f64 / slides.max(1) as f64;
                 println!(
-                    "slides side {n} limit {limit} run {} | updates {u} | slides {slides} | time {:.3} ms | {:.1} ns per slide | largest update {:.3} ms",
+                    "slides side {n} limit {limit} run {} | updates {u} | slides {slides} | columns checked {checks} | time {:.3} ms | {:.1} ns per slide | largest update {:.3} ms",
                     i + 1,
                     ns as f64 / 1e6,
                     ns_per,
