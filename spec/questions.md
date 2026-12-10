@@ -1588,7 +1588,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## V7-menus-setup-screen.md
 
-`Q-V7-001` to `Q-V7-007` were recorded by task `PP4-01a`. The file `V7-menus-setup-screen.md` is written for the recommended option of each, and for the recommended options of `Q-N1-002`, `Q-N1-004`, `Q-F3-016` and `Q-F3-023` (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
+`Q-V7-001` to `Q-V7-007` were recorded by task `PP4-01a`. The file `V7-menus-setup-screen.md` is written for the recommended option of each, and for the recommended options of `Q-N1-002`, `Q-N1-004`, `Q-F3-016`, `Q-F3-023`, `Q-A6-001` and `Q-A6-002` (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
 
 ### Q-V7-001: Which entries do the main menu and the in-match menu hold, and what does the game show when it starts?
 

@@ -754,7 +754,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **match pointer** — The pointer through which a program that calls the C interface reaches one match. `ut_match_create` returns it. (§19.3; `N1-protocol-server-bridge.md`)
 
-**match scene** — The screen that draws the views of a match, as the rule files of presentation state. The game shows it at the first view of a match; the in-match menu, the question "Leave the match?" and the end screen stand over it. (§19.6; `V7-menus-setup-screen.md`)
+**match scene** — The screen that draws the views of a match, as the rule files of presentation state. The game shows it at the first view of a match; the in-match menu and the question "Leave the match?" stand over it, and so does the end screen when the match is removed while the match scene is shown. (§19.6; `V7-menus-setup-screen.md`)
 
 **match server** — The part `crates/server` of the repository. See "`crates/server`". (§19.3; `N1-protocol-server-bridge.md`)
 

@@ -247,6 +247,8 @@ This file stores no value.
 The game shows one screen at a time. The screens of this file are the main menu, the setup screen, the join screen, the lobby screen, the settings screen, the key screen, the match scene, the in-match menu and the question "Leave the match?" (V-MENU.038). The in-match menu and the question "Leave the match?" stand over the match scene, and so do the settings screen and the key screen when the in-match menu has opened the settings screen (V-MENU.037); the match scene goes on drawing the views under them. The end screen (A-TELEM.008) and the crash notice (A-TELEM.013) stand over the screen that is shown when they are shown, until the person presses their button. Only the screen that stands in front handles input events. The scripts of the screens are scripts of the Godot project and reach a match only through the node `MatchBridge` (N-BRIDGE.007).
 
 Origin: GDD §19.6
+Question: Q-A6-001
+Question: Q-A6-002
 
 ### V-MENU.002
 
@@ -487,6 +489,7 @@ Question: Q-V7-001
 Choosing "Leave" on the question "Leave the match?" first shows the main menu and then ends the match for the game: in a local match the script calls `end_match` of `MatchBridge`, and in a network match it ends the connection by the method that `N3-network-online-services.md` states. The signals that the bridge emits during that call change no screen of this file; if A-TELEM.008 shows the end screen at one of them, the end screen stands over the main menu (V-MENU.001).
 
 Origin: GDD §19.6
+Question: Q-A6-001
 
 ### V-MENU.040
 
@@ -494,6 +497,7 @@ When the bridge emits `match_removed` while the match scene is shown, every scre
 
 Origin: GDD §19.6
 Question: Q-N1-004
+Question: Q-A6-001
 
 ### V-MENU.041
 
@@ -1316,6 +1320,8 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Q-N1-004 (written for the recommended option)
 - Q-F3-016 (written for the recommended option)
 - Q-F3-023 (written for the recommended option)
+- Q-A6-001 (written for the recommended option)
+- Q-A6-002 (written for the recommended option)
 
 ## 11. Choices of the specification
 
