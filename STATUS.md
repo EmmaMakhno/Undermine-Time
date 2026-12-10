@@ -335,7 +335,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02d` | correct `A6-statistics-crash-reports.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02d, 2026-12-10 23:02 UTC) | | |
 | `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP4-03a` | write `V2-terrain-water-drawing.md` | open | | |
+| `PP4-03a` | write `V2-terrain-water-drawing.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-03a, 2026-12-10T23:18Z) | | |
 | `PP4-03b` | review `V2-terrain-water-drawing.md` against the GDD | open | | |
 | `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-03d` | correct `V2-terrain-water-drawing.md` | open | | |
