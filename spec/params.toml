@@ -2260,3 +2260,32 @@ status = "provisional"
 gdd = "§19.7"
 origin = "PLAN.md Part 1.1, system A-CI: the longest real time of one run of the automated build"
 note = "A check that has not ended after this time fails, and the run ends (A-CI.031). No program of the game reads the value and no player can see it; task PP1-16 can change it from the measured time of a run."
+
+# ----------------------------------------------------------------------
+# Numbers of the protocol and of the server that no row of GDD §23 states (file N1)
+# ----------------------------------------------------------------------
+
+[protocol.version.number]
+value = "1"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system N-PROTO: the number that a client and a server compare when a connection starts"
+note = "The protocol version. It rises by 1 with every change of the byte form of a protocol message (N-PROTO.002 to N-PROTO.004, N-PROTO.008). `N3-network-online-services.md` states the check of the version of the game (PLAN.md Part 1, gap GO-05). No player can see the value."
+
+[protocol.message.client_byte_count_max]
+value = "65536"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system N-PROTO: the largest count of bytes of one protocol message that a client sends"
+note = "A longer byte sequence of a client is no protocol message (N-PROTO.005). The limit keeps a client from filling the memory of the server. The largest protocol message that the rules let a client send is far below it, so no player can see the value."
+
+[message.text.character_count_max]
+value = "200"
+unit = "none"
+status = "provisional"
+gdd = "§5.8"
+origin = "PLAN.md Part 1.1, system N-PROTO: the largest count of characters of one text message"
+question = "Q-N1-001"
+note = "A text message with more characters is rejected (N-PROTO.007, F-SETUP.037). The GDD states no length; the value is the recommended option of Q-N1-001."

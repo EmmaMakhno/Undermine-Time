@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4
 - Needs: none
 - Status: reviewed
-- Version: 11
+- Version: 12
 
 ## 2. Function
 
@@ -520,6 +520,13 @@ This file has no command and no event.
 | F-TICK.001 | is changed by | F-SETUP.035 | `sim.tick` |
 | F-TICK.006 | is changed by | F-SETUP.035 | `command.arrival_count` |
 | F-TICK.005 | is changed by | F-SETUP.035 | `command.stored` |
+| F-TICK.001 | is read by | N-SERVER.014 | `sim.tick` |
+| F-TICK.001 | is read by | N-BRIDGE.003 | `sim.tick` |
+| F-TICK.001 | is read by | N-FFI.006 | `sim.tick` |
+| F-TICK.001 | is read by | N-FFI.007 | `sim.tick` |
+| F-TICK.024 | is read by | N-FFI.007 | `random.state` |
+| F-TICK.001 | is changed by | N-FFI.009 | `sim.tick` |
+| F-TICK.024 | is changed by | N-FFI.009 | `random.state` |
 
 ## 9. Tests
 
@@ -1531,3 +1538,4 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 9, 2026-12-09: one row of section 8 corrected for version 2 of `A1-automated-build.md` (`spec/README.md`, section 10.5), task `PP1-03d`: the rule that reads `sim.tick` when a match file is computed is A-CI.043, not A-CI.014. No rule, no case and no number changed.
 - Version 10, 2026-12-09: section 8 receives the six rows of the interactions with `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04a`: match setup sets the starting values, the rules of this file read the count of players of the match. No rule, no case and no number changed.
 - Version 11, 2026-12-09: 3 rows of section 8 corrected for version 2 of `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04d`: the rule of match setup that gives the state values their starting values is F-SETUP.035, not F-SETUP.002. No rule, no case and no number changed.
+- Version 12, 2026-12-10: section 8 receives the seven rows of the interactions with `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05a`: the views, the bridge and the C interface read `sim.tick`, and the snapshot functions of the C interface read and change `sim.tick` and `random.state`. No rule, no case and no number changed.

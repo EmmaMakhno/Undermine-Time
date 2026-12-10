@@ -6,7 +6,7 @@
 - GDD sections: §15.2, §15.3, §15.6, §19.4, §19.5
 - Needs: F1-numbers-time-jobs.md
 - Status: reviewed
-- Version: 7
+- Version: 8
 
 ## 2. Function
 
@@ -401,6 +401,10 @@ This file has no command and no event.
 | F-SNAP.014 | is changed by | F-SETUP.035 | `snapshot.replaying` |
 | F-SNAP.018 | is changed by | F-SETUP.035 | `snapshot.rewinds` |
 | F-SNAP.019 | is changed by | F-SETUP.035 | `snapshot.discarded_commands` |
+| F-SNAP.018 | is read by | N-SERVER.010 | `snapshot.rewinds` |
+| F-SNAP.018 | is read by | N-SERVER.014 | `snapshot.rewinds` |
+| F-STATE.010 | is read by | N-FFI.007 | `state.next_identifier` |
+| F-STATE.010 | is changed by | N-FFI.009 | `state.next_identifier` |
 
 ## 9. Tests
 
@@ -1160,3 +1164,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 5, 2026-12-09: section 8 receives the seven rows of the interactions with `A1-automated-build.md` (`spec/README.md`, section 10.5), task `PP1-03a`: the record of a tick reads the seven state values of this file (A-CI.017). No rule, no case and no number changed.
 - Version 6, 2026-12-09: section 8 receives the seven rows of the interactions with `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04a`: match setup sets the starting values, the rules of this file read the count of players of the match. No rule, no case and no number changed.
 - Version 7, 2026-12-09: 6 rows of section 8 corrected for version 2 of `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04d`: the rule of match setup that gives the state values their starting values is F-SETUP.035, not F-SETUP.002. No rule, no case and no number changed.
+- Version 8, 2026-12-10: section 8 receives the four rows of the interactions with `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05a`: the server reads `snapshot.rewinds` for the rewind count of a view and of a command, and the snapshot functions of the C interface read and change `state.next_identifier`. No rule, no case and no number changed.

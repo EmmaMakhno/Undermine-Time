@@ -653,7 +653,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 - Status: open
 - Asked: 2026-12-09, task PP1-02d (difference 8 of `docs/tasks/PP1-02b-review.md`, difference 13 of `docs/tasks/PP1-02c-review.md`)
-- Rules: F-SNAP.021
+- Rules: F-SNAP.021, N-SERVER.010
 - GDD says: §19.5: "Commands after \(t\) are discarded, because the players act again from the restored world." §15.4: "the world stops only for the short time the server needs to restore it, at most about 0.5 s (§19.5), and every player sees a notice of the rewind and of who made it". The GDD speaks of the commands that the server had stored. It does not speak of a command that is on its way when the rewind is carried out: a command that reached the server during the last tick before the rewind (0.05 s), a command that reaches it during the at most 0.5 s of the rewind, and a command that a client sent before it learned of the rewind. The player gave each of them while looking at the world that the rewind removed. Example: at minute 30 a player orders its soldiers to attack a tower; in the same tick an enemy's rewind of 8 minutes is carried out. At minute 22 the soldiers stand in the player's own city, and the tower does not exist yet; the place of its identifier can belong to another thing that is created after the rewind.
 - Options:
   1. Such a command is not carried out. The server rejects every command of a client that waited during the tick of the rewind or reached the server during the rewind. `N1-protocol-server-bridge.md` states how the server recognises a command that a client sent before it learned of the rewind, and rejects it too. Effect: after a rewind every player starts from the restored world with the orders that the units had at that moment; an order of the last moments before the rewind has to be given again. No command acts on a thing that the player did not mean.
@@ -864,10 +864,41 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-09, task PP1-04d (difference 22 of `docs/tasks/PP1-04b-review.md`)
-- Rules: F-SETUP.011
+- Rules: F-SETUP.011, N-SERVER.007, N-SERVER.019
 - GDD says: §19.3: "Randomness: a seeded random generator whose state is part of the world state, so a replay from a snapshot draws the same numbers." §15.8: "A unit that touches a portal teleports to a random other portal." The GDD does not say who chooses the seed. A player who knows the seed and the rules can compute every draw of the match beforehand, such as the portal to which a unit teleports.
 - Options:
   1. The server forms the seed by chance when a match with at least one human player is set up, and no player learns it before the match has ended. Effect: no player can compute a draw beforehand. A recording holds the seed, so the match can be computed again afterwards. Matches between computer players and tests name their seed.
   2. A player can enter the seed at match setup, like the map number, and all players see it. Effect: a group can repeat a match with the same draws. A player who computes the draws beforehand knows where each portal leads.
 - Recommendation: Option 1. It keeps every draw unknown to all players alike. F-SETUP.011 is written for it; `N1-protocol-server-bridge.md` states how the server program forms the seed and that no client receives it during the match.
+- Decision:
+
+## N1-protocol-server-bridge.md
+
+`Q-N1-001` and `Q-N1-002` were recorded by task `PP1-05a`. The file `N1-protocol-server-bridge.md` is written for the recommended option of each, and for the recommended options of `Q-F2-003` and `Q-F3-014` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+
+### Q-N1-001: How long can one text message be?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-05a
+- Rules: N-PROTO.007
+- Parameters: message.text.character_count_max
+- GDD says: §5.8: "Players can send text messages to all players or to their teammates." The GDD states no length. The server has to refuse a text above some length, because a client could otherwise send texts of any size to every player. A player who types more than the limit cannot send the text in one message.
+- Options:
+  1. At most 200 characters, and at least 1. Effect: a message holds two or three sentences. A longer text has to be sent as several messages. A message fits into two or three lines of a message panel.
+  2. At most 500 characters, and at least 1. Effect: a message holds a short paragraph. One message can cover a large part of the screen in a match of 8 players.
+  3. At most 80 characters, and at least 1. Effect: a message holds one short sentence, and it always fits into one line. A plan for the team often needs several messages.
+- Recommendation: Option 1. It is long enough for a plan in two sentences and short enough that one message cannot cover the screen. N-PROTO.007 and the entry `message.text.character_count_max` are written for it. Another option changes the value of the entry and no rule.
+- Decision:
+
+### Q-N1-002: Who sets the options of a match that several people play?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-05a
+- Rules: N-SERVER.005
+- GDD says: §5.8 lists what match setup offers: the map, the count of players, the teams, the four match speeds and the victory condition. §19.6: "Single-player and local matches run the same server inside the game process." The GDD does not say which person chooses these options when several people play one match, and the screens of the lobby are a later file (`V7-menus-setup-screen.md`). The server has to know from whom it accepts the options. With 4 people in a match there are 4 games that could each send a different choice.
+- Options:
+  1. One person sets the options: the person whose game connected to the server first. In a match that one game hosts this is the person who hosts it. The other players see the options and cannot change them. Effect: one person decides the map, the teams, the speed and the victory condition and starts the match; a player who disagrees can only leave.
+  2. Every player can change every option until the match starts, and the last change holds. Effect: no player is above the others, and two players who disagree can change an option back and forth without end.
+  3. The options are fixed before the players meet: the person or the service that opens the match names them, and no player changes them afterwards. Effect: a player joins a match whose map, teams and speed are already known. This needs the online services of §21, which are not chosen yet.
+- Recommendation: Option 1. It works in a match of one person, in a match that one game hosts and on a server without a player, and it needs no rule for two players who disagree. N-SERVER.005 is written for it: the server accepts the setup only from the connection with the connection number 0. If the owner chooses option 2, the rule accepts the setup from every welcomed connection, and `V7-menus-setup-screen.md` states how the players see each other's changes.
 - Decision:
