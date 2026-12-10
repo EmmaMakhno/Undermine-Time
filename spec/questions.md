@@ -1529,3 +1529,59 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   3. A notice at every start for as long as a report is in the folder, until the player deletes it. Effect: the player is reminded until the report is dealt with, also when the player does not want to send it.
 - Recommendation: Option 1. It costs the player one press after a failure, and it is the only way a report reaches the developer when no service collects it. A-TELEM.013 and A-TELEM.014 are written for it. With option 2 both rules are withdrawn; with option 3 A-TELEM.014 is withdrawn.
 - Decision:
+
+## W1-terrain.md
+
+`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+
+### Q-W1-001: What is the depth of a deposit at level 0 or above level 0?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01a
+- Rules: W-TERRAIN.003, W-TERRAIN.017
+- Parameters: `deposit.size.surface_amount`, `deposit.size.depth_factor`
+- GDD says: §8.5: "Deposits are small at the surface and grow geometrically with depth: a deposit at level \(-d\) is \(S_0\,2^{d}\) cubes, so one at −7 has 128 times as many cubes as a surface deposit". \(S_0\) is 10 cubes. §3.1: the levels run from −7 to +7, and level 0 is the nominal ground surface. The formula names levels at and below 0. The GDD does not state the size of a deposit at a level above 0, where an outcropping on a hill lies (§15.5: every stone and metal outcropping sits on a lode), and it does not say whether the depth is counted from level 0 or from the terrain surface of the cell.
+- Options:
+  1. The depth of a level below 0 is the count of levels from it up to level 0, and the depth of level 0 and of every level above 0 is 0. Effect: a deposit at level 0 or on a hill holds 10 cubes; a lode grows only below level 0, to 1,280 cubes at −7; a deposit is as large under a hill as under flat ground at the same level.
+  2. The formula holds for every level, so that a deposit at level +z holds \(S_0\) divided by \(2^{z}\) cubes, rounded down. Effect: a deposit holds 5 cubes at +1, 2 at +2, 1 at +3 and none from +4 up; an outcropping on a high hill holds almost nothing.
+  3. The depth is counted from the terrain elevation of the cell at the start of the match, not from level 0. Effect: a lode under a hill of +5 holds at −7 a deposit of \(10 \cdot 2^{12}\) = 40,960 cubes, 32 times the 1,280 cubes of §8.5; the size of a deposit depends on the hill above it.
+- Recommendation: Option 1. It keeps every number of §8.5 (10 cubes at the surface, 1,280 at −7, the ratio 128), and "a surface deposit" reads as the deposit at level 0. W-TERRAIN.003 and W-TERRAIN.017 are written for it. Option 2 changes W-TERRAIN.003 for the levels above 0, and option 3 makes the depth a value of each cell.
+- Decision:
+
+### Q-W1-002: What happens to the fertility, the timber stock and the surface condition of a cell when its terrain surface rises or falls?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01a
+- Rules: W-TERRAIN.016
+- GDD says: §3.2: "Each surface cell also holds its fertility (§8.2), timber stock (§8.4), and surface condition: ordinary, farmland, or mud (§7.5)." The three values belong to the cell, not to one of its cubes. §6.2: workers dig ordinary ground, farmland and rubble of soil. §7.5: "A worker dries a mud cell at once by laying soil on it." §8.2: "Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn (§8.4) restores it." The GDD does not say what happens to the trees and the timber stock of a cell, to its farmland and to its fertility when the top cube of the cell is dug away, when soil is laid on it, or when soil slides onto it or away from it.
+- Options:
+  1. When the terrain elevation of a cell changes, its timber stock becomes 0 and its surface condition becomes ordinary; its fertility keeps its value. A cube removed or added below the surface changes none of the three. Effect: digging the top of a forest cell or covering it with soil destroys its trees and their timber; a farm cell that is dug down or covered is no longer farmland; laying soil on mud dries it at once, as §7.5 states; depleted land stays depleted when it is dug down or covered, so earthwork does not restore land.
+  2. The three values keep their values whatever happens to the cubes. Effect: trees, farmland and mud move up and down with the surface; laying soil on mud does not dry it, which contradicts §7.5.
+  3. When the terrain elevation of a cell changes, its timber stock becomes 0, its surface condition becomes ordinary and its fertility becomes 1, the value of fresh land. Effect: a player restores depleted land by digging one cube and filling it again, which contradicts §8.2, by which only permaculture and slash and burn restore land.
+- Recommendation: Option 1. It agrees with §7.5 and with §8.2. W-TERRAIN.016 is written for it.
+- Decision:
+
+### Q-W1-003: Does a rubble cube keep its record when it slides or drops?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01a
+- Rules: W-TERRAIN.014
+- GDD says: §6.3: "A rubble cube is a cube that is drawn as rubble and records the stone and metal of the structure that stood there; it keeps its material." "A building placed on rubble keeps the record under it, to be recycled once the building is gone." "A dig order moves a rubble cube of soil as plain soil, and its record is lost." Soil at the top of every column under open sky slides by the pile rule (§6.3). In a collapse "the solid cubes above the open cubes drop into them, so the column keeps all its material [...] Nothing disappears" (§6.5). The GDD does not say whether a rubble cube that slides by the pile rule or drops in a collapse keeps its record.
+- Options:
+  1. The record moves with its cube: the cube at its new place is a rubble cube with the same record, and its old place holds no record. Effect: rubble that slides down a slope or drops in a collapse can still be recycled where it lands; a slide or a collapse loses no stone and no metal.
+  2. A cube that slides or drops loses its record. Effect: a collapse under rubble, or a slide of rubble of soil, destroys the stone and metal that the rubble records; a player who wants them recycles the rubble before undermining it.
+- Recommendation: Option 1. §6.5 says that nothing disappears in a collapse, and §6.3 names only the dig order as a way to lose the record of a cube of soil. W-TERRAIN.014 is written for it.
+- Decision:
+
+### Q-W1-004: Can the last cube of ground of a cell, at level −7, be removed, and what is the terrain elevation of the cell then?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01a
+- Rules: W-TERRAIN.009, W-TERRAIN.012
+- GDD says: §3.1: "Terrain elevation is bounded to −7 through +7." §6.2: "Excavation means digging and mining together: removing any cube of ground, soil or not." §8.5: a deposit at −7 is 1,280 cubes and "lasts 128 times as long" as a surface deposit. §5.3 and §6.5 count down to level −7. The terrain elevation of a cell is the level of its highest cube of ground (W-TERRAIN.009). A cell whose cubes are all removed, the cube at −7 included, has no cube of ground, and its terrain elevation would lie below −7. The GDD does not say whether such a cell can exist.
+- Options:
+  1. Every cube of ground can be removed. Below level −7 lies the bottom of the world, which is no cube and never changes. A cell without a cube of ground has the terrain elevation −8, and units and water rest on the bottom of the world there. Effect: every cube of a deposit at −7 can be mined, from a tunnel or from an open pit; the lowest terrain elevation is −8, one level below the bound of §3.1, which would then say "−8 through +7" for a cell without ground.
+  2. The cube at level −7 of a cell cannot be removed while every other cube of that cell is open space; every other cube of ground can be removed. Effect: the terrain elevation stays within −7 to +7; the cubes of a deposit at −7 under an open pit cannot be mined, and a deposit at −7 is mined in full only from a tunnel under a roof of ground.
+  3. No cube at level −7 can be removed: level −7 is the solid bottom of the world. Effect: the terrain elevation stays within −7 to +7; no cube at −7 can be mined, so the deepest deposit that pays out lies at −6, with 640 cubes, and the 1,280 cubes of §8.5 cannot be reached.
+- Recommendation: Option 1. Every deposit of §8.5 can be mined in full, and a removal needs no exception. W-TERRAIN.009 and W-TERRAIN.012 are written for it. Option 2 or 3 adds an exception to W-TERRAIN.012 and leaves W-TERRAIN.009 without a cell that has no cube of ground.
+- Decision:
