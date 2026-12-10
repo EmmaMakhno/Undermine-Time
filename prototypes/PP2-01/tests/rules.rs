@@ -195,3 +195,16 @@ fn sluice_flow_values() {
     }
     assert_eq!(pp2_01_water_soil::sim::Sluice::flow_per_s(&p, 4, 0), 0);
 }
+
+/// §7.1, §7.8: in the sluice scenario, B and C hold a cube back only when
+/// no dry cube of the target cell lies below the source surface. This
+/// happens only at a level difference of 1, and never by an empty source.
+#[test]
+fn sluice_cubes_held_back_only_at_level_difference_one() {
+    let p = p();
+    for rule in ["B", "C"] {
+        let (count, dh) = scenarios::sluice_held_back(&p, rule);
+        assert!(count > 0, "rule {rule}: no cube held back");
+        assert_eq!(dh, vec![1], "rule {rule}: level differences {dh:?}");
+    }
+}

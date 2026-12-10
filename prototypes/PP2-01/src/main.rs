@@ -36,6 +36,8 @@ fn main() {
             let ticks: u64 = args.get(4).map(|s| s.parse().unwrap()).unwrap_or(p.bench_ticks);
             let runs: usize = args.get(5).map(|s| s.parse().unwrap()).unwrap_or(p.bench_runs);
             let mut means = Vec::new();
+            let mut firsts = Vec::new();
+            let mut maxes = Vec::new();
             for i in 0..runs {
                 let (r, desc) = bench::bench_run(&p, &rule, n, ticks);
                 if i == 0 {
@@ -55,11 +57,13 @@ fn main() {
                     r.conserved
                 );
                 means.push(mean);
+                firsts.push(first);
+                maxes.push(r.max_update_ns as f64 / 1e6);
             }
-            let min = means.iter().cloned().fold(f64::MAX, f64::min);
-            let max = means.iter().cloned().fold(0.0, f64::max);
-            let avg = means.iter().sum::<f64>() / means.len() as f64;
-            println!("rule {rule} side {n} summary | mean per tick: mean {avg:.4} ms, min {min:.4} ms, max {max:.4} ms over {runs} runs");
+            let (avg, min, max) = spread(&means);
+            let (favg, fmin, fmax) = spread(&firsts);
+            let (mavg, mmin, mmax) = spread(&maxes);
+            println!("rule {rule} side {n} summary | mean per tick: mean {avg:.4} ms, min {min:.4} ms, max {max:.4} ms | mean per tick in the first 10 s: mean {favg:.4} ms, min {fmin:.4} ms, max {fmax:.4} ms | largest update: mean {mavg:.3} ms, min {mmin:.3} ms, max {mmax:.3} ms | over {runs} runs");
         }
         Some("slides") => {
             let n: usize = args.get(2).expect("side").parse().unwrap();
@@ -67,6 +71,7 @@ fn main() {
             let updates: u64 = args.get(4).expect("updates").parse().unwrap();
             let runs: usize = args.get(5).map(|s| s.parse().unwrap()).unwrap_or(p.bench_runs);
             let mut per = Vec::new();
+            let mut maxes = Vec::new();
             for i in 0..runs {
                 let (slides, checks, ns, u, max_u) = bench::slides_run(&p, n, limit, updates);
                 let ns_per = ns as f64 / slides.max(1) as f64;
@@ -78,15 +83,22 @@ fn main() {
                     max_u as f64 / 1e6
                 );
                 per.push(ns_per);
+                maxes.push(max_u as f64 / 1e6);
             }
-            let min = per.iter().cloned().fold(f64::MAX, f64::min);
-            let max = per.iter().cloned().fold(0.0, f64::max);
-            let avg = per.iter().sum::<f64>() / per.len() as f64;
-            println!("slides side {n} limit {limit} summary | ns per slide: mean {avg:.1}, min {min:.1}, max {max:.1} over {runs} runs");
+            let (avg, min, max) = spread(&per);
+            let (mavg, mmin, mmax) = spread(&maxes);
+            println!("slides side {n} limit {limit} summary | ns per slide: mean {avg:.1}, min {min:.1}, max {max:.1} | largest update: mean {mavg:.3} ms, min {mmin:.3} ms, max {mmax:.3} ms | over {runs} runs");
         }
         _ => {
             eprintln!("usage: scenarios [A|B|C] | bench <A|B|C> <side> [ticks] [runs] | slides <side> <limit> <updates> [runs]");
             std::process::exit(2);
         }
     }
+}
+
+/// Mean, lowest and highest value of a list of timings.
+fn spread(v: &[f64]) -> (f64, f64, f64) {
+    let min = v.iter().cloned().fold(f64::MAX, f64::min);
+    let max = v.iter().cloned().fold(0.0, f64::max);
+    (v.iter().sum::<f64>() / v.len() as f64, min, max)
 }
