@@ -9,6 +9,18 @@ from collections import defaultdict
 d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 runs = sys.argv[2:]
 
+def read_lines(path):
+    """Lines of a result file in UTF-8 or UTF-16, with or without a byte
+    order mark (Windows PowerShell 5.1 writes UTF-16 with the operator >)."""
+    b = open(path, "rb").read()
+    if b.startswith(b"\xff\xfe") or b.startswith(b"\xfe\xff"):
+        t = b.decode("utf-16")
+    elif len(b) > 1 and b[1:2] == b"\x00":
+        t = b.decode("utf-16-le")
+    else:
+        t = b.decode("utf-8-sig")
+    return t.splitlines()
+
 def kv(line):
     return dict(re.findall(r"(\w+)=([^\s]+)", line))
 
@@ -19,7 +31,7 @@ for mode in ("keep-old", "no-old"):
     files = sorted(glob.glob(os.path.join(d, f"{mode}-*.txt")))
     if runs:
         files = [f for f in files if os.path.basename(f)[len(mode) + 1:-4] in runs]
-    files = [f for f in files if "wall_total_s=" in open(f).read()]
+    files = [f for f in files if any("wall_total_s=" in x for x in read_lines(f))]
     print(f"\n### {mode}: runs {', '.join(os.path.basename(f) for f in files)}\n")
     probes = defaultdict(lambda: defaultdict(list))
     mem = defaultdict(list)
@@ -30,7 +42,7 @@ for mode in ("keep-old", "no-old"):
     rew = defaultdict(lambda: defaultdict(list))
     for f in files:
         maxrss = 0.0
-        for line in open(f):
+        for line in read_lines(f):
             k = kv(line)
             if line.startswith("probe "):
                 key = (int(k["depth_s"]), k["method"])

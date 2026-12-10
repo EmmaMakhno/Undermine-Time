@@ -8,6 +8,18 @@ from collections import defaultdict
 d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 runs = set(sys.argv[2:])
 
+def read_lines(path):
+    """Lines of a result file in UTF-8 or UTF-16, with or without a byte
+    order mark (Windows PowerShell 5.1 writes UTF-16 with the operator >)."""
+    b = open(path, "rb").read()
+    if b.startswith(b"\xff\xfe") or b.startswith(b"\xfe\xff"):
+        t = b.decode("utf-16")
+    elif len(b) > 1 and b[1:2] == b"\x00":
+        t = b.decode("utf-16-le")
+    else:
+        t = b.decode("utf-8-sig")
+    return t.splitlines()
+
 def kv(line):
     return dict(re.findall(r"(\w+)=([^\s]+)", line))
 
@@ -28,7 +40,7 @@ for mode in ("keep-old", "no-old"):
     steps = defaultdict(list)
     walls = defaultdict(list)
     for f in files:
-        for line in open(f):
+        for line in read_lines(f):
             k = kv(line)
             if line.startswith("probe "):
                 key = (int(k["depth_s"]), k["method"])
