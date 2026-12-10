@@ -1,0 +1,5 @@
+# Copy of spec/params.toml made by prepare.sh; spec/params.toml is the source.
+params.toml
+.godot/
+*.import
+build/
