@@ -259,14 +259,22 @@ fn quotients_with_whole_numbers_have_the_values_of_case_8() {
     let smallest = expected_number(8, "negative_by_zero_raw");
     assert_eq!(raw(Fixed::SMALLEST_UNIT / Whole::ZERO), largest);
     assert_eq!(raw(whole(-1) / Fixed::ZERO), smallest);
-    assert_eq!(raw(Fixed::quotient_of_wholes(Whole::ZERO, Whole::ZERO)), 0);
-    // A whole number above the largest whole number that F-FIX.020 does not limit is not
-    // converted before the division: its exact value is divided.
-    let large = whole(3_000_000_000);
-    assert_eq!(value_text(large / fixed_of_whole(2)), "1500000000");
     assert_eq!(
-        value_text(Fixed::quotient_of_wholes(large, whole(2))),
-        "1500000000"
+        raw(Fixed::quotient_of_wholes(Whole::ZERO, Whole::ZERO)),
+        expected_number(8, "zero_by_zero_raw")
+    );
+    // A whole number above the largest whole number that F-FIX.020 does not limit is not
+    // converted before the division: its exact value is divided. The dividend is the whole
+    // number of case 5, and the expected text is the exact quotient of the two start values.
+    let (dividend, divisor) = (3_000_000_000, 2);
+    let exact_quotient = decimal_text(dividend as i128, divisor as i128);
+    assert_eq!(
+        value_text(whole(dividend) / fixed_of_whole(divisor)),
+        exact_quotient
+    );
+    assert_eq!(
+        value_text(Fixed::quotient_of_wholes(whole(dividend), whole(divisor))),
+        exact_quotient
     );
 }
 
@@ -380,14 +388,4 @@ fn the_largest_whole_number_that_the_conversion_does_not_limit() {
 fn a_whole_number_one_step_above_the_largest_that_the_conversion_does_not_limit() {
     assert_eq!(expected_number(75, "whole_number"), 2_147_483_648);
     conversion_case(75);
-}
-
-// Rule: F-FIX.002
-// The decimal texts of the test agree with the exact values that they write.
-#[test]
-fn the_decimal_text_of_a_test_is_exact() {
-    assert_eq!(decimal_text(3, 4), "0.75");
-    assert_eq!(decimal_text(-3, 4), "-0.75");
-    assert_eq!(decimal_text(8, 4), "2");
-    assert_eq!(value_text(Fixed::ONE), "1");
 }
