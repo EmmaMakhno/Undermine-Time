@@ -195,6 +195,19 @@ fn copy_directory(from: &Path, to: &Path) {
     }
 }
 
+/// Copies the files of the directory `spec` of this repository, without its subdirectories, into
+/// the directory `spec` of the test repository `repository`.
+fn copy_specification_files(repository: &Path) {
+    let specification = repository.join("spec");
+    fs::create_dir_all(&specification).unwrap();
+    for entry in fs::read_dir(repository_directory().join("spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_file() {
+            fs::copy(&path, specification.join(path.file_name().unwrap())).unwrap();
+        }
+    }
+}
+
 // Rule: A-CI.004, A-CI.022, A-CI.023
 #[test]
 fn a_library_outside_the_repository_that_the_simulation_depends_on_is_read() {
@@ -215,13 +228,9 @@ fn a_library_outside_the_repository_that_the_simulation_depends_on_is_read() {
         simulation.join("build.rs"),
     )
     .unwrap();
-    // The build script reads the parameter file of its repository (F-PARAM.001, task PP1-12).
-    fs::create_dir_all(repository.join("spec")).unwrap();
-    fs::copy(
-        repository_directory().join("spec").join("params.toml"),
-        repository.join("spec").join("params.toml"),
-    )
-    .unwrap();
+    // The build script reads the parameter file of its repository (F-PARAM.001, task PP1-12) and
+    // the tables "State" of its rule files (F-STATE.002, task PP1-09).
+    copy_specification_files(&repository);
     // The dependency stands in the table `dependencies` of the library; the manifest names a
     // dependency of the build script after that table (task PP1-12).
     let manifest = fs::read_to_string(crate_directory().join("Cargo.toml")).unwrap();

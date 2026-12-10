@@ -15,11 +15,19 @@
 //! test build, the test parameter file that the environment variable `SIM_PARAMETER_FILE` names
 //! (A-CI.006, part (a)). The build fails if the file is absent, is not TOML, or holds an entry
 //! that is not in the form of an entry (F-PARAM.010).
+//!
+//! The script reads the table of the section "State" of every rule file in the directory `spec`
+//! and writes the name and the mark of each row into `rows.rs` (F-STATE.002, `build/rows.rs`); a
+//! test build adds the rows that the environment variable `SIM_TEST_ROWS` names (A-CI.006, part
+//! (c)). The library compares its state registry with these rows while the compiler evaluates its
+//! constants, and the build fails if they differ.
 
 #[path = "build/parameters.rs"]
 mod parameters;
 #[path = "build/readings.rs"]
 mod readings;
+#[path = "build/rows.rs"]
+mod rows;
 #[path = "build/sources.rs"]
 mod sources;
 
@@ -52,10 +60,11 @@ fn probe_names() -> Vec<String> {
         .collect()
 }
 
-/// Reads the parameter file of the build, makes the three readings on the source text of the
-/// simulation, the probe files of a test build and the generated files included, and writes the
-/// generated files only if the parameter file has the form of F-PARAM.010 and no reading fails.
-/// Rule: A-CI.004, A-CI.008, A-CI.022, A-CI.023, A-CI.024, F-PARAM.001, F-PARAM.010
+/// Reads the parameter file of the build and the rows of the tables "State", makes the three
+/// readings on the source text of the simulation, the probe files of a test build and the
+/// generated files included, and writes the generated files only if the parameter file has the
+/// form of F-PARAM.010, every row has a mark, and no reading fails.
+/// Rule: A-CI.004, A-CI.008, A-CI.022, A-CI.023, A-CI.024, F-PARAM.001, F-PARAM.010, F-STATE.002
 fn run() -> Result<(), String> {
     let crate_directory = environment_path("CARGO_MANIFEST_DIR")?;
     let out_directory = environment_path("OUT_DIR")?;
@@ -87,6 +96,18 @@ fn run() -> Result<(), String> {
         text: parameters::generated_text(&entries, &parameter_file),
     };
 
+    // The rows of the tables "State" (F-STATE.002), with the rows of a test build (A-CI.006,
+    // part (c)).
+    println!("cargo::rerun-if-env-changed={}", rows::ROWS_VARIABLE);
+    let specification = repository.join(rows::SPECIFICATION_DIRECTORY);
+    println!("cargo::rerun-if-changed={}", specification.display());
+    let test_rows = rows::rows_of_variable(&env::var(rows::ROWS_VARIABLE).unwrap_or_default())?;
+    let state_rows = rows::rows(&specification, &test_rows)?;
+    let generated_rows = sources::SourceFile {
+        path: out_directory.join(rows::GENERATED_FILE),
+        text: rows::generated_text(&state_rows),
+    };
+
     let probes = sources::probe_files(&crate_directory, &probe_names())?;
     let generated = sources::SourceFile {
         path: out_directory.join(PROBE_MODULE_FILE),
@@ -102,6 +123,7 @@ fn run() -> Result<(), String> {
     files.extend(probes);
     files.push(generated.clone());
     files.push(generated_parameters.clone());
+    files.push(generated_rows.clone());
     files.extend(dependency_files);
 
     let mut report = String::new();
@@ -123,7 +145,7 @@ fn run() -> Result<(), String> {
         ));
     }
 
-    for file in [&generated, &generated_parameters] {
+    for file in [&generated, &generated_parameters, &generated_rows] {
         let unchanged = fs::read_to_string(&file.path).is_ok_and(|text| text == file.text);
         if !unchanged {
             fs::write(&file.path, &file.text).map_err(|error| {

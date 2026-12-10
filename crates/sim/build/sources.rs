@@ -101,12 +101,19 @@ pub fn probe_files(crate_directory: &Path, names: &[String]) -> Result<Vec<Sourc
     read_files(paths)
 }
 
+/// The text with which a probe file declares entries of the state registry of its test build
+/// (`F2-state-snapshots.md`, section 9).
+pub const PROBE_REGISTRY_DECLARATION: &str = "pub const REGISTRY:";
+
 /// The text of the file that declares the probe files of a test build as modules of the
-/// library. For a build with no probe it declares nothing.
-/// Rule: A-CI.006, A-CI.008
+/// library, and the constant `PROBE_REGISTRIES`, which names the constant `REGISTRY` of each
+/// probe file that declares one (F-STATE.002). For a build with no probe it declares no module
+/// and an empty list.
+/// Rule: A-CI.006, A-CI.008, F-STATE.002
 pub fn probe_module_text(probes: &[SourceFile]) -> String {
     let mut text =
         String::from("// Written by the build script of crates/sim (A-CI.006, A-CI.008).\n");
+    let mut registries = Vec::new();
     for probe in probes {
         let name = probe
             .path
@@ -115,7 +122,15 @@ pub fn probe_module_text(probes: &[SourceFile]) -> String {
             .unwrap_or_default();
         let path = probe.path.to_string_lossy();
         text.push_str(&format!("#[path = {path:?}]\npub mod probe_{name};\n"));
+        if probe.text.contains(PROBE_REGISTRY_DECLARATION) {
+            registries.push(format!("probe_{name}::REGISTRY"));
+        }
     }
+    text.push_str(&format!(
+        "/// The entries of the state registry that the probe files add (F-STATE.002).\n\
+         pub const PROBE_REGISTRIES: &[&[crate::state::RegistryEntry]] = &[{}];\n",
+        registries.join(", ")
+    ));
     text
 }
 
