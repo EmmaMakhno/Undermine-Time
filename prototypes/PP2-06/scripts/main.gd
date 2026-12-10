@@ -30,6 +30,7 @@ var collapse_text := ""
 var result_path := ""
 var orders_given := 0
 var help_opened := 0
+var shot_offset_ms := 0   # pictures only: a clock value to show
 var _prev_tool := DrawTools.NONE
 var _vol_release_y := 0.0
 var _vol_depth_base := 1
@@ -76,7 +77,7 @@ func _build_scene() -> void:
 	e.background_color = Color(0.09, 0.1, 0.13)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.75, 0.75, 0.78)
-	e.ambient_light_energy = 0.55
+	e.ambient_light_energy = 0.8
 	env.environment = e
 	add_child(env)
 	var sun := DirectionalLight3D.new()
@@ -152,7 +153,7 @@ func _on_events(from: int) -> void:
 
 
 func _elapsed_text(ms: int) -> String:
-	var s := ms / 1000
+	var s := (ms + shot_offset_ms) / 1000
 	return "%d:%02d" % [s / 60, s % 60]
 
 
@@ -284,7 +285,8 @@ func _update_text() -> void:
 		lines.append("Clock: %s" % _elapsed_text(Time.get_ticks_msec() - first_order_ms))
 	else:
 		lines.append("Clock stopped at %s: %s" % [_elapsed_text(collapse_ms - first_order_ms), collapse_text])
-		lines.append("Result written to " + result_path)
+		if result_path != "":
+			lines.append("Result written to " + result_path)
 	lines.append("H: instructions   Ctrl+R: start again")
 	hud.status.text = "\n".join(lines)
 	if not tools.ghost.is_empty():
@@ -341,7 +343,7 @@ func pick(mouse: Vector2) -> Vector3i:
 
 
 func _update_hover() -> void:
-	if cam == null:
+	if cam == null or shot != "":
 		return
 	var h := pick(get_viewport().get_mouse_position())
 	tools.hover = h
@@ -607,14 +609,19 @@ func _make_shot(name: String) -> void:
 			var vol: Array = plan[1][1]
 			_dig_all(vol.slice(0, 9))
 			view.set_multi([-5, -4, -3])
-			first_order_ms = Time.get_ticks_msec() - 151000
+			first_order_ms = Time.get_ticks_msec()
+			shot_offset_ms = 151000
 			cam_target = Vector3(12, -2, -17)
 			cam_dist = 30.0
 			cam_pitch = 62.0
 		"tools":
+			# The hint's tunnel is dug; the player draws a wider tunnel along it. The cubes next to
+			# the dug tunnel are known, so the ghost shows their cost with shoring timber.
+			_dig_all(plan[0][1])
 			view.set_cut(-5)
 			tools.start(DrawTools.TUNNEL)
-			tools.points = [Vector3i(10, 12, 0), Vector3i(10, 17, -5)]
+			tools.width = 3
+			tools.points = [Vector3i(10, 14, -2)]
 			tools.hover = Vector3i(10, 21, -5)
 			tools.pile_site = Vector2i(14, 9)
 			tools.compute_ghost()
@@ -628,12 +635,14 @@ func _make_shot(name: String) -> void:
 			_dig_all(vol2.slice(0, vol2.size() - 1))
 			view.set_cut(-5)
 			render.selected = west.id
-			first_order_ms = Time.get_ticks_msec() - 342000
+			first_order_ms = Time.get_ticks_msec()
+			shot_offset_ms = 342000
 			cam_target = Vector3(11, -3, -21)
 			cam_dist = 22.0
 			cam_pitch = 64.0
 		"tower_after":
-			first_order_ms = Time.get_ticks_msec() - 368000
+			first_order_ms = Time.get_ticks_msec()
+			shot_offset_ms = 368000
 			first_order_tick = 0
 			_dig_all(plan[0][1])
 			_dig_all(plan[1][1])

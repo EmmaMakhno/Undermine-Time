@@ -250,7 +250,7 @@ func compute_ghost() -> Dictionary:
 	var pile_high := 0
 	for c in shape:
 		pile_high = maxi(pile_high, shape[c])
-	var cost := "%d cubes" % ok
+	var cost := _n(ok, "cube")
 	if mined > 0:
 		cost += " (%d mined)" % mined
 	if unknown > 0:
@@ -258,9 +258,9 @@ func compute_ghost() -> Dictionary:
 	if red > 0:
 		cost += ", %d red (cannot be used)" % red
 	label += "\n" + cost + "; timber %d for shoring" % timber
-	label += "\nPile site (%d, %d)%s: %d cubes, up to %d levels high on %d cells" % [
-		site.x, site.y, "" if pile_site.x >= 0 else " chosen by the workers", soil, pile_high,
-		shape.size()]
+	label += "\nPile site (%d, %d)%s: %s, up to %s high on %s" % [
+		site.x, site.y, "" if pile_site.x >= 0 else " chosen by the workers", _n(soil, "cube"),
+		_n(pile_high, "level"), _n(shape.size(), "cell")]
 	ghost = {"cubes": cubes, "order": order_cubes, "ok": ok, "red": red, "unknown": unknown,
 		"timber": timber, "site": site, "pile": shape, "label": label, "soil": soil}
 	return ghost
@@ -282,4 +282,8 @@ func fit_text() -> String:
 			any = n
 			if n == 1 or n % per == 0:
 				normal = n
-	return "units of up to %d soldiers pass at normal speed, up to %d ducking" % [normal, any]
+	return "units of up to %s pass at normal speed, up to %d ducking" % [_n(normal, "soldier"), any]
+
+
+static func _n(n: int, word: String) -> String:
+	return "%d %s%s" % [n, word, "" if n == 1 else "s"]

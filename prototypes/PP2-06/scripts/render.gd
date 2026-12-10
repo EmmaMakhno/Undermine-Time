@@ -368,7 +368,7 @@ func update_structures(delta: float) -> void:
 				var bm := StandardMaterial3D.new()
 				bm.albedo_color = Color(0.85, 0.2, 0.18)
 				band.material_override = bm
-				band.position = Vector3(0, s.height * hl * 0.5 - 0.09, 0)
+				band.position = Vector3(0, s.height * hl * 0.5 - 0.3, 0)
 				n.add_child(band)
 			_struct_nodes[s.id] = n
 			_struct_drawn_base[s.id] = float(s.base)
@@ -454,7 +454,7 @@ func update_overlays() -> void:
 		for e in g.cubes:
 			var v: Vector3i = e[0]
 			var k: String = ["ok", "red", "unknown"][e[1]]
-			var col: Color = [Color(0.3, 0.95, 0.4, 0.5), Color(1.0, 0.15, 0.1, 0.6), Color(0.25, 0.25, 0.3, 0.6)][e[1]]
+			var col: Color = [Color(0.3, 0.95, 0.4, 0.5), Color(1.0, 0.15, 0.1, 0.6), Color(0.55, 0.62, 0.85, 0.55)][e[1]]
 			lists[k].append([cube_xform(v.x, v.y, v.z), col])
 		for c in g.pile:
 			var t := w.top(c.x, c.y)
