@@ -95,7 +95,7 @@ impl Soil {
                 continue;
             }
             // Soil that lands in water pushes the water cube up to the
-            // lowest dry open cube above it (question 2 of the task file).
+            // lowest dry open cube above it (question 2 of docs/tasks/PP2-01.md).
             if w.water[n] & (1 << hn) != 0 {
                 let above = w.dry_open(n) & !(((1u32 << (hn + 1)) - 1) as u16);
                 if above == 0 {

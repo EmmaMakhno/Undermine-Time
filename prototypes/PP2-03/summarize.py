@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Summarizes results/<mode>-<k>.txt of measure.sh (reporting code only).
-Usage: python3 summarize.py [results directory]"""
+Usage: python3 summarize.py [results directory] [run numbers ...]
+Without run numbers every run in the directory is used."""
 import glob, os, re, sys
 from collections import defaultdict
 
 d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
+runs = set(sys.argv[2:])
 
 def kv(line):
     return dict(re.findall(r"(\w+)=([^\s]+)", line))
@@ -14,6 +16,8 @@ def rng(v):
 
 for mode in ("keep-old", "no-old"):
     files = sorted(glob.glob(os.path.join(d, f"{mode}-*.txt")))
+    if runs:
+        files = [f for f in files if os.path.basename(f)[len(mode) + 1:-4] in runs]
     if not files:
         continue
     print(f"## {mode}: {len(files)} runs: {', '.join(os.path.basename(f) for f in files)}")
