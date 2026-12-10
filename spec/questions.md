@@ -36,7 +36,7 @@ Rules for entries:
 
 ## General
 
-The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-GEN-001` to `Q-GEN-007` are the seven differences between §23 and the sections it cites that the result of `docs/tasks/PP0-08.md` lists. `Q-GEN-008` to `Q-GEN-011` are the four numbers that the rules use and §23 does not list. `Q-GEN-012` to `Q-GEN-017` come from the review `docs/tasks/PP0-08-review.md`. The owner answered `Q-GEN-001` to `Q-GEN-010` and `Q-GEN-012` to `Q-GEN-017` on 2026-12-09; `Q-GEN-011` has no effect in play, and a session settled it by a default without asking the owner (`CLAUDE.md`, "What the owner is asked"). "GDD says" in each of these 17 restates the GDD as it was before that date. `Q-GEN-018` to `Q-GEN-022` were found while the answers were applied to `GDD.md`. `Q-GEN-023` to `Q-GEN-040` come from the three reviews of the changed design document (`docs/tasks/PP1-00a-review.md`, `PP1-00b-review.md`, `PP1-00c-review.md`) and were recorded by task `PP1-00d` (`docs/decisions/2026-12-09-gdd-review-corrections.md`). For `Q-GEN-019`, `Q-GEN-021` and `Q-GEN-023` to `Q-GEN-040`, `GDD.md` is written for the recommended option and marks the rule with the identifier (rule 6 above); `Q-GEN-018`, `Q-GEN-020` and `Q-GEN-022` concern points on which `GDD.md` states nothing. The owner answers the open questions in one form (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-GEN-001` to `Q-GEN-007` are the seven differences between §23 and the sections it cites that the result of `docs/tasks/PP0-08.md` lists. `Q-GEN-008` to `Q-GEN-011` are the four numbers that the rules use and §23 does not list. `Q-GEN-012` to `Q-GEN-017` come from the review `docs/tasks/PP0-08-review.md`. The owner answered `Q-GEN-001` to `Q-GEN-010` and `Q-GEN-012` to `Q-GEN-017` on 2026-12-09; `Q-GEN-011` has no effect in play, and a session settled it by a default without asking the owner (`CLAUDE.md`, "What the owner is asked"). "GDD says" in each of these 17 restates the GDD as it was before that date. `Q-GEN-018` to `Q-GEN-022` were found while the answers were applied to `GDD.md`. `Q-GEN-023` to `Q-GEN-040` come from the three reviews of the changed design document (`docs/tasks/PP1-00a-review.md`, `PP1-00b-review.md`, `PP1-00c-review.md`) and were recorded by task `PP1-00d` (`docs/decisions/2026-12-09-gdd-review-corrections.md`). For `Q-GEN-019`, `Q-GEN-021` and `Q-GEN-023` to `Q-GEN-040`, `GDD.md` is written for the recommended option and marks the rule with the identifier (rule 6 above); `Q-GEN-018`, `Q-GEN-020` and `Q-GEN-022` concern points on which `GDD.md` states nothing. The owner answered `Q-GEN-019` to `Q-GEN-040` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`) and rejected both options of `Q-GEN-018`, which is closed as replaced by `Q-GEN-041`. `Q-GEN-041` to `Q-GEN-067` are the follow-up questions `FQ-01` to `FQ-27` of `docs/decisions/2026-12-10-gdd-change-proposal.md`: the points that the owner's answers of 2026-12-10 leave open. `Q-GEN-068` and `Q-GEN-069` are two further points that the proposal decided by a recommended reading without a follow-up question and that a player can see in a match. Task `PP1-21a` recorded them; for each, `GDD.md` is written for the recommended option and marks the rule with the identifier (`docs/decisions/2026-12-10-gdd-changes-applied.md`). "GDD says" in each question answered on 2026-12-10 restates the GDD as it was before that date. The owner answers the open questions in one form (`docs/decisions/2026-12-09-pipeline.md`, item 3).
 
 ### Q-GEN-001: Is the ladder climbing speed settled or provisional?
 
@@ -262,7 +262,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 ### Q-GEN-018: When does the first hit of an attack land?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, application of the approved GDD changes
 - Rules: none yet
 - Parameters: `soldier.hit.interval`
@@ -271,11 +271,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The first hit lands in the tick in which the target comes into range, and the next ones every \(t_{\mathrm{hit}}\) after it. Effect: with \(t_{\mathrm{hit}}\) = 1 s, a unit that reaches its range 1 s before its enemy lands 1 hit before the enemy's first hit, and its second hit in the same tick as the enemy's first; both of those land (§10.2). A longer range is worth one more hit than with option 2.
   2. The first hit lands \(t_{\mathrm{hit}}\) after the target comes into range. Effect: a unit that is in range for less than \(t_{\mathrm{hit}}\) deals no damage, so a unit can cross the edge of an enemy's range unharmed.
 - Recommendation: Option 1. A player who gives an attack order sees damage at once, and the advantage of range that §10.2 describes stays at least as large as in the tables.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. No option chosen; the owner rejected both in a note: every attack needs time before its hit lands, and the hit lands when the whip strikes, the blast hits and the arrow touches the target. The question is closed as replaced by `Q-GEN-041`. §10.2 is written for the recommended option of `Q-GEN-041`: a strike time of 0.5 s (provisional, `soldier.strike.time`). Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-019: Is a player with two time towers eliminated when an enemy builds on the ruins of one of them?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, application of the approved GDD changes
 - Rules: none yet
 - GDD says: §5.8: "A player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy." §15.7: a player can hold more than one time tower, because building on an enemy's ruins is allowed whatever time towers the player already has. §5.8, Victory: "Building there is possible once the ruins lie outside the enemy's zone: after the enemy has lost every city center and time tower, or while its ring is breached and the ruins lie more than 5 cells from its remaining city centers and time towers." This sentence allows building on the ruins while the enemy has other time towers. Until task `PP1-00d` the sentence before it eliminated the enemy without exception, so the GDD stated option 1; no section stated that this was meant for a player that still has another time tower. Since `PP1-00d`, §5.8 and §15.7 are written for option 2 ("if that enemy then has no time tower standing") and marked with this question.
@@ -283,11 +283,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The player is eliminated as soon as an enemy builds on the ruins of any one of its time towers. Effect: a second time tower is a second place to defend, and losing either loses the match.
   2. The player is eliminated only when it has no time tower left and an enemy builds on the ruins of one. This changes the sentence of §5.8 as it stood. Effect: a player who took a second time tower from an eliminated enemy survives the loss of its first; a match of several players lasts longer.
 - Recommendation: Option 2. Option 1 turns the reward for eliminating an enemy into a weakness.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. The player is eliminated only when it has no time tower left. The text of §5.8 and §15.7 stays; the mark is removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-020: What becomes rubble where a destroyed structure stood on a surface that is not soil?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, application of the approved GDD changes
 - Rules: none yet
 - GDD says: §6.3: "When a wall, tower or other structure is destroyed, the soil cube at the surface of each cell it stood on becomes rubble." A structure can stand on a cell whose surface cube is stone, ore or crystal, for example at the bottom of a quarry. No section states that case.
@@ -295,11 +295,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The record of stone and metal is kept on the surface cube whatever its material; the cube keeps its material and is drawn as rubble. Effect: no stone or metal is lost; recycling the record leaves the cube as it was.
   2. Only soil cubes hold a record; the share of the structure that stood on other cubes is lost. Effect: a structure built on bare stone returns nothing when destroyed.
 - Recommendation: Option 1. §8.7 states that recycling returns 63% for every destroyed structure.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. The surface cube keeps its material, holds the record and is drawn as rubble (§6.3, §3.2, §6.2). Follow-up question `Q-GEN-042`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-021: Does a wall segment have one count of hit points for its whole length?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, application of the approved GDD changes
 - Rules: none yet
 - Parameters: `structure.wall.level_hit_points`, `structure.attack.units_per_side`
@@ -308,11 +308,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. Hit points are counted for each cell of a wall: 1,400 per level in each cell, and a breach opens the cell that reaches 0. Effect: breaking through takes the same time anywhere on any wall; 3 brutes on one cell break a 4-level wall in 62 s, as §5.7 states; a wider breach needs more cells broken.
   2. Hit points are counted once for a whole segment, and the breach is one unit wide where the last hit landed; the other cells of the segment stay standing. Effect: attackers spread along a long segment add up their damage, so a long segment falls faster than a short one of the same height.
 - Recommendation: Option 1. It makes the time to breach independent of how the defender divided the wall into segments.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. Hit points are counted for each cell of a wall. The text stays; the marks are removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-022: How do two players agree a trade deal?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, application of the approved GDD changes
 - Rules: none yet
 - GDD says: §8.8: "When a deal is agreed, each market sends a trade carrier with its side's goods toward the other market". The GDD does not state how a deal is offered, how the other player accepts it, whether the goods are taken from storage when the deal is agreed or when the carrier leaves, nor whether a player can withdraw an offer.
@@ -320,11 +320,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A player opens its market, chooses another player's market, what it gives and what it asks for, and sends the offer; the other player sees it in its market and accepts or refuses; an offer ends after a fixed time. The goods of both sides leave storage when the offer is accepted. Effect: a deal needs two actions, one by each player, and neither side can spend the goods again after accepting.
   2. Each player posts standing offers at its market ("I give X for Y"), and any other player takes one with a single action. Effect: trade needs no waiting for the other player; a player must keep the offered goods in storage while the offer stands.
 - Recommendation: Option 1. It has the fewest rules, and no goods are reserved for an offer that nobody takes.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. A deal is made by an offer that the other player accepts or refuses; an offer ends after 60 s (provisional, `trade.offer.time`, a number that the proposal chose). §8.8, new paragraph "Making a deal". Follow-up question `Q-GEN-043`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-023: Is the support of a wall counted for the whole segment or for each cell of the wall?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 2 of `docs/tasks/PP1-00a-review.md`)
 - Rules: none yet
 - Parameters: `undermining.support.ring_width`
@@ -333,11 +333,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. Support is counted once for a whole segment. Effect: undermining a wall needs a dug layer under its whole length, so a long wall is in practice safe from undermining, and a wall divided into short segments is weaker than one long segment.
   2. Support is counted for each cell of a wall; the support zone of a wall cell is that cell and the 8 cells around it. Effect: a dug layer under 3 × 3 cells, deeper than the wall is tall, brings down that one cell of wall and opens a breach there.
 - Recommendation: Option 2. Option 1 makes the undermining of walls nearly impossible, and option 2 fits the recommended option of `Q-GEN-021`, which counts wall hit points for each cell.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. Support is counted for each cell of a wall. The text stays; the marks are removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-024: What are the ruins of a time tower, and what happens to them when their rubble is recycled, dug away or built on?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 4 of `docs/tasks/PP1-00a-review.md`)
 - Rules: none yet
 - GDD says: §6.3 (answer TD-04): a destroyed structure leaves no material of its own; the soil cube at the surface of each cell it stood on becomes rubble, and a rubble cube that is recycled or dug turns back into plain soil. §5.8: a player who builds a time tower on the ruins of an enemy's time tower eliminates that enemy. §15.7: "When a time tower is destroyed, its crystals stay in the ruins." Until task `PP1-00d` no section stated what the ruins are. §5.8 and §15.7 are now written for option 1 and marked with this question.
@@ -345,11 +345,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The ruins of a time tower are the cells it stood on. They stay its ruins whether or not their rubble has been recycled, dug away or built on, and the crystals are held by the cells, not by the record of the rubble. Effect: no player can remove the victory site or the crystals by recycling or digging; an enemy who wants to build there must first destroy a building that stands on the ruins.
   2. The ruins are the rubble cubes. Recycling or digging the rubble removes the ruins, and the crystals go to the player whose worker recycles it. Effect: a player whose time tower fell can prevent its own elimination by recycling or digging its rubble before the enemy builds, and an enemy can take the crystals without building a time tower.
 - Recommendation: Option 1. Under option 2 the race that §5.8 describes ("the attacker to build on a time tower's ruins, the defender to rebuild") is decided by one worker with a dig order.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. The ruins of a time tower are its crystals on its footprint. They are mined, in the time that building a time tower takes, or captured by building a time tower on them while they hold at least its crystal cost and the footprint is flat; undermined, they fall onto the same footprint (§5.8, §15.7, §15.2). Follow-up questions `Q-GEN-044`, `Q-GEN-045`, `Q-GEN-046`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-025: Does a breached ring leave a zone of 5 cells around each city center and time tower in it, or no zone at all?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 9 of `docs/tasks/PP1-00a-review.md`)
 - Rules: none yet
 - Parameters: `zone.unwalled.radius`
@@ -358,11 +358,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A breached ring leaves a zone of 5 cells around each city center and time tower in it. Effect: an attacker who breaches the wall can build inside the ring, but not within 5 cells of a city center or time tower; it can build a time tower on the ruins of the defender's time tower only if the ruins lie more than 5 cells from the defender's remaining city centers and time towers.
   2. A breached ring has no zone at all until the breach is repaired. Effect: the attacker can build directly beside the defender's city center, and on the ruins of the defender's time tower even beside a standing city center. Inside its own walls the defender's soldiers chase only to their sight radius (§10.11), its spies lose their double damage (§12.2), and its empty buildings see nothing (§10.6).
 - Recommendation: Option 1. It is the rule that §5.8 has for a city center that no wall encloses; under option 2 a center inside a breached ring would have less zone than a center with no walls.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. A breach opens only the triangle between the city center and the two sides of the hole; inside it the 5 cells around the city center stay in the zone, and the rest of the ring stays in the zone (§5.8, Closed rings). Follow-up question `Q-GEN-047`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-026: In which order do workers without a job take jobs, and which workers can the switch order send?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 2 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - Parameters: `worker.switch.window_time`, `worker.idle.time`
@@ -371,11 +371,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. Open jobs are given out in the order they were queued: the earliest queued open job goes to the nearest worker that has no job. A worker is idle when it has no job and is not walking to one. The switch order chooses, when no worker is idle, only among the workers that gather or farm. Effect: what the player queued first is done first, and a switch order never takes a worker off a building site or a dig.
   2. Each worker without a job takes the open job nearest to it, whatever its place in the queue, and the switch order chooses among all workers. Effect: walking distances are shorter, but a job queued first can wait behind later jobs, and a switch order usually takes a builder or a digger, because those deliver nothing.
 - Recommendation: Option 1. It keeps the queue of §18.9 meaningful and sends the worker that the owner's answer names, the least productive one among those that produce.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words: the owner asks for a designed assignment of workers. §9.4 is replaced by the automatic assignment of free workers by supply; assigned workers are never moved. Four provisional numbers that the proposal chose (`worker.assign.interval`, `worker.assign.job_share_percent`, `worker.assign.rebalance_amount`, `worker.assign.reach_distance`). Follow-up questions `Q-GEN-048` to `Q-GEN-052`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-027: Does a trade carrier move at unit speed, or does it have a speed of its own?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 3 of `docs/tasks/PP1-00b-review.md`, difference 12 of `docs/tasks/PP1-00c-review.md`)
 - Rules: none yet
 - Parameters: none with option 1; the entry `trade_carrier.move.speed` was removed and returns with option 2
@@ -384,11 +384,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A carrier moves at unit speed on land and at water speed on water. Effect: a carrier is exactly as fast as the soldiers that hunt it or escort it; the duration of a deal follows from the distance between the two markets.
   2. The speed of a carrier is a number of its own, open until testing. Effect: a balance round can make carriers slower than soldiers, so that they are easier to catch, or faster.
 - Recommendation: Option 1. It needs no new number, and the sentence of §8.8 states it.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words: slightly faster than all units except gliders. A carrier moves at 125% (provisional, `trade_carrier.move.speed_percent`, a number that the proposal chose) of the speed of a unit on the same ground (§8.8). Follow-up question `Q-GEN-053`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-028: Do soldiers without orders attack an enemy's trade carrier?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 4 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - GDD says: §8.8: "A carrier can be attacked" and "a carrier is not a unit (§10.1)". §10.11: a soldier unit that has no order "attacks enemy units in its range". Until task `PP1-00d`, the attack order of §18.10 named "a unit or a structure" as its targets, so no order and no behaviour fitted a carrier. §18.10 now names the trade carrier as a target of the attack order. §8.8 is written for option 1 and marked with this question.
@@ -396,11 +396,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A carrier is attacked only on an attack order. Effect: a deal is broken only by a player's decision; soldiers that stand beside a trade route do not break their own player's deals by themselves.
   2. Soldiers without orders attack enemy carriers in range like enemy units. Effect: every carrier that passes within range of idle enemy soldiers is destroyed, and the price factors of §8.8 follow without the player's decision.
 - Recommendation: Option 1. The price factors of §8.8 are a cost for a deliberate act, which the owner calls a "defector strategy".
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. A carrier is attacked only on an attack order. The text stays; the mark is removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-029: Does a third player who destroys a trade carrier set the price factors?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 5 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - Parameters: `trade.broken_deal.attacker_price_factor`, `trade.broken_deal.victim_price_factor`, `trade.broken_deal.price_time`
@@ -409,11 +409,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. Only a party to the deal sets the factors. Effect: a third player can raid the carriers of two other players at no cost in prices, and the raided players get no better prices.
   2. Whoever destroys a carrier pays 1.5 times, and the owner of the carrier pays half. Effect: raiding any carrier costs the raider 10 minutes of higher prices and gives the raided player 10 minutes of lower prices.
 - Recommendation: Option 1. The owner calls the act a "defector strategy", and only a party to a deal can defect from it.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. Whoever destroys a trade carrier, a party to the deal or not, can be put under a trade embargo by the owner of the carrier: an increase of 1.5 times for the destroyer, a discount for the owner, and a player whose carrier was not destroyed stays neutral and gets its goods back. §8.8, paragraph "Trade embargo", which replaces "Breaking a deal"; the discount is limited to the loss, and a lock of 30 minutes forbids deals and alliances between the two. Follow-up questions `Q-GEN-054` to `Q-GEN-058`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-030: Do stone and metal outcroppings sit on an underground lode, as time crystal outcroppings do?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 7 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - GDD says: §15.5: "Every time crystal outcropping sits on top of an underground lode that runs downward and grows larger at each deeper level". §8.1 lists stone outcroppings and metal outcroppings as wild sources and states no lode for them. The owner's answer TR-01, to a question about time crystals: "all outcroppings are attached to underground lode that gets bigger with each deeper level but the total level of time crystals is fixed". §15.5 now states option 1 in a sentence of its own and marks it with this question.
@@ -421,11 +421,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. Only time crystal outcroppings sit on a lode. Effect: a stone or metal outcropping tells a player nothing about the ground below it; deep stone and ore are found only by tunnels (§18.5).
   2. Every outcropping, of stone and metal too, sits on a lode of its material. Effect: each outcropping shows where to dig for a deep deposit of that material, and less scouting by tunnel is needed.
 - Recommendation: Option 1. The question that the owner answered was about time crystals.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words: option 2, and balanced random pockets fully underground. Every outcropping sits on a lode of its material, and the map holds pockets, equal in every player's share (§15.5, §8.5, §3.2). Follow-up question `Q-GEN-059`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-031: Can a player build in the zone of control of a teammate?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 8 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - GDD says: §5.8: "A player's zone of control is the ground where that player can build and no enemy can build." The owner's answer MS-01: teammates share sight, cannot harm each other, pass each other and win together; "each keeps its own zone, economy and crystals". Until task `PP1-00d` no section stated that a teammate is not an enemy, so the sentence of §5.8 did not say whether a teammate can build there. §5.8 now defines an enemy as every player who is not on the player's team, is written for option 1 and marked with this question.
@@ -433,11 +433,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A teammate cannot build in a teammate's zone. Effect: each player decides alone what stands inside its walls; teammates help each other with units and with trade.
   2. A teammate can build in a teammate's zone. Effect: one teammate can place towers and walls inside the other's base, to help it or by mistake in its way; the two bases can grow into one.
 - Recommendation: Option 1. It follows "each keeps its own zone".
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words: each player selects its level of cooperation, and a player can defect. §5.8, paragraphs "Teams and cooperation", "Building in a teammate's zone" and "Defection": the levels war, alliance and shared ground; building in a teammate's zone only with shared ground. Follow-up questions `Q-GEN-060` to `Q-GEN-063`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-032: Does the elimination countdown run from the start of a match?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 11 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - Parameters: `match.elimination.countdown_time`
@@ -447,11 +447,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. The countdown starts only when a player loses its last city center. Effect: a player may fly and search without limit; a player who never builds a city center is never eliminated by the countdown.
   3. The countdown starts when a player loses its last city center and, at the start of a match, when its starting glider has landed. Effect: the first flight has no time limit beyond the altitude of the glider; after landing, the player has 5 minutes to complete the first city center.
 - Recommendation: Option 3. It keeps the purpose the owner states, that a player cannot stall the match, and puts no time limit on the first flight.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 3. The countdown starts at the loss of the last city center and, at the start of a match, at the landing of the starting glider. The text stays; the mark is removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-033: What does the victory condition Annihilation change?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 12 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - GDD says: §5.8, Victory conditions, until task `PP1-00d`: "**Standard** is the rule above. **Annihilation** eliminates a player whose every unit and building has been destroyed." §5.8, Players without a time tower (answer MS-03): under Standard, a player with no time tower is eliminated when every one of its units and buildings has been destroyed, or by the countdown. A player whose every building has been destroyed has no time tower, so Standard already contains the whole rule of Annihilation, and the text did not state what the choice changes. §5.8 is now written for option 1 and marked with this question.
@@ -459,11 +459,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. Under Annihilation a player is eliminated only when every one of its units and buildings has been destroyed, or when it surrenders. A time tower built on ruins and the countdown do not eliminate. Effect: a match under Annihilation lasts until the last unit of each loser is found and killed; hiding units prolongs it.
   2. Annihilation is removed as a choice, because Standard contains it. Effect: every match uses the same rules.
 - Recommendation: Option 1. It gives the second victory condition a meaning of its own; the owner chose in MS-03 to keep annihilation as a way to be eliminated.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2, which was not the recommended option. Annihilation is removed as a choice; match setup offers no victory condition. The paragraph "Victory conditions" of §5.8 is removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-034: Can a player that still has a time tower rebuild a time tower on the ruins of its own?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 14 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - GDD says: §15.7: "A player may build a time tower on clear ground only while it has none." A player may hold two time towers (answer MS-04). "When a time tower is destroyed, its crystals stay in the ruins. The owner can recover them only to build a new time tower". No section stated whether a player with two time towers that loses one can rebuild on its own ruins or recover the crystals in them. §15.7 is now written for option 1 and marked with this question.
@@ -471,11 +471,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A player may rebuild a time tower on the ruins of its own time tower whatever time towers it has, and then recovers the crystals in the ruins. Effect: a player that lost one of two time towers can restore it and its crystals.
   2. A player that still has a time tower cannot rebuild on its own ruins. Effect: the crystals in those ruins stay out of reach of their owner until it has lost its other time tower too; an enemy can still build there and win them.
 - Recommendation: Option 1. Under option 2 a player would have to lose its second time tower to recover what was in the first.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. A player may rebuild a time tower on the ruins of its own time tower whatever time towers it has. The rule stays; §15.7 words it anew with the answer to `Q-GEN-024`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-035: Does one converted city center or time tower of an eliminated player give the whole area its ring encloses?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 16 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - GDD says: §5.8, Eliminated players' buildings: "A player who converts a neutral city center or time tower gains, as zone of control, the area that the eliminated player's standing walls, towers and gates enclose around it (Closed rings, above), and takes every neutral building in that area". The owner's answer MS-05: "taking over the vanquished city centers and time tower then extends your ZOC between their old walls and towers if they still stand and takes the rest of the buildings within that ZOC". The text stays and is marked with this question.
@@ -483,11 +483,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. One converted city center or time tower gives the whole enclosed area and every neutral building in it. Effect: the first player whose spy converts one of them takes the whole ring, the other neutral city centers in it included.
   2. The area is gained only when all the neutral city centers and the time tower in the ring are converted by one player. Effect: two players can each hold one of them in the same ring, and neither gains the area until one holds all.
 - Recommendation: Option 1. It needs no rule for a ring in which two players each hold a city center.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. One converted city center or time tower gives the whole enclosed area. The text stays; the mark is removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-036: Does every generated map have a number from which the generator makes the same map again?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 17 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - GDD says: §3.2, Map generation: "Every generated map has a number, and the generator makes the same map again from that number." §20, Phase 1, names "the map number". The owner's answer MS-07 chose "Other" and does not mention a number; the sentence comes from the text of an option the owner did not choose (`docs/decisions/2026-12-09-gdd-changes-applied.md`, section 2, item 10). The sentence stays and is marked with this question.
@@ -495,11 +495,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A generated map has a number that the players see and can enter at match setup to play the same map again. Effect: players can repeat a map they liked, learn it, and agree on a map for a match.
   2. No map number is shown. Effect: every match is played on a map that no player has seen before. The generator still starts from a stored value, because tests and recordings need the same map again (§19.4).
 - Recommendation: Option 1. The value exists in the program in both options, and showing it costs nothing.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. The players see the map number and can enter it at match setup (§3.2). Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-037: Does a rewind give a player its used pauses back?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 18 of `docs/tasks/PP1-00b-review.md`)
 - Rules: F-STATE.005
 - Parameters: `match.pause.player_count_max`
@@ -508,11 +508,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The pauses a player has used are kept in the ledger; a rewind does not restore them. Effect: each player has 3 pauses in a match, whatever is rewound.
   2. The pauses used are reversible state. Effect: a rewind of 10 minutes gives back every pause used in those 10 minutes, so a player with crystals can pause more than 3 times.
 - Recommendation: Option 1. The rewind seconds used are kept in the ledger for the same reason (§15.4).
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. Used pauses are kept in the ledger; a rewind does not restore them. The text stays; the mark is removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-038: Does water that covers a tower, a wall or a gate completely damage it and stop it working?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 20 of `docs/tasks/PP1-00b-review.md`)
 - Rules: none yet
 - Parameters: `building.flood.damage_percent`
@@ -521,11 +521,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The rule holds for every building type, towers, walls and gates included. Effect: a tower, wall or gate that stands entirely under water, for example in a flooded pit or an underground wall in a flooded tunnel, loses 50% of its maximum hit points once; a covered tower does not fire and a covered gate does not open or close until drained and repaired.
   2. The rule holds for ordinary buildings only. Effect: water never damages fortifications; flooding is a weapon against the economy and against units only.
 - Recommendation: Option 1. It is one rule for every structure, and the case is rare, because water must stand as deep as the tower or wall is tall.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. Water takes no hit points from walls and towers; each level of a tower below water gives no housing; a tower fires while its top is above water (§4.4 "Towers in water", §6.6, §5.7). The proposal treats a gate as a wall. Follow-up question `Q-GEN-064`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-039: Is the damage of a siege brute to structures "full damage", or 4 times the damage of ordinary units as a number of its own?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 9 of `docs/tasks/PP1-00c-review.md`)
 - Rules: none yet
 - Parameters: `structure.damage.brute_set_factor`, `structure.damage.ordinary_percent`
@@ -534,11 +534,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The rule is "full damage"; the 4 times is a result of the 25%. Effect: if testing changes the 25% to 50%, the soldiers of a complete set still deal 100% of their damage, which is then 2 times what ordinary soldiers deal.
   2. The rule is "4 times ordinary damage", a number of its own. Effect: if testing changes the 25% to 50%, the soldiers of a complete set deal 200% of their damage to structures.
 - Recommendation: Option 1. §5.7 states "full damage" first and the 4 times as its comparison. §21 then lists one value, the 25%.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. The rule is "full damage"; the 4 times is a result of the 25%. The text stays; the mark is removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-040: Does a spy have a food cost and a recruiting time of its own?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-00d (difference 25 of `docs/tasks/PP1-00c-review.md`)
 - Rules: none yet
 - Parameters: `spy.production.food_cost`, `spy.production.time`
@@ -547,15 +547,401 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A spy costs food only, and its food cost and recruiting time are two values of their own, open until testing. Effect: a balance round can make a spy cheaper or dearer than a soldier without changing a soldier.
   2. A spy costs the food and takes the time of one soldier, and the three soldier types have one food cost and one production time in common. Effect: no new number; a balance round cannot give the three types different costs.
 - Recommendation: Option 1. It does not tie the three soldier types to one cost.
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. A spy costs food only; its food cost and its recruiting time are two values of their own, open until testing. The text stays; the mark is removed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
+
+### Q-GEN-041: How does each attack land: with one strike time for the whip, the blast and the arrow, with the time between hits as the strike time, or with a flight time?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-01` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-018`)
+- Rules: none yet
+- Parameters: `soldier.strike.time`, `soldier.hit.interval`
+- GDD says: This question replaces `Q-GEN-018`, whose two options the owner rejected: "Even gunfire requires time to aim and fire. The option you offer needs to make sense with the actual melee whip striking , the magic blast hitting and the arrow contacting the target". §10.2 now states: a strike takes the strike time \(t_{\mathrm{strike}}\) = 0.5 s (provisional), the same for every unit and every damage type; the first strike starts in the tick in which the unit has its target in range; the hit lands in the tick in which the strike ends; each further strike starts \(t_{\mathrm{hit}}\) = 1 s after the start of the strike before it. The owner's words state neither how long the time is nor whether it is the same for the three soldier types, for workers, for spies and for the weapon of a tower. In every option a hit lands when the drawn whip, blast or arrow reaches the target. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. One strike time of its own, 0.5 s, the same for the whip, the blast and the arrow and for every attack of the game, and no flight time. Effect: two singles that meet both land their first hit 0.5 s after they came into range, and the winner is the same as without a strike time. A unit that crosses the edge of an enemy's range for less than 0.5 s takes no hit. A player who gives an attack order sees the first damage after half a second. The rule that rotating the type names changes no fight result (§10.2, Symmetry) holds.
+  2. The strike time equals the time between hits, 1 s, and no number is added. Effect: a hit lands at the end of each second of attacking. A unit that is in range for less than 1 s takes no hit. When testing changes \(t_{\mathrm{hit}}\), the wait before the first hit changes with it.
+  3. A strike time and, after it, a flight time that grows with the distance to the target, at one speed for the whip, the blast and the arrow, for example 20 cells per second. Effect: a target at 5 cells is hit 0.75 s after it came into range, a target at 1 cell after 0.55 s. A larger unit, which strikes from farther away, lands its first hit later by the flight over the extra distance, so the range head start of §10.2 becomes smaller, and the fight tables depend on the distance at which a fight starts.
+  4. A strike time for all, and a flight time only for the blast and the arrow; the whip has none. Effect: at 5 cells a Melee soldier lands each first hit 0.25 s before a Magic or Ranged soldier. The symmetry rule of §10.2 no longer holds, and the fight results differ by type; all 195 fights that a smaller unit wins are computed again for each type.
+  5. As option 1, and workers, spies and the weapon of a tower each have a strike time of their own. Effect: a tower or a spy can be tuned to land its first hit sooner or later than a soldier.
+- Recommendation: Option 1. Every attack takes time before it lands, as the owner requires, the moment of the hit is the moment at which the weapon is drawn reaching the target, and the three types stay equal, which §10.2 requires of every new rule.
+- Decision:
+
+### Q-GEN-042: Is the record of a rubble cube of stone, ore or crystal lost when the cube is mined?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-02` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-020`)
+- Rules: none yet
+- GDD says: §6.3, by the owner's answer to `Q-GEN-020`: the cube at the surface of each cell a destroyed structure stood on becomes rubble whatever its material, and keeps its material. A recycle order recovers 63% of the stone and metal that the cube records. A dig order moves a rubble cube of soil as plain soil, and its record is lost. A rubble cube of stone, metal ore or time crystal cannot be dug (§6.2). The answer does not say what happens to the record when such a cube is mined and not recycled. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. The record is lost, as it is for a rubble cube of soil that is dug. Effect: a player who wants the stone and metal of the destroyed structure gives a recycle order first; a mining order on the same cube gives only the resource of the cube.
+  2. The mining worker recovers 63% of the record as well. Effect: one order gives both, and nothing is lost by a wrong order.
+- Recommendation: Option 1, the same rule as for soil.
+- Decision:
+
+### Q-GEN-043: Can a trade offer be withdrawn, how many offers can be open, and how large can a deal be?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-03` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-022`)
+- Rules: none yet
+- Parameters: `trade.offer.time`, `trade_carrier.load.amount_max`
+- GDD says: §8.8, Making a deal, by the owner's answer to `Q-GEN-022`: a player sends an offer from one of its markets to a market of another player; the other player accepts or refuses; an offer ends after 60 s (provisional). The chosen option does not say whether the sender can take an offer back, how many offers one player can have open, or how many goods one deal can hold. The capacity of a trade carrier is open (§21). `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. The sender can withdraw an offer until it is accepted; one open offer to each other player; the goods of one side fit one carrier. Effect: a player who needs the offered goods for something else takes the offer back; no player can fill another player's market with offers; every deal travels in two carriers.
+  2. An offer cannot be withdrawn and ends only by an answer or by time. Effect: for up to 60 s the sender must keep the goods or let the offer fail.
+  3. As option 1, and a deal can be larger than one carrier: each side then sends several carriers. Effect: large deals are possible, and each carrier is a target of its own.
+- Recommendation: Option 1. It has the fewest rules, and the load of one carrier limits what a raid can take.
+- Decision:
+
+### Q-GEN-044: Which crystals do the ruins of a time tower hold, and who pays for a time tower built on them?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-04` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-024`)
+- Rules: none yet
+- Parameters: `time_tower.build.crystal_cost`
+- GDD says: The owner's answer to `Q-GEN-024`: "As long as the ruins crystal quantity remains above the cost to build time tower it's buildiable presuming it's flat." The sentence presumes that the ruins hold at least the cost at first. §15.7 now states: the crystals that the tower stored, less those a mutant ate, and the crystals that its building cost lie in the ruins; a player who builds a time tower on the ruins pays its crystal cost out of them and stores the rest; a time tower can be built while the ruins hold at least the cost. The crystal cost of a time tower is open (§21). `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. The ruins hold the crystals that the tower stored and the crystals of its building cost; a time tower built on them is paid out of them; ruins that hold exactly the cost pay for one time tower. Effect: every fallen time tower leaves a site on which a time tower can be built, until mining lowers it below the cost. The builder needs no crystals of its own, so a player that lost its only time tower and all its stored crystals can rebuild on its own ruins.
+  2. The ruins hold only the stored crystals; the builder pays the cost from its own crystals and captures the stored ones. Effect: a time tower that stored fewer crystals than a time tower costs leaves ruins on which nobody can build, so a player that spends its crystals before its tower falls cannot be eliminated by a tower on its ruins.
+  3. As option 1, and the ruins must hold more than the cost. Effect: ruins that hold exactly the cost, which is the case when a time tower falls with no stored crystals, are no site for a time tower.
+- Recommendation: Option 1. With option 2 a player removes the victory site by spending its crystals, and with option 3 by storing none.
+- Decision:
+
+### Q-GEN-045: Who can mine the ruins of a time tower, and from what is the mining time counted?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-05` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-024`)
+- Rules: none yet
+- GDD says: The owner's answer to `Q-GEN-024`: "You can mine the crystals from where the time tower stood" and "Mining those crystals must take the same  amount of time as building time tower on it." §15.7 now states: workers of any player, the former owner included, mine the crystals out of the ruins; mining out all the crystals that the ruins held when the tower was destroyed takes one worker as long as building a time tower takes one worker; a part of the crystals takes the same part of that time, and the time divides by the number of workers. The time to build a time tower has no value yet (§21). `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Workers of any player; mining all crystals that the ruins held at the destruction takes as long as building a time tower, whatever the amount. Effect: the defender and the attacker can both mine. Emptying rich ruins and emptying poor ruins take the same time, so mining never beats building on the same ruins with the same number of workers.
+  2. Workers of any player; each crystal takes a fixed time, such that as many crystals as a time tower costs take as long as building one. Effect: ruins that hold three times the cost take three times as long to empty, and they stop being a building site after two thirds of that time.
+  3. Only workers of enemies of the former owner mine; the owner can only rebuild. Effect: the defender cannot end the danger of elimination by mining its own ruins.
+- Recommendation: Option 1. It is the plain reading of the owner's two sentences.
+- Decision:
+
+### Q-GEN-046: Can a building other than a time tower stand on the ruins of a time tower?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-06` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-024`)
+- Rules: none yet
+- GDD says: The owner's answer to `Q-GEN-024` names two acts on the ruins: mining the crystals, and building a time tower on top. §15.7 now states: "No building other than a time tower can be placed on a footprint that holds ruins". §6.3 lets a building stand on rubble. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. No. Effect: the site stays open for a time tower and for mining; no player closes it with a cheap building.
+  2. Yes; the crystals stay under the building and cannot be mined or built on until it is gone. Effect: the former owner, while the ruins lie in its zone, can cover them with a cheap building, and an enemy must destroy that building first.
+- Recommendation: Option 1. The owner names two acts on the ruins, and option 2 lets the defender block both.
+- Decision:
+
+### Q-GEN-047: Which triangles does a breach open in a ring with several city centers or time towers, and do inner walls stop a triangle?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-07` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-025`)
+- Rules: none yet
+- Parameters: `zone.unwalled.radius`
+- GDD says: The owner's answer to `Q-GEN-025`: "imagine  one point of a triangle as the city center and the other two points as the left side of the hole in the wall and the right side of the hole in the wall , the entire area of the triangle would not be in ZOC except within the city centers natural minimum 5 squares ." The answer speaks of one city center. §5.8, Closed rings, now states: one open triangle for each city center and time tower of the ring at each breach; its corners are the centre of the city center or time tower and the centres of the two standing wall cells, towers or gates between which the wall is missing; a standing wall inside the ring does not end a triangle. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. One triangle for each city center and time tower of the ring at each breach; a cell is outside the zone if it lies in at least one of them; standing walls inside the ring do not stop a triangle. Effect: a ring with three city centers loses three triangles to one breach, so more ground opens the more city centers and time towers the ring has, and the 5 cells around each stay.
+  2. One triangle at each breach, to the city center or time tower nearest to the breach. Effect: less ground opens; an attacker gets a path of open ground only toward the nearest one.
+  3. As option 1, and a triangle ends at a standing wall inside the ring. Effect: inner walls keep the ground behind them in the zone, so a defender limits the loss of a breach by walls inside the ring.
+- Recommendation: Option 1. The owner's sentence "Between hole and city center is not zoc" holds for every city center, and the rule needs no test of what lies between.
+- Decision:
+
+### Q-GEN-048: Which workers does the automatic assignment leave alone, and how does a worker return to it?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-08` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-026`)
+- Rules: none yet
+- GDD says: The owner's answer to `Q-GEN-026` asks for an assignment that is "responsive to the actual players micromanagement without interfering in their strategic assignments of workers". §9.4 now states: a worker is assigned when the player gave it an order that names its work; the automatic assignment never moves an assigned worker; every other worker is free; a release order (§18.10) makes a worker free. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Every worker that received an order naming its work is assigned and stays with that resource or structure until the work is complete or the player orders otherwise; a release order makes it free. Effect: what the player placed by hand stays for the whole match; the player gives workers back to the automatic assignment with one order.
+  2. An order holds only for the named source or structure; when that source is empty or that structure is complete, the worker is free at once. Effect: fewer workers stay bound, and the automatic assignment has more workers to move; a player who wants ten workers on stone for the whole match must order them again at each new deposit.
+  3. Every worker is free unless the player locks it with a lock order. Effect: the automatic assignment moves workers that the player placed by hand, unless the player took the extra step.
+- Recommendation: Option 1. It is the reading of "without interfering in their strategic assignments of workers".
+- Decision:
+
+### Q-GEN-049: How many free workers help to build?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-09` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-026`)
+- Rules: none yet
+- Parameters: `worker.assign.job_share_percent`
+- GDD says: The owner's answer to `Q-GEN-026`: "If something needs to be built they help build". §9.4 now states: a free worker that has no work takes the first open job that has a free work place and whose resources are in storage, while fewer than 50% of the player's free workers (provisional) are on jobs. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Free workers take open jobs until half of the player's free workers are on jobs. Effect: construction is manned without an order, and at least half of the free workers keep gathering, so a large building order does not stop the income that pays for it.
+  2. Every free worker takes a job while a job with a free work place is open. Effect: construction is as fast as possible, and gathering by free workers stops while much is queued.
+  3. One free worker for each job. Effect: every job advances, slowly; the player adds workers by hand where speed matters.
+- Recommendation: Option 1.
+- Decision:
+
+### Q-GEN-050: Does the automatic assignment move free workers that it placed earlier?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-10` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-026`)
+- Rules: none yet
+- Parameters: `worker.assign.rebalance_amount`, `worker.assign.interval`
+- GDD says: The owner's answer to `Q-GEN-026` names "new or idle workers" and asks for an economy "working at maximum efficiency". §9.4, Rebalancing, now states: at each count, every 2 s (provisional), if the highest supply is more than 20 loads (provisional) above the lowest, one free worker changes from the resource with the highest supply to the resource with the lowest. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Yes, one worker at each count while two supplies differ by more than 20 loads. Effect: the economy follows a change of need within seconds, for example after the player queues ten soldiers that cost food.
+  2. No; a free worker stays where it was sent until its source is empty. Effect: only new and idle workers react to a shortage, so a shortage can last for minutes.
+- Recommendation: Option 1; the owner asks for the highest output.
+- Decision:
+
+### Q-GEN-051: How far from the player's buildings does the automatic assignment send a worker?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-11` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-026`)
+- Rules: none yet
+- Parameters: `worker.assign.reach_distance`
+- GDD says: The owner's answer to `Q-GEN-026` states no limit of distance. §9.4, Reach, now states: the automatic assignment sends a worker only to a source in the player's zone of control or within 30 cells (provisional) of a building of the player that stores the resource, and never to a source in an enemy's zone of control. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. To sources in the player's zone, or within 30 cells of a building that stores the resource, and never into an enemy's zone. Effect: free workers do not walk across the map into enemy fire by themselves; a far source needs an order or a storage building near it.
+  2. To every source the player has seen. Effect: no source is left unused, and free workers can walk into ground that an enemy holds.
+  3. Only to sources in the player's zone. Effect: a player with no walls has a zone of 5 cells around its city center and almost no automatic gathering.
+- Recommendation: Option 1.
+- Decision:
+
+### Q-GEN-052: What does the priority list do, and are time crystals part of the automatic assignment?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-12` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-026`)
+- Rules: none yet
+- GDD says: The owner's example for `Q-GEN-026`: "if the player has an over-abundance of wood but shortage of food any new or idle workers get assigned automatically to farm". §9.4 now states: the supply of food, timber, stone, metal and time crystals decides which resource is needed most; the priority list decides between equal supplies and among the resources whose supply is below 0; the player can switch a kind of work off in the list. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. The supply decides. The list decides between equal supplies and among the resources that queued work waits for, and it has a switch for each kind of work. Time crystals are counted like the four ordinary resources. Effect: the player steers by queuing work and by the list, and can keep free workers off a kind of work, for example off crystal outcroppings outside its walls.
+  2. The list decides before the supply: free workers fill the first kind of work until it has no free work place, then the second. Effect: the player has full control and must change the list whenever the need changes; the owner's example of timber and food then needs the player's action.
+  3. As option 1, and the player sets a reserve of each resource that the demand counts in addition to queued work. Effect: one more setting for each resource; free workers gather for soldiers that the player has not ordered yet.
+- Recommendation: Option 1.
+- Decision:
+
+### Q-GEN-053: How fast is a trade carrier in water?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-13` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-027`)
+- Rules: none yet
+- Parameters: `trade_carrier.move.speed_percent`
+- GDD says: The owner's answer to `Q-GEN-027`: "Slightly faster than all units except gliders . As speed that makes them pull away from troops but still vulnerable when in their range of attack". §8.8 now states 125% (provisional) of the speed of a unit on the same ground: 2.5 cells per second on flat land and 5 cells per second in water. A unit moves 4 cells per second in water (§7.3), and a glider flies 4 cells per second (§13.3). `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. 125% of a unit's speed on every ground: 5 cells per second in water. Effect: a carrier draws away from pursuers on land and in water alike; in water it is faster than a glider.
+  2. 125% on land, and in water the speed of a unit, 4 cells per second. Effect: a boat never passes a glider; soldiers that swim after a boat keep up with it and destroy it, which the owner's words exclude for "all units".
+- Recommendation: Option 1. "Except gliders" is read as: a glider need not be slower than a carrier.
+- Decision:
+
+### Q-GEN-054: Does the raided player declare a trade embargo, or does it apply by itself?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-14` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-029`)
+- Rules: none yet
+- Parameters: `trade.embargo.right_time`
+- GDD says: The owner's answer to `Q-GEN-029`: a raid "gives the other players opportunity to trade embargo". §8.8, Trade embargo, now states: the owner of a destroyed carrier gains the right to declare a trade embargo against the destroyer; the right lasts 60 s (provisional), and the player uses it by one order at one of its markets. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. The raided player declares it by one order within 60 s. Effect: the player chooses between the discount and the freedom to trade and ally with the destroyer for the next 30 minutes; a player who misses the 60 s gets nothing.
+  2. It applies by itself in the tick of the destruction. Effect: no player misses it; a destroyer can force the lock on a player with whom that player wanted to ally.
+- Recommendation: Option 1. The owner's word is "opportunity".
+- Decision:
+
+### Q-GEN-055: How do two increases on one destroyer add up?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-15` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-029`)
+- Rules: none yet
+- Parameters: `trade.broken_deal.attacker_price_factor`
+- GDD says: The owner's answer to `Q-GEN-029`: "if player C got both trade transports then they A and B both get the discount and C gets two 50% increase in market price". §8.8 now states: embargoes of several players against one destroyer multiply; two embargoes give 2.25 times. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. They multiply: 2.25 times with two embargoes, 3.375 times with three. Effect: raiding several players at once makes the market very dear for the raider.
+  2. They add: 2 times with two embargoes, 2.5 times with three. Effect: a milder rise.
+  3. One increase of 1.5 times, and each further embargo starts its 10 minutes again. Effect: the cost of a second raid is time, not a higher price.
+- Recommendation: Option 1. Each embargo is then one factor of its own.
+- Decision:
+
+### Q-GEN-056: Is the discount of a raided player limited to its loss?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-16` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-029`)
+- Rules: none yet
+- Parameters: `trade.broken_deal.victim_price_factor`, `trade.broken_deal.price_time`
+- GDD says: The owner's answer to `Q-GEN-029` asks to "consider ways this system could be gamed by cooperating players to rig the market". In the price formula of §8.8, goods bought for the value V at half price sell again for 2V, so a discount without a limit doubles a player's goods with every pair of trades for 10 minutes. §8.8 now states: the player who declared pays half the shared prices when buying, for 10 minutes of match clock, until what it has saved equals its loss; the loss is the value of the dropped load less what the player or its teammates pick up; a player has at most one discount. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Yes: half price until the saving equals the loss, at most 10 minutes. Effect: the raided player is made good and gains nothing beyond it.
+  2. No limit: half price for 10 minutes. Effect: one raid, also one that two cooperating players arrange with a load of one unit, can give a player goods without limit.
+  3. Half price until the saving equals half the loss. Effect: a raided player always ends with a loss, and the gain that two cooperating players can take from the nonplayer market is halved.
+- Recommendation: Option 1.
+- Decision:
+
+### Q-GEN-057: Does a trade embargo forbid deals and alliances between the two players, and for how long?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-17` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-029`)
+- Rules: none yet
+- Parameters: `trade.embargo.lock_time`
+- GDD says: The owner's answer to `Q-GEN-029` names the plan to prevent: "collaborators being unallied and then destroying caravans of the other team a bunch until they have extreme market price lows then allying and using that to their team advantage". §8.8 now states the lock: for 30 minutes of match clock (provisional) the two players can make no deal with each other and cannot raise the cooperation level between them, and a further destroyed carrier of the declaring player by the same destroyer gives no new right. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Yes, for 30 minutes of match clock. Effect: the plan that the owner names is closed; a player who declares an embargo against a future ally must wait 30 minutes to ally with it.
+  2. Yes, only for the 10 minutes of the price factors. Effect: a shorter wait; the two can ally directly after the discount has ended.
+  3. No. Effect: the two can ally while the discount runs, which is the plan that the owner names.
+- Recommendation: Option 1.
+- Decision:
+
+### Q-GEN-058: Do the teammates of the destroyer pay the increase?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-18` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-029`)
+- Rules: none yet
+- Parameters: `trade.broken_deal.attacker_price_factor`
+- GDD says: The owner's answer to `Q-GEN-029` gives the increase to the player who destroyed the carrier: "C gets the 50% increase". §8.8 now states: "Only the destroyer pays the increase, not its teammates". `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. No, only the destroyer. Effect: a destroyer avoids the increase by letting a teammate buy at the nonplayer market and pass the goods on by a deal.
+  2. Yes, every player who is a teammate of the destroyer at the moment of the declaration. Effect: the way around the increase is closed; a player pays for a raid that its teammate made.
+- Recommendation: Option 1. The owner's words give the increase to the player who destroyed the carrier.
+- Decision:
+
+### Q-GEN-059: Which materials have pockets, and how are pockets placed on a symmetric map?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-19` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-030`)
+- Rules: none yet
+- Parameters: `map.pocket.share_count`
+- GDD says: The owner's answer to `Q-GEN-030`: "2 , but there are also balanced random pockets fully underground that can be found with tunnel exploration". §15.5 now states: a pocket is a deposit of stone, of metal ore or of time crystal that lies fully underground; the map generator places the pockets at random and gives every player's share the same number of pockets of each material at each level; on a symmetric map the pockets of every share lie at the same places of the share. The number of pockets is open (§21). `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Stone, metal ore and time crystal; on a symmetric map the pockets of every share lie at the same places of the share, and on a balanced map at random places with the same numbers. Effect: digging tunnels can find any of the three; on a symmetric map a player who finds its own pocket knows where each enemy's lies.
+  2. Stone and metal ore only. Effect: every time crystal lies under an outcropping that all players see, so no player gains crystals that the others could not have known of.
+  3. As option 1, and on a symmetric map each share has its pockets at random places of its own. Effect: finding a pocket tells nothing about the enemy's; the map is then symmetric in everything but its pockets.
+- Recommendation: Option 1. The owner's "2" speaks of all three materials, and a symmetric map is defined by equal shares (§3.2).
+- Decision:
+
+### Q-GEN-060: Which cooperation levels exist?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-20` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-031`)
+- Rules: none yet
+- GDD says: The owner's answer to `Q-GEN-031`: "Selectable by player what level of cooperation. It's risky because they can defect from alliance and have mixed bases at war". The answer does not name the levels. §5.8, Teams and cooperation, now states three: war, alliance and shared ground; the level in force between two players is the lower of the two levels that they chose toward each other. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. War, alliance, shared ground. Alliance gives shared sight, no harm to each other, passing and winning together; shared ground adds building in each other's zone. Effect: two decisions for a pair of players, to ally and to open their ground.
+  2. As option 1, with a level truce between war and alliance: the two cannot attack each other and share nothing. Effect: neighbours can agree peace without showing each other their bases.
+  3. As option 1, with a level above shared ground at which the two also draw on each other's storage. Effect: full sharing; a defecting teammate can first spend the other's resources.
+- Recommendation: Option 1. The question was about building in a teammate's zone; these are the fewest levels that answer it.
+- Decision:
+
+### Q-GEN-061: Does a lowering of the cooperation level come into force at once?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-21` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-031`)
+- Rules: none yet
+- GDD says: The owner's answer to `Q-GEN-031`: "It's risky because they can defect from alliance and have mixed bases at war". §5.8 now states: "A lowering comes into force at once, and both players see a notice of it"; a raise comes into force when the other player has chosen a level at least as high. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. At once, with a notice to both players. Effect: a player can attack a teammate without warning, with units that already stand inside the other's walls. This is the risk that the owner names.
+  2. After a notice time, for example 60 s, in which both see the notice and the level still holds. Effect: both players can move their units and close their gates before the war starts; a surprise is not possible.
+- Recommendation: Option 1.
+- Decision:
+
+### Q-GEN-062: How does a match end when alliances can be made during it?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-22` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-031`)
+- Rules: none yet
+- GDD says: §5.8 stated until 2026-12-10 that "the last player, or the last team with a player, not eliminated wins", with teams fixed at match setup. The owner's answers to `Q-GEN-031` and `Q-GEN-029` speak of players who defect and who ally during a match. §5.8, Victory, now states: the match ends when every player that is not eliminated is a teammate of every other player that is not eliminated, or when one player is left; a raise of the cooperation level is refused if it would leave no two players at war among the players that are not eliminated. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. The match ends when all players that are not eliminated are teammates of each other; a raise that would make them so is refused. Effect: an alliance can win together, but only after every player outside it is eliminated; players cannot end a match by all allying.
+  2. Only the teams of match setup can win together. Alliances made during the match give sight and passage, and the match ends only when the players that are not eliminated were one team at match setup or one player is left. Effect: every alliance made in play must end in a defection.
+  3. Match setup offers the match rule "fixed teams"; when it is on, no level changes during the match. Effect: a group can play with teams that cannot defect; with the rule off, option 1 holds.
+- Recommendation: Option 1. Option 3 can be added later without a change of option 1.
+- Decision:
+
+### Q-GEN-063: Which buildings can a teammate place on shared ground?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-23` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-031`)
+- Rules: none yet
+- GDD says: The owner's answer to `Q-GEN-031` speaks of "mixed bases". §5.8, Building in a teammate's zone, now states: with shared ground in force, each player can build in the other's zone every building type except a city center and a time tower; a building that stands in an enemy's zone after a defection keeps working and gives its owner no zone there. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Every building type except a city center and a time tower. Effect: each ring holds the city centers and time towers of one player, so the zone rules of §5.8 need no rule for two players' centers in one ring.
+  2. Every building type. Effect: a teammate can found a zone of its own inside the other's ring; after a defection the ring belongs to two players, and the rule of §5.8 for overlapping zones decides cell by cell.
+- Recommendation: Option 1.
+- Decision:
+
+### Q-GEN-064: What happens to the units inside the flooded levels of a tower, and does a gate under water work?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-24` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-038`)
+- Rules: none yet
+- GDD says: The owner's answer to `Q-GEN-038`: "No , walls and towers don't lose hp from water but each level of a tower below water is no longer counting toward housing for population. A tower can still fire if it's top is above water". The answer names walls and towers; §6.6 treats a gate as it treats a wall, and a time tower as an ordinary building. §4.4, Towers in water, now states: the units inside stay and take no damage from the water, and no unit enters while the tower holds as many soldiers and workers as its lowered room or more. §6.6: "A gate under water opens and closes as on dry ground". §7.6 gives a flooded unit 7 s without damage and then 10 hit points of damage per second. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. The units inside stay and take no damage; no further unit enters while the tower holds more than its lowered room. A gate under water loses no hit points and opens and closes as on dry ground. Effect: flooding a tower takes housing from its owner, which stops recruiting above the new cap, and it kills nobody inside.
+  2. The units in the levels below water are flooded units (§7.6): after 7 s they lose 10 hit points per second until they leave the tower. A gate under water does not move. Effect: flooding becomes a weapon against the garrison of a low tower and against a gate.
+  3. As option 1, and a gate is an ordinary building in this rule: water that covers it completely takes 50% of its hit points and stops it. Effect: a ring of walls can be opened by flooding its gate.
+- Recommendation: Option 1. The owner names one effect of water on a tower, the loss of housing.
+- Decision:
+
+### Q-GEN-065: Which shapes can a charge have?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-25` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F1-004`)
+- Rules: none yet
+- Parameters: `spy.charge.side_max`, `spy.explosive.volume`
+- GDD says: The owner's answer to `Q-F1-004`: "There is no rounding. There is only precise shapes available. Like a 3x3x7 column shaped charge for example". §12.4, Charge shapes, now states: a charge is a box of whole cubes whose three sides the player chooses from 1 to 7 (provisional limit); it uses as many blast cubes as the box holds and destroys exactly those cubes. A spy has 343 blast cubes. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Every box whose three sides are whole numbers from 1 to 7. Effect: 343 shapes; a spy can clear a column under one wall cell (1 × 1 × 7, 7 blast cubes) or a flat layer under a tower (4 × 4 × 1, 16 blast cubes); no charge reaches farther than the largest charge before the change.
+  2. Every box of whole numbers with no limit of a side, up to 343 cubes. Effect: a line 1 cell wide, 1 level high and 343 cells long is one charge; one spy can open the ground under a whole wall at once.
+  3. A fixed list of shapes that the interface offers, for example cubes of side 1 to 7 and columns 1 × 1 and 3 × 3 of every height. Effect: fewer choices to learn; a shape that is not on the list cannot be used.
+- Recommendation: Option 1. It is "precise shapes" with the reach of the largest charge before the change.
+- Decision:
+
+### Q-GEN-066: Where does the soil of a regular blast under ground land, and is the regular blast a research item?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-26` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F1-004`)
+- Rules: none yet
+- GDD says: The owner's note on `Q-F1-004`: "I want to add two types of tech. First regular blasts which blow the soil out to land above ground on the surrounding tiles ." §12.4, Regular blast, now states: the material lands as soil above ground, on the surface of the cells around the footprint of the box, one cube on each cell of the ring next to the footprint, then on the next ring outward; "The regular blast needs no research". Before the change every spy could set charges without research. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Always on the surface above, around the footprint of the box; the regular blast needs no research. Effect: every blast, also one deep under ground, leaves a ring of soil on the surface that shows where it was; soil that lands beside an ordinary building can cover it (§6.3).
+  2. On the surface when the box reaches the surface; otherwise in the open space next to the box. Effect: a blast in a tunnel fills the tunnel beside it with soil and shows nothing on the surface.
+  3. As option 1, and the regular blast is a research item that a player must research before its spies set charges. Effect: spies have no explosive use until the item is researched.
+- Recommendation: Option 1. The owner's words are "land above ground on the surrounding tiles". They call both kinds "tech"; the regular blast is the ability that every spy had, so only the warp explosion is written as a new research item.
+- Decision:
+
+### Q-GEN-067: What arrives at the target of a warp explosion, and what can stand there?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-27` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F1-004`)
+- Rules: none yet
+- Parameters: `spy.warp.crystal_cost`
+- GDD says: The owner's note on `Q-F1-004`: "warp explosions which cost a time crystal and allow you to warp the entire selected blast area of soil to any position within your ZOC". §12.4, Warp explosion, now states: it is the fourth researched spy ability; it costs 1 time crystal; every cube of the box arrives as soil on a footprint of the same width and depth in the player's zone of control; if the target footprint does not lie wholly in the zone or holds a structure, the charge explodes as a regular blast and the crystal is not spent. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Every cube arrives as soil; the target footprint must lie in the player's zone and hold no structure; units at the target stand on the new surface. Effect: a warp explosion brings a hill of soil into the player's own base in one moment, for a ramp or a dam, and it leaves no pile at the blast. It does not bring stone, ore or crystal home.
+  2. Each cube arrives as its own material. Effect: one crystal moves up to 343 cubes of ore or of time crystal into the player's base without mining, which is worth far more than the crystal.
+  3. As option 1, and the target may hold structures and units: the soil lands on them. Effect: a player can bury its own ordinary buildings, and units in its zone, an enemy's included, under up to 7 levels of soil.
+- Recommendation: Option 1. The owner's words are "the entire selected blast area of soil".
+- Decision:
+
+### Q-GEN-068: Does a trade carrier that is destroyed by water or by collapsing ground give the right to a trade embargo?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (item `Q-GEN-029`, point 6 under "Still unclear" of `docs/decisions/2026-12-10-gdd-change-proposal.md`)
+- Rules: none yet
+- GDD says: The owner's answer to `Q-GEN-029` speaks of a player who "destroys" a caravan. §8.8, Trade embargo, now states: the destroyer of a carrier is the player whose attack, charge or mutant dealt the damage that destroyed it, and "A carrier that no player's attack, charge or mutant destroyed, for example one that drowned or fell with collapsing ground, gives no right". A player can let water into the route of a carrier by a sluice (§7.8) and can dig away the ground under it (§6.5). `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. Nobody is the destroyer, and no right arises. Effect: a player can destroy carriers by flooding their route or by digging under it without an embargo; the raided player loses its load and gets no discount.
+  2. The destroyer is the player who opened the sluice or dug the ground. Effect: such a raid costs the same as an attack. The game then has to record which player caused each flood and each collapse, which no other rule needs.
+- Recommendation: Option 1. No other rule of the game records who caused a flood or a collapse.
+- Decision:
+
+### Q-GEN-069: Is a time tower damaged by water that covers it completely?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (item `Q-GEN-038`, point 2 under "Still unclear" of `docs/decisions/2026-12-10-gdd-change-proposal.md`)
+- Rules: none yet
+- Parameters: `building.flood.damage_percent`
+- GDD says: The owner's answer to `Q-GEN-038`: "walls and towers don't lose hp from water but each level of a tower below water is no longer counting toward housing for population. A tower can still fire if it's top is above water". The answer speaks of housing and firing, which a time tower does not have, and §16 lists the time tower as a building type of its own. §6.6 now states: "In this rule a time tower is an ordinary building", so water that covers it completely takes 50% of its maximum hit points once per flooding (provisional) and stops it working. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. A time tower is an ordinary building in this rule. Effect: an enemy who floods a time tower completely halves its hit points and stops it working until it is drained and repaired; a second flooding destroys it, and its crystals then lie in its ruins.
+  2. A time tower is a tower in this rule and loses no hit points from water. Effect: a time tower cannot be shut down or destroyed by flooding.
+- Recommendation: Option 1. The answer names the towers of §4, which house population and fire.
 - Decision:
 
 ## F1-numbers-time-jobs.md
 
-`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer state the decided rule; task `PP1-22` corrects them.
 
 ### Q-F1-001: When two players give commands in the same tick, whose command is applied first?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-01a
 - Rules: F-TICK.008
 - GDD says: §19.4: "The server applies each command at the start of its tick, in a fixed order by player and arrival, so simultaneous commands resolve the same way on replay." A tick lasts 0.05 s at the provisional 20 ticks per second. The GDD does not say which player comes first. The order matters only when two commands of one tick want the same thing: two players order a building onto the same free cell, or both buy the last units of a resource at the nonplayer market at the old price (§8.8). The command applied first succeeds or gets the better price. Simultaneous rewind requests are not affected: §15.4 resolves them by length and then at random.
@@ -564,11 +950,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. The first player changes with every tick: in tick n the player whose number is the remainder of n divided by the count of players comes first, and the others follow in ascending number. Effect: over a match each player wins the same share of such ties. No player can choose the tick in which a command arrives to within 0.05 s, so no player can use the order.
   3. The first player is drawn at random in every tick. Effect: over a long match each player wins the same share of such ties, as in option 2. Every tick uses one random number, and the order of a tie cannot be told from the tick number.
 - Recommendation: Option 2. It is a fixed order by player and arrival, as §19.4 requires, it favours no player, and it needs no random number.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. The first player changes with every tick. F-TICK.008 stays; §19.4 states the order. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F1-002: How often do water flow and terrain settling update until the measurement fixes the interval?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-01a
 - Rules: F-TICK.027, F-TICK.028, F-TICK.035
 - Parameters: `sim.slow_update.interval`
@@ -578,11 +964,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. Every 4 ticks, 5 updates per second. Effect: water moves in steps of 0.2 s. A player who watches a flooding tunnel can see the steps when the camera is close; the speed of the water in game time is the same. The water rules cost a quarter.
   3. Every 10 ticks, 2 updates per second. Effect: water moves in steps of 0.5 s, which every player sees as steps. The water rules cost a tenth.
 - Recommendation: Option 2, as the provisional value until `PP2-01` has measured. It leaves the most room for large maps among the options whose steps a player hardly sees. The file states the schedule by the parameter, so the measured value changes no rule. The entry keeps `value_missing` until the owner answers or the measurement is recorded. Every test parameter file holds 4 ticks unless its case states another value (`F1-numbers-time-jobs.md`, section 9, introduction); every case that builds a program uses such a file, except the first start of case 79 and case 62, and cases 90 to 92 state another value. The cases and the script `spec/calc/F1.py` (`TEST_INTERVAL`) keep this number when the entry receives another value.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. Every 4 ticks, 5 updates per second (provisional, `sim.slow_update.interval`). §19.4, §21 and §23 state the value. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F1-003: How many soil slides does one tick process until the measurement fixes the number?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-01a
 - Rules: F-TICK.029, F-TICK.035
 - Parameters: `soil.slide.tick_count_max`
@@ -592,11 +978,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. 1,000 slides in every tick. Effect: 20,000 cubes per second; the same collapse comes to rest in half the time, and one tick can cost twice as much computing time.
   3. 500 slides, and only in the ticks in which terrain settling updates (`Q-F1-002`). Effect: with an interval of 4 ticks, 2,500 cubes per second; a large collapse is seen sliding for several seconds.
 - Recommendation: Option 1, as the provisional value until `PP2-01` has measured. It is the lower end of the range the owner suggested, so it is the safer value for the time of a tick, and it keeps "per tick" as §19.4 writes it. The entry keeps `value_missing` until the owner answers or the measurement is recorded. Every test parameter file holds 500 soil slides per tick unless its case states another value (`F1-numbers-time-jobs.md`, section 9, introduction); every case that builds a program uses such a file, except the first start of case 79 and case 62, and case 90 states another value. The cases and the script `spec/calc/F1.py` (`TEST_LIMIT`) keep this number when the entry receives another value. The reading of option 3 changes F-TICK.029 and cases 59 to 61.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 3, which was not the recommended option. 500 slides (provisional, `soil.slide.tick_count_max`), and only in the ticks in which terrain settling updates. §19.4, §6.3, §21 and §23 are changed. F-TICK.029 of `F1-numbers-time-jobs.md`, which is written for option 1, is corrected by task `PP1-22`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F1-004: How large is the block that a charge destroys when its count of blast cubes is not the cube of a whole number?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-01d
 - Rules: F-FIX.017
 - GDD says: §12.4: "A charge of \(v\) blast cubes destroys a block \(\sqrt[3]{v}\) cells wide, \(\sqrt[3]{v}\) cells deep and \(\sqrt[3]{v}\) levels high, centred on the charge." "A spy's full 343 cubes clear a block 7 cells wide, 7 cells deep, and 7 levels high." "A charge of 1 cube clears one cube." The spy "divides it into charges of any size it chooses". A block is made of whole cubes. The GDD gives no result for a charge such as 100 blast cubes, whose cube root is 4.64. §19.4 requires a fixed-point routine for each such function; the review `docs/tasks/PP1-01b-review.md`, difference 2, found that the file had none for the cube root.
@@ -606,11 +992,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   3. The side of the block is the cube root rounded up. Effect: a charge of 2 cubes destroys 8 cubes, and one of 9 cubes destroys 27. A spy that divides its 343 cubes into 171 charges of 2 and one of 1 destroys 1,369 cubes, four times its volume of explosive.
   4. The interface offers only charges whose count is the cube of a whole number. Effect: the question does not arise in a match; a spy chooses among 1, 8, 27, 64, 125, 216 and 343 cubes.
 - Recommendation: Option 1. It is the only rounding with which the total that a spy destroys never exceeds its 343 blast cubes, which is the limit that §12.4 states. Option 4 can be added to it later in the interface without a change of the rule. F-FIX.017 states the whole cube root rounded down; the espionage file states the block.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words: no rounding, only precise shapes; and two kinds of explosion. A charge is a box of whole cubes and destroys exactly it; a regular blast throws the soil onto the surface around; a warp explosion costs 1 time crystal and moves the soil into the player's zone of control (§12.4, §12.2). F-FIX.017 of `F1-numbers-time-jobs.md` (the whole cube root) is withdrawn by task `PP1-22`. Follow-up questions `Q-GEN-065`, `Q-GEN-066`, `Q-GEN-067`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F1-005: Does a parallel job read the world as it was at the end of the previous tick, or as it is when its rule is evaluated in the present tick?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-01d
 - Rules: F-JOBS.003
 - GDD says: §19.4: "A job — for example the water flow of one map region — reads the state of the previous tick and writes only its own region. The results merge in a fixed order. The outcome is therefore the same with 1 thread or 16". A tick lasts 0.05 s at the provisional 20 ticks per second. A tick has twelve steps (F-TICK.009); the water rules are evaluated in the seventh, after commands, movement, work, combat and terrain. The GDD does not say whether "the state of the previous tick" means the state before the whole tick or the state before the jobs start. The review `docs/tasks/PP1-01b-review.md`, difference 19, found that version 1 of the file had taken the second reading as a choice of the specification.
@@ -618,15 +1004,15 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A job reads the state as it was at the end of the previous tick. Effect: a parallel rule does not see what the earlier steps of the same tick did. Water starts to flow into a cell one tick, 0.05 s, later than in option 2 after a worker has dug it open. The server keeps a second copy of every value that a parallel rule reads, which costs memory and computing time on large maps. A rule that is not parallel reads the present state, so two rules of one step can read two different worlds.
   2. A job reads the state as it is at the moment at which the jobs of its rule start, with what the earlier steps of the same tick changed. No job reads what another job of the same rule writes. Effect: water starts to flow into a cell in the tick in which a worker dug it open. No second copy of the world is kept. The outcome is the same for every thread count, as §19.4 requires.
 - Recommendation: Option 2. It keeps what the sentence of §19.4 is there to secure: no job reads a value that another job is writing, so the result does not depend on the thread count. It needs no second copy of the world, and every rule of a tick reads the same world. The difference to option 1 is at most one tick, 0.05 s. If the owner chooses option 2, the sentence of §19.4 is changed to "reads the state as it is when the jobs start" by the change procedure; until then F-JOBS.003 carries the mark of this question.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. A job reads the state as it is at the moment at which the jobs of its rule start. F-JOBS.003 stays; the sentence of §19.4 is changed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ## F2-state-snapshots.md
 
-`Q-F2-001` and `Q-F2-002` were recorded by task `PP1-02a`, and `Q-F2-003` and `Q-F2-004` by task `PP1-02d`. The file `F2-state-snapshots.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+`Q-F2-001` and `Q-F2-002` were recorded by task `PP1-02a`, and `Q-F2-003` and `Q-F2-004` by task `PP1-02d`. The file `F2-state-snapshots.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered `Q-F2-001` to `Q-F2-004` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F2-004` with option 2, so F-SNAP.022 no longer states the decided rule; task `PP1-22` corrects it. `Q-F2-005` is the follow-up question `FQ-28` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, recorded by task `PP1-21a`.
 
 ### Q-F2-001: Does the server keep the commands that a rewind discards, so that a match recording can show the match with its rewinds?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-02a
 - Rules: F-SNAP.017, F-SNAP.018, F-SNAP.019
 - GDD says: §19.5: "The server keeps every command the players gave, stamped with its tick, for the whole match." and, three sentences later: "Commands after \(t\) are discarded, because the players act again from the restored world." §19.4: "a match recording replays exactly". The two sentences of §19.5 do not say whether a discarded command is deleted or only no longer applied. A match recording is made from the commands that the server keeps. Example: a player loses a battle at minute 12 and rewinds 60 s. The commands of those 60 s, and the rewind request itself, are commands after \(t\).
@@ -634,11 +1020,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. A discarded command is deleted. Effect: a match recording holds only the commands of the time that was never rewound. A viewer of the recording sees a match without any rewind: the lost battle of the example and the rewind that undid it do not appear. The server holds less data.
   2. A discarded command is no longer applied, and the server keeps it in a separate list together with a record of each rewind (the tick in which it was carried out and the tick to which it went). Effect: a match recording can show the match as the players lived it, with every rewind and with what each rewind undid; the rule file of recordings decides what a viewer is shown. The server holds a few more bytes for each discarded command. The match itself is the same as with option 1.
 - Recommendation: Option 2. It keeps both sentences of §19.5: every command is kept for the whole match, and no discarded command is applied again. Rewinds are the events that a viewer of a recording of this game most wants to see, and option 1 removes them from every recording for good. F-SNAP.013 removes the commands from the stored commands, F-SNAP.019 adds them to `snapshot.discarded_commands`, and F-SNAP.018 records each rewind in `snapshot.rewinds`. If the owner chooses option 1, the two state values, F-SNAP.018 and F-SNAP.019 are removed, F-SNAP.017 no longer names the two values, and F-SNAP.013 stays as it is.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. The server keeps discarded commands in a separate list with a record of each rewind. The rules stay; §19.5 states it. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F2-002: After one player's rewind, can another player rewind further back than 10 minutes before the latest moment that the match had reached?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-02a
 - Rules: F-SNAP.007
 - Parameters: `snapshot.keep.window_time`
@@ -647,11 +1033,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The server keeps the snapshots of the last 10 minutes before the latest game time that the match reached, as §19.5 writes. A request that would go back further than the oldest kept snapshot cannot be made. Effect: in the example, player B can rewind at most 2 minutes, to minute 20, although it has allowance and crystals for 5. The player who rewinds first takes away part of what the others can still rewind, until the match has moved forward again.
   2. The server keeps the snapshots of 10 minutes for each player of the match: 20 minutes in a match of 2 players, 80 minutes in a match of 8. Effect: every request within the requester's allowance and crystals can be made at any moment, as §15.4 states; in the example, player B rewinds its 5 minutes. All players together cannot rewind further than this, because their allowances add up to exactly this time. The server holds up to 8 times as many snapshots; each snapshot stores only what changed, and task `PP2-03` measures the memory.
 - Recommendation: Option 2. §15.4 names the allowance, the crystals and the time tower as the only limits of a request, and it names the rewind as the one answer to an enemy's rewind; with option 1 that answer fails exactly when a player needs it. F-SNAP.007 keeps the snapshots of `snapshot.keep.window_time` multiplied by the count of players. One rewind still goes back at most 10 minutes (F-SNAP.010). If the owner chooses option 1, F-SNAP.007 loses the count of players, and the rule file of rewind requests states the shorter limit.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. The server keeps the snapshots of 10 minutes for each player of the match. F-SNAP.007 stays; §19.5 and §23 state it. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F2-003: Is a command that a player gave before the player saw a rewind carried out in the restored world?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-02d (difference 8 of `docs/tasks/PP1-02b-review.md`, difference 13 of `docs/tasks/PP1-02c-review.md`)
 - Rules: F-SNAP.021, N-SERVER.010
 - GDD says: §19.5: "Commands after \(t\) are discarded, because the players act again from the restored world." §15.4: "the world stops only for the short time the server needs to restore it, at most about 0.5 s (§19.5), and every player sees a notice of the rewind and of who made it". The GDD speaks of the commands that the server had stored. It does not speak of a command that is on its way when the rewind is carried out: a command that reached the server during the last tick before the rewind (0.05 s), a command that reaches it during the at most 0.5 s of the rewind, and a command that a client sent before it learned of the rewind. The player gave each of them while looking at the world that the rewind removed. Example: at minute 30 a player orders its soldiers to attack a tower; in the same tick an enemy's rewind of 8 minutes is carried out. At minute 22 the soldiers stand in the player's own city, and the tower does not exist yet; the place of its identifier can belong to another thing that is created after the rewind.
@@ -659,11 +1045,11 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. Such a command is not carried out. The server rejects every command of a client that waited during the tick of the rewind or reached the server during the rewind. `N1-protocol-server-bridge.md` states how the server recognises a command that a client sent before it learned of the rewind, and rejects it too. Effect: after a rewind every player starts from the restored world with the orders that the units had at that moment; an order of the last moments before the rewind has to be given again. No command acts on a thing that the player did not mean.
   2. Such a command is carried out in the restored world, in the first tick after the rewind. Effect: in the example the soldiers of minute 22 receive an attack order whose target does not exist, or the order goes to another thing that received the identifier after the rewind. The player sees units act on an order that it gave for another situation, up to 10 minutes of game time later. No order is lost.
 - Recommendation: Option 1. It is what the reason of §19.5 states: the players act again from the restored world. Version 1 of `F2-state-snapshots.md` was written for option 2 without a question. F-SNAP.021 rejects the waiting commands of clients after a rewind that was carried out. If the owner chooses option 2, part (a) of F-SNAP.021 receives these commands as part (b) does, and the rule file `N1-protocol-server-bridge.md` rejects no command for a rewind.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. Such a command is not carried out. The rules stay; §19.5 states it. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F2-004: After a rewind, do the players see and hear again the events of the game time that the server replays?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-02d (difference 11 of `docs/tasks/PP1-02b-review.md`, difference 15 of `docs/tasks/PP1-02c-review.md`)
 - Rules: F-SNAP.022
 - GDD says: §19.5: "To rewind to tick \(t\), the server restores the last snapshot at or before \(t\) and replays the recorded commands up to \(t\)" and "A rewind replays at most 10 s of game time, at most 0.5 s at the required speed". §15.4: "every player sees a notice of the rewind and of who made it". §15.2: "Every player must see the same restored world." The replay computes up to 10 s of game time a second time, and the rules of that time report their events a second time: a unit died, a tower fell, an attack alert. The GDD does not say whether these reports reach the players. Example: a rewind goes to a moment 7 s after a snapshot; in those 7 s a tower of the player fell and three units died.
@@ -671,15 +1057,29 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The events of the replayed ticks are not shown: no view receives them. Events between the systems of the simulation are reported in a replayed tick as in every other tick, because the world would otherwise not be the world that the tick had. Effect: at the moment of a rewind a player sees the notice of the rewind and the restored world, and nothing else. In the example no sound and no message of the fallen tower appears.
   2. The events of the replayed ticks are shown again. Effect: at the moment of a rewind every player hears and sees, within at most 0.5 s, all sounds and messages of up to 10 s of game time that already happened before. In the example the alert of the fallen tower and three death sounds play at once, for things that happened before the moment to which the world returned.
 - Recommendation: Option 1. §15.4 names the notice of the rewind as what a player sees, and the replay is a means of the server (§15.6) and no part of the match. F-SNAP.022 is written for it. If the owner chooses option 2, F-SNAP.022 reports the events to the view in a replayed tick as in every other tick.
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2, which was not the recommended option, with the owner's notes here and under `Q-A1-001`: the events of the replayed ticks are shown again, and the replay is displayed to the players at the speed of play before their control starts again (§15.4 "shown replay", §19.4, §19.5). F-SNAP.022 of `F2-state-snapshots.md`, which is written for option 1, is corrected by task `PP1-22`. Follow-up question `Q-F2-005`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
+
+### Q-F2-005: How long is the shown replay after a rewind?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-28` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F2-004`)
+- Rules: F-SNAP.022, F-SNAP.009
+- Parameters: `snapshot.save.interval`
+- GDD says: The owner's note on `Q-F2-004`: "you rewind farther back that the time requested then replay ten seconds of the last to get up to the point the person rewound to then play starts again from there", and under `Q-A1-001`: "it can just display the ten seconds to the players before their control starts again". §15.4 now states: the server restores the last snapshot before the moment to which the rewind goes and shows every player the game time from that snapshot up to that moment, at most 10 s, at the speed of play. A snapshot is saved every 10 s (§19.5). `GDD.md` is written for option 1 and marks the rule with this question; F-SNAP.022 of `F2-state-snapshots.md` is corrected by task `PP1-22`.
+- Options:
+  1. As long as the game time between the restored snapshot and the moment of the rewind: from 0 s to just under 10 s, by where the snapshot lies. Effect: after some rewinds play starts again at once, after others the players watch up to 10 s; on average 5 s. The server computes nothing that it does not need.
+  2. Always the last 10 s before the moment of the rewind. The server restores an earlier snapshot where needed, computes forward without showing, and shows 10 s. Effect: every rewind has the same lead-in of 10 s, also a rewind of 5 s, so all players wait 10 s of real time at each rewind. Near the start of a match the lead-in is shorter.
+  3. A fixed shorter time, for example the last 3 s. Effect: a short lead-in that is the same for every rewind; a snapshot interval of 10 s does not fit it, so the server computes up to 7 s without showing.
+- Recommendation: Option 1. It is the reading of "replay ten seconds of the last to get up to the point the person rewound to", in which the ten seconds are the most that a snapshot interval allows.
 - Decision:
 
 ## A1-automated-build.md
 
-The question of this group was raised by the corrections of `spec/A1-automated-build.md` in task `PP1-03d`. The rules that it names are written for the recommended option.
+The question of this group was raised by the corrections of `spec/A1-automated-build.md` in task `PP1-03d`. The rules that it names are written for the recommended option. The owner answered `Q-A1-001` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`). `Q-A1-002` is the follow-up question `FQ-29` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, recorded by task `PP1-21a`; the rules of the file are written for its recommended option.
 
 ### Q-A1-001: On which computer and with which match does the automated build measure that the server steps the simulation at least 20 times faster than real time?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-03d (difference 24 of `docs/tasks/PP1-03b-review.md`, difference 34 of `docs/tasks/PP1-03c-review.md`)
 - Rules: A-CI.030, A-CI.042
 - Parameters: `sim.server.speed_factor`
@@ -689,15 +1089,28 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. The automated build measures the speed on its Linux machine with a recorded match of its own, on the largest map and with the largest count of players that match setup allows. Effect: every change that makes the largest match slower than the requirement on that machine fails the automated build before it reaches a player, so that a rewind stops the world for at most 0.5 s on a server computer that is as fast as that machine. A player who runs a local match on a slower computer can wait longer than 0.5 s. While the largest map is open (§21), the match uses the largest map that the specification allows at that time.
   3. The requirement holds on the low-performance computer that §21 names, and the owner names that computer. The automated build measures on its Linux machine against a speed that is higher by the measured ratio of the two computers. Effect: a rewind stops the world for at most 0.5 s also in a local match on the low-performance computer. The largest map and the population become smaller than with option 2, because both are set by measured server speed (§3.2, §21). The ratio is measured once per computer and again when the machine of the automated build changes.
 - Recommendation: Option 2. It tests the requirement in the match that costs the most time, and it needs no computer that the automated build does not have. A-CI.030 and A-CI.042 are written for it: the speed match names the largest width, height and count of players, and the check states the speed for the Linux machine of the automated build and for no other machine. If the owner chooses option 1, A-CI.042 names the build match. If the owner chooses option 3, A-CI.030 divides the allowed real time by a parameter that holds the ratio.
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other: "2." followed by a text on the replay after a rewind. The "2." is read as option 2, the recommended option, so A-CI.030 and A-CI.042 stay; the text is applied to `Q-F2-004`. The doubt about this reading, and whether the requirement of 20 times real time stays now that a rewind no longer needs it, is the follow-up question `Q-A1-002`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
+
+### Q-A1-002: Does the server still have to compute 20 times faster than real time, now that a rewind shows its replay at the speed of play?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-29` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-A1-001`)
+- Rules: A-CI.030, A-CI.042
+- Parameters: `sim.server.speed_factor`
+- GDD says: The owner's answer to `Q-A1-001`: "2. But It doesn't have to replay those ten seconds over 0.5s , it can just display the ten seconds to the players before their control starts again." The "2." is read as option 2 of `Q-A1-001`; it may have been meant for `Q-F2-004` alone. Both readings leave the rules of the automated build as they are written, so the doubt concerns only the requirement itself. §19.4 gave the replay of a rewind within 0.5 s as the reason for the requirement and now states: "A rewind does not need this speed, because its replay is shown at the speed of play (§19.5). The requirement stays as the measure by which the largest map and the population are set". §23 keeps the row "Server speed requirement | 20 times real time, with no rendering". `GDD.md` and `A1-automated-build.md` are written for option 1.
+- Options:
+  1. The requirement stays, measured as option 2 of `Q-A1-001` states. Effect: the largest map and the population are limited to what the server computes 20 times faster than real time. A match between computer players of 2 hours of game time is computed in at most 6 minutes, which the balance matches of `PLAN.md` use.
+  2. The requirement is lowered to the speed that play needs, for example 2 times real time. Effect: larger maps and more units are possible on the same computer; balance matches between computer players take up to ten times as long to compute; a server that falls behind has less reserve to catch up.
+- Recommendation: Option 1, until the measurements of `PP2` show what the requirement costs in map size. The owner's words say that the replay "doesn't have to" take 0.5 s; they do not remove the requirement.
 - Decision:
 
 ## F3-parameters-match-setup.md
 
-`Q-F3-001` to `Q-F3-009` were recorded by task `PP1-04a`, and `Q-F3-010` to `Q-F3-014` by task `PP1-04d` from the reviews `docs/tasks/PP1-04b-review.md` and `docs/tasks/PP1-04c-review.md`. The file `F3-parameters-match-setup.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+`Q-F3-001` to `Q-F3-009` were recorded by task `PP1-04a`, and `Q-F3-010` to `Q-F3-014` by task `PP1-04d` from the reviews `docs/tasks/PP1-04b-review.md` and `docs/tasks/PP1-04c-review.md`. The file `F3-parameters-match-setup.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered `Q-F3-001` to `Q-F3-014` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`). The answers to `Q-F3-004`, `Q-F3-006`, `Q-F3-007`, `Q-F3-008`, `Q-F3-009` and `Q-F3-011` differ from the option for which the file is written, and the notes on `Q-F3-012` and `Q-F3-013` add rules; task `PP1-22` corrects the file. `Q-F3-015` to `Q-F3-019` are the follow-up questions `FQ-30` to `FQ-34` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, and `Q-F3-020` and `Q-F3-021` are two further points that the proposal decided by a recommended reading without a follow-up question; task `PP1-21a` recorded them. `GDD.md` is written for the recommended option of each; the rule file is written for them only after the correction of task `PP1-22`.
 
 ### Q-F3-001: How many cells can the longer side of a map have until the server speed has been measured?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.005
 - GDD says: §3.2: "The smallest map is 128 cells on each side (provisional). The largest size is open (§21): it is set by measured server speed and memory, since the server simulates every cube." §23 has the row "Largest map" with the value "—" and the status "open". `spec/params.toml` holds the entry `map.size.side_max` without a value. Match setup needs an upper limit: without one a setup can name a map that no server can hold, and the speed check of the automated build (A-CI.042) reads the largest width and height that this file allows. The measurement that §21 names can be made only when the simulation of terrain and water exists.
@@ -706,11 +1119,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. 512 cells on each side until the measurement. Effect: the largest map is sixteen times the area of the smallest. A unit crosses it in 256 s. Matches of 8 players have 32,768 cells for each player, twice the area that each of 2 players has on the smallest map. The server holds 512 × 512 × 15 cubes, which are 3,932,160.
   3. 1024 cells on each side until the measurement. Effect: a unit crosses the map in 512 s, more than 8 minutes. The server holds 15,728,640 cubes; whether it computes a tick of such a map in time is not known.
 - Recommendation: Option 2, as a provisional value that the measurement of §21 replaces. It gives 8 players room, and it is the middle of the three loads. Until the owner decides, `map.size.side_max` has no value, F-SETUP.005 cites the entry, and the tests of `F3-parameters-match-setup.md` use a test parameter file with 256 cells, a number that states nothing about the game. If the owner chooses an option, one commit gives the entry and the row of §23 that value with the status "provisional".
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. 512 cells on each side until the measurement (provisional, `map.size.side_max`). §3.2, §21 and §23 state the value. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-002: Which divisions of the players into teams does match setup allow?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.004
 - GDD says: §5.8: "A match has 2 to 8 players. Match setup can put players in teams. An enemy of a player is every player who is not on its team; a teammate is not an enemy." and "Teammates ... win together." The GDD does not say how many teams a match has, whether teams have equal counts of players, or whether all players can be in one team. In a match in which all players are teammates, no player has an enemy, and no player can be eliminated by another.
@@ -719,11 +1132,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. Only divisions in which every team has the same count of players. Effect: 2 against 2, 4 against 4, 2 against 2 against 2 and every player alone are possible; 3 against 1 and every match of 3, 5 or 7 players with teams are not.
   3. Every division, also all players in one team. Effect: as option 1, and a group can play one match together against no enemy; such a match ends only when the players surrender or leave.
 - Recommendation: Option 1. It allows every match that has two sides and refuses only the match that nobody can win. F-SETUP.004 is written for it. If the owner chooses option 2, part (e) of F-SETUP.004 also rejects teams of unequal counts; with option 3, part (e) is removed.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. Every division with at least two teams (§5.8, Teams and cooperation). Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-003: Can a match in which a person plays use changed numbers?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-PARAM.008, N-BRIDGE.006
 - GDD says: §23: "Status: **settled** means decided by design; **provisional** means decided but expected to change in playtesting; **open** means no value yet (§21)." The GDD does not say how a value is tried in playtesting. `PLAN.md` plans balance matches between computer players that compare values. F-PARAM.005 lets a setup carry a changed set: other values of provisional numbers that hold for one match. The setup screen that the GDD describes (§5.8) offers the count of players, the teams, the map, the match speed and the victory condition, and no changed numbers.
@@ -731,11 +1144,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. No. A match with at least one human player uses the numbers of the game as they are; only matches between computer players can use a changed set. Effect: every match that a person plays follows the same numbers. A player never meets a tower that costs half as much because of a setting that someone else chose. To try a number with people, the owner has a build made with the changed parameter file.
   2. Yes, in every match. Effect: a setup tool, or a later setup screen, can start a match with changed provisional numbers for people. Players of such a match play by other numbers than the GDD states, and each such match has to tell its players so.
 - Recommendation: Option 1. The GDD names no setting of this kind for players, and a second set of numbers in matches of people makes results hard to compare. F-PARAM.008 is written for it. If the owner chooses option 2, F-PARAM.008 is withdrawn, and `V7-menus-setup-screen.md` states how the players of a match are told of the changed numbers.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. A match with at least one human player uses the numbers of the game as they are (§23, first paragraph). Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-004: Which timers and rates does the match speed scale?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.018, F-SETUP.020
 - GDD says: §5.8: "Match setup offers a match speed that scales every economic and construction timer together: farm fertility rates, tree growth, digging, mining, building, and production times. The default speed uses the timings in this document, which suit matches of 1.5 to 3 hours. Faster speeds divide those timers by a fixed factor. ... Combat, movement, and crystal costs are the same at every speed." The sentence says "every economic and construction timer" and then names six. The GDD has further durations that are neither named there nor combat, movement or a crystal cost: the research of an item, the building of a glider, forging and the merging and splitting in the field that take a multiple of a production time, healing, the repairing of a wall (§23, "Wall repair time": 2× the time to breach it, for one worker), the recycling of a structure (§8.7), the time between two timber bonuses of a permaculture farm, the yield of a farm, the drying of mud, the closing of a gate, the elimination countdown, the times of the market, the waiting times of a worker, and the conversion by a spy. A program has to know for each whether the speed factor divides it.
@@ -744,11 +1157,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. The six named kinds and every other duration of producing, building and growing: research, glider building, forging with the merging and splitting that take a multiple of a production time, the repairing of a structure by workers, the recycling of a structure, the timber bonus of a permaculture farm and the yield of a farm. Not scaled: mud, water, gates, the elimination countdown, the market, the waiting times of a worker, time worms, healing and the conversion by a spy. Effect: at a faster speed the whole economy, research included, runs faster in the same proportion, and a match keeps its order of events in less time. At the speed 2.5× a wall is built and repaired in 40% of the time. What an army does in the field takes the same time at every speed; a wounded unit heals in the same time at every speed, although its healing time is 90% of a production time that is scaled.
   3. As option 2, and also the elimination countdown, the drying of mud and the times of the market. Effect: a player who has lost every city center has 2 minutes in place of 5 at the speed 2.5× to build a new one.
 - Recommendation: Option 2. It is the reading of "every economic and construction timer", and it keeps research in step with the economy that pays for it. F-SETUP.018 and F-SETUP.020 are written for it. Healing is not scaled, because §5.8 keeps combat the same at every speed and healing decides how long a fight lasts. Repairing and recycling are scaled, because both are work of workers on structures, which §5.8 calls construction, and a wall that is built in 40% of the time and repaired in 100% would change what a breach is worth. The rule files of the single systems cite F-SETUP.019 or F-SETUP.021 for the durations and rates that are scaled. Task `PP1-04d` added repairing, recycling and the sentence on the healing time to this question (differences 11 and 12 of `docs/tasks/PP1-04b-review.md`).
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 3, which was not the recommended option. The match speed also scales the elimination countdown, the drying of mud and the times of the market (§5.8, Match speed). F-SETUP.018 of `F3-parameters-match-setup.md`, which is written for option 2, is corrected by task `PP1-22`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-005: Is the pause limited in a match with exactly one human player?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.024, F-SETUP.026, F-SETUP.029
 - GDD says: §5.8: "In a match with more than one human player, each player may pause the match 3 times, for up to 60 s each (provisional), and any player can resume it." The sentence states the limits for a match with more than one human player. It does not say whether a person who plays alone against computer players can pause, how often, and for how long.
@@ -757,11 +1170,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. The same limits hold in every match: 3 pauses of up to 60 s. Effect: a person who plays alone and is called away for 10 minutes finds the match running, and can have lost it.
   3. One human player cannot pause at all. Effect: a match against the computer runs without a stop from its start to its end, up to 3 hours.
 - Recommendation: Option 1. The limits protect other people from waiting, and in such a match there is no other person. F-SETUP.024, F-SETUP.026 and F-SETUP.029 are written for it: with exactly one human player the count of pauses is not limited and not counted, and no pause ends by time. A match without a human player cannot be paused.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. One human player pauses as often and as long as the player likes (§5.8, Pauses). Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-006: Can a player pause while the match is paused, or directly after a pause has ended?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.024
 - GDD says: §5.8: "each player may pause the match 3 times, for up to 60 s each (provisional), and any player can resume it." The GDD does not say what a pause command does while the match is paused, and it states no time that has to pass between two pauses. With 8 human players and 3 pauses of 60 s each, pauses that follow each other directly stop a match for 24 minutes.
@@ -770,11 +1183,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. A pause command during a pause starts a new 60 s when the running pause ends, and uses one of the player's pauses. Effect: pauses can be queued, and the match stays stopped without a break.
   3. As option 1, and after a pause has ended no player can pause for a fixed time, such as 60 s. Effect: every pause is followed by at least that time of play. A player who needs a second minute cannot have it.
 - Recommendation: Option 1. It needs no further number, and the count of 3 pauses for each player already limits the total. F-SETUP.024 is written for it. If the owner chooses option 3, the time is a new number of §23.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2, which was not the recommended option. A pause ordered during a pause is queued, uses one of the player's pauses and starts when the running pause ends (§5.8, Pause queue). F-SETUP.024, F-SETUP.026 and F-SETUP.029, which are written for option 1, are corrected by task `PP1-22`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-007: Can a player give orders while the match is paused?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.030
 - GDD says: §5.8 states who can pause and resume. It does not say what a player can do during a pause. §15.8: "The match clock does not run while the match is paused (§5.8)." During a pause the world stands still. If the server accepted commands in that time, they would all be carried out in the first tick after the pause.
@@ -783,11 +1196,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. Yes. Every command given during a pause is carried out in the first tick after it. Effect: a player can plan a whole attack during a pause, and the player who pauses chooses the moment at which all players get this time.
   3. Only in a match with exactly one human player. Effect: a person who plays against the computer can stop the match to think and to give orders, as in many strategy games for one player; in a match of several people option 1 holds.
 - Recommendation: Option 1. It is the same rule in every match, and it keeps the pause what §5.8 treats it as: a stop that any player can end. F-SETUP.030 is written for it. If the owner chooses option 3, F-SETUP.030 holds only when the count of human players is above 1.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words: option 1, with option 2 as an option in the match rules. The server refuses every order during a pause; match setup offers the match rule "orders during a pause" (§5.8). F-SETUP.001 and F-SETUP.030 are corrected by task `PP1-22`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-008: What happens when a pause and a rewind are ordered at the same moment?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.027, F-SETUP.028
 - GDD says: §5.8 states the pause, §15.4 and §19.5 state the rewind. Neither says what happens when one player's pause and another player's rewind are carried out in the same tick, which lasts 0.05 s. `Q-GEN-037` (recommended option) keeps the count of used pauses outside the world that a rewind restores.
@@ -796,11 +1209,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. The rewind removes the pause: the match runs on from the restored moment, and the pause counts as used. Effect: the player who paused loses one of 3 pauses and gets no stop.
   3. The rewind removes the pause, and the pause does not count as used. Effect: as option 2, and the player keeps the pause. A count that a rewind lowers contradicts the recommended option of `Q-GEN-037`.
 - Recommendation: Option 1. Both players get what they ordered. F-SETUP.027 and F-SETUP.028 are written for it: the two values that hold a pause are in the ledger, so a rewind does not change them, and the server reads the pause after the rewind has ended. For the same reason a pause that started before a rewind's target moment does not start a second time when the rewind is carried out.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words: the pause happens first, then the rewind, and no pause follows the rewind (§5.8, A pause and a rewind). F-SETUP.028, which is written for option 1, is corrected by task `PP1-22`. Follow-up question `Q-F3-015`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-009: Does a match recording keep the text messages of the players?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.038
 - GDD says: §5.8: "Players can send text messages to all players or to their teammates." The GDD says nothing more about messages. A match recording (§19.4) holds the starting state and the commands, from which the match is computed again. A message changes nothing in the world, so a recording does not need it.
@@ -809,11 +1222,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. Yes, all messages, each with its moment. Effect: a person who watches a recording reads what the players wrote, the messages to teammates included; a player's former enemy can read them.
   3. Yes, only the messages to all players. Effect: a recording shows what every player could read during the match and nothing that was written to a team.
 - Recommendation: Option 1. It stores no text of a person, which needs no rule about who can read it later and no decision about the storing of personal texts. F-SETUP.038 is written for it. If the owner chooses option 2 or 3, `A3-saving-recordings-spectators.md` states the stored form.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words: a choice among the three options for each match. Match setup chooses whether a recording keeps no message, all messages, or only the messages to all players (§5.8, Messages). F-SETUP.001 and F-SETUP.038 are corrected by task `PP1-22`. Follow-up question `Q-F3-016`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-010: What does a player have to enter to play the same map again: the map number alone, or the number with the size, the kind and the count of players?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04d (difference 10 of `docs/tasks/PP1-04b-review.md`)
 - Rules: F-SETUP.010
 - GDD says: §3.2: "The map's width and height in cells are set independently, in steps of one cell, at match setup or by the map generator." and "Every generated map has a number, and the generator makes the same map again from that number (`Q-GEN-036`)." §5.8: "The map sets one entry point per player on its edge." The GDD does not say whether the number alone fixes the size of the map, its kind (symmetric or balanced) and the count of players for which it has entry points, or whether the same number gives another map when one of these is changed. `Q-GEN-036` asks whether the players see the number at all; this question asks what the number stands for.
@@ -821,11 +1234,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. The map follows from the map number together with the kind, the width, the height and the count of players, which are chosen at match setup. Effect: a player who wants the same map again enters the number and the same four choices; the setup screen can show all five as one line to note. The same number with another size or another count of players gives another map. The size is always chosen at match setup and never by the generator.
   2. The map number alone fixes the map: the generator takes the kind, the width, the height and the count of players from the number, and match setup offers these choices only when no number is entered. Effect: a player notes one number. A group that enters a number cannot change the size or play the map with another count of players.
 - Recommendation: Option 1. §3.2 lets the width and the height be set independently at match setup, and the two kinds of map and 2 to 8 players are choices of match setup too (§5.8); one number that overrides them would take these choices away. F-SETUP.010 is written for it: the rules of the map receive the five setup values, and the map does not depend on the seed of the random generator, so the draws of a match do not change the map. If the owner chooses option 2, `W7-map-generation.md` states how the number holds the other four values, and F-SETUP.001 lets a setup leave them out.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. The map follows from the map number together with the kind, the width, the height and the count of players (§3.2). Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-011: Can an eliminated player end a pause?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04d (difference 14 of `docs/tasks/PP1-04b-review.md`)
 - Rules: F-SETUP.033
 - GDD says: §5.8: "each player may pause the match 3 times, for up to 60 s each (provisional), and any player can resume it." and "When a player is eliminated, that player's units stay on the map". The GDD does not say whether "any player" includes a player who has been eliminated. An eliminated player cannot pause: its commands are refused.
@@ -833,11 +1246,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. Yes. Every player of the match can end a pause, an eliminated player included. Effect: a player who was eliminated and still watches can end the pause of the players who still play, at once. A pause is never held by fewer people than started the match.
   2. No. Only a player who is not eliminated can end a pause. Effect: the players who still play decide about their pauses alone. In a match in which the only human player is eliminated and a computer player pauses, no person can end the pause.
 - Recommendation: Option 1. It is the wording of §5.8, "any player", and ending a pause only shortens a wait of at most 60 s. F-SETUP.033 is written for it. If the owner chooses option 2, F-SETUP.037 rejects the `resume` of an eliminated player.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. Only the player who paused ends its pause, unless it quits or disconnects or everyone agrees; eliminated players cannot pause; the timer ends every pause after 60 s (§5.8, Pauses). F-SETUP.033, F-SETUP.024 and F-SETUP.029, which are written for option 1, are corrected by task `PP1-22`. Follow-up question `Q-F3-017`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-012: Can an eliminated player send and receive text messages?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04d (difference 16 of `docs/tasks/PP1-04b-review.md`)
 - Rules: F-SETUP.034
 - GDD says: §5.8: "Players can send text messages to all players or to their teammates." and "Teammates ... win together." The GDD does not say whether a player who has been eliminated can still write to all players and to its team, or whether messages still reach it.
@@ -846,11 +1259,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. An eliminated player receives messages and sends none. Effect: it can follow what is written and cannot advise its team or write to its former enemies.
   3. An eliminated player sends and receives messages only to and from its team. Effect: the team keeps its adviser, and the messages to all players come only from players who still play.
 - Recommendation: Option 1. §5.8 gives messages to "players", and an eliminated player stays a player of the match whose team can still win. F-SETUP.034 is written for it. If the owner chooses option 2 or 3, F-SETUP.037 rejects the messages that the option excludes.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1, with the owner's note: players can block messages. Eliminated players send and receive messages; a player can block another player's messages (§5.8, Messages). F-SETUP.032, F-SETUP.034 and F-SETUP.037 are corrected by task `PP1-22`. Follow-up question `Q-F3-018`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-013: Does a rewind undo a surrender?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04d (difference 23 of `docs/tasks/PP1-04b-review.md`)
 - Rules: F-SETUP.023
 - GDD says: §5.8: "A player may surrender; surrender counts as elimination." §15.2 lists what a rewind restores, the elimination countdowns among it; it does not name a surrender. §19.5 lists what a rewind never undoes: the crystals spent, the rewind seconds used, the pauses used, the match clock and the time-worm window. A surrender is in neither list.
@@ -858,11 +1271,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. Yes. A rewind to a moment before the surrender restores a player who has not surrendered, with its units and buildings as they were. Effect: a player who surrendered and left is in the match again, and nobody plays it until it surrenders again or is eliminated in another way. A player can surrender and be brought back by the rewind of a teammate or of an enemy.
   2. No. A surrender is final: after a rewind to a moment before it, the player is eliminated again at once. Effect: a player who has surrendered stays out, whatever is rewound. The units and buildings that the rewind restored for that player become neutral again in the first moment after the rewind.
 - Recommendation: Option 1. A rewind restores the whole world as it was at the earlier moment (§15.2), and a surrender is a command like every other command after that moment, which a rewind discards (§19.5). F-SETUP.023 is written for it: `match.surrendered` is a value of the reversible state. If the owner chooses option 2, `match.surrendered` becomes a value of the ledger, and `S5-zone-victory.md` states the elimination that follows a rewind.
-- Decision:
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1, with the owner's note: the things of a player who surrendered and left the server are neutral, or are taken over by a computer player, as an option of match setup. A rewind undoes a surrender; match setup chooses between "neutral" and "computer" (§5.8, Surrender). F-SETUP.001 and F-SETUP.023 are corrected by task `PP1-22`. Follow-up question `Q-F3-019`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-014: Who chooses the seed of the random generator, and can a player know it during the match?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-09, task PP1-04d (difference 22 of `docs/tasks/PP1-04b-review.md`)
 - Rules: F-SETUP.011, N-SERVER.007, N-SERVER.019
 - GDD says: §19.3: "Randomness: a seeded random generator whose state is part of the world state, so a replay from a snapshot draws the same numbers." §15.8: "A unit that touches a portal teleports to a random other portal." The GDD does not say who chooses the seed. A player who knows the seed and the rules can compute every draw of the match beforehand, such as the portal to which a unit teleports.
@@ -870,11 +1283,100 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. The server forms the seed by chance when a match with at least one human player is set up, and no player learns it before the match has ended. Effect: no player can compute a draw beforehand. A recording holds the seed, so the match can be computed again afterwards. Matches between computer players and tests name their seed.
   2. A player can enter the seed at match setup, like the map number, and all players see it. Effect: a group can repeat a match with the same draws. A player who computes the draws beforehand knows where each portal leads.
 - Recommendation: Option 1. It keeps every draw unknown to all players alike. F-SETUP.011 is written for it; `N1-protocol-server-bridge.md` states how the server program forms the seed and that no client receives it during the match.
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 1. The server forms the seed by chance, and no player learns it before the match has ended (§19.3). Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
+
+### Q-F3-015: Can a player pause during the shown replay of a rewind, and do the players learn during a pause that a rewind waits?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-30` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F3-008`)
+- Rules: F-SETUP.028, F-SNAP.009
+- GDD says: The owner's answer to `Q-F3-008`: "Pause happens first then the rewind", because "someone who needs to pause may not be able to wait for a rewind sequence to take place". By the answer to `Q-F2-004` a rewind ends with a shown replay of up to 10 s (§15.4). §5.8, A pause and a rewind, now states: the rewind is carried out when the pause and every queued pause have ended; during a pause that stands before a rewind, every player sees a notice that a rewind follows; a pause is the one order that a player can give during the shown replay. `GDD.md` is written for option 1 and marks the rule with this question; the rules of `F3-parameters-match-setup.md` are corrected by task `PP1-22`.
+- Options:
+  1. A pause is the one command that the server accepts during the shown replay: the replay stops between two replayed ticks and goes on when the pause ends. During a pause that stands before a rewind, every player sees a notice that a rewind follows. Effect: a person who must leave is never made to wait for a rewind to finish, which is the owner's reason; nobody is surprised by the rewind after the pause. With full pause queues of 8 players a rewind can wait up to 24 minutes.
+  2. A pause given during the shown replay is refused, and the player pauses when play has started again. No notice of a waiting rewind is shown. Effect: a person waits up to 10 s before the pause can be ordered.
+- Recommendation: Option 1.
+- Decision:
+
+### Q-F3-016: Which messages does a match recording keep when nobody changes the setting, and do the players see the setting?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-31` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F3-009`)
+- Rules: F-SETUP.001, F-SETUP.038
+- GDD says: The owner's answer to `Q-F3-009`: "Toggleable choice of 1 and 2 and 3 per match". The answer does not say which of the three holds when nobody chooses. §5.8, Messages, now states: "unless it is changed, no message is kept, and every player sees the setting". `GDD.md` is written for option 1 and marks the rule with this question; the rules of `F3-parameters-match-setup.md` are corrected by task `PP1-22`.
+- Options:
+  1. No message is kept unless the setting is changed, and the setup screen and the match show every player the setting. Effect: a text that a player wrote to its team is stored only in a match whose players could see that it would be.
+  2. The messages to all players are kept unless the setting is changed. Effect: recordings show the public talk of a match by default; messages to a team are never stored by default.
+- Recommendation: Option 1. It stores a person's text only by a choice that the players see.
+- Decision:
+
+### Q-F3-017: Who has to agree to end another player's pause, and how?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-32` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F3-011`)
+- Rules: F-SETUP.033, F-SETUP.029
+- GDD says: The owner's answer to `Q-F3-011`: "Only the player who paused can end their own pause unless they quit or disconnect or everyone agrees to end the pause." The answer does not say who "everyone" is nor how a player agrees. §5.8, Pauses, now states: a pause ends when "every other human player that is connected and not eliminated has agreed to end the pause, each by its own resume order". `GDD.md` is written for option 1 and marks the rule with this question; the rules of `F3-parameters-match-setup.md` are corrected by task `PP1-22`.
+- Options:
+  1. Every other human player that is connected and not eliminated; each agrees by the same resume order, and each player sees who has agreed. Effect: in a match of 4 people, the 3 who wait can end a pause together, and one of them alone cannot; eliminated players who watch have no say.
+  2. Every human player of the match, eliminated ones included. Effect: a person who was eliminated and went away without leaving the match makes the agreement impossible, and every pause then lasts its full 60 s.
+  3. A majority of the other human players. Effect: 2 of 3 waiting players end a pause against the wish of the third.
+- Recommendation: Option 1. "Everyone" is read as everyone whom the pause makes wait.
+- Decision:
+
+### Q-F3-018: Is a blocked player told, and whom can a player block?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-33` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F3-012`)
+- Rules: F-SETUP.032, F-SETUP.034, F-SETUP.037
+- GDD says: The owner's note on `Q-F3-012`: "Players should be able to block messages if they want so trolls can't blow it up after losing". §5.8, Messages, now states: a player can block another player; from then on it receives no message of that player until it removes the block; the blocked player is not told. `GDD.md` is written for option 1 and marks the rule with this question; the rules of `F3-parameters-match-setup.md` are corrected by task `PP1-22`.
+- Options:
+  1. Every player can block every other player at any time; the blocked player is not told. Effect: a person who is harassed stops seeing the messages, and the sender cannot tell whether its messages arrive.
+  2. As option 1, and the blocked player sees a notice. Effect: the sender knows and can stop writing; a notice can itself provoke.
+  3. Only eliminated players can be blocked. Effect: the block covers the case that the owner names and no other; a teammate that is still in the match cannot be blocked.
+- Recommendation: Option 1. The owner's words are "Players should be able to block messages if they want".
+- Decision:
+
+### Q-F3-019: When does the computer player take over a surrendered player?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-34` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F3-013`)
+- Rules: F-SETUP.001, F-SETUP.023
+- GDD says: The owner's note on `Q-F3-013`: "If they surrendered and left the server their stuff is neutral and up for grabs or taken over by computer player as initial game setup option". The note speaks of a player who surrendered and left the server; it does not say what holds while the person stays to watch. §5.8, Surrender, now states: with the choice "neutral", which holds unless it is changed, surrender counts as elimination; with the choice "computer", a computer player takes over the player's units, buildings and stocks from the moment of the surrender, and the player is not eliminated. A player who leaves the server without surrendering is the subject of `Q-N1-003`. `GDD.md` is written for option 1 and marks the rule with this question; the rules of `F3-parameters-match-setup.md` are corrected by task `PP1-22`.
+- Options:
+  1. With the choice "computer", at the surrender itself, whether or not the person leaves the server. Effect: a surrender never turns a base into neutral buildings; the enemies must still defeat it, now played by the computer; teammates keep a partner.
+  2. With the choice "computer", the surrender eliminates as with "neutral", and the computer player takes the neutral units and buildings over when the person leaves the server. Effect: for as long as the person stays to watch, the things are neutral and can be converted or recycled by anyone; when the person leaves, what is left becomes a player again.
+  3. The choice holds only after a rewind: a restored player whose person has left is neutral or computer-played; a surrender itself always eliminates. Effect: the setting matters only in matches in which a rewind goes back before a surrender.
+- Recommendation: Option 1. It is one rule for the surrender and for the rewind, and it leaves no state in which things change from neutral back to a player.
+- Decision:
+
+### Q-F3-020: Which times of the market does the match speed scale?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (item `Q-F3-004`, point 1 under "Still unclear" of `docs/decisions/2026-12-10-gdd-change-proposal.md`)
+- Rules: F-SETUP.018
+- Parameters: `trade.offer.time`, `trade.broken_deal.price_time`, `trade.embargo.right_time`, `trade.embargo.lock_time`
+- GDD says: The owner chose option 3 of `Q-F3-004`: the match speed also scales "the elimination countdown, the drying of mud and the times of the market". When the question was asked, §8.8 held one time, the 10 minutes of the price factors. §8.8 now holds four: the time after which a trade offer ends (60 s), the 10 minutes of the price factors, the time of the right to declare a trade embargo (60 s) and the lock (30 minutes). §5.8, Match speed, now names "the time after which a trade offer ends and the times of a trade embargo". The travelling time of a trade carrier is movement and is not scaled in either option. `GDD.md` is written for option 1 and marks the rule with this question; F-SETUP.018 of `F3-parameters-match-setup.md` is corrected by task `PP1-22`.
+- Options:
+  1. Every duration of §8.8. Effect: at the speed 2.5× an offer ends after 24 s, the right to declare an embargo after 24 s, the price factors after 4 minutes and the lock after 12 minutes.
+  2. Only the 10 minutes of the price factors. Effect: an offer and the right to declare last 60 s and the lock 30 minutes at every speed; at 2.5× the lock then outlasts the price factors by 26 minutes.
+- Recommendation: Option 1. The four times then keep their proportion to each other and to the rest of the economy at every speed.
+- Decision:
+
+### Q-F3-021: Can one player queue several pauses of its own?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21a (item `Q-F3-006`, point 1 under "Still unclear" of `docs/decisions/2026-12-10-gdd-change-proposal.md`)
+- Rules: F-SETUP.024, F-SETUP.026
+- Parameters: `match.pause.player_count_max`
+- GDD says: The owner chose option 2 of `Q-F3-006`: "A pause command during a pause starts a new 60 s when the running pause ends, and uses one of the player's pauses", with the note "Pause queue is good for human bathroom breaks". The option sets no limit on the pauses of one player in the queue. §5.8, Pause queue, now states that a pause ordered during a pause is queued and uses one of that player's pauses; each player has 3 pauses of up to 60 s. `GDD.md` is written for option 1 and marks the rule with this question; the rules of `F3-parameters-match-setup.md` are corrected by task `PP1-22`.
+- Options:
+  1. Yes, up to the 3 pauses that the player has. Effect: one player can stop a match for 3 minutes in a row; the other players end it earlier only by agreeing together.
+  2. No; a player can have one pause in the queue or running at a time. Effect: one player stops the match for at most 60 s in a row unless another player queues a pause in between.
+- Recommendation: Option 1. The chosen option says "uses one of the player's pauses" and sets no other limit, and the owner's note names a break that can take longer than 60 s.
 - Decision:
 
 ## N1-protocol-server-bridge.md
 
-`Q-N1-001` and `Q-N1-002` were recorded by task `PP1-05a`, and `Q-N1-003` and `Q-N1-004` by task `PP1-05d`. The file `N1-protocol-server-bridge.md` is written for the recommended option of each, and for the recommended options of `Q-F2-003`, `Q-F3-003` and `Q-F3-014` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+`Q-N1-001` and `Q-N1-002` were recorded by task `PP1-05a`, and `Q-N1-003` and `Q-N1-004` by task `PP1-05d`. The file `N1-protocol-server-bridge.md` is written for the recommended option of each, and for the recommended options of `Q-F2-003`, `Q-F3-003` and `Q-F3-014` (`docs/decisions/2026-12-09-pipeline.md`, item 3). The form of 2026-12-10 did not show `Q-N1-001` to `Q-N1-004`; they are open.
 
 ### Q-N1-001: How long can one text message be?
 
@@ -895,9 +1397,9 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP1-05a
 - Rules: N-SERVER.005
-- GDD says: §5.8 lists what match setup offers: the map, the count of players, the teams, the four match speeds and the victory condition. §19.6: "Single-player and local matches run the same server inside the game process, through `godot-bridge`, so there is one code path for every kind of match." The GDD does not say which person chooses these options when several people play one match, and the screens of the lobby are a later file (`V7-menus-setup-screen.md`). The server has to know from whom it accepts the options. With 4 people in a match there are 4 games that could each send a different choice.
+- GDD says: §5.8 lists what match setup offers: the map, the count of players, the teams, the four match speeds, the match rule "orders during a pause", which messages a match recording keeps, and what a surrender does. (Until 2026-12-10 it also offered a victory condition; the owner's answer to `Q-GEN-033` removed it.) §19.6: "Single-player and local matches run the same server inside the game process, through `godot-bridge`, so there is one code path for every kind of match." The GDD does not say which person chooses these options when several people play one match, and the screens of the lobby are a later file (`V7-menus-setup-screen.md`). The server has to know from whom it accepts the options. With 4 people in a match there are 4 games that could each send a different choice.
 - Options:
-  1. One person sets the options: the person whose game connected to the server first among the games that are still connected. In a match that one game hosts this is the person who hosts it. The other players see the options and cannot change them. Effect: one person decides the map, the teams, the speed and the victory condition and starts the match; a player who disagrees can only leave.
+  1. One person sets the options: the person whose game connected to the server first among the games that are still connected. In a match that one game hosts this is the person who hosts it. The other players see the options and cannot change them. Effect: one person decides the map, the teams, the speed and the other options and starts the match; a player who disagrees can only leave.
   2. Every player can change every option until the match starts, and the last change holds. Effect: no player is above the others, and two players who disagree can change an option back and forth without end.
   3. The options are fixed before the players meet: the person or the service that opens the match names them, and no player changes them afterwards. Effect: a player joins a match whose map, teams and speed are already known. This needs the online services of §21, which are not chosen yet.
 - Recommendation: Option 1. It works in a match of one person, in a match that one game hosts and on a server without a player, and it needs no rule for two players who disagree. N-SERVER.005 is written for it: the server accepts the setup only from the setup connection, which is the connection with the smallest connection number among the connections that are welcomed at that moment. This is the first connection while it lasts, and the next one after it has ended. If the owner chooses option 2, the rule accepts the setup from every welcomed connection, and `V7-menus-setup-screen.md` states how the players see each other's changes.
@@ -908,7 +1410,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP1-05d
 - Rules: N-SERVER.003, N-SERVER.021
-- GDD says: §19.6: "The server is the only authority (§19.1). Each client sends commands and receives a view: the part of the world that its player sees, with fogged cells as last seen and black cells empty (§10.6)." The GDD has no rule for a game that loses its connection to the server during a match. `PLAN.md` lists the point as the gaps `GW-05` (a disconnected player returning to a running match) and `GO-09` (how long the match waits, and whether a computer player takes over). The server needs a rule now for the tick in which a connection ends: without one, a programmer has to choose between ending the match, eliminating the player and going on. In a match of 4 players, 1 lost connection concerns 3 other people.
+- GDD says: §19.6: "The server is the only authority (§19.1). Each client sends commands and receives a view: the part of the world that its player sees, with fogged cells as last seen and black cells empty (§10.6)." The GDD has no rule for a game that loses its connection to the server during a match. `PLAN.md` lists the point as the gaps `GW-05` (a disconnected player returning to a running match) and `GO-09` (how long the match waits, and whether a computer player takes over). The server needs a rule now for the tick in which a connection ends: without one, a programmer has to choose between ending the match, eliminating the player and going on. In a match of 4 players, 1 lost connection concerns 3 other people. The owner's note of 2026-12-10 on `Q-F3-013` speaks of a neighbouring case: "If they surrendered and left the server their stuff is neutral and up for grabs or taken over by computer player as initial game setup option". It is applied to a player who surrendered (§5.8, Surrender; `Q-F3-019`) and not to a player who only lost its connection, which stays the subject of this question.
 - Options:
   1. The player stays in the match and can come back. The server keeps the seat; the units and buildings of the player keep their orders and stay in the world, and the match goes on at the same speed. A later file (`A3-saving-recordings-spectators.md`) states how the person comes back and whether a computer player gives orders in between. Effect: a player whose network fails for 30 seconds loses 30 seconds of orders and not the match. The other players go on playing against things that receive no new order until the person is back.
   2. The player is eliminated at the moment the connection ends. Effect: a network failure of 1 second loses the match for that player. The other players go on at once, with one opponent or teammate fewer.
@@ -921,7 +1423,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP1-05d
 - Rules: N-SERVER.024
-- GDD says: §5.8 lists the victory conditions, and §19.6: "The server is the only authority (§19.1). Each client sends commands and receives a view: the part of the world that its player sees, with fogged cells as last seen and black cells empty (§10.6)." The GDD does not say what the server does with a match after a victory condition has ended it. The server has to do one of two things after the last tick: keep the match and go on sending views, or remove it. The screens after a match are a later file (`V7-menus-setup-screen.md`).
+- GDD says: §5.8 states how a match is won, and §19.6: "The server is the only authority (§19.1). Each client sends commands and receives a view: the part of the world that its player sees, with fogged cells as last seen and black cells empty (§10.6)." The GDD does not say what the server does with a match after a victory has ended it. The server has to do one of two things after the last tick: keep the match and go on sending views, or remove it. The screens after a match are a later file (`V7-menus-setup-screen.md`).
 - Options:
   1. The server sends each player the views of the last tick, with the events of that tick, and then removes the match. Each game keeps the last picture that it received and can show a result over it. Effect: a player sees the moment of the victory and the result. The player cannot move the camera to parts of the map that the team did not see, and nothing moves any more. To watch the match again, the player uses a recording (`A3-saving-recordings-spectators.md`).
   2. The server keeps the ended match and goes on computing ticks until every player has left. Effect: the players can go on looking at a world that still moves, and units go on fighting after the result is fixed. The server stays occupied for as long as one person stays.

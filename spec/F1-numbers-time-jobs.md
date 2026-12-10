@@ -195,7 +195,6 @@ Origin: GDD §19.4
 The whole cube root of a whole number v that is above 0 is the largest whole number whose cube is not above v. The cube is exact and is not limited. For a whole number that is 0 or below 0, the result is 0. The formula of §12.4 uses the whole cube root.
 
 Origin: GDD §19.4
-Question: Q-F1-004
 
 ### F-FIX.015
 
@@ -268,7 +267,6 @@ Origin: GDD §19.4
 In `step_commands` of the tick with the tick number n, the commands of `command.stored` whose stamp equals n are applied one after another, each completely before the next, in this order. First by player: the first player is the player whose player number equals the remainder of n divided by the count of players (F-FIX.008); the other players follow in ascending player number, and the player with the player number 0 follows the player with the highest player number. Then, for the commands of one player, in ascending arrival number. The player numbers are the whole numbers from 0 to the count of players minus 1; the count of players is the count at the start of the match and includes eliminated players. The count of players and the player numbers are values that match setup sets and that `F3-parameters-match-setup.md` lists. The commands of an eliminated player are applied in this order like the commands of every other player; the rule that rejects the command of an eliminated player in `step_commands` is a rule of `S5-zone-victory.md`.
 
 Origin: GDD §19.4
-Question: Q-F1-001
 
 ### F-TICK.009
 
@@ -389,21 +387,18 @@ Origin: GDD §19.3
 The tick with the tick number n is an update tick if the remainder of n divided by param:sim.slow_update.interval is 0 (F-FIX.008). The rules of water flow and of terrain settling are evaluated in update ticks only; in every other tick they change no state value.
 
 Origin: GDD §19.4
-Question: Q-F1-002
 
 ### F-TICK.028
 
 A rule that is evaluated in update ticks only converts a rate per second to an amount per update: the rate is multiplied exactly by param:sim.slow_update.interval and divided exactly by param:sim.tick.rate, and the exact result is rounded to a fixed-point number by F-FIX.019. The rate enters as part (a) or part (b) of F-TICK.004 states, and a rate per minute is also divided exactly by sixty before the one rounding.
 
 Origin: GDD §19.4
-Question: Q-F1-002
 
 ### F-TICK.029
 
 In `step_terrain` of every tick, whether or not the tick is an update tick, the soil slides that are due are processed in the order that the rule file of soil states (`W4-soil.md`) until param:soil.slide.tick_count_max soil slides have been processed in that tick. A soil slide that is due and was not processed stays due in the next tick. A soil slide is not terrain settling, and F-TICK.027 does not hold for it. The soil slides that are due are a state value that `W4-soil.md` lists.
 
 Origin: GDD §19.4
-Question: Q-F1-003
 
 ### F-TICK.030
 
@@ -446,7 +441,6 @@ Origin: GDD §19.4
 A job reads the state values as they are at the moment at which the first job of its rule starts, with the changes that the earlier steps and the earlier rules of the same tick made, and it writes only values of the cells of its own region. A job goes through the cells of its region in ascending row number and, within one row, in ascending column number. A value that a job writes can be read only after the merge of F-JOBS.004. The value that a job writes for a cell depends only on the values read and on parameters, and not on the bounds of the regions.
 
 Origin: GDD §19.4
-Question: Q-F1-005
 
 ### F-JOBS.007
 
@@ -1491,11 +1485,11 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 
 ## 10. Questions for the owner
 
-- Q-F1-001 (written for the recommended option)
-- Q-F1-002 (written for the recommended option)
-- Q-F1-003 (written for the recommended option)
-- Q-F1-004 (written for the recommended option)
-- Q-F1-005 (written for the recommended option)
+- Q-F1-001
+- Q-F1-002
+- Q-F1-003
+- Q-F1-004
+- Q-F1-005
 
 ## 11. Choices of the specification
 

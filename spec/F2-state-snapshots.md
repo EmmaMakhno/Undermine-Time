@@ -140,7 +140,6 @@ Origin: GDD §15.2
 The mark decides the part of a state value (F-STATE.001). The state values of the kinds (a) to (g) carry the mark "ledger", so that the ledger holds them. (a) The crystal expenditure ledger. (b) The rewind seconds that each player has used. (c) The pauses that each player has used. (d) The match clock. (e) The time-worm window. (f) `command.stored` and `command.arrival_count`. (g) `snapshot.stored`, `snapshot.rewind_pending`, `snapshot.rewind_target` and `snapshot.replaying`. The values of the kinds (f) and (g) are the bookkeeping with which the server carries out a rewind: no snapshot holds them, no rewind restores one of them from a snapshot, and F-SNAP.017 lists those that a rewind changes. The sentence of §19.5 that the ledger only moves forward holds for the kinds (a) to (e): a rewind changes no value of these kinds (F-SNAP.015, F-SNAP.017). The build fails and produces no program if the state registry places `command.stored`, `command.arrival_count` or a value of the kind (g) in the reversible state. This check reads the state registry and no row: the build fails also where the row of that name (F-STATE.002) carries the mark "reversible" and the entry agrees with it.
 
 Origin: GDD §19.5
-Question: Q-GEN-037
 
 ### F-STATE.006
 
@@ -267,7 +266,6 @@ Origin: GDD §19.5
 This rule follows F-SNAP.006 in `step_snapshot`. When F-SNAP.006 has added a snapshot, the server removes from `snapshot.stored` every snapshot for which the snapshot directly after it in the list has a tick number that is not above `sim.tick` minus the kept ticks. The kept ticks are param:snapshot.keep.window_time, converted to ticks by part (a) of F-TICK.003, multiplied by the count of players that F-TICK.008 states; the product and the difference are limited as F-FIX.018 states. Before the removal, the first snapshot that stays becomes a full snapshot that holds its state (F-SNAP.003), so that the state of every snapshot that stays is the same before and after the removal. In a tick in which F-SNAP.006 adds no snapshot, this rule changes no state value.
 
 Origin: GDD §19.5
-Question: Q-F2-002
 
 ### F-SNAP.008
 
@@ -292,7 +290,6 @@ Origin: GDD §19.5
 When the conditions of F-SNAP.010 hold, the server adds one pair to the end of `snapshot.rewinds`: the value that `sim.tick` has before the restoring, and t. The rewind number of the rewind is the count of pairs that `snapshot.rewinds` holds after the adding.
 
 Origin: GDD §19.5
-Question: Q-F2-001
 
 ### F-SNAP.011
 
@@ -317,7 +314,6 @@ Origin: GDD §19.5
 Directly after F-SNAP.013, the server adds each command that F-SNAP.013 removed, with its content, its stamp, its player number, its arrival number and the rewind number of the rewind (F-SNAP.018), to the end of `snapshot.discarded_commands`, in the order that the removed commands had in `command.stored`. No rule applies a command of `snapshot.discarded_commands`.
 
 Origin: GDD §19.5
-Question: Q-F2-001
 
 ### F-SNAP.014
 
@@ -336,7 +332,6 @@ Origin: GDD §19.5
 When a rewind has ended, the server takes the waiting commands (F-TICK.034, F-SNAP.020) one after another, in the order in which they reached the server. (a) If the rewind was carried out (F-SNAP.010), the server rejects each waiting command of the client of a player: it does not add the command to `command.stored`, `command.arrival_count` does not change, the simulation does not apply the command, and no state value changes. (b) If the rewind was not carried out, the server receives each waiting command of the client of a player as F-TICK.033, F-TICK.006 and F-TICK.005 state. (c) In both cases the server receives each waiting command of a match recording as F-TICK.007 states, with the value that `sim.tick` has after the rewind has ended.
 
 Origin: GDD §19.5
-Question: Q-F2-003
 
 ### F-SNAP.015
 
@@ -349,7 +344,6 @@ Origin: GDD §15.3
 In a replayed tick, an event that a rule reports to another system is reported, held and received as in every other tick (F-STATE.018), and an event that a rule reports to the view is not reported: the view of no player receives it.
 
 Origin: GDD §15.2
-Question: Q-F2-004
 
 ### F-SNAP.016
 
@@ -362,7 +356,6 @@ Origin: GDD §19.5
 A rewind changes these values of the ledger and no other: `snapshot.rewind_pending` (F-SNAP.009), `snapshot.rewinds` (F-SNAP.018), `snapshot.stored` (F-SNAP.012), `command.stored` (F-SNAP.013), `snapshot.discarded_commands` (F-SNAP.019), and `snapshot.replaying`, which is false before the rewind and after it (F-SNAP.014). Every other value of the ledger has, at the moment at which the rewind has ended, the value that it had before the rewind.
 
 Origin: GDD §15.3
-Question: Q-F2-001
 
 ## 6. Parameters
 
@@ -1123,11 +1116,12 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 ## 10. Questions for the owner
 
-- Q-GEN-037 (written for the recommended option)
-- Q-F2-001 (written for the recommended option)
-- Q-F2-002 (written for the recommended option)
-- Q-F2-003 (written for the recommended option)
-- Q-F2-004 (written for the recommended option)
+- Q-GEN-037
+- Q-F2-001
+- Q-F2-002
+- Q-F2-003
+- Q-F2-004
+- Q-F2-005 (written for the recommended option)
 
 ## 11. Choices of the specification
 

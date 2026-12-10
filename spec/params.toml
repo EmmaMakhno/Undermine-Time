@@ -73,13 +73,13 @@ gdd_text = '128 cells'
 note = "Cells on each side of the smallest map."
 
 [map.size.side_max]
-value_missing = true
+value = "512"
 unit = "cells"
 status = "provisional"
 gdd = "§3.2"
 gdd_rows = ['Largest map']
-note = "Cells on the longer side of the largest map. Set by measured server speed and memory (§21)."
-question = "Q-F3-001"
+note = "Cells on each side of the largest map. The owner chose 512 on 2026-12-10 (Q-F3-001) until measured server speed and memory set it (§21)."
+gdd_text = '512 cells'
 
 [match.player.count_min]
 value = "2"
@@ -118,13 +118,13 @@ gdd_text = '2 levels'
 note = "Levels by which a soil surface may stand above each of the 4 diagonal neighbouring cells."
 
 [soil.slide.tick_count_max]
-value_missing = true
+value = "500"
 unit = "slides per tick"
 status = "provisional"
 gdd = "§19.4"
-gdd_rows = ['Soil slides per tick']
-question = "Q-F1-003"
-note = "Most slides of soil that one tick processes. Set by measurement; the owner's answer of 2026-12-09 suggests 500 to 1,000."
+gdd_rows = ['Soil slides per update of terrain settling']
+note = "Most slides of soil that one update tick of terrain settling processes; in every other tick no slide is processed. The owner chose 500 on 2026-12-10 (Q-F1-003) until the measurement sets it. The identifier and the unit are kept: the tick that the unit names is an update tick."
+gdd_text = '500'
 
 [sim.tick.rate]
 value = "20"
@@ -142,7 +142,7 @@ gdd = "§19.4"
 gdd_rows = ['Server speed requirement']
 gdd_text = '20 times'
 note = "The server steps the simulation at least this many times faster than real time, with no rendering."
-question = "Q-GEN-011"
+question = "Q-A1-002"
 
 # ----------------------------------------------------------------------
 # GDD §23: Towers, walls, gates
@@ -234,9 +234,9 @@ unit = "population"
 status = "decided"
 gdd = "§4.4"
 gdd_rows = ['Tower housing']
-gdd_text = 'height + 1'
-formula = 'P_tower = H + 1'
-note = "The same number is the most soldiers and workers that the lower levels of the tower hold; the garrison is not counted."
+gdd_text = '+ 1'
+formula = 'P_tower = H + 1, with H the levels of the tower that are not below water'
+note = "The same number is the most soldiers and workers that the lower levels of the tower hold; the garrison is not counted. A tower whose top position is below water gives no housing (§4.4, Towers in water)."
 
 [wall.build.cost_fraction]
 value_missing = true
@@ -430,7 +430,6 @@ status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Damage by ordinary units to structures']
 gdd_text = '25%'
-question = "Q-GEN-039"
 note = "Percent of normal damage."
 
 [structure.damage.brute_set_factor]
@@ -442,8 +441,7 @@ gdd_rows = ['Siege brute damage to structures']
 gdd_results = ['4× ordinary']
 formula = 'factor = 100 / ordinary percent'
 derived_from = ["structure.damage.ordinary_percent"]
-note = "The soldiers that form complete Melee-Magic-Ranged sets deal full damage. The row states the result: 4 times the damage of ordinary units to structures. §21 lists the 4 times as a playtesting value of its own; Q-GEN-039 asks which of the two holds."
-question = "Q-GEN-039"
+note = "The soldiers that form complete Melee-Magic-Ranged sets deal full damage. The row states the result: 4 times the damage of ordinary units to structures. The rule is \"full damage\"; the 4 times is a result of the 25% (owner's answer to Q-GEN-039)."
 
 [brute.tower_fire.damage_percent]
 value = "10"
@@ -461,8 +459,7 @@ status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Wall hit points']
 gdd_text = '1,400 per level'
-question = "Q-GEN-021"
-note = "Counted for each cell of a wall (§5.7, rule 1; Q-GEN-021)."
+note = "Counted for each cell of a wall (§5.7, rule 1)."
 
 [structure.wall.repair_time_factor]
 value = "2"
@@ -482,7 +479,6 @@ gdd_rows = ['Attackers on one cell of a straight wall']
 gdd_results = ['3 units']
 formula = 'the cell straight in front of the wall cell and the two cells diagonal to it'
 derived_from = []
-question = "Q-GEN-021"
 note = "A result of two rules: a unit attacks a structure only from a touching cell, diagonal cells included, and one unit stands on one cell. Counted for each side of the wall."
 
 [zone.unwalled.radius]
@@ -492,7 +488,7 @@ status = "decided"
 gdd = "§5.8"
 gdd_rows = ['Unwalled zone radius']
 gdd_text = '5 cells'
-question = "Q-GEN-025"
+note = "Also the distance around a city center or time tower within which the cells of an open triangle of a breach stay in the zone (§5.8, Closed rings)."
 
 [undermining.support.ring_width]
 value = "1"
@@ -501,7 +497,6 @@ status = "provisional"
 gdd = "§6.5"
 gdd_rows = ['Undermining support zone']
 gdd_text = '1 cell wide'
-question = "Q-GEN-023"
 note = "Width of the ring around the footprint that belongs to the support zone."
 
 [undermining.roof.thickness]
@@ -597,8 +592,7 @@ status = "provisional"
 gdd = "§6.6"
 gdd_rows = ['Flooded building']
 gdd_text = '50%'
-question = "Q-GEN-038"
-note = "Percent of maximum hit points, lost once per flooding, when water covers the building completely."
+note = "Percent of maximum hit points that an ordinary building loses once per flooding, when water covers it completely. Towers, walls and gates lose no hit points from water (§6.6)."
 
 [water.depth.step]
 value = "1"
@@ -942,30 +936,58 @@ value = "1.5"
 unit = "none"
 status = "provisional"
 gdd = "§8.8"
-gdd_rows = ['Price factor after a destroyed trade carrier']
+gdd_rows = ['Price factors of a trade embargo']
 gdd_text = '1.5×'
-question = "Q-GEN-029"
-note = "Times the buying prices of the nonplayer market, for the player who destroyed the trade carrier."
+question = "Q-GEN-055"
+note = "Times the buying prices of the nonplayer market, for the destroyer of a trade carrier against whom a trade embargo is declared. Embargoes of several players multiply. The identifier is kept from the rule \"Breaking a deal\", which the trade embargo replaced on 2026-12-10."
 
 [trade.broken_deal.victim_price_factor]
 value = "0.5"
 unit = "none"
 status = "provisional"
 gdd = "§8.8"
-gdd_rows = ['Price factor after a destroyed trade carrier']
+gdd_rows = ['Price factors of a trade embargo']
 gdd_text = '0.5×'
-question = "Q-GEN-029"
-note = "Times the buying prices of the nonplayer market, for the player who lost the trade carrier."
+question = "Q-GEN-056"
+note = "Times the buying prices of the nonplayer market, for the player who declared a trade embargo, until what it has saved equals its loss."
 
 [trade.broken_deal.price_time]
 value = "10"
 unit = "minutes"
 status = "provisional"
 gdd = "§8.8"
-gdd_rows = ['Price factor after a destroyed trade carrier']
+gdd_rows = ['Price factors of a trade embargo']
 gdd_text = 'for 10 minutes'
-question = "Q-GEN-029"
-note = "Minutes of match clock during which the two price factors apply."
+note = "Minutes of match clock during which the two price factors of a trade embargo apply. A time of the market, which the match speed scales (§5.8)."
+
+[trade.embargo.right_time]
+value = "60"
+unit = "s"
+status = "provisional"
+gdd = "§8.8"
+gdd_rows = ['Embargo right time']
+gdd_text = '60 s'
+question = "Q-GEN-054"
+note = "Time for which the owner of a destroyed trade carrier can declare a trade embargo against the destroyer. A number that the proposal chose (docs/decisions/2026-12-10-gdd-change-proposal.md). A time of the market, which the match speed scales (§5.8)."
+
+[trade.embargo.lock_time]
+value = "30"
+unit = "minutes"
+status = "provisional"
+gdd = "§8.8"
+gdd_rows = ['Embargo lock']
+gdd_text = '30 minutes'
+question = "Q-GEN-057"
+note = "Minutes of match clock during which the two players of a trade embargo make no deal with each other and cannot raise their cooperation level, and a further destroyed carrier gives no new right. A number that the proposal chose. A time of the market, which the match speed scales (§5.8)."
+
+[trade.offer.time]
+value = "60"
+unit = "s"
+status = "provisional"
+gdd = "§8.8"
+gdd_rows = ['Trade offer time']
+gdd_text = '60 s'
+note = "Time after which a trade offer ends if it was not accepted, refused or withdrawn. A number that the proposal chose. A time of the market, which the match speed scales (§5.8)."
 
 [trade_carrier.unit.hit_points]
 value_missing = true
@@ -973,7 +995,6 @@ unit = "hit points"
 status = "provisional"
 gdd = "§8.8"
 gdd_rows = ['Trade carrier hit points and capacity']
-note = "A carrier moves at unit speed and at water speed (§8.8, Q-GEN-027) and has no speed entry of its own."
 
 [trade_carrier.load.amount_max]
 value_missing = true
@@ -981,6 +1002,16 @@ unit = "not stated in GDD"
 status = "provisional"
 gdd = "§8.8"
 gdd_rows = ['Trade carrier hit points and capacity']
+
+[trade_carrier.move.speed_percent]
+value = "125"
+unit = "percent"
+status = "provisional"
+gdd = "§8.8"
+gdd_rows = ['Trade carrier speed']
+gdd_text = '125%'
+question = "Q-GEN-053"
+note = "Percent of the speed that a unit has on the same ground, on land and in water. A number that the proposal chose; the owner: \"Slightly faster than all units except gliders\"."
 
 [market.start.food_price]
 value_missing = true
@@ -1032,9 +1063,9 @@ value = "60"
 unit = "s"
 status = "provisional"
 gdd = "§9.4"
-gdd_rows = ['Switch order look-back']
+gdd_rows = ['Delivery look-back']
 gdd_text = '60 s'
-question = "Q-GEN-026"
+note = "The time over which deliveries are counted: for the amount delivered in the supply of the automatic assignment and for the choice of the worker that the switch order sends (§9.4). The identifier is kept from the row \"Switch order look-back\". A waiting time of a worker; the match speed does not scale it."
 
 [worker.idle.time]
 value_missing = true
@@ -1042,7 +1073,45 @@ unit = "s"
 status = "provisional"
 gdd = "§9.4"
 gdd_rows = ['Idle time after construction']
-question = "Q-GEN-026"
+
+[worker.assign.interval]
+value = "2"
+unit = "s"
+status = "provisional"
+gdd = "§9.4"
+gdd_rows = ['Automatic assignment interval']
+gdd_text = '2 s'
+note = "Time between two counts of the supply by the automatic assignment. A number that the proposal chose (docs/decisions/2026-12-10-gdd-change-proposal.md). The match speed does not scale it."
+
+[worker.assign.job_share_percent]
+value = "50"
+unit = "percent"
+status = "provisional"
+gdd = "§9.4"
+gdd_rows = ['Free workers on jobs']
+gdd_text = '50%'
+question = "Q-GEN-049"
+note = "Percent of a player's free workers. A free worker takes an open job only while fewer free workers than this share are on jobs. A number that the proposal chose."
+
+[worker.assign.rebalance_amount]
+value = "20"
+unit = "loads"
+status = "provisional"
+gdd = "§9.4"
+gdd_rows = ['Rebalancing limit']
+gdd_text = '20 loads'
+question = "Q-GEN-050"
+note = "Difference between the highest and the lowest supply above which one free worker changes resource at a count. A number that the proposal chose."
+
+[worker.assign.reach_distance]
+value = "30"
+unit = "cells"
+status = "provisional"
+gdd = "§9.4"
+gdd_rows = ['Reach of the automatic assignment']
+gdd_text = '30 cells'
+question = "Q-GEN-051"
+note = "Distance from a building of the player that stores the resource within which the automatic assignment sends a worker to a source outside the player's zone of control. A number that the proposal chose."
 
 # ----------------------------------------------------------------------
 # GDD §23: Units
@@ -1075,8 +1144,18 @@ status = "provisional"
 gdd = "§10.2"
 gdd_rows = ['Time between hits \(t_{\mathrm{hit}}\)']
 gdd_text = '1 s'
-question = "Q-GEN-018"
+question = "Q-GEN-041"
 note = "Constant t_hit, the same for every unit. A number that the proposal chose (docs/decisions/2026-12-09-gdd-changes-approved.md, section 1, rule 4)."
+
+[soldier.strike.time]
+value = "0.5"
+unit = "s"
+status = "provisional"
+gdd = "§10.2"
+gdd_rows = ['Strike time \(t_{\mathrm{strike}}\)']
+gdd_text = '0.5 s'
+question = "Q-GEN-041"
+note = "Constant t_strike: the time from the start of a strike to the tick in which its hit lands, the same for every unit and every damage type. Never above t_hit. A number that the proposal chose (docs/decisions/2026-12-10-gdd-change-proposal.md). The match speed does not scale it."
 
 [unit.resistance.soldier_fraction]
 value = "0.33"
@@ -1402,6 +1481,25 @@ gdd_text = '343 blast cubes per spy'
 formula = 'V_0 = 7^3'
 note = "Blast cubes per spy."
 
+[spy.charge.side_max]
+value = "7"
+unit = "cubes"
+status = "provisional"
+gdd = "§12.4"
+gdd_rows = ['Charge shape']
+gdd_text = 'at most 7 cubes'
+question = "Q-GEN-065"
+note = "Largest width and depth in cells and largest height in levels of the box of a charge. A number that the proposal chose (docs/decisions/2026-12-10-gdd-change-proposal.md)."
+
+[spy.warp.crystal_cost]
+value = "1"
+unit = "crystals"
+status = "decided"
+gdd = "§12.4"
+gdd_rows = ['Warp explosion']
+gdd_text = '1 crystal'
+note = "Time crystals that one warp explosion costs, whatever its shape. The owner: \"warp explosions which cost a time crystal\"."
+
 [glider.build.timber_cost]
 value = "25"
 unit = "timber"
@@ -1538,8 +1636,7 @@ status = "provisional"
 gdd = "§5.8"
 gdd_rows = ['Elimination countdown']
 gdd_text = '5 minutes'
-note = "Counted while the player has neither a city center nor a time tower; at the start of a match from the landing of the starting glider (Q-GEN-032)."
-question = "Q-GEN-032"
+note = "Counted while the player has neither a city center nor a time tower; at the start of a match from the landing of the starting glider. The match speed scales it (§5.8)."
 
 [match.speed.first_factor]
 value = "1"
@@ -1580,8 +1677,7 @@ status = "provisional"
 gdd = "§5.8"
 gdd_rows = ['Player pauses']
 gdd_text = '3 per player'
-question = "Q-GEN-037"
-note = "Pauses each player may call in one match."
+note = "Pauses each player may call in one match. A queued pause counts as used when it is queued; a rewind does not restore used pauses."
 
 [match.pause.time_max]
 value = "60"
@@ -1697,17 +1793,16 @@ status = "provisional"
 gdd = "§19.5"
 gdd_rows = ['Snapshots']
 gdd_text = 'last 10 minutes'
-question = "Q-F2-002"
-note = "Minutes of game time. One rewind goes back at most this time (F-SNAP.010). For the recommended option of Q-F2-002 the server keeps the snapshots of this time multiplied by the count of players (F-SNAP.007)."
+note = "Minutes of game time. One rewind goes back at most this time (F-SNAP.010). The server keeps the snapshots of this time multiplied by the count of players (F-SNAP.007)."
 
 [sim.slow_update.interval]
-value_missing = true
+value = "4"
 unit = "ticks"
 status = "provisional"
 gdd = "§19.4"
 gdd_rows = ['Water and terrain update interval']
-question = "Q-F1-002"
-note = "§19.4: set by measurement in Phase 4."
+note = "Ticks between two updates of water flow and terrain settling: 5 updates per second. The owner chose 4 on 2026-12-10 (Q-F1-002) until the measurement in Phase 4 sets it."
+gdd_text = '4 ticks'
 
 # ----------------------------------------------------------------------
 # GDD §23: Values defined elsewhere
@@ -1856,7 +1951,6 @@ unit = "food"
 status = "provisional"
 gdd = "§12.1"
 gdd_rows = ['Spy cost (food only) and recruiting time']
-question = "Q-GEN-040"
 note = "Food only, plus one time crystal for each researched ability (spy.ability.crystals)."
 
 [spy.production.time]
@@ -1865,7 +1959,6 @@ unit = "s"
 status = "provisional"
 gdd = "§12.1"
 gdd_rows = ['Spy cost (food only) and recruiting time']
-question = "Q-GEN-040"
 
 [unit.merge.food_cost]
 value_missing = true
@@ -2028,6 +2121,15 @@ unit = "crystals"
 status = "provisional"
 gdd = "§8.1"
 gdd_rows = ['Amount in each wild source']
+
+[map.pocket.share_count]
+value_missing = true
+unit = "none"
+status = "provisional"
+gdd = "§15.5"
+gdd_rows = ["Pockets in each player's share"]
+question = "Q-GEN-059"
+note = "Pockets of each material at each level in the share of one player. The same for every player of a map. `W7-map-generation.md` states the placing."
 
 [spy.conversion.neutral_speed_factor]
 value_missing = true

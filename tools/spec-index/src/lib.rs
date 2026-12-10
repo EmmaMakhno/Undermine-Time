@@ -185,6 +185,7 @@ pub const ALLOWED_UNITS: &[&str] = &[
     "population",
     "players",
     "slides per tick",
+    "loads",
     "levels per second squared",
     "resources",
     "food",

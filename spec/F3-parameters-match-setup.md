@@ -384,7 +384,6 @@ Origin: GDD §23
 Match setup rejects a setup (F-SETUP.003) whose changed set holds at least one pair and whose setup value `player_kinds` holds at least one entry `human`.
 
 Origin: GDD §23
-Question: Q-F3-003
 
 ### F-PARAM.009
 
@@ -427,14 +426,12 @@ Origin: GDD §5.8
 Match setup rejects a setup (F-SETUP.003) if one of these holds. (a) `player_count` is below param:match.player.count_min or above param:match.player.count_max. (b) `player_kinds` does not hold exactly `player_count` entries. (c) `teams` does not hold exactly `player_count` entries. (d) An entry of `teams` is below 0, or is not below `player_count`. (e) No two entries of `teams` differ. Every other division of the players into teams is accepted, whatever the count of players of each team. The rule needs param:match.player.count_min and param:match.player.count_max as whole numbers (F-FIX.021). If param:match.player.count_min is above param:match.player.count_max, part (a) rejects every setup.
 
 Origin: GDD §5.8
-Question: Q-F3-002
 
 ### F-SETUP.005
 
 Match setup rejects a setup (F-SETUP.003) if one of these holds. (a) `map_width` is below param:map.size.side_min or above param:map.size.side_max. (b) `map_height` is below param:map.size.side_min or above param:map.size.side_max. (c) `map_number` is below 0. (d) `seed` is below 0. The width and the height are checked apart from each other: every pair of a width and a height within these limits is accepted. The rule needs param:map.size.side_min and param:map.size.side_max as whole numbers, each a count of cells (F-FIX.021). If param:map.size.side_min is above param:map.size.side_max, the parts (a) and (b) reject every setup.
 
 Origin: GDD §3.2
-Question: Q-F3-001
 
 ### F-SETUP.006
 
@@ -465,14 +462,12 @@ Origin: GDD §5.8
 In act (g) of F-SETUP.002, match setup sets `setup.map_kind` to the setup value `map_kind` and `setup.map_number` to the setup value `map_number`. The setup values `map_width` and `map_height` become the width and the height of the map, which are state values that `W1-terrain.md` lists (F-JOBS.001); the rules that set them and that make the cells of the map are rules of `W1-terrain.md` and of `W7-map-generation.md`, and they are evaluated in act (h) of F-SETUP.002. These rules make the map from five setup values and from the parameter set of the match, and from nothing else: `map_kind`, `map_width`, `map_height`, `map_number` and `player_count`. They read neither the setup value `seed` nor `random.state`, and they make no draw that changes `random.state` (F-TICK.024), so that two matches whose five setup values are equal and whose parameter sets are equal have the same map, whatever their seeds. No rule changes `setup.map_kind` or `setup.map_number` during the match.
 
 Origin: GDD §3.2
-Question: Q-F3-010
 
 ### F-SETUP.011
 
 In act (g) of F-SETUP.002, match setup sets `setup.seed` to the setup value `seed`. No rule changes `setup.seed` during the match. No player chooses the setup value `seed` of a match with at least one human player: `N1-protocol-server-bridge.md` states that the server program forms it from a random source of the operating system, outside the simulation and before match setup is evaluated, and that no client receives the seed before the match has ended.
 
 Origin: GDD §19.3
-Question: Q-F3-014
 
 ### F-SETUP.012
 
@@ -515,7 +510,6 @@ Origin: GDD §23
 A scaled duration is the duration of one of these activities, and of no other. This rule names the entries of the parameter file that state such a duration or from which a rule forms one; it reads no value of them. (a) The digging of a cube of soil and the mining of a cube of stone, of metal ore or of time crystal: `excavation.soil.cube_time`, `excavation.stone.cube_time`, `excavation.ore.cube_time`, `excavation.crystal.cube_time`. (b) The building and the raising of a structure by workers; the parameter file has no entry for these durations yet. (c) The recruiting of a worker or of a spy and the producing of a soldier: `worker.production.time`, `soldier.melee.production_time`, `soldier.ranged.production_time`, `soldier.magic.production_time`, `spy.production.time`. (d) Forging: `unit.forge.soldier_time`. (e) The research of one item: `research.item.time`. (f) The building of a glider: `glider.build.time`. (g) The growth of a tree to its harvest age: `forest.growth.harvest_time`. (h) The time between two timber bonuses of a permaculture farm: `farm.permaculture.timber_interval`. (i) The merging of units in the field and the splitting of a unit, whose durations a rule forms from the forging time with `unit.merge.field_time_factor` and `unit.split.merge_time_divisor`. (j) The repairing of a structure by workers, whose duration a rule forms with `structure.wall.repair_time_factor`. (k) The recycling of a structure; the parameter file has no entry for this duration yet. A duration of one of these activities is a scaled duration also where a rule forms it by multiplying or dividing another duration by a quantity that is no duration, whether or not that other duration is a scaled duration. The duration of every other activity is no scaled duration, also where a rule forms it from a scaled duration: the rule then takes the scaled duration as the parameter set of the match states it, with no division by the speed factor. The healing time, which a rule forms with `unit.heal.time_percent` from the time to recruit or to produce a unit, is such a duration.
 
 Origin: GDD §5.8
-Question: Q-F3-004
 
 ### F-SETUP.019
 
@@ -528,7 +522,6 @@ Origin: GDD §5.8
 A scaled rate is one of these rates, and no other. This rule names the entries of the parameter file that state such a rate; it reads no value of them. (a) The fertility change of a farm: `farm.standard.fertility_change_percent`, `farm.intensive.fertility_change_percent`, `farm.permaculture.fertility_change_percent`. (b) The rate at which a farm yields food; the entry `farm.standard.yield_max` has no unit yet, and `E2-farming.md` states the rate. A rate that a rule forms from a scaled duration (F-SETUP.018), such as the growth rate of a tree from its harvest age, is formed from the duration after the division of F-SETUP.019 and before the conversion to ticks. For a duration of part (a) of F-SETUP.019 the rate is formed exactly from the exact quotient in seconds and is converted by part (a) of F-TICK.004. For a duration of part (b) of F-SETUP.019 the rate is formed from the fixed-point quotient and is converted by part (b) of F-TICK.004. In a rule that is evaluated in update ticks only, F-TICK.028 converts the rate in the place of F-TICK.004. Such a rate is no scaled rate and is not multiplied by the speed factor.
 
 Origin: GDD §5.8
-Question: Q-F3-004
 
 ### F-SETUP.021
 
@@ -547,15 +540,12 @@ Origin: GDD §5.8
 In `step_commands`, a command `surrender` of a player whose `match.surrendered` is false sets `match.surrendered` of that player to true. A command `surrender` of a player whose `match.surrendered` is true is rejected: no state value changes. `match.surrendered` is a value of the reversible state, so a rewind to a tick before the command restores the value false. The rule that eliminates a player whose `match.surrendered` is true is a rule of `S5-zone-victory.md`.
 
 Origin: GDD §5.8
-Question: Q-F3-013
 
 ### F-SETUP.024
 
 In `step_commands`, a command `pause` of a player is rejected, and no state value changes, if one of these holds. (a) The count of human players (F-SETUP.007) is 0. (b) `match.paused` is true, or `match.pause_ordered` is true. (c) The count of human players is above 1, and `match.pauses_used` of the player is not below param:match.pause.player_count_max. In a match with exactly one human player, part (c) rejects no command. The command of a computer player is treated like the command of a human player. The rule needs param:match.pause.player_count_max as a whole number (F-FIX.021).
 
 Origin: GDD §5.8
-Question: Q-F3-005
-Question: Q-F3-006
 
 ### F-SETUP.025
 
@@ -568,36 +558,30 @@ Origin: GDD §5.8
 This rule follows F-SETUP.025 in `step_commands`. When F-SETUP.025 has set `match.pause_ordered` to true for the command of a player and the count of human players (F-SETUP.007) is above 1, `match.pauses_used` of that player rises by 1, limited as F-FIX.018 states. In a match with exactly one human player, `match.pauses_used` does not change. `match.pauses_used` is a value of the ledger: a rewind does not lower it.
 
 Origin: GDD §5.8
-Question: Q-GEN-037
-Question: Q-F3-005
 
 ### F-SETUP.027
 
 In `step_control` of every tick, `match.paused` receives the value that `match.pause_ordered` has, and `match.pause_ordered` then becomes false. Both are values of the ledger, so in a replayed tick the program leaves both changes out (F-SNAP.015), and a rewind changes neither value.
 
 Origin: GDD §5.8
-Question: Q-F3-008
 
 ### F-SETUP.028
 
 Directly after a tick that is not a replayed tick, after the reading of F-SNAP.009 and after the rewind that this reading carries out has ended, and after the server has received or rejected the last waiting command (F-TICK.034, F-SNAP.021), the server reads `match.paused`, outside a step. If the value is false, nothing follows from the reading. If the value is true, the match is paused from this moment: the server computes no tick until the pause ends (F-SETUP.029). The reading changes no state value. While the match is paused, `sim.tick`, `match.clock` and every other state value keep their values, because no tick is computed. F-SETUP.036 states the server for which the pause ends at the moment of the reading.
 
 Origin: GDD §5.8
-Question: Q-F3-008
 
 ### F-SETUP.029
 
 A pause of a server that is started with clients (F-SETUP.036) ends at the first of these moments. (a) The server handles a direct request `resume` that F-SETUP.037 does not reject (F-SETUP.033). (b) In a match whose count of human players (F-SETUP.007) is above 1: the real time of the pause is not below the pause time. The real time of the pause is counted from the reading of F-SETUP.028, in whole nanoseconds that have fully passed, with a clock of the operating system that never goes backwards; it is a whole number (F-FIX.001), limited as F-FIX.018 states. The server program holds the reading of the clock outside the library `crates/sim`: it is no state value, no rule of the simulation reads it, and F-STATE.003, which limits the changeable values of the simulation, does not hold for this value of the server program. The pause time in nanoseconds is the exact decimal text of param:match.pause.time_max in seconds, multiplied exactly by one thousand million, which is the count of nanoseconds of one second, rounded up to a whole number (F-FIX.007) and then limited as F-FIX.018 states; a parameter whose unit is `minutes` (F-PARAM.011) is first multiplied exactly by sixty. A pause time that is not above 0 ends the pause at the reading of F-SETUP.028, because the real time 0 is not below it. When the pause ends, the server computes the next tick. The ending changes no state value: `match.paused` stays true until F-SETUP.027 is evaluated in that tick. In a match with exactly one human player, part (b) ends no pause.
 
 Origin: GDD §5.8
-Question: Q-F3-005
 
 ### F-SETUP.030
 
 While the match is paused, from the reading of F-SETUP.028 that finds `match.paused` true to the end of the pause (F-SETUP.029), the server rejects every command that reaches it from the client of a player: it does not add the command to `command.stored`, `command.arrival_count` does not change, the simulation does not apply the command, and no state value changes. For this time, this rule holds in place of F-TICK.033, F-TICK.006 and F-TICK.005. A command of a match recording is received as F-TICK.007 states. A direct request is no command (F-SETUP.032), and this rule does not hold for it.
 
 Origin: GDD §5.8
-Question: Q-F3-007
 
 ### F-SETUP.031
 
@@ -616,14 +600,12 @@ Origin: GDD §5.8
 The direct request `resume` has no argument. The client of every player of the match can send it, the client of an eliminated player included. When the server handles a `resume` that F-SETUP.037 does not reject while the match is paused (F-SETUP.028), the pause ends (F-SETUP.029). When the server handles a `resume` while the match is not paused, nothing happens.
 
 Origin: GDD §5.8
-Question: Q-F3-011
 
 ### F-SETUP.034
 
 The direct request `message` has two arguments: `recipients`, which is the name `all` or the name `team`, and `text`, whose form `N1-protocol-server-bridge.md` states. The client of every player of the match can send it, the client of an eliminated player included. When the server handles a `message` of a player that F-SETUP.037 does not reject, it reports the event `message_received` once to the view of each recipient, in ascending order of the player numbers of the recipients. For `all`, the recipients are all players of the match. For `team`, the recipients are the sender and the teammates of the sender (F-SETUP.009). In both cases an eliminated player is a recipient like every other player, and the sender is a recipient of its own message.
 
 Origin: GDD §5.8
-Question: Q-F3-012
 
 ### F-SETUP.035
 
@@ -648,7 +630,6 @@ Origin: GDD §5.8
 The server keeps no message: after it has reported the events of a `message` (F-SETUP.034), the program holds neither the text nor a record that the message was sent. No state value and no match recording holds a message.
 
 Origin: GDD §5.8
-Question: Q-F3-009
 
 ### F-SETUP.039
 
@@ -1520,21 +1501,28 @@ A probe, a test parameter file and a raw value in a name are those that section 
 
 ## 10. Questions for the owner
 
-- Q-GEN-037 (written for the recommended option)
-- Q-F3-001 (written for the recommended option)
-- Q-F3-002 (written for the recommended option)
-- Q-F3-003 (written for the recommended option)
-- Q-F3-004 (written for the recommended option)
-- Q-F3-005 (written for the recommended option)
-- Q-F3-006 (written for the recommended option)
-- Q-F3-007 (written for the recommended option)
-- Q-F3-008 (written for the recommended option)
-- Q-F3-009 (written for the recommended option)
-- Q-F3-010 (written for the recommended option)
-- Q-F3-011 (written for the recommended option)
-- Q-F3-012 (written for the recommended option)
-- Q-F3-013 (written for the recommended option)
-- Q-F3-014 (written for the recommended option)
+- Q-GEN-037
+- Q-F3-001
+- Q-F3-002
+- Q-F3-003
+- Q-F3-004
+- Q-F3-005
+- Q-F3-006
+- Q-F3-007
+- Q-F3-008
+- Q-F3-009
+- Q-F3-010
+- Q-F3-011
+- Q-F3-012
+- Q-F3-013
+- Q-F3-014
+- Q-F3-015 (written for the recommended option)
+- Q-F3-016 (written for the recommended option)
+- Q-F3-017 (written for the recommended option)
+- Q-F3-018 (written for the recommended option)
+- Q-F3-019 (written for the recommended option)
+- Q-F3-020 (written for the recommended option)
+- Q-F3-021 (written for the recommended option)
 
 ## 11. Choices of the specification
 

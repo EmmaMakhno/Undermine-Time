@@ -261,7 +261,6 @@ Origin: GDD §19.3
 For a `setup` whose seats N-SERVER.006 accepts, the server makes these acts in this order. (a) If the row of named values holds a value under the name `seed`, the server hands nothing to match setup, and the setup is rejected with the effects that F-SETUP.003 states for a setup that match setup rejects: no match starts from it, and the connection that sent it receives the event `setup_rejected` once (N-SERVER.016); act (b) is then not made. (b) The server asks the random source of the operating system, which is the interface through which the operating system gives a program random bytes that are fit for cryptographic keys, once for as many bytes as the bytes of one whole number (N-PROTO.003). If the random source reports a failure or gives fewer bytes, the server asks no second time, and the setup is rejected with the same effects as in act (a). Otherwise the server reads the bytes as a number without sign with the first byte as the lowest bits, and forms the seed as the remainder of that number divided by two to the power (param:sim.number.bit_count minus 1). It adds the seed to the end of the row under the name `seed`, as a `whole` value, and hands the row to match setup as the setup (F-SETUP.001), at this moment (F-SETUP.002). The random source is read outside the library `crates/sim`. A setup of a match file names its seed, and this rule does not hold for it.
 
 Origin: GDD §19.3
-Question: Q-F3-014
 
 ### N-SERVER.008
 
@@ -280,7 +279,6 @@ Origin: GDD §19.6
 When the server receives a `command` protocol message that N-SERVER.009 does not reject, it compares the rewind count of the protocol message with the count of pairs that `snapshot.rewinds` holds at this moment. If the two differ, the server rejects the command, with the effects that N-SERVER.009 states for a rejected command. A client holds the rewind count of the last view that it received (N-BRIDGE.004), so a command that a client sent before it received the first view after a rewind is rejected.
 
 Origin: GDD §19.6
-Question: Q-F2-003
 
 ### N-SERVER.011
 
@@ -335,7 +333,6 @@ Origin: GDD §19.3
 While a match exists (F-SETUP.039), the server sends the setup value `seed`, the value of `setup.seed` and the value of `random.state` in no field of a protocol message, and no field is a number that a draw of F-TICK.024 gave. A rule that draws writes what it makes of the drawn number into a state value, and a client learns of a state value only what N-SERVER.015 allows. Two matches that differ in the seed alone, and in which no rule writes a value that depends on a draw into a state value, therefore receive the same bytes in every protocol message. This file sends the seed at no later moment; `A3-saving-recordings-spectators.md` states the match recording that holds it.
 
 Origin: GDD §19.6
-Question: Q-F3-014
 
 ### N-SERVER.020
 
@@ -404,7 +401,6 @@ Origin: GDD §19.3
 The bridge holds at most two views, the previous view and the latest view (N-BRIDGE.005); `previous_view` and `latest_view` return them, or nothing where the bridge holds none. `draw_fraction` returns a ratio from 0 to 1 that tells a script where between the previous view and the latest view it draws. It returns 1 if the bridge holds fewer than two views, if the rewind counts of the two views differ, or if the tick number of the latest view is not the tick number of the previous view plus 1. Otherwise it returns the exact quotient of two counts of nanoseconds, replaced by 1 if it is above 1: the reading of the clock of the present frame minus the reading that was stored when the latest view was handed over, divided by the tick duration of the bridge. The tick duration of the bridge is the whole quotient (F-FIX.008) of one thousand million and the base value of param:sim.tick.rate with which the bridge was built (F-PARAM.004), because a client holds no parameter set of a match; if it is 0, `draw_fraction` returns 1. The clock is a clock of the operating system that never goes backwards, read once at the start of each frame. The ratio is handed to the script as the Godot floating-point number with the smallest distance from it. The views, the stored reading and the ratio are values of the game process outside the library `crates/sim`: they are no state values, and no rule of the simulation reads them.
 
 Origin: GDD §19.6
-Question: Q-F3-003
 
 ### N-BRIDGE.007
 
@@ -1474,9 +1470,9 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Q-N1-002 (written for the recommended option)
 - Q-N1-003 (written for the recommended option)
 - Q-N1-004 (written for the recommended option)
-- Q-F2-003 (written for the recommended option)
-- Q-F3-003 (written for the recommended option)
-- Q-F3-014 (written for the recommended option)
+- Q-F2-003
+- Q-F3-003
+- Q-F3-014
 
 ## 11. Choices of the specification
 
