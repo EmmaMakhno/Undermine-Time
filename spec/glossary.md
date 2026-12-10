@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section.
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list".
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 682 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 696 entries.
 
 ## Entries
 
@@ -126,6 +126,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **burned land** — Land whose fertility was raised by burning forest. Fertility above 1 falls under farming by the rates of §8.2. (§8.4)
 
+**byte sequence** — A row of bytes in a fixed order, with a count of 0 or more. A transport hands over a byte sequence whole; a byte sequence that can be decoded is a protocol message. (§19.3; `N1-protocol-server-bridge.md`)
+
 **C interface** — The library `crates/sim-ffi` with its header file in the language C: nine functions over the simulation, built as a static library for the console path and unused on PC. (§19.3, §19.8; `N1-protocol-server-bridge.md`)
 
 **caller table** — The three function pointers that the program which calls the C interface supplies when it creates a match: `allocate`, `release` and `run_jobs`. Through them the library takes and gives back memory and runs the jobs of a parallel rule. (§19.3; `N1-protocol-server-bridge.md`)
@@ -196,7 +198,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **command** — What a client sends to the server from player input. Each command is stamped with a tick, and the server applies it at the start of its tick. (§19.2, §19.4)
 
-**command registry** — The list, held by the program, of every kind of command that the simulation applies, each with its name and with the names and value types of its arguments in their order. The build compares the names with the sections "Commands and events" of the rule files, and the server rejects a command that does not fit its entry. (§19.3; `N1-protocol-server-bridge.md`)
+**command registry** — The list, held by the library `crates/sim`, of every kind of command that the simulation applies, each with its name and with the names and value types of its arguments in their order. The build compares the names, the arguments and their value types with the sections "Commands and events" of the rule files, and the server rejects a command that does not fit its entry. (§19.3; `N1-protocol-server-bridge.md`)
 
 **comment block (of a function)** — The unbroken row of comment lines that ends directly above a function, or directly above the lines of its attributes. No empty line stands inside the row or between the row and the function. (§19.7; `A1-automated-build.md`)
 
@@ -210,7 +212,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **connection** — One path between the server and one client, over which a transport carries protocol messages in both directions. (§19.6; `N1-protocol-server-bridge.md`)
 
-**connection number** — The whole number that the server gives a connection when it welcomes it: the count of connections that the server program welcomed before. The connection with the connection number 0 is the one from which the server accepts a setup (`Q-N1-002`). (§19.3; `N1-protocol-server-bridge.md`)
+**connection number** — The whole number that the server gives a connection when it welcomes it: the count of connections that the server program welcomed before. A connection number is never given a second time. See "setup connection". (§19.3; `N1-protocol-server-bridge.md`)
 
 **Consequence** — A paragraph that starts with this word explains what a rule leads to and adds no rule of its own. (How to read this document)
 
@@ -252,7 +254,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **`crates/protocol`** — The Rust library, with no standard library, that holds the command and view message types that pass between server and client, and their encoding. (§19.3)
 
-**`crates/server`** — The Rust program that is the headless match server. (§19.3)
+**`crates/server`** — The part of the repository that is the match server: a library, which holds the world state of a match and has the rules of `crates/sim` evaluated, and the headless server program, which is built from that library. The in-process server runs the same library. (§19.3; `N1-protocol-server-bridge.md`)
 
 **`crates/sim`** — The Rust library, with no standard library, that holds every game rule and carries the tests. (§19.3, §19.7)
 
@@ -291,6 +293,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **deposit** — A group of cubes of a resource material in the terrain. Every mined cube yields one load. (§8.5)
 
 **deposit size** — The number of cubes of a deposit. A deposit at level −d is S_0 2^d cubes, so one at −7 has 128 times as many as a surface deposit. S_0 = 10 cubes; S_0 and the ratio of 2 per level are provisional. (§8.5)
+
+**depth (of a list)** — 1 for a list that is no entry of a list, and otherwise the depth of the list that holds it, plus 1. A byte sequence with a list above the largest depth that the parameters state is no protocol message. (§19.3; `N1-protocol-server-bridge.md`)
 
 **design decision** — An open item that changes how a system works. (§21)
 
@@ -366,7 +370,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **event** — A report that a rule of a system makes to other systems or to the view. The section "Commands and events" of a rule file lists the events of its systems. (`spec/README.md`, section 10.4; `F2-state-snapshots.md`)
 
+**event function** — The function that the program which embeds the simulation supplies when it creates a match, and through which the library `crates/sim` hands over each event that a rule reports to the view, with the players of the event. (§19.3; `N1-protocol-server-bridge.md`)
+
 **event list (of a tick)** — The list in which the program holds the events that rules report to other systems during one tick. It is no state value: it is empty when a tick starts and when the tick has ended, and no snapshot holds it. (§15.6; `F2-state-snapshots.md`)
+
+**event registry** — The list, held by the library `crates/sim`, of every event that a rule reports, each with its name and with the names and value types of its content values in their order. The build compares it with the sections "Commands and events" of the rule files. (§19.3; `N1-protocol-server-bridge.md`)
 
 **excavation** — Digging and mining together: removing any cube of ground, soil or not. (§6.2)
 
@@ -377,6 +385,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **F_0** — The fertility of a farm cell when a farming method starts. All three methods change fertility by a fixed percentage per minute, so fertility follows an exponential curve from F_0. (§8.2)
 
 **face** — One of the six sides of the combining center. Each face connects by a tube to one barracks, and any face takes any type. (§11.2)
+
+**failure value** — The value that a function of the C interface returns when it has changed nothing: 1 for a function that returns a status, and the value that the rule of the function states for each other function. (§19.3; `N1-protocol-server-bridge.md`)
 
 **fall damage** — A fall of 1 level does no damage (provisional). A unit that falls or jumps 2 levels or more loses 5% of its maximum hit points for each level it falls, the first level included. (§10.5)
 
@@ -437,6 +447,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **forging time** — The time the combining center takes to forge a combined unit: 10 s per soldier in it. (§10.8, §11.2)
 
 **fortification network** — The geometric network in which towers and gates act as nodes and walls as edges. It can form polygons and enclosed areas. (§4.1, §5.1)
+
+**frame (of the bridge)** — One call that Godot makes of the method `_process` of the node `MatchBridge`, once for each picture that Godot draws. In each frame the bridge handles what the server has sent since the frame before. (§19.3; `N1-protocol-server-bridge.md`)
 
 **fresh land** — Land with fertility 1. (§8.2)
 
@@ -504,7 +516,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **heading** — One of the four directions, at right angles to each other, in which a glider flies. Each 90° turn costs one level of altitude. (§13.9)
 
-**headless server program** — The program `crates/server`: the match server with no window and without Godot. It is started with clients, on the network transport, or without clients, with the path of a match file. (§19.3; `N1-protocol-server-bridge.md`)
+**headless server program** — The program that is built from the library of `crates/server`: the match server with no window and without Godot. It is started with no argument, with clients on the network transport, or with the path of a match file as its one argument, without clients. (§19.3; `N1-protocol-server-bridge.md`)
 
 **healing** — The removal of damage from a unit, by a hospital or by a spy as field medic. A unit heals to full hit points in 90% of the time it takes to recruit or produce a new unit of the same composition. (§10.9)
 
@@ -553,6 +565,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **improved trees** — The group of two forestry research items, orchard seed and clones. Clones replaces orchard seed. (§8.4)
 
 **in-process server** — The same server run inside the game process, through `godot-bridge`, for single-player and local matches. (§19.3, §19.6)
+
+**in-process transport** — The transport that is part of `crates/godot-bridge`. It has one connection, between the in-process server and the bridge of the same game process. (§19.6; `N1-protocol-server-bridge.md`)
 
 **initial height** — The constant H_0 of the tower cost function. Its value is open. Symbol H_0. (§4.2)
 
@@ -668,6 +682,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **match pointer** — The pointer through which a program that calls the C interface reaches one match. `ut_match_create` returns it. (§19.3; `N1-protocol-server-bridge.md`)
 
+**match server** — The part `crates/server` of the repository. See "`crates/server`". (§19.3; `N1-protocol-server-bridge.md`)
+
 **match setup** — What the server does once before a match starts: it checks the setup, forms the parameter set of the match, sets the starting values of the state and saves the snapshot of the tick number 0. It rejects a setup that the rules do not allow. The GDD uses the term and gives no defining sentence. (§3.2, §5.8; `F3-parameters-match-setup.md`)
 
 **match speed** — A match setup option that scales every economic and construction timer together. Match setup offers four speeds, with factors 1×, 1.5×, 2× and 2.5× (provisional). Combat, movement, and crystal costs are the same at every speed. (§5.8)
@@ -723,6 +739,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **named value** — A name followed by a tagged value. A row of named values carries the arguments of a command or of a direct request, the content of an event, and the setup values of a setup. (§19.3; `N1-protocol-server-bridge.md`)
 
 **natural recovery** — Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn restores it. (§8.2)
+
+**network transport** — The transport that carries the byte sequences between a server and the clients of other processes or machines. `N3-network-online-services.md` states it. (§19.6; `N1-protocol-server-bridge.md`)
 
 **neutral ground** — Ground outside every player's zone. Any player can build there. (§5.8)
 
@@ -858,6 +876,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **ramp** — Soil piled against a wall up to the wall's height. Units walk up it at hill speed and step onto the wall top. (§6.4)
 
+**random source of the operating system** — The interface through which the operating system gives a program random bytes that are fit for cryptographic keys. The server forms the seed of a match from it, outside the library `crates/sim`. (§19.3; `N1-protocol-server-bridge.md`)
+
 **range** — The straight-line distance between unit centres within which a unit attacks: R_attack(n) = 4.6 + 0.4 n cells for n soldiers. A tower's range is a different quantity; see **tower range**. (§10.2)
 
 **range head start** — The time for which a larger unit fires first when a smaller unit walks up to it: the range difference divided by the approach speed, 0.2 s per soldier of difference on flat ground. (§10.2)
@@ -990,6 +1010,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **setup** — The set of values from which match setup makes the start of one match. The server rejects a setup that it receives while a match exists. Each of them is a setup value with a fixed name: the count of players, the kind and the team of each player, the kind, the width, the height and the number of the map, the seed, the match speed, the victory condition and the changed set. (§5.8; `F3-parameters-match-setup.md`)
 
+**setup connection** — The connection from which the server accepts a setup: the one with the smallest connection number among the connections that are welcomed at the moment at which the server handles the setup (`Q-N1-002`). (§19.3; `N1-protocol-server-bridge.md`)
+
 **several levels at once** — A level view of two or more levels together, shown while the player holds their number keys for 1 s (provisional). Every other level is hidden entirely. (§18.5)
 
 **share (of a map)** — The cells of a map that are closer to one player's entry point than to any other player's. (§3.2)
@@ -1110,6 +1132,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **state value** — A value that the simulation keeps from one tick to the next. The section "State" of exactly one rule file lists it, with its name and its mark: "reversible" for the reversible state, "ledger" for the ledger. (§19.5; `F2-state-snapshots.md`)
 
+**status (of a function of the C interface)** — The value that `ut_command_apply` and `ut_snapshot_restore` return: 0 if the function did what its rule states, and 1, the failure value, if it changed nothing. (§19.3; `N1-protocol-server-bridge.md`)
+
 **stay inside** — The converting player's choice, after a conversion, that the spies stay inside the building. They block it from being converted back, unless a conversion by more spies than those inside succeeds; those spies then die inside. Destroying the building also kills them. The other choice is that the spies leave, still disguised and free. (§12.5)
 
 **step (of a tick)** — One of the parts of a tick, which are evaluated in a fixed order from applying the commands to saving a snapshot. Every rule that is evaluated in a tick belongs to one step. (§19.4; `F1-numbers-time-jobs.md`)
@@ -1172,6 +1196,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **test build** — A build of the program for one test case: with the test parameter file of the case, with its probes, with the probe values that the case uses, and with the rows of the tables "State" that the case states with another mark. (`F2-state-snapshots.md`, section 9)
 
+**test clock** — The one clock of a test build that the test sets to a reading in whole nanoseconds. It stands for the clock of a pause, for the clock of the due time and for the clock of the bridge. (`F3-parameters-match-setup.md`, section 9; `N1-protocol-server-bridge.md`, section 9)
+
 **test function** — A Rust function that carries the attribute `test`. A GDScript function is never a test function, and a test in a documentation comment is none. (§19.7; `A1-automated-build.md`)
 
 **test in code** — One test function. (§19.7; `A1-automated-build.md`)
@@ -1190,7 +1216,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **tick** — One fixed step of the simulation, 20 per second of game time (provisional). (§19.4)
 
-**tick duration** — The real time of one tick for a server that is started with clients: one second divided by the tick rate, in whole nanoseconds. (§19.6; `N1-protocol-server-bridge.md`)
+**tick duration** — The real time of one tick for a server that is started with clients: the whole quotient of the count of nanoseconds of one second and the tick rate. The server takes the tick rate from the parameter set of the match; the bridge takes it from the base value for the fraction with which it draws. (§19.6; `N1-protocol-server-bridge.md`)
 
 **tick number** — The whole number of a tick, counted from 1 for the first tick of a match. (§19.4; `F1-numbers-time-jobs.md`)
 
@@ -1252,7 +1278,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **trade deal** — Any exchange of resources that two players who each have a market both agree to. It has no slippage. Its goods travel by trade carriers, and the deal is complete when both carriers are back. (§8.8)
 
-**transport** — The part of a program that carries the byte sequences of protocol messages between the server and the connections. There are two: the in-process transport of the bridge and the network transport. (§19.3, §19.6; `N1-protocol-server-bridge.md`)
+**transport** — The part of a program that hands the server the byte sequences of each connection, takes from the server the byte sequences for each connection, and reports to the server that a connection has ended. There are two: the in-process transport and the network transport. (§19.3, §19.6; `N1-protocol-server-bridge.md`)
 
 **tree growth rate** — The rate k of the Chapman–Richards curve: k = G F/30 per minute. A cell can be cut once k t ≥ 1. Symbol k. (§8.4, §23)
 
@@ -1263,6 +1289,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **tunnel** — A passage that workers excavate. Its cost is the cubes dug to make it, length × width × height, and 1 timber for each of those cubes; its width is the number of units that can stand side by side in it, and its height limits which units can use it. (§6.1)
 
 **type** — Short form of **base unit type**. (§10.1)
+
+**type number** — The position of a value type in the list `whole`, `fixed`, `truth`, `text`, `list`, counted from 0. The first byte of a tagged value holds it. (§19.3; `N1-protocol-server-bridge.md`)
 
 **type symbol** — The symbol that every soldier unit carries on the front and the back of its torso. Its colour and shape state the unit's make-up. Also written "torso symbol". (§18.2)
 
@@ -1304,7 +1332,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **view entry** — One piece of what a player sees of the world in a view. `N2-player-views.md` states its form and which view entries a view holds; a view also holds the tick number, the rewind count, the player number and the events of the player. (§19.6; `N1-protocol-server-bridge.md`)
 
-**view event list** — The list in which the server program holds the events that rules reported to the view of one player during a tick, until the next view of that player carries them. It is no state value, and nothing is added to it in a replayed tick. (§19.6; `N1-protocol-server-bridge.md`)
+**view event list** — The list in which the server program, or the library `crates/sim-ffi` for the C interface, holds the events that rules reported to the view of one player during a tick, until the next view of that player carries them. The simulation hands each event over through the event function. The list is no state value, and nothing is added to it in a replayed tick. (§19.6; `N1-protocol-server-bridge.md`)
 
 **view (on screen)** — A way of showing the world to the player: the surface view or a level view. Every view obeys sight: it never shows a cell, unit or material that the player's map state hides. (§18.5)
 

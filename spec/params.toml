@@ -2281,6 +2281,14 @@ gdd = "§19.3"
 origin = "PLAN.md Part 1.1, system N-PROTO: the largest count of bytes of one protocol message that a client sends"
 note = "A longer byte sequence of a client is no protocol message (N-PROTO.005). The limit keeps a client from filling the memory of the server. The largest protocol message that the rules let a client send is far below it, so no player can see the value."
 
+[protocol.list.depth_max]
+value = "4"
+unit = "none"
+status = "provisional"
+gdd = "§19.3"
+origin = "PLAN.md Part 1.1, system N-PROTO: the largest depth of a list in a byte sequence that is decoded"
+note = "The depth of a list is 1 if the list is no entry of a list; otherwise it is the depth of the list that holds it, plus 1 (N-PROTO.003). A byte sequence with a list of a greater depth is no protocol message (N-PROTO.005). The limit keeps a sender from making the decoding use memory without bound. The deepest list that a rule states has the depth 2 (the setup value `parameter_changes`, N-PROTO.010), so no player can see the value."
+
 [message.text.character_count_max]
 value = "200"
 unit = "none"

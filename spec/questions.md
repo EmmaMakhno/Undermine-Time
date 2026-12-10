@@ -874,7 +874,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## N1-protocol-server-bridge.md
 
-`Q-N1-001` and `Q-N1-002` were recorded by task `PP1-05a`. The file `N1-protocol-server-bridge.md` is written for the recommended option of each, and for the recommended options of `Q-F2-003` and `Q-F3-014` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+`Q-N1-001` and `Q-N1-002` were recorded by task `PP1-05a`, and `Q-N1-003` and `Q-N1-004` by task `PP1-05d`. The file `N1-protocol-server-bridge.md` is written for the recommended option of each, and for the recommended options of `Q-F2-003` and `Q-F3-014` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
 
 ### Q-N1-001: How long can one text message be?
 
@@ -897,8 +897,34 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Rules: N-SERVER.005
 - GDD says: §5.8 lists what match setup offers: the map, the count of players, the teams, the four match speeds and the victory condition. §19.6: "Single-player and local matches run the same server inside the game process." The GDD does not say which person chooses these options when several people play one match, and the screens of the lobby are a later file (`V7-menus-setup-screen.md`). The server has to know from whom it accepts the options. With 4 people in a match there are 4 games that could each send a different choice.
 - Options:
-  1. One person sets the options: the person whose game connected to the server first. In a match that one game hosts this is the person who hosts it. The other players see the options and cannot change them. Effect: one person decides the map, the teams, the speed and the victory condition and starts the match; a player who disagrees can only leave.
+  1. One person sets the options: the person whose game connected to the server first among the games that are still connected. In a match that one game hosts this is the person who hosts it. The other players see the options and cannot change them. Effect: one person decides the map, the teams, the speed and the victory condition and starts the match; a player who disagrees can only leave.
   2. Every player can change every option until the match starts, and the last change holds. Effect: no player is above the others, and two players who disagree can change an option back and forth without end.
   3. The options are fixed before the players meet: the person or the service that opens the match names them, and no player changes them afterwards. Effect: a player joins a match whose map, teams and speed are already known. This needs the online services of §21, which are not chosen yet.
-- Recommendation: Option 1. It works in a match of one person, in a match that one game hosts and on a server without a player, and it needs no rule for two players who disagree. N-SERVER.005 is written for it: the server accepts the setup only from the connection with the connection number 0. If the owner chooses option 2, the rule accepts the setup from every welcomed connection, and `V7-menus-setup-screen.md` states how the players see each other's changes.
+- Recommendation: Option 1. It works in a match of one person, in a match that one game hosts and on a server without a player, and it needs no rule for two players who disagree. N-SERVER.005 is written for it: the server accepts the setup only from the setup connection, which is the connection with the smallest connection number among the connections that are welcomed at that moment. This is the first connection while it lasts, and the next one after it has ended. If the owner chooses option 2, the rule accepts the setup from every welcomed connection, and `V7-menus-setup-screen.md` states how the players see each other's changes.
+- Decision:
+
+### Q-N1-003: Can a player whose connection ended during a match come back?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-05d
+- Rules: N-SERVER.003, N-SERVER.021
+- GDD says: §19.6: "The server computes the match and sends each client only what its team can see." The GDD has no rule for a game that loses its connection to the server during a match. `PLAN.md` lists the point as the gaps `GW-05` (a disconnected player returning to a running match) and `GO-09` (how long the match waits, and whether a computer player takes over). The server needs a rule now for the tick in which a connection ends: without one, a programmer has to choose between ending the match, eliminating the player and going on. In a match of 4 players, 1 lost connection concerns 3 other people.
+- Options:
+  1. The player stays in the match and can come back. The server keeps the seat; the units and buildings of the player keep their orders and stay in the world, and the match goes on at the same speed. A later file (`A3-saving-recordings-spectators.md`) states how the person comes back and whether a computer player gives orders in between. Effect: a player whose network fails for 30 seconds loses 30 seconds of orders and not the match. The other players go on playing against things that receive no new order until the person is back.
+  2. The player is eliminated at the moment the connection ends. Effect: a network failure of 1 second loses the match for that player. The other players go on at once, with one opponent or teammate fewer.
+  3. The match pauses for every player until the person is back or a waiting time has passed. Effect: no player gains from the failure of another. Every player waits, and one person can hold up a match of 8 by leaving.
+- Recommendation: Option 1. It takes no decision away from the later file: the seat is kept, so both a return and a computer player in between stay possible, and no player loses a match through a short network failure. N-SERVER.021 is written for it. If the owner chooses option 2, the rule eliminates the player through the rules of `S5-zone-victory.md`; if the owner chooses option 3, the rule pauses the match as F-SETUP.028 does.
+- Decision:
+
+### Q-N1-004: After a match has ended, do the players keep the world on screen?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-05d
+- Rules: N-SERVER.024
+- GDD says: §5.8 lists the victory conditions, and §19.6: "The server computes the match and sends each client only what its team can see." The GDD does not say what the server does with a match after a victory condition has ended it. The server has to do one of two things after the last tick: keep the match and go on sending views, or remove it. The screens after a match are a later file (`V7-menus-setup-screen.md`).
+- Options:
+  1. The server sends each player the views of the last tick, with the events of that tick, and then removes the match. Each game keeps the last picture that it received and can show a result over it. Effect: a player sees the moment of the victory and the result. The player cannot move the camera to parts of the map that the team did not see, and nothing moves any more. To watch the match again, the player uses a recording (`A3-saving-recordings-spectators.md`).
+  2. The server keeps the ended match and goes on computing ticks until every player has left. Effect: the players can go on looking at a world that still moves, and units go on fighting after the result is fixed. The server stays occupied for as long as one person stays.
+  3. The server keeps the ended match without computing ticks and sends every player a view of the whole map. Effect: every player can look at the whole map after the end, also at what the opponents had hidden. The server stays occupied for as long as one person stays.
+- Recommendation: Option 1. The server is free for the next match at once, no rule is needed for orders after the end, and what a player may see of the opponents after the end stays a decision of the file about recordings. N-SERVER.024 is written for it. If the owner chooses option 2 or 3, the rule keeps the match until the last connection has ended, and `N2-player-views.md` states the view after the end.
 - Decision:
