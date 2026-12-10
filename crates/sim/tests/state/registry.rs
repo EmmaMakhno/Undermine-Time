@@ -233,7 +233,7 @@ fn the_values_of_the_ledger_by_name_are_in_the_ledger() {
     }
 }
 
-// Rule: F-STATE.017
+// Rule: F-STATE.017, F-STATE.013
 // Case 48 of F2-state-snapshots.md.
 #[test]
 fn no_value_of_the_ledger_has_a_thing_as_its_owner() {
