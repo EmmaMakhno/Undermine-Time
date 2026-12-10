@@ -5,34 +5,22 @@
 //! reads them as the rules state: every entry as a whole number (F-FIX.021), except the offset
 //! and the two multipliers of the random generator, which are numbers from 0 to M minus 1
 //! (F-TICK.024). The build stops if one of the ten is outside its range (F-TICK.024,
-//! F-TICK.035, `Q-F1-006`). [`TickParameters::BASE`] is read from the text of
-//! `spec/params.toml` while the compiler evaluates the constants, so that the build fails for a
-//! value outside its range and for an entry without a value (F-FIX.022).
+//! F-TICK.035, `Q-F1-006`). [`TickParameterTexts::BASE`] holds the texts of the base values of
+//! F-PARAM.001, which the loader of task PP1-12 reads from the parameter file of the build and
+//! which the rules cite through `param!`, so that the build fails for an entry without a value
+//! (F-FIX.022) and for an entry that the file lacks (F-PARAM.004). The compiler evaluates
+//! [`TickParameters::BASE`] for every build, so that a value outside its range stops the build.
 //!
-//! This reading stands in for the base values of F-PARAM.001 until task PP1-12 builds the loader
-//! of the parameter file, as `crate::num::parameters` does for the five widths of the numbers.
-//! A test parameter file (A-CI.006, part (a)) is given to the tests as a [`TickParameterTexts`]
-//! with changed texts, which [`TickParameters::read`] reads as the build reads the file.
+//! A test parameter file (A-CI.006, part (a)) reaches these texts through the loader. The tests
+//! also give a [`TickParameterTexts`] with changed texts to [`TickParameters::read`], which reads
+//! them as the build reads the file.
 
 use crate::num::Whole;
 use crate::num::parameters::NUMBER_BIT_COUNT;
 use crate::num::text::{TextFailure, whole_of_decimal_text};
+use crate::params::Parameter;
 
 use super::exact::{Exact, ExactFailure};
-
-/// The text of the parameter file of the build.
-const PARAMETER_FILE: &str = include_str!("../../../../spec/params.toml");
-
-/// The start of the line that holds the decimal text of an entry.
-const VALUE_KEY: &[u8] = b"value = \"";
-
-/// The character that ends the decimal text.
-const QUOTE: u8 = b'"';
-
-/// The characters that open and close the name of an entry, and the end of a line.
-const ENTRY_OPEN: u8 = b'[';
-const ENTRY_CLOSE: u8 = b']';
-const LINE_END: u8 = b'\n';
 
 /// M of F-TICK.024: two to the power `sim.number.bit_count`. A whole number has at most 64 bits
 /// (`crate::num::Whole`), so every number from 0 to M minus 1 fits an integer of 64 bits without
@@ -50,75 +38,6 @@ pub const THIRD_SHIFT: &str = "sim.random.third_shift";
 pub const SLOW_UPDATE_INTERVAL: &str = "sim.slow_update.interval";
 pub const SLIDE_TICK_COUNT_MAX: &str = "soil.slide.tick_count_max";
 pub const REGION_SIZE: &str = "sim.job.region_size";
-
-/// The bytes of `bytes` from `start` to `end`, `end` excluded.
-const fn slice(bytes: &[u8], start: usize, end: usize) -> &[u8] {
-    let (_, rest) = bytes.split_at(start);
-    let (part, _) = rest.split_at(end - start);
-    part
-}
-
-const fn line_end(file: &[u8], start: usize) -> usize {
-    let mut end = start;
-    while end < file.len() && file[end] != LINE_END {
-        end += 1;
-    }
-    end
-}
-
-const fn holds_at(file: &[u8], start: usize, part: &[u8]) -> bool {
-    if start + part.len() > file.len() {
-        return false;
-    }
-    let mut index = 0;
-    while index < part.len() {
-        if file[start + index] != part[index] {
-            return false;
-        }
-        index += 1;
-    }
-    true
-}
-
-/// True if the line from `start` to `end` is the line `[<identifier>]` that opens an entry.
-const fn opens_entry(file: &[u8], start: usize, end: usize, identifier: &[u8]) -> bool {
-    end == start + identifier.len() + 2
-        && file[start] == ENTRY_OPEN
-        && file[end - 1] == ENTRY_CLOSE
-        && holds_at(file, start + 1, identifier)
-}
-
-/// The decimal text of the key `value` of the entry `identifier` of the parameter file. The build
-/// stops if the file holds no such entry or the entry has no key `value`, as an entry marked
-/// `value_missing` has none.
-/// Rule: F-FIX.022
-const fn entry_text(identifier: &str) -> &'static [u8] {
-    let file = PARAMETER_FILE.as_bytes();
-    let name = identifier.as_bytes();
-    let mut start = 0;
-    let mut inside = false;
-    while start < file.len() {
-        let end = line_end(file, start);
-        if start < end && file[start] == ENTRY_OPEN {
-            if inside {
-                break;
-            }
-            inside = opens_entry(file, start, end, name);
-        } else if inside && holds_at(file, start, VALUE_KEY) {
-            let text_start = start + VALUE_KEY.len();
-            let mut text_end = text_start;
-            while text_end < end && file[text_end] != QUOTE {
-                text_end += 1;
-            }
-            if text_end == end {
-                panic!("an entry of the tick loop has a value without a closing quote");
-            }
-            return slice(file, text_start, text_end);
-        }
-        start = end + 1;
-    }
-    panic!("an entry that the tick loop reads has no value in spec/params.toml (F-FIX.022)")
-}
 
 /// Why the build fails for the parameters of the tick loop. Each variant names the identifier of
 /// the entry.
@@ -150,19 +69,26 @@ pub struct TickParameterTexts {
     pub region_size: &'static [u8],
 }
 
+/// The decimal text of the base value of `parameter` (F-PARAM.001).
+const fn text_of(parameter: Parameter) -> &'static [u8] {
+    parameter.entry().text.as_bytes()
+}
+
 impl TickParameterTexts {
-    /// The texts of `spec/params.toml`.
+    /// The texts of the base values (F-PARAM.001). `param!` stops the build for an entry that
+    /// the parameter file marks `value_missing` (F-FIX.022) or does not hold (F-PARAM.004).
+    /// Rule: F-PARAM.001, F-FIX.022
     pub const BASE: TickParameterTexts = TickParameterTexts {
-        tick_rate: entry_text(TICK_RATE),
-        state_offset: entry_text(STATE_OFFSET),
-        first_shift: entry_text(FIRST_SHIFT),
-        first_multiplier: entry_text(FIRST_MULTIPLIER),
-        second_shift: entry_text(SECOND_SHIFT),
-        second_multiplier: entry_text(SECOND_MULTIPLIER),
-        third_shift: entry_text(THIRD_SHIFT),
-        slow_update_interval: entry_text(SLOW_UPDATE_INTERVAL),
-        slide_tick_count_max: entry_text(SLIDE_TICK_COUNT_MAX),
-        region_size: entry_text(REGION_SIZE),
+        tick_rate: text_of(param!("sim.tick.rate")),
+        state_offset: text_of(param!("sim.random.state_offset")),
+        first_shift: text_of(param!("sim.random.first_shift")),
+        first_multiplier: text_of(param!("sim.random.first_multiplier")),
+        second_shift: text_of(param!("sim.random.second_shift")),
+        second_multiplier: text_of(param!("sim.random.second_multiplier")),
+        third_shift: text_of(param!("sim.random.third_shift")),
+        slow_update_interval: text_of(param!("sim.slow_update.interval")),
+        slide_tick_count_max: text_of(param!("soil.slide.tick_count_max")),
+        region_size: text_of(param!("sim.job.region_size")),
     };
 }
 
@@ -338,24 +264,25 @@ impl TickParameters {
         })
     }
 
-    /// The parameters of `spec/params.toml`. The compiler evaluates the reading, so a value
-    /// outside its range stops the build and produces no program.
+    /// The parameters of the base values. The compiler evaluates the reading for every build
+    /// (the constant item after this block), so a value outside its range stops the build and
+    /// produces no program.
     pub const BASE: TickParameters = match TickParameters::read(&TickParameterTexts::BASE) {
         Ok(parameters) => parameters,
         Err(ParameterFailure::BelowOne(_)) => {
-            panic!("a parameter of F-TICK.035 in spec/params.toml is below 1")
+            panic!("F-TICK.035: a parameter of the tick loop in the parameter file is below 1")
         }
         Err(ParameterFailure::OutsideGenerator(_)) => {
             panic!(
-                "an offset or a multiplier of F-TICK.024 in spec/params.toml is outside 0 to M - 1"
+                "F-TICK.024: an offset or a multiplier in the parameter file is outside 0 to M - 1"
             )
         }
         Err(ParameterFailure::ShiftBelowZero(_)) => {
-            panic!("a shift of F-TICK.024 in spec/params.toml is below 0 (Q-F1-006)")
+            panic!("F-TICK.024: a shift in the parameter file is below 0 (Q-F1-006)")
         }
         Err(ParameterFailure::Whole(_, _)) => {
             panic!(
-                "a parameter of the tick loop in spec/params.toml is not a whole number (F-FIX.021)"
+                "F-FIX.021: a parameter of the tick loop in the parameter file is not a whole number"
             )
         }
     };
@@ -385,3 +312,9 @@ impl TickParameters {
         self.region_size
     }
 }
+
+// The compiler evaluates the reading of the base values for every build, also for a build in
+// which no rule uses `TickParameters::BASE`: a failure of `TickParameters::read` is a failure of
+// the build.
+// Rule: F-TICK.024, F-TICK.035, F-FIX.021
+const _: TickParameters = TickParameters::BASE;

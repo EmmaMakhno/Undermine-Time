@@ -69,6 +69,13 @@ fn test_repository(name: &str, parameters: &str) -> PathBuf {
         ),
     )
     .unwrap();
+    // The build script of the library reads the parameter file with the library `toml` (task
+    // PP1-12); the lock file of this repository fixes its version.
+    fs::copy(
+        repository_directory().join("Cargo.lock"),
+        repository.join("Cargo.lock"),
+    )
+    .unwrap();
     repository
 }
 
