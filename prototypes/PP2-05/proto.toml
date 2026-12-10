@@ -1,0 +1,68 @@
+# Values of the prototype PP2-05 only.
+# They are not rules of the game and are not entries of spec/params.toml.
+# The prototype reads every rule value from spec/params.toml and these values from this file.
+
+[proto.map.seed]
+value = "20261210"
+unit = "none"
+note = "Number of the generated map of the scripted fight."
+
+[proto.player.workers]
+value = "50"
+unit = "workers"
+note = "Workers of each player. They dig beside the river. The rest of param:population.player.target is soldiers."
+
+[proto.army.unit_sizes]
+value = "1,1,1,2,3,6"
+unit = "soldiers"
+note = "Pattern of unit sizes, repeated until the soldiers of a player are used up. The option --unit-sizes of the program replaces it."
+
+[proto.army.start_radius]
+value = "60"
+unit = "cells"
+note = "The 8 armies start on a circle of this radius around the centre of the fight."
+
+[proto.army.retarget_interval]
+value = "1"
+unit = "s"
+note = "Each unit looks for the nearest enemy once in this time (staggered by its identifier)."
+
+[proto.army.search_radius]
+value = "48"
+unit = "cells"
+note = "Largest distance at which a unit finds an enemy to attack; without one it walks to the centre of the fight."
+
+[proto.run.warmup_time]
+value = "10"
+unit = "s"
+note = "Game time before the measured ticks. Its views are built but not counted."
+
+[proto.run.measure_time]
+value = "120"
+unit = "s"
+note = "Game time of the measured ticks."
+
+[proto.excavation.cube_time]
+value = "5"
+unit = "s"
+note = "Time to dig one cube of any material, as in PP2-03 (spec/params.toml has no value; question PP2-03-Q2)."
+
+[proto.river.width]
+value = "7"
+unit = "cells"
+note = "Width of the river that crosses the map from west to east, south of the fight."
+
+[proto.river.flow]
+value = "10"
+unit = "cubes per second"
+note = "Inflow of the spring at the west end of the river and outflow of the drain at its east end."
+
+[proto.reservoir.side]
+value = "40"
+unit = "cells"
+note = "Side of the reservoir north of the fight (3 levels of water behind a bank)."
+
+[proto.reservoir.break_time]
+value = "20"
+unit = "s"
+note = "Game time after the start at which the south bank of the reservoir is dug through (a gap 5 cells wide)."
