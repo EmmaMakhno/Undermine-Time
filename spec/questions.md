@@ -874,7 +874,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## N1-protocol-server-bridge.md
 
-`Q-N1-001` and `Q-N1-002` were recorded by task `PP1-05a`, and `Q-N1-003` and `Q-N1-004` by task `PP1-05d`. The file `N1-protocol-server-bridge.md` is written for the recommended option of each, and for the recommended options of `Q-F2-003` and `Q-F3-014` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+`Q-N1-001` and `Q-N1-002` were recorded by task `PP1-05a`, and `Q-N1-003` and `Q-N1-004` by task `PP1-05d`. The file `N1-protocol-server-bridge.md` is written for the recommended option of each, and for the recommended options of `Q-F2-003`, `Q-F3-003` and `Q-F3-014` (`docs/decisions/2026-12-09-pipeline.md`, item 3).
 
 ### Q-N1-001: How long can one text message be?
 
@@ -895,7 +895,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP1-05a
 - Rules: N-SERVER.005
-- GDD says: §5.8 lists what match setup offers: the map, the count of players, the teams, the four match speeds and the victory condition. §19.6: "Single-player and local matches run the same server inside the game process." The GDD does not say which person chooses these options when several people play one match, and the screens of the lobby are a later file (`V7-menus-setup-screen.md`). The server has to know from whom it accepts the options. With 4 people in a match there are 4 games that could each send a different choice.
+- GDD says: §5.8 lists what match setup offers: the map, the count of players, the teams, the four match speeds and the victory condition. §19.6: "Single-player and local matches run the same server inside the game process, through `godot-bridge`, so there is one code path for every kind of match." The GDD does not say which person chooses these options when several people play one match, and the screens of the lobby are a later file (`V7-menus-setup-screen.md`). The server has to know from whom it accepts the options. With 4 people in a match there are 4 games that could each send a different choice.
 - Options:
   1. One person sets the options: the person whose game connected to the server first among the games that are still connected. In a match that one game hosts this is the person who hosts it. The other players see the options and cannot change them. Effect: one person decides the map, the teams, the speed and the victory condition and starts the match; a player who disagrees can only leave.
   2. Every player can change every option until the match starts, and the last change holds. Effect: no player is above the others, and two players who disagree can change an option back and forth without end.

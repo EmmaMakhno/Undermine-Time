@@ -1365,6 +1365,12 @@ show(49, "build_failures_with_probe_event_above_depth_limit",
 show(49, "build_failures_with_command_above_depth_limit",
      registry_check("stack", [("items", list_type(LIST_DEPTH_MAX + 1))],
                     {"stack": "items (" + "list of " * (LIST_DEPTH_MAX + 1) + "whole number)"}))
+show(49, "build_failures_with_list_below_depth_limit",
+     registry_check("noted", entry_with_parts(LIST_DEPTH_MAX - 1), {"noted": content_with_parts(LIST_DEPTH_MAX - 1)}))
+show(49, "build_failures_with_probe_command_above_depth_limit",
+     max(registry_check("noted", ENTRY_NOTED, EVENT_LINES), probe_entry_check([("items", list_type(LIST_DEPTH_MAX + 1))])))
+show(49, "build_failures_with_probe_event_at_depth_limit",
+     max(registry_check("noted", ENTRY_NOTED, EVENT_LINES), probe_entry_check([("parts", list_type(LIST_DEPTH_MAX))])))
 
 # Case 50: byte sequences that reach the server during the acts
 ORDER_OF_CASE_50 = acts_order(["first_command", "command_that_arrived_in_act_b"],
