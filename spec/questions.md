@@ -1473,3 +1473,34 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   3. The server keeps the ended match without computing ticks and sends every player a view of the whole map. Effect: every player can look at the whole map after the end, also at what the opponents had hidden. The server stays occupied for as long as one person stays.
 - Recommendation: Option 1. The server is free for the next match at once, no rule is needed for orders after the end, and what a player may see of the opponents after the end stays a decision of the file about recordings. N-SERVER.024 is written for it. If the owner chooses option 2 or 3, the rule keeps the match until the last connection has ended, and `N2-player-views.md` states the view after the end.
 - Decision:
+
+## A6-statistics-crash-reports.md
+
+`Q-A6-001` and `Q-A6-002` were recorded by task `PP4-02a`. The file `A6-statistics-crash-reports.md` is written for the recommended option of each. The GDD states nothing about statistics, an end screen or crash reports (`PLAN.md` Part 4, row of `PP4-02`); the defaults for tools and services stand in `docs/decisions/2026-12-10-statistics-crash-reports.md`.
+
+### Q-A6-001: What does the end screen show, and whose numbers?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-02a
+- Rules: A-TELEM.004, A-TELEM.008, A-TELEM.009
+- Parameters: sim.tick.rate
+- GDD says: nothing. `PLAN.md` gap `GW-10` asks what a player sees when a match ends, and task `AL4-08` builds an end screen with match statistics. The game counts six numbers for each player: cubes excavated, structures collapsed by undermining, and the time that the player's workers waited to excavate, carried dug soil, stood idle while a job was open, and worked in all (task `PP5-44`, `PLAN.md` Part 6.1). After the last tick each player keeps the last picture of the match on screen (`Q-N1-004`, recommended option 1). Who won belongs to `S5-zone-victory.md`, and the rewinds of each player to `T1-crystals-rewind.md`; each of them adds its lines.
+- Options:
+  1. After a match that a victory ended, every player sees one end screen with the length of the match in minutes and seconds and one row for each player, in the order of the player numbers, with the six numbers; the four times are shown in whole seconds of worker time, rounded down. The screen stays until the player presses its button. Effect: a player learns after the match how much the others dug, collapsed and carried, and can compare the own way of play with theirs. Nothing of this is shown during the match, so no hidden plan is revealed while it can still be used.
+  2. The same screen, but each player sees only the own row. Effect: a player can compare the own match with earlier own matches, but learns nothing about how the others played. The developer still records all six numbers of every player in the statistics file of each player.
+  3. No end screen in this file: the numbers go only into the statistics file, and the screens after a match are left to `S5-zone-victory.md` and `V7-menus-setup-screen.md`. Effect: a player sees no numbers after a match; the files for balance work are the same.
+- Recommendation: Option 1. Once the match has ended, nothing in the numbers can be used any more, and they show each player how the others played. A-TELEM.004 reports the numbers of all players to every view, and A-TELEM.008 and A-TELEM.009 show them. If the owner chooses option 2, A-TELEM.004 reports each player's row to that player's view only; with option 3, A-TELEM.008 and A-TELEM.009 are withdrawn.
+- Decision:
+
+### Q-A6-002: Does the game tell the player at its next start that it wrote a crash report?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-02a
+- Rules: A-TELEM.013, A-TELEM.014
+- GDD says: nothing. `PLAN.md` gap `GO-06` asks for crash reports and the player's consent. By the default of `docs/decisions/2026-12-10-statistics-crash-reports.md` the game sends nothing: when its Rust code fails, it writes a short text file (version, operating system, place and message of the failure) into a folder of the player's computer, and the player can send it to the developer by hand.
+- Options:
+  1. At its next start the game shows a notice with the count of new crash reports and the path of their folder, with one button. When the player presses it, the reports move into a sub-folder and the notice does not come back for them. Effect: a player whose game failed learns that a report exists and where it is, and can send it. A player who does not care presses the button once.
+  2. No notice. The folder is named in the help text of the game. Effect: nothing interrupts the start of the game, and the developer receives a report only from a player who looks for it.
+  3. A notice at every start for as long as a report is in the folder, until the player deletes it. Effect: the player is reminded until the report is dealt with, also when the player does not want to send it.
+- Recommendation: Option 1. It costs the player one press after a failure, and it is the only way a report reaches the developer when no service collects it. A-TELEM.013 and A-TELEM.014 are written for it. With option 2 both rules are withdrawn; with option 3 A-TELEM.014 is withdrawn.
+- Decision:
