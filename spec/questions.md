@@ -952,7 +952,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 ## F1-numbers-time-jobs.md
 
-`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer stated the decided rule; task `PP1-22` corrected them.
+`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer stated the decided rule; task `PP1-22` corrected them. `Q-F1-006` and `Q-F1-007` were recorded by task `PP1-08`, which builds the tick loop: the code is built for the recommended option of each, and the rules F-TICK.024 and F-TICK.008 do not yet state it.
 
 ### Q-F1-001: When two players give commands in the same tick, whose command is applied first?
 
@@ -1020,6 +1020,31 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. A job reads the state as it is at the moment at which the jobs of its rule start, with what the earlier steps of the same tick changed. No job reads what another job of the same rule writes. Effect: water starts to flow into a cell in the tick in which a worker dug it open. No second copy of the world is kept. The outcome is the same for every thread count, as §19.4 requires.
 - Recommendation: Option 2. It keeps what the sentence of §19.4 is there to secure: no job reads a value that another job is writing, so the result does not depend on the thread count. It needs no second copy of the world, and every rule of a tick reads the same world. The difference to option 1 is at most one tick, 0.05 s. If the owner chooses option 2, the sentence of §19.4 is changed to "reads the state as it is when the jobs start" by the change procedure; until then F-JOBS.003 carries the mark of this question.
 - Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. A job reads the state as it is at the moment at which the jobs of its rule start. F-JOBS.003 stays; the sentence of §19.4 is changed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
+
+### Q-F1-006: Does the build fail when a shift of the random generator in the parameter file is below 0?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-08
+- Rules: F-TICK.024
+- GDD says: §19.3: "Randomness: a seeded random generator whose state is part of the world state, so a replay from a snapshot draws the same numbers." The GDD names no shift. F-TICK.024 divides each part by two to the power of a shift, rounded down, and states that every value of the parts is a number from 0 to M minus 1. A shift below 0 would multiply the part instead, and the part could then exceed M minus 1. F-TICK.024 states a failure of the build only for the offset and the two multipliers. `params.toml` holds the provisional shifts 30, 27 and 31 in the entries `sim.random.first_shift`, `sim.random.second_shift` and `sim.random.third_shift`, so the question concerns only a changed parameter file or a test parameter file; the answer changes none of the three values, and the question has no line `Parameters:`.
+- Options:
+  1. The build fails and produces no program if one of the three shifts is below 0, as it fails for an offset or a multiplier outside its range. Effect: no match runs with such a file, and the mistake shows at the build; the generator of `params.toml` does not change.
+  2. A shift below 0 counts as 0. Effect: the generator runs, its numbers are mixed less well, and a mistake in the file goes unnoticed.
+  3. The part is formed exactly and then replaced by the remainder of it divided by M. Effect: the generator runs with another mixing, and a mistake in the file goes unnoticed.
+- Recommendation: Option 1. It treats the shifts like the offset and the multipliers of the same rule, keeps every part from 0 to M minus 1 as F-TICK.024 states, and shows a mistake in a parameter file at the build and not in a match. The code of task `PP1-08` (`crates/sim/src/tick/parameters.rs`) is built for this option.
+- Decision:
+
+### Q-F1-007: In which order are two commands of one player applied that have the same stamp and the same arrival number?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-08
+- Rules: F-TICK.008, F-TICK.007
+- GDD says: §19.4: "The server applies each command at the start of its tick, in a fixed order by player and arrival, so simultaneous commands resolve the same way on replay." and "the commands of one player are applied in the order of their arrival." F-TICK.008 orders the commands of one player by ascending arrival number and states no order for two commands with the same number. A command from a client always receives a new arrival number (F-TICK.006), and F-TICK.007 changes neither the arrival number of a command of a match recording nor `command.arrival_count`. Two commands of one player with the same stamp and the same arrival number therefore reach the server only from a match recording that was changed by hand or by a tool, or after `command.arrival_count` has reached the largest whole number of F-FIX.001.
+- Options:
+  1. The two commands are applied in the order in which they stand in `command.stored`, which is the order in which the server received them. Effect: the order is fixed and the same on every replay; a changed recording plays as it is written.
+  2. The server rejects the second command when it receives it, as it rejects a command whose player number is not a player number of the match. Effect: the order needs no rule, and a changed recording loses the commands that repeat an arrival number.
+- Recommendation: Option 1. It keeps the order fixed, as §19.4 requires, follows the order of arrival that §19.4 names, and rejects no command that the rules accept today. The code of task `PP1-08` (`crates/sim/src/tick/command.rs`) is built for this option.
+- Decision:
 
 ## F2-state-snapshots.md
 
