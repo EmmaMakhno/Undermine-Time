@@ -325,7 +325,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
-| `PP4-01a` | write `V7-menus-setup-screen.md` | open | | |
+| `PP4-01a` | write `V7-menus-setup-screen.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-01a, 2026-12-10 17:51 UTC) | | |
 | `PP4-01b` | review `V7-menus-setup-screen.md` against the GDD | open | | |
 | `PP4-01c` | read `V7-menus-setup-screen.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-01d` | correct `V7-menus-setup-screen.md` | open | | |
