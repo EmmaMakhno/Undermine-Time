@@ -1,0 +1,7 @@
+units,seed,strategy,mean_tick_ms,p99_tick_ms,max_tick_ms,search_share_pct,drain_mean_ms,ordered,arrived,superseded,stopped_short,trapped,open_at_end,not_arrived,not_arrived_pct,partial_routes,repath_terrain,repath_blocked,retarget,continuations,terrain_changes,searches,expanded
+2400,1,Shared,1.1204,18.6096,124.6197,93.9,0.0713,9352,3552,5792,8,2,0,8,0.22,25,362,13,18,0,6000,15974,5591291
+2400,2,Shared,1.1835,21.6896,101.5592,96.2,0.0819,9243,3522,5702,19,1,0,19,0.54,39,449,5,14,0,6000,15706,6661035
+2400,3,Shared,1.2326,17.2150,138.2826,96.0,0.0668,9315,3447,5862,6,0,0,6,0.17,2,292,32,2,8,6000,15976,6895497
+2400,4,Shared,1.1565,19.3192,102.9246,95.5,0.0750,9261,3537,5716,8,6,0,8,0.23,13,316,24,0,0,6000,15828,6429093
+2400,5,Shared,1.4351,30.0383,112.6540,96.3,0.0901,9341,3540,5782,19,0,0,19,0.53,13,323,11,0,0,6000,15778,7841013
+# units=2400 strategy=Shared mean_of_runs_ms=1.2256 min_ms=1.1204 max_ms=1.4351 limit_ms=0.75 FAIL
