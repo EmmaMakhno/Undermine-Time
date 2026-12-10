@@ -118,12 +118,12 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
-| `PP3-01a` | write `W1-terrain.md` | open | | |
+| `PP3-01a` | write `W1-terrain.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-01a, 2026-12-10 17:51 UTC) | | |
 | `PP3-01b` | review `W1-terrain.md` against the GDD | open | | |
 | `PP3-01c` | read `W1-terrain.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-01d` | correct `W1-terrain.md` | open | | |
 | `PP3-01e` | closing review of `W1-terrain.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-02a` | write `U1-units.md` | open | | |
+| `PP3-02a` | write `U1-units.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-02a, 2026-12-10T17:51Z) | | |
 | `PP3-02b` | review `U1-units.md` against the GDD | open | | |
 | `PP3-02c` | read `U1-units.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-02d` | correct `U1-units.md` | open | | |
