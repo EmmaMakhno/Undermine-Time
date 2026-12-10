@@ -1,0 +1,13 @@
+[package]
+name = "pp2-01-water-soil"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Standalone crate: not part of any workspace (task PP2-01).
+[workspace]
+
+[dependencies]
+
+[profile.release]
+debug = false
