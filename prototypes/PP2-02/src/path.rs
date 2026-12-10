@@ -10,11 +10,17 @@ use crate::graph::{for_each_pred, for_each_step, UnitSpec};
 use crate::map::{Map, NONE};
 use crate::rules::CostTable;
 
+/// Search state of one node: cost so far, parent, and a stamp that says in
+/// which search the record was written (2 * search, +1 once closed).
+#[derive(Clone, Copy)]
+struct Rec {
+    g: i64,
+    parent: u32,
+    stamp: u32,
+}
+
 pub struct Searcher {
-    g: Vec<i64>,
-    parent: Vec<u32>,
-    stamp: Vec<u32>,
-    closed: Vec<u32>,
+    rec: Vec<Rec>,
     cur: u32,
     heap: BinaryHeap<Reverse<(i64, i64, u32)>>,
     /// Nodes taken from the open list, summed over all searches.
@@ -27,15 +33,15 @@ pub struct Route {
     /// False if the goal was not reached; the route then ends at the reached
     /// node closest to the goal.
     pub complete: bool,
+    /// True if the search stopped at its limit of expanded nodes. The goal may
+    /// then still be reachable; the unit searches again from the route's end.
+    pub capped: bool,
 }
 
 impl Searcher {
     pub fn new(nodes: u32) -> Searcher {
         Searcher {
-            g: vec![0; nodes as usize],
-            parent: vec![NONE; nodes as usize],
-            stamp: vec![0; nodes as usize],
-            closed: vec![0; nodes as usize],
+            rec: vec![Rec { g: 0, parent: NONE, stamp: 0 }; nodes as usize],
             cur: 0,
             heap: BinaryHeap::new(),
             expanded: 0,
@@ -44,10 +50,10 @@ impl Searcher {
     }
 
     fn begin(&mut self) {
-        self.cur = self.cur.wrapping_add(1);
-        if self.cur == 0 {
-            self.stamp.iter_mut().for_each(|s| *s = 0);
-            self.closed.iter_mut().for_each(|s| *s = 0);
+        // Stamps 2c (open) and 2c+1 (closed) belong to search c.
+        self.cur += 1;
+        if self.cur >= u32::MAX / 2 - 1 {
+            self.rec.iter_mut().for_each(|r| r.stamp = 0);
             self.cur = 1;
         }
         self.heap.clear();
@@ -65,6 +71,8 @@ impl Searcher {
 
     /// A* from start to goal for unit u. `avoid(n)` marks nodes the search must
     /// not enter (other than the goal), for example nodes held by enemy units.
+    /// The search expands at most `limit` nodes.
+    #[allow(clippy::too_many_arguments)]
     pub fn astar(
         &mut self,
         m: &Map,
@@ -73,64 +81,76 @@ impl Searcher {
         goal: u32,
         u: UnitSpec,
         avoid: &dyn Fn(u32) -> bool,
+        limit: u32,
     ) -> Route {
         self.begin();
         let gxy = m.xy(m.cell_of(goal));
-        let cur = self.cur;
-        self.g[start as usize] = 0;
-        self.parent[start as usize] = NONE;
-        self.stamp[start as usize] = cur;
+        let open = self.cur * 2;
+        let closed = open + 1;
+        self.rec[start as usize] = Rec { g: 0, parent: NONE, stamp: open };
         let h0 = Self::h(m, ct, start, gxy);
         self.heap.push(Reverse((h0, h0, start)));
         let mut best = (h0, 0i64, start);
         let mut found = false;
-        while let Some(Reverse((_f, _h, a))) = self.heap.pop() {
-            if self.closed[a as usize] == cur {
+        let mut capped = false;
+        let mut count = 0u32;
+        while let Some(Reverse((_f, ha, a))) = self.heap.pop() {
+            if self.rec[a as usize].stamp == closed {
                 continue;
             }
-            self.closed[a as usize] = cur;
+            if count >= limit {
+                capped = true;
+                break;
+            }
+            count += 1;
+            self.rec[a as usize].stamp = closed;
             self.expanded += 1;
             if a == goal {
                 found = true;
                 break;
             }
-            let ga = self.g[a as usize];
-            let ha = Self::h(m, ct, a, gxy);
+            let ga = self.rec[a as usize].g;
             if (ha, ga) < (best.0, best.1) {
                 best = (ha, ga, a);
             }
-            let (g, parent, stamp, closed, heap) =
-                (&mut self.g, &mut self.parent, &mut self.stamp, &self.closed, &mut self.heap);
+            let (rec, heap) = (&mut self.rec, &mut self.heap);
             for_each_step(m, ct, a, u, |s| {
                 let b = s.to;
-                if closed[b as usize] == cur || (b != goal && avoid(b)) {
+                let r = &mut rec[b as usize];
+                if r.stamp == closed {
                     return;
                 }
                 let nb = ga + s.cost.0;
-                if stamp[b as usize] != cur || nb < g[b as usize] {
-                    stamp[b as usize] = cur;
-                    g[b as usize] = nb;
-                    parent[b as usize] = a;
+                if r.stamp != open || nb < r.g {
+                    if b != goal && avoid(b) {
+                        return;
+                    }
+                    *r = Rec { g: nb, parent: a, stamp: open };
                     let hb = Self::h(m, ct, b, gxy);
                     heap.push(Reverse((nb + hb, hb, b)));
                 }
             });
         }
         let end = if found { goal } else { best.2 };
+        Route { nodes: self.trace(end), complete: found, capped }
+    }
+
+    fn trace(&self, end: u32) -> Vec<u32> {
         let mut nodes = Vec::new();
         let mut n = end;
         while n != NONE {
             nodes.push(n);
-            n = self.parent[n as usize];
+            n = self.rec[n as usize].parent;
         }
         nodes.reverse();
-        Route { nodes, complete: found }
+        nodes
     }
 
-    /// Shared route field (mitigation of `RT-04`): one Dijkstra search backwards
-    /// from all goal nodes of a group, stopped when every start node is settled.
-    /// Returns for each start its route to the nearest goal, or None if the
-    /// search ran out of nodes before it reached that start.
+    /// Shared route field (mitigation of `RT-04`): one search backwards from all
+    /// goal nodes of a group, stopped when every start node is settled. The
+    /// search is ordered by cost plus the distance to the box around the start
+    /// nodes, so it grows toward the group. Returns for each start its route to
+    /// the nearest goal, or None if the search ended before it reached that start.
     pub fn field(
         &mut self,
         m: &Map,
@@ -138,25 +158,46 @@ impl Searcher {
         goals: &[u32],
         starts: &[u32],
         u: UnitSpec,
+        limit: u32,
     ) -> Vec<Option<Vec<u32>>> {
         self.begin();
-        let cur = self.cur;
+        let open = self.cur * 2;
+        let closed = open + 1;
+        let (mut x0, mut y0, mut x1, mut y1) = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
+        for &s in starts {
+            let (x, y) = m.xy(m.cell_of(s));
+            x0 = x0.min(x);
+            y0 = y0.min(y);
+            x1 = x1.max(x);
+            y1 = y1.max(y);
+        }
+        let hb = |n: u32| -> i64 {
+            let (x, y) = m.xy(m.cell_of(n));
+            let dx = (x0 - x).max(x - x1).max(0) as i64;
+            let dy = (y0 - y).max(y - y1).max(0) as i64;
+            let (lo, hi) = if dx < dy { (dx, dy) } else { (dy, dx) };
+            (hi - lo) * ct.min_per_cell.0 + lo * ct.min_per_diag.0
+        };
         for &gl in goals {
-            self.g[gl as usize] = 0;
-            self.parent[gl as usize] = NONE;
-            self.stamp[gl as usize] = cur;
-            self.heap.push(Reverse((0, 0, gl)));
+            self.rec[gl as usize] = Rec { g: 0, parent: NONE, stamp: open };
+            self.heap.push(Reverse((hb(gl), 0, gl)));
         }
         // Count the distinct start nodes that remain to be settled.
         let mut want: Vec<u32> = starts.to_vec();
         want.sort_unstable();
         want.dedup();
         let mut left = want.len();
-        while let Some(Reverse((d, _, b))) = self.heap.pop() {
-            if self.closed[b as usize] == cur {
+        let mut count = 0u32;
+        while let Some(Reverse((_f, _, b))) = self.heap.pop() {
+            if self.rec[b as usize].stamp == closed {
                 continue;
             }
-            self.closed[b as usize] = cur;
+            if count >= limit {
+                break;
+            }
+            count += 1;
+            let d = self.rec[b as usize].g;
+            self.rec[b as usize].stamp = closed;
             self.expanded += 1;
             if want.binary_search(&b).is_ok() {
                 left -= 1;
@@ -164,32 +205,30 @@ impl Searcher {
                     break;
                 }
             }
-            let (g, parent, stamp, closed, heap) =
-                (&mut self.g, &mut self.parent, &mut self.stamp, &self.closed, &mut self.heap);
+            let (rec, heap) = (&mut self.rec, &mut self.heap);
             for_each_pred(m, ct, b, u, |a, cost: Fx| {
-                if closed[a as usize] == cur {
+                let r = &mut rec[a as usize];
+                if r.stamp == closed {
                     return;
                 }
                 let na = d + cost.0;
-                if stamp[a as usize] != cur || na < g[a as usize] {
-                    stamp[a as usize] = cur;
-                    g[a as usize] = na;
-                    parent[a as usize] = b;
-                    heap.push(Reverse((na, 0, a)));
+                if r.stamp != open || na < r.g {
+                    *r = Rec { g: na, parent: b, stamp: open };
+                    heap.push(Reverse((na + hb(a), 0, a)));
                 }
             });
         }
         starts
             .iter()
             .map(|&s| {
-                if self.closed[s as usize] != cur {
+                if self.rec[s as usize].stamp != closed {
                     return None;
                 }
                 let mut nodes = Vec::new();
                 let mut n = s;
                 while n != NONE {
                     nodes.push(n);
-                    n = self.parent[n as usize];
+                    n = self.rec[n as usize].parent;
                 }
                 Some(nodes)
             })

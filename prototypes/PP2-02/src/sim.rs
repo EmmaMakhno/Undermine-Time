@@ -7,7 +7,7 @@ use std::time::Instant;
 use crate::fixed::Fx;
 use crate::graph::{for_each_step, step_between, UnitSpec};
 use crate::map::{generate, Map, F_PROTECTED, F_SOLID, F_WATER, LEVEL_MAX, LEVEL_MIN, NONE};
-use crate::path::Searcher;
+use crate::path::{Route, Searcher};
 use crate::rng::Rng;
 use crate::rules::CostTable;
 
@@ -15,8 +15,12 @@ use crate::rules::CostTable;
 pub enum Strategy {
     /// One A* search per unit.
     PerUnit,
-    /// One shared route field per order group (mitigation of `RT-04`).
+    /// One shared route field per order group, searched backwards from the goals.
     Field,
+    /// One A* route per order group, searched for the lead unit; the other units
+    /// search a short route onto it and a short route from its end to their own
+    /// goal (mitigation of `RT-04`: units ordered together share one route).
+    Shared,
 }
 
 #[derive(Clone, Debug)]
@@ -38,6 +42,8 @@ pub struct Config {
     pub block_ticks: u16,
     /// A* heuristic that never overestimates (water speed) instead of flat speed.
     pub admissible: bool,
+    /// Largest number of nodes one search expands.
+    pub max_expand: u32,
 }
 
 impl Config {
@@ -52,9 +58,10 @@ impl Config {
             reorder_s: 15,
             warm_ticks: 100,
             active_ticks: 1200,
-            drain_ticks: 1200,
+            drain_ticks: 8000,
             block_ticks: 20,
             admissible: false,
+            max_expand: 20_000,
         }
     }
 }
@@ -77,9 +84,22 @@ pub struct Unit {
     pub standing: bool,
     /// The current order is counted: given in a measured tick with a complete route.
     pub counted: bool,
-    /// A later search found no complete route to the goal.
+    /// A search found that no route reaches the goal.
     pub short: bool,
+    /// The node the order sends the unit to.
+    pub goal: u32,
+    /// Searches made from the end of a route that a search limit cut short.
+    pub continuations: u8,
 }
+
+/// Searches from the end of a cut route, at most, before the unit stops.
+pub const MAX_CONTINUATIONS: u8 = 8;
+/// Shared route: the node of the lead route that the other units join, counted
+/// from its start, and the node limit of their short searches.
+pub const JOIN_AHEAD: usize = 8;
+pub const JOIN_LIMIT: u32 = 2_000;
+/// A group holds units within this many cells (Chebyshev distance) of its lead unit.
+pub const GROUP_RADIUS: i32 = 24;
 
 #[derive(Clone, Debug, Default)]
 pub struct Stats {
@@ -93,6 +113,7 @@ pub struct Stats {
     pub repath_terrain: u64,
     pub repath_blocked: u64,
     pub retarget: u64,
+    pub continuations: u64,
     pub terrain_changes: u64,
     pub gate_toggles: u64,
     /// Nanoseconds per measured tick (movement and route search).
@@ -196,6 +217,8 @@ impl World {
                     standing: true,
                     counted: false,
                     short: false,
+                    goal: c,
+                    continuations: 0,
                 });
                 self.occupy(c, p as u8);
                 self.stand[c as usize] = id;
@@ -299,12 +322,34 @@ impl World {
             return;
         }
         let gsize = (4 + self.rng.below(21) as usize).min(list.len());
+        // The player selects a group of units that stand together: the next unit
+        // without an order in a fixed rotation, and its nearest units of the same
+        // player (at equal distance units without an order first, then by number).
         let start = self.rr[p as usize];
-        let group: Vec<u32> = (0..gsize).map(|i| list[(start + i) % list.len()]).collect();
-        self.rr[p as usize] = (start + gsize) % list.len();
-        // Target: 70% near the first unit, 30% anywhere on the map.
-        let lead = self.map.cell_of(self.units[group[0] as usize].node);
-        let (lx, ly) = self.map.xy(lead);
+        let mut lead = list[start % list.len()];
+        for i in 0..list.len() {
+            let id = list[(start + i) % list.len()];
+            if !self.units[id as usize].order {
+                lead = id;
+                self.rr[p as usize] = (start + i + 1) % list.len();
+                break;
+            }
+        }
+        let (lx, ly) = self.map.xy(self.map.cell_of(self.units[lead as usize].node));
+        let mut cand: Vec<(i32, u8, u32)> = list
+            .iter()
+            .map(|&id| {
+                let u = &self.units[id as usize];
+                let (x, y) = self.map.xy(self.map.cell_of(u.node));
+                ((x - lx).abs().max((y - ly).abs()), u.order as u8, id)
+            })
+            .collect();
+        cand.sort_unstable();
+        let mut group: Vec<u32> = vec![lead];
+        group.extend(
+            cand.iter().filter(|c| c.0 <= GROUP_RADIUS).map(|c| c.2).filter(|&id| id != lead).take(gsize - 1),
+        );
+        // Target: 70% within 40 cells of the lead unit, 30% anywhere on the map.
         let s = self.map.side as i32;
         let mut target = NONE;
         for _ in 0..64 {
@@ -326,66 +371,117 @@ impl World {
         let ts = Instant::now();
         let dests = self.free_nodes_near(target, group.len(), UnitSpec { player: p, soldiers: 1 });
         // Each unit's search starts where its current step ends.
-        let starts: Vec<u32> = group
-            .iter()
-            .map(|&id| {
-                let u = &self.units[id as usize];
-                if u.stepping {
-                    u.path[u.pi + 1]
-                } else {
-                    u.node
-                }
-            })
-            .collect();
-        let mut routes: Vec<(Vec<u32>, bool)> = Vec::with_capacity(group.len());
+        let starts: Vec<u32> = group.iter().map(|&id| self.route_start(id)).collect();
+        let limit = self.cfg.max_expand;
+        let mut routes: Vec<Route> = Vec::with_capacity(group.len());
         match self.cfg.strategy {
             Strategy::PerUnit => {
                 for (i, &id) in group.iter().enumerate() {
-                    let d = dests[i % dests.len().max(1)];
+                    let d = dests[i % dests.len()];
                     let spec = self.units[id as usize].spec;
-                    let r = self.search.astar(&self.map, &self.ct, starts[i], d, spec, &|_| false);
-                    routes.push((r.nodes, r.complete));
+                    routes.push(self.search.astar(&self.map, &self.ct, starts[i], d, spec, &|_| false, limit));
+                }
+            }
+            Strategy::Shared => {
+                let lead_spec = self.units[group[0] as usize].spec;
+                let lead = self.search.astar(&self.map, &self.ct, starts[0], dests[0], lead_spec, &|_| false, limit);
+                let lp = lead.nodes.clone();
+                let lead_ok = lead.complete;
+                routes.push(lead);
+                for i in 1..group.len() {
+                    let d = dests[i % dests.len()];
+                    let spec = self.units[group[i] as usize].spec;
+                    // Join the lead route a few steps ahead of its start.
+                    let join = lp[lp.len().saturating_sub(1).min(JOIN_AHEAD)];
+                    let mut done = false;
+                    if lead_ok && spec.soldiers <= lead_spec.soldiers {
+                        let a = self.search.astar(&self.map, &self.ct, starts[i], join, spec, &|_| false, JOIN_LIMIT);
+                        if a.complete {
+                            let k = lp.iter().position(|&n| n == join).unwrap();
+                            let mut nodes = a.nodes;
+                            nodes.extend_from_slice(&lp[k + 1..]);
+                            let end = *nodes.last().unwrap();
+                            let b = self.search.astar(&self.map, &self.ct, end, d, spec, &|_| false, JOIN_LIMIT);
+                            if b.complete {
+                                nodes.extend_from_slice(&b.nodes[1..]);
+                                routes.push(Route { nodes, complete: true, capped: false });
+                                done = true;
+                            }
+                        }
+                    }
+                    if !done {
+                        routes.push(self.search.astar(&self.map, &self.ct, starts[i], d, spec, &|_| false, limit));
+                    }
                 }
             }
             Strategy::Field => {
                 let big = group.iter().map(|&id| self.units[id as usize].spec.soldiers).max().unwrap();
                 let spec = UnitSpec { player: p, soldiers: big };
-                let res = self.search.field(&self.map, &self.ct, &dests, &starts, spec);
+                let flimit = limit.saturating_mul(2);
+                let res = self.search.field(&self.map, &self.ct, &dests, &starts, spec, flimit);
                 for (i, r) in res.into_iter().enumerate() {
                     match r {
-                        Some(nodes) => routes.push((nodes, true)),
+                        Some(mut nodes) => {
+                            // The field leads to the nearest goal of the group; a
+                            // short search leads on to the unit's own goal.
+                            let d = dests[i % dests.len()];
+                            let end = *nodes.last().unwrap();
+                            if end != d {
+                                let spec = self.units[group[i] as usize].spec;
+                                let r = self.search.astar(&self.map, &self.ct, end, d, spec, &|_| false, limit);
+                                if r.complete {
+                                    nodes.extend_from_slice(&r.nodes[1..]);
+                                }
+                            }
+                            routes.push(Route { nodes, complete: true, capped: false })
+                        }
                         None => {
-                            let d = dests[i % dests.len().max(1)];
+                            let d = dests[i % dests.len()];
                             let spec = self.units[group[i] as usize].spec;
-                            let r = self.search.astar(&self.map, &self.ct, starts[i], d, spec, &|_| false);
-                            routes.push((r.nodes, r.complete));
+                            routes.push(self.search.astar(&self.map, &self.ct, starts[i], d, spec, &|_| false, limit));
                         }
                     }
                 }
             }
         }
         self.search_ns_acc += ts.elapsed().as_nanos() as u64;
+        let measuring = self.measuring && self.orders_on;
         for (i, &id) in group.iter().enumerate() {
-            let (nodes, complete) = std::mem::take(&mut routes[i]);
-            let count = self.measuring && self.orders_on && complete;
-            if self.measuring && self.orders_on && !complete {
+            let r = std::mem::replace(&mut routes[i], Route { nodes: Vec::new(), complete: false, capped: false });
+            let goal = *r.nodes.last().unwrap();
+            // A route that ends early without reaching its limit means that the
+            // goal cannot be reached: the order is not counted.
+            let unreachable = !r.complete && !r.capped;
+            if measuring && unreachable {
                 self.stats.partial_routes += 1;
             }
-            if count {
-                self.stats.ordered += 1;
-            }
-            self.assign(id, nodes, count);
+            let goal = if r.complete { goal } else { dests[i % dests.len()] };
+            self.assign(id, r, goal, measuring && !unreachable);
+        }
+    }
+
+    fn route_start(&self, id: u32) -> u32 {
+        let u = &self.units[id as usize];
+        if u.stepping {
+            u.path[u.pi + 1]
+        } else {
+            u.node
         }
     }
 
     /// Gives unit `id` a new route that starts at the end of its current step.
-    fn assign(&mut self, id: u32, nodes: Vec<u32>, count: bool) {
+    fn assign(&mut self, id: u32, r: Route, goal: u32, count: bool) {
         let u = &mut self.units[id as usize];
         if u.order && u.counted {
             self.stats.superseded += 1;
         }
+        if count {
+            self.stats.ordered += 1;
+        }
         u.counted = count;
-        u.short = false;
+        u.short = !r.complete && !r.capped;
+        u.continuations = 0;
+        u.goal = goal;
         if u.standing {
             u.standing = false;
             let n = u.node;
@@ -394,10 +490,10 @@ impl World {
         let u = &mut self.units[id as usize];
         if u.stepping {
             let mut p = vec![u.node];
-            p.extend(nodes);
+            p.extend(r.nodes);
             u.path = p;
         } else {
-            u.path = nodes;
+            u.path = r.nodes;
         }
         u.pi = 0;
         u.order = true;
@@ -475,11 +571,11 @@ impl World {
         let u = &self.units[id as usize];
         let spec = u.spec;
         if u.pi + 1 >= u.path.len() {
-            // At the end of the route.
-            self.arrive(id);
+            self.route_end(id);
             return false;
         }
         let (a, b) = (u.node, u.path[u.pi + 1]);
+        let is_final = b == u.goal;
         let Some(step) = step_between(&self.map, &self.ct, a, b, spec) else {
             // The terrain or a gate changed: search a new route (§10.5: movement
             // accounts for terrain state).
@@ -489,7 +585,6 @@ impl World {
             self.repath(id, false);
             return false;
         };
-        let is_final = self.units[id as usize].pi + 2 == self.units[id as usize].path.len();
         if self.enemy_at(b, spec.player) {
             let u = &mut self.units[id as usize];
             u.blocked += 1;
@@ -503,14 +598,7 @@ impl World {
         }
         if is_final && self.stand[b as usize] != NONE {
             // A unit of the same player stands on the goal: take the nearest free node.
-            if self.measuring && self.orders_on {
-                self.stats.retarget += 1;
-            }
-            let free = self.free_nodes_near(a, 1, spec);
-            let r = self.timed_astar(a, free[0], spec, false);
-            let u = &mut self.units[id as usize];
-            u.path = r.nodes;
-            u.pi = 0;
+            self.retarget(id, a);
             return false;
         }
         if let Some(l) = step.ladder {
@@ -560,19 +648,29 @@ impl World {
         self.leave(a);
         let u = &self.units[id as usize];
         if u.pi + 1 >= u.path.len() {
-            self.arrive(id);
+            self.route_end(id);
         }
     }
 
-    fn arrive(&mut self, id: u32) {
+    /// The unit stands at the last node of its route.
+    fn route_end(&mut self, id: u32) {
         let u = &self.units[id as usize];
         let n = u.node;
+        if n != u.goal && !u.short && u.continuations < MAX_CONTINUATIONS {
+            // The route ended at the search limit: search on from here.
+            self.units[id as usize].continuations += 1;
+            if self.measuring && self.orders_on {
+                self.stats.continuations += 1;
+            }
+            self.repath(id, false);
+            return;
+        }
         if self.stand[n as usize] == NONE {
             self.stand[n as usize] = id;
             let u = &mut self.units[id as usize];
             u.standing = true;
             let was = u.order && u.counted;
-            let short = u.short;
+            let short = u.short || n != u.goal;
             u.order = false;
             u.counted = false;
             u.path.clear();
@@ -585,50 +683,55 @@ impl World {
                 }
             }
         } else if self.stand[n as usize] != id {
-            let spec = u.spec;
-            let free = self.free_nodes_near(n, 1, spec);
-            let r = self.timed_astar(n, free[0], spec, false);
-            let u = &mut self.units[id as usize];
-            u.path = r.nodes;
-            u.pi = 0;
-            if self.measuring && self.orders_on {
-                self.stats.retarget += 1;
-            }
+            self.retarget(id, n);
         }
     }
 
-    fn timed_astar(&mut self, a: u32, goal: u32, spec: UnitSpec, avoid_enemies: bool) -> crate::path::Route {
+    /// The goal is taken by a standing unit of the same player: the unit's goal
+    /// becomes the nearest free node, and it searches a route there.
+    fn retarget(&mut self, id: u32, from: u32) {
+        if self.measuring && self.orders_on {
+            self.stats.retarget += 1;
+        }
+        let spec = self.units[id as usize].spec;
+        let free = self.free_nodes_near(from, 1, spec)[0];
+        let r = self.timed_astar(from, free, spec, false);
+        let u = &mut self.units[id as usize];
+        u.goal = if r.complete { free } else { *r.nodes.last().unwrap() };
+        u.path = r.nodes;
+        u.pi = 0;
+    }
+
+    fn timed_astar(&mut self, a: u32, goal: u32, spec: UnitSpec, avoid_enemies: bool) -> Route {
         let t = Instant::now();
         let occ_p = &self.occ_player;
         let occ_c = &self.occ_count;
         let avoid = |n: u32| avoid_enemies && occ_c[n as usize] > 0 && occ_p[n as usize] != spec.player;
-        let r = self.search.astar(&self.map, &self.ct, a, goal, spec, &avoid);
+        let r = self.search.astar(&self.map, &self.ct, a, goal, spec, &avoid, self.cfg.max_expand);
         self.search_ns_acc += t.elapsed().as_nanos() as u64;
         r
     }
 
-    /// Searches a new route to the end of the current route.
+    /// Searches a new route from the unit's node to its goal.
     fn repath(&mut self, id: u32, avoid_enemies: bool) {
         let u = &self.units[id as usize];
-        let goal = *u.path.last().unwrap_or(&u.node);
-        let (a, spec) = (u.node, u.spec);
+        let (a, spec, goal) = (u.node, u.spec, u.goal);
         let route = self.timed_astar(a, goal, spec, avoid_enemies);
         let u = &mut self.units[id as usize];
         u.blocked = 0;
         // A search around enemies may fail while they stand; only a search on
         // the terrain alone decides that the goal cannot be reached.
-        let r = route.nodes;
-        if !route.complete && !avoid_enemies && r.len() > 1 {
+        if !route.complete && !route.capped && !avoid_enemies {
             u.short = true;
         }
-        if r.len() <= 1 && a != goal {
+        if route.nodes.len() <= 1 && a != goal && !(u.short && !avoid_enemies) {
             // No step possible now: try again in 2 s.
             u.retry = 40;
-            u.path = vec![a, goal];
+            u.path = vec![a];
             u.pi = 0;
             return;
         }
-        u.path = r;
+        u.path = route.nodes;
         u.pi = 0;
     }
 
@@ -664,7 +767,7 @@ impl World {
                 continue;
             }
             made += 1;
-            if self.measuring {
+            if self.measuring && self.orders_on {
                 self.stats.terrain_changes += 1;
             }
         }

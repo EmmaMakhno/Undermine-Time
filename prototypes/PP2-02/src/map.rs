@@ -28,6 +28,7 @@ pub const F_MUD: u8 = 4;
 pub const F_GATE: u8 = 8;
 pub const F_PROTECTED: u8 = 16; // terrain changes never touch it
 pub const F_SPECIAL: u8 = 32; // some node of the cell has special edges
+pub const F_EXTRA: u8 = 64; // the cell has extra floors
 
 #[derive(Clone, Copy, Debug)]
 pub struct Extra {
@@ -147,7 +148,11 @@ impl Map {
     /// Nodes of cell c: its ground floor (if any) and its extra floors.
     #[inline]
     pub fn floors(&self, c: u32) -> (bool, std::ops::Range<u32>) {
-        let g = self.flags[c as usize] & F_SOLID == 0;
+        let f = self.flags[c as usize];
+        let g = f & F_SOLID == 0;
+        if f & F_EXTRA == 0 {
+            return (g, 0..0);
+        }
         let a = self.ext_start[c as usize];
         let b = self.ext_start[c as usize + 1];
         (g, (self.cells + a)..(self.cells + b))
@@ -292,6 +297,11 @@ impl Builder {
             extras.extend(self.extra_list[c].iter().copied());
         }
         ext_start.push(extras.len() as u32);
+        for c in 0..cells as usize {
+            if ext_start[c + 1] > ext_start[c] {
+                self.flags[c] |= F_EXTRA;
+            }
+        }
         let mut map = Map {
             side: self.side,
             cells,

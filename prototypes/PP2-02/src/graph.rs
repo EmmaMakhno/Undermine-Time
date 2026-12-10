@@ -38,34 +38,68 @@ fn joins(ka: Kind, kb: Kind, dz: i32) -> bool {
     }
 }
 
+/// The attributes of a node that a step reads.
+#[derive(Clone, Copy)]
+pub struct NodeInfo {
+    pub z: i32,
+    pub clear: u8,
+    pub kind: Kind,
+}
+
+#[inline]
+pub fn info(m: &Map, n: u32) -> Option<NodeInfo> {
+    if n < m.cells {
+        if m.flags[n as usize] & crate::map::F_SOLID != 0 {
+            return None;
+        }
+        Some(NodeInfo { z: m.ground_z[n as usize] as i32, clear: m.ground_clear[n as usize], kind: Kind::Ground })
+    } else {
+        let e = &m.extras[(n - m.cells) as usize];
+        Some(NodeInfo { z: e.z as i32, clear: e.clear, kind: e.kind })
+    }
+}
+
 /// The ordinary step from node a to node b of a neighbouring cell, without the
 /// corner check. Returns the time in ticks and whether the unit ducks.
 #[inline]
 pub fn plain_step(m: &Map, ct: &CostTable, a: u32, b: u32, u: UnitSpec, diag: bool) -> Option<(Fx, bool)> {
-    if !m.exists(b) || !m.exists(a) {
-        return None;
-    }
-    let dz = m.z(b) - m.z(a);
-    if !joins(m.kind(a), m.kind(b), dz) {
-        return None;
-    }
-    let g = m.clear(a).min(m.clear(b));
-    let k = match passing(u.soldiers, g) {
-        Pass::Blocked => return None,
-        Pass::Normal => 0,
-        Pass::Duck(k) => k,
-    };
-    let surf = if b < m.cells {
+    let ia = info(m, a)?;
+    plain_step_from(m, ct, ia, b, u, diag)
+}
+
+/// As `plain_step`, with the attributes of the source node already read.
+#[inline]
+pub fn plain_step_from(m: &Map, ct: &CostTable, ia: NodeInfo, b: u32, u: UnitSpec, diag: bool) -> Option<(Fx, bool)> {
+    let (ib, surf) = if b < m.cells {
         let f = m.flags[b as usize];
-        if f & F_WATER != 0 {
+        if f & crate::map::F_SOLID != 0 {
+            return None;
+        }
+        let surf = if f & F_WATER != 0 {
             Surface::Water
         } else if f & F_MUD != 0 {
             Surface::Mud
         } else {
             Surface::Land
-        }
+        };
+        (NodeInfo { z: m.ground_z[b as usize] as i32, clear: m.ground_clear[b as usize], kind: Kind::Ground }, surf)
     } else {
-        Surface::Land
+        let e = &m.extras[(b - m.cells) as usize];
+        (NodeInfo { z: e.z as i32, clear: e.clear, kind: e.kind }, Surface::Land)
+    };
+    let dz = ib.z - ia.z;
+    if !joins(ia.kind, ib.kind, dz) {
+        return None;
+    }
+    let g = ia.clear.min(ib.clear);
+    let k = if g == crate::map::SKY {
+        0
+    } else {
+        match passing(u.soldiers, g) {
+            Pass::Blocked => return None,
+            Pass::Normal => 0,
+            Pass::Duck(k) => k,
+        }
     };
     Some((ct.step(diag, surf, dz, k), k > 0))
 }
@@ -100,34 +134,44 @@ pub fn special_cost(m: &Map, ct: &CostTable, kind: SpecialKind, levels: i32, u: 
 }
 
 /// Calls f for every step that unit u may take from node a.
-/// The order of the calls is fixed: the 8 directions of NEIGH8, floors in
-/// node order, then special edges in node order.
+/// The order of the calls is fixed: the 4 orthogonal directions of NEIGH8, then
+/// the 4 diagonal ones, floors in node order, then special edges in node order.
+/// A diagonal step is allowed only if both orthogonal cells beside it can be
+/// entered from a (no corner cutting); the orthogonal pass records this.
 #[inline]
 pub fn for_each_step(m: &Map, ct: &CostTable, a: u32, u: UnitSpec, mut f: impl FnMut(Step)) {
+    let Some(ia) = info(m, a) else { return };
     let ca = m.cell_of(a);
     let (x, y) = m.xy(ca);
+    // open[i]: some floor of the orthogonal neighbour i can be entered from a.
+    let mut open = [false; 4];
     for (i, (dx, dy)) in NEIGH8.iter().enumerate() {
         let Some(nc) = m.cell(x + dx, y + dy) else { continue };
         let diag = i >= 4;
+        if diag {
+            // NEIGH8[0..4] = (1,0), (-1,0), (0,1), (0,-1).
+            let ox = if *dx == 1 { 0 } else { 1 };
+            let oy = if *dy == 1 { 2 } else { 3 };
+            if !open[ox] || !open[oy] {
+                continue;
+            }
+        }
         let (g, ex) = m.floors(nc);
-        let mut try_node = |b: u32| {
-            if let Some((cost, duck)) = plain_step(m, ct, a, b, u, diag) {
-                if diag {
-                    // No corner cutting: both orthogonal cells must be open from a.
-                    let c1 = m.cell(x + dx, y).unwrap();
-                    let c2 = m.cell(x, y + dy).unwrap();
-                    if !cell_open_from(m, ct, a, c1, u) || !cell_open_from(m, ct, a, c2, u) {
-                        return;
-                    }
+        if g {
+            if let Some((cost, duck)) = plain_step_from(m, ct, ia, nc, u, diag) {
+                if !diag {
+                    open[i] = true;
+                }
+                f(Step { to: nc, cost, ladder: None, duck });
+            }
+        }
+        for b in ex {
+            if let Some((cost, duck)) = plain_step_from(m, ct, ia, b, u, diag) {
+                if !diag {
+                    open[i] = true;
                 }
                 f(Step { to: b, cost, ladder: None, duck });
             }
-        };
-        if g {
-            try_node(nc);
-        }
-        for b in ex {
-            try_node(b);
         }
     }
     for s in m.specials_from(a) {
