@@ -1,0 +1,23 @@
+# Values of the prototype PP2-01 only.
+# They are not rules of the game and are not entries of spec/params.toml.
+# The prototype reads every rule value from spec/params.toml and these values from this file.
+
+[proto.spring.inflow]
+value = "10.0"
+unit = "cubes per second"
+note = "Inflow of each spring in the scenario tests and in the benchmark. The map sets the real inflow (GDD §7.1)."
+
+[proto.pressure.search_cube_max]
+value = "4096"
+unit = "cubes"
+note = "Candidate B: the most water cubes that one pressure search visits before it gives up."
+
+[proto.bench.ticks]
+value = "1200"
+unit = "ticks"
+note = "Ticks of one benchmark run: 60 s of game time at 20 ticks per second."
+
+[proto.bench.runs]
+value = "3"
+unit = "runs"
+note = "Repeated runs of each benchmark number."

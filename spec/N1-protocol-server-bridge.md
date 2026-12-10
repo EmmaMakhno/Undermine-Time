@@ -5,8 +5,8 @@
 - Systems: `N-PROTO`, `N-SERVER`, `N-BRIDGE`, `N-FFI`
 - GDD sections: §5.8, §19.3, §19.6, §19.8
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, A1-automated-build.md
-- Status: reviewed
-- Version: 5
+- Status: draft
+- Version: 6
 
 ## 2. Function
 
@@ -30,20 +30,32 @@ A match is computed by one server, and the game of each player is a client of th
 | §5.8 | Ground outside every player's zone is neutral, and any player | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | An area counts as enclosed only while its ring of | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A gate, open or closed, is part of the ring. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
-| §5.8 | A breach (§5.7) opens the ring: until it is repaired, | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A breach (§5.7) opens a part of the area. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | For a breach and a city center or time | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Until the breach is repaired, every cell of the | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Every other cell of the area stays in the | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Wall cells that were destroyed side by side are | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A ring with several city centers or time towers | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A ring that has not yet been closed encloses nothing. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | Where the 5-cell zones of two players overlap, the overlap | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
-| §5.8 | Consequence: an attacker who breaches a ring can build inside | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Consequence: an attacker who breaches a ring can build | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A wider breach opens a wider triangle, and a | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A player with no city center and no time tower | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | The ground the zone covered becomes open: enemies can build | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | The player can also still build there, so the player | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | An enemy who builds both a city center and a | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A player who builds a time tower on the ruins | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
-| §5.8 | The ruins of a time tower are the cells it | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
-| §5.8 | They stay its ruins whether or not their rubble (§6.3) | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | The ruins of a time tower are the time | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | They lie on the surface of the cells of | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Where the ground under the tower was dug away, | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Workers can dig and fill the cells of the | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | A time tower can be built on the ruins | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Workers can mine the crystals out of the ruins | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | Building there is possible once the ruins lie outside the | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | In a match of two players, eliminating the enemy wins. | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | In a match of more than two, it eliminates only | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | The match ends when every player that is not | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
+| §5.8 | Those players win, and with them every eliminated player | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A player who has no time tower is eliminated when | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | When a player has no city center and no time | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | At the start of a match it starts only when | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
@@ -53,12 +65,28 @@ A match is computed by one server, and the game of each player is a client of th
 | §5.8 | A player who is captured (Capture, above) has neither, so | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | Consequence: a player cannot avoid elimination by hiding a few | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A match has 2 to 8 players. | Other file: `F3-parameters-match-setup.md` states the count of players of a match (F-SETUP.004, F-SETUP.006, F-SETUP.041) |
+| §5.8 | Each player holds a cooperation level toward each other | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009, F-SETUP.043) |
+| §5.8 | War is the lowest level and shared ground the | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009) |
+| §5.8 | The level in force between two players is the | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009) |
 | §5.8 | Match setup can put players in teams. | Other file: `F3-parameters-match-setup.md` states the setup, match setup and the teams of a match (F-SETUP.001, F-SETUP.002, F-SETUP.003, F-SETUP.004, F-SETUP.008, F-SETUP.035, F-SETUP.039, F-SETUP.040) |
-| §5.8 | An enemy of a player is every player who is | Other file: `F3-parameters-match-setup.md` states which players are enemies and which are teammates (F-SETUP.009) |
-| §5.8 | A teammate cannot build in another teammate's zone of control | Other file: `S5-zone-victory.md` states where a teammate can build |
+| §5.8 | It accepts every division of the players into at | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.004, F-SETUP.008) |
+| §5.8 | The players of a team start with the level | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.043) |
+| §5.8 | During the match a player raises or lowers its | Other file: `S5-zone-victory.md` states the orders by which a player raises or lowers a cooperation level |
+| §5.8 | A raise comes into force when the other player | Other file: `S5-zone-victory.md` states the orders by which a player raises or lowers a cooperation level |
+| §5.8 | A lowering comes into force at once, and both | Other file: `S5-zone-victory.md` states the orders by which a player raises or lowers a cooperation level |
+| §5.8 | A raise is refused if it would leave no | Other file: `S5-zone-victory.md` states the orders by which a player raises or lowers a cooperation level |
+| §5.8 | A teammate of a player is every player with | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009) |
+| §5.8 | Every other player is its enemy. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009) |
+| §5.8 | The team of a player is the player and | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009) |
 | §5.8 | Teammates share sight (§10.6), cannot harm each other, pass each | Other file: `U5-sight-fog.md` states the shared sight of teammates; the rule files of combat, of movement and of victory state the other three effects and read F-SETUP.009 |
 | §5.8 | Each teammate keeps its own zone of control, economy and | Other file: `S5-zone-victory.md` states that each teammate keeps its own zone of control |
 | §5.8 | "Cannot harm each other" covers attacks; ground that a teammate | Other file: `U4-combat.md` states what teammates cannot do to each other |
+| §5.8 | With alliance in force, neither player can build in | Other file: `S5-zone-victory.md` states where a teammate can build |
+| §5.8 | With shared ground in force, each can build in | Other file: `S5-zone-victory.md` states where a teammate can build |
+| §5.8 | When the level between two players falls to war, | Other file: `S5-zone-victory.md` states what follows when a cooperation level falls to war |
+| §5.8 | A building that stands in an enemy's zone keeps | Other file: `S5-zone-victory.md` states what follows when a cooperation level falls to war |
+| §5.8 | The cooperation levels are part of the reversible state | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.043) |
+| §5.8 | Consequence: shared ground lets two bases grow into one, | Explanation: a consequence of the rules of building in the zone of a teammate |
 | §5.8 | Each player starts with 3 workers (provisional) and nothing else: | Other file: `G1-gliders-anti-air.md` states the start of each player with workers on a glider |
 | §5.8 | The 3 workers arrive together on one glider that enters | Other file: `G1-gliders-anti-air.md` states the starting glider |
 | §5.8 | The map sets one entry point per player on its | Other file: `W7-map-generation.md` states the entry points of a map |
@@ -68,17 +96,39 @@ A match is computed by one server, and the game of each player is a client of th
 | §5.8 | Each player's first city center costs nothing. | Other file: `S5-zone-victory.md` states the cost of the first city center |
 | §5.8 | The cost of a city center after the first and | Other file: `S5-zone-victory.md` states the cost of every later city center |
 | §5.8 | The glider stays where it landed as an ordinary glider | Other file: `G1-gliders-anti-air.md` states what the starting glider is after it has landed |
-| §5.8 | A player may surrender; surrender counts as elimination. | Other file: `F3-parameters-match-setup.md` states the surrender of a player (F-SETUP.023) |
+| §5.8 | A player may surrender. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023) |
+| §5.8 | Match setup chooses what a surrender does (`Q-F3-019`). | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.001, F-SETUP.042) |
+| §5.8 | With the choice "neutral", which holds unless it is | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023) |
+| §5.8 | With the choice "computer", a computer player takes over | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023, F-SETUP.044) |
+| §5.8 | A rewind to a moment before a surrender restores | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023, F-SETUP.044) |
+| §5.8 | If the person has left the server by then, | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.045); N-SERVER.021 of this file states the end of a connection |
 | §5.8 | In a match with more than one human player, each | Other file: `F3-parameters-match-setup.md` states the pauses of a match and the direct request `resume`; N-SERVER.011 and N-SERVER.012 of this file state how a request reaches the server (F-SETUP.007, F-SETUP.024, F-SETUP.025, F-SETUP.026, F-SETUP.027, F-SETUP.028, F-SETUP.029, F-SETUP.030, F-SETUP.033, F-SETUP.036) |
+| §5.8 | An eliminated player cannot pause. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.024) |
+| §5.8 | A pause ends at the first of these moments: | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.033) |
+| §5.8 | No other player ends a pause. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.033) |
+| §5.8 | In a match with exactly one human player, that | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.026, F-SETUP.033, F-SETUP.046) |
+| §5.8 | A pause that is ordered while the match is | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.046) |
+| §5.8 | One player can queue several of its pauses (`Q-F3-021`). | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.046) |
+| §5.8 | When the running pause ends, the first queued pause | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.049) |
+| §5.8 | A queued pause of a player that is eliminated | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.049) |
+| §5.8 | During a pause the server refuses every order. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.030) |
+| §5.8 | The players can look at the map, send messages, | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.030, F-SETUP.033, F-SETUP.034, F-SETUP.046) |
+| §5.8 | Match setup offers the match rule "orders during a | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.001, F-SETUP.030, F-SETUP.042) |
+| §5.8 | When a pause and a rewind are ordered for | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.028, F-SETUP.049) |
+| §5.8 | No pause follows the rewind. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.027, F-SETUP.028) |
+| §5.8 | During a pause that stands before a rewind, every | Other file: `N2-player-views.md` states the notice that a rewind follows a pause |
+| §5.8 | A pause is the one order that a player | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.047) |
+| §5.8 | The pauses a player has used are not restored | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.026) |
 | §5.8 | Players can send text messages to all players or to | N-PROTO.007, N-SERVER.011 |
+| §5.8 | An eliminated player sends and receives messages like every | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.034) |
+| §5.8 | A player can block another player: from then on | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.048) |
+| §5.8 | The blocked player is not told (`Q-F3-018`). | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.048) |
+| §5.8 | Match setup chooses whether a match recording keeps no | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.001, F-SETUP.038, F-SETUP.042) |
 | §5.8 | Match setup offers a match speed that scales every economic | Other file: `F3-parameters-match-setup.md` states the match speed and the timers that it scales (F-SETUP.013, F-SETUP.018, F-SETUP.019, F-SETUP.020, F-SETUP.021) |
 | §5.8 | The default speed uses the timings in this document, which | Other file: `F3-parameters-match-setup.md` states the first match speed (F-SETUP.014) |
 | §5.8 | Faster speeds divide those timers by a fixed factor. | Other file: `F3-parameters-match-setup.md` states the division of a timer by the factor of the match speed (F-SETUP.019, F-SETUP.021) |
 | §5.8 | Match setup offers four speeds, with factors 1×, 1.5×, 2× | Other file: `F3-parameters-match-setup.md` states the four match speeds and their factors (F-SETUP.001, F-SETUP.014, F-SETUP.015) |
-| §5.8 | Combat, movement, and crystal costs are the same at every | Other file: `F3-parameters-match-setup.md` states the quantities that no match speed scales (F-SETUP.022) |
-| §5.8 | Match setup offers two victory conditions. | Other file: `F3-parameters-match-setup.md` states the setup value of the victory condition (F-SETUP.001, F-SETUP.016) |
-| §5.8 | **Standard** is the rule above. | Other file: `S5-zone-victory.md` states elimination under the standard victory condition |
-| §5.8 | Under **Annihilation**, a player is eliminated only when every one | Other file: `S5-zone-victory.md` states elimination under the victory condition annihilation |
+| §5.8 | Combat, the strike time and the time between hits | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.022) |
 | §5.8 | When a player is eliminated, that player's units stay on | Other file: `S5-zone-victory.md` states what happens to the units of an eliminated player |
 | §5.8 | Spies convert them faster than other units; the factor is | Other file: `Y3-conversion.md` states the conversion of the units of an eliminated player |
 | §5.8 | An eliminated player's buildings stay standing as neutral structures that | Other file: `S5-zone-victory.md` states the neutral buildings of an eliminated player |
@@ -106,6 +156,8 @@ A match is computed by one server, and the game of each player is a client of th
 | §19.3 | Memory: the program that embeds the library supplies the allocator. | N-SERVER.018, N-FFI.003 |
 | §19.3 | Time: the simulation counts ticks (§19.4) and never reads a clock. | Other file: `F1-numbers-time-jobs.md` states the tick and the game time (F-TICK.001, F-TICK.002) |
 | §19.3 | Randomness: a seeded random generator whose state is part of | Other file: `F1-numbers-time-jobs.md` states the seeded random generator and its state value `random.state` (F-TICK.024); N-SERVER.007 of this file forms the seed |
+| §19.3 | The server forms the seed by chance when a | N-SERVER.007, N-SERVER.019 |
+| §19.3 | A match between computer players and a test name | N-SERVER.007 |
 | §19.3 | Parallel work: the simulation splits a tick's work into independent jobs | N-SERVER.018, N-FFI.003 |
 | §19.3 | Consequence: `crates/sim` compiles for any processor that Rust's compiler supports | Explanation: follows from N-PROTO.001; N-FFI.001 states the build for a processor with no operating system |
 | §19.3 | Godot scripts hold no rules. | N-BRIDGE.007 |
@@ -177,7 +229,7 @@ Origin: GDD §19.3
 
 ### N-PROTO.010
 
-In a row of named values that carries a setup, in a `setup` protocol message (N-PROTO.004) and in the byte sequence of `ut_match_create` (N-FFI.004), each setup value of F-SETUP.001 stands under its name with one value type. `player_count`, `map_width`, `map_height`, `map_number` and `seed` are `whole` values. `player_kinds` is a `list` value whose entries are `text` values, and `teams` is a `list` value whose entries are `whole` values. `map_kind`, `match_speed` and `victory_condition` are `text` values. `parameter_changes` is a `list` value in which each entry is one pair: a `list` value of exactly two `text` values, first the identifier of the entry of the parameter file and then the decimal text (F-PARAM.005). Each of these is a value that F-SETUP.001 does not allow, so that match setup rejects the setup in act (a) of F-SETUP.002 (F-SETUP.003): a value of another value type under one of these names, a `fixed` value in the place of a `whole` value included; a list with an entry of another value type; and a pair with another count of entries. A name of F-SETUP.001 is the text of a `text` value, and two names are equal if their bytes are equal.
+In a row of named values that carries a setup, in a `setup` protocol message (N-PROTO.004) and in the byte sequence of `ut_match_create` (N-FFI.004), each setup value of F-SETUP.001 stands under its name with one value type. `player_count`, `map_width`, `map_height`, `map_number` and `seed` are `whole` values. `player_kinds` is a `list` value whose entries are `text` values, and `teams` is a `list` value whose entries are `whole` values. `map_kind`, `match_speed`, `pause_orders`, `recorded_messages` and `surrendered_player` are `text` values. `parameter_changes` is a `list` value in which each entry is one pair: a `list` value of exactly two `text` values, first the identifier of the entry of the parameter file and then the decimal text (F-PARAM.005). Each of these is a value that F-SETUP.001 does not allow, so that match setup rejects the setup in act (a) of F-SETUP.002 (F-SETUP.003): a value of another value type under one of these names, a `fixed` value in the place of a `whole` value included; a list with an entry of another value type; and a pair with another count of entries. A name of F-SETUP.001 is the text of a `text` value, and two names are equal if their bytes are equal.
 
 Origin: GDD §19.3
 
@@ -282,27 +334,31 @@ Origin: GDD §19.6
 
 ### N-SERVER.011
 
-A `request` protocol message of a connection for which the seat table names a player is a direct request (F-SETUP.032) of that player: its name is the name of the protocol message, and its arguments are the named values of the protocol message. The server handles it at the moments that F-SETUP.032 and N-SERVER.012 state, and F-SETUP.037 states the direct requests that it rejects. For F-SETUP.037, an argument whose name stands more than once in the row is a further argument, and the `recipients` is the name `all` or the name `team` only if its tagged value has the value type `text`. The server rejects a `request` of a connection for which the seat table names no player, with the effects that F-SETUP.037 states for a rejected direct request.
+A `request` protocol message of a connection for which the seat table names a player is a direct request (F-SETUP.032) of that player: its name is the name of the protocol message, and its arguments are the named values of the protocol message. The server handles it at the moments that F-SETUP.032 and N-SERVER.012 state, and F-SETUP.037 states the direct requests that it rejects. For F-SETUP.037, an argument whose name stands more than once in the row is a further argument, and the `recipients` is the name `all` or the name `team` only if its tagged value has the value type `text`, and the `player` of a `block` or of an `unblock` (F-SETUP.048) is a player number only if its tagged value has the value type `whole`. The server rejects a `request` of a connection for which the seat table names no player, with the effects that F-SETUP.037 states for a rejected direct request.
 
 Origin: GDD §19.6
 
 ### N-SERVER.012
 
-After `step_snapshot` of a tick that is not a replayed tick has ended, the server makes these acts in this order, each completely before the next, before `step_commands` of the next tick starts. (a) The reading of F-SNAP.009, with the rewind that it carries out. (b) It takes the waiting `command` protocol messages one after another, in the order in which they reached the server (F-TICK.034, F-SNAP.021, N-SERVER.009, N-SERVER.010); a `command` of a welcomed connection that reaches the server during this act is taken in this act, after the last waiting one. (c) It sends the views (N-SERVER.014). (d) The reading of F-SETUP.028. (e) It handles every other waiting byte sequence, in the order in which they reached the server: a `request` (F-SETUP.032, N-SERVER.011), a `hello` (N-SERVER.003), a `setup` (N-SERVER.005), a byte sequence that N-SERVER.004 rejects, the report that a connection has ended (N-SERVER.021), and a `command` of a welcomed connection that reached the server after act (b) had ended, which the server receives at this moment as N-SERVER.009 and N-SERVER.010 state; a byte sequence that reaches the server during this act is handled in this act, after the last waiting one. It then carries out a removal of the match that was ordered (N-SERVER.017). (f) While the match is paused (F-SETUP.028), it waits for the end of the pause (F-SETUP.029). (g) It waits for the due time (N-SERVER.013). A byte sequence that reaches the server from the start of `step_commands` of a tick to the end of act (d) after that tick waits. The server takes a waiting byte sequence in act (b) if decoding gives a `command` protocol message (N-PROTO.005), the connection is welcomed and the byte sequence reached the server before act (b) ended, and in act (e) in every other case. For F-SETUP.030, a command reaches the server at the moment at which the server receives it, and not at the moment at which its bytes reached the server. F-SETUP.030 therefore rejects a `command` that the server receives in act (e) if the reading of act (d) found the match paused and the pause has not ended at the moment of the receiving (F-SETUP.029), although the bytes reached the server before that reading. If a `resume` that the server handled earlier in the same act has ended the pause (F-SETUP.033), F-SETUP.030 does not reject the command. A `command` that the server takes in act (b) is received before the reading of act (d), and F-SETUP.030 does not reject it for a pause that this reading finds. A byte sequence that reaches the server during the acts (f) and (g), before the first tick of a match or while no match exists is handled at the moment at which it reaches the server. The server program holds the waiting byte sequences outside the library `crates/sim`: they are no state value, and no snapshot holds them.
+After `step_snapshot` of a tick that is not a replayed tick has ended, the server makes these acts in this order, each completely before the next, before `step_commands` of the next tick starts. (a) It sends the views of the tick (N-SERVER.014). (b) The reading of F-SETUP.028. (c) It handles every waiting byte sequence that is no `command` protocol message of a welcomed connection, in the order in which they reached the server: a `request` (F-SETUP.032, N-SERVER.011), a `hello` (N-SERVER.003), a `setup` (N-SERVER.005), a byte sequence that N-SERVER.004 rejects and the report that a connection has ended (N-SERVER.021); such a byte sequence that reaches the server during this act is handled in this act, after the last waiting one. (d) While the match is paused (F-SETUP.028), it waits for the end of the pause and of every queued pause (F-SETUP.029, F-SETUP.049). (e) The reading of F-SNAP.009, with the rewind that it carries out, and then the act of F-SETUP.045. (f) It takes the waiting `command` protocol messages one after another, in the order in which they reached the server (F-TICK.034, F-SNAP.021, N-SERVER.009, N-SERVER.010); a `command` of a welcomed connection that reaches the server during this act is taken in this act, after the last waiting one. It then handles the byte sequences of the kinds of act (c) that wait, and then carries out a removal of the match that was ordered (N-SERVER.017). (g) It waits for the due time (N-SERVER.013). A byte sequence is a `command` of a welcomed connection if decoding it gives a `command` protocol message (N-PROTO.005) and the connection is welcomed at the moment at which it reaches the server. Such a `command` that reaches the server from the start of `step_commands` of a tick to the end of act (f) after that tick waits and is taken in act (f). Two kinds do not wait in this way. While the match is paused, in act (d) or during a rewind of act (e), the server treats a `command` at the moment at which it reaches the server, as F-SETUP.030 states; a command that F-SETUP.030 lets wait is taken in act (f). During the shown replay of a rewind (F-SNAP.014) the server treats a command `pause` as F-SETUP.047 states. A `command` that waited when the reading of act (b) found the match paused keeps waiting through the pause, and F-SETUP.030 does not reject it. Every other byte sequence waits in the times in which F-SETUP.032 lets a direct request wait, and the server handles it at the moment at which F-SETUP.032 has a waiting direct request handled; the handling in act (c) and the handling in act (f) are two of these moments. At every other moment, also during act (d), during act (g), before the first tick of a match and while no match exists, the server handles such a byte sequence at the moment at which it reaches the server. During the shown replay of a rewind in act (e), a server that is started with clients makes these acts after each replayed tick, in this order: it sends the views of the replayed tick (N-SERVER.014); it handles the waiting byte sequences of the kinds of act (c) and a waiting command `pause` (F-SETUP.047), and it waits for the end of a pause that this starts and of every queued pause (F-SETUP.049); and, if a further replayed tick follows, it waits for the due time (N-SERVER.013). A server that is started without clients makes none of these acts after a replayed tick and does not wait (F-SETUP.036). If a rewind that was carried out (F-SNAP.010) has no replayed tick, a server that is started with clients sends the views once when the rewind has ended. The server program holds the waiting byte sequences outside the library `crates/sim`: they are no state value, and no snapshot holds them.
 
 Origin: GDD §19.3
+Question: Q-F2-005
+Question: Q-F3-015
 
 ### N-SERVER.013
 
-A server that is started with clients holds a due time: a whole number of nanoseconds of the clock that F-SETUP.029 names. The tick duration of a match is the whole quotient (F-FIX.008) of one thousand million, which is the count of nanoseconds of one second, and param:sim.tick.rate; the server reads the parameter from the parameter set of the match (F-PARAM.004) when the seat table is set and keeps the quotient for the match. When the seat table of a match is set (N-SERVER.008), the due time becomes the reading of the clock plus the tick duration. Before `step_commands` of the first tick of the match starts, the server waits as in act (g). In act (g) of N-SERVER.012 the server waits until the reading of the clock is not below the due time; it does not wait if the reading is not below the due time already. Directly before `step_commands` of the next tick starts, the due time changes: if the reading of the clock minus the due time is above the tick duration, the due time becomes the reading plus the tick duration; otherwise the due time rises by the tick duration. When a pause ends (F-SETUP.029), the due time becomes the reading of the clock at that moment, so that act (g) does not wait. The server program holds the due time outside the library `crates/sim`: it is no state value, no rule of the simulation reads it, and a rewind does not change it. A server that is started without clients holds no due time and does not wait in act (g) (F-SETUP.036, A-CI.043). The rule needs param:sim.tick.rate as a whole number (F-FIX.021); F-TICK.035 excludes a value below 1. A tick rate above one thousand million gives the tick duration 0: the due time then never lies above a reading of the clock, and the server does not wait in act (g).
+A server that is started with clients holds a due time: a whole number of nanoseconds of the clock that F-SETUP.029 names. The tick duration of a match is the whole quotient (F-FIX.008) of one thousand million, which is the count of nanoseconds of one second, and param:sim.tick.rate; the server reads the parameter from the parameter set of the match (F-PARAM.004) when the seat table is set and keeps the quotient for the match. When the seat table of a match is set (N-SERVER.008), the due time becomes the reading of the clock plus the tick duration. Before `step_commands` of the first tick of the match starts, the server waits as in act (g). In act (g) of N-SERVER.012 the server waits until the reading of the clock is not below the due time; it does not wait if the reading is not below the due time already. Directly before `step_commands` of the next tick starts, the due time changes: if the reading of the clock minus the due time is above the tick duration, the due time becomes the reading plus the tick duration; otherwise the due time rises by the tick duration. During the shown replay of a rewind (N-SERVER.012), the server waits in the same way after each replayed tick that a further replayed tick follows, and the due time changes in the same way directly before `step_commands` of that further replayed tick starts, so that the replayed ticks follow each other at the pace of the other ticks. When a pause ends (F-SETUP.029), the due time becomes the reading of the clock at that moment, so that act (g) does not wait. The server program holds the due time outside the library `crates/sim`: it is no state value, no rule of the simulation reads it, and a rewind does not change it. A server that is started without clients holds no due time and does not wait in act (g) (F-SETUP.036, A-CI.043). The rule needs param:sim.tick.rate as a whole number (F-FIX.021); F-TICK.035 excludes a value below 1. A tick rate above one thousand million gives the tick duration 0: the due time then never lies above a reading of the clock, and the server does not wait in act (g).
 
 Origin: GDD §19.6
+Question: Q-F2-005
 
 ### N-SERVER.014
 
-The server sends views at two moments: directly after the seat table is set (N-SERVER.008), and in act (c) of N-SERVER.012 after every tick that is not a replayed tick. At each of these moments it sends one `view` protocol message to the connection of each seat, in ascending order of the player numbers of the seats; N-SERVER.021 states the seat whose connection has ended. The fields (N-PROTO.008) are: the tick number, which is `sim.tick` at this moment; the rewind count, which is the count of pairs that `snapshot.rewinds` holds at this moment; the player number of the seat; the events of the view event list of that player (N-SERVER.016), in the order of the list; and the view entries that `N2-player-views.md` states for that player. The server sends no view during a rewind, for a replayed tick or while the match is paused. After a tick whose rewind was carried out, the view of act (c) holds the tick number to which the rewind went and the events of the tick before the rewind.
+The server sends views at these moments: directly after the seat table is set (N-SERVER.008); in act (a) of N-SERVER.012 after every tick that is not a replayed tick; after every replayed tick of the shown replay of a rewind, if the server is started with clients; and once after a rewind that was carried out and has no replayed tick (N-SERVER.012). At each of these moments it sends one `view` protocol message to the connection of each seat, in ascending order of the player numbers of the seats; N-SERVER.021 states the seat whose connection has ended. The fields (N-PROTO.008) are: the tick number, which is `sim.tick` at this moment; the rewind count, which is the count of pairs that `snapshot.rewinds` holds at this moment; the player number of the seat; the events of the view event list of that player (N-SERVER.016), in the order of the list; and the view entries that `N2-player-views.md` states for that player. The server sends no view while the match is paused, and a server that is started without clients sends none for a replayed tick. The view of act (a) after a tick in which a rewind was ordered holds the tick number and the events of that tick and the rewind count before the rewind. Each view of the rewind holds the rewind count that F-SNAP.018 has raised for the rewind, and the last of them holds the tick number to which the rewind went. `N2-player-views.md` states the view entry by which a client learns that a view is the view of a replayed tick.
 
 Origin: GDD §19.6
+Question: Q-F2-005
 
 ### N-SERVER.015
 
@@ -312,13 +368,14 @@ Origin: GDD §19.6
 
 ### N-SERVER.016
 
-An event that a rule reports to the view reaches clients in one of two ways. The players of the event are the player that the report names, or, for an event that is reported to the view with no player named, every player of the match in ascending order of the player numbers. (a) An event that a rule reports in a step of a tick: the library `crates/sim` hands the event, with its players, to the embedding program through the event function, which is a function that the embedding program supplies when it creates the match. It hands over the events of a rule that is no parallel rule at the moment of the report, and the events of a parallel rule at the merge of F-JOBS.004, in the order of the merged list. The simulation keeps no event that it has handed over, so that no value of F-STATE.003 holds one. The server adds the event to the end of the view event list of each of its players that has a seat. The view event list of a player is a list that the server program holds outside the world state (N-SERVER.022): it is empty when the seat table is set; the sending of a view to the player (N-SERVER.014) empties it; and in a replayed tick the simulation hands over no event, so that nothing is added to it (F-SNAP.022). (b) An event that the server reports outside a step (F-SETUP.034) is sent at the moment of the report, as one `event` protocol message for each of its players, to the connection of the seat of that player. An event for a player without a seat is not sent and, in case (a), not added; N-SERVER.020 states the one exception. The event `setup_rejected` (F-SETUP.003) is sent at the moment of the report, as one `event` protocol message, to the connection that sent the `setup`; N-SERVER.023 and N-BRIDGE.003 state how a program that handed the server a match file learns of the report.
+An event that a rule reports to the view reaches clients in one of two ways. The players of the event are the player that the report names, or, for an event that is reported to the view with no player named, every player of the match in ascending order of the player numbers. (a) An event that a rule reports in a step of a tick: the library `crates/sim` hands the event, with its players, to the embedding program through the event function, which is a function that the embedding program supplies when it creates the match. It hands over the events of a rule that is no parallel rule at the moment of the report, and the events of a parallel rule at the merge of F-JOBS.004, in the order of the merged list. The simulation keeps no event that it has handed over, so that no value of F-STATE.003 holds one. The server adds the event to the end of the view event list of each of its players that has a seat. The view event list of a player is a list that the server program holds outside the world state (N-SERVER.022): it is empty when the seat table is set; the sending of a view to the player (N-SERVER.014) empties it; and the simulation hands over the events of a replayed tick as those of every other tick (F-SNAP.022), so that the view of a replayed tick holds the events of that replayed tick. (b) An event that the server reports outside a step (F-SETUP.033, F-SETUP.034) is sent at the moment of the report, as one `event` protocol message for each of its players, to the connection of the seat of that player. An event for a player without a seat is not sent and, in case (a), not added; N-SERVER.020 states the one exception. The event `setup_rejected` (F-SETUP.003) is sent at the moment of the report, as one `event` protocol message, to the connection that sent the `setup`; N-SERVER.023 and N-BRIDGE.003 state how a program that handed the server a match file learns of the report.
 
 Origin: GDD §19.3
+Question: Q-F2-005
 
 ### N-SERVER.017
 
-The server program removes a match when the program that holds the server orders the removal and when a rule has ended the match (N-SERVER.024), and at no other moment: the bridge orders it as N-BRIDGE.008 states, and the headless server program as N-SERVER.023 states. An order that is given from the start of `step_commands` of a tick to the end of act (d) of N-SERVER.012 waits and is carried out at the end of act (e); every other order is carried out at once. The removal makes these acts in this order: the match no longer exists (F-SETUP.039); the server drops the world state of the match, its parameter set, the seat table, the view event lists and the due time; and the server sends one `match_removed` protocol message to every welcomed connection, in ascending order of the connection numbers. The welcomed connections stay welcomed with their connection numbers. If no match exists, the order changes nothing, and no protocol message is sent.
+The server program removes a match when the program that holds the server orders the removal and when a rule has ended the match (N-SERVER.024), and at no other moment: the bridge orders it as N-BRIDGE.008 states, and the headless server program as N-SERVER.023 states. An order that is given from the start of `step_commands` of a tick to the end of act (f) of N-SERVER.012 after that tick, at a moment at which the match is not paused, waits and is carried out at the end of act (f); every other order is carried out at once. The removal makes these acts in this order: the match no longer exists (F-SETUP.039); the server drops the world state of the match, its parameter set, the seat table, the view event lists and the due time; and the server sends one `match_removed` protocol message to every welcomed connection, in ascending order of the connection numbers. The welcomed connections stay welcomed with their connection numbers. If no match exists, the order changes nothing, and no protocol message is sent.
 
 Origin: GDD §19.3
 
@@ -336,20 +393,20 @@ Origin: GDD §19.6
 
 ### N-SERVER.020
 
-An in-process server that is started without clients (N-SERVER.002, N-BRIDGE.003) sends the bridge the `view` protocol messages of the player with the player number 0, although that player has no seat. It holds a view event list for that player as part (a) of N-SERVER.016 states for a player with a seat; the list is empty when match setup has ended. It sends the first view when match setup has ended without a rejection and the server has received or rejected every command of the list of the match file (A-CI.043), before the first tick is computed. It sends one view after every tick that is not a replayed tick, after the reading of F-SNAP.009 and the rewind that this reading carries out; after the tick at which A-CI.043 stops the server, it sends this view before it stops. The fields of each view are those that N-SERVER.014 states for a seat of the player 0, and the sending empties the view event list. When the removal of its match is carried out on an order of N-BRIDGE.008, it sends the bridge one `match_removed` protocol message. It sends no other protocol message. The headless server program that is started without clients holds no view event list and sends nothing.
+An in-process server that is started without clients (N-SERVER.002, N-BRIDGE.003) sends the bridge the `view` protocol messages of the player with the player number 0, although that player has no seat. It holds a view event list for that player as part (a) of N-SERVER.016 states for a player with a seat; the list is empty when match setup has ended. It sends the first view when match setup has ended without a rejection and the server has received or rejected every command of the list of the match file (A-CI.043), before the first tick is computed. It sends one view after every tick that is not a replayed tick, after the reading of F-SNAP.009 and the rewind that this reading carries out, and none for a replayed tick, so that the view after a rewind holds the events of the tick before the rewind and of the replayed ticks; after the tick at which A-CI.043 stops the server, it sends this view before it stops. The fields of each view are those that N-SERVER.014 states for a seat of the player 0, and the sending empties the view event list. When the removal of its match is carried out on an order of N-BRIDGE.008, it sends the bridge one `match_removed` protocol message. It sends no other protocol message. The headless server program that is started without clients holds no view event list and sends nothing.
 
 Origin: GDD §19.3
 
 ### N-SERVER.021
 
-When a transport reports that a connection has ended (N-SERVER.002), the server handles the report at the moment at which it would handle a `hello` that reached it at the same moment (N-SERVER.012), with these acts. (a) The connection is no longer welcomed, and the server drops every waiting byte sequence of that connection that it has not handled. (b) If the seat table names a player for the connection, the seat stays in the seat table and the player stays a player of the match: no state value changes, the things of the player keep the orders that they have, and the server computes the ticks as before. (c) From this moment the server sends no protocol message to the connection: at each moment at which N-SERVER.014 sends views it sends none for this seat and empties the view event list of its player, and it sends this player no event of part (b) of N-SERVER.016. A byte sequence that the server sent to the connection before it handled the report is dropped by the transport. This rule ends no match and eliminates no player; `A3-saving-recordings-spectators.md` states how the person comes back to the match and what the match does while the person is absent.
+When a transport reports that a connection has ended (N-SERVER.002), the server handles the report at the moment at which it would handle a `hello` that reached it at the same moment (N-SERVER.012), with these acts. (a) The connection is no longer welcomed, and the server drops every waiting byte sequence of that connection that it has not handled. (b) If the seat table names a player for the connection, the seat stays in the seat table and the player stays a player of the match: no state value changes except `match.departed`, which F-SETUP.045 sets for a player that has surrendered; the things of the player keep the orders that they have, and the server computes the ticks as before. (c) From this moment the server sends no protocol message to the connection: at each moment at which N-SERVER.014 sends views it sends none for this seat and empties the view event list of its player, and it sends this player no event of part (b) of N-SERVER.016. (d) If the match is paused at this moment, part (c) of F-SETUP.029 states the pause that the end of the connection ends, and F-SETUP.033 states the comparison that the server then makes for the agreement to end the pause; F-SETUP.049 states that a queued pause of the player is dropped at the moment at which it would start. A byte sequence that the server sent to the connection before it handled the report is dropped by the transport. This rule ends no match and eliminates no player; `A3-saving-recordings-spectators.md` states how the person comes back to the match and what the match does while the person is absent.
 
 Origin: GDD §19.6
 Question: Q-N1-003
 
 ### N-SERVER.022
 
-The server program and the bridge keep these values from one tick to the next outside the library `crates/sim`, and no other: the way in which the server was started (N-SERVER.002); the welcomed connections with their connection numbers, and the count of connections welcomed before (N-SERVER.003); the seat table (N-SERVER.008); the waiting byte sequences (N-SERVER.012); an order of the removal of the match that waits (N-SERVER.017); the due time and the tick duration of the match (N-SERVER.013); the view event lists (N-SERVER.016, N-SERVER.020); the thread count (N-SERVER.018); whether a pause that the reading of F-SETUP.028 found has not ended, which is true from the reading of F-SETUP.028 that finds the match paused to the end of that pause (F-SETUP.029) and false at every other time, and the reading of the clock of the pause (F-SETUP.028, F-SETUP.029); for a server that computes a match file, the tick count of the match file and the count of commands of its list that the server rejected (A-CI.043, N-SERVER.023, N-BRIDGE.003); and, in the bridge, whether the bridge holds a server and in which of the two ways that server was started (N-BRIDGE.002, N-BRIDGE.003, N-BRIDGE.004, N-BRIDGE.008), the byte sequences that the server has sent and that no frame has handled (N-BRIDGE.005), the previous view, the latest view and the stored reading (N-BRIDGE.005, N-BRIDGE.006), and the reading of the clock of the present frame and the tick duration of the bridge (N-BRIDGE.006). The library `crates/sim-ffi` keeps the caller table and the view event lists of its matches in the same way (N-FFI.004, N-FFI.008). None of these values is a state value: no section "State" lists it, the state registry (F-STATE.002) has no entry for it, no snapshot holds it, no rule of the simulation reads it, a rewind does not change it, and F-STATE.003, which limits the changeable values of the simulation, does not hold for it. The value of the list that tells whether a pause has not ended is not the state value `match.paused` of `F3-parameters-match-setup.md`, which the section "State" of that file lists: `match.paused` stays true after the pause has ended, until F-SETUP.027 is evaluated in the next tick (F-SETUP.029), and the value of the server program is false from the end of the pause. Where N-SERVER.012 or N-SERVER.014 names a match that is paused or a pause that has not ended, it names the value of the server program.
+The server program and the bridge keep these values from one tick to the next outside the library `crates/sim`, and no other: the way in which the server was started (N-SERVER.002); the welcomed connections with their connection numbers, and the count of connections welcomed before (N-SERVER.003); the seat table (N-SERVER.008); the waiting byte sequences (N-SERVER.012); an order of the removal of the match that waits (N-SERVER.017); the due time and the tick duration of the match (N-SERVER.013); the view event lists (N-SERVER.016, N-SERVER.020); the thread count (N-SERVER.018); whether the match is paused, which is true from the start of a pause (F-SETUP.028, F-SETUP.047) to the end of that pause and of every queued pause (F-SETUP.029, F-SETUP.049) and false at every other time, and the reading of the clock of the running pause (F-SETUP.029); the set of the players that have agreed to end the running pause (F-SETUP.033); the block set of each player (F-SETUP.048); the kept messages (F-SETUP.038); for a server that computes a match file, the tick count of the match file and the count of commands of its list that the server rejected (A-CI.043, N-SERVER.023, N-BRIDGE.003); and, in the bridge, whether the bridge holds a server and in which of the two ways that server was started (N-BRIDGE.002, N-BRIDGE.003, N-BRIDGE.004, N-BRIDGE.008), the byte sequences that the server has sent and that no frame has handled (N-BRIDGE.005), the previous view, the latest view and the stored reading (N-BRIDGE.005, N-BRIDGE.006), and the reading of the clock of the present frame and the tick duration of the bridge (N-BRIDGE.006). The library `crates/sim-ffi` keeps the caller table and the view event lists of its matches in the same way (N-FFI.004, N-FFI.008). None of these values is a state value: no section "State" lists it, the state registry (F-STATE.002) has no entry for it, no snapshot holds it, no rule of the simulation reads it, a rewind does not change it, and F-STATE.003, which limits the changeable values of the simulation, does not hold for it. The value of the list that tells whether the match is paused is not the state value `match.paused` of `F3-parameters-match-setup.md`, which the section "State" of that file lists: `match.paused` stays true after the last pause has ended, until F-SETUP.027 is evaluated in the next tick (F-SETUP.029), and the value of the server program is false from the end of the last pause; during a pause of F-SETUP.047, `match.paused` is false and the value of the server program is true. Where N-SERVER.012 or N-SERVER.014 names a match that is paused, it names the value of the server program.
 
 Origin: GDD §19.3
 
@@ -361,7 +418,7 @@ Origin: GDD §19.3
 
 ### N-SERVER.024
 
-When a rule of `S5-zone-victory.md` has ended the match in a tick (F-SETUP.039) and the reading of act (a) of N-SERVER.012 after that tick carries out no rewind, a server that is started with clients makes the acts (a), (b) and (c) of N-SERVER.012 after that tick, so that the views of act (c) carry the events of that tick. Directly after act (c) it carries out the removal of the match as N-SERVER.017 states. It then makes act (e), and it does not make the acts (d), (f) and (g). It computes no further tick of that match. If act (a) carries out a rewind, `S5-zone-victory.md` states whether the match has ended. For a server that is started without clients, A-CI.043 states the stop.
+When a rule of `S5-zone-victory.md` has ended the match in a tick (F-SETUP.039), a server that is started with clients makes act (a) of N-SERVER.012 after that tick, so that the views carry the events of that tick, and then the reading of F-SNAP.009, without the acts (b), (c) and (d). If that reading carries out no rewind, the server carries out the removal of the match as N-SERVER.017 states, directly after the reading. It then handles the waiting byte sequences as the acts (c) and (f) state, and it does not make act (g). It computes no further tick of that match. If the reading carries out a rewind, the server goes on with act (e) as after every other tick, and `S5-zone-victory.md` states whether the match has ended. For a server that is started without clients, A-CI.043 states the stop.
 
 Origin: GDD §19.6
 Question: Q-N1-004
@@ -410,7 +467,7 @@ Origin: GDD §19.3
 
 ### N-BRIDGE.008
 
-`end_match` has no argument. If the bridge holds no server, the method does nothing. Otherwise it orders the removal of the match (N-SERVER.017) and waits until the removal has been carried out; for an order that is given while a tick is computed, this is the end of act (e) of N-SERVER.012 after that tick. It then stops the in-process server and waits until the thread of the server has ended. Before it returns, it handles every byte sequence that the server sent and that it has not handled, as N-BRIDGE.005 states for a frame, so that the signals of these byte sequences are emitted inside the call, the signal `match_removed` among them if a match existed; it then drops the previous view and the latest view. When the method returns, the bridge holds no server and no view, and a call of `start_local` or of `start_match_file` starts a new server. The bridge makes the same call when Godot removes the node `MatchBridge` from the scene and when Godot ends the game process.
+`end_match` has no argument. If the bridge holds no server, the method does nothing. Otherwise it orders the removal of the match (N-SERVER.017) and waits until the removal has been carried out; for an order that is given while a tick is computed, this is the end of act (f) of N-SERVER.012 after that tick, or an earlier moment at which the match is paused. It then stops the in-process server and waits until the thread of the server has ended. Before it returns, it handles every byte sequence that the server sent and that it has not handled, as N-BRIDGE.005 states for a frame, so that the signals of these byte sequences are emitted inside the call, the signal `match_removed` among them if a match existed; it then drops the previous view and the latest view. When the method returns, the bridge holds no server and no view, and a call of `start_local` or of `start_match_file` starts a new server. The bridge makes the same call when Godot removes the node `MatchBridge` from the scene and when Godot ends the game process.
 
 Origin: GDD §19.6
 
@@ -527,13 +584,13 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 **The test transport.** In a protocol build the server is started with clients on a transport that the test drives. The test opens connections; client c is the connection that the test opened as the c-th, counted from 0. The test hands the server a byte sequence as a client sent it, and it records every byte sequence that the server sends to each connection, in the order of the sending. A welcomed client has sent a `hello` with the protocol version of the build and has received its `welcome`. Unless a case says otherwise, a byte sequence reaches the server while no tick is computed, so that it is handled at once (N-SERVER.012). Where a case says that the test ends a connection, the test transport reports to the server that the connection has ended (N-SERVER.021).
 
-**The client setup.** The client setup is a `setup` protocol message whose named values are the setup values of the base setup without `seed`, in the order in which F-SETUP.001 names them, with the seats that the case states. `player_count`, `map_width`, `map_height` and `map_number` are `whole` values; `player_kinds` is a `list` value of `text` values and `teams` a `list` value of `whole` values; `map_kind`, `match_speed` and `victory_condition` are `text` values; `parameter_changes` is a `list` value with no entry.
+**The client setup.** The client setup is a `setup` protocol message whose named values are the setup values of the base setup without `seed`, in the order in which F-SETUP.001 names them, with the seats that the case states. `player_count`, `map_width`, `map_height` and `map_number` are `whole` values; `player_kinds` is a `list` value of `text` values and `teams` a `list` value of `whole` values; `map_kind`, `match_speed`, `pause_orders`, `recorded_messages` and `surrendered_player` are `text` values; `parameter_changes` is a `list` value with no entry.
 
 **The test random source.** In a test build the random source of N-SERVER.007 gives the bytes that the case states, in their order. Where a case states none, every byte that it gives is 0, so that the seed is 0. Where a case says that the test random source fails, it reports a failure and gives no byte.
 
-**The test clock.** In a test build of this file, the clock of F-SETUP.029, the clock of N-SERVER.013 and the clock of N-BRIDGE.006 are one clock, the test clock. The test sets it to a reading in whole nanoseconds, and never to a reading below the reading before. No rule changes it. Section 9 of `F3-parameters-match-setup.md` states the same clock for the real time of a pause, counted from the reading of F-SETUP.028.
+**The test clock.** In a test build of this file, the clock of F-SETUP.029, the clock of N-SERVER.013 and the clock of N-BRIDGE.006 are one clock, the test clock. The test sets it to a reading in whole nanoseconds, and never to a reading below the reading before. No rule changes it. Section 9 of `F3-parameters-match-setup.md` states the same clock for the real time of a pause, counted from the start of the pause.
 
-**The two-client match.** The clients 0 and 1 are welcomed, and client 0 sends the client setup with the seats 0, 1. Match setup starts the match, client 0 is the client of the player 0, and client 1 is the client of the player 1. The test clock stands at 0 when the seat table is set. To let the server compute one tick, the test sets the test clock to the due time (N-SERVER.013); "after the tick n" names the moment at which the server waits in act (g) of N-SERVER.012 after the tick with the tick number n.
+**The two-client match.** The clients 0 and 1 are welcomed, and client 0 sends the client setup with the seats 0, 1. Match setup starts the match, client 0 is the client of the player 0, and client 1 is the client of the player 1. The test clock stands at 0 when the seat table is set. To let the server compute one tick or one replayed tick, the test sets the test clock to the due time (N-SERVER.013); "after the tick n" names the moment at which the server waits in act (g) of N-SERVER.012 after the tick with the tick number n.
 
 **Probe events.** A probe event has the name `probe_event` and the content `amount`, a whole number. A probe reports it to the view of the player that the case states, or, where the case says so, to the view with no player named. A second probe event has the name `probe_ratio_event` and the content `ratio`, a fixed-point number. The event registry of a protocol build holds both.
 
@@ -608,7 +665,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: bytes_of_hello = 9; computed N1.py
 - Expected: first_byte_of_hello = 0; computed N1.py
 - Expected: second_byte_of_hello = 1; computed N1.py
-- Expected: bytes_of_setup = 382; computed N1.py
+- Expected: bytes_of_setup = 456; computed N1.py
 - Expected: bytes_of_command = 52; computed N1.py
 - Expected: first_byte_of_command = 2; computed N1.py
 - Expected: second_byte_of_command = 0; computed N1.py
@@ -848,18 +905,21 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 ### Case 21: the order of the acts between two ticks
 
-- Rules: N-SERVER.012
-- Start: the two-client match, and a client 2 that is not welcomed. After the tick 5, client 0 sends the probe command `order` with the `content` 2. While the tick 6 is computed, a probe in `step_work` lets these byte sequences reach the server, in this order: a `hello` of client 2; a `request` `message` of client 1 with the `recipients` all and the `text` hi; a `command` `add` of client 1 with `content` 5 and the rewind count 0. While the server handles that `request` in act (e), the test transport lets a second `request` `message` of client 0, with the `text` ho, reach the server
-- Action: the tick 6 and the acts after it. The test records in which order these six things happen: the rewind ends; the server takes the `command`; client 1 is sent its `view`; client 2 is sent its `refused`; client 1 is sent the `event` of the first request; client 1 is sent the `event` of the second request. tick_number_of_view and rewind_count_of_view are fields of that `view`
-- Expected: position_of_rewind = 1; computed N1.py
-- Expected: position_of_command = 2; computed N1.py
-- Expected: position_of_view = 3; computed N1.py
-- Expected: position_of_hello = 4; computed N1.py
-- Expected: position_of_request = 5; computed N1.py
-- Expected: position_of_request_that_arrived_in_act_e = 6; computed N1.py
+- Rules: N-SERVER.012, N-SERVER.014
+- Start: the two-client match, and a client 2 that is not welcomed. After the tick 5, client 0 sends the probe command `order` with the `content` 2. While the tick 6 is computed, a probe in `step_work` lets these byte sequences reach the server, in this order: a `hello` of client 2; a `request` `message` of client 1 with the `recipients` all and the `text` hi; a `command` `add` of client 1 with `content` 5 and the rewind count 0. While the server handles that `request` in act (c), the test transport lets a second `request` `message` of client 0, with the `text` ho, reach the server. The test sets the test clock to the due time each time the server waits for it
+- Action: the tick 6 and the acts after it. The test records in which order these six things happen: client 1 is sent its `view` of the tick 6; client 2 is sent its `refused`; client 1 is sent the `event` of the first request; client 1 is sent the `event` of the second request; the rewind ends; the server takes the `command`, which part (a) of F-SNAP.021 rejects. tick_number_of_view and rewind_count_of_view are fields of that `view`. The rewind restores the snapshot of the tick 0 and replays the ticks 1 and 2; the test counts the `view` protocol messages that client 1 receives for them and reads the fields of the last
+- Expected: position_of_view = 1; computed N1.py
+- Expected: position_of_hello = 2; computed N1.py
+- Expected: position_of_request = 3; computed N1.py
+- Expected: position_of_request_that_arrived_in_act_c = 4; computed N1.py
+- Expected: position_of_rewind = 5; computed N1.py
+- Expected: position_of_command = 6; computed N1.py
 - Expected: commands_stored_after_rewind = 0; computed N1.py
-- Expected: tick_number_of_view = 2; computed N1.py
-- Expected: rewind_count_of_view = 1; computed N1.py
+- Expected: tick_number_of_view = 6; computed N1.py
+- Expected: rewind_count_of_view = 0; computed N1.py
+- Expected: views_of_replayed_ticks_of_client_1 = 2; computed N1.py
+- Expected: tick_number_of_last_view_of_rewind = 2; computed N1.py
+- Expected: rewind_count_of_last_view_of_rewind = 1; computed N1.py
 
 ### Case 22: the pace of a server with clients
 
@@ -891,14 +951,19 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 ### Case 24: the views of a rewind
 
-- Rules: N-SERVER.014
-- Start: the two-client match. After the tick 26, client 0 sends the probe command `order` with the `content` 17; the rewind restores the snapshot of the tick 10 and replays the ticks 11 to 17
-- Action: 27 ticks are computed that are not replayed ticks
-- Expected: views_of_client_0 = 28; computed N1.py
+- Rules: N-SERVER.014, N-SERVER.012, N-SERVER.013
+- Start: the two-client match. After the tick 26, client 0 sends the probe command `order` with the `content` 17; the rewind restores the snapshot of the tick 10 and replays the ticks 11 to 17. The test sets the test clock to the due time each time the server waits for it. Second start: the same commands in a match file on a server that is started without clients
+- Action: 27 ticks are computed that are not replayed ticks, and the rewind is carried out. views_of_client_0 counts every `view` that client 0 receives: one after the seat table is set, one after each of the 27 ticks and one after each replayed tick. The view before the rewind is the view of act (a) after the tick 27, and the view after the rewind is the last view of the rewind. waits_for_due_time_in_rewind is the count of the moments at which the server waits for the due time from the start of the first replayed tick to the end of the last. views_without_clients_of_replayed_ticks is the count of views that the server of the second start sends for replayed ticks
+- Expected: views_of_client_0 = 35; computed N1.py
+- Expected: views_of_replayed_ticks = 7; computed N1.py
+- Expected: tick_number_of_first_view_of_rewind = 11; computed N1.py
 - Expected: tick_number_of_view_after_rewind = 17; computed N1.py
 - Expected: rewind_count_of_view_after_rewind = 1; computed N1.py
 - Expected: rewind_count_of_view_before_rewind = 0; computed N1.py
+- Expected: tick_number_of_view_before_rewind = 27; computed N1.py
 - Expected: replayed_ticks = 7; computed N1.py
+- Expected: waits_for_due_time_in_rewind = 6; computed N1.py
+- Expected: views_without_clients_of_replayed_ticks = 0; computed N1.py
 
 ### Case 25: a client never receives the full world
 
@@ -915,7 +980,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 - Rules: N-SERVER.016, N-SERVER.014
 - Start: the two-client match. A probe reports a probe event with the `amount` 4 to the view with no player named in `step_work` of the tick 2. A probe reports to the view of the player 1 a probe event with the `amount` 7 in `step_work` of the tick 3 and one with the `amount` 9 in `step_combat` of the tick 3. After the tick 4, client 0 sends the command `pause`; while the match is paused after the tick 5, client 0 sends a `request` `message` with the `recipients` all and the `text` hi. Second start: the match of case 24 with a probe that reports one probe event to the view of the player 0 in `step_work` of every tick
-- Action: the ticks are computed. views_during_pause counts the `view` protocol messages that the server sends from the reading that finds the pause to the handling of the request. events_of_replayed_ticks is the count of probe events in the view after the rewind, minus 1 for the event of the tick 27
+- Action: the ticks are computed. views_during_pause counts the `view` protocol messages that the server sends from the reading that finds the pause to the handling of the request. In the second start the test reads the count of probe events in the view of the tick 27, which the server sends before the rewind, and in the view of each replayed tick; events_of_replayed_ticks is the sum over the views of the replayed ticks
 - Expected: events_in_view_of_tick_2_of_client_0 = 1; computed N1.py
 - Expected: events_in_view_of_tick_2_of_client_1 = 1; computed N1.py
 - Expected: events_in_view_of_tick_3_of_client_1 = 2; computed N1.py
@@ -927,7 +992,9 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: event_messages_during_pause_of_client_1 = 1; computed N1.py
 - Expected: bytes_of_event_message = 109; computed N1.py
 - Expected: views_during_pause = 0; computed N1.py
-- Expected: events_of_replayed_ticks = 0; computed N1.py
+- Expected: events_in_view_of_tick_27 = 1; computed N1.py
+- Expected: events_in_each_view_of_replayed_tick = 1; computed N1.py
+- Expected: events_of_replayed_ticks = 7; computed N1.py
 
 ### Case 27: the seed stays with the server
 
@@ -1059,8 +1126,8 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 35: the draw fraction
 
 - Rules: N-BRIDGE.006
-- Start: a bridge with the test clock; `sim.tick.rate` is 20. The bridge has handed over the view of the tick 1 alone. It then hands over the view of the tick 2 in a frame at the reading 0, and further frames follow at the readings 25000000, 49999999, 50000000 and 50000001 nanoseconds. Second start: the two views have the tick numbers 27 and 17 and the rewind counts 0 and 1. Third start: a test server sends two views with the tick number 2. Fourth start: a test server sends two views with the tick numbers 2 and 4 and the rewind count 0
-- Action: `draw_fraction` is called before the view of the tick 2, in the frame of that view and in each further frame; in the second, third and fourth start it is called at the reading 25000000. fraction_one_nanosecond_before_tick_duration_below_1 is 1 if the value at 49999999 is below 1
+- Start: a bridge with the test clock; `sim.tick.rate` is 20. The bridge has handed over the view of the tick 1 alone. It then hands over the view of the tick 2 in a frame at the reading 0, and further frames follow at the readings 25000000, 49999999, 50000000 and 50000001 nanoseconds. Second start: the two views have the tick numbers 27 and 11 and the rewind counts 0 and 1, and then the tick numbers 11 and 12 and the rewind count 1, as the views of the first two replayed ticks of a rewind have them. Third start: a test server sends two views with the tick number 2. Fourth start: a test server sends two views with the tick numbers 2 and 4 and the rewind count 0
+- Action: `draw_fraction` is called before the view of the tick 2, in the frame of that view and in each further frame; in the second, third and fourth start it is called at the reading 25000000, and each pair of views of the second start is handed over at the reading 0. fraction_one_nanosecond_before_tick_duration_below_1 is 1 if the value at 49999999 is below 1
 - Expected: fraction_with_one_view = 1; computed N1.py
 - Expected: fraction_at_hand_over = 0; computed N1.py
 - Expected: fraction_at_half = 0.5; computed N1.py
@@ -1068,6 +1135,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: fraction_at_tick_duration = 1; computed N1.py
 - Expected: fraction_one_nanosecond_after_tick_duration = 1; computed N1.py
 - Expected: fraction_after_rewind = 1; computed N1.py
+- Expected: fraction_between_views_of_replayed_ticks = 0.5; computed N1.py
 - Expected: fraction_with_equal_tick_numbers = 1; computed N1.py
 - Expected: fraction_with_tick_number_2_above = 1; computed N1.py
 - Expected: tick_number_of_previous_view = 1; computed N1.py
@@ -1293,28 +1361,36 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 50: byte sequences that reach the server during the acts
 
 - Rules: N-SERVER.012, N-SERVER.009
-- Start: the two-client match after the tick 3. While the tick 4 is computed, a probe in `step_work` lets a `command` `add` of client 0 with the `content` 5 reach the server. While the server takes that `command` in act (b), the test transport lets a `command` `add` of client 1 with the `content` 6 reach the server. While the server sends the `view` of client 0 in act (c), the test transport lets a `command` `add` of client 0 with the `content` 7 and then a `request` `message` of client 1 with the `recipients` all and the `text` hi reach the server. Every `command` carries the rewind count 0. Second start: the first start, and after the tick 3, before the tick 4 is computed, client 0 has sent the command `pause`, which is applied in the tick 4, so that the reading of act (d) after the tick 4 finds the match paused. Third start: the second start, and while the server sends the `view` of client 0 in act (c), the test transport lets a `request` `resume` of client 1 reach the server before the `command` with the `content` 7
-- Action: the tick 4 and the acts after it. The test records in which order these five things happen: the server stores the first, the second and the third command; client 1 is sent its `view`; client 1 is sent the `event` of the request. The three stamps are the stamps of the three stored commands. The names that end with with_pause belong to the second start and the names that end with after_resume to the third; in both, each name that starts with stored belongs to one of the three `add` commands, event_messages counts the `event` protocol messages `message_received` that the clients 0 and 1 received for the request, and ticks is `sim.tick` at the moment at which the server waits in act (f) or in act (g)
+- Start: the two-client match after the tick 3. While the tick 4 is computed, a probe in `step_work` lets a `command` `add` of client 0 with the `content` 5 reach the server. While the server sends the `view` of client 0 in act (a), the test transport lets a `command` `add` of client 1 with the `content` 6 and then a `request` `message` of client 1 with the `recipients` all and the `text` hi reach the server. While the server takes the first `command` in act (f), the test transport lets a `command` `add` of client 0 with the `content` 7 reach the server. Every `command` carries the rewind count 0. Second start: the first start without the `command` with the `content` 7, and after the tick 3, before the tick 4 is computed, client 0 has sent the command `pause`, which is applied in the tick 4, so that the reading of act (b) after the tick 4 finds the match paused. While the match is paused, client 0 sends a `command` `add` with the `content` 8, and client 1 then sends a `request` `resume`. Third start: the second start in a match whose client setup holds the `pause_orders` allowed
+- Action: the tick 4 and the acts after it. The test records in which order these five things happen: client 1 is sent its `view`; client 1 is sent the `event` of the request; the server stores the first, the second and the third command. The three stamps are the stamps of the three stored commands. The names that end with with_pause belong to the second start and the names that end with with_orders_allowed to the third. In both, each name that starts with stored belongs to one of the three `add` commands and each name that starts with stamp to a stored command; event_messages counts the `event` protocol messages `message_received` that the clients 0 and 1 received for the request; ticks_in_pause is `sim.tick` at the moment at which the server waits in act (d), and ticks_after_resume is `sim.tick` at the moment at which the server waits in act (g) after the `resume`, which ends the pause as part (c) of F-SETUP.033 states
 - Expected: commands_stored = 3; computed N1.py
-- Expected: position_of_first_command = 1; computed N1.py
-- Expected: position_of_command_that_arrived_in_act_b = 2; computed N1.py
-- Expected: position_of_view = 3; computed N1.py
-- Expected: position_of_command_that_arrived_in_act_c = 4; computed N1.py
-- Expected: position_of_request = 5; computed N1.py
+- Expected: position_of_view = 1; computed N1.py
+- Expected: position_of_request = 2; computed N1.py
+- Expected: position_of_first_command = 3; computed N1.py
+- Expected: position_of_command_that_arrived_in_act_a = 4; computed N1.py
+- Expected: position_of_command_that_arrived_in_act_f = 5; computed N1.py
 - Expected: stamp_of_first_command = 5; computed N1.py
-- Expected: stamp_of_command_that_arrived_in_act_b = 5; computed N1.py
-- Expected: stamp_of_command_that_arrived_in_act_c = 5; computed N1.py
+- Expected: stamp_of_command_that_arrived_in_act_a = 5; computed N1.py
+- Expected: stamp_of_command_that_arrived_in_act_f = 5; computed N1.py
 - Expected: arrival_count_of_player_0 = 2; computed N1.py
 - Expected: arrival_count_of_player_1 = 1; computed N1.py
 - Expected: stored_of_first_command_with_pause = 1; computed N1.py
-- Expected: stored_of_command_that_arrived_in_act_b_with_pause = 1; computed N1.py
-- Expected: stored_of_command_that_arrived_in_act_c_with_pause = 0; computed N1.py
+- Expected: stamp_of_first_command_with_pause = 5; computed N1.py
+- Expected: stored_of_command_that_arrived_in_act_a_with_pause = 1; computed N1.py
+- Expected: stamp_of_command_that_arrived_in_act_a_with_pause = 5; computed N1.py
+- Expected: stored_of_command_sent_during_pause_with_pause = 0; computed N1.py
 - Expected: event_messages_with_pause = 2; computed N1.py
-- Expected: ticks_with_pause = 4; computed N1.py
-- Expected: stored_of_command_that_arrived_in_act_c_after_resume = 1; computed N1.py
-- Expected: stamp_of_command_that_arrived_in_act_c_after_resume = 5; computed N1.py
-- Expected: event_messages_after_resume = 2; computed N1.py
-- Expected: ticks_after_resume = 5; computed N1.py
+- Expected: ticks_in_pause_with_pause = 4; computed N1.py
+- Expected: ticks_after_resume_with_pause = 5; computed N1.py
+- Expected: stored_of_first_command_with_orders_allowed = 1; computed N1.py
+- Expected: stamp_of_first_command_with_orders_allowed = 5; computed N1.py
+- Expected: stored_of_command_that_arrived_in_act_a_with_orders_allowed = 1; computed N1.py
+- Expected: stamp_of_command_that_arrived_in_act_a_with_orders_allowed = 5; computed N1.py
+- Expected: stored_of_command_sent_during_pause_with_orders_allowed = 1; computed N1.py
+- Expected: stamp_of_command_sent_during_pause_with_orders_allowed = 5; computed N1.py
+- Expected: event_messages_with_orders_allowed = 2; computed N1.py
+- Expected: ticks_in_pause_with_orders_allowed = 4; computed N1.py
+- Expected: ticks_after_resume_with_orders_allowed = 5; computed N1.py
 
 ### Case 51: the headless server program
 
@@ -1337,8 +1413,8 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 52: a connection that ends
 
 - Rules: N-SERVER.021, N-SERVER.005, N-SERVER.003
-- Start: the two-client match with a welcomed client 2 that has no seat, after the tick 2. The test ends the connection of client 1. A probe reports a probe event with the `amount` 7 to the view of the player 1 in `step_work` of the tick 3. After the tick 3, client 0 sends a `request` `message` with the `recipients` all and the `text` hi. After the tick 5 the test has the server program remove the match and ends the connection of client 0. A client 3 then sends a `hello`, and client 2 then sends the client setup with the `player_kinds` human, computer and the one seat 2
-- Action: the acts in this order, with 3 ticks after the end of the connection. state_differences is counted over the handling of the report that the connection has ended. events_held_for_player_1 is the count of events in the view event list of the player 1 after the views of the tick 3 have been sent. The names that count views and protocol messages of the clients 0 and 1 count from the end of the connection of client 1
+- Start: the two-client match with a welcomed client 2 that has no seat, after the tick 2. The test ends the connection of client 1. A probe reports a probe event with the `amount` 7 to the view of the player 1 in `step_work` of the tick 3. After the tick 3, client 0 sends a `request` `message` with the `recipients` all and the `text` hi. After the tick 5 the test has the server program remove the match and ends the connection of client 0. A client 3 then sends a `hello`, and client 2 then sends the client setup with the `player_kinds` human, computer and the one seat 2. Second start: the two-client match; after the tick 3, client 1 sends the command `pause`, so that the pause of the player 1 runs after the tick 4, and the test then ends the connection of client 1. Third start: the two-client match; after the tick 3, client 0 sends the command `pause`, and during the pause the test ends the connection of client 1 and leaves the test clock where it stands. Fourth start: the two-client match after the tick 2; client 1 sends the command `surrender`, the tick 3 is computed, and the test ends the connection of client 1. Fifth start: the fourth start without the `surrender`
+- Action: the acts in this order, with 3 ticks after the end of the connection. state_differences is counted over the handling of the report that the connection has ended. events_held_for_player_1 is the count of events in the view event list of the player 1 after the views of the tick 3 have been sent. The names that count views and protocol messages of the clients 0 and 1 count from the end of the connection of client 1. In the second and in the third start, the two names that start with ticks_after are `sim.tick` at the moment at which the server waits again after it has handled the report: in the second start part (c) of F-SETUP.029 ends the pause, and in the third start the pause has no waiting player and lasts (F-SETUP.033). In the fourth and in the fifth start the test reads `match.departed` of the player 1 after the report, written as 1 for true; state_differences_after_surrender is counted over the handling of the report in the fourth start
 - Expected: state_differences = 0; computed N1.py
 - Expected: views_of_client_1 = 0; computed N1.py
 - Expected: views_of_client_0 = 3; computed N1.py
@@ -1349,12 +1425,18 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: match_removed_messages_of_client_0 = 1; computed N1.py
 - Expected: started_by_client_2_after_end_of_client_0 = 1; computed N1.py
 - Expected: connection_number_of_client_3 = 3; computed N1.py
+- Expected: ticks_in_pause_of_player_1 = 4; computed N1.py
+- Expected: ticks_after_end_of_connection_of_pause_player = 5; computed N1.py
+- Expected: ticks_after_end_of_connection_of_other_player = 4; computed N1.py
+- Expected: departed_of_player_1_after_surrender = 1; computed N1.py
+- Expected: departed_of_player_1_without_surrender = 0; computed N1.py
+- Expected: state_differences_after_surrender = 1; computed N1.py
 
 ### Case 53: the values that the server program keeps
 
 - Rules: N-SERVER.022
 - Start: the match of case 24, in which the rewind is carried out after the tick 27. The names of the values of N-SERVER.022 in the source text of the server program are given to the test
-- Action: the ticks of case 24. connections_welcomed and the due time are read directly before and directly after the rewind; entries_of_state_registry_for_server_values is the count of entries of the state registry that name a value of N-SERVER.022, and state_entries_of_snapshot_minus_registry is the count of state entries of the full snapshot of the tick 0 whose name the state registry lacks
+- Action: the ticks of case 24. connections_welcomed is read directly before the reading of F-SNAP.009 and directly after the rewind has ended. The due time is read directly before the reading of F-SNAP.009 and directly before the first replayed tick starts; N-SERVER.013 changes it from that moment on; entries_of_state_registry_for_server_values is the count of entries of the state registry that name a value of N-SERVER.022, and state_entries_of_snapshot_minus_registry is the count of state entries of the full snapshot of the tick 0 whose name the state registry lacks
 - Expected: connections_welcomed_before_rewind = 2; computed N1.py
 - Expected: connections_welcomed_after_rewind = 2; computed N1.py
 - Expected: due_time_differences_by_rewind = 0; computed N1.py
@@ -1471,8 +1553,10 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Q-N1-003 (written for the recommended option)
 - Q-N1-004 (written for the recommended option)
 - Q-F2-003
+- Q-F2-005 (written for the recommended option)
 - Q-F3-003
 - Q-F3-014
+- Q-F3-015 (written for the recommended option)
 
 ## 11. Choices of the specification
 
@@ -1489,9 +1573,10 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 | If the random source of the operating system gives no bytes, the setup is rejected | N-SERVER.007 | An operating system on which the game runs gives these bytes; a seed that is not random would let a player compute the draws (`Q-F3-014`) |
 | The seed is formed from as many random bytes as a whole number has, without the highest bit | N-SERVER.007 | Every seed from 0 to the largest whole number is equally likely, and no player learns the seed during the match (`Q-F3-014`) |
 | A command with wrong arguments or of a client without a player is rejected when the server receives it, before it is stored | N-SERVER.009 | The game of a player sends no such command. Rejecting it later, when it is applied, would change nothing a player sees |
-| The order of the acts between two ticks: the rewind, the waiting commands, the views, the reading of the pause, the other waiting byte sequences, the waits | N-SERVER.012 | Another order moves a view or the handling of a request by less than one tick, 0.05 s at the provisional tick rate |
+| The order of the acts between two ticks: the views, the reading of the pause, the waiting byte sequences that are no command, the wait for the pauses, the rewind, the waiting commands, the wait for the due time | N-SERVER.012 | §5.8 places a pause before a rewind of the same tick, and F-SETUP.028 and F-SNAP.009 state that order. The views are sent first so that every player sees the tick in which the pause was ordered while the match is paused. Another place for the handling of a request moves it by less than one tick, 0.05 s at the provisional tick rate |
 | One view is sent to each client after every tick | N-SERVER.014 | §19.4 states that Godot places each object between its last two tick positions, so a client needs the positions of every tick. Fewer views would delay what a player sees by a further tick; the rule sends as many as the tick rate allows |
-| The view after a rewind holds the events of the one tick in which the rewind was ordered | N-SERVER.014, N-SERVER.016 | The notice of the rewind (§15.4) is one of these events. The other events of that tick cover 0.05 s of game time that the player had already begun to see |
+| The view of the tick in which a rewind was ordered is sent before the rewind, with the events of that tick. A rewind that has no replayed tick is followed by one sending of the views | N-SERVER.012, N-SERVER.014 | The notice of the rewind (§15.4) is one of these events, and the player sees it before the shown replay starts. Without the one sending, a client would not learn the state after a rewind that goes exactly to a snapshot before the next tick |
+| After the last replayed tick of a rewind the server does not wait in the rewind; it waits for the due time once, in act (g) | N-SERVER.012, N-SERVER.013 | The last replayed tick is followed by the next tick after one tick duration, as every tick is. A second wait would hold the match for 0.05 s more at the provisional tick rate |
 | A `command` that reaches the server after the waiting commands were taken is received before the next tick, behind the requests that reached the server before it | N-SERVER.012 | It is applied in the same tick as a command that reached the server a moment earlier |
 | A server with clients starts each tick one tick duration after the one before; a server that is late by more than one tick duration does not compute the missed ticks in a burst | N-SERVER.013 | The game time then passes at the tick rate. The second half applies only when the computer of the server cannot compute a tick in its duration, which §19.4 excludes by a factor of 20 |
 | The clock of the pace counts whole nanoseconds, and the tick duration is rounded down to a whole nanosecond | N-SERVER.013, N-BRIDGE.006 | At 20 ticks per second the division leaves no remainder; at another tick rate the rounding is below one nanosecond for each tick |
@@ -1510,7 +1595,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 | The server keeps the seat of a connection that has ended and sends it nothing | N-SERVER.021 | The rule changes no state value; what the other players and the absent person see is the subject of `Q-N1-003` |
 | The bridge hands a fixed-point number to a script as the nearest Godot `float`, and the content of an event as a `Dictionary` | N-BRIDGE.009 | A script draws the number and computes no outcome from it (§19.3); the difference to the exact number is below one part in two to the power 52 |
 | `end_match` returns when the server has stopped, and the signals of the last byte sequences are emitted inside the call | N-BRIDGE.008 | The call waits for the end of one tick at most, 0.05 s at the provisional tick rate, at the moment at which the player leaves the match |
-| A `command` whose bytes reached the server while it sent the views of a tick, and which the server receives after the reading that finds the match paused, is rejected as a command of the pause | N-SERVER.012 | A command that reaches the server a moment later, during the pause, has the same outcome (F-SETUP.030). The time in which the difference arises is the time in which the server sends the views of one tick, which is far below one tick duration of 0.05 s at the provisional tick rate, and the game of the sender has not received the view of that tick, so the player cannot aim an order at it |
+| A `command` that waited when the reading of the pause found the match paused keeps waiting through the pause and is taken after it, also where the match refuses orders during a pause. A `command` that reaches the server while the match is paused is treated at once | N-SERVER.012 | The waiting command was sent before any game showed the pause, so the player gave it to a running match. If a rewind follows the pause, the command is rejected with every other waiting command (F-SNAP.021) |
 | The largest depth of a list does not hold for the bytes of a snapshot of the C interface, and the build fails for a command or an event whose list is deeper than it | N-PROTO.009, N-PROTO.011, N-FFI.009 | The C interface is unused on PC (§19.3), and the program that calls it is no changed client. A failed build never reaches a player |
 | The bridge divides by a tick duration that it forms from the tick rate of its build | N-BRIDGE.006 | F-PARAM.008 lets no match with a human player change a parameter (`Q-F3-003`), so the tick duration of the bridge is the tick duration of every match that a person plays |
 | The automated build builds the C interface for the target `aarch64-unknown-none` and links a C program with it | N-FFI.001 | A failed build never reaches a player. §19.3 states that the library is kept compiling, and the Switch uses a 64-bit ARM processor (§19.8) |
@@ -1522,3 +1607,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 3, 2026-12-10: corrected after the closing review `docs/tasks/PP1-05e-review.md`, task `PP1-05f`: the eight differences E 1 to E 8. Changed rules: N-PROTO.009, N-PROTO.011, N-SERVER.012, N-SERVER.022, N-BRIDGE.006 (the line `Question:`), N-FFI.009 and N-FFI.011. Changed cases: 49, 50 and 56; new case 60. One row of section 8 for N-SERVER.023, `Q-F3-003` in section 10, two rows of section 11.
 - Version 4, 2026-12-10: corrected after the second closing review `docs/tasks/PP1-05g-review.md`, task `PP1-05h`: the differences G 1 to G 3 (G 4 and G 5 are corrected in `spec/questions.md`). Changed rule: N-SERVER.022, the entry of the pause and two sentences about the state value `match.paused`. Changed case: 49, three new starts, the twelfth to the fourteenth, with three expected numbers.
 - Version 5, 2026-12-10: status "reviewed" after the third closing review `docs/tasks/PP1-05i-review.md`, task `PP1-05i`, which found no open difference. No rule and no case changed.
+- Version 6, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. Status "draft" until the closing review. Changed rules: N-PROTO.010 (the named values of a setup follow F-SETUP.001), N-SERVER.011 (the argument `player`), N-SERVER.012 (new order of the acts: the views, the reading of the pause, the pauses, the rewind with the views of its replayed ticks, the waiting commands), N-SERVER.013 (the pace of the replayed ticks), N-SERVER.014 and N-SERVER.016 (views and events of replayed ticks), N-SERVER.017 and N-BRIDGE.008 (the moment of a waiting removal), N-SERVER.020, N-SERVER.021 (the end of a connection and a pause, `match.departed`), N-SERVER.022 (the agreement set, the block sets, the kept messages) and N-SERVER.024. Changed cases: 4, 21, 24, 26, 35, 50, 52 and 53. The coverage table follows the sentences of the changed GDD. `Q-F2-005` and `Q-F3-015` in section 10.
