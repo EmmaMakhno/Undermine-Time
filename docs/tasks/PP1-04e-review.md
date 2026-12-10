@@ -1,0 +1,106 @@
+# `PP1-04e` — Closing review of `F3-parameters-match-setup.md`
+
+**Reviewed.** `spec/F3-parameters-match-setup.md`, version 2, status "draft" (51 rules, 48 test cases, 464 expected numbers), with `spec/calc/F3.py`. It was compared with the 23 differences of `docs/tasks/PP1-04b-review.md` and the 31 differences of `docs/tasks/PP1-04c-review.md` and their dispositions, with the diff of the commit of `PP1-04d` (`dbeee53`) for the rule file and the script, with `GDD.md` §3.2 ("Map size", "Map generation"), §5.8 ("Teams", "Start", "Surrender, pauses, messages", "Match speed", "Victory conditions"), §15.8, §19.3 and the first paragraph of §23, with the questions `Q-F3-001` to `Q-F3-014`, `Q-GEN-036` and `Q-GEN-037`, and with `spec/params.toml` and `spec/glossary.md`. The result section of `docs/tasks/PP1-04d.md` was not opened.
+
+**Deviations of this review.** Three things that the task file lists were read in part only, because the session could not hold all of them.
+
+- `spec/F1-numbers-time-jobs.md` and `spec/F2-state-snapshots.md`: read were section 4, the rows of section 8 that name a rule of `F3`, and the rules that `F3` cites and that a difference concerns (F-FIX.021, F-FIX.022, F-TICK.003, F-TICK.004, F-TICK.007, F-TICK.008, F-TICK.022, F-TICK.023, F-TICK.028, F-TICK.033, F-TICK.034, F-STATE.003, F-SNAP.009). The other rules and the cases of both files were not read.
+- `spec/README.md`: read were sections 5, 10, 11 and 13.1 to 13.6. Sections 1 to 4, 6 to 9, 12, 14 and 15 were not read.
+- `GDD.md` §5.8 and §23: the paragraphs of §5.8 on the zone of control, on closed rings, on capture and on eliminated players, and the rows of the tables of §23, were not read sentence by sentence. The diff of `PP1-04d` changes no coverage row of these parts, and a script of this session compared the form of every entry of `spec/params.toml` with F-PARAM.010 and every identifier in backticks of the file with the entries.
+
+**Own lists.** Every difference of the two earlier reports, with the place in version 2 that closes it.
+
+| Difference | State | Place in version 2 |
+|---|---|---|
+| b 1 | closed | Coverage row of "A unit crosses a map at 2 cells/s": `Other file: U2-movement.md`, with the case of the 100 s |
+| b 2 | closed | Coverage row of "The simulation stays discrete and deterministic": F-FIX.001, F-TICK.031; F-SETUP.011 and F-SETUP.012 have the origin §19.3, and the row "Randomness: a seeded random generator" cites both. The 22 rows of §19.3 hold every sentence of the section |
+| b 3 | closed | F-PARAM.002 and F-PARAM.009 stand in the row "Status: ...". The rules of the changed set keep the origin §23; the row "A setup can carry a changed set" of section 11 and `Q-F3-003` record what they add to §23 (`spec/README.md`, section 11, condition 8), and the line of `PP1-04d` in `STATUS.md` asks for the decision file. `A1-automated-build.md` reached the status "reviewed" in the same way |
+| b 4 | closed | The row of "The defining section governs" names A-CI.025 |
+| b 5 | closed | Glossary entries "parameter file of a build", "text message", "resume" |
+| b 6 | closed | F-PARAM.003, last sentence; the change of F-FIX.022 is a line of `PP1-04d` in `STATUS.md` |
+| b 7 | closed | F-PARAM.009; case 5 |
+| b 8 | closed | F-PARAM.006, F-SETUP.029, F-SETUP.032 each name the program that holds the value; the change of F-STATE.003 is a line in `STATUS.md` |
+| b 9 | closed | F-SETUP.035; act (f) of F-SETUP.002; case 45; the nine rows of section 8, with their rows in `F1` and `F2` |
+| b 10 | closed | F-SETUP.010 names the five setup values and excludes `seed` and `random.state`; `Q-F3-010`; case 22 |
+| b 11 | closed | F-SETUP.018, last three sentences; F-SETUP.022; the lines of the healing time in cases 29 and 31 |
+| b 12 | closed | `Q-F3-004`, option 2; parts (i), (j) and (k) of F-SETUP.018. The missing lines of case 29 are the new difference E 4 |
+| b 13 | closed | F-SETUP.036; case 41 |
+| b 14 | closed | `Q-F3-011`; F-SETUP.033 |
+| b 15 | closed | F-SETUP.037, F-SETUP.038; case 44 |
+| b 16 | closed | `Q-F3-012`; F-SETUP.034; the row of section 11 on the sender as a recipient |
+| b 17 | closed | The lines started_with_first_setup of cases 7, 22 and 26, and their definition in "What a test counts" |
+| b 18 | closed | Case 19, the lines at 9223372036854775806 and at 9223372036854775808 |
+| b 19 | closed | Case 47 |
+| b 20 | closed | Case 29 reads timers and amounts of two matches and no mark that the program holds. That the case names no rule file is the new difference E 5 |
+| b 21 | closed | Case 37, the lines that end with with_short_pause_time |
+| b 22 | closed | `Q-F3-014`; F-SETUP.011; the row of section 11 |
+| b 23 | closed | `Q-F3-013`; F-SETUP.023; the row of section 11 is removed |
+| c 1 | closed | F-PARAM.001 (a base value holds the unit); F-PARAM.006; the two unit lines of case 1. A unit text that no converting rule can use is the new difference E 3 |
+| c 2 | closed | F-PARAM.010; case 46 |
+| c 3 | closed | F-PARAM.003, last sentence |
+| c 4 | closed | F-PARAM.003, second sentence; case 4 names `S2-towers.md` for the test in code |
+| c 5 | closed | Part (d) of F-PARAM.005; the line started_with_digit_outside_ascii of case 8 |
+| c 6 | closed | F-PARAM.006, F-SETUP.029, F-SETUP.032 |
+| c 7 | closed | F-SETUP.001, last two sentences; case 13 |
+| c 8 | closed | F-SETUP.039; case 48 |
+| c 9 | closed | F-SETUP.040; case 48 |
+| c 10 | closed | F-SETUP.035 |
+| c 11 | closed | F-SETUP.003 and the event `setup_rejected` name the sender of the setup |
+| c 12 | closed | F-SETUP.004, F-SETUP.005, F-SETUP.024; cases 11 and 46 |
+| c 13 | closed | F-SETUP.041; part (e) of F-SETUP.004; cases 11 and 46 |
+| c 14 | closed | Part (c) of F-SETUP.019; case 27 |
+| c 15 | closed | F-SETUP.020; the line raw_of_rate_from_scaled_duration_per_tick_at_second of case 30 |
+| c 16 | closed | F-SETUP.036 |
+| c 17 | closed | F-SETUP.029; the fourth and the fifth match of case 37 |
+| c 18 | closed | F-SETUP.032 places a request that reached the server during a tick or a rewind; the fifth match of case 38. The moments between the end of the tick and the reading are the new difference E 1 |
+| c 19 | closed | F-SETUP.037; cases 38 and 44; the missing form of `spec/README.md` is a line in `STATUS.md`. Two parts of the rule without a line are the new difference E 6 |
+| c 20 | closed | The paragraph "The setup test parameter file"; the line of `PP1-04d` in `STATUS.md` |
+| c 21 | closed | The paragraph "The foundation build"; cases 3 and 5 |
+| c 22 | closed | Case 19; the remark in case 13 |
+| c 23 | closed | Case 14 |
+| c 24 | closed | The second build of case 16 |
+| c 25 | closed | The lines map_width and map_height of case 22 |
+| c 26 | closed | The line ticks_of_22_hundredths_at_second of case 27 |
+| c 27 | closed | Case 29, as b 20 |
+| c 28 | closed | Case 31 names the six rule files |
+| c 29 | closed | Case 32 |
+| c 30 | closed | Case 37 |
+| c 31 | closed | Case 44, the lines commands_stored and state_differences |
+
+**The hunks of the diff.** The diff of the rule file has 47 hunks and the diff of the script 23. Each belongs to a difference of the two reports: the header and the rows of §19.3 (b 2); the coverage rows of §3.2, §5.8 and §23 (b 1, b 2, b 3, b 4, and the new rules); F-PARAM.001 (c 1); F-PARAM.002, F-PARAM.003 and F-PARAM.009 (b 6, b 7, c 3, c 4); F-PARAM.005 (c 5); F-PARAM.006 (b 8, c 1, c 6); F-PARAM.007 (c 13); F-PARAM.010 (c 2); F-SETUP.001 (c 7); F-SETUP.002 and F-SETUP.035 (b 9, c 8, c 10); F-SETUP.003 (c 11); F-SETUP.004, F-SETUP.005, F-SETUP.024 and F-SETUP.041 (c 12, c 13); F-SETUP.010 (b 10); F-SETUP.011 and F-SETUP.012 (b 2, b 22); F-SETUP.018 and F-SETUP.022 (b 11, b 12); F-SETUP.019 (c 14); F-SETUP.020 (c 15); F-SETUP.023 (b 23); F-SETUP.028 and F-SETUP.036 (b 13, c 16); F-SETUP.029 (b 8, c 6, c 17); F-SETUP.032 (b 8, c 6, c 18); F-SETUP.033 (b 14, c 19); F-SETUP.034, F-SETUP.037 and F-SETUP.038 (b 15, b 16, c 19); F-SETUP.039 and F-SETUP.040 (c 8, c 9); section 7 (c 9, c 11, c 19); section 8 (b 9); the paragraphs before case 1 (b 17, c 16, c 20, c 21, c 25); the changed cases 1, 3, 4, 5, 8, 11, 13, 14, 16, 19, 22, 27, 29, 30, 31, 32, 37, 38 and 44 and the new cases 45 to 48 (the differences named above); sections 10, 11 and 12. No hunk changes something that no difference names.
+
+## Differences
+
+E 1. **F-SETUP.032, with F-SETUP.028, F-SETUP.033 and case 38** — kind: new (condition 2, condition 5). Version 2 states two moments at which a direct request is handled. A request that reaches the server "while the server computes no tick and carries out no rewind is handled at that moment". A request that reaches the server "while a tick is computed or a rewind is carried out waits", until "directly after the reading of F-SETUP.028 that follows that tick". A tick is computed from `step_commands` to `step_snapshot` (F-TICK.034). After `step_snapshot` three things follow in which no tick is computed: the reading of F-SNAP.009, the receiving of the waiting commands, and the reading of F-SETUP.028. A request that reaches the server in this time, with no rewind, is handled "at that moment" by the first sentence, which is before the reading of F-SETUP.028. Two things follow. (a) A `resume` that reaches the server after `step_snapshot` of the tick in which the command `pause` was applied and before the reading finds no pause, because the match is paused only "from this moment" of the reading (F-SETUP.028): "nothing happens" (F-SETUP.033), the pause then starts and lasts up to the pause time. A `resume` that was sent earlier, during the tick, ends the same pause, and the row of section 11 gives as its reason "as the player who sent it wanted". (b) A request A that reached the server during the tick waits until after the reading, and a request B that reached the server after A, in the time between `step_snapshot` and the reading, is handled before A. The rule also states: "Direct requests are handled one after another, in the order in which they reached the server." One program handles B at once, another handles B after A; for two messages the views receive the events in two orders, and for a `resume` the pause ends in one program and lasts in the other. No case holds a request that reaches the server in this time. Proposed correction: state that a direct request that reaches the server from the start of `step_commands` of a tick to the reading of F-SETUP.028 that follows that tick waits, whether or not a rewind is carried out, so that the two sentences name every moment once; add to case 38 a match with a `resume` that reaches the server after `step_snapshot` of the tick 5 and before the reading, and to case 43 two requests of which the first reaches the server during the tick and the second after `step_snapshot`, with the order of their events.
+
+E 2. **Coverage table, the rows of §19.3 on lines 133, 134, 140, 142 and 150** — kind: new (form). Version 2 added the 22 rows of §19.3. Four of them carry the mark `Other file: A1-automated-build.md` and no rule identifier, and the row of "Consequence: `crates/sim` compiles for any processor" carries the mark `Explanation:` and names that file in place of a rule. `spec/README.md`, section 10.2, states for the mark `Other file:`: "If that file exists, the rule identifier is added", and for the mark `Explanation:`: "with the rules the consequence follows from". `A1-automated-build.md` exists with the status "reviewed". Difference b 4 was the same defect in the row of §23, and that row now names A-CI.025; the rows of §19.3 that name `F1-numbers-time-jobs.md` carry their identifiers. Proposed correction: add the rules that the coverage table of `A1-automated-build.md` names for the same sentences: A-CI.004 and A-CI.032 for "The repository holds one Rust workspace", A-CI.021 for the three rows of the build without the standard library and for the consequence.
+
+E 3. **F-PARAM.001 and F-PARAM.010, with case 46** — kind: new (unhandled state). Version 2 makes the unit a part of a base value: a rule that converts by F-TICK.003, F-TICK.004 or F-TICK.028 "takes the unit of the parameter from the base value", and "the unit states whether a duration is a duration in seconds or in minutes, and whether a rate is a rate per second or per minute". Neither rule states which texts of the key `unit` mean seconds and which mean minutes, and part (c) of F-PARAM.010 admits every text: "The entry has the key `unit`, whose value is a text." A test parameter file can state for `gate.close.time` the unit `ticks`, `hours` or `min`, and for a rate a unit that names neither a second nor a minute. One program fails the build, another converts the value as seconds, and a third as minutes. `tools/spec-index` checks the units of `spec/params.toml` only, not those of a test parameter file. Case 46 has a build without the key `unit` and none with a unit that a converting rule cannot use. Proposed correction: state in F-PARAM.001 the texts that a converting rule reads (`s` and `minutes` for a duration; a text that ends with `per second` or with `per minute` for a rate) and that the build fails if a rule converts a parameter whose unit is none of them; or state in F-PARAM.010 the list of unit texts and, for an identifier that ends with `time` or `interval`, the texts that it allows. Add the builds to case 46.
+
+E 4. **F-SETUP.018, parts (i) and (j), with case 29** — kind: new (condition 9). Version 2 added the merging of units in the field, the splitting of a unit and the repairing of a structure to the scaled durations, with the entries `unit.merge.field_time_factor`, `unit.split.merge_time_divisor` and `structure.wall.repair_time_factor` "from which a rule forms one". Case 29 lists 17 entries that are scaled and 17 that are not, and none of the three is among them. A program whose rule of repairing converts the repair time by F-TICK.003 alone, with no speed factor, passes every case of the file; so does a program that does not scale the splitting. The line ticks_of_product_at_third of case 27 proves the arithmetic of a product in a probe and not that the rule of merging uses it. The words of case 29 "The 17 entries that F-SETUP.018 and F-SETUP.020 name" are also no longer exact: F-SETUP.018 names 17 entries for scaled durations, the three above among them, and F-SETUP.020 names 4 for scaled rates. Proposed correction: three lines of case 29 for the timers that the rules of merging in the field, of splitting and of repairing start, each read at the speeds first and fourth, with the counts scaled_durations and scaled_rates computed again by the script, and the count of entries in the line `Start:` corrected.
+
+E 5. **Case 29** — kind: new (form). `spec/README.md`, section 10.6: "A case that needs a rule of a rule file that does not exist yet says so, names that file, and states that the test in code is written when the file exists." Version 2 rewrote case 29 so that every line needs a rule of another rule file, and the case names none: it states that "the column "Rules" of `spec/index.md` names, for each entry, the rule file whose rule cites it". That column holds `-` for each of the 34 entries today, and it will hold rule identifiers only after the rule file is written. The session that writes the rule file of gates, of farming or of excavation therefore finds in no file that a line of this case waits for its rules. Case 31, which was rewritten for the same reason, names its six rule files. Proposed correction: name in the line `Start:` of case 29 the rule file of each group of entries, with the file names of `PLAN.md` Part 5.5.
+
+E 6. **F-SETUP.037, with case 44** — kind: new (condition 9). The new rule rejects a `message` "that lacks the argument `recipients` or the argument `text`, or that carries a further argument" (part (b)) and a `message` whose `text` "does not have the form that `N1-protocol-server-bridge.md` states" (part (d)). Case 44 holds a `message` without `text` and one with a third argument. It holds no `message` without `recipients`, and a program that takes a missing `recipients` as `all` passes. It holds no line for part (d), and it does not say that this part needs `N1-protocol-server-bridge.md`, which does not exist yet (`spec/README.md`, section 10.6). Proposed correction: a request `message` with a text and without `recipients`, with the line events_of_message_without_recipients; and a line for a `text` in another form, with the statement that its test in code is written when `N1-protocol-server-bridge.md` exists.
+
+E 7. **`Q-F3-010` in `spec/questions.md`** — kind: new (form). The line "GDD says" quotes §5.8 as: "The map sets one entry point per player on its outer edge." §5.8 states: "The map sets one entry point per player on its edge." The word "outer" is not in the GDD. A question states what the GDD says (`spec/questions.md`, "Format"), and the owner reads the quotation as the text of the GDD. Proposed correction: the sentence of §5.8 as it stands.
+
+**Not counted.** Three points that the correction session can read while it works on the differences; none of them changes what a program does. (1) The glossary entry "seed (of a match)", which `PP1-04d` extended, names §19.4 as its section; §19.4 does not name a seed or a random generator, and F-SETUP.011 and F-SETUP.012 have the origin §19.3 since version 2. (2) The line `Reported to:` of the event `setup_rejected` names "the sender of the setup"; `spec/README.md`, section 10.4, allows a system identifier or "the view" there and has no form for another receiver. The file states the receiver that difference c 11 asked for, and the form of section 10.4 is outside the write list of a task of this file; a line of `PP1-04e` in `STATUS.md` ("Defects outside tasks") records it. (3) The last sentence of F-SETUP.011 states a rule that `N1-protocol-server-bridge.md` has to hold (who forms the seed, and that no client receives it), and no case of this file can fail without it; the line of `PP1-04d` in `STATUS.md` asks that file for the rule, and `Q-F3-014` records the choice.
+
+## No difference found
+
+- **The 54 differences of the earlier reports.** Each is closed; the table above names the place. No disposition is "not a defect". Where a correction needs a file outside the write list of `PP1-04d` (F-FIX.022, F-STATE.003, section 9 of `F1-numbers-time-jobs.md`, `spec/README.md` section 10.4, a decision file), `STATUS.md` holds the line that the disposition names.
+- **The nine conditions.** The rules F-PARAM.009, F-PARAM.010 and F-SETUP.035 to F-SETUP.041 and the changed sentences of the other rules were read against the nine conditions. Each new rule names its moment (the build, an act of match setup, the handling of a request, the time in which no match exists), cites the rule that holds in the other case, and has a row of section 11 or a question for what it adds to its origin. Except for the points of E 1, E 3, E 4 and E 6, no condition fails.
+- **Rules and cases that name the same thing.** For each changed sentence the other rules and cases with the same rule identifier, state value, parameter or term were read: act (f) against F-SETUP.035 and the rows of section 8; F-SETUP.039 against F-SETUP.002, F-SETUP.003, F-PARAM.006 and the paragraph "Several matches of one program"; F-SETUP.036 against F-SETUP.028, F-SETUP.029, the paragraph "The pause match" and cases 37 to 42; part (e) of F-SETUP.004 against F-SETUP.041 and cases 16 to 18; F-SETUP.018 against F-SETUP.022, `Q-F3-004` and cases 27, 29 and 31. They state the same.
+- **Coverage.** Every rule stands in a row. The 22 rows of §19.3 hold every sentence of the section in its order. The rows of §3.2, §5.8 and §15.8 that the diff changed cite rules that state the sentence.
+- **Numbers.** `python3 spec/calc/F3.py spec/params.toml` prints 464 lines, and each agrees in case, name and number with the 464 lines `Expected:` of the file, in their order. Derived by hand and equal: the 60 and 3600 ticks of case 1; 44 ticks of case 4; the lines of case 27 (134, 14, 14400, 3, 3, 4); the pause times of case 37 (60000000000, 2, and the largest whole number); the counts 14 and 3 of case 29; the recipients of case 44.
+- **Parameters.** Every entry of `spec/params.toml` has the form that F-PARAM.010 states, so the rule does not fail the build with the file of the repository. Every identifier in backticks in the file is an entry, except `gate.close.speed`, which case 8 needs as an identifier that does not exist. The 11 entries of section 6 are cited.
+- **Questions.** `Q-F3-010` to `Q-F3-014` and the extended `Q-F3-004` state what the GDD says, the options with their effects in a match and a recommendation; the quotations agree with the GDD except the one of E 7. Section 10 lists the 15 questions, and each rule that depends on one carries its line.
+- **Glossary.** The four new and five corrected entries state what the rules state.
+- **Tool.** `tools/spec-index` accepts the directory `spec` (203 rules in 4 rule files, 252 parameters), and `cargo test` in `tools/spec-index` passes (70 and 18 tests).
+
+By kind: new 7 (condition 2 and 5: 1; form: 3; unhandled state: 1; condition 9: 2).
+
+**Differences of the earlier reports: 54, of which open: 0**
+
+**New differences: 7**
