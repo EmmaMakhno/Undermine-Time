@@ -41,8 +41,10 @@ fn table_names_ascend_f_snap_023() {
     assert_eq!(names, sorted);
 }
 
+/// F-TICK.031 (§19.4): two runs with the same start and the same commands
+/// have the same state after every tick.
 #[test]
-fn same_commands_same_state_section_19_4() {
+fn same_commands_same_state_f_tick_031() {
     let mut a = Server::new(small(), true);
     let mut b = Server::new(small(), true);
     for _ in 0..600 {
@@ -140,8 +142,11 @@ fn forward_and_backward_restore_agree_f_snap_003() {
     assert_eq!(s.st.hash(), before);
 }
 
+/// Checks the measurement only, no rule of the game: a probe of the
+/// prototype restores a snapshot (F-SNAP.003), replays and puts the state
+/// back, and leaves the match as it was.
 #[test]
-fn probe_leaves_the_match_unchanged() {
+fn probe_leaves_the_match_unchanged_measurement_only() {
     let mut s = Server::new(small(), true);
     let mut h = BTreeMap::new();
     run(&mut s, 400, &mut h);
@@ -161,8 +166,12 @@ fn probe_leaves_the_match_unchanged() {
     assert_eq!(s.st.hash(), t.st.hash());
 }
 
+/// §7.1 and §6.3, with F-SNAP.016: the volumes of soil and water stay exact
+/// across ticks and rewinds. spec/ has no rule file for water and soil
+/// volumes yet (spec/index.md lists no rule that cites §7.1), so the test
+/// cites the GDD section and the rewind rule F-SNAP.016.
 #[test]
-fn volumes_are_kept_across_rewinds_section_7_1() {
+fn volumes_are_kept_across_rewinds_section_7_1_f_snap_016() {
     let mut s = Server::new(small(), true);
     let soil0 = s.st.soil_now();
     let water0 = s.st.w.water_total();
@@ -179,8 +188,12 @@ fn volumes_are_kept_across_rewinds_section_7_1() {
     assert!(s.st.water_emitted() > 0, "the springs add water");
 }
 
+/// §10.6, with F-STATE.004 (x): the map state of each player (seen,
+/// visible, last-seen copy). spec/ has no rule file for sight yet
+/// (spec/index.md lists no rule that cites §10.6), so the test cites the
+/// GDD section and F-STATE.004 (x), which makes the map state reversible.
 #[test]
-fn map_state_section_10_6() {
+fn map_state_section_10_6_f_state_004() {
     let mut s = Server::new(small(), true);
     let mut h = BTreeMap::new();
     run(&mut s, 300, &mut h);
