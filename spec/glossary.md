@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Corrected on 2026-12-10 by task `PP1-21a` for the changes that `docs/decisions/2026-12-10-gdd-changes-applied.md` records: 5 entries removed, 32 added, and the entries that restate a changed rule corrected; this correction has not been reviewed. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list".
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Corrected on 2026-12-10 by task `PP1-21a` for the changes that `docs/decisions/2026-12-10-gdd-changes-applied.md` records: 5 entries removed, 32 added, and the entries that restate a changed rule corrected. The review `docs/tasks/PP1-21b-review.md` read these changes, and task `PP1-21d` corrected what it found: the entries "breach", "charge shape", "closed ring", "direct request", "idle time after construction", "loss (of a raided player)", "pause", "pause queue", "ruins (of a time tower)", "setup", "soil slide", "test parameter file", "trade embargo" and "warp explosion", the entry "slides per tick", renamed "slides per update", three rows of the section "Symbols", and the place of the entry "foundation build", and added the entry "recorded act" for F-SETUP.050. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list". Task `PP4-02a` added 11 entries for terms that `A6-statistics-crash-reports.md` defines ("crash notice", "crash report", "date stamp", "end screen", "panic", "panic hook", "statistics build", "statistics file", "statistics value", "user data folder", "worker tick").
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 723 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 735 entries.
 
 ## Entries
 
@@ -100,7 +100,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **B_max** — The most timber one cell can hold. Its value is open. (§8.4)
 
-**breach** — The opening that a destroyed cell of a wall leaves, one unit wide: the cell whose hit points reached 0. Its size m is the number of soldiers in the largest siege brute that damaged the destroyed cell, and it limits which units pass and at what speed. Wall cells that were destroyed side by side are one breach. Until it is repaired, a breach puts the cells of its open triangles outside the zone of control. (§5.7, §5.8)
+**breach** — The opening that a destroyed cell of a wall leaves, one unit wide: the cell whose hit points reached 0. Its size m is the number of soldiers in the largest siege brute that damaged the destroyed cell, and it limits which units pass and at what speed. Wall cells that were destroyed side by side are one breach. Until it is repaired, a breach puts the cells of its open triangles outside the zone of control, except the cells within 5 cells of a city center or time tower of the ring. A breach does not end the enclosure of its ring. (§5.7, §5.8)
 
 **breach mode** — The mode in which a balanced siege brute attacks an enemy wall segment instead of converting into a ladder. See **ladder mode**. (§5.6)
 
@@ -160,7 +160,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **charge** — A part of a spy's explosive with a charge shape, set as a timed mine, a proximity mine, or an instant detonation. It explodes as a regular blast or, once researched, as a warp explosion. Also written "spy charge". (§12.4)
 
-**charge shape** — The box of whole cubes that a charge destroys: a cells wide, b cells deep and c levels high, each from 1 to 7 (provisional limit, `Q-GEN-065`). A charge uses a·b·c blast cubes. No number is rounded. (§12.4)
+**charge shape** — The box of whole cubes that a charge destroys: a cells wide, b cells deep and c levels high, a and b each from 1 to 7 cells and c from 1 to 7 levels (provisional limits, `Q-GEN-065`). A charge uses a·b·c blast cubes. No number is rounded. (§12.4)
 
 **chasing** — A soldier unit without an order follows an enemy that moves out of its range. Inside its player's zone of control it follows anywhere. Outside the zone it follows only while the enemy stays within the unit's sight radius of the cell where the chase began, and then returns to that cell. (§10.11)
 
@@ -182,7 +182,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **clones** — A forestry research item that multiplies G by 1.4 and replaces orchard seed. (§8.4)
 
-**closed ring** — A ring of walls, towers and gates with no gap. An area counts as enclosed only while its ring is closed. A gate, open or closed, is part of the ring. A breach opens a part of the area, its open triangles, until it is repaired; every other cell of the area stays in the zone. A ring not yet closed encloses nothing. (§5.8)
+**closed ring** — A ring of walls, towers and gates with no gap. An area counts as enclosed from the moment its ring is first closed; a breach does not end the enclosure. A gate, open or closed, is part of the ring. A breach opens a part of the area, its open triangles, until it is repaired; every other cell of the area stays in the zone. A ring not yet closed encloses nothing. (§5.8)
 
 **closing time** — The time a gate takes to close: T_close = 3 s (provisional). It is the number that testing changes; the opening time follows from it. (§5.5)
 
@@ -256,6 +256,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **covered (of a kind of command)** — A kind of command is covered if the list of applied kinds holds it: while the server program of the Linux machine computed the build match, it applied at least one command of that kind in `step_commands` of a tick that is not a replayed tick. (§19.7; `A1-automated-build.md`)
 
+**crash notice** — The notice that the game shows when its first scene is ready and the folder `user://crash/` holds crash reports. It states their count and the path of the folder and has one button; when the player presses it, the reports move into the folder `user://crash/shown/`. (`A6-statistics-crash-reports.md`)
+
+**crash report** — A text file that the panic hook of the game process or of the headless server program writes when a thread panics. It holds the protocol version, the name of the operating system, the name of the thread, and the place and the message of the panic. No part of the game sends it over a network. (`A6-statistics-crash-reports.md`)
+
 **`crates/godot-bridge`** — The Rust library loaded by Godot. It holds Godot classes that connect to a server, send commands, and hand each received view to Godot scripts, and it runs an in-process server for single-player and local matches. (§19.3)
 
 **`crates/protocol`** — The Rust library, with no standard library, that holds the command and view message types that pass between server and client, and their encoding. (§19.3)
@@ -285,6 +289,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **damage to structures** — Structures have no damage-type resistances. Every unit deals 25% of its normal damage to a structure (provisional), except the soldiers of a siege brute that form complete Melee-Magic-Ranged sets, which deal full damage. A structure is damaged in six ways: direct attack by units, undermining, spy explosives, burial under soil, flooding, and mutant hits. (§5.7)
 
 **damage type** — Melee damage, ranged damage, or magic damage. Each base type deals one damage type. (§10.2)
+
+**date stamp** — The date and the time that the clock of the operating system gives in coordinated universal time, written as year, month and day, a hyphen, and hour, minute and second, in decimal digits: `20270105-140309`. It is part of the name of a statistics file and of a crash report. (`A6-statistics-crash-reports.md`)
 
 **declaration (of a rule)** — The names of the state values that a rule reads and the names of the state values that it changes. The program gives a rule no other state value, and the build checks what a rule reads and changes against its declaration. (§19.5; `F2-state-snapshots.md`)
 
@@ -322,7 +328,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **digging** — The removal of a cube of soil by a worker. Only soil is dug: ordinary ground, farmland, and rubble. (§6.2)
 
-**direct request** — What a client sends to the server and the server handles itself, without the simulation: it is not stamped, not stored and not applied in a tick, and it changes no state value. There are two, `resume` and `message`. A direct request that reaches the server from the start of a tick to the reading of the pause that follows the tick waits, with or without a rewind in that time, and the server handles it directly after that reading. Every other direct request is handled when it reaches the server. (§5.8; `F3-parameters-match-setup.md`)
+**direct request** — What a client sends to the server and the server handles itself, without the simulation: it is not stamped, not stored and not applied in a tick, and it changes no state value. There are four: `resume`, `message`, `block` and `unblock`. A direct request that reaches the server while a tick, a replayed tick or a rewind is computed, or while the server takes the waiting commands, waits, and the server handles it directly after that time; every other direct request is handled when it reaches the server (F-SETUP.032). (§5.8; `F3-parameters-match-setup.md`)
 
 **discharge coefficient** — The factor C_d ≈ 0.6 (provisional) of the orifice equation, the discharge coefficient of a sharp-edged opening. Symbol C_d. (§7.8)
 
@@ -367,6 +373,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **embargo right** — The right of a player whose trade carrier another player destroyed while it carried goods to declare a trade embargo against the destroyer. It lasts 60 s (provisional), and the player uses it by one order at one of its markets (`Q-GEN-054`). (§8.8)
 
 **embedding program** — The program that embeds the simulation library. It supplies the allocator, runs the jobs, and chooses the thread count. (§19.3, §19.4)
+
+**end screen** — The screen that the game shows after a match whose latest view holds the event `match_statistics`: the length of the match and, for each player, the six statistics values, with the four counts of worker ticks in whole seconds. It stays until the player presses its button. (`A6-statistics-crash-reports.md`)
 
 **enemy** — Of a player: every player with whom neither alliance nor shared ground is in force, and every unit or structure of such a player. A teammate is not an enemy. Who is an enemy can change during a match. (§5.8)
 
@@ -444,8 +452,6 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **flow rate (of a sluice)** — The quantity Q that the orifice equation gives for an open sluice. Symbol Q. (§7.8)
 
-**foundation build** — A test build that holds the rules of `F1-numbers-time-jobs.md`, of `F2-state-snapshots.md` and of `F3-parameters-match-setup.md`, the probes of its case, and no rule of another rule file. (`F3-parameters-match-setup.md`, section 9)
-
 **fog** — The map state of a cell seen before and not in sight now. The player sees terrain and structures as they were when last seen, and no units. (§10.6)
 
 **follower (of a rule)** — A rule whose statement names another rule of the same step as the rule that it follows. Its place in the order of the rules of the step is directly after that rule. For one command in `step_commands` it keeps this place also when the rule that it follows is not a rule of that command. (§19.4; `F1-numbers-time-jobs.md`)
@@ -459,6 +465,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **forging time** — The time the combining center takes to forge a combined unit: 10 s per soldier in it. (§10.8, §11.2)
 
 **fortification network** — The geometric network in which towers and gates act as nodes and walls as edges. It can form polygons and enclosed areas. (§4.1, §5.1)
+
+**foundation build** — A test build that holds the rules of `F1-numbers-time-jobs.md`, of `F2-state-snapshots.md` and of `F3-parameters-match-setup.md`, the probes of its case, and no rule of another rule file. (`F3-parameters-match-setup.md`, section 9)
 
 **frame (of the bridge)** — One call that Godot makes of the method `_process` of the node `MatchBridge`, once for each picture that Godot draws. In each frame the bridge handles what the server has sent since the frame before. (§19.3; `N1-protocol-server-bridge.md`)
 
@@ -570,7 +578,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **idle** — Of a worker: a free worker that has no work and is not walking to work. The interface shows the number of idle workers, and the switch order sends an idle worker first. (§9.4)
 
-**idle time after construction** — The time a worker that finishes a construction job and has no other construction job waits before it is free. It is open. (§9.4)
+**idle time after construction** — The time for which a worker that finishes a construction job and has no other construction job waits idle, as a free worker, before the automatic assignment gives it work. It is open. (§9.4)
 
 **implemented (of a rule)** — A rule is implemented if at least one function of the checked source text that is no test function has, in its comment block, a rule line that names the identifier of the rule. (§19.7; `A1-automated-build.md`)
 
@@ -666,7 +674,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **lode** — The underground body of a material below an outcropping of that material: time crystal, stone or metal ore. It runs downward and grows larger at each deeper level, by the deposit rule. (§15.5, §8.5)
 
-**loss (of a raided player)** — The value, at the shared prices of the moment of destruction, of the load that a destroyed trade carrier dropped, less the value of the part of that load that workers of the declaring player or of its teammates pick up. The discount of a trade embargo ends when the saving equals the loss (`Q-GEN-056`). (§8.8)
+**loss (of a raided player)** — The value, at the shared prices of the moment of destruction, of the load that a destroyed trade carrier dropped, less the value of the part of that load that workers of the declaring player or of its teammates pick up. The discount of a trade embargo ends when the saving equals the loss, or after 10 minutes of match clock if that comes first (`Q-GEN-056`). (§8.8)
 
 **lumber mill** — The timber building. It cuts and stores timber up to its storage maximum, and its workers plant trees on the empty cells nearest the mill. (§8.4)
 
@@ -814,6 +822,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **owner (of a state entry)** — What a state value exists once for: the match, one player, one cell or one thing. It is not the player to whom a unit or a building belongs. (§19.5; `F2-state-snapshots.md`)
 
+**panic** — The stop of a thread of a Rust program at an error that the program itself detects. The builds of the game end the whole program at a panic (`Cargo.toml`, `panic = "abort"`). (`A6-statistics-crash-reports.md`)
+
+**panic hook** — The function that the Rust standard library calls when a thread panics, before the program ends. The bridge and the headless server program set one that writes a crash report. (`A6-statistics-crash-reports.md`)
+
 **parallel research** — The rule that each resource building a player owns lets the university research one item related to that building's resource at the same time. Research not related to a resource building runs one item at a time. (§11.3)
 
 **parameter file of a build** — The file from which a build of the library `crates/sim` makes its base values: `spec/params.toml`, or, in a test build, the test parameter file of the test. The build fails if the file is absent, is not in the form TOML or holds an entry that is not in the form of an entry. (§23; `F3-parameters-match-setup.md`)
@@ -828,9 +840,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **path (of a mutant)** — The route a mutant takes. It walks in a straight line to the maker's nearest city center, destroys it, and eats the crystals stored there, then goes to the next nearest until the maker has none left. It then walks to the nearest of the maker's time towers, its prime target, destroys it, and eats the time crystals stored there; if the maker has another time tower, it goes on to the next nearest. If the maker has no time tower at all, it walks to the nearest enemy time tower instead. (§10.10)
 
-**pause** — A stop of the match that a player calls. In a match with more than one human player, each player that is not eliminated may pause 3 times, for up to 60 s each (provisional). A pause ends when the player who paused resumes, surrenders, leaves the match or loses its connection, when every other human player that is connected and not eliminated has agreed (`Q-F3-017`), or after 60 s. In a match with exactly one human player, that player pauses as often and as long as it likes. During a pause the server refuses every order, unless the match rule "orders during a pause" is on. The match clock does not run during a pause. The pauses a player has used are kept in the ledger. (§5.8, §15.8, §19.5)
+**pause** — A stop of the match that a player calls. In a match with more than one human player, each player that is not eliminated may pause 3 times, for up to 60 s each (provisional). A pause ends when the player who paused resumes, leaves the match or loses its connection, when every other human player that is connected and not eliminated has agreed (`Q-F3-017`; with no such player, not by agreement, `Q-F3-022`), or after 60 s. A pause of a player that has surrendered before it starts is dropped. In a match with exactly one human player, that player pauses as often and as long as it likes (`Q-F3-023`). During a pause the server refuses every order, unless the match rule "orders during a pause" is on. The match clock does not run during a pause. The pauses a player has used are kept in the ledger. (§5.8, §15.8, §19.5)
 
-**pause queue** — The pauses that were ordered while the match was paused, in the order in which they were ordered. Each uses one of its player's pauses when it is queued. When the running pause ends, the first queued pause starts with a new 60 s. A queued pause of a player that is eliminated or has left before it starts is dropped. (§5.8, §19.5)
+**pause queue** — The pauses that were ordered while the match was paused, in the order in which they were ordered. Each uses one of its player's pauses when it is queued. When the running pause ends, the first queued pause starts with a new 60 s. A queued pause of a player that is eliminated, surrenders, leaves the match or loses its connection before it starts is dropped, and so is a pause that a player orders in the tick in which it surrenders. (§5.8, §19.5)
 
 **permaculture** — The farming method with yield factor 0.6 and yield capped at 2 Y_max. Fertility rises 2% per minute. It is one of the two ways, with slash and burn, to restore depleted land. (§8.2, §8.4)
 
@@ -928,6 +940,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **record (of the determinism test)** — What the server program writes in its record mode at the end of match setup, before it receives the first command, and after every tick that it computes, replayed ticks included: the tick number and every state entry of the world state, each with its name, its owner and its value in its written form, in ascending order of the keys. The test of a determinism case writes the same records. The lists of records of the three machines are compared. (§19.7; `A1-automated-build.md`)
 
+**recorded act** — An act that a server started with clients makes outside a step and that changes a state value without a stored command: an end of a connection that sets `match.departed` of a player who has surrendered, or a command `pause` that the server handles during a pause or during the shown replay of a rewind and does not reject. A match recording holds each recorded act with its kind, the player number and its place: the last tick after which, the act of the server after that tick in which, and during a rewind the count of replayed ticks after which the server made it. A server started without clients makes each recorded act at its place. (§5.8; `F3-parameters-match-setup.md`)
+
 **recycling** — The recovery of stone and metal by a worker who mines a ruin, rubble, a dismantled building, or a scrapped glider like a deposit. Mining rubble by a recycle order removes no cube: the rubble cube turns back into a plain cube of its material. (§8.7)
 
 **recycling fraction** — The fraction of material that each recycling cycle recovers: q = 1 − 1/e ≈ 0.632. (§8.7)
@@ -1000,7 +1014,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **rubble** — A cube at the surface that is drawn as rubble and records the stone and metal of a destroyed structure that stood there. It keeps its material: soil, stone, metal ore or time crystal. It adds no volume. A recycle order recovers the fraction q of the record, and the cube turns back into a plain cube of its material. A dig order moves a rubble cube of soil as plain soil, and its record is lost; a rubble cube of another material cannot be dug, and mining it gives its resource and loses the record (`Q-GEN-042`). (§6.3, §8.7)
 
-**ruins (of a time tower)** — The time crystals that a time tower held when it was destroyed: the crystals it stored and the crystals of its building cost (`Q-GEN-044`). They lie on the surface of the cells of its footprint; where the ground was dug away they fall onto the same footprint. A time tower can be built on them while the footprint is flat and they hold at least the crystal cost of a time tower; its builder captures them. Workers of any player can mine them, in the time that building a time tower takes (`Q-GEN-045`). No other building can be placed on them (`Q-GEN-046`). (§5.8, §15.7)
+**ruins (of a time tower)** — The time crystals that a time tower held when it was destroyed: the crystals it stored and the crystals of its building cost (`Q-GEN-044`). They lie on the surface of the cells of its footprint; where the ground was dug away they fall onto the same footprint. A time tower can be built on them while the footprint is flat and they hold more than the crystal cost of a time tower; its builder captures them. Workers of any player can mine them: mining all of them takes as long as building a time tower, and a part of them takes that part of the time (`Q-GEN-045`). No other building can be placed on them (`Q-GEN-046`). (§5.8, §15.7)
 
 **rule for any two units of equal size** — Add up the damage each unit deals per attack round after the enemy unit's stacked resistance. The unit with the higher total wins, because both have equal hit points. (§10.3)
 
@@ -1042,7 +1056,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **settled** — The parameter status that means decided by design. (§23)
 
-**setup** — The set of values from which match setup makes the start of one match. The server rejects a setup that it receives while a match exists. Each of them is a setup value with a fixed name: the count of players, the kind and the team of each player, the kind, the width, the height and the number of the map, the seed, the match speed and the changed set. By the owner's answers of 2026-12-10 the victory condition is no setup value any more, and three are added: whether orders are accepted during a pause, which messages a match recording keeps, and what becomes of a surrendered player; task `PP1-22` corrects the rule file. (§5.8; `F3-parameters-match-setup.md`)
+**setup** — The set of values from which match setup makes the start of one match. The server rejects a setup that it receives while a match exists. Each of them is a setup value with a fixed name: the count of players, the kind and the team of each player, the kind, the width, the height and the number of the map, the seed, the match speed, whether orders are accepted during a pause, which messages a match recording keeps, what a surrender does, and the changed set. (§5.8; `F3-parameters-match-setup.md`)
 
 **setup connection** — The connection from which the server accepts a setup: the one with the smallest connection number among the connections that are welcomed at the moment at which the server handles the setup (`Q-N1-002`). (§19.3; `N1-protocol-server-bridge.md`)
 
@@ -1078,7 +1092,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **slash and burn** — A forestry research item. With it a player can burn any forest cell that has reached its harvest age; burning yields no timber and sets the cell's fertility to F_burn = B/B_h, or leaves it at its old value if that is higher. (§8.4)
 
-**slides per tick** — The most slides of soil that one update of terrain settling processes, in a fixed order: 500 (provisional), until the measurement sets it. In a tick that is not an update tick no slide is processed. The GDD writes "soil slides per update of terrain settling". (§6.3, §19.4)
+**slides per update** — The most slides of soil that one update of terrain settling processes, in a fixed order: 500 (provisional), until the measurement sets it. In a tick that is not an update tick no slide is processed. The GDD writes "soil slides per update of terrain settling". (§6.3, §19.4)
 
 **slippage** — The worse average rate of a large trade compared with a small one, because each unit in a trade is priced after the units before it. (§8.8)
 
@@ -1104,7 +1118,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **soil pile slope** — The limit on a soil surface: at most 1 level above a neighbouring cell along the grid and at most 2 levels above a diagonal neighbour (provisional). (§6.3, §23)
 
-**soil slide** — One move of one cube of soil to a neighbouring cell by the pile rule. Soil slides are terrain settling: they are processed only in update ticks, at most the slides per tick in each. (§6.3, §19.4)
+**soil slide** — One move of one cube of soil to a neighbouring cell by the pile rule. Soil slides are terrain settling: they are processed only in update ticks, at most the slides per update in each. (§6.3, §19.4)
 
 **soldier** — One Melee, Ranged or Magic fighter. (§10.1)
 
@@ -1167,6 +1181,12 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **state registry** — The list, held by the program, of every value that the simulation keeps from one tick to the next, each with its name, its part of the world state and the kind of its owner. The build compares the names and the parts with the tables of the sections "State" of the rule files. (§15.6; `F2-state-snapshots.md`)
 
 **state value** — A value that the simulation keeps from one tick to the next. The section "State" of exactly one rule file lists it, with its name and its mark: "reversible" for the reversible state, "ledger" for the ledger. (§19.5; `F2-state-snapshots.md`)
+
+**statistics build** — A protocol build that also holds the rules of `A6-statistics-crash-reports.md`. The test cases of that file are built as statistics builds. (`A6-statistics-crash-reports.md`, section 9)
+
+**statistics file** — A text file in the form of TOML that a script of the Godot project writes into the folder `user://statistics/` each time a match of the bridge is removed: the player number, the tick number and the rewind count of the latest view and, if that view holds the event `match_statistics`, the content of that event. These files hold the numbers of the playtests and of balance work; no part of the game sends them over a network. (`A6-statistics-crash-reports.md`)
+
+**statistics value** — One of the six state values of the system `A-TELEM`, each a whole number of the reversible state that exists once for each player: `statistics.cubes_excavated`, `statistics.structures_collapsed`, `statistics.excavation_wait_ticks`, `statistics.soil_carry_ticks`, `statistics.idle_ticks` and `statistics.worker_ticks`. A rule of a later file raises one by reporting the event `statistic_counted`. (`A6-statistics-crash-reports.md`)
 
 **status (of a function of the C interface)** — The value that `ut_command_apply` and `ut_snapshot_restore` return: 0 if the function did what its rule states, and 1, the failure value, if it changed nothing. (§19.3; `N1-protocol-server-bridge.md`)
 
@@ -1244,7 +1264,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **test in code** — One test function. (§19.7; `A1-automated-build.md`)
 
-**test parameter file** — A copy of `params.toml` in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick, and in which the entries that a test case names have the values that the case states. The case builds the program with it. A case that names no parameter file builds the program with the test parameter file in which no entry is named. (`F1-numbers-time-jobs.md`, section 9)
+**test parameter file** — A copy of `params.toml` in which `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per update, and in which the entries that a test case names have the values that the case states. The case builds the program with it. A case that names no parameter file builds the program with the test parameter file in which no entry is named. (`F1-numbers-time-jobs.md`, section 9)
 
 **test repository** — A copy of the files of a commit in which the files that a test case names have the content that the case states. A test of a check of the automated build gives the check a test repository in place of the commit. (`A1-automated-build.md`, section 9)
 
@@ -1322,7 +1342,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **trade deal** — Any exchange of resources that two players who each have a market both agree to. It is agreed when one player accepts the trade offer of the other. It has no slippage. Its goods travel by trade carriers, and the deal is complete when both carriers are back. (§8.8)
 
-**trade embargo** — What the owner of a destroyed trade carrier can declare against the destroyer, whether or not the destroyer is a party to the deal. From its declaration the destroyer pays the nonplayer market 1.5 times its shared prices when buying, for 10 minutes of match clock, and embargoes of several players multiply (`Q-GEN-055`); the player who declared pays half until what it has saved equals its loss; and a lock holds between the two. It replaced "breaking a deal" on 2026-12-10. (§8.8)
+**trade embargo** — What the owner of a destroyed trade carrier can declare against the destroyer, whether or not the destroyer is a party to the deal. From its declaration the destroyer pays the nonplayer market 1.5 times its shared prices when buying, for 10 minutes of match clock, and embargoes of several players multiply (`Q-GEN-055`); the player who declared pays half for 10 minutes of match clock, or until what it has saved equals its loss if that comes first; and a lock holds between the two. It replaced "breaking a deal" on 2026-12-10. (§8.8)
 
 **trade offer** — What a player sends from one of its markets to a market of another player to make a trade deal: the resources and amounts that it gives and those that it asks for. The other player accepts or refuses it. It ends when it is accepted, refused or withdrawn, or 60 s after it was sent (provisional). The goods of both sides leave storage when it is accepted (`Q-GEN-043`). (§8.8)
 
@@ -1368,6 +1388,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **update tick** — A tick in which the slow systems update. (§19.4; `F1-numbers-time-jobs.md`)
 
+**user data folder** — The folder of the player's computer that the path `user://` of the Godot project names. The game writes its statistics files and crash reports into it. (`A6-statistics-crash-reports.md`)
+
 **value check** — A part of a rule that states that the build fails for a value of a parameter. The build evaluates it with the base values, and match setup evaluates it once more with the parameter set of the match. (§23; `F3-parameters-match-setup.md`)
 
 **value type** — One of the five kinds of value that a tagged value can hold: `whole`, `fixed`, `truth`, `text` and `list`. Its type number is its position in this list, counted from 0. (§19.3; `N1-protocol-server-bridge.md`)
@@ -1406,7 +1428,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **warp charge** — A charge that explodes as a warp explosion. (§12.4)
 
-**warp explosion** — A researched spy ability, the fourth after stasis bombs. The cubes inside the box of the charge become open space, and their material arrives as soil at a target place in the player's own zone of control, on a footprint of the same width and depth. It costs 1 time crystal for each warp charge. If the target footprint does not lie wholly in the zone or holds a structure, the charge explodes as a regular blast and the crystal is not spent (`Q-GEN-067`). (§12.4)
+**warp explosion** — A researched spy ability, the fourth after stasis bombs (`Q-GEN-070`). The cubes inside the box of the charge become open space, and their material arrives as soil at a target place in the player's own zone of control, on a footprint of the same width and depth. It costs 1 time crystal for each warp charge. If the target footprint does not lie wholly in the zone or holds a structure, the charge explodes as a regular blast and the crystal is not spent (`Q-GEN-067`). (§12.4)
 
 **water** — Water is counted in whole cubes: each cube of open space is either full of water or dry, and the depth of water is a whole number of levels (provisional). Water never rises above the water level of its source. (§7.1)
 
@@ -1433,6 +1455,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **work under disguise** — A spy working as a worker in an enemy's zone of control. It gathers twice as fast as a worker, and what it gathers goes to the enemy. (§12.2)
 
 **worker** — A member of the population that performs the economic and construction tasks: gathering, transporting, constructing, repairing, excavating, moving dug soil, depositing fill. A worker has 100 hit points and attacks only when ordered to, at 9 damage per second with no damage type (provisional). (§9.1)
+
+**worker tick** — One worker during one tick. Four statistics values count worker time in worker ticks; a count of worker ticks divided by the ticks per second is seconds of worker time. (`A6-statistics-crash-reports.md`)
 
 **workers on one structure** — Any number of workers can build or repair one structure, each from a cell that touches it. The time divides by the number of workers. (§9.1)
 
@@ -1637,8 +1661,8 @@ Each row gives a symbol of a GDD formula, the quantity it stands for, the entry 
 | S(n) | height of a unit of n soldiers | unit height | §5.5 |
 | n_G | soldiers in the largest unit that passes a gate of height G at normal speed | n_G | §5.5 |
 | k | soldiers more than n_G, or more than the breach size | ducking speed; breach size | §5.5, §5.7 |
-| L | reach of a ladder in levels | reach | §5.6 |
-| a, b | numbers of Melee-magic-ranged and 2 Melee · 2 Magic · 2 Ranged brutes in a stack | reach | §5.6 |
+| L | reach of a ladder in levels | reach (of a ladder) | §5.6 |
+| a, b | numbers of Melee-magic-ranged and 2 Melee · 2 Magic · 2 Ranged brutes in a stack | reach (of a ladder) | §5.6 |
 | H_wall | height of the wall a ladder stands at | conversion (of a brute into a ladder) | §5.6 |
 | T_s | survival time of a brute under fire from two towers | survival time | §5.7 |
 | H_b | hit points of the brute | survival time | §5.7 |
@@ -1691,7 +1715,7 @@ Each row gives a symbol of a GDD formula, the quantity it stands for, the entry 
 | n | number of spies in a combo spy | combo spy; conversion speed | §12.1 |
 | t | seconds inside one solid | phasing | §12.2 |
 | V_0 | explosive of a new spy, 343 blast cubes | explosive | §12.4 |
-| v | blast cubes of a charge | blast size | §12.4 |
+| a, b, c | width and depth in cells and height in levels of the box of a charge | charge shape | §12.4 |
 | A, T | cells of area and seconds of a stasis | stasis bomb | §12.4 |
 | T | edge-to-edge flight duration | edge-to-edge flight duration | §13.2 |
 | N_H | number of altitude segments | altitude segment | §13.2 |

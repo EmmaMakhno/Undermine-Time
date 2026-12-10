@@ -1,0 +1,43 @@
+# The Rust workspace of Undermine Time: the five Rust parts of GDD §19.3. Task PP1-06.
+#
+# crates/sim          every game rule; no standard library (A-CI.021, A-CI.022 to A-CI.024)
+# crates/protocol     protocol messages and their encoding; no standard library
+# crates/server       the match server: a library and the headless server program
+# crates/godot-bridge the library that Godot loads (godot-rust)
+# crates/sim-ffi      the C interface over crates/sim, a static library
+#
+# The Godot project is the directory `godot/`.
+
+[workspace]
+resolver = "3"
+members = [
+    "crates/sim",
+    "crates/protocol",
+    "crates/server",
+    "crates/godot-bridge",
+    "crates/sim-ffi",
+]
+# Packages that are built on their own: the tool of the specification, and the prototypes,
+# each of which declares a workspace of its own.
+exclude = ["tools/spec-index", "prototypes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+
+[workspace.dependencies]
+# godot-rust, pinned together with Godot 4.7 and Rust 1.97.0 (GDD §19.2;
+# docs/decisions/2026-12-07-pinned-versions.md). The feature selects the interface of Godot 4.7.
+godot = { version = "=0.5.6", features = ["api-4-7"] }
+
+# The release settings (A-CI.040). A panic ends the program: `crates/sim-ffi` is a static
+# library without the standard library, which Rust builds only with this setting, and its
+# panic handler ends the program through `ut_abort` (N-FFI.003). The development settings
+# hold the same, so that `cargo build` builds the static library too. Tests always unwind.
+[profile.release]
+panic = "abort"
+
+[profile.dev]
+panic = "abort"

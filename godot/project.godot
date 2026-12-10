@@ -1,0 +1,10 @@
+; Engine configuration file of the Godot project of Undermine Time (GDD §19.3; task PP1-06).
+; The project loads the library crates/godot-bridge through undermine_time.gdextension
+; (N-BRIDGE.001). The pinned Godot version is named in tools/setup.sh.
+
+config_version=5
+
+[application]
+
+config/name="Undermine Time"
+config/features=PackedStringArray("4.7")

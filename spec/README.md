@@ -32,7 +32,7 @@ Four terms are used in this file:
 | `params.toml` | Every number, defined once. The code reads this file | sessions |
 | `index.md` | For each rule: where it is stated, which tests prove it, which source files implement it | the tool `tools/spec-index`; never by hand |
 | `questions.md` | Open questions for the owner, grouped by file | sessions |
-| `changes.md` | Every change to an accepted rule, with date and decision | sessions |
+| `changes.md` | Every change to a rule of a file that has had the status "reviewed" or "accepted", with date and decision | sessions |
 | `tests.md` | The planned test for every number that `GDD.md` states as a result | sessions |
 | `first-playable.md` | The rule identifiers that the first playable version contains | sessions |
 | `F1-numbers-time-jobs.md` to `A6-statistics-crash-reports.md` | The 57 rule files of `PLAN.md` Part 5.5 | sessions |
@@ -136,9 +136,11 @@ The header is a list of exactly five lines: `- Systems:`, `- GDD sections:`, `- 
 
 Meaning of the three values of "Status" in the header:
 
-- **draft**: a session wrote the file and no review has taken place.
-- **reviewed**: the closing review of step e found no open difference (section 13). A later task may start on a reviewed file (`docs/decisions/2026-12-09-pipeline.md`, item 4).
+- **draft**: a session wrote the file and no review has taken place; or the change procedure of `PLAN.md` Part 9.4 changed a rule of the file, and the review and the correction of that change have not yet taken place.
+- **reviewed**: the closing review of step e found no open difference (section 13). Since 2026-12-10, the correction of step d sets this status after the one review of step b, and steps c and e are not performed (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). A later task may start on a reviewed file (`docs/decisions/2026-12-09-pipeline.md`, item 4).
 - **accepted**: the owner accepted the file. Only the owner's acceptance sets this status; no session sets it for the owner. An accepted file changes only by the change procedure of `PLAN.md` Part 9.4.
+
+The session that changes a rule of a reviewed or accepted file by the change procedure sets the status "draft". Step 3 of the procedure has a review session check the changed sections; one review and one correction then set a file "reviewed" again, as for a new file since 2026-12-10, and only the owner sets it "accepted" again. Task `PP1-22` set the files `F1`, `F2`, `F3`, `A1` and `N1` to "draft" in this way, the reviews `PP1-21b` and `PP1-21c` checked the change, and task `PP1-21d` corrected the files and set them "reviewed".
 
 ## 3. Rule identifiers
 
@@ -226,7 +228,7 @@ rules  = ["S-TOWER.007"]
 ```
 
 - **decided**: the GDD states the value as decided. It changes only by the change procedure of `PLAN.md` Part 9.4.
-- **provisional**: GDD §21 lists the value as open, or the specification had to supply it. The entry cites the question that the owner answered, with the key `question`.
+- **provisional**: GDD §21 lists the value as open, or the specification had to supply it. The entry cites, with the key `question`, the question that the owner answered or the open question for whose recommended option the value is written.
 - **set**: a balance round fixed the value. The entry cites the report of that round, with the key `report`.
 
 The status of an entry that comes from GDD §23 follows the row of §23. Where §23 and the section it cites disagree, the entry keeps the status of §23, a question in `questions.md` states the disagreement, and the entry cites the question.
@@ -249,7 +251,7 @@ An entry has these keys. The tool fails for a key that is not in this table.
 | `derived_from` | for `formula_only`; not allowed otherwise | The identifiers of the entries that the formula uses. The array is empty if the formula uses no entry. Each identifier must be another entry |
 | `rules` | no | The rule identifiers that use the number. If the key is present, it must name exactly the rules whose text refers to the entry |
 | `range` | no | Two decimal texts: the lower and the upper limit for balance searches. Absent for decided values |
-| `question` | for every entry that a question of `questions.md` concerns | The identifier of the question, for example `Q-GEN-015`. The question must exist in `questions.md` |
+| `question` | for every entry that a question of `questions.md` concerns, answered or open | The identifier of the question, for example `Q-GEN-015`. The question must exist in `questions.md`, and its line `- Parameters:` names the entry. Where several questions concern the entry, it cites one: an open question before an answered one; every one of them names the entry in its line `- Parameters:` |
 | `report` | for the status `set` | The report of the balance round that fixed the value |
 | `note` | no | One or two sentences that a reader needs to use the number correctly |
 
@@ -340,14 +342,14 @@ A unit that starts with `percent` is allowed only for an identifier that ends wi
 
 Five more last words fix the unit: `time` allows `s` and `minutes`; `interval` allows `s`, `minutes` and `ticks`; `radius` allows `cells`; `speed` allows `cells per second`; `hit_points` allows `hit points` and `hit points per level`.
 
-**Units.** `unit` holds one text of this list: `none`, `not stated in GDD`, `percent`, `percent per minute`, `percent per second`, `percent per level`, `s`, `minutes`, `ticks`, `ticks per second`, `cells`, `cells per second`, `cells per soldier`, `levels`, `degrees`, `cubes`, `hit points`, `hit points per level`, `hit points per second`, `damage per second`, `hits per second`, `soldiers`, `workers`, `spies`, `units`, `worms`, `gliders`, `population`, `players`, `slides per tick`, `loads`, `levels per second squared`, `resources`, `food`, `timber`, `stone`, `metal`, `crystals`, `crystals per second`. `none` is for a number without unit. `not stated in GDD` is for a number whose unit the GDD does not give. A session that needs a new unit adds it to the list `ALLOWED_UNITS` of the tool and to this paragraph in the same commit.
+**Units.** `unit` holds one text of this list: `none`, `not stated in GDD`, `percent`, `percent per minute`, `percent per second`, `percent per level`, `s`, `minutes`, `ticks`, `ticks per second`, `cells`, `cells per second`, `cells per soldier`, `levels`, `degrees`, `cubes`, `hit points`, `hit points per level`, `hit points per second`, `damage per second`, `hits per second`, `soldiers`, `workers`, `spies`, `units`, `worms`, `gliders`, `population`, `players`, `slides per update`, `loads`, `levels per second squared`, `resources`, `food`, `timber`, `stone`, `metal`, `crystals`, `crystals per second`. `none` is for a number without unit. `not stated in GDD` is for a number whose unit the GDD does not give. A session that needs a new unit adds it to the list `ALLOWED_UNITS` of the tool and to this paragraph in the same commit.
 
 ## 6. `questions.md` and `changes.md`
 
 - A session that finds a contradiction or a gap in `GDD.md` does not resolve it. It writes the finding into `questions.md`, and the owner decides. `questions.md` states the format of an entry: what the GDD says with its numbers, the options with their effect in play, and a recommendation.
 - A question has a heading of level 3 that starts with the question identifier and a colon: `### Q-GEN-015: ...`. An entry of `params.toml` that the question concerns cites the identifier with the key `question`. The line `- Status:` of the question holds `open` or `answered`; the tool reads it (section 7, case 25). An identifier stands in one heading of `questions.md` only, and a question has one line `- Status:`. The tool fails for an identifier that stands twice, for a second line `- Status:` of one question, and for a status that is neither `open` nor `answered` (section 7, case 10). It reads a question without the line as not answered.
 - A question of a rule file has the file code in its identifier: `Q-F1-001` for `F1-numbers-time-jobs.md`. The rule file lists it in its section 10 (section 10.7 of this file).
-- Every change to a rule of an accepted file adds one line to `changes.md`. `changes.md` states the format of a line.
+- Every change to a rule of a file that has had the status "reviewed" or "accepted" adds one line to `changes.md`, and so does every rule that the correction after the review of such a change adds. `changes.md` states the format of a line and the changes it does not record.
 
 ## 7. The tool `tools/spec-index`
 
@@ -681,7 +683,7 @@ One line per version of the file, the first version first:
 - Version 2, 2026-12-11: corrected after the reviews `docs/tasks/PP1-01b-review.md` and `docs/tasks/PP1-01c-review.md`, task `PP1-01d`.
 ```
 
-The form is `- Version <number>, <date as YYYY-MM-DD>: <what changed>`. Every commit that changes the file raises the version in the header by 1 and adds a line. The tool fails if no line has the version of the header (section 7, case 10). A change to a rule of an accepted file also adds a line to `changes.md` (section 6).
+The form is `- Version <number>, <date as YYYY-MM-DD>: <what changed>`. Every commit that changes the file raises the version in the header by 1 and adds a line. The tool fails if no line has the version of the header (section 7, case 10). A change to a rule of a file that has had the status "reviewed" or "accepted" also adds a line to `changes.md` (section 6).
 
 ### 10.10 A section that has nothing to state
 
