@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4
 - Needs: none
 - Status: reviewed
-- Version: 16
+- Version: 17
 
 ## 2. Function
 
@@ -1476,6 +1476,8 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Q-F1-003
 - Q-F1-004
 - Q-F1-005
+- Q-F1-006 (written for the recommended option)
+- Q-F1-007 (written for the recommended option)
 - Q-A1-002 (written for the recommended option)
 
 ## 11. Choices of the specification
@@ -1526,3 +1528,4 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 14, 2026-12-10: section 8 receives one row for version 3 of `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05f`: the headless server program writes the value of `sim.tick` at the stop to its standard output (N-SERVER.023). No rule, no case and no number changed.
 - Version 15, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. F-TICK.029 processes soil slides in update ticks only and states that a soil slide is terrain settling (`Q-F1-003`, option 3). F-FIX.017, the whole cube root, is withdrawn, because a charge destroys exactly its box (`Q-F1-004`); cases 80 to 83 are removed. F-TICK.030 carries the line `Question:` of `Q-A1-002`. Cases 59 to 61 are computed in update ticks; case 62 computes the longest time of a window, which §19.4 no longer states; case 79 names a copy of `params.toml` in which the interval has no value. The coverage table follows the sentences of §19.3 and §19.4 as they stand; two rows of section 11 changed. The status is "draft" until the closing review `PP1-21e`.
 - Version 16, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). The introduction of section 9 no longer says that the two entries of the update interval and of the soil slides have no value, and names case 62 as the only case built with `params.toml` as it is (difference 1 of `PP1-21c`). F-TICK.022 names the acts of the server of F-SETUP.045, F-SETUP.046, F-SETUP.047, F-SETUP.049 and F-SETUP.051 as a fourth exception (difference 3 of `PP1-21c`). Case 57 gives the 5 updates of one second the source "GDD §19.4", and the new case 98 holds the 2,500 soil slides of one second (difference 2 of `PP1-21c`). The soil slides are counted "per update", the unit of `soil.slide.tick_count_max` (difference 23 of `PP1-21b`).
+- Version 17, 2026-12-10: section 10 lists the questions `Q-F1-006` and `Q-F1-007`, which task `PP1-08` recorded while it built the tick loop (`spec/README.md`, section 10.7). No rule, no case and no number changed; the rules F-TICK.024 and F-TICK.008 do not yet state the recommended options and carry no line `Question:`, and a line at the end of the defects table of `STATUS.md` hands them to the specification lane.
