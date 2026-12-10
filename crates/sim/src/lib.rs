@@ -10,6 +10,13 @@
 
 extern crate alloc;
 
+// The parameters of the game: the base values that the build makes from the parameter file, the
+// macros `param!` and `formula!` through which a rule cites an entry, the parameter set of a
+// match and the value checks (F-PARAM). Task PP1-12. The module stands first, so that the
+// macros can be used in every later module.
+#[macro_use]
+pub mod params;
+
 // Whole numbers, fixed-point numbers and the routines of the exponential, the natural logarithm
 // and the square root (F-FIX). Task PP1-07.
 pub mod num;
