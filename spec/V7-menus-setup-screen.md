@@ -4,7 +4,7 @@
 
 - Systems: `V-MENU`
 - GDD sections: §3.2, §5.8, §18.5, §19.6
-- Needs: F1-numbers-time-jobs.md, F3-parameters-match-setup.md, N1-protocol-server-bridge.md, A1-automated-build.md
+- Needs: F1-numbers-time-jobs.md, F3-parameters-match-setup.md, N1-protocol-server-bridge.md, A1-automated-build.md, A6-statistics-crash-reports.md
 - Status: draft
 - Version: 1
 
@@ -244,7 +244,7 @@ This file stores no value.
 
 ### V-MENU.001
 
-The game shows one screen at a time. The screens are the main menu, the setup screen, the join screen, the lobby screen, the settings screen, the key screen, the match scene, the in-match menu, the question "Leave the match?" (V-MENU.038) and the end screen (V-MENU.040). The in-match menu, the question "Leave the match?" and the end screen stand over the match scene, and so do the settings screen and the key screen when the in-match menu has opened the settings screen (V-MENU.037); the match scene goes on drawing the views under them. Only the screen that stands in front handles input events. The scripts of the screens are scripts of the Godot project and reach a match only through the node `MatchBridge` (N-BRIDGE.007).
+The game shows one screen at a time. The screens of this file are the main menu, the setup screen, the join screen, the lobby screen, the settings screen, the key screen, the match scene, the in-match menu and the question "Leave the match?" (V-MENU.038). The in-match menu and the question "Leave the match?" stand over the match scene, and so do the settings screen and the key screen when the in-match menu has opened the settings screen (V-MENU.037); the match scene goes on drawing the views under them. The end screen (A-TELEM.008) and the crash notice (A-TELEM.013) stand over the screen that is shown when they are shown, until the person presses their button. Only the screen that stands in front handles input events. The scripts of the screens are scripts of the Godot project and reach a match only through the node `MatchBridge` (N-BRIDGE.007).
 
 Origin: GDD §19.6
 
@@ -430,7 +430,7 @@ Origin: GDD §19.6
 
 ### V-MENU.031
 
-Choosing "Back" on the setup screen in local mode first shows the main menu and then calls `end_match` of `MatchBridge`. The signals that the bridge emits during that call change no screen (V-MENU.032, V-MENU.040).
+Choosing "Back" on the setup screen in local mode first shows the main menu and then calls `end_match` of `MatchBridge`. The signals that the bridge emits during that call change no screen of this file (V-MENU.032, V-MENU.040).
 
 Origin: GDD §19.6
 
@@ -484,13 +484,13 @@ Question: Q-V7-001
 
 ### V-MENU.039
 
-Choosing "Leave" on the question "Leave the match?" first shows the main menu and then ends the match for the game: in a local match the script calls `end_match` of `MatchBridge`, and in a network match it ends the connection by the method that `N3-network-online-services.md` states. The signals that the bridge emits during that call change no screen.
+Choosing "Leave" on the question "Leave the match?" first shows the main menu and then ends the match for the game: in a local match the script calls `end_match` of `MatchBridge`, and in a network match it ends the connection by the method that `N3-network-online-services.md` states. The signals that the bridge emits during that call change no screen of this file; if A-TELEM.008 shows the end screen at one of them, the end screen stands over the main menu (V-MENU.001).
 
 Origin: GDD §19.6
 
 ### V-MENU.040
 
-When the bridge emits `match_removed` while the match scene is shown, every screen that stands over the match scene closes, the match scene keeps the last picture that it drew, and the end screen that `A6-statistics-crash-reports.md` states is shown over it. When the person leaves the end screen by its entry to the main menu, the script shows the main menu and then calls `end_match` of `MatchBridge`; in a network match it also ends the connection as V-MENU.039 states.
+When the bridge emits `match_removed` while the match scene is shown, every screen of this file that stands over the match scene closes, and the match scene keeps the last picture that it drew. If the latest view of the bridge holds an event `match_statistics`, A-TELEM.008 shows the end screen over the match scene, and when the person presses its button, the script shows the main menu and then calls `end_match` of `MatchBridge`. Otherwise the script shows the main menu at once and then calls `end_match`. In a network match the script also ends the connection as V-MENU.039 states, after the call of `end_match`.
 
 Origin: GDD §19.6
 Question: Q-N1-004
@@ -584,7 +584,7 @@ Question: Q-N1-002
 
 ### V-MENU.054
 
-Choosing "Back" on the setup screen in host mode first shows the main menu and then ends hosting: the script calls `end_match` of `MatchBridge` and ends the server on the network transport as `N3-network-online-services.md` states. The signals that the bridge emits during these calls change no screen.
+Choosing "Back" on the setup screen in host mode first shows the main menu and then ends hosting: the script calls `end_match` of `MatchBridge` and ends the server on the network transport as `N3-network-online-services.md` states. The signals that the bridge emits during these calls change no screen of this file.
 
 Origin: GDD §19.6
 
@@ -638,7 +638,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 **Probe views.** A probe view is a `MatchView` that the probe bridge emits with `view_received`. Its view entries hold one probe entry `paused`, which stands for the view entry by which `N2-player-views.md` shows that the match is paused; the case states 1 or 0, and a probe view of which the case states nothing holds 0. The tests in code of the cases 30 to 34 are written when `N2-player-views.md` exists.
 
-**The probe end screen.** Until `A6-statistics-crash-reports.md` states the end screen, a test build shows in its place a probe screen with the one entry "Main menu", its entry to the main menu.
+**The probe end screen.** In a test build the end screen of A-TELEM.008 is replaced by the probe end screen: a screen with one button, which is shown at the moments at which A-TELEM.008 shows the end screen and which "the person chooses" as an entry. A probe view holds an event `match_statistics` (N-BRIDGE.009) only where the case states it, and then with the `tick_rate` 1 and every list empty.
 
 **The test random source.** In a test build the `RandomNumberGenerator` of V-MENU.021 is replaced by a probe that records the lower and the upper limit of each draw and returns the numbers that the case states, in their order. Where the case states none, it returns 0.
 
@@ -1060,8 +1060,8 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 37: the end of a match
 
 - Rules: V-MENU.040
-- Start: the base local match; the person has pressed Escape
-- Action: the probe bridge emits `match_removed`; the person then chooses "Main menu" on the probe end screen
+- Start: the base local match, whose probe view holds an event `match_statistics`; the person has pressed Escape
+- Action: the probe bridge emits `match_removed`; the person then chooses the button of the probe end screen
 - Expected: shown_end_screen = 1; computed V7.py
 - Expected: shown_in_match_menu = 0; computed V7.py
 - Expected: shown_match_scene = 1; computed V7.py
@@ -1283,6 +1283,26 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: key_of_probe_b = 5; computed V7.py
 - Expected: shown_in_match_menu = 1; computed V7.py
 
+### Case 56: the end of a match without statistics
+
+- Rules: V-MENU.040
+- Start: the base local match, whose probe view holds no event `match_statistics`; the person has pressed Escape
+- Action: the probe bridge emits `match_removed`
+- Expected: shown_end_screen = 0; computed V7.py
+- Expected: shown_in_match_menu = 0; computed V7.py
+- Expected: shown_main_menu = 1; computed V7.py
+- Expected: end_match_calls = 1; computed V7.py
+
+### Case 57: leaving a match whose latest view holds the statistics
+
+- Rules: V-MENU.001, V-MENU.039
+- Start: the base local match, whose probe view holds an event `match_statistics`
+- Action: the person presses Escape and chooses "Leave the match" and "Leave"; during the call of `end_match` the probe bridge emits `match_removed`. Second action: the person chooses the button of the probe end screen
+- Expected: shown_end_screen_over_the_main_menu = 1; computed V7.py
+- Expected: end_match_calls = 1; computed V7.py
+- Expected: shown_main_menu_after_the_button = 1; computed V7.py
+- Expected: end_match_calls_after_the_button = 1; computed V7.py
+
 ## 10. Questions for the owner
 
 - Q-V7-001 (written for the recommended option)
@@ -1307,7 +1327,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 | The map number field replaces a text that is not a map number by the number it held before | V-MENU.020 | The field shows a valid map number at every moment; no match starts from the rejected text |
 | The map number is drawn by a random number generator of Godot that is seeded from the clock at the start of the game process | V-MENU.021 | The drawn number is shown before the match and is part of the setup; which generator draws it changes neither the chance of a number nor the map |
 | The dictionary of the setup values names its keys in the order of F-SETUP.001, and `parameter_changes` is an empty list | V-MENU.027 | Match setup reads the values by their names; a person cannot give a changed set in a match with a human player (F-PARAM.008) |
-| The script shows the main menu before it calls `end_match`, so that the signals of that call change no screen | V-MENU.031, V-MENU.039, V-MENU.040, V-MENU.054 | The call ends before the next picture is drawn; the person sees the main menu in both orders |
+| The script shows the main menu before it calls `end_match`, so that the signals of that call change no screen of this file | V-MENU.031, V-MENU.039, V-MENU.040, V-MENU.054 | The call ends before the next picture is drawn; the person sees the main menu in both orders |
 | The resume is sent when a view shows the match paused, at "Back to the match" or later, and not at a fixed moment | V-MENU.035, V-MENU.036 | A resume that reaches the server before the pause has started does nothing (F-SETUP.033); sent at a view that shows the pause, it ends the pause in every order of the messages, so the match runs again after "Back to the match", as the recommended option of Q-V7-005 states |
 | The settings file is `user://settings.cfg` in the form of a Godot `ConfigFile`, with one array of five values for each input action | V-MENU.048 | The person sees the keys on the key screen and not the file; the file holds the same key layout in every form |
 | A value of the settings file that is not valid is left out, and the input action keeps the key combination it has | V-MENU.049 | Only a file that a person or another program has changed by hand holds such a value; the key screen shows the key layout that results |

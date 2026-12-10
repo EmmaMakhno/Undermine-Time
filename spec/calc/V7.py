@@ -676,19 +676,78 @@ show(35, "shown_in_match_menu_after_back", 1)
 show(35, "send_command_calls", match.commands)
 show(35, "send_request_calls", match.requests)
 
-show(36, "shown_leave_question", 1)
-show(36, "shown_in_match_menu_after_stay", 1)
-show(36, "end_match_calls_after_stay", 0)
-show(36, "shown_main_menu", 1)
-show(36, "end_match_calls", 1)
-show(36, "shown_end_screen", 0)
+class Screens:
+    """The screens at the end of a match: V-MENU.001, V-MENU.038 to V-MENU.040, with A-TELEM.008."""
 
-show(37, "shown_end_screen", 1)
-show(37, "shown_in_match_menu", 0)
-show(37, "shown_match_scene", 1)
-show(37, "end_match_calls_before_the_choice", 0)
-show(37, "shown_main_menu", 1)
-show(37, "end_match_calls", 1)
+    def __init__(self, statistics):
+        self.stack = ["match scene"]  # the bottom screen first, the screen in front last
+        self.statistics = statistics  # the latest view holds an event `match_statistics`
+        self.end_match_calls = 0
+        self.removed = False
+
+    def front(self):
+        return self.stack[-1]
+
+    def shown(self, name):
+        return 1 if name in self.stack else 0
+
+    def press(self):  # V-MENU.033: the key of `menu_open` while nothing stands over the match scene
+        if self.stack == ["match scene"]:
+            self.stack.append("in-match menu")
+
+    def choose(self, entry):
+        if entry == "Leave the match" and self.front() == "in-match menu":  # V-MENU.038
+            self.stack[-1] = "question"
+        elif entry == "Stay" and self.front() == "question":  # V-MENU.038
+            self.stack[-1] = "in-match menu"
+        elif entry == "Leave" and self.front() == "question":  # V-MENU.039
+            self.stack = ["main menu"]
+            self.end_match()
+        elif entry == "button" and self.front() == "end screen":  # A-TELEM.008, V-MENU.040
+            self.stack.pop()
+            if self.stack == ["match scene"]:
+                self.stack = ["main menu"]
+                self.end_match()
+
+    def end_match(self):  # N-BRIDGE.008: the signal `match_removed` inside the call if a match exists
+        self.end_match_calls += 1
+        if not self.removed:
+            self.match_removed()
+
+    def match_removed(self):
+        self.removed = True
+        if self.stack[0] == "match scene":  # V-MENU.040
+            self.stack = ["match scene"]
+            if not self.statistics:
+                self.stack = ["main menu"]
+                self.end_match()
+        if self.statistics:  # A-TELEM.008, over the screen that is shown (V-MENU.001)
+            self.stack.append("end screen")
+
+
+screens = Screens(statistics=False)
+screens.press()
+screens.choose("Leave the match")
+show(36, "shown_leave_question", 1 if screens.front() == "question" else 0)
+screens.choose("Stay")
+show(36, "shown_in_match_menu_after_stay", 1 if screens.front() == "in-match menu" else 0)
+show(36, "end_match_calls_after_stay", screens.end_match_calls)
+screens.choose("Leave the match")
+screens.choose("Leave")
+show(36, "shown_main_menu", screens.shown("main menu"))
+show(36, "end_match_calls", screens.end_match_calls)
+show(36, "shown_end_screen", screens.shown("end screen"))
+
+screens = Screens(statistics=True)
+screens.press()
+screens.match_removed()
+show(37, "shown_end_screen", screens.shown("end screen"))
+show(37, "shown_in_match_menu", screens.shown("in-match menu"))
+show(37, "shown_match_scene", screens.shown("match scene"))
+show(37, "end_match_calls_before_the_choice", screens.end_match_calls)
+screens.choose("button")
+show(37, "shown_main_menu", screens.shown("main menu"))
+show(37, "end_match_calls", screens.end_match_calls)
 
 # ----------------------------------------------------------------------
 # Case 38 to case 48: settings, keys and the settings file
@@ -901,3 +960,23 @@ show(54, "shown_main_menu_after_leave", 1)
 show(55, "state_entries_of_this_file", 0)
 show(55, "key_of_probe_b", D)
 show(55, "shown_in_match_menu", 1)
+
+# Case 56: the end of a match without statistics
+screens = Screens(statistics=False)
+screens.press()
+screens.match_removed()
+show(56, "shown_end_screen", screens.shown("end screen"))
+show(56, "shown_in_match_menu", screens.shown("in-match menu"))
+show(56, "shown_main_menu", screens.shown("main menu"))
+show(56, "end_match_calls", screens.end_match_calls)
+
+# Case 57: leaving a match whose latest view holds the statistics
+screens = Screens(statistics=True)
+screens.press()
+screens.choose("Leave the match")
+screens.choose("Leave")
+show(57, "shown_end_screen_over_the_main_menu", 1 if screens.stack == ["main menu", "end screen"] else 0)
+show(57, "end_match_calls", screens.end_match_calls)
+screens.choose("button")
+show(57, "shown_main_menu_after_the_button", 1 if screens.stack == ["main menu"] else 0)
+show(57, "end_match_calls_after_the_button", screens.end_match_calls)
