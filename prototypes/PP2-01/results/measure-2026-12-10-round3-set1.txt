@@ -1,0 +1,162 @@
+map 128 x 128: reservoir 32 x 32 cells (3732 water cubes), tunnel cubes 944, shafts 4, springs 1, sluices 1, pile sites 3
+rule A side 128 run 1 | ticks 1200 | mean per tick 0.0023 ms | mean per tick in the first 10 s 0.0015 ms | largest update 0.043 ms | water moves 4880 | soil slides 2571 | volume conserved true
+rule A side 128 run 2 | ticks 1200 | mean per tick 0.0022 ms | mean per tick in the first 10 s 0.0014 ms | largest update 0.026 ms | water moves 4880 | soil slides 2571 | volume conserved true
+rule A side 128 run 3 | ticks 1200 | mean per tick 0.0023 ms | mean per tick in the first 10 s 0.0016 ms | largest update 0.027 ms | water moves 4880 | soil slides 2571 | volume conserved true
+rule A side 128 run 4 | ticks 1200 | mean per tick 0.0023 ms | mean per tick in the first 10 s 0.0015 ms | largest update 0.030 ms | water moves 4880 | soil slides 2571 | volume conserved true
+rule A side 128 run 5 | ticks 1200 | mean per tick 0.0023 ms | mean per tick in the first 10 s 0.0015 ms | largest update 0.034 ms | water moves 4880 | soil slides 2571 | volume conserved true
+rule A side 128 summary | mean per tick: mean 0.0023 ms, min 0.0022 ms, max 0.0023 ms | mean per tick in the first 10 s: mean 0.0015 ms, min 0.0014 ms, max 0.0016 ms | largest update: mean 0.032 ms, min 0.026 ms, max 0.043 ms | over 5 runs
+map 128 x 128: reservoir 32 x 32 cells (3732 water cubes), tunnel cubes 944, shafts 4, springs 1, sluices 1, pile sites 3
+rule B side 128 run 1 | ticks 1200 | mean per tick 0.1921 ms | mean per tick in the first 10 s 0.7468 ms | largest update 6.935 ms | water moves 14734 | soil slides 2571 | volume conserved true
+rule B side 128 run 2 | ticks 1200 | mean per tick 0.1632 ms | mean per tick in the first 10 s 0.6587 ms | largest update 5.431 ms | water moves 14734 | soil slides 2571 | volume conserved true
+rule B side 128 run 3 | ticks 1200 | mean per tick 0.1631 ms | mean per tick in the first 10 s 0.6334 ms | largest update 5.354 ms | water moves 14734 | soil slides 2571 | volume conserved true
+rule B side 128 run 4 | ticks 1200 | mean per tick 0.1855 ms | mean per tick in the first 10 s 0.7918 ms | largest update 6.916 ms | water moves 14734 | soil slides 2571 | volume conserved true
+rule B side 128 run 5 | ticks 1200 | mean per tick 0.1917 ms | mean per tick in the first 10 s 0.7254 ms | largest update 7.039 ms | water moves 14734 | soil slides 2571 | volume conserved true
+rule B side 128 summary | mean per tick: mean 0.1791 ms, min 0.1631 ms, max 0.1921 ms | mean per tick in the first 10 s: mean 0.7112 ms, min 0.6334 ms, max 0.7918 ms | largest update: mean 6.335 ms, min 5.354 ms, max 7.039 ms | over 5 runs
+map 128 x 128: reservoir 32 x 32 cells (3732 water cubes), tunnel cubes 944, shafts 4, springs 1, sluices 1, pile sites 3
+rule C side 128 run 1 | ticks 1200 | mean per tick 0.0239 ms | mean per tick in the first 10 s 0.0303 ms | largest update 0.363 ms | water moves 3946 | soil slides 2571 | volume conserved true
+rule C side 128 run 2 | ticks 1200 | mean per tick 0.0245 ms | mean per tick in the first 10 s 0.0298 ms | largest update 0.309 ms | water moves 3946 | soil slides 2571 | volume conserved true
+rule C side 128 run 3 | ticks 1200 | mean per tick 0.0252 ms | mean per tick in the first 10 s 0.0315 ms | largest update 0.355 ms | water moves 3946 | soil slides 2571 | volume conserved true
+rule C side 128 run 4 | ticks 1200 | mean per tick 0.0331 ms | mean per tick in the first 10 s 0.0361 ms | largest update 0.253 ms | water moves 3946 | soil slides 2571 | volume conserved true
+rule C side 128 run 5 | ticks 1200 | mean per tick 0.0321 ms | mean per tick in the first 10 s 0.0445 ms | largest update 0.246 ms | water moves 3946 | soil slides 2571 | volume conserved true
+rule C side 128 summary | mean per tick: mean 0.0278 ms, min 0.0239 ms, max 0.0331 ms | mean per tick in the first 10 s: mean 0.0345 ms, min 0.0298 ms, max 0.0445 ms | largest update: mean 0.305 ms, min 0.246 ms, max 0.363 ms | over 5 runs
+map 256 x 256: reservoir 64 x 64 cells (14628 water cubes), tunnel cubes 3904, shafts 16, springs 4, sluices 3, pile sites 15
+rule A side 256 run 1 | ticks 1200 | mean per tick 0.0050 ms | mean per tick in the first 10 s 0.0038 ms | largest update 0.054 ms | water moves 5315 | soil slides 12855 | volume conserved true
+rule A side 256 run 2 | ticks 1200 | mean per tick 0.0049 ms | mean per tick in the first 10 s 0.0034 ms | largest update 0.051 ms | water moves 5315 | soil slides 12855 | volume conserved true
+rule A side 256 run 3 | ticks 1200 | mean per tick 0.0053 ms | mean per tick in the first 10 s 0.0037 ms | largest update 0.149 ms | water moves 5315 | soil slides 12855 | volume conserved true
+rule A side 256 run 4 | ticks 1200 | mean per tick 0.0049 ms | mean per tick in the first 10 s 0.0035 ms | largest update 0.043 ms | water moves 5315 | soil slides 12855 | volume conserved true
+rule A side 256 run 5 | ticks 1200 | mean per tick 0.0050 ms | mean per tick in the first 10 s 0.0036 ms | largest update 0.104 ms | water moves 5315 | soil slides 12855 | volume conserved true
+rule A side 256 summary | mean per tick: mean 0.0050 ms, min 0.0049 ms, max 0.0053 ms | mean per tick in the first 10 s: mean 0.0036 ms, min 0.0034 ms, max 0.0038 ms | largest update: mean 0.080 ms, min 0.043 ms, max 0.149 ms | over 5 runs
+map 256 x 256: reservoir 64 x 64 cells (14628 water cubes), tunnel cubes 3904, shafts 16, springs 4, sluices 3, pile sites 15
+rule B side 256 run 1 | ticks 1200 | mean per tick 2.6545 ms | mean per tick in the first 10 s 4.6745 ms | largest update 38.026 ms | water moves 23967 | soil slides 12855 | volume conserved true
+rule B side 256 run 2 | ticks 1200 | mean per tick 2.5617 ms | mean per tick in the first 10 s 4.3024 ms | largest update 36.297 ms | water moves 23967 | soil slides 12855 | volume conserved true
+rule B side 256 run 3 | ticks 1200 | mean per tick 2.4964 ms | mean per tick in the first 10 s 4.3237 ms | largest update 34.757 ms | water moves 23967 | soil slides 12855 | volume conserved true
+rule B side 256 run 4 | ticks 1200 | mean per tick 2.5207 ms | mean per tick in the first 10 s 4.5415 ms | largest update 40.735 ms | water moves 23967 | soil slides 12855 | volume conserved true
+rule B side 256 run 5 | ticks 1200 | mean per tick 2.5730 ms | mean per tick in the first 10 s 4.3580 ms | largest update 43.793 ms | water moves 23967 | soil slides 12855 | volume conserved true
+rule B side 256 summary | mean per tick: mean 2.5613 ms, min 2.4964 ms, max 2.6545 ms | mean per tick in the first 10 s: mean 4.4400 ms, min 4.3024 ms, max 4.6745 ms | largest update: mean 38.722 ms, min 34.757 ms, max 43.793 ms | over 5 runs
+map 256 x 256: reservoir 64 x 64 cells (14628 water cubes), tunnel cubes 3904, shafts 16, springs 4, sluices 3, pile sites 15
+rule C side 256 run 1 | ticks 1200 | mean per tick 0.0755 ms | mean per tick in the first 10 s 0.1083 ms | largest update 1.356 ms | water moves 14282 | soil slides 12855 | volume conserved true
+rule C side 256 run 2 | ticks 1200 | mean per tick 0.0752 ms | mean per tick in the first 10 s 0.1062 ms | largest update 1.106 ms | water moves 14282 | soil slides 12855 | volume conserved true
+rule C side 256 run 3 | ticks 1200 | mean per tick 0.0743 ms | mean per tick in the first 10 s 0.1065 ms | largest update 1.133 ms | water moves 14282 | soil slides 12855 | volume conserved true
+rule C side 256 run 4 | ticks 1200 | mean per tick 0.0751 ms | mean per tick in the first 10 s 0.1053 ms | largest update 1.193 ms | water moves 14282 | soil slides 12855 | volume conserved true
+rule C side 256 run 5 | ticks 1200 | mean per tick 0.0775 ms | mean per tick in the first 10 s 0.1068 ms | largest update 1.137 ms | water moves 14282 | soil slides 12855 | volume conserved true
+rule C side 256 summary | mean per tick: mean 0.0755 ms, min 0.0743 ms, max 0.0775 ms | mean per tick in the first 10 s: mean 0.1066 ms, min 0.1053 ms, max 0.1083 ms | largest update: mean 1.185 ms, min 1.106 ms, max 1.356 ms | over 5 runs
+map 512 x 512: reservoir 128 x 128 cells (63108 water cubes), tunnel cubes 15872, shafts 64, springs 15, sluices 15, pile sites 60
+rule A side 512 run 1 | ticks 1200 | mean per tick 0.0306 ms | mean per tick in the first 10 s 0.0220 ms | largest update 0.261 ms | water moves 16358 | soil slides 51420 | volume conserved true
+rule A side 512 run 2 | ticks 1200 | mean per tick 0.0270 ms | mean per tick in the first 10 s 0.0128 ms | largest update 3.448 ms | water moves 16358 | soil slides 51420 | volume conserved true
+rule A side 512 run 3 | ticks 1200 | mean per tick 0.0177 ms | mean per tick in the first 10 s 0.0132 ms | largest update 0.164 ms | water moves 16358 | soil slides 51420 | volume conserved true
+rule A side 512 run 4 | ticks 1200 | mean per tick 0.0245 ms | mean per tick in the first 10 s 0.0143 ms | largest update 0.987 ms | water moves 16358 | soil slides 51420 | volume conserved true
+rule A side 512 run 5 | ticks 1200 | mean per tick 0.0184 ms | mean per tick in the first 10 s 0.0135 ms | largest update 0.197 ms | water moves 16358 | soil slides 51420 | volume conserved true
+rule A side 512 summary | mean per tick: mean 0.0236 ms, min 0.0177 ms, max 0.0306 ms | mean per tick in the first 10 s: mean 0.0152 ms, min 0.0128 ms, max 0.0220 ms | largest update: mean 1.011 ms, min 0.164 ms, max 3.448 ms | over 5 runs
+map 512 x 512: reservoir 128 x 128 cells (63108 water cubes), tunnel cubes 15872, shafts 64, springs 15, sluices 15, pile sites 60
+rule B side 512 run 1 | ticks 1200 | mean per tick 8.3355 ms | mean per tick in the first 10 s 7.8628 ms | largest update 76.845 ms | water moves 58284 | soil slides 51420 | volume conserved true
+rule B side 512 run 2 | ticks 1200 | mean per tick 8.1839 ms | mean per tick in the first 10 s 7.6919 ms | largest update 61.964 ms | water moves 58284 | soil slides 51420 | volume conserved true
+rule B side 512 run 3 | ticks 1200 | mean per tick 8.3044 ms | mean per tick in the first 10 s 8.0817 ms | largest update 91.497 ms | water moves 58284 | soil slides 51420 | volume conserved true
+rule B side 512 run 4 | ticks 1200 | mean per tick 8.1495 ms | mean per tick in the first 10 s 7.5997 ms | largest update 74.387 ms | water moves 58284 | soil slides 51420 | volume conserved true
+rule B side 512 run 5 | ticks 1200 | mean per tick 8.2083 ms | mean per tick in the first 10 s 7.7416 ms | largest update 71.035 ms | water moves 58284 | soil slides 51420 | volume conserved true
+rule B side 512 summary | mean per tick: mean 8.2363 ms, min 8.1495 ms, max 8.3355 ms | mean per tick in the first 10 s: mean 7.7955 ms, min 7.5997 ms, max 8.0817 ms | largest update: mean 75.146 ms, min 61.964 ms, max 91.497 ms | over 5 runs
+map 512 x 512: reservoir 128 x 128 cells (63108 water cubes), tunnel cubes 15872, shafts 64, springs 15, sluices 15, pile sites 60
+rule C side 512 run 1 | ticks 1200 | mean per tick 0.4911 ms | mean per tick in the first 10 s 0.5465 ms | largest update 5.735 ms | water moves 55313 | soil slides 51420 | volume conserved true
+rule C side 512 run 2 | ticks 1200 | mean per tick 0.5497 ms | mean per tick in the first 10 s 0.5268 ms | largest update 5.545 ms | water moves 55313 | soil slides 51420 | volume conserved true
+rule C side 512 run 3 | ticks 1200 | mean per tick 0.4525 ms | mean per tick in the first 10 s 0.4708 ms | largest update 9.690 ms | water moves 55313 | soil slides 51420 | volume conserved true
+rule C side 512 run 4 | ticks 1200 | mean per tick 0.4578 ms | mean per tick in the first 10 s 0.4999 ms | largest update 4.507 ms | water moves 55313 | soil slides 51420 | volume conserved true
+rule C side 512 run 5 | ticks 1200 | mean per tick 0.6065 ms | mean per tick in the first 10 s 0.5577 ms | largest update 4.983 ms | water moves 55313 | soil slides 51420 | volume conserved true
+rule C side 512 summary | mean per tick: mean 0.5115 ms, min 0.4525 ms, max 0.6065 ms | mean per tick in the first 10 s: mean 0.5204 ms, min 0.4708 ms, max 0.5577 ms | largest update: mean 6.092 ms, min 4.507 ms, max 9.690 ms | over 5 runs
+map 1024 x 1024: reservoir 256 x 256 cells (255468 water cubes), tunnel cubes 64000, shafts 256, springs 60, sluices 60, pile sites 240
+rule A side 1024 run 1 | ticks 1200 | mean per tick 0.0570 ms | mean per tick in the first 10 s 0.0673 ms | largest update 0.546 ms | water moves 55667 | soil slides 143340 | volume conserved true
+rule A side 1024 run 2 | ticks 1200 | mean per tick 0.0542 ms | mean per tick in the first 10 s 0.0507 ms | largest update 0.436 ms | water moves 55667 | soil slides 143340 | volume conserved true
+rule A side 1024 run 3 | ticks 1200 | mean per tick 0.0543 ms | mean per tick in the first 10 s 0.0509 ms | largest update 0.418 ms | water moves 55667 | soil slides 143340 | volume conserved true
+rule A side 1024 run 4 | ticks 1200 | mean per tick 0.0552 ms | mean per tick in the first 10 s 0.0497 ms | largest update 0.703 ms | water moves 55667 | soil slides 143340 | volume conserved true
+rule A side 1024 run 5 | ticks 1200 | mean per tick 0.0936 ms | mean per tick in the first 10 s 0.0904 ms | largest update 0.765 ms | water moves 55667 | soil slides 143340 | volume conserved true
+rule A side 1024 summary | mean per tick: mean 0.0629 ms, min 0.0542 ms, max 0.0936 ms | mean per tick in the first 10 s: mean 0.0618 ms, min 0.0497 ms, max 0.0904 ms | largest update: mean 0.574 ms, min 0.418 ms, max 0.765 ms | over 5 runs
+map 1024 x 1024: reservoir 256 x 256 cells (255468 water cubes), tunnel cubes 64000, shafts 256, springs 60, sluices 60, pile sites 240
+rule B side 1024 run 1 | ticks 1200 | mean per tick 19.5378 ms | mean per tick in the first 10 s 22.3155 ms | largest update 296.832 ms | water moves 148625 | soil slides 143340 | volume conserved true
+rule B side 1024 run 2 | ticks 1200 | mean per tick 19.3186 ms | mean per tick in the first 10 s 22.4099 ms | largest update 329.085 ms | water moves 148625 | soil slides 143340 | volume conserved true
+rule B side 1024 run 3 | ticks 1200 | mean per tick 19.5116 ms | mean per tick in the first 10 s 22.4787 ms | largest update 295.906 ms | water moves 148625 | soil slides 143340 | volume conserved true
+rule B side 1024 run 4 | ticks 1200 | mean per tick 19.1798 ms | mean per tick in the first 10 s 21.3563 ms | largest update 292.596 ms | water moves 148625 | soil slides 143340 | volume conserved true
+rule B side 1024 run 5 | ticks 1200 | mean per tick 19.3850 ms | mean per tick in the first 10 s 23.0189 ms | largest update 289.214 ms | water moves 148625 | soil slides 143340 | volume conserved true
+rule B side 1024 summary | mean per tick: mean 19.3866 ms, min 19.1798 ms, max 19.5378 ms | mean per tick in the first 10 s: mean 22.3158 ms, min 21.3563 ms, max 23.0189 ms | largest update: mean 300.727 ms, min 289.214 ms, max 329.085 ms | over 5 runs
+map 1024 x 1024: reservoir 256 x 256 cells (255468 water cubes), tunnel cubes 64000, shafts 256, springs 60, sluices 60, pile sites 240
+rule C side 1024 run 1 | ticks 1200 | mean per tick 2.2080 ms | mean per tick in the first 10 s 2.4953 ms | largest update 27.196 ms | water moves 214755 | soil slides 143340 | volume conserved true
+rule C side 1024 run 2 | ticks 1200 | mean per tick 1.7264 ms | mean per tick in the first 10 s 1.9823 ms | largest update 16.416 ms | water moves 214755 | soil slides 143340 | volume conserved true
+rule C side 1024 run 3 | ticks 1200 | mean per tick 1.9622 ms | mean per tick in the first 10 s 1.8556 ms | largest update 24.662 ms | water moves 214755 | soil slides 143340 | volume conserved true
+rule C side 1024 run 4 | ticks 1200 | mean per tick 2.0773 ms | mean per tick in the first 10 s 2.0870 ms | largest update 20.778 ms | water moves 214755 | soil slides 143340 | volume conserved true
+rule C side 1024 run 5 | ticks 1200 | mean per tick 2.0577 ms | mean per tick in the first 10 s 2.0552 ms | largest update 19.516 ms | water moves 214755 | soil slides 143340 | volume conserved true
+rule C side 1024 summary | mean per tick: mean 2.0063 ms, min 1.7264 ms, max 2.2080 ms | mean per tick in the first 10 s: mean 2.0951 ms, min 1.8556 ms, max 2.4953 ms | largest update: mean 21.714 ms, min 16.416 ms, max 27.196 ms | over 5 runs
+slides side 256 limit 500 run 1 | updates 23 | slides 10584 | columns checked 91728 | time 1.103 ms | 104.2 ns per slide | largest update 0.077 ms
+slides side 256 limit 500 run 2 | updates 23 | slides 10584 | columns checked 91728 | time 1.063 ms | 100.5 ns per slide | largest update 0.073 ms
+slides side 256 limit 500 run 3 | updates 23 | slides 10584 | columns checked 91728 | time 1.114 ms | 105.2 ns per slide | largest update 0.084 ms
+slides side 256 limit 500 run 4 | updates 23 | slides 10584 | columns checked 91728 | time 1.061 ms | 100.2 ns per slide | largest update 0.073 ms
+slides side 256 limit 500 run 5 | updates 23 | slides 10584 | columns checked 91728 | time 1.136 ms | 107.4 ns per slide | largest update 0.144 ms
+slides side 256 limit 500 run 6 | updates 23 | slides 10584 | columns checked 91728 | time 1.068 ms | 100.9 ns per slide | largest update 0.112 ms
+slides side 256 limit 500 run 7 | updates 23 | slides 10584 | columns checked 91728 | time 1.052 ms | 99.4 ns per slide | largest update 0.079 ms
+slides side 256 limit 500 run 8 | updates 23 | slides 10584 | columns checked 91728 | time 1.036 ms | 97.9 ns per slide | largest update 0.072 ms
+slides side 256 limit 500 run 9 | updates 23 | slides 10584 | columns checked 91728 | time 1.057 ms | 99.8 ns per slide | largest update 0.115 ms
+slides side 256 limit 500 run 10 | updates 23 | slides 10584 | columns checked 91728 | time 1.038 ms | 98.1 ns per slide | largest update 0.074 ms
+slides side 256 limit 500 summary | ns per slide: mean 101.4, min 97.9, max 107.4 | largest update: mean 0.090 ms, min 0.072 ms, max 0.144 ms | over 10 runs
+slides side 256 limit 5000 run 1 | updates 4 | slides 10584 | columns checked 91728 | time 1.121 ms | 105.9 ns per slide | largest update 0.548 ms
+slides side 256 limit 5000 run 2 | updates 4 | slides 10584 | columns checked 91728 | time 1.040 ms | 98.3 ns per slide | largest update 0.497 ms
+slides side 256 limit 5000 run 3 | updates 4 | slides 10584 | columns checked 91728 | time 1.068 ms | 100.9 ns per slide | largest update 0.494 ms
+slides side 256 limit 5000 run 4 | updates 4 | slides 10584 | columns checked 91728 | time 1.036 ms | 97.9 ns per slide | largest update 0.511 ms
+slides side 256 limit 5000 run 5 | updates 4 | slides 10584 | columns checked 91728 | time 1.020 ms | 96.3 ns per slide | largest update 0.505 ms
+slides side 256 limit 5000 run 6 | updates 4 | slides 10584 | columns checked 91728 | time 1.040 ms | 98.2 ns per slide | largest update 0.525 ms
+slides side 256 limit 5000 run 7 | updates 4 | slides 10584 | columns checked 91728 | time 1.038 ms | 98.1 ns per slide | largest update 0.497 ms
+slides side 256 limit 5000 run 8 | updates 4 | slides 10584 | columns checked 91728 | time 1.022 ms | 96.5 ns per slide | largest update 0.489 ms
+slides side 256 limit 5000 run 9 | updates 4 | slides 10584 | columns checked 91728 | time 1.093 ms | 103.3 ns per slide | largest update 0.577 ms
+slides side 256 limit 5000 run 10 | updates 4 | slides 10584 | columns checked 91728 | time 1.031 ms | 97.4 ns per slide | largest update 0.518 ms
+slides side 256 limit 5000 summary | ns per slide: mean 99.3, min 96.3, max 105.9 | largest update: mean 0.516 ms, min 0.489 ms, max 0.577 ms | over 10 runs
+slides side 256 limit 50000 run 1 | updates 2 | slides 10584 | columns checked 91728 | time 1.288 ms | 121.7 ns per slide | largest update 1.288 ms
+slides side 256 limit 50000 run 2 | updates 2 | slides 10584 | columns checked 91728 | time 1.072 ms | 101.3 ns per slide | largest update 1.072 ms
+slides side 256 limit 50000 run 3 | updates 2 | slides 10584 | columns checked 91728 | time 1.077 ms | 101.8 ns per slide | largest update 1.077 ms
+slides side 256 limit 50000 run 4 | updates 2 | slides 10584 | columns checked 91728 | time 1.114 ms | 105.2 ns per slide | largest update 1.113 ms
+slides side 256 limit 50000 run 5 | updates 2 | slides 10584 | columns checked 91728 | time 1.081 ms | 102.1 ns per slide | largest update 1.081 ms
+slides side 256 limit 50000 run 6 | updates 2 | slides 10584 | columns checked 91728 | time 1.089 ms | 102.9 ns per slide | largest update 1.089 ms
+slides side 256 limit 50000 run 7 | updates 2 | slides 10584 | columns checked 91728 | time 1.100 ms | 103.9 ns per slide | largest update 1.100 ms
+slides side 256 limit 50000 run 8 | updates 2 | slides 10584 | columns checked 91728 | time 1.076 ms | 101.7 ns per slide | largest update 1.076 ms
+slides side 256 limit 50000 run 9 | updates 2 | slides 10584 | columns checked 91728 | time 1.078 ms | 101.9 ns per slide | largest update 1.078 ms
+slides side 256 limit 50000 run 10 | updates 2 | slides 10584 | columns checked 91728 | time 1.072 ms | 101.2 ns per slide | largest update 1.071 ms
+slides side 256 limit 50000 summary | ns per slide: mean 104.4, min 101.2, max 121.7 | largest update: mean 1.105 ms, min 1.071 ms, max 1.288 ms | over 10 runs
+slides side 1024 limit 500 run 1 | updates 348 | slides 173400 | columns checked 1502800 | time 32.697 ms | 188.6 ns per slide | largest update 1.498 ms
+slides side 1024 limit 500 run 2 | updates 348 | slides 173400 | columns checked 1502800 | time 32.953 ms | 190.0 ns per slide | largest update 1.565 ms
+slides side 1024 limit 500 run 3 | updates 348 | slides 173400 | columns checked 1502800 | time 33.663 ms | 194.1 ns per slide | largest update 1.529 ms
+slides side 1024 limit 500 run 4 | updates 348 | slides 173400 | columns checked 1502800 | time 25.918 ms | 149.5 ns per slide | largest update 1.147 ms
+slides side 1024 limit 500 run 5 | updates 348 | slides 173400 | columns checked 1502800 | time 21.849 ms | 126.0 ns per slide | largest update 1.104 ms
+slides side 1024 limit 500 run 6 | updates 348 | slides 173400 | columns checked 1502800 | time 22.282 ms | 128.5 ns per slide | largest update 1.064 ms
+slides side 1024 limit 500 run 7 | updates 348 | slides 173400 | columns checked 1502800 | time 22.705 ms | 130.9 ns per slide | largest update 1.274 ms
+slides side 1024 limit 500 run 8 | updates 348 | slides 173400 | columns checked 1502800 | time 22.088 ms | 127.4 ns per slide | largest update 0.974 ms
+slides side 1024 limit 500 run 9 | updates 348 | slides 173400 | columns checked 1502800 | time 25.041 ms | 144.4 ns per slide | largest update 1.173 ms
+slides side 1024 limit 500 run 10 | updates 348 | slides 173400 | columns checked 1502800 | time 26.375 ms | 152.1 ns per slide | largest update 1.262 ms
+slides side 1024 limit 500 summary | ns per slide: mean 153.2, min 126.0, max 194.1 | largest update: mean 1.259 ms, min 0.974 ms, max 1.565 ms | over 10 runs
+slides side 1024 limit 5000 run 1 | updates 36 | slides 173400 | columns checked 1502800 | time 18.322 ms | 105.7 ns per slide | largest update 1.306 ms
+slides side 1024 limit 5000 run 2 | updates 36 | slides 173400 | columns checked 1502800 | time 18.926 ms | 109.1 ns per slide | largest update 1.381 ms
+slides side 1024 limit 5000 run 3 | updates 36 | slides 173400 | columns checked 1502800 | time 18.734 ms | 108.0 ns per slide | largest update 1.359 ms
+slides side 1024 limit 5000 run 4 | updates 36 | slides 173400 | columns checked 1502800 | time 18.729 ms | 108.0 ns per slide | largest update 1.391 ms
+slides side 1024 limit 5000 run 5 | updates 36 | slides 173400 | columns checked 1502800 | time 18.687 ms | 107.8 ns per slide | largest update 1.424 ms
+slides side 1024 limit 5000 run 6 | updates 36 | slides 173400 | columns checked 1502800 | time 19.044 ms | 109.8 ns per slide | largest update 1.331 ms
+slides side 1024 limit 5000 run 7 | updates 36 | slides 173400 | columns checked 1502800 | time 18.623 ms | 107.4 ns per slide | largest update 1.330 ms
+slides side 1024 limit 5000 run 8 | updates 36 | slides 173400 | columns checked 1502800 | time 18.578 ms | 107.1 ns per slide | largest update 1.297 ms
+slides side 1024 limit 5000 run 9 | updates 36 | slides 173400 | columns checked 1502800 | time 18.639 ms | 107.5 ns per slide | largest update 1.326 ms
+slides side 1024 limit 5000 run 10 | updates 36 | slides 173400 | columns checked 1502800 | time 18.997 ms | 109.6 ns per slide | largest update 1.410 ms
+slides side 1024 limit 5000 summary | ns per slide: mean 108.0, min 105.7, max 109.8 | largest update: mean 1.355 ms, min 1.297 ms, max 1.424 ms | over 10 runs
+slides side 1024 limit 50000 run 1 | updates 5 | slides 173400 | columns checked 1502800 | time 19.429 ms | 112.0 ns per slide | largest update 5.256 ms
+slides side 1024 limit 50000 run 2 | updates 5 | slides 173400 | columns checked 1502800 | time 19.520 ms | 112.6 ns per slide | largest update 5.347 ms
+slides side 1024 limit 50000 run 3 | updates 5 | slides 173400 | columns checked 1502800 | time 20.090 ms | 115.9 ns per slide | largest update 5.568 ms
+slides side 1024 limit 50000 run 4 | updates 5 | slides 173400 | columns checked 1502800 | time 19.331 ms | 111.5 ns per slide | largest update 5.046 ms
+slides side 1024 limit 50000 run 5 | updates 5 | slides 173400 | columns checked 1502800 | time 19.563 ms | 112.8 ns per slide | largest update 5.116 ms
+slides side 1024 limit 50000 run 6 | updates 5 | slides 173400 | columns checked 1502800 | time 19.560 ms | 112.8 ns per slide | largest update 5.200 ms
+slides side 1024 limit 50000 run 7 | updates 5 | slides 173400 | columns checked 1502800 | time 19.153 ms | 110.5 ns per slide | largest update 5.066 ms
+slides side 1024 limit 50000 run 8 | updates 5 | slides 173400 | columns checked 1502800 | time 19.323 ms | 111.4 ns per slide | largest update 4.965 ms
+slides side 1024 limit 50000 run 9 | updates 5 | slides 173400 | columns checked 1502800 | time 19.138 ms | 110.4 ns per slide | largest update 5.104 ms
+slides side 1024 limit 50000 run 10 | updates 5 | slides 173400 | columns checked 1502800 | time 19.113 ms | 110.2 ns per slide | largest update 5.041 ms
+slides side 1024 limit 50000 summary | ns per slide: mean 112.0, min 110.2, max 115.9 | largest update: mean 5.171 ms, min 4.965 ms, max 5.568 ms | over 10 runs
+rule A | dam break | FAIL | updates 21 | conserved true | at rest after update 1 | water 432 of 432; tunnel and shaft cubes dry: 73 of 73; bodies not level: 1
+rule A | U-shaped tunnel | FAIL | updates 34 | conserved true | at rest after update 14 | top water level left 2 right -5 (levels of §3.1); bodies not level: 1
+rule A | pond from a spring | FAIL | updates 1600 | conserved true | at rest after update 1500 | spring added 37 cubes (capacity 576); dry cubes at or below the spring level: 539; full cubes above it: 0; bodies not level: 1
+rule A | sluice opening | FAIL | updates 21 | conserved true | at rest after update 1 | largest difference to the orifice equation 1.50e-11 cubes per update; whole cubes moved equal the flow counted up in 21 updates without a blocked cube: true; first flow 3.592, last flow 3.592 cubes per update; final level difference 0; updates with a cube held back by §7.1 0, at level differences [], by an empty source column 0; flow at equal levels 0 cubes
+rule B | dam break | PASS | updates 160 | conserved true | at rest after update 140 | water 432 of 432; tunnel and shaft cubes dry: 0 of 73; bodies not level: 0
+rule B | U-shaped tunnel | PASS | updates 32 | conserved true | at rest after update 12 | top water level left -2 right -2 (levels of §3.1); bodies not level: 0
+rule B | pond from a spring | PASS | updates 1600 | conserved true | at rest after update 1500 | spring added 576 cubes (capacity 576); dry cubes at or below the spring level: 0; full cubes above it: 0; bodies not level: 0
+rule B | sluice opening | PASS | updates 278 | conserved true | at rest after update 258 | largest difference to the orifice equation 9.72e-11 cubes per update; whole cubes moved equal the flow counted up in 263 updates without a blocked cube: true; first flow 3.592, last flow 1.347 cubes per update; final level difference 0; updates with a cube held back by §7.1 15, at level differences [1], by an empty source column 0; flow at equal levels 0 cubes
+rule C | dam break | PASS | updates 77 | conserved true | at rest after update 57 | water 432 of 432; tunnel and shaft cubes dry: 0 of 73; bodies not level: 0
+rule C | U-shaped tunnel | PASS | updates 32 | conserved true | at rest after update 12 | top water level left -2 right -2 (levels of §3.1); bodies not level: 0
+rule C | pond from a spring | PASS | updates 1600 | conserved true | at rest after update 1500 | spring added 576 cubes (capacity 576); dry cubes at or below the spring level: 0; full cubes above it: 0; bodies not level: 0
+rule C | sluice opening | PASS | updates 163 | conserved true | at rest after update 143 | largest difference to the orifice equation 9.72e-11 cubes per update; whole cubes moved equal the flow counted up in 149 updates without a blocked cube: true; first flow 3.592, last flow 1.347 cubes per update; final level difference 0; updates with a cube held back by §7.1 14, at level differences [1], by an empty source column 0; flow at equal levels 0 cubes
