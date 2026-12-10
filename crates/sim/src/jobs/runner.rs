@@ -4,9 +4,10 @@
 //! The simulation has no threads of its own: it is written without the standard library, which
 //! is the part of Rust that starts threads (GDD §19.3). The embedding program, which embeds the
 //! library, implements [`JobRunner`] and runs the jobs of each parallel rule on the thread count
-//! that it chooses. N-SERVER.018 states the thread count of the server programs, and N-FFI.010
-//! the function `run_jobs` of the C interface through which a program that embeds the library
-//! through C runs them.
+//! that it chooses. N-SERVER.018 states the thread count of the server programs, and N-FFI.003
+//! and N-FFI.010 the function `run_jobs` of the caller table of the C interface, through which a
+//! program that embeds the library through C runs them: it calls a job function once for each
+//! job number, which is the place of the job in the list that [`JobRunner::run_jobs`] receives.
 
 /// One job of a parallel rule (F-JOBS.001), as the embedding program sees it: a piece of work
 /// that can be sent to another thread and run there. Its result stays in the job until the
