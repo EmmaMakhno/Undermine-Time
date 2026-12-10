@@ -40,6 +40,7 @@ Finish:
 ${TRAILER}
 - A refused tool call or denied permission is not retried: record a defect line at the end of STATUS.md's defects table and mention it in the summary.
 
+- Shell commands: run one plain command per call. The check that keeps a workflow agent inside its worktree refuses a call that joins a git command with other commands, writes files with an inline script, or loops; use the editing tool to write files and separate calls for each command.
 Return the structured result.`
 }
 

@@ -39,5 +39,7 @@ ${TRAILER}
 8. After the push, check the automated build of your commit with \`gh api "repos/EmmaMakhno/Undermine-Time/actions/runs?head_sha=<sha>"\` (poll up to 15 minutes); correct a failure your change caused.
 9. A refused tool call or denied permission is not retried: record a defect line at the end of STATUS.md's defects table, find another way inside the rules, and mention it in the summary.
 
+Shell commands: run one plain command per call. The check that keeps a workflow agent inside its worktree refuses a call that joins a git command with other commands, writes files with an inline script, or loops; use the editing tool to write files and separate calls for each command.
+
 Return the structured result.`, { label: code, phase: 'Build', isolation: 'worktree', schema: RESULT })
 return r
