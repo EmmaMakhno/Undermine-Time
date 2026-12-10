@@ -54,7 +54,19 @@ fn test_repository(name: &str, parameters: &str) -> PathBuf {
     for file in ["build.rs", "Cargo.toml"] {
         fs::copy(crate_directory().join(file), simulation.join(file)).unwrap();
     }
+    // The build script reads the tables "State" of the rule files (F-STATE.002, task PP1-09):
+    // the test repository holds the rule files of this repository.
     fs::create_dir_all(repository.join("spec")).unwrap();
+    for entry in fs::read_dir(repository_directory().join("spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_file() && path.extension().is_some_and(|extension| extension == "md") {
+            fs::copy(
+                &path,
+                repository.join("spec").join(path.file_name().unwrap()),
+            )
+            .unwrap();
+        }
+    }
     fs::write(repository.join("spec").join("params.toml"), parameters).unwrap();
     let root_manifest = fs::read_to_string(repository_directory().join("Cargo.toml")).unwrap();
     let package_table = root_manifest

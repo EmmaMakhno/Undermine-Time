@@ -66,12 +66,20 @@ fn test_repository() -> PathBuf {
     for file in ["build.rs", "Cargo.toml"] {
         fs::copy(crate_directory().join(file), simulation.join(file)).unwrap();
     }
+    // The build script reads the parameter file and the tables "State" of the rule files
+    // (F-STATE.002, task PP1-09): the test repository holds the files of `spec` of this
+    // repository, without its subdirectories.
     fs::create_dir_all(repository.join("spec")).unwrap();
-    fs::copy(
-        repository_directory().join("spec").join("params.toml"),
-        repository.join("spec").join("params.toml"),
-    )
-    .unwrap();
+    for entry in fs::read_dir(repository_directory().join("spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_file() {
+            fs::copy(
+                &path,
+                repository.join("spec").join(path.file_name().unwrap()),
+            )
+            .unwrap();
+        }
+    }
     let root_manifest = fs::read_to_string(repository_directory().join("Cargo.toml")).unwrap();
     let package_table = root_manifest
         .split("[workspace.package]")
