@@ -111,3 +111,107 @@ Command: `flock /home/user/measure.lock ./target/release/pp2-02-path quality 200
    Disposition: The comment of `CostTable::weighted` in `src/rules.rs` now says that the bound holds only for an estimate that never overestimates, that the flat-speed estimate overestimates on water (§7.3), and that `pp2-02-path quality` measures the real ratios.
 
 Differences: 9
+
+## Round 2
+
+The review agent of round 2 repeated every command of `docs/measurements/PP2-02.md` on 2026-12-10 on the same machine, at commit `4c3df71` of the prototype and the report. It read the goal part of `docs/tasks/PP2-02.md`, the report and the code in `prototypes/PP2-02/`. It did not read the Result section of the task file or the reasoning of an earlier agent.
+
+### How the commands were repeated
+
+- The report used `for i in 1 2 3 4 5; do sh measure.sh results/r$i; done`. The review ran the same loop in `prototypes/PP2-02/` with an output directory outside the repository: `for i in 1 2 3 4 5; do sh measure.sh <scratch>/results/r$i; done`. `measure.sh` runs `flock /home/user/measure.lock cargo build --release` and then each command of the report under `flock /home/user/measure.lock`. The 5 rounds took 19 min 44 s (`time`: real 19m44.481s), including the waits for the lock while another agent's runs held it. No file of `prototypes/PP2-02/results/` was changed.
+- `python3 summarize.py`, run in the scratch directory, printed the table "All rows" from the 5 new rounds.
+- Every field of every run line in the new CSV files that is not a timing (`ordered`, `arrived`, `superseded`, `stopped_short`, `trapped`, `open_at_end`, `not_arrived`, `not_arrived_pct`, `partial_routes`, `repath_terrain`, `repath_blocked`, `retarget`, `continuations`, `terrain_changes`, `searches`, `expanded`) was compared with the committed file of the same round (`results/r1/` to `results/r5/`). All are the same.
+- `flock /home/user/measure.lock cargo test --release` in `prototypes/PP2-02/`: 12 tests of the library and 12 tests of `tests/rules.rs` pass.
+- `lscpu`, `nproc`, `free -h`, `/etc/os-release`, `uname -r` and `rustc --version` were run for the machine description.
+
+Rule for a difference: a deterministic value (a count, a share of not-arrived orders, a route ratio) differs at all; a timing (mean of the 5 rounds) differs by more than 15% from the reported value; or a pass or fail against 0.75 ms changes, for the mean of the rounds or for a statement of the report about the rounds.
+
+### Machine
+
+| Item | Report | Review | Same or different |
+|---|---|---|---|
+| Processor | Intel(R) Xeon(R) Processor @ 2.30GHz; L2 8 MiB (4 instances), L3 504 MiB | same (`lscpu`) | same |
+| Cores | 4, 1 thread per core | `nproc`: 4; `lscpu`: 1 thread per core | same |
+| Memory | 15 GiB | `free -h`: total 15Gi | same |
+| Operating system | Ubuntu 24.04.5 LTS, Linux 6.18.44 x86_64 | Ubuntu 24.04.5 LTS, kernel 6.18.44-fc-v1478 | same |
+| Rust | rustc 1.97.0 (2d8144b78 2026-07-07) | same | same |
+
+### Values of the table "Values beside their thresholds"
+
+Each timing is the mean of 5 rounds, with the range of the rounds in brackets.
+
+| Value | Reported | Review | Same or different |
+|---|---|---|---|
+| Mean tick at 2,400 units, `shared`, weight 1.1 | 0.443 ms (0.435 to 0.453), pass in 5 of 5 rounds | 0.456 ms (0.424 to 0.494), pass in 5 of 5 rounds | same (+2.9%) |
+| Not arrived at 2,400 units, `shared`, weight 1.1 | 0.26% mean, 0.36% largest run | 0.26% mean, 0.36% largest run | same |
+| Units at which the mean tick exceeds 0.75 ms, `shared`, weight 1.1 | first exceeded at 4,200 (0.792 ms, 3 of 5 rounds above); 3,600: 0.662 ms (0 of 5); 4,800: 0.779 ms (5 of 5 above) | first exceeded at 4,200 (0.780 ms, 4 of 5 rounds above); 3,600: 0.674 ms (0 of 5); 4,800: 0.805 ms (4 of 5 above) | crossing 3,600 < N ≤ 4,200 same; 4,800 "5 of 5" different, difference 7 |
+| Mean tick at 2,400 units, `astar` admissible | 7.231 ms (7.053 to 7.425), fail | 7.357 ms (7.214 to 7.500), fail | same (+1.7%) |
+| Mean tick at 2,400 units, `astar` weight 1.0 | 2.444 ms (2.407 to 2.475), fail | 2.597 ms (2.536 to 2.658), fail | same (+6.3%) |
+| Units at which the mean tick exceeds 0.75 ms, `astar` weight 1.0 | first exceeded at 900 (0.877 ms, 5 of 5); 600: 0.503 ms (0 of 5) | first exceeded at 900 (0.887 ms, 5 of 5); 600: 0.517 ms (0 of 5) | same |
+| Mean tick at 2,400 units, `astar` weight 1.1 | 0.718 ms (0.685 to 0.739), pass in 5 of 5 rounds | 0.774 ms (0.725 to 0.813), fail; 4 of 5 rounds above 0.75 ms | different (+7.8%, pass changes to fail), difference 4 |
+| Mean tick at 2,400 units, `shared` weight 1.0 | 1.234 ms (1.198 to 1.289), fail | 1.274 ms (1.211 to 1.344), fail | same (+3.2%) |
+| Mean tick at 2,400 units, `field` weight 1.1; not arrived | 0.889 ms (0.834 to 0.956), fail; 0.60%, largest run 1.44% | 0.931 ms (0.859 to 1.070), fail; 0.60%, largest run 1.44% | same (+4.7%) |
+| Timing spread of seed 1 three times, `shared` weight 1.1 | 0.270 ms (0.262 to 0.284); single runs 0.256 to 0.285 | 0.304 ms (0.284 to 0.341); single runs 0.262 to 0.378 | mean same (+12.6%); other columns different, difference 5 |
+| `--reorder-s 30`: mean tick, not arrived | 0.260 ms (0.245 to 0.273), 0.54% | 0.262 ms (0.251 to 0.268), 0.54% | same (+0.8%) |
+| `--changes 0`: mean tick, not arrived | 0.396 ms (0.392 to 0.403), 0.21% | 0.420 ms (0.404 to 0.435), 0.21% | same (+6.1%) |
+
+### Table "All rows"
+
+Every deterministic column (runs per round, counted orders, not arrived mean and largest run, orders unreachable when given) is the same in all 20 rows. The table gives the mean of the 5 rounds of each timing column, reported / review.
+
+| File | Units | Mean tick (ms) | Fastest run (ms) | Slowest run (ms) | p99 tick (ms) | Largest tick (ms) | Search share (%) | Movement-only (ms) | Rounds over 0.75 ms | Same or different |
+|---|---|---|---|---|---|---|---|---|---|---|
+| astar-exact.csv | 2400 | 7.231 / 7.357 | 6.847 / 7.126 | 7.742 / 7.646 | 120.73 / 119.88 | 247.4 / 201.2 | 98.9 / 98.9 | 0.579 / 0.580 | 5 / 5 | different (largest tick −19%), difference 1 |
+| astar-w100-sweep.csv | 300 | 0.213 / 0.212 | 0.189 / 0.189 | 0.240 / 0.245 | 7.03 / 6.56 | 56.8 / 66.8 | 98.1 / 98.1 | 0.011 / 0.012 | 0 / 0 | different (largest tick +18%), difference 2 |
+| astar-w100-sweep.csv | 600 | 0.503 / 0.517 | 0.391 / 0.414 | 0.628 / 0.638 | 19.62 / 19.61 | 58.6 / 63.7 | 98.0 / 97.9 | 0.016 / 0.016 | 0 / 0 | same |
+| astar-w100-sweep.csv | 900 | 0.877 / 0.887 | 0.609 / 0.657 | 1.087 / 1.064 | 26.46 / 26.05 | 124.3 / 114.2 | 97.9 / 97.8 | 0.039 / 0.040 | 5 / 5 | same |
+| astar-w100-sweep.csv | 1200 | 1.215 / 1.252 | 1.052 / 1.115 | 1.391 / 1.447 | 34.06 / 34.81 | 187.7 / 193.3 | 98.0 / 97.9 | 0.045 / 0.047 | 5 / 5 | same |
+| astar-w100-sweep.csv | 1800 | 2.042 / 2.047 | 1.774 / 1.783 | 2.289 / 2.345 | 45.50 / 47.50 | 122.4 / 116.4 | 97.7 / 97.7 | 0.088 / 0.090 | 5 / 5 | same |
+| astar-w100.csv | 2400 | 2.444 / 2.597 | 1.877 / 2.012 | 3.011 / 3.187 | 68.67 / 71.78 | 123.5 / 142.3 | 97.6 / 97.2 | 0.087 / 0.090 | 5 / 5 | different (largest tick +15.2%), difference 3 |
+| astar-w110.csv | 2400 | 0.718 / 0.774 | 0.631 / 0.638 | 0.838 / 0.952 | 15.41 / 16.57 | 82.2 / 90.3 | 93.5 / 93.3 | 0.035 / 0.035 | 0 / 4 | different (pass changes to fail), difference 4 |
+| field-w110.csv | 2400 | 0.889 / 0.931 | 0.730 / 0.790 | 1.083 / 1.115 | 19.00 / 19.55 | 99.7 / 108.5 | 94.8 / 94.6 | 0.038 / 0.040 | 5 / 5 | same |
+| shared-w100.csv | 2400 | 1.234 / 1.274 | 1.042 / 1.042 | 1.484 / 1.508 | 29.01 / 29.31 | 130.9 / 143.2 | 95.4 / 95.2 | 0.080 / 0.081 | 5 / 5 | same |
+| shared-w110-changes0.csv | 2400 | 0.396 / 0.420 | 0.307 / 0.301 | 0.497 / 0.531 | 5.82 / 5.94 | 92.6 / 93.3 | 88.8 / 88.8 | 0.033 / 0.034 | 0 / 0 | same |
+| shared-w110-reorder30.csv | 2400 | 0.260 / 0.262 | 0.199 / 0.207 | 0.322 / 0.319 | 3.38 / 3.39 | 55.7 / 54.2 | 87.3 / 86.8 | 0.028 / 0.029 | 0 / 0 | same |
+| shared-w110-repeat-seed1.csv | 2400 | 0.270 / 0.304 | 0.264 / 0.277 | 0.278 / 0.333 | 3.16 / 3.86 | 22.0 / 34.5 | 86.3 / 85.7 | 0.026 / 0.027 | 0 / 0 | different (slowest run +20%, p99 +22%, largest tick +57%), difference 5 |
+| shared-w110-sweep.csv | 1200 | 0.208 / 0.212 | 0.136 / 0.153 | 0.276 / 0.279 | 4.14 / 4.13 | 80.5 / 76.5 | 91.1 / 90.8 | 0.013 / 0.014 | 0 / 0 | same |
+| shared-w110-sweep.csv | 1800 | 0.349 / 0.350 | 0.233 / 0.228 | 0.450 / 0.461 | 3.65 / 3.75 | 84.6 / 84.0 | 91.1 / 91.4 | 0.021 / 0.022 | 0 / 0 | same |
+| shared-w110-sweep.csv | 2400 | 0.443 / 0.456 | 0.275 / 0.281 | 0.579 / 0.651 | 7.09 / 8.34 | 83.6 / 85.5 | 89.9 / 90.0 | 0.031 / 0.031 | 0 / 0 | different (p99 +18%), difference 6 |
+| shared-w110-sweep.csv | 3000 | 0.593 / 0.586 | 0.441 / 0.453 | 0.760 / 0.738 | 7.94 / 7.72 | 106.4 / 105.6 | 89.2 / 89.7 | 0.057 / 0.059 | 0 / 0 | same |
+| shared-w110-sweep.csv | 3600 | 0.662 / 0.674 | 0.494 / 0.524 | 0.830 / 0.858 | 7.64 / 7.65 | 85.0 / 84.3 | 88.7 / 88.8 | 0.065 / 0.061 | 0 / 0 | same |
+| shared-w110-sweep.csv | 4200 | 0.792 / 0.780 | 0.695 / 0.652 | 0.892 / 0.951 | 8.89 / 8.04 | 102.6 / 106.2 | 87.7 / 88.2 | 0.088 / 0.088 | 3 / 4 | same (mean −1.5%, still above 0.75 ms; see note) |
+| shared-w110-sweep.csv | 4800 | 0.779 / 0.805 | 0.655 / 0.645 | 0.897 / 0.966 | 10.56 / 12.03 | 109.3 / 126.9 | 85.1 / 85.6 | 0.085 / 0.087 | 5 / 4 | different (largest tick +16%; 4 of 5 rounds above, not 5 of 5), difference 7 |
+| shared-w110-sweep.csv | 6000 | 1.190 / 1.219 | 0.936 / 1.011 | 1.360 / 1.471 | 20.97 / 19.80 | 104.0 / 137.8 | 85.9 / 86.0 | 0.140 / 0.138 | 5 / 5 | different (largest tick +33%), difference 8 |
+
+### Table "Route quality of the estimates"
+
+Command: `flock /home/user/measure.lock ./target/release/pp2-02-path quality 200` (inside `measure.sh`). The new `quality.csv` of each of the 5 rounds is byte for byte the same as the committed `results/r1/quality.csv`: weight 1.00: 1.0598 / 1.5158 / 4,014 / 59,921; weight 1.10: 1.0662 / 1.5169 / 654 / 59,044; weight 1.25: 1.0648 / 1.8229 / 388 / 59,664; weight 1.50: 1.0807 / 1.5999 / 337 / 67,565. Same.
+
+### Other checks
+
+- Integers only: the code that computes a rule (`src/rules.rs`, `src/fixed.rs`, `src/map.rs`, `src/graph.rs`, `src/path.rs`, `src/sim.rs`) uses `i64` raw values with 32 fraction bits and `i128` products. This agrees with F-FIX.002 of `spec/F1-numbers-time-jobs.md` and with `sim.number.bit_count` = 64 and `sim.fixed.fraction_bit_count` = 32 in `spec/params.toml`. Outside `main.rs`, `f64` appears only in `Fx::to_f64` (marked "for reports only"), in tests, and in one debug `eprintln!` of `sim.rs`. `std::time::Instant` is used only for timing. Pass.
+- Each reported number has a command: yes. `measure.sh` lists every command; `summarize.py` derives the tables. Pass.
+- Thresholds: 0.75 ms mean per tick and 1% of ordered units not arrived are the values of `RT-04` in `PLAN.md` Part 3 (line 451). Pass.
+- No number is an estimate: every number of the tables is in a file of `results/` and was reproduced by a run. Pass.
+- Machine of the automated build: marked "not measured", with the reason that this session may not change `.github/`. Pass.
+- Owner's PC: marked "waiting for the owner". The commands record the processor, its cores and the total memory (`PLAN.md` Part 0: "`PP2-02` records the processor and memory of both machines"), build with `cargo build --release` in `prototypes\PP2-02` (`rustup` reads `rust-toolchain.toml` of the repository root), and run `pp2-02-path.exe`, the name of the program of the package. `results\` exists in the repository. The `# units=` lines of the output mark each count `pass` or `FAIL`, as the report says. The commands would work. Pass.
+- Tests of the prototype: pass (24 tests, among them `gate_closes_in_3_s_and_opens_in_1_s`).
+- Rules against the GDD: unit height S(n) = 1 + ⌊n/3⌋, n_G, the passing table and the ducking speed v₀e^(−k) (table `EXP_NEG`) agree with §5.5. Gate closing time 60 ticks (3 s), opening time 20 ticks (1 s), and the pause of closing while a unit is in the opening (`occ_count` of the gate cell) agree with §5.5. Flat speed, uphill and downhill factors, a 2-level step as a cliff, one unit per cell and enemy blocking agree with §10.5. Pass.
+
+### Notes that are not differences
+
+- At 4,200 units the sweep's mean is above 0.75 ms in the report (0.792 ms) and in the review (0.780 ms), so the crossing count 3,600 < N ≤ 4,200 is reproduced. The number of rounds above the limit is 4 of 5 here and 3 of 5 in the report; the report already states that 4,200 lies at the limit within the spread of the rounds.
+- The report states that the largest single tick was 20.8 to 285.7 ms over all variants and rounds. The review's range is 22.7 to 238.8 ms, inside the reported range. The report also states that p99 and largest tick vary by up to 50% between rounds and are not thresholds of `RT-04`. Differences 1, 2, 3, 5, 6 and 8 are of this kind.
+
+### Differences
+
+1. Largest tick of `astar-exact.csv` (2,400 units). The report says 247.4 ms (rounds 185.8 to 285.7). The review found 201.2 ms (rounds 181.5 to 219.0), −19%. Command: `flock /home/user/measure.lock ./target/release/pp2-02-path --strategy astar --heuristic admissible --units 2400 --seeds 1,2,3`.
+2. Largest tick of `astar-w100-sweep.csv` at 300 units. The report says 56.8 ms (rounds 55.8 to 59.4). The review found 66.8 ms (rounds 57.0 to 79.0), +18%. Command: `flock /home/user/measure.lock ./target/release/pp2-02-path --strategy astar --h-weight 100 --units 300,600,900,1200,1800 --seeds 1,2,3,4,5`.
+3. Largest tick of `astar-w100.csv` (2,400 units). The report says 123.5 ms (rounds 112.9 to 135.9). The review found 142.3 ms (rounds 124.6 to 163.9), +15.2%. Command: `flock /home/user/measure.lock ./target/release/pp2-02-path --strategy astar --h-weight 100 --units 2400 --seeds 1,2,3,4,5`.
+4. Mean tick of one search per unit with weight 1.1 (`astar-w110.csv`, 2,400 units). The report says 0.718 ms (rounds 0.685 to 0.739), "pass (5 of 5 rounds), 4% below the limit", and 0 of 5 rounds over 0.75 ms. The review found 0.774 ms (rounds 0.725 to 0.813), 4 of 5 rounds over 0.75 ms: the mean fails the threshold of `RT-04`. The timing differs by +7.8% only, but its pass or fail changes. Both results place this variant at the limit; the report's verdict "pass" does not hold in a repetition. Command: `flock /home/user/measure.lock ./target/release/pp2-02-path --strategy astar --h-weight 110 --units 2400 --seeds 1,2,3,4,5`.
+5. Timing spread of seed 1 three times (`shared-w110-repeat-seed1.csv`). The report says mean 0.270 ms, slowest run 0.278 ms, p99 3.16 ms, largest tick 22.0 ms (rounds 20.8 to 22.6), single runs 0.256 to 0.285 ms. The review found mean 0.304 ms (+12.6%), slowest run 0.333 ms (+20%), p99 3.86 ms (+22%), largest tick 34.5 ms (rounds 22.7 to 68.1; +57%), single runs 0.262 to 0.378 ms. Command: `flock /home/user/measure.lock ./target/release/pp2-02-path --strategy shared --h-weight 110 --units 2400 --seeds 1,1,1`.
+6. p99 tick of the sweep at 2,400 units (`shared-w110-sweep.csv`). The report says 7.09 ms (rounds 6.67 to 7.47). The review found 8.34 ms (rounds 7.14 to 11.34), +18%. The mean tick of the row is the same (0.443 against 0.456 ms). Command: `flock /home/user/measure.lock ./target/release/pp2-02-path --strategy shared --h-weight 110 --units 1200,1800,2400,3000,3600,4200,4800,6000 --seeds 1,2,3,4,5`.
+7. Sweep at 4,800 units (`shared-w110-sweep.csv`). The report says "4,800 units exceed it in every round (0.779 ms)" and 5 of 5 rounds over 0.75 ms, and largest tick 109.3 ms (rounds 98.4 to 133.9). The review found 0.805 ms with 4 of 5 rounds over 0.75 ms (one round 0.743 ms, below the limit), and largest tick 126.9 ms (rounds 104.5 to 160.3), +16%. The mean of the rounds still fails, as in the report. Command: as in difference 6.
+8. Largest tick of the sweep at 6,000 units (`shared-w110-sweep.csv`). The report says 104.0 ms (rounds 94.4 to 116.1). The review found 137.8 ms (rounds 94.5 to 238.8), +33%. Command: as in difference 6.
+
+Differences: 8
