@@ -166,8 +166,11 @@ impl CostTable {
         c
     }
 
-    /// Scales the heuristic by w/100 (weighted A*: w > 100 expands fewer nodes and
-    /// finds routes at most w/100 times as long as the fastest).
+    /// Scales the heuristic by w/100 (weighted A*: w > 100 expands fewer nodes).
+    /// The bound "at most w/100 times as long as the fastest route" holds only for an
+    /// estimate that never overestimates. The scaled estimate here is the flat-speed
+    /// estimate, which overestimates on water (§7.3: water doubles the speed), so the
+    /// bound does not hold: `pp2-02-path quality` measures the real ratios.
     pub fn weighted(mut self, w: i64) -> CostTable {
         self.min_per_cell = self.min_per_cell.mul(Fx::ratio(w, 100));
         self.min_per_diag = self.min_per_diag.mul(Fx::ratio(w, 100));

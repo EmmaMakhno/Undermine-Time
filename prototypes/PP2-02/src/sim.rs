@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use crate::fixed::Fx;
 use crate::graph::{for_each_step, step_between, UnitSpec};
-use crate::map::{generate, Map, F_PROTECTED, F_SOLID, F_WATER, LEVEL_MAX, LEVEL_MIN, NONE};
+use crate::map::{generate, GateState, Map, GATE_CLOSE_TICKS, GATE_OPEN_TICKS, F_PROTECTED, F_SOLID, F_WATER, LEVEL_MAX, LEVEL_MIN, NONE};
 use crate::path::{Route, Searcher};
 use crate::rng::Rng;
 use crate::rules::CostTable;
@@ -894,21 +894,45 @@ impl World {
                 self.stats.terrain_changes += 1;
             }
         }
-        // Every 2 s one gate opens or closes. A gate never closes on a unit (§5.5).
+        // Every 2 s the owner orders one gate, in turn, to change: an open gate starts
+        // to close, a closed gate starts to open, a closing gate is opened again.
         if self.tick % 40 == 0 && !self.map.gates.is_empty() {
             let gi = (self.tick / 40) as usize % self.map.gates.len();
+            let g = &mut self.map.gates[gi];
+            g.state = match g.state {
+                GateState::Open => GateState::Closing(GATE_CLOSE_TICKS),
+                GateState::Closing(_) => GateState::Open,
+                GateState::Closed => GateState::Opening(GATE_OPEN_TICKS),
+                GateState::Opening(t) => GateState::Opening(t),
+            };
+        }
+        // Closing and opening time (§5.5). Closing pauses while a unit is in the
+        // opening, so a gate never closes on a unit.
+        for gi in 0..self.map.gates.len() {
             let gate = self.map.gates[gi];
             let c = gate.cell;
-            if gate.open {
-                if self.occ_count[c as usize] == 0 {
-                    self.map.gates[gi].open = false;
-                    self.map.set_clear(c, 0);
-                    self.stats.gate_toggles += 1;
+            match gate.state {
+                GateState::Closing(t) => {
+                    if self.occ_count[c as usize] == 0 {
+                        if t <= 1 {
+                            self.map.gates[gi].state = GateState::Closed;
+                            self.map.set_clear(c, 0);
+                            self.stats.gate_toggles += 1;
+                        } else {
+                            self.map.gates[gi].state = GateState::Closing(t - 1);
+                        }
+                    }
                 }
-            } else {
-                self.map.gates[gi].open = true;
-                self.map.set_clear(c, gate.height);
-                self.stats.gate_toggles += 1;
+                GateState::Opening(t) => {
+                    if t <= 1 {
+                        self.map.gates[gi].state = GateState::Open;
+                        self.map.set_clear(c, gate.height);
+                        self.stats.gate_toggles += 1;
+                    } else {
+                        self.map.gates[gi].state = GateState::Opening(t - 1);
+                    }
+                }
+                GateState::Open | GateState::Closed => {}
             }
         }
     }
