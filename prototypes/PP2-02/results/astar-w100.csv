@@ -1,0 +1,7 @@
+units,seed,strategy,mean_tick_ms,p99_tick_ms,max_tick_ms,search_share_pct,drain_mean_ms,ordered,arrived,superseded,stopped_short,trapped,open_at_end,not_arrived,not_arrived_pct,partial_routes,repath_terrain,repath_blocked,retarget,continuations,terrain_changes,searches,expanded
+2400,1,PerUnit,2.3184,49.7842,115.9617,97.7,0.0727,9331,3785,5524,22,12,0,22,0.58,0,292,38,2,5,6000,9668,13947776
+2400,2,PerUnit,2.3678,54.9055,90.7199,98.1,0.0926,9255,3890,5344,21,10,0,21,0.54,11,230,29,13,18,6000,9556,14614960
+2400,3,PerUnit,2.2579,42.6596,150.0874,97.2,0.0702,9349,3602,5735,12,2,0,12,0.33,8,296,24,9,20,6000,9701,13174286
+2400,4,PerUnit,2.1915,44.1626,97.5724,97.5,0.1105,9162,3811,5346,5,0,0,5,0.13,21,254,24,14,0,6000,9475,12971697
+2400,5,PerUnit,2.8290,59.6495,97.6061,98.0,0.1041,9288,3886,5382,20,8,0,20,0.51,8,283,36,3,1,6000,9619,16750530
+# units=2400 strategy=PerUnit mean_of_runs_ms=2.3929 min_ms=2.1915 max_ms=2.8290 limit_ms=0.75 FAIL

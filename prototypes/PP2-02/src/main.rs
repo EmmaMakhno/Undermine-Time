@@ -1,8 +1,71 @@
 //! Measurement program. Floating point appears only in the reporting code.
+use pp2_02_path::fixed::Fx;
+use pp2_02_path::graph::{step_between, UnitSpec};
+use pp2_02_path::map::generate;
+use pp2_02_path::path::Searcher;
+use pp2_02_path::rng::Rng;
+use pp2_02_path::rules::CostTable;
 use pp2_02_path::sim::{Config, Strategy, World};
+
+/// Compares routes of the weighted heuristic with the fastest routes (heuristic
+/// that never overestimates) on random pairs of ground cells of the map.
+fn quality(pairs: u32, weights: &[i64], seed: u64) {
+    let m = generate(512, 8, seed);
+    let exact = CostTable::admissible();
+    let mut s = Searcher::new(m.node_count());
+    let mut rng = Rng::new(seed ^ 77);
+    let u = UnitSpec { player: 0, soldiers: 1 };
+    let time = |nodes: &[u32]| -> Fx {
+        let ct = CostTable::new();
+        let mut t = Fx::ZERO;
+        for w in nodes.windows(2) {
+            t = t.add(step_between(&m, &ct, w[0], w[1], u).unwrap().cost);
+        }
+        t
+    };
+    println!("weight,pairs,mean_ratio,max_ratio,mean_expanded,mean_expanded_exact");
+    for &w in weights {
+        let ct = CostTable::new().weighted(w);
+        let (mut sum, mut max, mut n, mut ex_w, mut ex_e) = (0.0f64, 0.0f64, 0u32, 0u64, 0u64);
+        let mut tries = 0;
+        while n < pairs && tries < pairs * 20 {
+            tries += 1;
+            let a = rng.below(m.cells);
+            let b = rng.below(m.cells);
+            if !m.exists(a) || !m.exists(b) {
+                continue;
+            }
+            let e0 = s.expanded;
+            let r0 = s.astar(&m, &exact, a, b, u, &|_| false, 10_000_000);
+            let e1 = s.expanded;
+            if !r0.complete {
+                continue;
+            }
+            let r1 = s.astar(&m, &ct, a, b, u, &|_| false, 10_000_000);
+            let e2 = s.expanded;
+            let t0 = time(&r0.nodes).to_f64();
+            let t1 = time(&r1.nodes).to_f64();
+            if t0 <= 0.0 {
+                continue;
+            }
+            let ratio = t1 / t0;
+            sum += ratio;
+            max = max.max(ratio);
+            n += 1;
+            ex_e += e1 - e0;
+            ex_w += e2 - e1;
+        }
+        println!("{w},{n},{:.4},{:.4},{},{}", sum / n as f64, max, ex_w / n as u64, ex_e / n as u64);
+    }
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(|a| a.as_str()) == Some("quality") {
+        let pairs = args.get(2).map(|v| v.parse().unwrap()).unwrap_or(200);
+        quality(pairs, &[100, 110, 125, 150], 1);
+        return;
+    }
     let mut units: Vec<u32> = vec![2400];
     let mut seeds: Vec<u64> = vec![1, 2, 3];
     let mut strategy = Strategy::PerUnit;
