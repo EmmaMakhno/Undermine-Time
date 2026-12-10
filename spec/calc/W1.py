@@ -38,6 +38,8 @@ def show(case, name, value):
 
 BITS = int(param("sim.number.bit_count"))
 LARGEST = 2 ** (BITS - 1) - 1
+# F-FIX.002: the smallest unit of a fixed-point number.
+SMALLEST_UNIT = Fraction(1, 2 ** int(param("sim.fixed.fraction_bit_count")))
 
 
 def limit(value):
@@ -149,11 +151,17 @@ class Terrain:
     def cell(self, x, y):
         return self.cells[(x, y)]
 
+    def holds(self, x, y, z):
+        """W-TERRAIN.019: the cube of a cell of the map at one of the levels."""
+        return (x, y) in self.cells and self.lowest <= z <= self.highest
+
     def total(self, material):
         return sum(cell.count(material) for cell in self.cells.values())
 
     def give_record(self, x, y, z, stone, metal):
-        """W-TERRAIN.011"""
+        """W-TERRAIN.011; W-TERRAIN.019 for a cube that the terrain does not hold."""
+        if not self.holds(x, y, z):
+            return
         cell = self.cell(x, y)
         if cell.get(z) == OPEN:
             return
@@ -174,35 +182,48 @@ class Terrain:
                 cell.condition = ORDINARY
 
     def remove(self, x, y, z):
-        """W-TERRAIN.012"""
+        """W-TERRAIN.012; W-TERRAIN.019 for a cube that the terrain does not hold."""
+        if not self.holds(x, y, z):
+            return
         cell = self.cell(x, y)
         if cell.get(z) == OPEN:
             return
         before = {(x, y): cell.elevation()}
-        cell.set(z, OPEN)
+        # The entry of a rubble cube is removed before the material changes.
         cell.rubble.pop(z, None)
+        cell.set(z, OPEN)
         self.surface_change(before)
 
     def add_soil(self, x, y, z):
-        """W-TERRAIN.013"""
+        """W-TERRAIN.013; W-TERRAIN.019 for a cube that the terrain does not hold."""
+        if not self.holds(x, y, z):
+            return
         cell = self.cell(x, y)
         if cell.get(z) != OPEN:
             return
         before = {(x, y): cell.elevation()}
+        # An entry at the level of the open cube is removed first.
+        cell.rubble.pop(z, None)
         cell.set(z, SOIL)
         self.surface_change(before)
 
     def move(self, a, b):
-        """W-TERRAIN.014: a and b are (x, y, z)."""
+        """W-TERRAIN.014: a and b are (x, y, z); W-TERRAIN.019 for a cube that the terrain does not hold."""
+        if not self.holds(*a) or not self.holds(*b):
+            return
         source = self.cell(a[0], a[1])
         target = self.cell(b[0], b[1])
         if source.get(a[2]) == OPEN or target.get(b[2]) != OPEN:
             return
         before = {(a[0], a[1]): source.elevation(), (b[0], b[1]): target.elevation()}
-        target.set(b[2], source.get(a[2]))
-        source.set(a[2], OPEN)
+        # (a) An entry at the level of the open cube B is removed.
+        target.rubble.pop(b[2], None)
+        # (b) The record of a rubble cube A goes to B.
         if a[2] in source.rubble:
             target.rubble[b[2]] = source.rubble.pop(a[2])
+        # (c) The material of A goes to B, and A becomes open space.
+        target.set(b[2], source.get(a[2]))
+        source.set(a[2], OPEN)
         self.surface_change(before)
 
 
@@ -296,7 +317,7 @@ show(8, "timber_2_1", cell.timber)
 show(8, "condition_2_1", cell.condition)
 show(8, "elevation_2_1", cell.elevation())
 show(8, "soil_cubes", terrain.total(SOIL))
-show(8, "stone_cubes", terrain.total(STONE) + terrain.total(METAL_ORE) + terrain.total(TIME_CRYSTAL))
+show(8, "stone_cubes", terrain.total(STONE))
 
 # Case 9: materials of the cubes
 terrain = Terrain()
@@ -333,6 +354,9 @@ terrain.give_record(0, 0, 0, Fraction("12.25"), Fraction(0))
 terrain.give_record(1, 0, 0, Fraction(7), Fraction(2))
 terrain.give_record(2, 0, 3, Fraction(5), Fraction(5))
 terrain.give_record(0, 1, -2, Fraction(-6), Fraction(3))
+terrain.give_record(1, 0, 0, Fraction(-3), Fraction(1))
+terrain.give_record(1, 1, 0, 0 - SMALLEST_UNIT, SMALLEST_UNIT)
+terrain.give_record(2, 1, 0, SMALLEST_UNIT, 0 - SMALLEST_UNIT)
 show(11, "rubble_entries_0_0", len(terrain.cell(0, 0).rubble))
 show(11, "rubble_stone_0_0_at_0", terrain.cell(0, 0).rubble[0][0])
 show(11, "rubble_metal_0_0_at_0", terrain.cell(0, 0).rubble[0][1])
@@ -341,6 +365,10 @@ show(11, "rubble_metal_1_0_at_0", terrain.cell(1, 0).rubble[0][1])
 show(11, "rubble_entries_2_0", len(terrain.cell(2, 0).rubble))
 show(11, "rubble_stone_0_1_at_minus_2", terrain.cell(0, 1).rubble[-2][0])
 show(11, "rubble_metal_0_1_at_minus_2", terrain.cell(0, 1).rubble[-2][1])
+show(11, "rubble_stone_1_1_at_0", terrain.cell(1, 1).rubble[0][0])
+show(11, "rubble_metal_1_1_at_0", terrain.cell(1, 1).rubble[0][1])
+show(11, "rubble_stone_2_1_at_0", terrain.cell(2, 1).rubble[0][0])
+show(11, "rubble_metal_2_1_at_0", terrain.cell(2, 1).rubble[0][1])
 show(11, "material_0_0_at_0", terrain.cell(0, 0).get(0))
 show(11, "elevation_0_0", terrain.cell(0, 0).elevation())
 
@@ -478,11 +506,13 @@ show(19, "deposit_size_minus_1", deposit_size(-1, 10, Fraction("1.7")))
 show(19, "deposit_size_minus_2", deposit_size(-2, 10, Fraction("1.7")))
 show(19, "deposit_size_0_with_factor_0", deposit_size(0, 10, 0))
 show(19, "deposit_size_minus_1_with_factor_0", deposit_size(-1, 10, 0))
+show(19, "deposit_size_minus_1_with_amount_with_point", deposit_size(-1, Fraction("1.7"), 10))
 
 # Case 20: the largest deposit size
 show(20, "deposit_size_at_largest", deposit_size(-1, LARGEST, 1))
 show(20, "deposit_size_above_largest", deposit_size(-1, (LARGEST + 1) // 2, 2))
 show(20, "deposit_size_below_largest", deposit_size(-1, (LARGEST + 1) // 2 - 1, 2))
+show(20, "deposit_size_with_power_above_largest", deposit_size(-2, Fraction("0.25"), 4294967296))
 
 # Case 21: the deposit parameters below 0
 show(21, "build_failures_with_surface_amount_0", build_fails_for_deposits(0, 2))
@@ -493,3 +523,93 @@ show(21, "build_failures_with_depth_factor_minus_1", build_fails_for_deposits(10
 show(21, "build_failures_with_depth_factor_1", build_fails_for_deposits(10, 1))
 show(21, "started_with_surface_amount_minus_1", 1 - build_fails_for_deposits(-1, param("deposit.size.depth_factor")))
 show(21, "started_with_depth_factor_0", 1 - build_fails_for_deposits(param("deposit.size.surface_amount"), 0))
+
+# Case 22: the terrain elevation of a cell without a ground cube, with other limits of the levels
+terrain = Terrain(lowest="-3", highest="5")
+terrain.cell(0, 0).column(lambda z: OPEN)
+show(22, "elevation_0_0", terrain.cell(0, 0).elevation())
+show(22, "elevation_1_0", terrain.cell(1, 0).elevation())
+
+# Case 23: cubes that the terrain does not hold
+terrain = Terrain()
+terrain.remove(3, 0, 0)
+terrain.remove(0, 0, low - 1)
+terrain.add_soil(0, 0, high + 1)
+terrain.add_soil(0, 2, 1)
+terrain.give_record(0, 2, 0, Fraction(5), Fraction(5))
+terrain.give_record(1, 0, low - 1, Fraction(5), Fraction(5))
+terrain.move((1, 0, 0), (-1, 0, 1))
+terrain.move((2, 0, low - 1), (2, 0, 1))
+show(23, "soil_cubes", terrain.total(SOIL))
+show(23, "open_cubes", terrain.total(OPEN))
+show(23, "material_0_0_at_0", terrain.cell(0, 0).get(0))
+show(23, "material_0_0_at_1", terrain.cell(0, 0).get(1))
+show(23, f"material_0_0_at_{level_name(low)}", terrain.cell(0, 0).get(low))
+show(23, f"material_0_0_at_{level_name(high)}", terrain.cell(0, 0).get(high))
+show(23, "material_0_1_at_1", terrain.cell(0, 1).get(1))
+show(23, "material_1_0_at_0", terrain.cell(1, 0).get(0))
+show(23, "material_2_0_at_0", terrain.cell(2, 0).get(0))
+show(23, "material_2_0_at_1", terrain.cell(2, 0).get(1))
+show(23, f"material_2_0_at_{level_name(low)}", terrain.cell(2, 0).get(low))
+show(23, "rubble_entries_0_0", len(terrain.cell(0, 0).rubble))
+show(23, "rubble_entries_0_1", len(terrain.cell(0, 1).rubble))
+show(23, "rubble_entries_1_0", len(terrain.cell(1, 0).rubble))
+
+# Case 24: entries of terrain.rubble at the level of an open cube, and covered rubble cubes
+terrain = Terrain()
+terrain.cell(0, 0).rubble[0] = (Fraction(2), Fraction(7))
+terrain.cell(1, 0).rubble[0] = (Fraction(8), Fraction(2))
+terrain.cell(1, 1).rubble[0] = (Fraction(4), Fraction(4))
+terrain.cell(0, 0).rubble[1] = (Fraction(5), Fraction(1))
+terrain.cell(2, 0).rubble[1] = (Fraction(6), Fraction(0))
+terrain.cell(2, 1).rubble[1] = (Fraction(3), Fraction(3))
+terrain.add_soil(0, 0, 1)
+terrain.move((1, 0, 0), (2, 0, 1))
+terrain.move((0, 1, 0), (2, 1, 1))
+terrain.move((0, 1, -1), (1, 1, 1))
+show(24, "rubble_entries_0_0", len(terrain.cell(0, 0).rubble))
+show(24, "rubble_stone_0_0_at_0", terrain.cell(0, 0).rubble[0][0])
+show(24, "rubble_metal_0_0_at_0", terrain.cell(0, 0).rubble[0][1])
+show(24, "material_0_0_at_1", terrain.cell(0, 0).get(1))
+show(24, "rubble_entries_1_0", len(terrain.cell(1, 0).rubble))
+show(24, "rubble_entries_2_0", len(terrain.cell(2, 0).rubble))
+show(24, "rubble_stone_2_0_at_1", terrain.cell(2, 0).rubble[1][0])
+show(24, "rubble_metal_2_0_at_1", terrain.cell(2, 0).rubble[1][1])
+show(24, "rubble_entries_2_1", len(terrain.cell(2, 1).rubble))
+show(24, "material_2_1_at_1", terrain.cell(2, 1).get(1))
+show(24, "rubble_entries_1_1", len(terrain.cell(1, 1).rubble))
+show(24, "rubble_stone_1_1_at_0", terrain.cell(1, 1).rubble[0][0])
+show(24, "rubble_metal_1_1_at_0", terrain.cell(1, 1).rubble[0][1])
+show(24, "material_1_1_at_1", terrain.cell(1, 1).get(1))
+
+# Case 25: a move that changes the terrain elevation of one of its two cells
+terrain = Terrain()
+first = terrain.cell(0, 0)
+first.condition = MUD
+first.timber = Fraction(2)
+second = terrain.cell(1, 0)
+second.set(-3, OPEN)
+second.condition = FARMLAND
+second.timber = Fraction("1.5")
+third = terrain.cell(2, 0)
+third.condition = FARMLAND
+third.timber = Fraction(3)
+fourth = terrain.cell(2, 1)
+fourth.condition = MUD
+fourth.timber = Fraction(4)
+terrain.move((0, 0, 0), (1, 0, -3))
+terrain.move((2, 0, -5), (2, 1, 1))
+show(25, "elevation_0_0", first.elevation())
+show(25, "condition_0_0", first.condition)
+show(25, "timber_0_0", first.timber)
+show(25, "elevation_1_0", second.elevation())
+show(25, "condition_1_0", second.condition)
+show(25, "timber_1_0", second.timber)
+show(25, "material_1_0_at_minus_3", second.get(-3))
+show(25, "elevation_2_0", third.elevation())
+show(25, "condition_2_0", third.condition)
+show(25, "timber_2_0", third.timber)
+show(25, "material_2_0_at_minus_5", third.get(-5))
+show(25, "elevation_2_1", fourth.elevation())
+show(25, "condition_2_1", fourth.condition)
+show(25, "timber_2_1", fourth.timber)
