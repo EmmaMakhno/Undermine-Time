@@ -166,6 +166,14 @@ impl CostTable {
         c
     }
 
+    /// Scales the heuristic by w/100 (weighted A*: w > 100 expands fewer nodes and
+    /// finds routes at most w/100 times as long as the fastest).
+    pub fn weighted(mut self, w: i64) -> CostTable {
+        self.min_per_cell = self.min_per_cell.mul(Fx::ratio(w, 100));
+        self.min_per_diag = self.min_per_diag.mul(Fx::ratio(w, 100));
+        self
+    }
+
     #[inline]
     pub fn step(&self, diag: bool, surf: Surface, dz: i32, duck: u8) -> Fx {
         self.t[diag as usize][surf as usize][(dz + 1) as usize][duck as usize]

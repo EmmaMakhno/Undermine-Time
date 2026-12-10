@@ -69,9 +69,22 @@ pub struct Gate {
     pub open: bool,
 }
 
+/// The ground data of one cell in one word, so that a step reads one load:
+/// level, clearance and flags.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CellRec {
+    pub z: i8,
+    pub clear: u8,
+    pub flags: u8,
+}
+
 pub struct Map {
     pub side: u32,
+    /// log2(side) when side is a power of two.
+    pub shift: Option<u32>,
     pub cells: u32,
+    /// Copy of ground_z, ground_clear and flags; `set_z` and `set_clear` keep it equal.
+    pub rec: Vec<CellRec>,
     pub ground_z: Vec<i8>,
     /// Clearance of the ground floor: SKY, a gate height, or 0 for a closed gate.
     pub ground_clear: Vec<u8>,
@@ -81,6 +94,9 @@ pub struct Map {
     /// Special edges sorted by `from`.
     pub specials: Vec<Special>,
     pub ladders: Vec<Ladder>,
+    /// Units whose current route climbs each ladder and that have not climbed it
+    /// yet. The route search adds their crossing time to the ladder's cost.
+    pub ladder_planned: Vec<u32>,
     pub gates: Vec<Gate>,
     /// Centre cell of each player's base.
     pub bases: Vec<(i32, i32)>,
@@ -102,7 +118,18 @@ impl Map {
     }
     #[inline]
     pub fn xy(&self, c: u32) -> (i32, i32) {
-        ((c % self.side) as i32, (c / self.side) as i32)
+        match self.shift {
+            Some(sh) => ((c & (self.side - 1)) as i32, (c >> sh) as i32),
+            None => ((c % self.side) as i32, (c / self.side) as i32),
+        }
+    }
+    pub fn set_z(&mut self, c: u32, z: i8) {
+        self.ground_z[c as usize] = z;
+        self.rec[c as usize].z = z;
+    }
+    pub fn set_clear(&mut self, c: u32, g: u8) {
+        self.ground_clear[c as usize] = g;
+        self.rec[c as usize].clear = g;
     }
     #[inline]
     pub fn cell(&self, x: i32, y: i32) -> Option<u32> {
@@ -148,7 +175,7 @@ impl Map {
     /// Nodes of cell c: its ground floor (if any) and its extra floors.
     #[inline]
     pub fn floors(&self, c: u32) -> (bool, std::ops::Range<u32>) {
-        let f = self.flags[c as usize];
+        let f = self.rec[c as usize].flags;
         let g = f & F_SOLID == 0;
         if f & F_EXTRA == 0 {
             return (g, 0..0);
@@ -302,15 +329,21 @@ impl Builder {
                 self.flags[c] |= F_EXTRA;
             }
         }
+        let rec = (0..cells as usize)
+            .map(|c| CellRec { z: self.ground_z[c], clear: self.ground_clear[c], flags: self.flags[c] })
+            .collect();
         let mut map = Map {
             side: self.side,
+            shift: if self.side.is_power_of_two() { Some(self.side.trailing_zeros()) } else { None },
             cells,
+            rec,
             ground_z: self.ground_z,
             ground_clear: self.ground_clear,
             flags: self.flags,
             ext_start,
             extras,
             specials: Vec::new(),
+            ladder_planned: vec![0; self.ladders.len()],
             ladders: self.ladders,
             gates: self.gates,
             bases: self.bases,
@@ -332,6 +365,7 @@ impl Builder {
         for s in &specials {
             let c = map.cell_of(s.from) as usize;
             map.flags[c] |= F_SPECIAL;
+            map.rec[c].flags |= F_SPECIAL;
         }
         map.specials = specials;
         map
@@ -526,7 +560,7 @@ mod tests {
         assert_eq!(m.gates.len(), 16);
         assert_eq!(m.ladders.len(), 8);
         let kinds = |k: Kind| m.extras.iter().filter(|e| e.kind == k).count();
-        assert!(kinds(Kind::WallTop) > 8 * 150);
+        assert_eq!(kinds(Kind::WallTop), 8 * 146); // 160 wall cells, 12 under towers, 2 gates
         assert_eq!(kinds(Kind::Tower), 8 * 16);
         assert!(kinds(Kind::Tunnel) >= 8 * 17);
         assert!(m.flags.iter().any(|f| f & F_WATER != 0));

@@ -44,6 +44,8 @@ pub struct Config {
     pub admissible: bool,
     /// Largest number of nodes one search expands.
     pub max_expand: u32,
+    /// Heuristic weight in percent (100: plain A*).
+    pub h_weight: i64,
 }
 
 impl Config {
@@ -62,6 +64,7 @@ impl Config {
             block_ticks: 20,
             admissible: false,
             max_expand: 20_000,
+            h_weight: 100,
         }
     }
 }
@@ -90,6 +93,8 @@ pub struct Unit {
     pub goal: u32,
     /// Searches made from the end of a route that a search limit cut short.
     pub continuations: u8,
+    /// Ladders that the remaining route climbs, not yet climbed.
+    pub ladders_planned: Vec<u16>,
 }
 
 /// Searches from the end of a cut route, at most, before the unit stops.
@@ -108,6 +113,8 @@ pub struct Stats {
     pub arrived: u64,
     /// Counted orders whose unit stopped because no route reached the goal any more.
     pub stopped_short: u64,
+    /// Of these: units that the terrain holds on a node with no free node in reach.
+    pub trapped: u64,
     pub superseded: u64,
     pub partial_routes: u64,
     pub repath_terrain: u64,
@@ -135,6 +142,8 @@ pub struct World {
     stand: Vec<u32>,
     duck_lock: Vec<u32>,
     ladder_user: Vec<u32>,
+    /// Units waiting at the foot or top of each ladder, first come first served (§5.6).
+    ladder_queue: Vec<std::collections::VecDeque<u32>>,
     by_player: Vec<Vec<u32>>,
     rr: Vec<usize>,
     order_every: u32,
@@ -158,13 +167,14 @@ impl World {
     pub fn with_map(map: Map, cfg: Config) -> World {
         let n = map.node_count() as usize;
         let mut w = World {
-            ct: if cfg.admissible { CostTable::admissible() } else { CostTable::new() },
+            ct: if cfg.admissible { CostTable::admissible() } else { CostTable::new() }.weighted(cfg.h_weight),
             units: Vec::new(),
             occ_player: vec![255; n],
             occ_count: vec![0; n],
             stand: vec![NONE; n],
             duck_lock: vec![NONE; n],
             ladder_user: vec![NONE; map.ladders.len()],
+            ladder_queue: vec![std::collections::VecDeque::new(); map.ladders.len()],
             by_player: vec![Vec::new(); cfg.players as usize],
             rr: vec![0; cfg.players as usize],
             order_every: 1,
@@ -219,6 +229,7 @@ impl World {
                     short: false,
                     goal: c,
                     continuations: 0,
+                    ladders_planned: Vec::new(),
                 });
                 self.occupy(c, p as u8);
                 self.stand[c as usize] = id;
@@ -264,12 +275,43 @@ impl World {
             self.step();
         }
         self.orders_on = false;
-        for _ in 0..self.cfg.drain_ticks {
-            self.step();
-        }
-        // Orders still open at the end did not arrive.
         self.stats.expanded = self.search.expanded;
         self.stats.searches = self.search.searches;
+        let watch: Option<usize> = std::env::var("PP2_02_WATCH").ok().map(|v| v.parse().unwrap());
+        for _ in 0..self.cfg.drain_ticks {
+            self.step();
+            if let Some(w) = watch {
+                if self.tick % 100 == 0 {
+                    let u = &self.units[w];
+                    let nx = u.path.get(u.pi + 1).copied().unwrap_or(NONE);
+                    let st = if nx != NONE { step_between(&self.map, &self.ct, u.node, nx, u.spec) } else { None };
+                    let holder = st.and_then(|s| s.ladder).map(|l| self.ladder_user[l as usize]);
+                    let hs = holder.map(|h| if h == NONE { String::new() } else { let v = &self.units[h as usize]; format!("holder {} at {:?} stepping {} order {} pi {} len {}", h, self.map.xy(self.map.cell_of(v.node)), v.stepping, v.order, v.pi, v.path.len()) });
+                    eprintln!("{:?} next {:?} kind {:?}", hs, if nx != NONE { Some(self.map.xy(self.map.cell_of(nx))) } else { None }, if nx != NONE { Some(self.map.kind(nx)) } else { None });
+                    eprintln!("t{} node {:?} z{} pi {} len {} t_left {:.2} stepping {} goal {:?}", self.tick, self.map.xy(self.map.cell_of(u.node)), self.map.z(u.node), u.pi, u.path.len(), u.t_left.to_f64(), u.stepping, self.map.xy(self.map.cell_of(u.goal)));
+                }
+            }
+        }
+    }
+
+    /// Describes each unit whose counted order is still open (for diagnosis).
+    pub fn open_report(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for (id, u) in self.units.iter().enumerate() {
+            if !(u.order && u.counted) {
+                continue;
+            }
+            let next = u.path.get(u.pi + 1).copied().unwrap_or(NONE);
+            let enemy = next != NONE && self.enemy_at(next, u.spec.player);
+            let stand_goal = self.stand[u.goal as usize];
+            out.push(format!(
+                "unit {id} p{} n{} node {} {:?} goal {} {:?} pi {} len {} stepping {} retry {} blocked {} short {} cont {} next_enemy {} goal_stand {}",
+                u.spec.player, u.spec.soldiers, u.node, self.map.xy(self.map.cell_of(u.node)), u.goal,
+                self.map.xy(self.map.cell_of(u.goal)), u.pi, u.path.len(), u.stepping, u.retry, u.blocked, u.short,
+                u.continuations, enemy, stand_goal
+            ));
+        }
+        out
     }
 
     /// Orders given during the warm-up are not counted; units ordered then
@@ -487,15 +529,16 @@ impl World {
             let n = u.node;
             self.stand[n as usize] = NONE;
         }
-        let u = &mut self.units[id as usize];
-        if u.stepping {
+        let u = &self.units[id as usize];
+        let nodes = if u.stepping {
             let mut p = vec![u.node];
             p.extend(r.nodes);
-            u.path = p;
+            p
         } else {
-            u.path = r.nodes;
-        }
-        u.pi = 0;
+            r.nodes
+        };
+        self.set_path(id, nodes);
+        let u = &mut self.units[id as usize];
         u.order = true;
         u.blocked = 0;
         u.retry = 0;
@@ -589,6 +632,12 @@ impl World {
             let u = &mut self.units[id as usize];
             u.blocked += 1;
             if u.blocked >= self.cfg.block_ticks {
+                if is_final {
+                    // An enemy stands on the goal: take the nearest free node.
+                    self.units[id as usize].blocked = 0;
+                    self.retarget(id, a);
+                    return false;
+                }
                 if self.measuring && self.orders_on {
                     self.stats.repath_blocked += 1;
                 }
@@ -602,12 +651,22 @@ impl World {
             return false;
         }
         if let Some(l) = step.ladder {
-            // One unit on a ladder at a time (§5.6).
-            let user = self.ladder_user[l as usize];
-            if user != NONE && user != id {
+            // One unit on a ladder at a time (§5.6); units queue in arrival order.
+            let li = l as usize;
+            if !self.ladder_queue[li].contains(&id) {
+                self.ladder_queue[li].push_back(id);
+            }
+            // Drop queue entries of units that no longer wait for this ladder.
+            while let Some(&f) = self.ladder_queue[li].front() {
+                if f == id || self.waits_for_ladder(f, l) {
+                    break;
+                }
+                self.ladder_queue[li].pop_front();
+            }
+            let user = self.ladder_user[li];
+            if (user != NONE && user != id) || self.ladder_queue[li].front() != Some(&id) {
                 return false;
             }
-            self.ladder_user[l as usize] = id;
         }
         if step.duck {
             // A ducking unit holds the opening; units behind it wait (§5.5).
@@ -615,6 +674,13 @@ impl World {
             if lk != NONE && lk != id {
                 return false;
             }
+        }
+        // Every check passed: take the ladder and the opening, then step.
+        if let Some(l) = step.ladder {
+            self.ladder_user[l as usize] = id;
+            self.ladder_queue[l as usize].pop_front();
+        }
+        if step.duck {
             self.duck_lock[b as usize] = id;
         }
         self.occupy(b, spec.player);
@@ -625,6 +691,40 @@ impl World {
         u.ladder = step.ladder;
         u.ducking = step.duck;
         true
+    }
+
+    /// Sets the unit's route from its node (index 0) and keeps the count of
+    /// planned ladder climbs equal to the routes.
+    fn set_path(&mut self, id: u32, nodes: Vec<u32>) {
+        let old = std::mem::take(&mut self.units[id as usize].ladders_planned);
+        for l in old {
+            self.map.ladder_planned[l as usize] -= 1;
+        }
+        let mut planned = Vec::new();
+        for w in nodes.windows(2) {
+            if let Some(sp) = self.map.special_between(w[0], w[1]) {
+                if let crate::map::SpecialKind::Ladder { id: l, up: true } = sp.kind {
+                    planned.push(l);
+                    self.map.ladder_planned[l as usize] += 1;
+                }
+            }
+        }
+        let u = &mut self.units[id as usize];
+        u.ladders_planned = planned;
+        u.path = nodes;
+        u.pi = 0;
+    }
+
+    /// Whether unit f stands before ladder l and its next step climbs it.
+    fn waits_for_ladder(&self, f: u32, l: u16) -> bool {
+        let u = &self.units[f as usize];
+        if !u.order || u.stepping || u.pi + 1 >= u.path.len() {
+            return false;
+        }
+        match self.map.special_between(u.node, u.path[u.pi + 1]) {
+            Some(s) => matches!(s.kind, crate::map::SpecialKind::Ladder { id, .. } if id == l),
+            None => false,
+        }
     }
 
     fn finish_step(&mut self, id: u32) {
@@ -640,6 +740,11 @@ impl World {
         if let Some(l) = ladder {
             if self.ladder_user[l as usize] == id {
                 self.ladder_user[l as usize] = NONE;
+            }
+            let lp = &mut self.units[id as usize].ladders_planned;
+            if let Some(k) = lp.iter().position(|&x| x == l) {
+                lp.remove(k);
+                self.map.ladder_planned[l as usize] -= 1;
             }
         }
         if ducked && self.duck_lock[b as usize] == id {
@@ -673,8 +778,7 @@ impl World {
             let short = u.short || n != u.goal;
             u.order = false;
             u.counted = false;
-            u.path.clear();
-            u.pi = 0;
+            self.set_path(id, Vec::new());
             if was {
                 if short {
                     self.stats.stopped_short += 1;
@@ -695,11 +799,22 @@ impl World {
         }
         let spec = self.units[id as usize].spec;
         let free = self.free_nodes_near(from, 1, spec)[0];
+        if self.stand[free as usize] != NONE {
+            // No free node can be reached: the terrain holds the unit (for
+            // example in a pit with cliffs on every side). The order ends.
+            let u = &mut self.units[id as usize];
+            if u.order && u.counted {
+                self.stats.stopped_short += 1;
+                self.stats.trapped += 1;
+            }
+            u.order = false;
+            u.counted = false;
+            self.set_path(id, Vec::new());
+            return;
+        }
         let r = self.timed_astar(from, free, spec, false);
-        let u = &mut self.units[id as usize];
-        u.goal = if r.complete { free } else { *r.nodes.last().unwrap() };
-        u.path = r.nodes;
-        u.pi = 0;
+        self.units[id as usize].goal = if r.complete { free } else { *r.nodes.last().unwrap() };
+        self.set_path(id, r.nodes);
     }
 
     fn timed_astar(&mut self, a: u32, goal: u32, spec: UnitSpec, avoid_enemies: bool) -> Route {
@@ -724,15 +839,23 @@ impl World {
         if !route.complete && !route.capped && !avoid_enemies {
             u.short = true;
         }
+        if route.capped && route.nodes.len() <= 1 && !avoid_enemies {
+            // The search reached its limit without coming nearer to the goal.
+            u.short = true;
+        }
+        if route.nodes.len() <= 1 && avoid_enemies && self.stand[goal as usize] != NONE {
+            // Units stand on the goal and around it: take the nearest free node.
+            self.retarget(id, goal);
+            return;
+        }
+        let u = &mut self.units[id as usize];
         if route.nodes.len() <= 1 && a != goal && !(u.short && !avoid_enemies) {
             // No step possible now: try again in 2 s.
             u.retry = 40;
-            u.path = vec![a];
-            u.pi = 0;
+            self.set_path(id, vec![a]);
             return;
         }
-        u.path = route.nodes;
-        u.pi = 0;
+        self.set_path(id, route.nodes);
     }
 
     /// Terrain changes (`RT-04`: 100 per second) and gate toggles.
@@ -757,12 +880,12 @@ impl World {
             if f & (F_PROTECTED | F_SOLID | F_WATER) != 0 {
                 continue;
             }
-            let z = &mut self.map.ground_z[c as usize];
+            let z = self.map.ground_z[c as usize];
             let up = self.rng.below(2) == 0;
-            if up && *z < LEVEL_MAX {
-                *z += 1;
-            } else if !up && *z > LEVEL_MIN {
-                *z -= 1;
+            if up && z < LEVEL_MAX {
+                self.map.set_z(c, z + 1);
+            } else if !up && z > LEVEL_MIN {
+                self.map.set_z(c, z - 1);
             } else {
                 continue;
             }
@@ -779,12 +902,12 @@ impl World {
             if gate.open {
                 if self.occ_count[c as usize] == 0 {
                     self.map.gates[gi].open = false;
-                    self.map.ground_clear[c as usize] = 0;
+                    self.map.set_clear(c, 0);
                     self.stats.gate_toggles += 1;
                 }
             } else {
                 self.map.gates[gi].open = true;
-                self.map.ground_clear[c as usize] = gate.height;
+                self.map.set_clear(c, gate.height);
                 self.stats.gate_toggles += 1;
             }
         }

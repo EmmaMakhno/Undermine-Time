@@ -49,10 +49,11 @@ pub struct NodeInfo {
 #[inline]
 pub fn info(m: &Map, n: u32) -> Option<NodeInfo> {
     if n < m.cells {
-        if m.flags[n as usize] & crate::map::F_SOLID != 0 {
+        let r = m.rec[n as usize];
+        if r.flags & crate::map::F_SOLID != 0 {
             return None;
         }
-        Some(NodeInfo { z: m.ground_z[n as usize] as i32, clear: m.ground_clear[n as usize], kind: Kind::Ground })
+        Some(NodeInfo { z: r.z as i32, clear: r.clear, kind: Kind::Ground })
     } else {
         let e = &m.extras[(n - m.cells) as usize];
         Some(NodeInfo { z: e.z as i32, clear: e.clear, kind: e.kind })
@@ -71,7 +72,8 @@ pub fn plain_step(m: &Map, ct: &CostTable, a: u32, b: u32, u: UnitSpec, diag: bo
 #[inline]
 pub fn plain_step_from(m: &Map, ct: &CostTable, ia: NodeInfo, b: u32, u: UnitSpec, diag: bool) -> Option<(Fx, bool)> {
     let (ib, surf) = if b < m.cells {
-        let f = m.flags[b as usize];
+        let r = m.rec[b as usize];
+        let f = r.flags;
         if f & crate::map::F_SOLID != 0 {
             return None;
         }
@@ -82,7 +84,7 @@ pub fn plain_step_from(m: &Map, ct: &CostTable, ia: NodeInfo, b: u32, u: UnitSpe
         } else {
             Surface::Land
         };
-        (NodeInfo { z: m.ground_z[b as usize] as i32, clear: m.ground_clear[b as usize], kind: Kind::Ground }, surf)
+        (NodeInfo { z: r.z as i32, clear: r.clear, kind: Kind::Ground }, surf)
     } else {
         let e = &m.extras[(b - m.cells) as usize];
         (NodeInfo { z: e.z as i32, clear: e.clear, kind: e.kind }, Surface::Land)
@@ -116,13 +118,23 @@ fn cell_open_from(m: &Map, ct: &CostTable, a: u32, c: u32, u: UnitSpec) -> bool 
 
 /// The cost of a special edge for unit u, or None if u may not use it.
 #[inline]
-pub fn special_cost(m: &Map, ct: &CostTable, kind: SpecialKind, levels: i32, u: UnitSpec) -> Option<Fx> {
+/// `search` adds the expected waiting time at a ladder; the movement itself
+/// uses the climbing time alone.
+pub fn special_cost(m: &Map, ct: &CostTable, kind: SpecialKind, levels: i32, u: UnitSpec, search: bool) -> Option<Fx> {
     match kind {
         SpecialKind::Ladder { id, up } => {
             if u.soldiers > m.ladders[id as usize].max_soldiers || levels <= 0 {
                 return None;
             }
-            Some(ct.ladder(levels, up))
+            let own = ct.ladder(levels, up);
+            if up && search {
+                // Units queue at the foot (§5.6): each unit already planned to
+                // climb adds one crossing, up and down, to the expected time.
+                let cross = ct.ladder(levels, true).add(ct.ladder(levels, false));
+                Some(own.add(cross.mul_int(m.ladder_planned[id as usize] as i64)))
+            } else {
+                Some(own)
+            }
         }
         SpecialKind::Tower { owner } => {
             if owner != u.player {
@@ -175,7 +187,7 @@ pub fn for_each_step(m: &Map, ct: &CostTable, a: u32, u: UnitSpec, mut f: impl F
         }
     }
     for s in m.specials_from(a) {
-        if let Some(cost) = special_cost(m, ct, s.kind, s.levels, u) {
+        if let Some(cost) = special_cost(m, ct, s.kind, s.levels, u, true) {
             let ladder = match s.kind {
                 SpecialKind::Ladder { id, .. } => Some(id),
                 _ => None,
@@ -190,7 +202,7 @@ pub fn step_between(m: &Map, ct: &CostTable, a: u32, b: u32, u: UnitSpec) -> Opt
     let mut out = None;
     // Special edges first: a ladder or tower step between the two nodes.
     if let Some(s) = m.special_between(a, b) {
-        if let Some(cost) = special_cost(m, ct, s.kind, s.levels, u) {
+        if let Some(cost) = special_cost(m, ct, s.kind, s.levels, u, false) {
             let ladder = match s.kind {
                 SpecialKind::Ladder { id, .. } => Some(id),
                 _ => None,
@@ -240,7 +252,7 @@ pub fn for_each_pred(m: &Map, ct: &CostTable, b: u32, u: UnitSpec, mut f: impl F
     // Special edges come in pairs; the reverse of b -> a is a -> b.
     for s in m.specials_from(b) {
         if let Some(r) = m.special_between(s.to, b) {
-            if let Some(cost) = special_cost(m, ct, r.kind, r.levels, u) {
+            if let Some(cost) = special_cost(m, ct, r.kind, r.levels, u, true) {
                 f(s.to, cost);
             }
         }
