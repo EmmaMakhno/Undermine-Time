@@ -7,3 +7,7 @@ publish = false
 
 [dependencies]
 toml = "0.8"
+
+# Own workspace root: without it, cargo run from a git worktree under .claude/worktrees/
+# searches upward, finds the Cargo.toml of the main checkout and stops (defect line of PP1-21d).
+[workspace]

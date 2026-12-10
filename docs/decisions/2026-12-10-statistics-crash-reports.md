@@ -1,0 +1,30 @@
+# Match statistics and crash reports stay as files on the player's computer, 2026-12-10
+
+Task `PP4-02a` took these defaults for `spec/A6-statistics-crash-reports.md`. The GDD states nothing about match statistics, an end screen or crash reports (`PLAN.md` Part 4, row of `PP4-02`: "not in the GDD"). The sources are the gaps `GW-10`, `GO-06`, `GO-08` and `GR-05` of `PLAN.md` Part 1.2, the tasks `PP5-44`, `AL4-08` and `BE4-02` of Part 3, and the third column of the table of Part 6.1. Every rule of the file names this file as its origin.
+
+`CLAUDE.md` ("What the owner is asked") and `PLAN.md` Part 0, decision 9, give this session the rule for points about money, hosting and tools: take the option that costs nothing and record it here. The points of this file that a player sees in the game are questions in `spec/questions.md` (`Q-A6-001`, `Q-A6-002`), and the rules are written for their recommended options.
+
+## 1. No service receives statistics or crash reports
+
+The game sends no statistics and no crash report over a network. Both stay as files on the computer of the player, and a player who wants to give them to the developer sends the files by hand.
+
+- **Why.** A crash service costs money or needs an account of the owner. Gap `GO-06` names Sentry, whose official libraries exist for Godot and for Rust [S13 of `PLAN.md`]; whether its free plan covers this game was not checked (unverified). A service of the project's own would need a server that runs all the time (`GO-01`). Files cost nothing.
+- **Consent.** Nothing leaves the computer without an act of the player, so the game asks no consent before it writes a file. Gap `GR-05` says that statistics and crash reports are personal data; the privacy notice of that gap states what the files hold. Whether a file that stays on the player's computer needs consent under the law of a country was not checked (unverified); the task of `GR-05` checks it.
+- **Later.** A task that wants a service (`BE4-02`) asks first whether it costs nothing, and records the player's consent as `GO-06` requires.
+
+## 2. What is counted, and where
+
+The numbers of `PP5-44` and of Part 6.1 that one rule of the simulation can count for one player are counted in the library `crates/sim`, as state values of the system `A-TELEM` in the reversible state. A rewind then sets them back as it sets back the world, and a replayed tick counts again what it recomputes (§15.6). Six numbers are counted for each player: the cubes that the player's workers excavated; the structures that collapsed by undermining and that the file of structural support counts for the player; and, in worker ticks, the time that the player's workers waited to excavate, the time they carried dug soil, the time they stood idle while a job was open, and the time of all workers of the player.
+
+- **Who reports.** `A-TELEM` depends on `N-SERVER` and `N-BRIDGE` only (`PLAN.md` Part 1.1), and a rule that a later system adds to an earlier one is recorded on the later system. The rule files that state the counted things therefore state the reports: `X1-digging-tunnels.md` (cubes excavated, waiting to excavate), `W6-structural-support.md` (collapses by undermining), `X2-spoil-underground-buildings.md` (carrying dug soil) and `U3-workers-unit-behaviour.md` (idle workers, all workers). Each of them reports the event `statistic_counted` to `A-TELEM` in a step before `step_control`, or in `step_control` before the rules of `A-TELEM`, lists its heading with the content that rule `A-TELEM.002` states, and adds nothing else to `A-TELEM`.
+- **The end of a match.** `S5-zone-victory.md` reports the event `statistics_requested` to `A-TELEM` in the tick in which a rule of that file ends the match. `A-TELEM` then reports the statistics of all players to the views of that tick.
+- **What is not counted here.** The numbers of Part 6.1 that a rewind must not undo belong to the ledger: rewinds requested, crystals spent and seconds of the allowance used. `T1-crystals-rewind.md` states them and how they reach the end of a match. How the match ended belongs to `S5-zone-victory.md`. The numbers that need a person or a second program (pile-site warnings ignored, alerts that received no order within a time, how each defended wall was crossed, orders that correct a worker's choice, the delay between two homes) are left to the playtest protocol and to the files that state those things.
+- **Where the numbers are written.** A script of the Godot project writes one statistics file into the user data folder of Godot each time a match of the bridge is removed. The files of `PP6-02` and `PP6-03` are these files. `PP5-44` names `crates/server/stats` as its place; the counting is in `crates/sim` and the writing in the Godot project, because the server program keeps no value beyond those that `N-SERVER.022` lists.
+
+## 3. Crash reports
+
+A crash report is a short text file that the program writes when Rust code panics, in the game process and in the headless server program. It holds the protocol version of the build, the name of the operating system, the name of the thread, the place of the panic in the source text and the panic message.
+
+- **No command log.** Gap `GO-06` and task `BE4-02` name the command log of the match as a possible part of a report. A report of this file holds none: the commands are the value `command.stored` of `F1-numbers-time-jobs.md` and the form of a match recording belongs to `A3-saving-recordings-spectators.md`, and `A-TELEM` depends on neither (`PLAN.md` Part 1.1). A later change that adds the command log changes that dependency first.
+- **Crashes of Godot itself** are outside this file: a crash of the engine runs no Rust code of the game, and no part of the game writes a report for it.
+- **The panic hook.** Rust calls the panic hook when a thread panics, before the program ends; the builds of this game end the program at a panic (`Cargo.toml`, `panic = "abort"`). The sentence of the Rust documentation of `std::panic::set_hook` that states the order was not read in this session (unverified).

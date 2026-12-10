@@ -1,4 +1,7 @@
 [toolchain]
 channel = "1.97.0"
 components = ["rustfmt", "clippy"]
+# The build without the standard library builds `crates/sim` and `crates/protocol` for a
+# 64-bit ARM processor with no operating system (A-CI.021, GDD §19.7). Task PP1-06.
+targets = ["aarch64-unknown-none"]
 profile = "minimal"
