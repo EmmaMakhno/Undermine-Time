@@ -183,7 +183,6 @@ fn run_match(threads: usize) -> Vec<(TickWorld, i64, u64, usize)> {
     let mut states = Vec::new();
     for _ in 0..100 {
         tick_loop.compute_tick(&schedule, &mut world);
-        tick_loop.receive_waiting();
         // The thread count, and the record of the jobs that wrote the values, which the runner
         // of the library does not mark, are not part of the state.
         let mut state = world.clone();

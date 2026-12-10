@@ -51,6 +51,7 @@ impl RandomState {
 
     /// The state that match setup sets from the seed of the match, a whole number that is not
     /// below 0 (F-SETUP.012); `None` for a seed below 0.
+    /// Rule: F-SETUP.012
     pub const fn of_seed(seed: Whole) -> Option<RandomState> {
         if seed.get() < 0 {
             None
