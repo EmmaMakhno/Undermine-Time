@@ -215,6 +215,14 @@ fn a_library_outside_the_repository_that_the_simulation_depends_on_is_read() {
         simulation.join("build.rs"),
     )
     .unwrap();
+    // The library reads the parameter file of its repository when it is built (task PP1-07,
+    // `src/num/parameters.rs`).
+    fs::create_dir_all(repository.join("spec")).unwrap();
+    fs::copy(
+        repository_directory().join("spec").join("params.toml"),
+        repository.join("spec").join("params.toml"),
+    )
+    .unwrap();
     let manifest = fs::read_to_string(crate_directory().join("Cargo.toml")).unwrap();
     fs::write(
         simulation.join("Cargo.toml"),
