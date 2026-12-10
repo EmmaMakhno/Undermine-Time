@@ -119,12 +119,12 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 | `PP3-01a` | write `W1-terrain.md` | done (status "draft", 18 rules, 21 test cases, 4 questions `Q-W1-001` to `Q-W1-004` written for the recommended option; `spec/W1-terrain.md` version 1: rules W-TERRAIN.001 to W-TERRAIN.018, 170 expected numbers of which `spec/calc/W1.py` computes 166, 80 coverage rows for §3.1, §3.2, §3.4, §6.2 and §8.5, 7 state values, no command and no event; 8 new entries of `spec/glossary.md`, no new parameter; task files `PP3-01b` and `PP3-01d` written; `tools/spec-index` accepts the directory `spec`; 27 tests of `tools/spec-index` fail because of a test fixture, not of the file; 5 lines under "Defects outside tasks"; check R follows as `PP3-01b`) | this commit | 1 |
-| `PP3-01b` | review `W1-terrain.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-01b, 2026-12-10 18:34 UTC) | | |
+| `PP3-01b` | review `W1-terrain.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-01b, 2026-12-10 22:41 UTC) | | |
 | `PP3-01c` | read `W1-terrain.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-01d` | correct `W1-terrain.md` | open | | |
 | `PP3-01e` | closing review of `W1-terrain.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-02a` | write `U1-units.md` | done (status "draft", 18 rules, 26 test cases, 0 questions) | this commit | 1 |
-| `PP3-02b` | review `U1-units.md` against the GDD | open | | |
+| `PP3-02b` | review `U1-units.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-02b, 2026-12-10 22:41 UTC) | | |
 | `PP3-02c` | read `U1-units.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-02d` | correct `U1-units.md` | open | | |
 | `PP3-02e` | closing review of `U1-units.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
@@ -325,13 +325,13 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
-| `PP4-01a` | write `V7-menus-setup-screen.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-01a, 2026-12-10 17:51 UTC) | | |
-| `PP4-01b` | review `V7-menus-setup-screen.md` against the GDD | open | | |
+| `PP4-01a` | write `V7-menus-setup-screen.md` | done (status "draft", 57 rules, 57 test cases, 7 questions) | this commit | 1 |
+| `PP4-01b` | review `V7-menus-setup-screen.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-01b, 2026-12-10 22:47 UTC) | | |
 | `PP4-01c` | read `V7-menus-setup-screen.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-01d` | correct `V7-menus-setup-screen.md` | open | | |
 | `PP4-01e` | closing review of `V7-menus-setup-screen.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02a` | write `A6-statistics-crash-reports.md` | done (status "draft", 14 rules, 16 test cases, 2 questions) | `707bd9c` | 1 |
-| `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02b, 2026-12-10 18:28 UTC) | | |
+| `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02b, 2026-12-10 22:41 UTC) | | |
 | `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02d` | correct `A6-statistics-crash-reports.md` | open | | |
 | `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
@@ -872,3 +872,4 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-02a` | The table "Terms used without definition" of `spec/glossary.md` holds the row "soldier unit" with the remark that §10.1 states it as "a soldier unit of 1 to 6 soldiers". `U1-units.md` defines the term (U-UNIT.001, U-UNIT.003), and the glossary has had an entry for it since task `PP3-02a`. The row should say so, as the row "human player" does for its entry, or be removed. Task `PP3-02a` did not change the row (`CLAUDE.md`, rule 12.5). Class 3. | open |
 | `PP3-02a` | `PLAN.md` Part 1.1 gives the passing rule of §5.5 to two systems: `U-MOVE` (`U2-movement.md`, "passing rule for openings") and `S-GATE` (`S6-gates-attack-alert.md`, "passing and ducking"). `U1-units.md` marks the sentences of the passing rule and of the ducking speed "Other file: `S6-gates-attack-alert.md`". The tasks of `U2` and `S6` need one owner for these sentences, so that neither both files nor neither of them state the rule. Class 3. | open |
 | `PP2-04` | Creating the GitHub prerelease for the Windows build of `PP2-04` with `gh api` was refused with HTTP 403 ("Creating, editing, or deleting releases is not permitted for this session type."). The zip lies at `/home/user/Undermine-Time/exports/PP2-04/` outside git; the owner needs another way to receive prototype builds. | open |
+| `PP4-01a` | `V7-menus-setup-screen.md` hands steps to rule files that do not exist yet, and those files have to state them: `N3-network-online-services.md` the methods and signals of `MatchBridge` with which a script hosts a match, connects to a host, ends a connection and sends a `setup`, the form of the address of the join screen, the setup values that it hands to the lobby screen of a joined person, and the text that names a joined person (V-MENU.050 to V-MENU.056); `N2-player-views.md` the view entry that shows that the match is paused (V-MENU.035, V-MENU.036); every rule file that has an input action, `V1-camera-views.md` and `V5-orders-drawing-tools.md` among them, its name, the text of the key screen and its default key combination (V-MENU.042), and every rule file that adds an entry to the settings screen, that entry (V-MENU.041). The tests in code of cases 30 to 34 and 49 to 54 wait for these files. Class 2. | open |

@@ -2435,3 +2435,16 @@ gdd = "§5.8"
 origin = "PLAN.md Part 1.1, system N-PROTO: the largest count of characters of one text message"
 question = "Q-N1-001"
 note = "A text message with more characters is rejected (N-PROTO.007, F-SETUP.037). The GDD states no length; the value is the recommended option of Q-N1-001."
+
+# ----------------------------------------------------------------------
+# Numbers of the menus and of the setup screen that no row of GDD §23 states (file V7)
+# ----------------------------------------------------------------------
+
+[map.number.offered_max]
+value = "999999"
+unit = "none"
+status = "provisional"
+gdd = "§3.2"
+origin = "PLAN.md Part 1.2, gap GW-01: the largest map number that the setup screen draws and accepts"
+question = "Q-V7-003"
+note = "The setup screen draws a map number from 0 to this value and accepts a typed map number from 0 to this value (V-MENU.020, V-MENU.021). Match setup accepts every map number that is not below 0 (F-SETUP.005), so the value changes which numbers a person sees and types, not which maps exist. The value is the recommended option of Q-V7-003."
