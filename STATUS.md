@@ -121,7 +121,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-01a` | write `W1-terrain.md` | done (status "draft", 18 rules, 21 test cases, 4 questions `Q-W1-001` to `Q-W1-004` written for the recommended option; `spec/W1-terrain.md` version 1: rules W-TERRAIN.001 to W-TERRAIN.018, 170 expected numbers of which `spec/calc/W1.py` computes 166, 80 coverage rows for §3.1, §3.2, §3.4, §6.2 and §8.5, 7 state values, no command and no event; 8 new entries of `spec/glossary.md`, no new parameter; task files `PP3-01b` and `PP3-01d` written; `tools/spec-index` accepts the directory `spec`; 27 tests of `tools/spec-index` fail because of a test fixture, not of the file; 5 lines under "Defects outside tasks"; check R follows as `PP3-01b`) | this commit | 1 |
 | `PP3-01b` | review `W1-terrain.md` against the GDD | done, 16 differences (`docs/tasks/PP3-01b-review.md`: coverage 2, condition 9: 1, unhandled state 2, unsupported rule 1, condition 2: 1, limit 1, conflict 1, weak test 5, form 2; the own script reproduces all 170 expected numbers; checklists of steps b and c in one report) | this commit | 1 |
 | `PP3-01c` | read `W1-terrain.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-01d` | correct `W1-terrain.md` | open | | |
+| `PP3-01d` | correct `W1-terrain.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-01d, 2026-12-10 23:03 UTC) | | |
 | `PP3-01e` | closing review of `W1-terrain.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-02a` | write `U1-units.md` | done (status "draft", 18 rules, 26 test cases, 0 questions) | this commit | 1 |
 | `PP3-02b` | review `U1-units.md` against the GDD | done, 14 differences | this commit | 1 |
