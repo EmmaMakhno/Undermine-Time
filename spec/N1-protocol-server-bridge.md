@@ -5,8 +5,8 @@
 - Systems: `N-PROTO`, `N-SERVER`, `N-BRIDGE`, `N-FFI`
 - GDD sections: §5.8, §19.3, §19.6, §19.8
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, A1-automated-build.md
-- Status: draft
-- Version: 4
+- Status: reviewed
+- Version: 5
 
 ## 2. Function
 
@@ -1525,3 +1525,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 2, 2026-12-10: corrected after the reviews `docs/tasks/PP1-05b-review.md` and `docs/tasks/PP1-05c-review.md`, task `PP1-05d`: 12 new rules (N-PROTO.009 to N-PROTO.012, N-SERVER.020 to N-SERVER.024, N-BRIDGE.009, N-FFI.010 and N-FFI.011), 13 new cases (47 to 59), §5.8 in the header with its 74 coverage rows, `A1-automated-build.md` in the line "Needs", one new parameter, two new questions `Q-N1-003` and `Q-N1-004`.
 - Version 3, 2026-12-10: corrected after the closing review `docs/tasks/PP1-05e-review.md`, task `PP1-05f`: the eight differences E 1 to E 8. Changed rules: N-PROTO.009, N-PROTO.011, N-SERVER.012, N-SERVER.022, N-BRIDGE.006 (the line `Question:`), N-FFI.009 and N-FFI.011. Changed cases: 49, 50 and 56; new case 60. One row of section 8 for N-SERVER.023, `Q-F3-003` in section 10, two rows of section 11.
 - Version 4, 2026-12-10: corrected after the second closing review `docs/tasks/PP1-05g-review.md`, task `PP1-05h`: the differences G 1 to G 3 (G 4 and G 5 are corrected in `spec/questions.md`). Changed rule: N-SERVER.022, the entry of the pause and two sentences about the state value `match.paused`. Changed case: 49, three new starts, the twelfth to the fourteenth, with three expected numbers.
+- Version 5, 2026-12-10: status "reviewed" after the third closing review `docs/tasks/PP1-05i-review.md`, task `PP1-05i`, which found no open difference. No rule and no case changed.
