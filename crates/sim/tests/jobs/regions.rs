@@ -131,21 +131,24 @@ fn every_cell_of_a_map_lies_in_the_one_region_that_its_region_number_names() {
     assert_eq!(regions(0, 70).count(), whole(0));
 }
 
-// A job goes through the cells of its region in ascending row number and, within one row, in
-// ascending column number.
-// Rule: F-JOBS.003
+// A region holds the cells of a square of `sim.job.region_size` cells that the map has, and a job
+// goes through the cells of its region in ascending row number and, within one row, in ascending
+// column number.
+// Rule: F-JOBS.001, F-JOBS.003
 #[test]
 fn the_cells_of_a_region_come_row_by_row() {
     let size = region_size();
-    let map = regions(100, 70);
+    // The first map of case 63.
+    let (width, height) = (100, 70);
+    let map = regions(width, height);
     for region in map.iter() {
         let cells: Vec<_> = region.cells().collect();
         let mut expected = Vec::new();
         let column_of_region = region.number().get() % map.columns().get();
         let row_of_region = region.number().get() / map.columns().get();
-        let rows = row_of_region * size..((row_of_region + 1) * size).min(70);
+        let rows = row_of_region * size..((row_of_region + 1) * size).min(height);
         for row in rows {
-            let columns = column_of_region * size..((column_of_region + 1) * size).min(100);
+            let columns = column_of_region * size..((column_of_region + 1) * size).min(width);
             for column in columns {
                 expected.push(cell(column, row));
             }

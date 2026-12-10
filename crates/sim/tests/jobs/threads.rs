@@ -68,7 +68,8 @@ fn state_differences(one: &[Grid], other: &[Grid]) -> usize {
         .sum()
 }
 
-// Rule: F-JOBS.001, F-JOBS.005
+// The test also compares the order in which the values became state values at the merges.
+// Rule: F-JOBS.001, F-JOBS.005, F-JOBS.004
 // Case 69 of F1-numbers-time-jobs.md.
 #[test]
 fn the_same_state_with_a_thread_count_of_1_and_of_16() {

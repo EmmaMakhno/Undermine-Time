@@ -15,6 +15,7 @@
 pub trait Job: Send {
     /// Goes through the cells of the region of the job (F-JOBS.003). A job that has ended does
     /// nothing when it is run again, so that it ends with the same result however often it runs.
+    /// Rule: F-JOBS.003, F-JOBS.005
     fn run(&mut self);
 }
 

@@ -202,7 +202,7 @@ fn run_match(threads: usize) -> Vec<(TickWorld, i64, u64, usize)> {
 // The case runs the match on the three machines of the determinism test (A-CI.020, task PP1-16).
 // This test runs it on one machine, once with 1 thread and once with 16, with the probe of case
 // 67 and the probes of cases 54 and 47, without the standard library in the simulation.
-// Rule: F-TICK.031
+// Rule: F-TICK.031, F-JOBS.005
 // Case 72 of F1-numbers-time-jobs.md.
 #[test]
 fn runs_of_the_same_match_with_parallel_jobs_give_the_same_state_after_every_tick() {

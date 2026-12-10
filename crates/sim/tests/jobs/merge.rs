@@ -82,7 +82,7 @@ fn report_in_step(pass: &mut Pass<'_, Reporting, ()>) {
 #[test]
 fn the_merge_puts_the_reports_in_the_order_of_their_cells() {
     let size = region_size();
-    // The map has the regions 0 and 1; the two cells lie in different regions.
+    // The map has the regions 0 and 1, and the case names the region of each of the two cells.
     let map = regions(2 * size, 2);
     assert_eq!(map.count().get(), 2);
     assert_eq!(map.region_of(cell(size + 8, 0)).get(), 1);
@@ -108,14 +108,17 @@ fn the_merge_puts_the_reports_in_the_order_of_their_cells() {
             .unwrap_or_else(|| panic!("the report {name} was not applied: {:?}", world.applied));
         index as i128 + 1
     };
-    for name in ["column_cell", "row_cell_first", "row_cell_second"] {
+    // The names of the three reports that the case states: one of the job of region 1 and two of
+    // the job of region 0.
+    let names = ["column_cell", "row_cell_first", "row_cell_second"];
+    for name in names {
         assert_eq!(
             position(name),
             expected_number(68, &format!("position_of_report_of_{name}")),
             "{name}"
         );
     }
-    assert_eq!(world.applied.len(), 3);
+    assert_eq!(world.applied.len(), names.len());
     assert_eq!(
         i128::from(world.alive.load(Ordering::SeqCst)),
         expected_number(68, "reports_kept_after_the_rule")

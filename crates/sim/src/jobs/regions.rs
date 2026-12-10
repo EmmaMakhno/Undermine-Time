@@ -53,6 +53,7 @@ impl MapCell {
 }
 
 impl PartialOrd for MapCell {
+    /// Rule: F-JOBS.003, F-JOBS.004
     fn partial_cmp(&self, other: &MapCell) -> Option<Ordering> {
         Some(self.cmp(other))
     }
