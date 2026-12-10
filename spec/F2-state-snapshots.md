@@ -5,8 +5,8 @@
 - Systems: `F-STATE`, `F-SNAP`
 - GDD sections: §15.2, §15.3, §15.6, §19.4, §19.5
 - Needs: F1-numbers-time-jobs.md
-- Status: reviewed
-- Version: 9
+- Status: draft
+- Version: 10
 
 ## 2. Function
 
@@ -17,7 +17,7 @@ The server holds the whole world of a match as one world state with two parts. T
 | GDD section | Sentence | Stated by |
 |---|---|---|
 | §15.2 | Rewind affects the shared world, not only the player initiating it. | F-SNAP.011, F-SNAP.016 |
-| §15.2 | Reversible world state includes: | Explanation: introduces the list of 23 items that follows; F-STATE.004 states the list |
+| §15.2 | Reversible world state includes: | Explanation: introduces the list of 24 items that follows; F-STATE.004 states the list |
 | §15.2 | Tower construction and destruction. | F-STATE.004 |
 | §15.2 | Wall construction and destruction. | F-STATE.004 |
 | §15.2 | Excavation. | F-STATE.004 |
@@ -26,7 +26,7 @@ The server holds the whole world of a match as one world state with two parts. T
 | §15.2 | Structural collapse. | F-STATE.004 |
 | §15.2 | Unit positions. | F-STATE.004 |
 | §15.2 | Unit hit points. | F-STATE.004 |
-| §15.2 | Worker assignments. | F-STATE.004 |
+| §15.2 | Worker assignments, and the amounts delivered that the automatic assignment counts | F-STATE.004 |
 | §15.2 | Ordinary resource inventories. | F-STATE.004 |
 | §15.2 | Spy identities and conversions. | F-STATE.004 |
 | §15.2 | Water movement and flooding. | F-STATE.004 |
@@ -35,15 +35,16 @@ The server holds the whole world of a match as one world state with two parts. T
 | §15.2 | Gate open or closed states. | F-STATE.004 |
 | §15.2 | Ladder positions and stacks, climbing units, and structure hit points. | F-STATE.004 |
 | §15.2 | Units in the middle of merging, and mutants with their path | F-STATE.004 |
-| §15.2 | City centers, time towers, zones of control, and elimination countdowns | F-STATE.004 |
-| §15.2 | Trade carriers, their loads, and players' price factors (§8.8). | F-STATE.004 |
+| §15.2 | City centers, time towers and the crystals in their ruins, zones | F-STATE.004 |
+| §15.2 | The cooperation levels that the players chose, and surrenders (§5.8). | F-STATE.004 |
+| §15.2 | Trade carriers, their loads, trade offers, and the rights, price | F-STATE.004 |
 | §15.2 | Building conversion. | F-STATE.004 |
 | §15.2 | Glider positions and flight states. | F-STATE.004 |
 | §15.2 | Glider building. | F-STATE.004 |
 | §15.2 | Other reversible simulation changes. | F-STATE.004 |
 | §15.2 | Each player's map state (the black, fog, and visible states | F-STATE.004, F-SNAP.016 |
 | §15.2 | Players keep only what they remember themselves. | Explanation: follows from F-STATE.004 and F-SNAP.011; no state value holds what a person remembers |
-| §15.2 | Every player must see the same restored world. | F-SNAP.011, F-SNAP.016, F-SNAP.022 |
+| §15.2 | Every player must see the same restored world. | F-SNAP.011, F-SNAP.016 |
 | §15.3 | Time Crystal expenditure is recorded outside the reversible world state, | F-STATE.001, F-STATE.005 |
 | §15.3 | Otherwise, rewinding could restore the crystals used to initiate the | Explanation: gives the reason for F-STATE.005 and F-SNAP.017 |
 | §15.3 | The crystal expenditure ledger must persist across rewinds within the | F-SNAP.015, F-SNAP.017 |
@@ -60,23 +61,26 @@ The server holds the whole world of a match as one world state with two parts. T
 | §19.4 | No floating-point numbers in the rules. | Other file: `F1-numbers-time-jobs.md` states it as F-FIX.001 |
 | §19.4 | Floating-point results can differ between processors and compiler settings. | Explanation: gives the reason for F-FIX.001 |
 | §19.4 | The simulation uses fixed-point numbers: integers that count fixed fractions | Other file: `F1-numbers-time-jobs.md` states the fixed-point numbers as F-FIX.001 to F-FIX.010 and F-FIX.018 to F-FIX.022 |
-| §19.4 | Functions such as the exponentials in tower cost (§4.2), market prices | Other file: `F1-numbers-time-jobs.md` states the routines as F-FIX.011 to F-FIX.017 |
+| §19.4 | Functions such as the exponentials in tower cost (§4.2), market prices | Other file: `F1-numbers-time-jobs.md` states the routines as F-FIX.011 to F-FIX.016 |
 | §19.4 | Godot converts positions to floating point only for drawing, and applies | Other file: `V2-terrain-water-drawing.md` states the ratio of level height to cell width in drawing |
 | §19.4 | Ordered collections only. | F-STATE.007, F-STATE.008 |
 | §19.4 | The rules iterate over lists and ordered maps, never over hash | F-STATE.007, F-STATE.008, F-STATE.009, F-STATE.010, F-STATE.011, F-STATE.012, F-STATE.013, F-STATE.014, F-STATE.016 |
 | §19.4 | Commands are stamped with a tick. | Other file: `F1-numbers-time-jobs.md` states the stamp as F-TICK.005, F-TICK.007 and F-TICK.033 |
 | §19.4 | The server applies each command at the start of its tick, | Other file: `F1-numbers-time-jobs.md` states the order as F-TICK.008 and F-TICK.010 |
+| §19.4 | The first player changes with every tick: in tick \(n\) | Other file: `F1-numbers-time-jobs.md` states the first player of a tick as F-TICK.008 |
 | §19.4 | Simultaneous rewind requests (§15.4) follow from this rule. | Other file: `T1-crystals-rewind.md` states how rewind requests of one tick resolve |
 | §19.4 | Parallel jobs write separate data. | Other file: `F1-numbers-time-jobs.md` states it as F-JOBS.003 |
 | §19.4 | A job — for example the water flow of one map region | Other file: `F1-numbers-time-jobs.md` states the jobs as F-JOBS.001, F-JOBS.002, F-JOBS.003, F-JOBS.006 and F-JOBS.007 |
+| §19.4 | No job reads what another job of the same rule writes. | Other file: `F1-numbers-time-jobs.md` states it as F-JOBS.003 |
 | §19.4 | The results merge in a fixed order. | Other file: `F1-numbers-time-jobs.md` states the merge as F-JOBS.004 |
 | §19.4 | The outcome is therefore the same with 1 thread or 16, | Other file: `F1-numbers-time-jobs.md` states it as F-JOBS.005 |
 | §19.4 | The server must step the simulation at least 20 times faster | Other file: `F1-numbers-time-jobs.md` states the speed requirement as F-TICK.030 |
-| §19.4 | A rewind replays up to 10 s of recorded game time | F-SNAP.004, F-SNAP.011, F-SNAP.014 |
+| §19.4 | A rewind does not need this speed, because its replay is | Other file: `N1-protocol-server-bridge.md` states the real time in which the server computes a replayed tick |
+| §19.4 | The requirement stays as the measure by which the largest map | Other file: `F1-numbers-time-jobs.md` states the requirement as F-TICK.030, for the recommended option of Q-A1-002 |
 | §19.4 | Water flow and terrain settling may update every few ticks instead | Other file: `F1-numbers-time-jobs.md` states the update ticks as F-TICK.027 and F-TICK.028 |
-| §19.4 | The interval is set by measurement in Phase 4 (§20). | Other file: `F1-numbers-time-jobs.md` records the question of the interval as Q-F1-002 and states F-TICK.027 and F-TICK.028 for its recommended option |
-| §19.4 | Soil sliding (§6.3) processes at most a fixed number of slides | Other file: `F1-numbers-time-jobs.md` states the limit as F-TICK.029 |
-| §19.4 | The number is set by measurement (§21); the owner's answer of | Other file: `F1-numbers-time-jobs.md` records the question of the number as Q-F1-003 and states F-TICK.029 for its recommended option |
+| §19.4 | The interval is 4 ticks, which gives 5 updates per second | Other file: `F1-numbers-time-jobs.md` states the update ticks as F-TICK.027 |
+| §19.4 | Soil sliding (§6.3) is terrain settling: slides are processed only in | Other file: `F1-numbers-time-jobs.md` states the soil slides of an update tick as F-TICK.029 |
+| §19.4 | The number is 500 (provisional), which is 2,500 slides per second | Other file: `F1-numbers-time-jobs.md` states the limit as F-TICK.029 |
 | §19.5 | The world state is split into two parts: | F-STATE.001 |
 | §19.5 | Reversible state: everything §15.2 lists, including each player's map state | F-STATE.004 |
 | §19.5 | Ledger: what a rewind must not undo — the crystal expenditure | F-STATE.005, F-STATE.017 |
@@ -86,8 +90,16 @@ The server holds the whole world of a match as one world state with two parts. T
 | §19.5 | Each snapshot stores only what changed since the previous one. | F-SNAP.002, F-SNAP.003, F-SNAP.023, F-SNAP.024 |
 | §19.5 | To rewind to tick \(t\), the server restores the last snapshot | F-SNAP.009, F-SNAP.010, F-SNAP.011, F-SNAP.014, F-SNAP.016, F-SNAP.018, F-SNAP.020 |
 | §19.5 | Commands after \(t\) are discarded, because the players act again | F-SNAP.012, F-SNAP.013, F-SNAP.019, F-SNAP.021 |
+| §19.5 | A discarded command is never applied again. | F-SNAP.013, F-SNAP.019 |
+| §19.5 | The server keeps it in a separate list, together with a | F-SNAP.018, F-SNAP.019 |
+| §19.5 | A match recording can therefore show the match with its rewinds. | Other file: `A3-saving-recordings-spectators.md` states what a match recording holds |
+| §19.5 | A command that a player gave before its game showed the | F-SNAP.020, F-SNAP.021 |
 | §19.5 | One rewind goes back at most 10 minutes from the moment | F-SNAP.007, F-SNAP.008, F-SNAP.010 |
-| §19.5 | A rewind replays at most 10 s of game time, at | F-SNAP.004, F-SNAP.011, F-SNAP.014 |
+| §19.5 | Rewinds of several players that follow each other go back at | F-SNAP.007, F-SNAP.010 |
+| §19.5 | A rewind replays at most 10 s of game time. | F-SNAP.004, F-SNAP.011, F-SNAP.014 |
+| §19.5 | The server computes the replayed ticks at the speed of play, | F-SNAP.014, F-SNAP.022 |
+| §19.5 | During the shown replay the server rejects every command of a | F-SNAP.020, F-SNAP.021 |
+| §19.5 | A server that runs without clients, in a test or in | Other file: `N1-protocol-server-bridge.md` states the server that is started without clients |
 | §19.5 | Consequence: rewind needs no separate undo code in each system. | Explanation: follows from F-SNAP.011 and F-SNAP.014, which restore and replay without a rule of another file |
 | §19.5 | Every system is rewindable as long as its state is part | F-STATE.002, F-STATE.003, F-STATE.006, F-STATE.015, F-STATE.018, F-SNAP.016 |
 
@@ -131,13 +143,13 @@ Origin: GDD §15.6
 
 ### F-STATE.004
 
-The mark decides the part of a state value (F-STATE.001). The state values of the kinds (a) to (y) carry the mark "reversible", so that the reversible state holds them and a rewind restores them. (a) Tower construction and destruction. (b) Wall construction and destruction. (c) Excavation. (d) Soil deposition and rubble records. (e) Building damage. (f) Structural collapse. (g) Unit positions. (h) Unit hit points. (i) Worker assignments. (j) Ordinary resource inventories. (k) Spy identities and conversions. (l) Water movement and flooding. (m) Channel states. (n) Sluice gate states and held water. (o) Gate open or closed states. (p) Ladder positions and stacks, climbing units and structure hit points. (q) Units in the middle of merging, and mutants with their path state. (r) City centers, time towers, zones of control and elimination countdowns. (s) Trade carriers, their loads and the price factors of the players. (t) Building conversion. (u) Glider positions and flight states. (v) Glider building. (w) The map state of each player and the intelligence count of each player. (x) `sim.tick` and `random.state`. (y) `state.next_identifier`. The reversible state also holds (z): every other state value that carries the mark "reversible". The build fails and produces no program if the state registry places `sim.tick`, `random.state` or `state.next_identifier` in the ledger. This check reads the state registry and no row: the build fails also where the row of that name (F-STATE.002) carries the mark "ledger" and the entry agrees with it.
+The mark decides the part of a state value (F-STATE.001). The state values of the kinds (a) to (y) carry the mark "reversible", so that the reversible state holds them and a rewind restores them. (a) Tower construction and destruction. (b) Wall construction and destruction. (c) Excavation. (d) Soil deposition and rubble records. (e) Building damage. (f) Structural collapse. (g) Unit positions. (h) Unit hit points. (i) Worker assignments, and the amounts delivered that the automatic assignment counts. (j) Ordinary resource inventories. (k) Spy identities and conversions. (l) Water movement and flooding. (m) Channel states. (n) Sluice gate states and held water. (o) Gate open or closed states. (p) Ladder positions and stacks, climbing units and structure hit points. (q) Units in the middle of merging, and mutants with their path state. (r) City centers, time towers and the crystals in their ruins, zones of control and elimination countdowns. (s) The cooperation levels that the players chose, and surrenders. (t) Trade carriers, their loads, trade offers, and the rights, price factors, saved amounts and locks of trade embargoes. (u) Building conversion. (v) Glider positions and flight states. (w) Glider building. (x) The map state of each player and the intelligence count of each player. (y) `sim.tick`, `random.state` and `state.next_identifier`. The reversible state also holds (z): every other state value that carries the mark "reversible". The build fails and produces no program if the state registry places `sim.tick`, `random.state` or `state.next_identifier` in the ledger. This check reads the state registry and no row: the build fails also where the row of that name (F-STATE.002) carries the mark "ledger" and the entry agrees with it.
 
 Origin: GDD §15.2
 
 ### F-STATE.005
 
-The mark decides the part of a state value (F-STATE.001). The state values of the kinds (a) to (g) carry the mark "ledger", so that the ledger holds them. (a) The crystal expenditure ledger. (b) The rewind seconds that each player has used. (c) The pauses that each player has used. (d) The match clock. (e) The time-worm window. (f) `command.stored` and `command.arrival_count`. (g) `snapshot.stored`, `snapshot.rewind_pending`, `snapshot.rewind_target` and `snapshot.replaying`. The values of the kinds (f) and (g) are the bookkeeping with which the server carries out a rewind: no snapshot holds them, no rewind restores one of them from a snapshot, and F-SNAP.017 lists those that a rewind changes. The sentence of §19.5 that the ledger only moves forward holds for the kinds (a) to (e): a rewind changes no value of these kinds (F-SNAP.015, F-SNAP.017). The build fails and produces no program if the state registry places `command.stored`, `command.arrival_count` or a value of the kind (g) in the reversible state. This check reads the state registry and no row: the build fails also where the row of that name (F-STATE.002) carries the mark "reversible" and the entry agrees with it.
+The mark decides the part of a state value (F-STATE.001). The state values of the kinds (a) to (g) carry the mark "ledger", so that the ledger holds them. (a) The crystal expenditure ledger. (b) The rewind seconds that each player has used. (c) The pauses that each player has used, the running pause with its player, the pause queue, and for each player the value `match.departed` of F-SETUP.045, which tells that the connection of the client of a player who had surrendered has ended. (d) The match clock. (e) The time-worm window. (f) `command.stored` and `command.arrival_count`. (g) `snapshot.stored`, `snapshot.rewind_pending`, `snapshot.rewind_target` and `snapshot.replaying`. The values of the kinds (f) and (g) are the bookkeeping with which the server carries out a rewind: no snapshot holds them, no rewind restores one of them from a snapshot, and F-SNAP.017 lists those that a rewind changes. The sentence of §19.5 that the ledger only moves forward holds for the kinds (a) to (e): a rewind changes no value of these kinds (F-SNAP.015, F-SNAP.017). The build fails and produces no program if the state registry places `command.stored`, `command.arrival_count` or a value of the kind (g) in the reversible state. This check reads the state registry and no row: the build fails also where the row of that name (F-STATE.002) carries the mark "reversible" and the entry agrees with it.
 
 Origin: GDD §19.5
 
@@ -275,7 +287,7 @@ Origin: GDD §19.5
 
 ### F-SNAP.009
 
-Directly after `step_snapshot` of a tick that is not a replayed tick has ended, outside a step (F-TICK.022) and before the server receives a waiting command (F-TICK.034), the server reads `snapshot.rewind_pending`. If it is false, no state value changes. If it is true, the server sets it to false and carries out the rewind to the tick number t, where t is the value of `snapshot.rewind_target`: it evaluates F-SNAP.010, F-SNAP.018, F-SNAP.011, F-SNAP.012, F-SNAP.013, F-SNAP.019 and F-SNAP.014 in this order, each completely before the next.
+After `step_snapshot` of a tick that is not a replayed tick has ended, the server first makes the reading of the pause that F-SETUP.028 states. When that reading has found no pause, or when the pause that it found and every queued pause have ended (F-SETUP.029, F-SETUP.049), the server reads `snapshot.rewind_pending`, outside a step (F-TICK.022) and before it receives a waiting command (F-TICK.034). No tick is computed between `step_snapshot` and this reading. If it is false, no state value changes. If it is true, the server sets it to false and carries out the rewind to the tick number t, where t is the value of `snapshot.rewind_target`: it evaluates F-SNAP.010, F-SNAP.018, F-SNAP.011, F-SNAP.012, F-SNAP.013, F-SNAP.019 and F-SNAP.014 in this order, each completely before the next.
 
 Origin: GDD §15.6
 
@@ -317,15 +329,17 @@ Origin: GDD §19.5
 
 ### F-SNAP.014
 
-After F-SNAP.019, the server sets `snapshot.replaying` to true and computes, one after another, the ticks with the tick numbers from `sim.tick` plus 1 to t, each with the steps of F-TICK.009; each of these ticks is a replayed tick. In `step_commands` of a replayed tick, F-TICK.008 applies the commands of `command.stored` whose stamp equals the tick number. When `sim.tick` equals t, the server sets `snapshot.replaying` to false, and the rewind has ended. If `sim.tick` equals t directly after F-SNAP.011, no tick is replayed.
+After F-SNAP.019, the server sets `snapshot.replaying` to true and computes, one after another, the ticks with the tick numbers from `sim.tick` plus 1 to t, each with the steps of F-TICK.009; each of these ticks is a replayed tick. In `step_commands` of a replayed tick, F-TICK.008 applies the commands of `command.stored` whose stamp equals the tick number. When `sim.tick` equals t, the server sets `snapshot.replaying` to false, and the rewind has ended. If `sim.tick` equals t directly after F-SNAP.011, no tick is replayed. The shown replay of a rewind is the time from the start of its first replayed tick to the end of its last replayed tick; a rewind without a replayed tick has no shown replay.
 
 Origin: GDD §19.5
+Question: Q-F2-005
 
 ### F-SNAP.020
 
-From the moment at which F-SNAP.009 reads `snapshot.rewind_pending` as true to the moment at which the rewind has ended (F-SNAP.010, F-SNAP.014), the server receives no command: not while a replayed tick is computed, not between two replayed ticks, and not while F-SNAP.010 to F-SNAP.013 and F-SNAP.019 are evaluated. A command that reaches the server in this time, from the client of a player or from a match recording, waits behind the commands that reached the server while the tick before the rewind was computed (F-TICK.034), in the order in which the commands reached the server. For this time, this rule holds in place of the sentence of F-TICK.034 that the server receives a command between two ticks.
+From the moment at which F-SNAP.009 reads `snapshot.rewind_pending` as true to the moment at which the rewind has ended (F-SNAP.010, F-SNAP.014), the server receives no command: not while a replayed tick is computed, not between two replayed ticks, and not while F-SNAP.010 to F-SNAP.013 and F-SNAP.019 are evaluated. A command that reaches the server in this time, from the client of a player or from a match recording, waits behind the commands that reached the server while the tick before the rewind was computed (F-TICK.034), in the order in which the commands reached the server. For this time, this rule holds in place of the sentence of F-TICK.034 that the server receives a command between two ticks. One command does not wait: a command `pause` that reaches the server from the client of a player during the shown replay (F-SNAP.014) is handled as F-SETUP.047 states.
 
 Origin: GDD §19.5
+Question: Q-F3-015
 
 ### F-SNAP.021
 
@@ -341,9 +355,10 @@ Origin: GDD §15.3
 
 ### F-SNAP.022
 
-In a replayed tick, an event that a rule reports to another system is reported, held and received as in every other tick (F-STATE.018), and an event that a rule reports to the view is not reported: the view of no player receives it.
+In a replayed tick, an event that a rule reports to another system is reported, held and received as in every other tick (F-STATE.018), and an event that a rule reports to the view is reported as in every other tick: the view of each player that the rule names receives it. `N1-protocol-server-bridge.md` states when the server sends the views and the events of a replayed tick to the clients, and the real time in which it computes a replayed tick.
 
-Origin: GDD §15.2
+Origin: GDD §19.5
+Question: Q-F2-005
 
 ### F-SNAP.016
 
@@ -443,7 +458,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 3: the kinds of the reversible state
 
 - Rules: F-STATE.004, F-STATE.001
-- Start: the base match. For each kind of F-STATE.004 of which a rule file lists a state value, one more probe changes one state value of that kind in the tick 20. Today these are the kinds (x), (y) and (z), which the probes of the base match change: `sim.tick`, `random.state`, `state.next_identifier`, `probe.value` and `probe.thing_value`. The test in code receives one probe for each other kind when a rule file lists a state value of that kind. Second start, three test builds, one for each of the values `sim.tick`, `random.state` and `state.next_identifier`: the case states for the row of that value the mark "ledger" (section "A test build"), and the state registry places that value in the ledger and every other value in the part of its row. The registry of each of the three builds agrees with every row that the build reads, so that the check of F-STATE.002 does not fail
+- Start: the base match. For each kind of F-STATE.004 of which a rule file lists a state value, one more probe changes one state value of that kind in the tick 20. Today these are the kinds (y) and (z), which the probes of the base match change: `sim.tick`, `random.state`, `state.next_identifier`, `probe.value` and `probe.thing_value`. The test in code receives one probe for each other kind when a rule file lists a state value of that kind. Second start, three test builds, one for each of the values `sim.tick`, `random.state` and `state.next_identifier`: the case states for the row of that value the mark "ledger" (section "A test build"), and the state registry places that value in the ledger and every other value in the part of its row. The registry of each of the three builds agrees with every row that the build reads, so that the check of F-STATE.002 does not fail
 - Action: 27 ticks are computed, and the rewind to the tick 17 is carried out. reversible_state_differences compares the reversible state with the saved copy of the tick 17. named_values_in_reversible_state is the count of the values `sim.tick`, `random.state` and `state.next_identifier` whose entry in the state registry of the program names the reversible state. The build then builds a program for each of the three test builds of the second start; only the check of F-STATE.004 fails for them
 - Expected: reversible_state_differences = 0; computed F2.py
 - Expected: named_values_in_reversible_state = 3; computed F2.py
@@ -1072,9 +1087,9 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 - Rules: F-SNAP.022, F-SNAP.016
 - Start: the small test parameter file. A probe in `step_work` reports in every tick one event `probe_view_event` to the view and one event `probe_system_event` to a second probe. The second probe, in `step_combat`, raises `probe.value` by 1 for each event that it receives from the event list of the tick (F-STATE.018). A probe command of the kind `order` with the stamp 15, the player 0, the arrival number 0 and the content 15
-- Action: 15 ticks are computed. The rewind to the tick 15 restores the snapshot of the tick 10 and replays the ticks 11 to 15. The view received one event in each of the 15 ticks and none in the 5 replayed ticks. The second probe received its event in each replayed tick, so that `probe.value` is 15 again. reversible_state_differences compares the reversible state with the saved copy of the tick 15
+- Action: 15 ticks are computed. The rewind to the tick 15 restores the snapshot of the tick 10 and replays the ticks 11 to 15. The view received one event in each of the 15 ticks and one more in each of the 5 replayed ticks. The second probe received its event in each replayed tick, so that `probe.value` is 15 again. reversible_state_differences compares the reversible state with the saved copy of the tick 15
 - Expected: replayed_ticks = 5 ticks; computed F2.py
-- Expected: view_events = 15; computed F2.py
+- Expected: view_events = 20; computed F2.py
 - Expected: probe.value = 15; computed F2.py
 - Expected: reversible_state_differences = 0; computed F2.py
 
@@ -1122,6 +1137,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Q-F2-003
 - Q-F2-004
 - Q-F2-005 (written for the recommended option)
+- Q-F3-015 (written for the recommended option)
 
 ## 11. Choices of the specification
 
@@ -1144,10 +1160,10 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 | Snapshot ticks are the ticks whose number is a whole multiple of the snapshot interval, and the start of the match has a full snapshot | F-SNAP.004, F-SNAP.005, F-SNAP.006 | Another phase of the same interval restores the same worlds and changes the length of a replay by less than one interval |
 | A snapshot interval below 1 tick and a window below the rewind allowance stop the build | F-SNAP.008 | A failed build never reaches a player |
 | The oldest snapshot that is kept is the last one that is not younger than the kept ticks, so one snapshot is older than them; when older snapshots are removed, it becomes a full snapshot | F-SNAP.007 | Without it, a rewind of the full window from a tick that is no snapshot tick would find no snapshot at or before its target. The player sees only that the rewind is possible |
-| The tick in which a rewind is ordered is computed to its end, and the rewind is carried out before the next commands are received | F-SNAP.009 | The rest of that tick changes values of the reversible state, which the rewind replaces, and it lasts 0.05 s at the provisional tick rate. The result is the same as if the order had been applied at the very end of the tick |
+| The tick in which a rewind is ordered is computed to its end, and the rewind is carried out before the next commands are received and before a further tick is computed | F-SNAP.009 | The rest of that tick changes values of the reversible state, which the rewind replaces, and it lasts 0.05 s at the provisional tick rate. The result is the same as if the order had been applied at the very end of the tick |
 | A rewind whose target lies before the start of the match, after the present tick, farther back than the window, or before the oldest snapshot is not carried out | F-SNAP.010 | The rule file of rewind requests lets a player request only what the rewind allowance permits, which lies inside these limits (F-SNAP.007, F-SNAP.008). The rule only keeps two programs equal if a later rule has a defect |
 | The snapshots after the target are removed, and the replay saves no snapshot | F-SNAP.012, F-SNAP.015 | Those snapshots hold a world that no longer exists. Between the restored snapshot and the target lies no snapshot tick, so the replay has none to save |
-| While a rewind is carried out, the server receives no command; the commands wait until the rewind has ended | F-SNAP.020 | A command that the server received during the replay could carry a stamp that is not above the target, and the replay would apply it; the world after the rewind would then differ from the world that the tick had. The wait lasts at most the time of a rewind, 0.5 s. What happens to the waiting commands of the players afterwards is the question Q-F2-003 |
+| While a rewind is carried out, the server receives no command; the commands wait until the rewind has ended | F-SNAP.020 | A command that the server received during the replay could carry a stamp that is not above the target, and the replay would apply it; the world after the rewind would then differ from the world that the tick had. The wait lasts for the shown replay, which is at most one snapshot interval of game time at the speed of play. §19.5 states that the server rejects the waiting commands of the players afterwards, and that a pause is the one command that it takes during the shown replay |
 | In a replayed tick every change of a value of the ledger is left out | F-SNAP.015 | §15.3 requires that a rewind does not change what was spent. The ledger already holds what the replayed ticks did when they were first computed; a second change would count it twice |
 | `snapshot.replaying`, `snapshot.rewind_pending` and `snapshot.rewind_target` are stored values of the ledger | F-SNAP.009, F-SNAP.014 | They exist so that the order of a rewind survives from `step_commands` to the end of the tick and so that the program knows a replayed tick. A player sees none of them |
 
@@ -1162,3 +1178,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 7, 2026-12-09: 6 rows of section 8 corrected for version 2 of `F3-parameters-match-setup.md` (`spec/README.md`, section 10.5), task `PP1-04d`: the rule of match setup that gives the state values their starting values is F-SETUP.035, not F-SETUP.002. No rule, no case and no number changed.
 - Version 8, 2026-12-10: section 8 receives the four rows of the interactions with `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05a`: the server reads `snapshot.rewinds` for the rewind count of a view and of a command, and the snapshot functions of the C interface read and change `state.next_identifier`. No rule, no case and no number changed.
 - Version 9, 2026-12-10: section 8 receives two rows for version 2 of `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05d`: the function of the C interface that restores a snapshot changes `snapshot.stored` and `snapshot.rewind_pending` (N-FFI.009). No rule, no case and no number changed.
+- Version 10, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. F-SNAP.022 reports an event to the view in a replayed tick as in every other tick (`Q-F2-004`, option 2); F-SNAP.009 names the reading of the pause of F-SETUP.028 as the act before its own reading (`Q-F3-008`); F-SNAP.014 defines the shown replay and carries, with F-SNAP.022, the line `Question:` of `Q-F2-005`; F-SNAP.020 excepts the command `pause` during the shown replay (`Q-F3-015`). F-STATE.004 and F-STATE.005 name the kinds that §15.2 and §19.5 now list; the kinds (s) to (y) of F-STATE.004 have new letters. Case 52 expects the events of the replayed ticks in the view. The coverage table follows the sentences of §15.2, §19.4 and §19.5 as they stand; two rows of section 11 changed. The status is "draft" until the closing review `PP1-21e`.

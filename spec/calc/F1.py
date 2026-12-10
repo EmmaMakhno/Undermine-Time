@@ -157,22 +157,6 @@ def missing_value_failures(has_value):
     return 0 if has_value else 1
 
 
-def cube_root(whole):
-    """F-FIX.017: the largest whole number whose cube is not above the number."""
-    if whole <= 0:
-        return 0
-    low, high = 0, 1
-    while high * high * high <= whole:
-        high *= 2
-    while high - low > 1:
-        middle = (low + high) // 2
-        if middle * middle * middle <= whole:
-            low = middle
-        else:
-            high = middle
-    return low
-
-
 REFERENCE_BITS = 256
 REFERENCE_ONE = 2**REFERENCE_BITS
 
@@ -477,9 +461,9 @@ def amount_per_update(rate, interval):
     return limited(round_nearest(Fraction(rate) * ONE * interval / TICK_RATE))
 
 
-def slides(pending, limit):
-    """F-TICK.029: processed and still pending."""
-    processed = min(pending, limit)
+def slides(pending, limit, tick, interval):
+    """F-TICK.029: processed and still pending; no slide outside an update tick."""
+    processed = min(pending, limit) if is_update_tick(tick, interval) else 0
     return processed, pending - processed
 
 
@@ -840,16 +824,25 @@ show(58, "amount_per_update_of_tenth_raw", amount_per_update(Fraction("0.1"), TE
 show(58, "amount_per_update_of_percent_raw", amount_per_update(Fraction("3") / 100, TEST_INTERVAL))
 show(58, "amount_per_update_of_computed_rate_raw", limited(round_nearest(Fraction(fixed_of_decimal("0.3")) * TEST_INTERVAL / TICK_RATE)))
 
-# Cases 59 to 61: the limit of every test parameter file.
+# Cases 59 to 61: the limit and the interval of every test parameter file.
+# The tick 4 is an update tick; the ticks 5, 6 and 7 are not; the tick 8 is.
 TEST_LIMIT = 500
 for case, pending in ((59, TEST_LIMIT - 1), (60, TEST_LIMIT), (61, TEST_LIMIT + 1)):
-    processed, left = slides(pending, TEST_LIMIT)
+    processed, left = slides(pending, TEST_LIMIT, 4, TEST_INTERVAL)
     show(case, "slides_processed", processed)
     show(case, "slides_pending", left)
-show(61, "slides_processed_in_next_tick", slides(slides(TEST_LIMIT + 1, TEST_LIMIT)[1], TEST_LIMIT)[0])
+left = slides(TEST_LIMIT + 1, TEST_LIMIT, 4, TEST_INTERVAL)[1]
+between = 0
+for tick in (5, 6, 7):
+    processed, left = slides(left, TEST_LIMIT, tick, TEST_INTERVAL)
+    between += processed
+show(61, "slides_processed_in_ticks_5_to_7", between)
+show(61, "slides_pending_after_tick_7", left)
+show(61, "slides_processed_in_next_update_tick", slides(left, TEST_LIMIT, 8, TEST_INTERVAL)[0])
 
 # Case 62
 show(62, "ticks_per_real_second", param("sim.server.speed_factor") * TICK_RATE)
+show(62, "window_time_max", Fraction(param("snapshot.save.interval")) / param("sim.server.speed_factor"))
 show(62, "ticks_of_window", ticks_of_duration(param("snapshot.save.interval")))
 
 # Cases 63 to 66
@@ -920,16 +913,6 @@ show(78, "build_failures_of_decimal_point", whole_parameter_failures("20.5"))
 show(79, "build_failures", missing_value_failures(False))
 show(79, "build_failures_with_value", missing_value_failures(True))
 
-# Cases 80 to 83
-show(80, "root", cube_root(-1))
-show(81, "root", cube_root(0))
-show(82, "root", cube_root(1))
-show(83, "root_of_342", cube_root(342))
-show(83, "root_of_343", cube_root(343))
-show(83, "root_of_344", cube_root(344))
-show(83, "root_of_100", cube_root(100))
-show(83, "root_of_largest", cube_root(LARGEST))
-
 # Case 84
 show(84, "stamp", stamp_of_client_command(5))
 show(84, "player_number", 1)
@@ -946,6 +929,7 @@ show(85, "arrival_of_command_during_step_commands", WAITING[0])
 show(85, "arrival_of_command_during_step_work", WAITING[1])
 
 # Case 86
+
 show(86, "build_failures", 1 if rule_order(PROBES, {"F-FIX.004": "F-JOBS.001", "F-JOBS.001": "F-FIX.004"}) is None else 0)
 show(86, "build_failures_without_circle", 1 if rule_order(PROBES, {"F-FIX.004": "F-JOBS.001"}) is None else 0)
 

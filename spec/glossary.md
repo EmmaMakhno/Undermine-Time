@@ -954,7 +954,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **replay** — The server applying the recorded commands again from a restored snapshot up to a tick. (§19.5)
 
-**replayed tick** — A tick that the server computes again during a rewind, after the restored snapshot and up to the tick to which the rewind goes. In a replayed tick no value of the ledger changes. The server sends every player its view and the events of each replayed tick at the speed of play; this is the shown replay. `F2-state-snapshots.md` still states that no event is reported in a replayed tick; task `PP1-22` corrects it. (§15.4, §19.5; `F2-state-snapshots.md`)
+**replayed tick** — A tick that the server computes again during a rewind, after the restored snapshot and up to the tick to which the rewind goes. In a replayed tick no value of the ledger changes. The server sends every player its view and the events of each replayed tick at the speed of play; this is the shown replay. (§15.4, §19.5; `F2-state-snapshots.md`)
 
 **report (of a job)** — A change that a job of a tick cannot write, because the changed value does not belong to a cell of its region. The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
 
@@ -974,7 +974,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **restoring land** — Raising the fertility of depleted land. Permaculture and slash and burn restore it: under permaculture fertility rises 2% per minute from whatever level it was depleted to, and a forest cell burned at harvest age gives fresh land. (§8.2, §8.4)
 
-**resume** — The direct request with which the client of a player ends its own pause, or agrees to end the pause of another player. It has no argument, and it changes nothing while the match is not paused. Only the player who paused ends its pause by a resume. `F3-parameters-match-setup.md` still states that any player ends a pause; task `PP1-22` corrects it. (§5.8; `F3-parameters-match-setup.md`)
+**resume** — The direct request with which the client of a player ends its own pause, or agrees to end the pause of another player. It has no argument, and it changes nothing while the match is not paused. Only the player who paused ends its pause by a resume. (§5.8; `F3-parameters-match-setup.md`)
 
 **retaking a tower** — The owner sends units into a taken tower. The fight inside starts 10 s after the first of them enters. (§13.11)
 
@@ -1234,7 +1234,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **terrain elevation** — The level of the terrain surface at a cell, bounded to −7 through +7. It is a separate property from structure height. Symbol Z. (§3.1, §3.4)
 
-**terrain settling** — A slow system that §19.4 names beside water flow: the sliding of soil by the pile rule. Soil slides are processed only in the ticks in which terrain settling updates. `F1-numbers-time-jobs.md` still states that soil slides are processed in every tick and are not terrain settling; task `PP1-22` corrects it. (§19.4, §6.3)
+**terrain settling** — A slow system that §19.4 names beside water flow: the sliding of soil by the pile rule. Soil slides are processed only in the ticks in which terrain settling updates. (§19.4, §6.3)
 
 **test build** — A build of the program for one test case: with the test parameter file of the case, with its probes, with the probe values that the case uses, and with the rows of the tables "State" that the case states with another mark. (`F2-state-snapshots.md`, section 9)
 
@@ -1420,7 +1420,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **welcomed (of a connection)** — A connection is welcomed from the moment at which the server answered its `hello` with a `welcome` until the connection ends. The server accepts a setup, a command and a direct request only from a welcomed connection. (§19.3; `N1-protocol-server-bridge.md`)
 
-**whole cube root** — The largest whole number whose cube is not above a given whole number. No rule of the GDD uses it since the owner's answer of 2026-12-10 to `Q-F1-004`; F-FIX.017 of `F1-numbers-time-jobs.md` still states it, and task `PP1-22` withdraws it. (`F1-numbers-time-jobs.md`)
+**whole cube root** — The largest whole number whose cube is not above a given whole number. No rule of the GDD uses it since the owner's answer of 2026-12-10 to `Q-F1-004`; F-FIX.017 of `F1-numbers-time-jobs.md`, which stated it, is withdrawn. (`F1-numbers-time-jobs.md`)
 
 **whole number** — A number without a fraction part, stored as a signed integer. (§19.4; `F1-numbers-time-jobs.md`)
 

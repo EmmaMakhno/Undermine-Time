@@ -5,8 +5,8 @@
 - Systems: `F-FIX`, `F-TICK`, `F-JOBS`
 - GDD sections: §19.3, §19.4
 - Needs: none
-- Status: reviewed
-- Version: 14
+- Status: draft
+- Version: 15
 
 ## 2. Function
 
@@ -32,6 +32,8 @@ The simulation computes every number of a match with whole numbers and fixed-poi
 | §19.3 | Memory: the program that embeds the library supplies the allocator. | Other file: `N1-protocol-server-bridge.md` states what the embedding program supplies |
 | §19.3 | Time: the simulation counts ticks (§19.4) and never reads a clock. | F-TICK.001, F-TICK.002 |
 | §19.3 | Randomness: a seeded random generator whose state is part of | F-TICK.024, F-TICK.025, F-TICK.026, F-TICK.036 |
+| §19.3 | The server forms the seed by chance when a match with | Other file: `F3-parameters-match-setup.md` states who forms the seed and who learns it |
+| §19.3 | A match between computer players and a test name their seed. | Other file: `F3-parameters-match-setup.md` states the seed that a setup names |
 | §19.3 | Parallel work: the simulation splits a tick's work into independent jobs | F-JOBS.001, F-JOBS.005 |
 | §19.3 | Consequence: `crates/sim` compiles for any processor that Rust's compiler supports | Explanation: follows from the build without the standard library, which `A1-automated-build.md` states |
 | §19.3 | Godot scripts hold no rules. | Other file: `N2-player-views.md` states that a number reaches Godot only as part of a view |
@@ -47,23 +49,26 @@ The simulation computes every number of a match with whole numbers and fixed-poi
 | §19.4 | No floating-point numbers in the rules. | F-FIX.001 |
 | §19.4 | Floating-point results can differ between processors and compiler settings. | Explanation: gives the reason for F-FIX.001 |
 | §19.4 | The simulation uses fixed-point numbers: integers that count fixed fractions | F-FIX.001, F-FIX.002, F-FIX.003, F-FIX.004, F-FIX.005, F-FIX.006, F-FIX.007, F-FIX.008, F-FIX.009, F-FIX.010, F-FIX.018, F-FIX.019, F-FIX.020, F-FIX.021, F-FIX.022 |
-| §19.4 | Functions such as the exponentials in tower cost (§4.2), market prices | F-FIX.011, F-FIX.012, F-FIX.013, F-FIX.014, F-FIX.015, F-FIX.016, F-FIX.017 |
+| §19.4 | Functions such as the exponentials in tower cost (§4.2), market prices | F-FIX.011, F-FIX.012, F-FIX.013, F-FIX.014, F-FIX.015, F-FIX.016 |
 | §19.4 | Godot converts positions to floating point only for drawing, and applies | Other file: `V2-terrain-water-drawing.md` states the ratio of level height to cell width in drawing |
 | §19.4 | Ordered collections only. | Other file: `F2-state-snapshots.md` states the ordered collections of the world state |
 | §19.4 | The rules iterate over lists and ordered maps, never over hash | Other file: `F2-state-snapshots.md` states the ordered collections of the world state |
 | §19.4 | Commands are stamped with a tick. | F-TICK.005, F-TICK.007, F-TICK.033 |
 | §19.4 | The server applies each command at the start of its tick, | F-TICK.005, F-TICK.006, F-TICK.008, F-TICK.010, F-TICK.034 |
+| §19.4 | The first player changes with every tick: in tick \(n\) | F-TICK.006, F-TICK.008 |
 | §19.4 | Simultaneous rewind requests (§15.4) follow from this rule. | Other file: `T1-crystals-rewind.md` states how rewind requests of one tick resolve |
 | §19.4 | Parallel jobs write separate data. | F-JOBS.003 |
 | §19.4 | A job — for example the water flow of one map region | F-JOBS.001, F-JOBS.002, F-JOBS.003, F-JOBS.006, F-JOBS.007 |
+| §19.4 | No job reads what another job of the same rule writes. | F-JOBS.003 |
 | §19.4 | The results merge in a fixed order. | F-JOBS.004, F-JOBS.007 |
 | §19.4 | The outcome is therefore the same with 1 thread or 16, | F-JOBS.005 |
 | §19.4 | The server must step the simulation at least 20 times faster | F-TICK.030 |
-| §19.4 | A rewind replays up to 10 s of recorded game time | F-TICK.030 |
+| §19.4 | A rewind does not need this speed, because its replay is | Other file: `N1-protocol-server-bridge.md` states the real time in which the server computes a replayed tick |
+| §19.4 | The requirement stays as the measure by which the largest map | Question: Q-A1-002 |
 | §19.4 | Water flow and terrain settling may update every few ticks instead | F-TICK.027, F-TICK.028, F-TICK.035 |
-| §19.4 | The interval is set by measurement in Phase 4 (§20). | Question: Q-F1-002 |
-| §19.4 | Soil sliding (§6.3) processes at most a fixed number of slides | F-TICK.029, F-TICK.035 |
-| §19.4 | The number is set by measurement (§21); the owner's answer of | Question: Q-F1-003 |
+| §19.4 | The interval is 4 ticks, which gives 5 updates per second | F-TICK.027, F-TICK.028 |
+| §19.4 | Soil sliding (§6.3) is terrain settling: slides are processed only in | F-TICK.029, F-TICK.035 |
+| §19.4 | The number is 500 (provisional), which is 2,500 slides per second | F-TICK.029 |
 
 ## 4. State
 
@@ -195,6 +200,8 @@ Origin: GDD §19.4
 The whole cube root of a whole number v that is above 0 is the largest whole number whose cube is not above v. The cube is exact and is not limited. For a whole number that is 0 or below 0, the result is 0. The formula of §12.4 uses the whole cube root.
 
 Origin: GDD §19.4
+Status: withdrawn
+Withdrawn by: docs/decisions/2026-12-10-form-answers.md
 
 ### F-FIX.015
 
@@ -396,7 +403,7 @@ Origin: GDD §19.4
 
 ### F-TICK.029
 
-In `step_terrain` of every tick, whether or not the tick is an update tick, the soil slides that are due are processed in the order that the rule file of soil states (`W4-soil.md`) until param:soil.slide.tick_count_max soil slides have been processed in that tick. A soil slide that is due and was not processed stays due in the next tick. A soil slide is not terrain settling, and F-TICK.027 does not hold for it. The soil slides that are due are a state value that `W4-soil.md` lists.
+In `step_terrain` of an update tick (F-TICK.027), the soil slides that are due are processed in the order that the rule file of soil states (`W4-soil.md`) until param:soil.slide.tick_count_max soil slides have been processed in that tick. In `step_terrain` of every other tick no soil slide is processed. A soil slide that is due and was not processed stays due. A soil slide is terrain settling. The soil slides that are due are a state value that `W4-soil.md` lists.
 
 Origin: GDD §19.4
 
@@ -405,6 +412,7 @@ Origin: GDD §19.4
 With no rendering, the server computes every window of consecutive ticks whose count is param:snapshot.save.interval converted to ticks (F-TICK.003), starting at every tick of the match, in at most that duration of real time divided by param:sim.server.speed_factor. The requirement is measured on the machine, with the clock and with the recorded match that `A1-automated-build.md` states for the speed test of the automated build.
 
 Origin: GDD §19.4
+Question: Q-A1-002
 
 ### F-TICK.031
 
@@ -1135,37 +1143,39 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Expected: amount_per_update_of_percent_raw = 25769804; computed F1.py
 - Expected: amount_per_update_of_computed_rate_raw = 257698038; computed F1.py
 
-### Case 59: soil slides one below the limit of a tick
+### Case 59: soil slides one below the limit of an update tick
 
 - Rules: F-TICK.029
-- Start: a test parameter file in which `soil.slide.tick_count_max` is 500 slides per tick. A probe in `step_terrain` stands in the place of the rule of soil slides of `W4-soil.md`: it holds a count of soil slides that are due, processes them one by one up to the limit of F-TICK.029, and counts the soil slides that it processed in the tick. 499 soil slides are due
-- Action: one tick is computed. slides_pending is the count of soil slides that are still due after the tick
+- Start: a test parameter file in which `soil.slide.tick_count_max` is 500 slides per tick and `sim.slow_update.interval` is 4 ticks. A probe in `step_terrain` stands in the place of the rule of soil slides of `W4-soil.md`: it holds a count of soil slides that are due, processes them one by one as F-TICK.029 states, and counts the soil slides that it processed in the tick. `sim.tick` = 3; 499 soil slides are due
+- Action: one tick is computed, the tick with the tick number 4, which is an update tick. slides_pending is the count of soil slides that are still due after the tick
 - Expected: slides_processed = 499; computed F1.py
 - Expected: slides_pending = 0; computed F1.py
 
-### Case 60: soil slides at the limit of a tick
+### Case 60: soil slides at the limit of an update tick
 
 - Rules: F-TICK.029
 - Start: the state of case 59 with 500 soil slides due
-- Action: one tick is computed
+- Action: one tick is computed, the tick with the tick number 4
 - Expected: slides_processed = 500; computed F1.py
 - Expected: slides_pending = 0; computed F1.py
 
-### Case 61: soil slides one above the limit of a tick
+### Case 61: soil slides one above the limit of an update tick, and the ticks between two update ticks
 
-- Rules: F-TICK.029
-- Start: the state of case 59 with 501 soil slides due; the test parameter file also holds `sim.slow_update.interval` = 4 ticks, `sim.tick` = 0, and the two ticks that are computed have the tick numbers 1 and 2, which are no update ticks
-- Action: one tick is computed, then a second tick in which no new soil slide becomes due
+- Rules: F-TICK.029, F-TICK.027
+- Start: the state of case 59 with 501 soil slides due
+- Action: five ticks are computed, the ticks with the tick numbers 4 to 8, and no new soil slide becomes due in them. The ticks 4 and 8 are update ticks; the ticks 5, 6 and 7 are not. slides_processed and slides_pending belong to tick 4; slides_processed_in_ticks_5_to_7 is the sum of the three ticks; slides_pending_after_tick_7 is the count of soil slides that are still due after tick 7
 - Expected: slides_processed = 500; computed F1.py
 - Expected: slides_pending = 1; computed F1.py
-- Expected: slides_processed_in_next_tick = 1; computed F1.py
+- Expected: slides_processed_in_ticks_5_to_7 = 0; computed F1.py
+- Expected: slides_pending_after_tick_7 = 1; computed F1.py
+- Expected: slides_processed_in_next_update_tick = 1; computed F1.py
 
 ### Case 62: the speed requirement
 
 - Rules: F-TICK.030
-- Start: the recorded match, the machine and the clock of the speed test of the automated build; no rendering. `A1-automated-build.md` states the three; the test in code is written when that file exists, and it cites its rule. The program is built with `params.toml` as it is. While the entry `sim.slow_update.interval` or the entry `soil.slide.tick_count_max` of `params.toml` is marked `value_missing`, the program is built with the test parameter file in which the case names no entry
-- Action: the server computes the match. ticks_of_window is the count of ticks of one window of `snapshot.save.interval`. replay_time_max is the longest real time that one window is allowed to take; the test measures every window, starting at every tick of the recorded match, and fails if one window takes longer. ticks_per_real_second is the count of ticks that this allows per second of real time
-- Expected: replay_time_max = 0.5 s; GDD §19.4
+- Start: the recorded match, the machine and the clock of the speed test of the automated build; no rendering. `A1-automated-build.md` states the three; the test in code is written when that file exists, and it cites its rule. The program is built with `params.toml` as it is
+- Action: the server computes the match. ticks_of_window is the count of ticks of one window of `snapshot.save.interval`. window_time_max is the longest real time that one window is allowed to take; the test measures every window, starting at every tick of the recorded match, and fails if one window takes longer. ticks_per_real_second is the count of ticks that this allows per second of real time
+- Expected: window_time_max = 0.5 s; computed F1.py
 - Expected: ticks_of_window = 200 ticks; computed F1.py
 - Expected: ticks_per_real_second = 400 ticks; computed F1.py
 
@@ -1315,42 +1325,10 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 ### Case 79: a rule cites a parameter without a value
 
 - Rules: F-FIX.022
-- Start: `params.toml` as it is, in which `sim.slow_update.interval` is marked `value_missing`; a program that holds F-TICK.027. Second start: the test parameter file of case 55
+- Start: a copy of `params.toml` in which the entry `sim.slow_update.interval` holds no value and is marked `value_missing`; a program that holds F-TICK.027. Second start: the test parameter file of case 55
 - Action: the build builds the program with each file
 - Expected: build_failures = 1; computed F1.py
 - Expected: build_failures_with_value = 0; computed F1.py
-
-### Case 80: the whole cube root one step below 0
-
-- Rules: F-FIX.017
-- Start: the whole number −1
-- Action: the whole cube root
-- Expected: root = 0; computed F1.py
-
-### Case 81: the whole cube root of 0
-
-- Rules: F-FIX.017
-- Start: the whole number 0
-- Action: the whole cube root
-- Expected: root = 0; computed F1.py
-
-### Case 82: the whole cube root one step above 0
-
-- Rules: F-FIX.017
-- Start: the whole number 1, a charge of 1 blast cube
-- Action: the whole cube root
-- Expected: root = 1 cells; GDD §12.4
-
-### Case 83: whole cube roots at a cube of a whole number
-
-- Rules: F-FIX.017
-- Start: the whole numbers 342, 343 and 344, which are one step below, at and one step above the cube of 7; the whole number 100; the largest whole number
-- Action: the whole cube root of each
-- Expected: root_of_342 = 6; computed F1.py
-- Expected: root_of_343 = 7 cells; GDD §12.4
-- Expected: root_of_344 = 7; computed F1.py
-- Expected: root_of_100 = 4; computed F1.py
-- Expected: root_of_largest = 2097151; computed F1.py
 
 ### Case 84: the stamp of a command of a client
 
@@ -1490,6 +1468,7 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Q-F1-003
 - Q-F1-004
 - Q-F1-005
+- Q-A1-002 (written for the recommended option)
 
 ## 11. Choices of the specification
 
@@ -1502,7 +1481,7 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 | A division by 0 gives the largest number, the smallest number or 0 | F-FIX.006, F-FIX.008 | No formula of the GDD divides by a quantity that can be 0 in a match; the rule only keeps two programs equal if a later rule has a defect |
 | A parameter whose decimal text holds a decimal point is a fixed-point number, and every other parameter is a whole number; a percentage is always a fixed-point ratio. Decimal text that the format cannot hold exactly is rounded to the nearest fixed-point number; a value beyond the limits, a missing value, a fraction in a count, and an offset or a multiplier of the random generator that is below 0 or above 2 to the power 64 minus 1 stop the build | F-FIX.009, F-FIX.010, F-FIX.021, F-FIX.022, F-TICK.024 | A whole number and the fixed-point number of the same value give the same result in every sum, product and quotient. The converted value differs from the text by at most half a smallest unit. A failed build never reaches a player |
 | The method of the exponential and of the natural logarithm: the working unit, the count of terms, the order of the operations | F-FIX.011, F-FIX.012, F-FIX.013 | Any method with the error of F-FIX.015 and F-FIX.016 gives results that differ by at most a few smallest units, below anything a player reads. The method is fixed so that all machines give the same bits |
-| The square root is rounded down; the square root of a number below 0 is 0; the whole cube root of a number that is not above 0 is 0; the natural logarithm of 0 or of a number below 0 is the smallest fixed-point number | F-FIX.013, F-FIX.014, F-FIX.017 | The rounding moves a result by less than one smallest unit. No formula of the GDD takes the root of a number below 0 or the logarithm of a number that is not above 0: §4.2 and §8.8 take the logarithm of 1 plus a quantity that is not below 0. No charge holds fewer than 1 blast cube: §12.4 takes the cube root of the count of blast cubes of a charge and names the charge of 1 blast cube as the charge that clears one cube |
+| The square root is rounded down; the square root of a number below 0 is 0; the natural logarithm of 0 or of a number below 0 is the smallest fixed-point number | F-FIX.013, F-FIX.014 | The rounding moves a result by less than one smallest unit. No formula of the GDD takes the root of a number below 0 or the logarithm of a number that is not above 0: §4.2 and §8.8 take the logarithm of 1 plus a quantity that is not below 0 |
 | The error bounds of the exponential and of the natural logarithm | F-FIX.015, F-FIX.016 | The bounds are below anything a player reads; they state what a later rule can rely on |
 | A duration of parameters that is not a whole count of ticks is rounded up; a duration that a rule computed is rounded to the nearest count of ticks | F-TICK.003 | Either rounding moves the end of a timer by less than one tick, 0.05 s at the provisional tick rate. A computed duration differs from its exact value by a few smallest units; rounded up, a computed duration of exactly 6 ticks would last 7 ticks whenever its fixed-point number lies above the exact value (case 35) |
 | A rate is divided by the tick rate and rounded once; a rate per minute and a rate in percent are divided in one division | F-TICK.004, F-TICK.028 | One rounding moves the amount of a tick by at most half a smallest unit. Over a match of 3 hours, 216,000 ticks, the sum differs from the exact amount by at most 0.00003 units |
@@ -1516,7 +1495,7 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 | Every rule draws from one generator, in the order in which the rules are evaluated | F-TICK.026 | Another fixed order gives other random numbers of the same kind |
 | Update ticks are the ticks whose number is a whole multiple of the interval, and water flow and terrain settling update in the same ticks | F-TICK.027 | Another phase moves every update by less than one interval and changes no speed in game time |
 | The tick rate, the update interval, the limit of soil slides and the region size are 1 or more; a lower value stops the build | F-TICK.035 | A failed build never reaches a player |
-| The speed requirement holds for every window of the length of the snapshot interval | F-TICK.030 | The requirement is about the time of computing, which a player notices only as the delay of a rewind; §19.4 states that delay for a replay of 10 s |
+| The speed requirement holds for every window of the length of the snapshot interval | F-TICK.030 | The requirement is about the time of computing. No player sees that time: §19.4 states that the replay of a rewind is shown at the speed of play, and that the requirement is the measure by which the largest map and the population are set. A window of another length changes only which slow part of a match fails the measurement |
 | Regions are squares of 32 cells, numbered row by row | F-JOBS.001, F-JOBS.002 | F-JOBS.003 and F-JOBS.004 make the result of a parallel rule independent of the bounds of the regions, so the size and the numbering change only the time of computing |
 | A job goes through its cells row by row, and the reports of all jobs are ordered by the cell of each report | F-JOBS.003, F-JOBS.004, F-JOBS.007 | The order of the reports is then the same for every region size and every thread count. Another fixed order changes only which of two reports of one tick is applied first |
 | A job makes no draw | F-JOBS.006 | A rule that needs random numbers for parallel work draws them before its jobs start; the outcomes look the same to a player |
@@ -1537,3 +1516,4 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 12, 2026-12-10: section 8 receives the seven rows of the interactions with `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05a`: the views, the bridge and the C interface read `sim.tick`, and the snapshot functions of the C interface read and change `sim.tick` and `random.state`. No rule, no case and no number changed.
 - Version 13, 2026-12-10: section 8 receives one row for version 2 of `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05d`: the function of the C interface that restores a snapshot drops stored commands from `command.stored` (N-FFI.009). No rule, no case and no number changed.
 - Version 14, 2026-12-10: section 8 receives one row for version 3 of `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05f`: the headless server program writes the value of `sim.tick` at the stop to its standard output (N-SERVER.023). No rule, no case and no number changed.
+- Version 15, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. F-TICK.029 processes soil slides in update ticks only and states that a soil slide is terrain settling (`Q-F1-003`, option 3). F-FIX.017, the whole cube root, is withdrawn, because a charge destroys exactly its box (`Q-F1-004`); cases 80 to 83 are removed. F-TICK.030 carries the line `Question:` of `Q-A1-002`. Cases 59 to 61 are computed in update ticks; case 62 computes the longest time of a window, which §19.4 no longer states; case 79 names a copy of `params.toml` in which the interval has no value. The coverage table follows the sentences of §19.3 and §19.4 as they stand; two rows of section 11 changed. The status is "draft" until the closing review `PP1-21e`.

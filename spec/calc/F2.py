@@ -246,9 +246,8 @@ class Simulation:
         return sorted(entries, key=self.entry_key)
 
     def report_to_view(self):
-        """F-SNAP.022: an event to the view is not reported in a replayed tick."""
-        if not self.ledger["snapshot.replaying"]:
-            self.view_events += 1
+        """F-SNAP.022: an event to the view is reported in a replayed tick as in every other tick."""
+        self.view_events += 1
 
     def report_to_system(self, content=0):
         """F-STATE.018: an event to another system is added to the end of the event list of the tick.

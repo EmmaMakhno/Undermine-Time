@@ -439,7 +439,8 @@ def type_number(kind):
 SETUP_TYPES = {
     "player_count": "whole", "map_width": "whole", "map_height": "whole", "map_number": "whole", "seed": "whole",
     "player_kinds": ("list", "text"), "teams": ("list", "whole"),
-    "map_kind": "text", "match_speed": "text", "victory_condition": "text",
+    "map_kind": "text", "match_speed": "text", "pause_orders": "text", "recorded_messages": "text",
+    "surrendered_player": "text",
     "parameter_changes": ("list", ("pair", "text")),
 }
 
@@ -597,28 +598,37 @@ def godot_float(value):
     return Fraction(float(Fraction(value)))
 
 
-def received_in_act_e(paused, byte_sequences):
-    """N-SERVER.012 with F-SETUP.030 and F-SETUP.033: what the server stores in act (e).
+def taken_in_act_f(waiting, during_pause, pause_orders):
+    """N-SERVER.012 with F-SETUP.030: the commands that the server stores in act (f).
 
-    `paused` states whether the reading of act (d) found the match paused. Returns, for each
-    `command` in the order of the handling, 1 if the server stores it and 0 if F-SETUP.030
-    rejects it, and whether the match is paused when the act has ended."""
-    stored = {}
-    for name in byte_sequences:
-        if name == "resume":
-            paused = False  # F-SETUP.033: the pause ends
-        elif name.startswith("command"):
-            stored[name] = 0 if paused else 1
-    return stored, paused
+    `waiting` are the commands that waited when the reading of act (b) found the match paused, and
+    `during_pause` the commands that reached the server while the match was paused. Returns, for
+    each command, 1 if the server stores it and 0 if F-SETUP.030 rejects it."""
+    stored = {name: 1 for name in waiting}  # a waiting command keeps waiting through the pause
+    for name in during_pause:
+        stored[name] = 1 if pause_orders == "allowed" else 0  # parts (c) and (b) of F-SETUP.030
+    return stored
 
 
 def acts_order(waiting_commands, others_in_order_of_arrival, rewind):
-    """N-SERVER.012: the order of the acts (a), (b), (c) and (e) after one tick."""
-    order = ["rewind"] if rewind else []
-    order += waiting_commands  # act (b)
-    order.append("view")  # act (c)
-    order += others_in_order_of_arrival  # act (e)
+    """N-SERVER.012: the order of the acts (a), (c), (e) and (f) after one tick."""
+    order = ["view"]  # act (a)
+    order += others_in_order_of_arrival  # act (c)
+    if rewind:
+        order.append("rewind")  # act (e)
+    order += waiting_commands  # act (f)
     return order
+
+
+def replayed_ticks(target, interval_ticks):
+    """F-SNAP.011 and F-SNAP.014: the tick numbers of the replayed ticks of a rewind to `target`."""
+    restored = (target // interval_ticks) * interval_ticks
+    return list(range(restored + 1, target + 1))
+
+
+def departed(surrendered, computer_played):
+    """F-SETUP.045: `match.departed` after the connection of the client of the player has ended."""
+    return 1 if surrendered or computer_played else 0
 
 
 BRIDGE_CLASSES = ["MatchBridge", "MatchView"]
@@ -642,7 +652,9 @@ BASE_SETUP = [
     ("map_height", 128),
     ("map_number", 7),
     ("match_speed", "first"),
-    ("victory_condition", "standard"),
+    ("pause_orders", "refused"),
+    ("recorded_messages", "none"),
+    ("surrendered_player", "neutral"),
     ("parameter_changes", []),
 ]
 COMPUTER_SETUP = with_value(BASE_SETUP, "player_kinds", ["computer", "computer"])
@@ -954,12 +966,16 @@ show(20, "view_events_of_message", 2)
 show(20, "view_events_of_message_with_whole_number_as_recipients", 0)
 
 # Case 21: the order of the acts between two ticks
-ORDER = acts_order(["command"], ["hello", "request", "request_that_arrived_in_act_e"], rewind=True)
+ORDER = acts_order(["command"], ["hello", "request", "request_that_arrived_in_act_c"], rewind=True)
 for position, act in enumerate(ORDER):
     show(21, f"position_of_{act}", position + 1)
-show(21, "commands_stored_after_rewind", 0)
-show(21, "tick_number_of_view", 2)
-show(21, "rewind_count_of_view", 1)
+show(21, "commands_stored_after_rewind", 0)  # part (a) of F-SNAP.021
+show(21, "tick_number_of_view", 6)
+show(21, "rewind_count_of_view", 0)
+REPLAYED_OF_CASE_21 = replayed_ticks(2, 10)
+show(21, "views_of_replayed_ticks_of_client_1", len(REPLAYED_OF_CASE_21))
+show(21, "tick_number_of_last_view_of_rewind", REPLAYED_OF_CASE_21[-1])
+show(21, "rewind_count_of_last_view_of_rewind", 1)
 
 # Case 22: the pace of a server with clients
 show(22, "tick_duration", tick_duration())
@@ -986,11 +1002,17 @@ show(23, "position_of_view_of_player_0", 1)
 show(23, "position_of_view_of_player_1", 2)
 
 # Case 24: the views of a rewind
-show(24, "views_of_client_0", 27 + 1)
-show(24, "tick_number_of_view_after_rewind", 17)
+REPLAYED_OF_CASE_24 = replayed_ticks(17, 10)
+show(24, "views_of_client_0", 1 + 27 + len(REPLAYED_OF_CASE_24))
+show(24, "views_of_replayed_ticks", len(REPLAYED_OF_CASE_24))
+show(24, "tick_number_of_first_view_of_rewind", REPLAYED_OF_CASE_24[0])
+show(24, "tick_number_of_view_after_rewind", REPLAYED_OF_CASE_24[-1])
 show(24, "rewind_count_of_view_after_rewind", 1)
 show(24, "rewind_count_of_view_before_rewind", 0)
-show(24, "replayed_ticks", 7)
+show(24, "tick_number_of_view_before_rewind", 27)
+show(24, "replayed_ticks", len(REPLAYED_OF_CASE_24))
+show(24, "waits_for_due_time_in_rewind", len(REPLAYED_OF_CASE_24) - 1)  # N-SERVER.012: not after the last
+show(24, "views_without_clients_of_replayed_ticks", 0)
 
 # Case 25: a client never receives the full world
 show(25, "bytes_of_view_of_client_0", len(message_view(4, 0, 0, [])))
@@ -1011,7 +1033,9 @@ show(26, "event_messages_during_pause_of_client_0", 1)
 show(26, "event_messages_during_pause_of_client_1", 1)
 show(26, "bytes_of_event_message", len(message_event(*MESSAGE_EVENT)))
 show(26, "views_during_pause", 0)
-show(26, "events_of_replayed_ticks", 0)
+show(26, "events_in_view_of_tick_27", 1)
+show(26, "events_in_each_view_of_replayed_tick", 1)
+show(26, "events_of_replayed_ticks", 1 * len(REPLAYED_OF_CASE_24))  # F-SNAP.022
 
 # Case 27: the seed stays with the server
 SEED_OF_FIRST = seed_of(bytes([21, 124, 74, 127, 185, 121, 55, 30]))
@@ -1139,7 +1163,8 @@ show(35, "fraction_at_half", draw_fraction(VIEWS, 0, HALF))
 show(35, "fraction_one_nanosecond_before_tick_duration_below_1", 1 if draw_fraction(VIEWS, 0, tick_duration() - 1) < 1 else 0)
 show(35, "fraction_at_tick_duration", draw_fraction(VIEWS, 0, tick_duration()))
 show(35, "fraction_one_nanosecond_after_tick_duration", draw_fraction(VIEWS, 0, tick_duration() + 1))
-show(35, "fraction_after_rewind", draw_fraction([(27, 0), (17, 1)], 0, HALF))
+show(35, "fraction_after_rewind", draw_fraction([(27, 0), (11, 1)], 0, HALF))
+show(35, "fraction_between_views_of_replayed_ticks", draw_fraction([(11, 1), (12, 1)], 0, HALF))
 show(35, "fraction_with_equal_tick_numbers", draw_fraction([(2, 0), (2, 0)], 0, HALF))
 show(35, "fraction_with_tick_number_2_above", draw_fraction([(2, 0), (4, 0)], 0, HALF))
 show(35, "tick_number_of_previous_view", 1)
@@ -1373,9 +1398,9 @@ show(49, "build_failures_with_probe_event_at_depth_limit",
      max(registry_check("noted", ENTRY_NOTED, EVENT_LINES), probe_entry_check([("parts", list_type(LIST_DEPTH_MAX))])))
 
 # Case 50: byte sequences that reach the server during the acts
-ORDER_OF_CASE_50 = acts_order(["first_command", "command_that_arrived_in_act_b"],
-                              ["command_that_arrived_in_act_c", "request"], rewind=False)
-COMMANDS_OF_CASE_50 = {"first_command": 0, "command_that_arrived_in_act_b": 1, "command_that_arrived_in_act_c": 0}
+ORDER_OF_CASE_50 = acts_order(["first_command", "command_that_arrived_in_act_a", "command_that_arrived_in_act_f"],
+                              ["request"], rewind=False)
+COMMANDS_OF_CASE_50 = {"first_command": 0, "command_that_arrived_in_act_a": 1, "command_that_arrived_in_act_f": 0}
 show(50, "commands_stored", sum(command_accepted(True, "add", [("content", 5)]) for _ in COMMANDS_OF_CASE_50))
 for position, act in enumerate(ORDER_OF_CASE_50):
     show(50, f"position_of_{act}", position + 1)
@@ -1383,23 +1408,21 @@ for name in COMMANDS_OF_CASE_50:
     show(50, f"stamp_of_{name}", 4 + 1)  # F-TICK.033: `sim.tick` plus 1, received after the tick 4
 for player in range(2):
     show(50, f"arrival_count_of_player_{player}", sum(1 for sender in COMMANDS_OF_CASE_50.values() if sender == player))
-# Second and third start: the command `pause` was applied in the tick 4, so that the reading of act (d) finds the pause.
+# Second and third start: the command `pause` was applied in the tick 4, so that the reading of act (b) finds the pause.
 TICK_OF_PAUSE = 4
-for ending, act_e in (("with_pause", ["command_that_arrived_in_act_c", "request"]),
-                      ("after_resume", ["resume", "command_that_arrived_in_act_c", "request"])):
+for ending, pause_orders in (("with_pause", "refused"), ("with_orders_allowed", "allowed")):
     pace = Pace(0, pause_after=TICK_OF_PAUSE)
     for tick in range(1, TICK_OF_PAUSE + 1):
         pace.run(tick * tick_duration())  # the test sets the clock to the due time for each tick
-    stored_in_act_e, still_paused = received_in_act_e(True, act_e)
-    if ending == "with_pause":
-        # Act (b) lies before the reading of act (d): F-SETUP.030 does not reject its commands.
-        show(50, f"stored_of_first_command_{ending}", command_accepted(True, "add", [("content", 5)]))
-        show(50, f"stored_of_command_that_arrived_in_act_b_{ending}", command_accepted(True, "add", [("content", 6)]))
-    show(50, f"stored_of_command_that_arrived_in_act_c_{ending}", stored_in_act_e["command_that_arrived_in_act_c"])
-    if stored_in_act_e["command_that_arrived_in_act_c"]:
-        show(50, f"stamp_of_command_that_arrived_in_act_c_{ending}", TICK_OF_PAUSE + 1)  # F-TICK.033
+    stored = taken_in_act_f(["first_command", "command_that_arrived_in_act_a"], ["command_sent_during_pause"],
+                            pause_orders)
+    for name in ("first_command", "command_that_arrived_in_act_a", "command_sent_during_pause"):
+        show(50, f"stored_of_{name}_{ending}", stored[name])
+        if stored[name]:
+            show(50, f"stamp_of_{name}_{ending}", TICK_OF_PAUSE + 1)  # F-TICK.033: the first tick after the pause
     show(50, f"event_messages_{ending}", 2)  # F-SETUP.034: one for each of the two players, also in a pause
-    show(50, f"ticks_{ending}", pace.ticks if still_paused else pace.resume())
+    show(50, f"ticks_in_pause_{ending}", pace.ticks)
+    show(50, f"ticks_after_resume_{ending}", pace.resume())
 
 # Case 51: the headless server program
 show(51, "exit_code", EXIT_CODE_DONE)
@@ -1426,6 +1449,20 @@ SETUP_CONNECTION = min(WELCOMED_AFTER_ENDS)  # N-SERVER.005
 show(52, "started_by_client_2_after_end_of_client_0",
      (1 if SETUP_CONNECTION == 2 else 0) * seats_accepted(["human", "computer"], [2], WELCOMED_AFTER_ENDS))
 show(52, "connection_number_of_client_3", 3)  # N-SERVER.003: three connections were welcomed before
+# Second start: the pause of the player 1 runs after the tick 4, and the connection of client 1 ends.
+PAUSE_OF_PLAYER_1 = Pace(0, pause_after=4)
+for tick in range(1, 5):
+    PAUSE_OF_PLAYER_1.run(tick * tick_duration())
+show(52, "ticks_in_pause_of_player_1", PAUSE_OF_PLAYER_1.ticks)
+show(52, "ticks_after_end_of_connection_of_pause_player", PAUSE_OF_PLAYER_1.resume())  # part (c) of F-SETUP.029
+# Third start: the pause of the player 0 runs, and the connection of client 1 ends: no waiting player is left.
+PAUSE_OF_PLAYER_0 = Pace(0, pause_after=4)
+for tick in range(1, 5):
+    PAUSE_OF_PLAYER_0.run(tick * tick_duration())
+show(52, "ticks_after_end_of_connection_of_other_player", PAUSE_OF_PLAYER_0.run(PAUSE_OF_PLAYER_0.clock))
+show(52, "departed_of_player_1_after_surrender", departed(True, False))
+show(52, "departed_of_player_1_without_surrender", departed(False, False))
+show(52, "state_differences_after_surrender", 1)  # `match.departed` of the player 1
 
 # Case 53: the values that the server program keeps
 show(53, "connections_welcomed_before_rewind", 2)

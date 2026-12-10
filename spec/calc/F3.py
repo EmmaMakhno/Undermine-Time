@@ -260,7 +260,8 @@ def human_rule_passes(setup):
 
 NAMES = [
     "player_count", "player_kinds", "teams", "map_kind", "map_width", "map_height",
-    "map_number", "seed", "match_speed", "victory_condition", "parameter_changes",
+    "map_number", "seed", "match_speed", "pause_orders", "recorded_messages", "surrendered_player",
+    "parameter_changes",
 ]
 
 
@@ -275,7 +276,9 @@ def base_setup(**changes):
         "map_number": 7,
         "seed": 1234567,
         "match_speed": "first",
-        "victory_condition": "standard",
+        "pause_orders": "refused",
+        "recorded_messages": "none",
+        "surrendered_player": "neutral",
         "parameter_changes": [],
     }
     setup.update(changes)
@@ -309,7 +312,9 @@ def form_valid(setup):
         whole and kinds and teams and pairs
         and setup["map_kind"] in ("symmetric", "balanced")
         and setup["match_speed"] in SPEED_ENTRIES
-        and setup["victory_condition"] in ("standard", "annihilation")
+        and setup["pause_orders"] in ("refused", "allowed")
+        and setup["recorded_messages"] in ("none", "all", "public")
+        and setup["surrendered_player"] in ("neutral", "computer")
     )
 
 
@@ -355,14 +360,31 @@ def computers(**changes):
     return base_setup(player_kinds=["computer", "computer"], **changes)
 
 
-def teammates(teams, player):
-    """F-SETUP.009"""
-    return [other for other in range(len(teams)) if other != player and teams[other] == teams[player]]
+LEVELS = ["war", "alliance", "shared_ground"]
 
 
-def enemies(teams, player):
+def cooperation_of(teams):
+    """F-SETUP.043: the level that each player holds toward each other player at the start."""
+    return {
+        (player, other): "alliance" if teams[player] == teams[other] else "war"
+        for player in range(len(teams)) for other in range(len(teams)) if other != player
+    }
+
+
+def level_in_force(levels, player, other):
+    """F-SETUP.009: the lower of the two levels."""
+    return min(levels[(player, other)], levels[(other, player)], key=LEVELS.index)
+
+
+def teammates(teams, player, levels=None):
     """F-SETUP.009"""
-    return [other for other in range(len(teams)) if other != player and teams[other] != teams[player]]
+    levels = cooperation_of(teams) if levels is None else levels
+    return [other for other in range(len(teams)) if other != player and level_in_force(levels, player, other) != "war"]
+
+
+def enemies(teams, player, levels=None):
+    """F-SETUP.009"""
+    return [other for other in range(len(teams)) if other != player and other not in teammates(teams, player, levels)]
 
 
 # ----------------------------------------------------------------------
@@ -395,6 +417,9 @@ SCALED_DURATIONS = [
     "soldier.ranged.production_time", "soldier.magic.production_time", "spy.production.time",
     "unit.forge.soldier_time", "research.item.time", "glider.build.time",
     "forest.growth.harvest_time", "farm.permaculture.timber_interval",
+    # F-SETUP.018, parts (l), (m) and (n)
+    "match.elimination.countdown_time", "water.mud.drying_time", "trade.offer.time",
+    "trade.broken_deal.price_time", "trade.embargo.right_time", "trade.embargo.lock_time",
 ]
 SCALED_RATES = [
     "farm.standard.fertility_change_percent", "farm.intensive.fertility_change_percent",
@@ -412,21 +437,27 @@ def is_scaled(identifier):
 # ----------------------------------------------------------------------
 
 class Match:
-    """The state values of F3 that the cases of surrender and pauses read."""
+    """The state values of F3 that the cases of surrender and pauses read, on a server without clients."""
 
-    def __init__(self, kinds, pause_max):
+    def __init__(self, kinds, pause_max, surrendered_player="neutral"):
         self.count = len(kinds)
         self.humans = kinds.count("human")
         self.pause_max = pause_max
+        self.surrendered_player = surrendered_player
         self.tick = 0
         self.clock = 0
         self.ordered = False
         self.paused = False
+        self.pause_player = 0
+        self.queue = []
         self.used = [0] * self.count
         self.surrendered = [False] * self.count
+        self.computer_played = [False] * self.count
+        self.departed = [False] * self.count
         self.commands = []          # (stamp, player, arrival, kind)
-        self.copies = {0: list(self.surrendered)}
+        self.copies = {0: (list(self.surrendered), list(self.computer_played))}
         self.waits = 0
+        self.pauses_started = 0
         self.rejected_pauses = 0
         self.rejected_surrenders = 0
 
@@ -442,42 +473,161 @@ class Match:
             result += sorted(own, key=lambda command: command[2])
         return result
 
-    def compute_tick(self):
+    def surrender(self, player):
+        """F-SETUP.023: the value that the setup value names becomes true."""
+        if self.surrendered_player == "neutral":
+            self.surrendered[player] = True
+        else:
+            self.computer_played[player] = True
+
+    def compute_tick(self, replayed=False):
+        """One tick. In a replayed tick every change of the ledger is left out (F-SNAP.015)."""
         number = self.tick + 1
         for _, player, _, kind in self.order_of(number):
             if kind == "pause":
                 # F-SETUP.024
-                if self.humans == 0 or self.paused or self.ordered or (
-                        self.humans > 1 and self.used[player] >= self.pause_max):
-                    self.rejected_pauses += 1
+                if self.humans == 0 or self.surrendered[player] or self.computer_played[player] or (
+                        self.humans > 1 and self.used[player] >= self.pause_max) or (
+                        self.humans == 1 and self.ordered):
+                    if not replayed:
+                        self.rejected_pauses += 1
                     continue
-                self.ordered = True                      # F-SETUP.025
+                if replayed:
+                    continue
+                if not self.ordered:                     # F-SETUP.025
+                    self.ordered = True
+                    self.pause_player = player
+                else:
+                    self.queue.append(player)
                 if self.humans > 1:
                     self.used[player] += 1               # F-SETUP.026
             elif kind == "surrender":
                 # F-SETUP.023
-                if self.surrendered[player]:
-                    self.rejected_surrenders += 1
+                if self.surrendered[player] or self.computer_played[player]:
+                    if not replayed:
+                        self.rejected_surrenders += 1
                 else:
-                    self.surrendered[player] = True
-        self.paused = self.ordered                       # F-SETUP.027
-        self.ordered = False
-        self.clock += 1                                  # F-SETUP.031
+                    self.surrender(player)
+        if not replayed:
+            self.paused = self.ordered                   # F-SETUP.027
+            self.ordered = False
+            self.clock += 1                              # F-SETUP.031
         self.tick = number
-        self.copies[number] = list(self.surrendered)
+        if not replayed:
+            self.copies[number] = (list(self.surrendered), list(self.computer_played))
 
-    def rewind(self, target):
-        """F-SNAP.011 to F-SNAP.016: the reversible state of the tick, the ledger unchanged."""
-        self.tick = target
-        self.surrendered = list(self.copies[target])
+    def rewind(self, target, snapshot_interval=10):
+        """F-SNAP.011 to F-SNAP.016: the last snapshot at or before the target is restored and the
+        ticks up to the target are replayed; the ledger is unchanged. F-SETUP.045 follows."""
+        snapshot = target - target % snapshot_interval
         self.commands = [command for command in self.commands if command[0] <= target]
+        self.tick = snapshot
+        self.surrendered, self.computer_played = (list(part) for part in self.copies[snapshot])
+        self.replayed = 0
+        while self.tick < target:
+            self.compute_tick(replayed=True)
+            self.replayed += 1
+        for player in range(self.count):                 # F-SETUP.045
+            if self.departed[player] and not self.surrendered[player] and not self.computer_played[player]:
+                self.surrender(player)
 
     def read_pause(self):
-        """F-SETUP.028: 1 if the server waits."""
+        """F-SETUP.028, F-SETUP.036, F-SETUP.049: 1 if the reading finds a pause. On a server without
+        clients the pause and every queued pause end at the moment at which they start."""
         if self.paused:
             self.waits += 1
+            self.pauses_started += 1
+            while self.queue:
+                self.pause_player = self.queue.pop(0)
+                self.pauses_started += 1
             return 1
         return 0
+
+
+class Pause:
+    """F-SETUP.029, F-SETUP.033, F-SETUP.046, F-SETUP.049: a match that is paused on a server with clients."""
+
+    def __init__(self, kinds, pause_player, pause_max, values, used=None, gone=(), out=()):
+        self.kinds = kinds
+        self.humans = kinds.count("human")
+        self.pause_max = pause_max
+        self.values = values
+        self.player = pause_player
+        self.queue = []
+        self.used = list(used) if used else [0] * len(kinds)
+        self.connected = set(range(len(kinds))) - set(gone)
+        self.out = set(out)        # surrendered, played by the computer, or eliminated
+        self.agreed = set()
+        self.events = 0
+        self.started = 1
+        self.dropped = 0
+        self.rejected = 0
+        self.running = True
+        self.start()
+
+    def waiting(self):
+        """F-SETUP.033: the waiting players of the pause."""
+        return [player for player, kind in enumerate(self.kinds)
+                if kind == "human" and player != self.player and player not in self.out and player in self.connected]
+
+    def start(self):
+        """F-SETUP.049, part (a)"""
+        self.agreed = set()
+        if self.humans > 1 and self.kinds[self.player] == "human" and (
+                self.player in self.out or self.player not in self.connected):
+            self.dropped += 1
+            self.end()
+
+    def end(self):
+        """F-SETUP.049, parts (b) and (c)"""
+        if self.queue:
+            self.player = self.queue.pop(0)
+            self.started += 1
+            self.start()
+        else:
+            self.running = False
+
+    def compare(self):
+        waiting = self.waiting()
+        if waiting and all(player in self.agreed for player in waiting):
+            self.end()
+
+    def resume(self, sender, arguments=0):
+        """F-SETUP.033, F-SETUP.037"""
+        if not self.running or arguments:
+            return
+        if self.humans == 1:
+            if self.kinds[sender] == "human":
+                self.end()
+        elif sender == self.player:
+            self.end()
+        elif sender in self.waiting() and sender not in self.agreed:
+            self.agreed.add(sender)
+            self.events += len(self.kinds)
+            self.compare()
+
+    def pause(self, sender):
+        """F-SETUP.046"""
+        if self.humans == 1 or sender in self.out or self.used[sender] >= self.pause_max:
+            self.rejected += 1
+            return
+        self.queue.append(sender)
+        self.used[sender] += 1
+
+    def disconnect(self, player):
+        """F-SETUP.029, part (c); F-SETUP.033"""
+        self.connected.discard(player)
+        if not self.running:
+            return
+        if player == self.player and self.humans > 1:
+            self.end()
+        else:
+            self.compare()
+
+    def clock(self, nanoseconds):
+        """F-SETUP.029, part (b): the test clock of the running pause."""
+        if self.running and pause_ended_by_time(nanoseconds, self.humans, self.values):
+            self.end()
 
 
 def pause_time_nanoseconds(values):
@@ -490,15 +640,40 @@ def pause_ended_by_time(nanoseconds, humans, values):
     return 1 if humans > 1 and nanoseconds >= pause_time_nanoseconds(values) else 0
 
 
-def recipients(teams, sender, name, has_text=True, further_arguments=0, request="message", text_in_form=True):
-    """F-SETUP.034, F-SETUP.037; the name None stands for a message without the argument recipients."""
+def recipients(teams, sender, name, has_text=True, further_arguments=0, request="message", text_in_form=True,
+               blocks=None, levels=None):
+    """F-SETUP.034, F-SETUP.037; the name None stands for a message without the argument recipients.
+    blocks maps a player to its block set (F-SETUP.048)."""
     if request != "message" or not has_text or further_arguments or name is None or not text_in_form:
         return []
+    blocks = blocks or {}
     if name == "all":
-        return list(range(len(teams)))
-    if name == "team":
-        return sorted([sender] + teammates(teams, sender))
-    return []
+        chosen = list(range(len(teams)))
+    elif name == "team":
+        chosen = sorted([sender] + teammates(teams, sender, levels))
+    else:
+        return []
+    return [player for player in chosen if player == sender or sender not in blocks.get(player, set())]
+
+
+def block_request(blocks, count, sender, name, player=None, further_arguments=0):
+    """F-SETUP.048, F-SETUP.037: 1 if the request is rejected; the block sets change in place."""
+    if further_arguments or not is_whole(player) or player == sender or not 0 <= player < count:
+        return 1
+    if name == "block":
+        blocks.setdefault(sender, set()).add(player)
+    else:
+        blocks.setdefault(sender, set()).discard(player)
+    return 0
+
+
+def kept(recorded_messages, messages):
+    """F-SETUP.038: the messages (tick, sender, recipients) that the server keeps."""
+    if recorded_messages == "none":
+        return []
+    if recorded_messages == "all":
+        return list(messages)
+    return [message for message in messages if message[2] == "all"]
 
 
 # ----------------------------------------------------------------------
@@ -661,7 +836,14 @@ show(13, "started_with_further_name", started(with_extra()))
 show(13, "started_with_count_as_text", started(base_setup(player_count="2")))
 show(13, "started_with_fifth_speed", started(base_setup(match_speed="fifth")))
 show(13, "started_with_other_map_kind", started(base_setup(map_kind="hand_made")))
-show(13, "started_with_other_victory_condition", started(base_setup(victory_condition="points")))
+show(13, "started_with_other_pause_orders", started(base_setup(pause_orders="sometimes")))
+show(13, "started_with_other_recorded_messages", started(base_setup(recorded_messages="team")))
+show(13, "started_with_other_surrendered_player", started(base_setup(surrendered_player="removed")))
+def with_victory_condition():
+    setup = base_setup()
+    setup["victory_condition"] = "standard"
+    return setup
+show(13, "started_with_victory_condition", started(with_victory_condition()))
 show(13, "started_with_other_player_kind", started(base_setup(player_kinds=["human", "robot"])))
 show(13, "started_with_seed_below_smallest_whole_number", started(base_setup(seed=SMALLEST - 1)))
 show(13, "started_with_seed_twice", started_from_pairs(list(base_setup().items()) + [("seed", 1234567)]))
@@ -776,6 +958,26 @@ for number in range(4):
 show(21, "teammate_of_player_0", teammates(TEAMS_20, 0)[0])
 show(21, "first_enemy_of_player_0", enemies(TEAMS_20, 0)[0])
 show(21, "second_enemy_of_player_0", enemies(TEAMS_20, 0)[1])
+# F-SETUP.043: the levels at the start.
+LEVELS_21 = cooperation_of(TEAMS_20)
+show(21, "alliance_levels_after_setup", sum(1 for level in LEVELS_21.values() if level == "alliance"))
+show(21, "war_levels_after_setup", sum(1 for level in LEVELS_21.values() if level == "war"))
+# F-SETUP.009: the level in force is the lower of the two.
+RAISED_21 = dict(LEVELS_21)
+RAISED_21[(0, 2)] = "shared_ground"
+show(21, "teammates_of_player_0_with_one_level_raised", len(teammates(TEAMS_20, 0, RAISED_21)))
+show(21, "shared_ground_mark_of_players_0_and_2_with_one_level_raised",
+     1 if level_in_force(RAISED_21, 0, 2) == "shared_ground" else 0)
+RAISED_21[(2, 0)] = "shared_ground"
+show(21, "shared_ground_mark_of_players_0_and_2_with_both_levels_raised",
+     1 if level_in_force(RAISED_21, 0, 2) == "shared_ground" else 0)
+LOWERED_21 = dict(LEVELS_21)
+LOWERED_21[(2, 0)] = "war"
+show(21, "teammates_of_player_0_with_one_level_lowered", len(teammates(TEAMS_20, 0, LOWERED_21)))
+show(21, "enemies_of_player_2_with_one_level_lowered", len(enemies(TEAMS_20, 2, LOWERED_21)))
+HALF_21 = dict(LEVELS_21)
+HALF_21[(1, 3)] = "alliance"
+show(21, "teammates_of_player_1_with_one_level_raised", len(teammates(TEAMS_20, 1, HALF_21)))
 
 # Case 22
 SETUP_22 = base_setup(map_kind="balanced", map_number=987654321987, map_width=130, map_height=250)
@@ -820,12 +1022,20 @@ show(25, "build_failures_with_fourth_factor_0", 1)
 
 # Case 26
 CHANGES_26 = [("glider.move.speed", "5"), ("gate.close.time", "4")]
-show(26, "started_with_first_setup", started(computers(victory_condition="annihilation", parameter_changes=CHANGES_26)))
-show(26, "annihilation_mark", 1)
+SETUP_26 = computers(pause_orders="allowed", recorded_messages="public", surrendered_player="computer",
+                     parameter_changes=CHANGES_26)
+show(26, "started_with_first_setup", started(SETUP_26))
+show(26, "pause_orders_allowed_mark", 1 if SETUP_26["pause_orders"] == "allowed" else 0)
+show(26, "recorded_messages_public_mark", 1 if SETUP_26["recorded_messages"] == "public" else 0)
+show(26, "surrendered_player_computer_mark", 1 if SETUP_26["surrendered_player"] == "computer" else 0)
 show(26, "pairs_stored", len(CHANGES_26))
 show(26, "position_of_glider_move_speed", [pair[0] for pair in CHANGES_26].index("glider.move.speed") + 1)
 show(26, "position_of_gate_close_time", [pair[0] for pair in CHANGES_26].index("gate.close.time") + 1)
-show(26, "annihilation_mark_of_second_match", 0)
+SECOND_26 = base_setup()
+show(26, "pause_orders_allowed_mark_of_second_match", 1 if SECOND_26["pause_orders"] == "allowed" else 0)
+show(26, "recorded_messages_none_mark_of_second_match", 1 if SECOND_26["recorded_messages"] == "none" else 0)
+show(26, "surrendered_player_computer_mark_of_second_match", 1 if SECOND_26["surrendered_player"] == "computer" else 0)
+show(26, "pairs_stored_in_second_match", len(SECOND_26["parameter_changes"]))
 
 # Case 27
 for speed in ["first", "second", "third", "fourth"]:
@@ -867,9 +1077,10 @@ for name, seconds in FORMED_TIMERS_29:
     FORMED_MARKS_29.append(1 if at_fourth < at_first else 0)
     show(29, "scaled_mark_of_" + name, FORMED_MARKS_29[-1])
 for identifier in [
-    "gate.close.time", "water.mud.drying_time", "match.elimination.countdown_time", "match.pause.time_max",
-    "rewind.player.allowance_time", "worker.job.retry_interval", "trade.broken_deal.price_time",
+    "gate.close.time", "match.pause.time_max",
+    "rewind.player.allowance_time", "worker.job.retry_interval",
     "snapshot.save.interval", "spy.conversion.unit_time", "glider.launch.time", "soldier.hit.interval",
+    "soldier.strike.time",
     "unit.flood.grace_time", "time_worm.portal.open_time", "unit.move.speed", "rewind.use.cost_rate",
     "soldier.base.damage_rate", "unit.heal.time_percent",
 ]:
@@ -898,7 +1109,7 @@ for speed in ["first", "fourth"]:
     show(31, f"raw_of_crystals_per_tick_at_{speed}", amount_per_tick_raw(param("rewind.use.cost_rate")))
     show(31, f"raw_of_cells_per_tick_at_{speed}", amount_per_tick_raw(param("unit.move.speed")))
     show(31, f"hit_ticks_at_{speed}", ticks_of_parameters(param("soldier.hit.interval")))
-    show(31, f"countdown_ticks_at_{speed}", ticks_of_parameters(param("match.elimination.countdown_time") * 60))
+    show(31, f"strike_ticks_at_{speed}", ticks_of_parameters(param("soldier.strike.time")))
     # F-SETUP.018, F-SETUP.022: the healing time is formed from the production time with no speed factor.
     show(31, f"heal_ticks_at_{speed}", ticks_of_parameters(Fraction("20") * param("unit.heal.time_percent") / 100))
 
@@ -999,9 +1210,14 @@ for _ in range(7):
     match.compute_tick()
 show(36, "player_of_first_command_of_tick_7", match.order_of(7)[0][1])
 show(36, "paused_after_tick_7", 1 if match.paused else 0)
+show(36, "pause_player_after_tick_7", match.pause_player)
+show(36, "queue_entries_after_tick_7", len(match.queue))
 show(36, "pauses_used_of_player_0_after_tick_7", match.used[0])
 show(36, "pauses_used_of_player_2_after_tick_7", match.used[2])
 match.read_pause()
+show(36, "pauses_started_after_tick_7", match.pauses_started)
+show(36, "pause_player_of_second_pause", match.pause_player)
+show(36, "queue_entries_after_the_pauses_of_tick_7", len(match.queue))
 match.compute_tick()
 show(36, "paused_after_tick_8", 1 if match.paused else 0)
 show(36, "pauses_used_of_player_1_after_tick_8", match.used[1])
@@ -1012,6 +1228,12 @@ show(36, "pauses_used_of_player_1_after_tick_9", match.used[1])
 match.read_pause()
 show(36, "pauses_rejected", match.rejected_pauses)
 show(36, "waits", match.waits)
+# F-SETUP.024, part (d): with exactly one human player a second pause of one tick is rejected.
+match = Match(["human", "computer"], PAUSE_MAX)
+match.commands = [(1, 0, 0, "pause"), (1, 1, 0, "pause")]
+match.compute_tick()
+show(36, "pauses_rejected_with_one_human", match.rejected_pauses)
+show(36, "queue_entries_with_one_human", len(match.queue))
 
 # Case 37
 LIMIT_NS = pause_time_nanoseconds(VALUES)
@@ -1033,21 +1255,68 @@ show(37, "paused_at_the_end_of_the_pause", 1)
 show(37, "paused_after_the_next_tick", 0)
 
 # Case 38
-show(38, "ended_by_resume_of_player_0", 1)
-show(38, "ended_by_resume_of_player_1", 1)
-show(38, "ended_by_resume_with_one_human", 1)
+def ended(pause):
+    return 0 if pause.running else 1
+
+TWO = ["human", "human"]
+THREE = ["human", "human", "human"]
+pause = Pause(TWO, 0, PAUSE_MAX, VALUES)
+pause.resume(0)
+show(38, "ended_by_resume_of_player_0", ended(pause))
+pause = Pause(TWO, 0, PAUSE_MAX, VALUES)
+pause.resume(1)
+show(38, "ended_by_resume_of_player_1", ended(pause))
+show(38, "agreed_events_of_resume_of_player_1", pause.events)
+pause = Pause(["human", "computer"], 0, PAUSE_MAX, VALUES)
+pause.resume(0)
+show(38, "ended_by_resume_with_one_human", ended(pause))
 show(38, "paused_directly_after_resume", 1)
 show(38, "ticks_computed_by_resume_outside_a_pause", 0)
 show(38, "state_differences_by_resume_outside_a_pause", 0)
 
 
 def resume_ends_pause(arguments, paused):
-    """F-SETUP.033, F-SETUP.037: a resume with an argument is rejected."""
-    return 1 if paused and arguments == 0 else 0
+    """F-SETUP.033, F-SETUP.037: the resume of the one waiting player; a resume with an argument is rejected."""
+    if not paused:
+        return 0
+    pause = Pause(TWO, 0, PAUSE_MAX, VALUES)
+    pause.resume(1, arguments)
+    return ended(pause)
 
 # F-SETUP.032: the resume that waited during the tick 5 is handled after the reading that found the pause.
 show(38, "ended_by_resume_sent_during_the_tick_of_the_pause", resume_ends_pause(0, True))
 show(38, "ended_by_resume_with_an_argument", resume_ends_pause(1, True))
+# F-SETUP.033, part (c): three human players.
+pause = Pause(THREE, 0, PAUSE_MAX, VALUES)
+pause.resume(1)
+show(38, "ended_by_first_of_two_agreements", ended(pause))
+show(38, "agreed_events_of_first_agreement", pause.events)
+pause.resume(1)
+show(38, "agreed_events_after_second_resume_of_the_same_player", pause.events)
+pause.resume(2)
+show(38, "ended_by_second_of_two_agreements", ended(pause))
+pause = Pause(THREE, 0, PAUSE_MAX, VALUES, gone=[2])
+pause.resume(1)
+show(38, "ended_by_agreement_of_the_one_connected_player", ended(pause))
+pause = Pause(THREE, 0, PAUSE_MAX, VALUES)
+pause.resume(1)
+pause.disconnect(2)
+show(38, "ended_when_the_player_that_has_not_agreed_disconnects", ended(pause))
+pause = Pause(THREE, 0, PAUSE_MAX, VALUES, out=[2])
+pause.resume(2)
+show(38, "ended_by_resume_of_surrendered_player", ended(pause))
+show(38, "agreed_events_of_surrendered_player", pause.events)
+pause = Pause(THREE, 0, PAUSE_MAX, VALUES, gone=[1, 2])
+show(38, "ended_with_no_waiting_player", ended(pause))
+# A pause of a computer player.
+pause = Pause(["human", "computer"], 1, PAUSE_MAX, VALUES)
+pause.resume(0)
+show(38, "ended_by_resume_of_the_one_human_in_a_pause_of_a_computer_player", ended(pause))
+pause = Pause(["human", "human", "computer"], 2, PAUSE_MAX, VALUES)
+pause.resume(0)
+show(38, "ended_by_first_agreement_in_a_pause_of_a_computer_player", ended(pause))
+pause.resume(1)
+show(38, "ended_by_second_agreement_in_a_pause_of_a_computer_player", ended(pause))
 
 
 def waits(moment):
@@ -1072,6 +1341,16 @@ show(39, "commands_stored_with_recorded_command", 2)
 show(39, "commands_stored_after_the_pause", 3)
 show(39, "arrival_count_of_player_0_after_the_pause", 1)
 show(39, "stamp_of_command_after_the_pause", 6 + 1)
+# F-SETUP.030, part (c): a second match with pause_orders allowed. The command of the pause waits.
+STORED_39 = [(5, 1, 0, "pause")]
+WAITING_39 = [(0, "add")]
+show(39, "commands_stored_in_the_pause_with_orders_allowed", len(STORED_39))
+show(39, "commands_waiting_in_the_pause_with_orders_allowed", len(WAITING_39))
+TICK_39 = 5
+STORED_39 += [(TICK_39 + 1, player, 0, kind) for player, kind in WAITING_39]     # F-TICK.033 after the pause
+show(39, "commands_stored_after_the_pause_with_orders_allowed", len(STORED_39))
+show(39, "stamp_of_command_of_the_pause_with_orders_allowed", STORED_39[-1][0])
+show(39, "arrival_count_of_player_0_after_the_pause_with_orders_allowed", 1)
 
 # Case 40
 match = Match(["human", "human"], PAUSE_MAX)
@@ -1083,8 +1362,9 @@ for _ in range(27):
         waits_before += match.read_pause()
 show(40, "waits_before_tick_27", waits_before)
 show(40, "paused_after_tick_27", 1 if match.paused else 0)
-used_before = list(match.used)
-clock_before = match.clock
+# F-SETUP.028: the reading of the pause comes before the reading of F-SNAP.009.
+show(40, "sim_tick_at_the_reading_of_the_pause", match.tick)
+show(40, "waits_after_tick_27", match.read_pause())
 match.rewind(17)
 show(40, "sim_tick_after_rewind", match.tick)
 show(40, "paused_after_rewind", 1 if match.paused else 0)
@@ -1092,13 +1372,15 @@ show(40, "pause_ordered_after_rewind", 1 if match.ordered else 0)
 show(40, "pauses_used_of_player_0_after_rewind", match.used[0])
 show(40, "pauses_used_of_player_1_after_rewind", match.used[1])
 show(40, "match_clock_after_rewind", match.clock)
-show(40, "waits_after_rewind", match.read_pause())
-show(40, "replayed_ticks", 17 - 10)
+waits_at_rewind = match.waits
+show(40, "replayed_ticks", match.replayed)
 match.compute_tick()
+show(40, "waits_between_rewind_and_next_tick", match.waits - waits_at_rewind)
 show(40, "sim_tick_after_next_tick", match.tick)
 show(40, "paused_after_next_tick", 1 if match.paused else 0)
 show(40, "waits_after_next_tick", match.read_pause())
 show(40, "pauses_used_of_player_1_after_next_tick", match.used[1])
+show(40, "waits", match.waits)
 
 # Case 41
 match = Match(["human", "human"], PAUSE_MAX)
@@ -1183,6 +1465,12 @@ show(45, "pauses_used_of_player_2", match.used[2])
 show(45, "match_clock_after_setup", match.clock)
 show(45, "paused_after_setup", 1 if match.paused else 0)
 show(45, "pause_ordered_after_setup", 1 if match.ordered else 0)
+show(45, "pause_player_after_setup", match.pause_player)
+show(45, "pause_queue_entries", len(match.queue))
+show(45, "computer_played_entries", len(match.computer_played))
+show(45, "computer_played_mark_of_player_2", 1 if match.computer_played[2] else 0)
+show(45, "departed_entries", len(match.departed))
+show(45, "departed_mark_of_player_2", 1 if match.departed[2] else 0)
 show(45, "entries_of_cells_and_things", 0)
 show(45, "random_state_after_setup", base_setup()["seed"])
 show(45, "snapshots", 1)
@@ -1294,3 +1582,164 @@ show(48, "state_differences_by_rejected_setup", 0)
 show(48, "seed_after_rejected_setups", base_setup()["seed"])
 show(48, "sim_tick_at_the_end", match.tick)
 show(48, "snapshots", 1 + match.tick // 10)
+
+# Case 49
+def surrender_match(choice, departs):
+    match = Match(["human", "human", "human"], PAUSE_MAX, surrendered_player=choice)
+    match.commands = [(4, 1, 0, "surrender"), (6, 1, 1, "pause"), (9, 1, 2, "surrender")]
+    for _ in range(14):
+        match.compute_tick()
+    match.departed[1] = departs      # F-SETUP.045: the connection ends after the tick 14
+    return match
+
+match = surrender_match("computer", True)
+show(49, "computer_played_mark_of_player_1_after_tick_14", 1 if match.computer_played[1] else 0)
+show(49, "surrendered_mark_of_player_1_after_tick_14", 1 if match.surrendered[1] else 0)
+show(49, "pauses_rejected", match.rejected_pauses)
+show(49, "surrenders_rejected", match.rejected_surrenders)
+show(49, "human_players", match.humans)
+match.rewind(3)
+show(49, "computer_played_mark_of_player_1_after_rewind_to_tick_3", 1 if match.computer_played[1] else 0)
+show(49, "computer_played_mark_of_player_0_after_rewind_to_tick_3", 1 if match.computer_played[0] else 0)
+show(49, "departed_mark_of_player_1_after_rewind", 1 if match.departed[1] else 0)
+match = surrender_match("computer", False)
+match.rewind(3)
+show(49, "computer_played_mark_of_connected_player_after_rewind_to_tick_3", 1 if match.computer_played[1] else 0)
+match = surrender_match("neutral", True)
+show(49, "surrendered_mark_with_neutral_after_tick_14", 1 if match.surrendered[1] else 0)
+show(49, "computer_played_mark_with_neutral_after_tick_14", 1 if match.computer_played[1] else 0)
+match.rewind(3)
+show(49, "surrendered_mark_with_neutral_after_rewind_to_tick_3", 1 if match.surrendered[1] else 0)
+match = surrender_match("neutral", False)
+match.rewind(3)
+show(49, "surrendered_mark_of_connected_player_with_neutral_after_rewind_to_tick_3", 1 if match.surrendered[1] else 0)
+
+# Case 50
+LIMIT_50 = pause_time_nanoseconds(VALUES)
+pause = Pause(THREE, 0, PAUSE_MAX, VALUES, used=[1, 0, PAUSE_MAX])
+pause.pause(1)
+pause.pause(1)
+pause.pause(0)
+pause.pause(2)
+show(50, "queue_entries", len(pause.queue))
+show(50, "pauses_rejected", pause.rejected)
+show(50, "pauses_used_of_player_0", pause.used[0])
+show(50, "pauses_used_of_player_1", pause.used[1])
+show(50, "pauses_used_of_player_2", pause.used[2])
+pause.resume(2)
+show(50, "ended_by_one_of_two_agreements", ended(pause))
+pause.clock(LIMIT_50 - 1)
+show(50, "pauses_started_one_nanosecond_below_pause_time", pause.started)
+pause.clock(LIMIT_50)
+show(50, "pauses_started_at_pause_time", pause.started)
+show(50, "pause_player_of_second_pause", pause.player)
+show(50, "queue_entries_in_second_pause", len(pause.queue))
+show(50, "ended_at_the_start_of_second_pause", ended(pause))
+pause.clock(LIMIT_50 - 1)
+show(50, "pauses_started_one_nanosecond_below_pause_time_of_second_pause", pause.started)
+pause.resume(2)
+show(50, "pauses_started_after_agreement_of_player_2_in_second_pause", pause.started)
+pause.resume(0)
+show(50, "pauses_started_after_agreement_of_player_0_in_second_pause", pause.started)
+show(50, "pause_player_of_third_pause", pause.player)
+pause.disconnect(1)
+show(50, "pauses_started_after_connection_of_pause_player_ended", pause.started)
+show(50, "pause_player_of_fourth_pause", pause.player)
+pause.resume(0)
+show(50, "ended_after_fourth_pause", ended(pause))
+show(50, "queue_entries_at_the_end", len(pause.queue))
+# A queued pause of a player whose connection has ended is dropped and stays counted.
+pause = Pause(THREE, 0, PAUSE_MAX, VALUES)
+pause.pause(1)
+pause.disconnect(1)
+show(50, "ended_when_queued_player_disconnects", ended(pause))
+pause.resume(0)
+show(50, "pauses_dropped", pause.dropped)
+show(50, "ended_after_dropped_pause", ended(pause))
+show(50, "pauses_used_of_player_of_dropped_pause", pause.used[1])
+# Exactly one human player: no pause is queued.
+pause = Pause(["human", "computer"], 0, PAUSE_MAX, VALUES)
+pause.pause(0)
+show(50, "pauses_rejected_with_one_human", pause.rejected)
+show(50, "queue_entries_with_one_human", len(pause.queue))
+
+# Case 51
+def shown_replay(target, snapshot_interval, pause_during_tick, used, pause_max, humans):
+    """F-SETUP.047: the replayed ticks that are computed before the pause starts, and 1 if the command is accepted."""
+    first = target - target % snapshot_interval + 1
+    before = pause_during_tick - first + 1
+    accepted = 0 if humans > 1 and used >= pause_max else 1
+    return before, accepted, target - first + 1
+
+BEFORE_51, ACCEPTED_51, REPLAYED_51 = shown_replay(17, 10, 13, 0, PAUSE_MAX, 2)
+show(51, "replayed_ticks_before_the_pause", BEFORE_51)
+show(51, "pauses_accepted", ACCEPTED_51)
+show(51, "pauses_used_of_player_1", ACCEPTED_51)
+show(51, "sim_tick_in_the_pause", 17 - 17 % 10 + BEFORE_51)
+show(51, "paused_value_in_the_pause", 0)
+show(51, "commands_stored_by_the_pause", 0)
+pause = Pause(TWO, 1, PAUSE_MAX, VALUES, used=[0, ACCEPTED_51])
+pause.pause(0)
+show(51, "queue_entries_in_the_pause", len(pause.queue))
+pause.resume(1)
+show(51, "pause_player_of_queued_pause", pause.player)
+pause.resume(0)
+show(51, "ended_after_both_pauses", ended(pause))
+show(51, "replayed_ticks", REPLAYED_51)
+show(51, "sim_tick_after_rewind", 17)
+show(51, "commands_rejected_after_rewind", 1)
+_, ACCEPTED_AT_LIMIT_51, _ = shown_replay(17, 10, 13, PAUSE_MAX, PAUSE_MAX, 2)
+show(51, "pauses_accepted_at_the_limit", ACCEPTED_AT_LIMIT_51)
+_, ACCEPTED_ONE_HUMAN_51, _ = shown_replay(17, 10, 13, PAUSE_MAX, PAUSE_MAX, 1)
+show(51, "pauses_accepted_with_one_human", ACCEPTED_ONE_HUMAN_51)
+
+# Case 52
+BLOCKS_52 = {}
+show(52, "rejected_block_of_player_3_by_player_0", block_request(BLOCKS_52, 4, 0, "block", 3))
+show(52, "events_of_all_of_blocked_player", len(recipients(TEAMS_20, 3, "all", blocks=BLOCKS_52)))
+show(52, "first_recipient_of_all_of_blocked_player", recipients(TEAMS_20, 3, "all", blocks=BLOCKS_52)[0])
+show(52, "events_of_all_of_other_player", len(recipients(TEAMS_20, 1, "all", blocks=BLOCKS_52)))
+show(52, "rejected_block_of_player_0_by_player_2", block_request(BLOCKS_52, 4, 2, "block", 0))
+show(52, "events_of_team_of_player_0", len(recipients(TEAMS_20, 0, "team", blocks=BLOCKS_52)))
+show(52, "recipient_of_team_of_player_0", recipients(TEAMS_20, 0, "team", blocks=BLOCKS_52)[0])
+show(52, "events_of_team_of_player_2", len(recipients(TEAMS_20, 2, "team", blocks=BLOCKS_52)))
+show(52, "rejected_block_of_the_sender", block_request(BLOCKS_52, 4, 3, "block", 3))
+show(52, "rejected_block_of_player_4", block_request(BLOCKS_52, 4, 3, "block", 4))
+show(52, "rejected_block_of_player_below_0", block_request(BLOCKS_52, 4, 3, "block", -1))
+show(52, "rejected_block_without_player", block_request(BLOCKS_52, 4, 3, "block"))
+show(52, "rejected_block_with_second_argument", block_request(BLOCKS_52, 4, 3, "block", 1, further_arguments=1))
+show(52, "rejected_second_block_of_player_3_by_player_0", block_request(BLOCKS_52, 4, 0, "block", 3))
+show(52, "block_set_entries_of_player_0", len(BLOCKS_52[0]))
+show(52, "block_set_entries_of_player_3", len(BLOCKS_52.get(3, set())))
+show(52, "events_of_block_requests", 0)
+show(52, "state_differences", 0)
+show(52, "block_set_entries_of_player_0_after_rewind", len(BLOCKS_52[0]))
+show(52, "rejected_unblock_of_player_1_by_player_0", block_request(BLOCKS_52, 4, 0, "unblock", 1))
+show(52, "block_set_entries_of_player_0_after_unblock_of_player_1", len(BLOCKS_52[0]))
+show(52, "rejected_unblock_of_player_3_by_player_0", block_request(BLOCKS_52, 4, 0, "unblock", 3))
+show(52, "events_of_all_after_unblock", len(recipients(TEAMS_20, 3, "all", blocks=BLOCKS_52)))
+
+# Case 53
+MESSAGES_53 = [(3, 0, "all"), (3, 1, "team"), (5, 2, "all")]
+for choice in ["none", "all", "public"]:
+    show(53, f"messages_kept_with_{choice}", len(kept(choice, MESSAGES_53)))
+show(53, "tick_of_first_message_kept_with_all", kept("all", MESSAGES_53)[0][0])
+show(53, "sender_of_second_message_kept_with_all", kept("all", MESSAGES_53)[1][1])
+show(53, "tick_of_second_message_kept_with_public", kept("public", MESSAGES_53)[1][0])
+show(53, "sender_of_second_message_kept_with_public", kept("public", MESSAGES_53)[1][1])
+show(53, "messages_kept_with_all_after_rewind", len(kept("all", MESSAGES_53)))
+show(53, "state_differences", 0)
+
+# Case 54
+def seconds_of(identifier):
+    """F-PARAM.011: a duration of the parameter file in seconds."""
+    entry = entry_of(identifier)
+    return Fraction(entry["value"]) * (60 if entry["unit"] == "minutes" else 1)
+
+for identifier in [
+    "match.elimination.countdown_time", "water.mud.drying_time", "trade.offer.time",
+    "trade.broken_deal.price_time", "trade.embargo.right_time", "trade.embargo.lock_time",
+]:
+    for speed in ["first", "fourth"]:
+        show(54, "ticks_of_" + identifier.replace(".", "_") + "_at_" + speed,
+             scaled_ticks_of_parameters(seconds_of(identifier), speed_factor(VALUES, speed)))

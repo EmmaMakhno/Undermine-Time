@@ -1374,6 +1374,20 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Recommendation: Option 1. The chosen option says "uses one of the player's pauses" and sets no other limit, and the owner's note names a break that can take longer than 60 s.
 - Decision:
 
+### Q-F3-022: Does a pause end at once when no other human player is connected to agree?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-22
+- Rules: F-SETUP.033
+- Parameters: `match.pause.time_max`
+- GDD says: §5.8, Pauses: a pause ends at the first of four moments, and the third is that "every other human player that is connected and not eliminated has agreed to end the pause, each by its own resume order (`Q-F3-017`)". The GDD does not say what holds when no such player exists: in a match of two human players in which the connection of the other player has ended, and in a match of several human players in which every other player is eliminated or has left. Read by its words alone, the condition "every other player has agreed" is then met at the start of the pause, and the pause would end at once.
+- Options:
+  1. No. A pause with no other human player that is connected and not eliminated lasts until the player who paused resumes, surrenders, leaves or loses its connection, or until 60 s have passed. Effect: a player whose last human enemy or teammate has lost its connection can still pause for up to 60 s, 3 times; the match then continues against the units of that player or against the computer players.
+  2. Yes. Such a pause ends at the moment at which it starts, and it is counted as used. Effect: the player can no longer stop the match once every other person has left, and loses one of its 3 pauses with each attempt.
+  3. Such a pause lasts as long as the player likes, as in a match with exactly one human player, and is not counted. Effect: the last connected person of a match of several human players can stop the match for any length of time; a person who comes back to the match (`Q-N1-003`) finds it paused.
+- Recommendation: Option 1. The pause is given for a break of the person, and the person needs the break whether or not another person is still connected. The limit of 60 s and of 3 pauses keeps the match from standing still.
+- Decision:
+
 ## N1-protocol-server-bridge.md
 
 `Q-N1-001` and `Q-N1-002` were recorded by task `PP1-05a`, and `Q-N1-003` and `Q-N1-004` by task `PP1-05d`. The file `N1-protocol-server-bridge.md` is written for the recommended option of each, and for the recommended options of `Q-F2-003`, `Q-F3-003` and `Q-F3-014` (`docs/decisions/2026-12-09-pipeline.md`, item 3). The form of 2026-12-10 did not show `Q-N1-001` to `Q-N1-004`; they are open.
