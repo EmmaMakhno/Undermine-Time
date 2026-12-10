@@ -34,9 +34,9 @@ The owner is asked only about game rules and about what the owner sees or hears 
 
 ## Who writes what
 
-`GDD.md`, `PLAN.md`, `spec/glossary.md`, `spec/params.toml` and every specification file are written, reviewed and corrected by the main model of a session the owner starts on their highest model. This work is never given to a subagent on a lower-priced model (`docs/decisions/2026-12-09-gdd-changes-approved.md`). Forms, tools and other code may be given to one.
+`GDD.md`, `PLAN.md`, `spec/glossary.md`, `spec/params.toml` and every specification file are written, reviewed and corrected by the model of the session the owner started on 2026-12-10, or by workflow agents on the same model (`docs/decisions/2026-12-10-specification-model.md`, which replaces item 2 of `docs/decisions/2026-12-09-gdd-changes-approved.md`). Forms, tools and other code may be given to any agent.
 
-By the owner's decision of 2026-12-09 (`docs/decisions/2026-12-09-pipeline.md`), a session on the highest model may run tasks as a pipeline of agents. Each agent does one task on the same model as the session and counts as such a session. An agent records each question for the owner with its recommended option and continues. It never accepts a file for the owner: a file ends as "reviewed", and later tasks may start on reviewed files.
+By the owner's decision of 2026-12-09 (`docs/decisions/2026-12-09-pipeline.md`), such a session may run tasks as a pipeline of agents. Each agent does one task on the same model as the session and counts as such a session. An agent records each question for the owner with its recommended option and continues. It never accepts a file for the owner: a file ends as "reviewed", and later tasks may start on reviewed files. Sessions work without asking the owner (`docs/decisions/2026-12-10-specification-model.md`, section 2).
 
 A specification file passes through five tasks, each a session of its own (`PLAN.md` Part 5.7): a writes the file, b reviews it against the GDD, c reads it as the session that will program it and does not read the GDD, d corrects it, e is the closing review. A session of step b, c or e reads no conversation and no notes of an earlier step. `spec/README.md` holds the format of a file and the checklists.
 
@@ -54,6 +54,19 @@ Questions for the owner are collected in a form that keeps answers outside the b
 8. A review session starts without the conversation of the session it reviews. It reads the task file, the changes and the specification, and writes the differences into `docs/tasks/<code>-review.md`. A separate session corrects them.
 9. Sessions that write different directories may run in parallel.
 10. Signing keys and store passwords never enter the repository or a session.
+11. Claim rule. It prevents two agents or sessions from doing the same task.
+    1. Before any work on a task, run `git fetch origin main` and read the task's line in `origin/main:STATUS.md`. If the state is neither "open" nor a "split" that hands the work to this task, stop at once, change nothing, and return "claimed by another".
+    2. Otherwise set the line to `in work (session <session id>, <UTC time>)`, commit only `STATUS.md` with the message "claim <task code>" and push to `main`. If the push is rejected, fetch, merge and read the line again; if another claim is now there, stop as in point 1. The work starts only after the own claim is on `main`.
+    3. A claim older than 8 hours, with no commit for that task on `main` in those 8 hours, is stale. Only the session that holds it, or that session's restart check, may take it over, after it checks `git worktree list` and the task file for work already done.
+    4. Before writing a task file, check that the file does not exist on `origin/main`. Never overwrite a task file another agent wrote.
+12. Shared-file rules. Several agents commit to the same files.
+    1. Every agent works in its own git worktree. It starts with `git pull --no-edit origin main` inside the worktree and commits with explicit paths. Before pushing it fetches `main`, merges, runs `tools/spec-index` (which rewrites `spec/index.md`) and `cargo test` in `tools/spec-index`, commits, and pushes with `git push origin HEAD:main`. On a rejected push it repeats fetch, merge, tests and push, up to 5 times.
+    2. `STATUS.md`: an agent changes only the lines of its own tasks, and adds defect lines only at the end of the defects table. On a merge conflict it takes the version of `main` and applies its own line changes again.
+    3. `spec/index.md` is never edited by hand. On a merge conflict take either side, then run the tool, which rewrites the file.
+    4. `spec/questions.md`: the agents of a rule file add questions only in the section of that file, with identifiers `Q-<file code>-NNN` numbered after the highest of that section on `main`. `Q-GEN` questions are added only by exclusive tasks.
+    5. `spec/glossary.md` and `spec/params.toml`: the agents of a rule file add new entries, and change an existing entry only if their own file introduced it. A needed change to another entry becomes a defect line in `STATUS.md` for the next exclusive task. On a merge conflict keep the entries of both sides, in the order the file requires, and run the tests.
+    6. `GDD.md`, `PLAN.md`, `spec/README.md`, `spec/changes.md`, and the `spec/calc/` scripts of another file are never changed by a lane of parallel work. A lane that finds a defect in one of them records a question or a defect line and continues with its own file.
+    7. A merge conflict in a rule file means two agents wrote the same file, which the claim rule forbids. The agent stops, records the conflict in `STATUS.md`, and returns.
 
 ## Change procedure
 
