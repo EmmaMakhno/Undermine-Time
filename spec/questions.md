@@ -1532,7 +1532,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W1-terrain.md
 
-`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, and `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
 
 ### Q-W1-001: What is the depth of a deposit at level 0 or above level 0?
 
@@ -1584,6 +1584,19 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. The cube at level −7 of a cell cannot be removed while every other cube of that cell is open space; every other cube of ground can be removed. Effect: the terrain elevation stays within −7 to +7; the cubes of a deposit at −7 under an open pit cannot be mined, and a deposit at −7 is mined in full only from a tunnel under a roof of ground.
   3. No cube at level −7 can be removed: level −7 is the solid bottom of the world. Effect: the terrain elevation stays within −7 to +7; no cube at −7 can be mined, so the deepest deposit that pays out lies at −6, with 640 cubes, and the 1,280 cubes of §8.5 cannot be reached.
 - Recommendation: Option 1. Every deposit of §8.5 can be mined in full, and a removal needs no exception. W-TERRAIN.009 and W-TERRAIN.012 are written for it. Option 2 or 3 adds an exception to W-TERRAIN.012 and leaves W-TERRAIN.009 without a cell that has no cube of ground.
+- Decision:
+
+### Q-W1-005: Does a rubble cube keep its record when soil comes to lie on top of it?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01d
+- Rules: W-TERRAIN.010, W-TERRAIN.013, W-TERRAIN.014
+- GDD says: §6.3: "When a wall, tower or other structure is destroyed, the cube at the surface of each cell it stood on becomes rubble", and "A rubble cube can be built on like the plain cube of its material; a building placed on rubble keeps the record under it, to be recycled once the building is gone." §18.4 lists "Rubble: a surface cube of any material that records stone and metal". Soil comes to lie on top of a cube when a worker lays dug soil there (§6.2, §6.3), when soil slides onto it by the pile rule (§6.3), and when cubes drop in a collapse (§6.5: "Nothing disappears"). The GDD does not say whether a rubble cube that soil covers keeps the stone and metal it records.
+- Options:
+  1. A covered rubble cube keeps its record. Effect: rubble under a pile of dug soil, under soil that slid onto it or under the ground that dropped in a collapse still holds its stone and metal; once a player digs away the soil above it, a worker can recycle it. Burying rubble hides it and destroys nothing, as a building placed on rubble does.
+  2. A rubble cube loses its record when a cube of ground comes to lie directly on top of it. Effect: one cube of soil laid on rubble destroys the stone and metal it records, and so does a slide of soil onto rubble; a player denies an enemy the recycling of rubble by covering it. Soil and a building on rubble then differ: under a building the record stays.
+  3. Soil cannot be laid on a rubble cube, and soil does not slide onto one. Effect: rubble stays at the surface until it is recycled or dug; a pile site and a slide have to avoid rubble, which changes the shape of piles beside destroyed structures and needs an exception in the pile rule.
+- Recommendation: Option 1. It treats soil on rubble as §6.3 treats a building on rubble, it agrees with "Nothing disappears" of §6.5, and no rule needs an exception. W-TERRAIN.010, W-TERRAIN.013 and W-TERRAIN.014 are written for it. Option 2 adds to W-TERRAIN.013 and W-TERRAIN.014 the removal of the record of the cube below; option 3 makes the pile rule and the pile sites of other rule files avoid rubble. With option 1 the glossary entry "rubble" ("A cube at the surface") is corrected to say that a covered rubble cube stays one.
 - Decision:
 
 ## V7-menus-setup-screen.md

@@ -5,8 +5,8 @@
 - Systems: `W-TERRAIN`
 - GDD sections: §3.1, §3.2, §3.4, §6.2, §8.5
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md
-- Status: draft
-- Version: 1
+- Status: reviewed
+- Version: 2
 
 ## 2. Function
 
@@ -23,10 +23,10 @@ The terrain is the ground of the match: a map of square cells, each a column of 
 | §3.1 | Terrain elevation and building height are separate properties. | W-TERRAIN.009 |
 | §3.1 | For example, a tower can stand on terrain at | Explanation: an example of W-TERRAIN.009; the height of a tower is stated by `S2-towers.md` |
 | §3.1 | A tunnel can exist at elevation -3 beneath terrain | Explanation: an example of W-TERRAIN.009, by which a cell with an open cube at level −3 below its surface cube at +1 has the terrain elevation +1; case 10 computes it |
-| §3.1 | Terrain elevation is bounded to −7 through +7. | W-TERRAIN.009 |
-| §3.1 | Structures, the units on them, and gliders occupy heights | W-TERRAIN.007 |
-| §3.2 | The simulation divides the world into cells: square columns of | W-TERRAIN.005, W-TERRAIN.007 |
-| §3.2 | A cube is the volume of one cell at one | W-TERRAIN.007 |
+| §3.1 | Terrain elevation is bounded to −7 through +7. | Question: Q-W1-004 (§6.2 lets every cube of ground be removed, which leaves a cell without a ground cube and with a terrain elevation below −7; W-TERRAIN.009 is written for the recommended option, and W-TERRAIN.007 keeps every cube within the levels) |
+| §3.1 | Structures, the units on them, and gliders occupy heights | Other file: `S2-towers.md` states the height of a tower, which has no maximum; the rule files of walls and of gliders state the height of a wall and the altitude of a glider |
+| §3.2 | The simulation divides the world into cells: square columns of | W-TERRAIN.005, W-TERRAIN.007, W-TERRAIN.019 |
+| §3.2 | A cube is the volume of one cell at one | W-TERRAIN.007, W-TERRAIN.019 |
 | §3.2 | A level is not as tall as a cell is | Other file: `V2-terrain-water-drawing.md` states the height at which a level is drawn; no rule of the simulation reads it |
 | §3.2 | A level is about 1.4 m tall, the height of | Explanation: gives sizes in metres as an example; no rule reads a metre |
 | §3.2 | A slope of 1 level per cell, which piles and | Explanation: a consequence of the height of a level for the angle at which a slope is drawn |
@@ -70,7 +70,7 @@ The terrain is the ground of the match: a map of square cells, each a column of 
 | §3.4 | Building placement. | Other file: `S1-buildings.md` states the flat terrain that a building needs |
 | §6.2 | Excavation means digging and mining together: removing any cube | W-TERRAIN.012 |
 | §6.2 | Workers dig soil: ordinary ground, farmland, and rubble of | W-TERRAIN.008 |
-| §6.2 | Dug soil stays soil wherever it is put. | W-TERRAIN.013, W-TERRAIN.014, W-TERRAIN.015 |
+| §6.2 | Dug soil stays soil wherever it is put. | W-TERRAIN.013, W-TERRAIN.014 |
 | §6.2 | Stone, metal ore, and time crystals cannot be dug. | Other file: `X1-digging-tunnels.md` states which cubes a worker digs |
 | §6.2 | A worker removes a cube of them only by | Other file: `X1-digging-tunnels.md` states mining and its time, which removes a cube by W-TERRAIN.012 |
 | §6.2 | A mined cube becomes the resource, and its place | W-TERRAIN.012 |
@@ -86,10 +86,10 @@ The terrain is the ground of the match: a map of square cells, each a column of 
 | §6.2 | Consequence: tunnels run through soil. | Explanation: a consequence of the rules of digging and mining in `X1-digging-tunnels.md` |
 | §6.2 | A route blocked by stone, ore, or crystal is | Explanation: a consequence of the rules of digging and mining in `X1-digging-tunnels.md` |
 | §6.2 | Geology is hidden until a tunnel reaches it (§18.5), | Other file: `U5-sight-fog.md` states when the geology of a cube becomes known |
-| §8.5 | Stone is obtained from finite deposits. | W-TERRAIN.015, W-TERRAIN.017 |
+| §8.5 | Stone is obtained from finite deposits. | W-TERRAIN.012, W-TERRAIN.013, W-TERRAIN.014, W-TERRAIN.017 |
 | §8.5 | The quarry extracts, cuts, dresses, and stores stone, up | Other file: `E4-mining-recycling.md` states the quarry |
 | §8.5 | Mines extract metal ore (§8.6). | Other file: `E4-mining-recycling.md` states the mine |
-| §8.5 | Deposits have finite quantities. | W-TERRAIN.015 |
+| §8.5 | Deposits have finite quantities. | W-TERRAIN.012, W-TERRAIN.013, W-TERRAIN.014 |
 | §8.5 | Every stone outcropping and every metal outcropping sits on | Other file: `W7-map-generation.md` states where lodes and pockets lie |
 | §8.5 | A deposit is a group of cubes, and every | W-TERRAIN.017 |
 | §8.5 | Deposits are small at the surface and grow geometrically | W-TERRAIN.003, W-TERRAIN.017 |
@@ -132,13 +132,13 @@ Question: Q-W1-001
 
 ### W-TERRAIN.004
 
-Match setup evaluates this rule in act (h) of F-SETUP.002. The rule sets `terrain.map_width` to the setup value `map_width` and `terrain.map_height` to the setup value `map_height`. No rule changes `terrain.map_width` or `terrain.map_height` after match setup.
+Match setup evaluates this rule in act (h) of F-SETUP.002. The rule sets `terrain.map_width` to the setup value `map_width` and `terrain.map_height` to the setup value `map_height`.
 
 Origin: GDD §3.2
 
 ### W-TERRAIN.005
 
-Match setup evaluates this rule in act (h) of F-SETUP.002. The rule creates the cells of the map: one cell for each pair of a column number from 0 to `terrain.map_width` minus 1 and a row number from 0 to `terrain.map_height` minus 1 (F-STATE.009). For each cell it adds the state entries of `terrain.material`, `terrain.rubble`, `terrain.fertility`, `terrain.timber` and `terrain.surface_condition` (F-SNAP.001) to the reversible state, with the values of W-TERRAIN.006. No rule creates or removes a cell after match setup.
+Match setup evaluates this rule in act (h) of F-SETUP.002. The rule creates the cells of the map: one cell for each pair of a column number from 0 to `terrain.map_width` minus 1 and a row number from 0 to `terrain.map_height` minus 1 (F-STATE.009). For each cell it adds the state entries of `terrain.material`, `terrain.rubble`, `terrain.fertility`, `terrain.timber` and `terrain.surface_condition` (F-SNAP.001) to the reversible state, with the values of W-TERRAIN.006.
 
 Origin: GDD §3.2
 
@@ -169,41 +169,38 @@ Question: Q-W1-004
 
 ### W-TERRAIN.010
 
-A cube is a rubble cube if `terrain.rubble` of its cell holds an entry whose key is the level of the cube. The value of that entry is the record of the rubble cube: the stone and the metal that the cube records. Only a ground cube is a rubble cube, and the record of a cube does not change its material.
+A ground cube is a rubble cube if `terrain.rubble` of its cell holds an entry whose key is the level of the cube. The value of that entry is the record of the rubble cube: the stone and the metal that the cube records. An entry whose key is the level of an open cube makes no cube a rubble cube and is the record of no cube. The record of a cube does not change its material, and the cubes above a rubble cube do not change its record.
 
 Origin: GDD §3.2, §6.3
+Question: Q-W1-005
 
 ### W-TERRAIN.011
 
-When a rule gives a ground cube a record of the stone s and the metal m, two fixed-point numbers (F-FIX.002), a value of s or of m below 0 is first replaced by 0. If the cube is a rubble cube, the stone of its record becomes the sum of that stone and s, and the metal of its record becomes the sum of that metal and m (F-FIX.003). If the cube is no rubble cube, `terrain.rubble` of its cell receives an entry with the level of the cube as its key and the record of the stone s and the metal m. A record that a rule gives to an open cube is not kept, and no state value changes.
+When a rule gives a ground cube a record of the stone s and the metal m, two fixed-point numbers (F-FIX.002), a value of s or of m below 0 is first replaced by 0. If the cube is a rubble cube, the stone of its record becomes the sum of that stone and s, and the metal of its record becomes the sum of that metal and m (F-FIX.003). If the cube is no rubble cube, `terrain.rubble` of its cell receives an entry with the level of the cube as its key and the record of the stone s and the metal m. A record that a rule gives to an open cube is not kept, and no state value changes; W-TERRAIN.019 states a record for a cell outside the map or a level outside the levels. A record is evaluated as a part of the rule that gives it, in the step of the tick of that rule.
 
 Origin: GDD §3.2, §6.3
 
 ### W-TERRAIN.012
 
-A removal of a ground cube sets the material of the cube to open space and, if the cube is a rubble cube, removes its entry from `terrain.rubble` of its cell. Every ground cube can be removed, whatever its level, its material and the cubes above it. A removal is evaluated as a part of the rule that applies it, in the step of the tick of that rule. A removal of an open cube changes no state value.
+A removal of a ground cube removes the entry of the cube from `terrain.rubble` of its cell if the cube is a rubble cube, and then sets the material of the cube to open space. Every ground cube can be removed, whatever its level, its material and the cubes above it. A removal is evaluated as a part of the rule that applies it, in the step of the tick of that rule. A removal of an open cube changes no state value; W-TERRAIN.019 states a removal for a cell outside the map or a level outside the levels.
 
 Origin: GDD §6.2, §6.3
 Question: Q-W1-004
 
 ### W-TERRAIN.013
 
-An addition of soil to an open cube sets the material of the cube to soil. An addition of soil is evaluated as a part of the rule that applies it, in the step of the tick of that rule. An addition of soil to a ground cube changes no state value.
+An addition of soil to an open cube removes from `terrain.rubble` of its cell the entry whose key is the level of the cube, if the cell holds one, and then sets the material of the cube to soil. An addition of soil is evaluated as a part of the rule that applies it, in the step of the tick of that rule. An addition of soil to a ground cube changes no state value; W-TERRAIN.019 states an addition of soil for a cell outside the map or a level outside the levels.
 
 Origin: GDD §6.2
+Question: Q-W1-005
 
 ### W-TERRAIN.014
 
-A move of a ground cube A to an open cube B sets the material of B to the material of A, and then the material of A to open space. If A is a rubble cube, its entry is removed from `terrain.rubble` of its cell, and `terrain.rubble` of the cell of B receives an entry with the level of B as its key and the record of A. A move is evaluated as a part of the rule that applies it, in the step of the tick of that rule. A move from an open cube, and a move to a ground cube, change no state value.
+A move of a ground cube A to an open cube B makes three changes in this order. (a) If `terrain.rubble` of the cell of B holds an entry whose key is the level of B, that entry is removed. (b) If A is a rubble cube, its entry is removed from `terrain.rubble` of its cell, and `terrain.rubble` of the cell of B receives an entry with the level of B as its key and the record of A. (c) The material of B is set to the material of A, and then the material of A to open space. A move is evaluated as a part of the rule that applies it, in the step of the tick of that rule. A move from an open cube, and a move to a ground cube, change no state value; W-TERRAIN.019 states a move for a cell outside the map or a level outside the levels.
 
 Origin: GDD §6.3, §6.5
 Question: Q-W1-003
-
-### W-TERRAIN.015
-
-After match setup, a rule changes `terrain.material` only by a removal (W-TERRAIN.012), an addition of soil (W-TERRAIN.013) or a move (W-TERRAIN.014). No rule therefore makes a cube of stone, of metal ore or of time crystal after match setup, except a move, which takes the material of another cube.
-
-Origin: GDD §6.2, §8.5
+Question: Q-W1-005
 
 ### W-TERRAIN.016
 
@@ -224,6 +221,12 @@ Question: Q-W1-001
 The build fails and produces no program if param:deposit.size.surface_amount is below 0 or param:deposit.size.depth_factor is below 0.
 
 Origin: GDD §8.5
+
+### W-TERRAIN.019
+
+A cell outside the map is a pair of a column number and a row number for which W-TERRAIN.005 creates no cell. Such a cell has no cube and no terrain elevation (W-TERRAIN.009), and no cell has a cube at a level below param:terrain.level.min or above param:terrain.level.max (W-TERRAIN.007). A removal (W-TERRAIN.012), an addition of soil (W-TERRAIN.013) or a record (W-TERRAIN.011) for a cell outside the map or for such a level changes no state value, and a move (W-TERRAIN.014) changes no state value if the cell or the level of one of its two cubes is such a cell or such a level. This rule is evaluated as a part of the rule that applies the removal, the addition of soil, the record or the move, in the step of the tick of that rule.
+
+Origin: GDD §3.1, §3.2
 
 ## 6. Parameters
 
@@ -395,16 +398,20 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 ### Case 11: the record of a rubble cube
 
 - Rules: W-TERRAIN.010, W-TERRAIN.011
-- Start: the terrain match with the operation probe. It gives, in this order: the cube of the cell (0, 0) at 0 the record of the stone 30 and the metal 4.5; the same cube the record of the stone 12.25 and the metal 0; the cube of the cell (1, 0) at 0 the record of the stone 7 and the metal 2; the cube of the cell (2, 0) at +3, an open cube, the record of the stone 5 and the metal 5; the cube of the cell (0, 1) at −2 the record of the stone −6 and the metal 3
+- Start: the terrain match with the operation probe. It gives, in this order: the cube of the cell (0, 0) at 0 the record of the stone 30 and the metal 4.5; the same cube the record of the stone 12.25 and the metal 0; the cube of the cell (1, 0) at 0 the record of the stone 7 and the metal 2; the cube of the cell (2, 0) at +3, an open cube, the record of the stone 5 and the metal 5; the cube of the cell (0, 1) at −2 the record of the stone −6 and the metal 3; the cube of the cell (1, 0) at 0 the record of the stone −3 and the metal 1; the cube of the cell (1, 1) at 0 the record of the stone 0 minus the smallest unit of F-FIX.002 and the metal of the smallest unit; the cube of the cell (2, 1) at 0 the record of the stone of the smallest unit and the metal 0 minus the smallest unit
 - Action: 1 tick is computed
 - Expected: rubble_entries_0_0 = 1; computed W1.py
 - Expected: rubble_stone_0_0_at_0 = 42.25 stone; computed W1.py
 - Expected: rubble_metal_0_0_at_0 = 4.5 metal; computed W1.py
 - Expected: rubble_stone_1_0_at_0 = 7 stone; computed W1.py
-- Expected: rubble_metal_1_0_at_0 = 2 metal; computed W1.py
+- Expected: rubble_metal_1_0_at_0 = 3 metal; computed W1.py
 - Expected: rubble_entries_2_0 = 0; computed W1.py
 - Expected: rubble_stone_0_1_at_minus_2 = 0 stone; computed W1.py
 - Expected: rubble_metal_0_1_at_minus_2 = 3 metal; computed W1.py
+- Expected: rubble_stone_1_1_at_0 = 0 stone; computed W1.py
+- Expected: rubble_metal_1_1_at_0 = 0.00000000023283064365386962890625 metal; computed W1.py
+- Expected: rubble_stone_2_1_at_0 = 0.00000000023283064365386962890625 stone; computed W1.py
+- Expected: rubble_metal_2_1_at_0 = 0 metal; computed W1.py
 - Expected: material_0_0_at_0 = 0; computed W1.py
 - Expected: elevation_0_0 = 0 levels; computed W1.py
 
@@ -484,7 +491,7 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 
 ### Case 16: the counts of the cubes of a resource
 
-- Rules: W-TERRAIN.015
+- Rules: W-TERRAIN.012, W-TERRAIN.013, W-TERRAIN.014
 - Start: the terrain match with the column probe and the operation probe. The column probe sets the cell (0, 0) to stone from −7 to −5, metal ore at −4, time crystal at −3, soil from −2 to 0 and open space above 0. The operation probe, in this order: removes the cube of the cell (0, 0) at −5; adds soil to the cube of the cell (0, 0) at −5; moves the cube of the cell (0, 0) at 0 to the cube of the cell (1, 0) at +1; moves the cube of the cell (0, 0) at −3 to the cube of the cell (2, 0) at +1
 - Action: 1 tick is computed. The test counts the cubes of each material on the map
 - Expected: stone_cubes = 2 cubes; computed W1.py
@@ -525,21 +532,23 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 ### Case 19: exact decimal texts and the exponent 0
 
 - Rules: W-TERRAIN.017
-- Start: two terrain builds whose parameter files hold `deposit.size.surface_amount` 10, the first with `deposit.size.depth_factor` 1.7 and the second with `deposit.size.depth_factor` 0. The fixed-point number of 1.7 (F-FIX.009) lies below 1.7, so a product formed from it lies below 17 at the level −1
-- Action: the test reads the deposit size at the levels −1 and −2 in the first build, and at the levels 0 and −1 in the second
+- Start: three terrain builds: two whose parameter files hold `deposit.size.surface_amount` 10, the first with `deposit.size.depth_factor` 1.7 and the second with `deposit.size.depth_factor` 0; and a third whose parameter file holds `deposit.size.surface_amount` 1.7 and `deposit.size.depth_factor` 10. The fixed-point number of 1.7 (F-FIX.009) lies below 1.7, so a product formed from it lies below 17 at the level −1, in the first and in the third build
+- Action: the test reads the deposit size at the levels −1 and −2 in the first build, at the levels 0 and −1 in the second, and at the level −1 in the third
 - Expected: deposit_size_minus_1 = 17 cubes; computed W1.py
 - Expected: deposit_size_minus_2 = 28 cubes; computed W1.py
 - Expected: deposit_size_0_with_factor_0 = 10 cubes; computed W1.py
 - Expected: deposit_size_minus_1_with_factor_0 = 0 cubes; computed W1.py
+- Expected: deposit_size_minus_1_with_amount_with_point = 17 cubes; computed W1.py
 
 ### Case 20: the largest deposit size
 
 - Rules: W-TERRAIN.017
-- Start: three terrain builds: the first with `deposit.size.surface_amount` 9223372036854775807 and `deposit.size.depth_factor` 1; the second with 4611686018427387904 and 2; the third with 4611686018427387903 and 2
-- Action: the test reads the deposit size at the level −1 in each build. The exact products are the largest whole number, the largest whole number plus 1, and the largest whole number minus 1
+- Start: four terrain builds: the first with `deposit.size.surface_amount` 9223372036854775807 and `deposit.size.depth_factor` 1; the second with 4611686018427387904 and 2; the third with 4611686018427387903 and 2; the fourth with 0.25 and 4294967296
+- Action: the test reads the deposit size at the level −1 in the first three builds and at the level −2 in the fourth. The exact products of the first three are the largest whole number, the largest whole number plus 1, and the largest whole number minus 1. In the fourth, the exact power is 18446744073709551616, above the largest whole number, and the exact product is 4611686018427387904
 - Expected: deposit_size_at_largest = 9223372036854775807 cubes; computed W1.py
 - Expected: deposit_size_above_largest = 9223372036854775807 cubes; computed W1.py
 - Expected: deposit_size_below_largest = 9223372036854775806 cubes; computed W1.py
+- Expected: deposit_size_with_power_above_largest = 4611686018427387904 cubes; computed W1.py
 
 ### Case 21: deposit parameters below 0
 
@@ -555,12 +564,81 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Expected: started_with_surface_amount_minus_1 = 0; computed W1.py
 - Expected: started_with_depth_factor_0 = 1; computed W1.py
 
+### Case 22: the terrain elevation of a cell without a ground cube, with other limits of the levels
+
+- Rules: W-TERRAIN.009
+- Start: the terrain match with the column probe, in a terrain build whose parameter file holds `terrain.level.min` −3 and `terrain.level.max` 5. The column probe sets the cell (0, 0) to open space at every level
+- Action: match setup is evaluated. The test reads the terrain elevation of the cells (0, 0) and (1, 0)
+- Expected: elevation_0_0 = -4 levels; computed W1.py
+- Expected: elevation_1_0 = 0 levels; computed W1.py
+
+### Case 23: cubes that the terrain does not hold
+
+- Rules: W-TERRAIN.019
+- Start: the terrain match with the operation probe. The operation probe, in this order: removes the cube of the cell (3, 0) at 0; removes the cube of the cell (0, 0) at −8; adds soil to the cube of the cell (0, 0) at +8; adds soil to the cube of the cell (0, 2) at +1; gives the cube of the cell (0, 2) at 0 the record of the stone 5 and the metal 5; gives the cube of the cell (1, 0) at −8 the record of the stone 5 and the metal 5; moves the cube of the cell (1, 0) at 0 to the cube of the cell (−1, 0) at +1; moves the cube of the cell (2, 0) at −8 to the cube of the cell (2, 0) at +1
+- Action: 1 tick is computed. The test reads the cells (0, 0), (0, 1), (1, 0) and (2, 0), and counts the cubes of the map
+- Expected: soil_cubes = 48 cubes; computed W1.py
+- Expected: open_cubes = 42 cubes; computed W1.py
+- Expected: material_0_0_at_0 = 0; computed W1.py
+- Expected: material_0_0_at_1 = 4; computed W1.py
+- Expected: material_0_0_at_minus_7 = 0; computed W1.py
+- Expected: material_0_0_at_7 = 4; computed W1.py
+- Expected: material_0_1_at_1 = 4; computed W1.py
+- Expected: material_1_0_at_0 = 0; computed W1.py
+- Expected: material_2_0_at_0 = 0; computed W1.py
+- Expected: material_2_0_at_1 = 4; computed W1.py
+- Expected: material_2_0_at_minus_7 = 0; computed W1.py
+- Expected: rubble_entries_0_0 = 0; computed W1.py
+- Expected: rubble_entries_0_1 = 0; computed W1.py
+- Expected: rubble_entries_1_0 = 0; computed W1.py
+
+### Case 24: entries of `terrain.rubble` at the level of an open cube, and covered rubble cubes
+
+- Rules: W-TERRAIN.010, W-TERRAIN.013, W-TERRAIN.014
+- Start: the terrain match with the column probe and the operation probe. The column probe gives the cube of the cell (0, 0) at 0 the record of the stone 2 and the metal 7, the cube of the cell (1, 0) at 0 the record of the stone 8 and the metal 2, and the cube of the cell (1, 1) at 0 the record of the stone 4 and the metal 4. It also gives `terrain.rubble` of three cells an entry at +1, the level of an open cube: the cell (0, 0) the stone 5 and the metal 1, the cell (2, 0) the stone 6 and the metal 0, and the cell (2, 1) the stone 3 and the metal 3. The operation probe, in this order: adds soil to the cube of the cell (0, 0) at +1; moves the cube of the cell (1, 0) at 0 to the cube of the cell (2, 0) at +1; moves the cube of the cell (0, 1) at 0 to the cube of the cell (2, 1) at +1; moves the cube of the cell (0, 1) at −1 to the cube of the cell (1, 1) at +1
+- Action: 1 tick is computed
+- Expected: rubble_entries_0_0 = 1; computed W1.py
+- Expected: rubble_stone_0_0_at_0 = 2 stone; computed W1.py
+- Expected: rubble_metal_0_0_at_0 = 7 metal; computed W1.py
+- Expected: material_0_0_at_1 = 0; computed W1.py
+- Expected: rubble_entries_1_0 = 0; computed W1.py
+- Expected: rubble_entries_2_0 = 1; computed W1.py
+- Expected: rubble_stone_2_0_at_1 = 8 stone; computed W1.py
+- Expected: rubble_metal_2_0_at_1 = 2 metal; computed W1.py
+- Expected: rubble_entries_2_1 = 0; computed W1.py
+- Expected: material_2_1_at_1 = 0; computed W1.py
+- Expected: rubble_entries_1_1 = 1; computed W1.py
+- Expected: rubble_stone_1_1_at_0 = 4 stone; computed W1.py
+- Expected: rubble_metal_1_1_at_0 = 4 metal; computed W1.py
+- Expected: material_1_1_at_1 = 0; computed W1.py
+
+### Case 25: a move that changes the terrain elevation of one of its two cells
+
+- Rules: W-TERRAIN.014, W-TERRAIN.016
+- Start: the terrain match with the column probe and the operation probe. The column probe sets the cell (0, 0) to the surface condition mud and the timber 2; the cell (1, 0) to open space at −3, the surface condition farmland and the timber 1.5; the cell (2, 0) to the surface condition farmland and the timber 3; and the cell (2, 1) to the surface condition mud and the timber 4. The operation probe, in this order: moves the cube of the cell (0, 0) at 0 to the cube of the cell (1, 0) at −3, below the surface cube of that cell; moves the cube of the cell (2, 0) at −5, below the surface cube of that cell, to the cube of the cell (2, 1) at +1
+- Action: 1 tick is computed
+- Expected: elevation_0_0 = -1 levels; computed W1.py
+- Expected: condition_0_0 = 0; computed W1.py
+- Expected: timber_0_0 = 0 timber; computed W1.py
+- Expected: elevation_1_0 = 0 levels; computed W1.py
+- Expected: condition_1_0 = 1; computed W1.py
+- Expected: timber_1_0 = 1.5 timber; computed W1.py
+- Expected: material_1_0_at_minus_3 = 0; computed W1.py
+- Expected: elevation_2_0 = 0 levels; computed W1.py
+- Expected: condition_2_0 = 1; computed W1.py
+- Expected: timber_2_0 = 3 timber; computed W1.py
+- Expected: material_2_0_at_minus_5 = 4; computed W1.py
+- Expected: elevation_2_1 = 1 levels; computed W1.py
+- Expected: condition_2_1 = 0; computed W1.py
+- Expected: timber_2_1 = 0 timber; computed W1.py
+
 ## 10. Questions for the owner
 
 - Q-W1-001 (written for the recommended option)
 - Q-W1-002 (written for the recommended option)
 - Q-W1-003 (written for the recommended option)
 - Q-W1-004 (written for the recommended option)
+- Q-W1-005 (written for the recommended option)
 
 ## 11. Choices of the specification
 
@@ -570,6 +648,8 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 | The terrain elevation, the surface cube and the depth of a level are computed each time a rule reads them and are not stored | W-TERRAIN.003, W-TERRAIN.009 | A stored value would hold the same number as the computed one, since both follow from `terrain.material` or from the level alone |
 | The materials of a cell are one list with one entry for each level, and the records of its rubble cubes are one ordered map keyed by the level | W-TERRAIN.007, W-TERRAIN.010 | The form in which a value is held changes no number that a rule reads |
 | A removal of an open cube, an addition of soil to a ground cube, a move from an open cube or to a ground cube, and a record given to an open cube change no state value | W-TERRAIN.011, W-TERRAIN.012, W-TERRAIN.013, W-TERRAIN.014 | The rules of other rule files apply an operation to a cube that the state of the cell names: digging and mining remove a ground cube, a pile site adds soil to an open cube, a slide and a collapse move a ground cube into an open one, and §6.3 gives a record to the cube at the surface of a cell. The rule only keeps a program equal to another when a rule names another cube |
+| A removal, an addition of soil, a move or a record for a cell outside the map or for a level outside the levels changes no state value | W-TERRAIN.019 | The rules of other rule files apply an operation to a cube of a cell of the map, which the state of that cell names. The rule only keeps a program equal to another when a rule names a cell or a level that the terrain does not hold. What lies beyond the edge of the map for a rule that reads the neighbour of a cell is stated by the file of that rule |
+| An entry of `terrain.rubble` whose key is the level of an open cube makes no cube a rubble cube, and an addition of soil to that cube or a move into it removes the entry before the cube becomes a ground cube | W-TERRAIN.010, W-TERRAIN.013, W-TERRAIN.014 | No rule of a match makes such an entry: a record given to an open cube is not kept (W-TERRAIN.011), and a removal and a move take the entry away with the material of the cube (W-TERRAIN.012, W-TERRAIN.014). Such an entry exists only in a state that a probe of a test or a restored byte sequence (N-FFI.009) sets, and the rule keeps two programs equal there |
 | A number of a record below 0 is replaced by 0 | W-TERRAIN.011 | A record holds the stone and the metal of a structure, which are never below 0 |
 | The deposit size is formed exactly from the decimal texts of its two parameters and then rounded down | W-TERRAIN.017 | With the values of `params.toml`, 10 cubes and the ratio 2, the exact product is a whole number at every level, so neither the rounding nor the form of the factor changes a deposit. Another value comes only from a changed set, which only a match without a human player holds (F-PARAM.008) |
 | The terrain stores a deposit as its cubes, and no count of a deposit | W-TERRAIN.017 | A player sees and mines the cubes; the count of cubes of a deposit is the count that `W7-map-generation.md` places |
@@ -579,3 +659,4 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 ## 12. Change history
 
 - Version 1, 2026-12-10: first version, task `PP3-01a`.
+- Version 2, 2026-12-10: corrected after the review `docs/tasks/PP3-01b-review.md`, task `PP3-01d`: two rows of the coverage table; the limits for other rule files removed from W-TERRAIN.004 and W-TERRAIN.005, and the rule with the number 015, which stated such a limit for `terrain.material`, deleted; W-TERRAIN.019 for cells outside the map and levels outside the levels; W-TERRAIN.010, W-TERRAIN.012, W-TERRAIN.013 and W-TERRAIN.014 for entries of `terrain.rubble` at the level of an open cube and for covered rubble cubes (`Q-W1-005`); the step of W-TERRAIN.011; cases 11, 16, 19 and 20 changed and cases 22 to 25 added; status "reviewed".
