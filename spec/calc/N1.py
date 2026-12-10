@@ -371,10 +371,24 @@ def value_type_of_words(words):
     return None
 
 
+def list_depth(kind):
+    """N-PROTO.011: the depth of the deepest list of a value type; 0 for a value type that is no list."""
+    return 1 + list_depth(kind[1]) if isinstance(kind, tuple) else 0
+
+
+def list_type(depth, innermost="whole"):
+    """The value type of a list of the given depth whose innermost entries have one value type."""
+    kind = innermost
+    for _ in range(depth):
+        kind = ("list", kind)
+    return kind
+
+
 def arguments_of_line(text):
     """N-PROTO.006: the names and the value types that a line `Arguments:` or `Content:` gives.
 
-    Returns None if a bracket starts with none of the words of N-PROTO.011."""
+    Returns None if a bracket starts with none of the words of N-PROTO.011,
+    or if its words give a list above the largest depth."""
     text = text.strip()
     if text == "none":
         return []
@@ -391,7 +405,7 @@ def arguments_of_line(text):
                     if inner == 0:
                         break
                 kind = value_type_of_words(text[position + 1:closing])
-                if kind is None:
+                if kind is None or list_depth(kind) > LIST_DEPTH_MAX:
                     return None
                 arguments.append((name, kind))
             depth += 1
@@ -410,6 +424,11 @@ def registry_check(entry_name, entry_arguments, lines):
     if entry_name not in lines:
         return 1
     return 0 if arguments_of_line(lines[entry_name]) == entry_arguments else 1
+
+
+def probe_entry_check(entry_arguments):
+    """N-PROTO.011: 1 if the build fails for an entry that no heading holds, a probe command or a probe event."""
+    return 1 if any(list_depth(kind) > LIST_DEPTH_MAX for _, kind in entry_arguments) else 0
 
 
 def type_number(kind):
@@ -576,6 +595,21 @@ def godot_float(value):
 
     The conversion of an exact fraction by Python rounds in this way; the result is given back as an exact fraction."""
     return Fraction(float(Fraction(value)))
+
+
+def received_in_act_e(paused, byte_sequences):
+    """N-SERVER.012 with F-SETUP.030 and F-SETUP.033: what the server stores in act (e).
+
+    `paused` states whether the reading of act (d) found the match paused. Returns, for each
+    `command` in the order of the handling, 1 if the server stores it and 0 if F-SETUP.030
+    rejects it, and whether the match is paused when the act has ended."""
+    stored = {}
+    for name in byte_sequences:
+        if name == "resume":
+            paused = False  # F-SETUP.033: the pause ends
+        elif name.startswith("command"):
+            stored[name] = 0 if paused else 1
+    return stored, paused
 
 
 def acts_order(waiting_commands, others_in_order_of_arrival, rewind):
@@ -1312,6 +1346,26 @@ show(49, "build_failures_with_heading_without_entry", registry_check("noted", EN
 show(49, "build_failures_without_heading", registry_check("heard", [], EVENT_LINES))
 show(49, "build_failures_with_missing_content_value", registry_check("noted", ENTRY_NOTED[:-1], EVENT_LINES))
 
+
+def content_with_parts(depth):
+    """The line of the event `noted` in which the words of `parts` give a list of the given depth."""
+    return CONTENT.replace("parts (list of whole number)", "parts (" + "list of " * depth + "whole number)")
+
+
+def entry_with_parts(depth):
+    return [(name, list_type(depth) if name == "parts" else kind) for name, kind in ENTRY_NOTED]
+
+
+show(49, "build_failures_with_list_at_depth_limit",
+     registry_check("noted", entry_with_parts(LIST_DEPTH_MAX), {"noted": content_with_parts(LIST_DEPTH_MAX)}))
+show(49, "build_failures_with_list_above_depth_limit",
+     registry_check("noted", entry_with_parts(LIST_DEPTH_MAX + 1), {"noted": content_with_parts(LIST_DEPTH_MAX + 1)}))
+show(49, "build_failures_with_probe_event_above_depth_limit",
+     max(registry_check("noted", ENTRY_NOTED, EVENT_LINES), probe_entry_check([("parts", list_type(LIST_DEPTH_MAX + 1))])))
+show(49, "build_failures_with_command_above_depth_limit",
+     registry_check("stack", [("items", list_type(LIST_DEPTH_MAX + 1))],
+                    {"stack": "items (" + "list of " * (LIST_DEPTH_MAX + 1) + "whole number)"}))
+
 # Case 50: byte sequences that reach the server during the acts
 ORDER_OF_CASE_50 = acts_order(["first_command", "command_that_arrived_in_act_b"],
                               ["command_that_arrived_in_act_c", "request"], rewind=False)
@@ -1323,6 +1377,23 @@ for name in COMMANDS_OF_CASE_50:
     show(50, f"stamp_of_{name}", 4 + 1)  # F-TICK.033: `sim.tick` plus 1, received after the tick 4
 for player in range(2):
     show(50, f"arrival_count_of_player_{player}", sum(1 for sender in COMMANDS_OF_CASE_50.values() if sender == player))
+# Second and third start: the command `pause` was applied in the tick 4, so that the reading of act (d) finds the pause.
+TICK_OF_PAUSE = 4
+for ending, act_e in (("with_pause", ["command_that_arrived_in_act_c", "request"]),
+                      ("after_resume", ["resume", "command_that_arrived_in_act_c", "request"])):
+    pace = Pace(0, pause_after=TICK_OF_PAUSE)
+    for tick in range(1, TICK_OF_PAUSE + 1):
+        pace.run(tick * tick_duration())  # the test sets the clock to the due time for each tick
+    stored_in_act_e, still_paused = received_in_act_e(True, act_e)
+    if ending == "with_pause":
+        # Act (b) lies before the reading of act (d): F-SETUP.030 does not reject its commands.
+        show(50, f"stored_of_first_command_{ending}", command_accepted(True, "add", [("content", 5)]))
+        show(50, f"stored_of_command_that_arrived_in_act_b_{ending}", command_accepted(True, "add", [("content", 6)]))
+    show(50, f"stored_of_command_that_arrived_in_act_c_{ending}", stored_in_act_e["command_that_arrived_in_act_c"])
+    if stored_in_act_e["command_that_arrived_in_act_c"]:
+        show(50, f"stamp_of_command_that_arrived_in_act_c_{ending}", TICK_OF_PAUSE + 1)  # F-TICK.033
+    show(50, f"event_messages_{ending}", 2)  # F-SETUP.034: one for each of the two players, also in a pause
+    show(50, f"ticks_{ending}", pace.ticks if still_paused else pace.resume())
 
 # Case 51: the headless server program
 show(51, "exit_code", EXIT_CODE_DONE)
@@ -1393,6 +1464,8 @@ show(56, "returned_by_view_read_for_capacity_below_0", C_FAILURE_VALUES["view_re
 show(56, "returned_by_view_read_for_null_buffer", len(VIEW_WITH_EVENT))
 show(56, "bytes_needed_after_reading_with_null_buffer", len(VIEW_WITH_EVENT))
 show(56, "matches_created_from_null_setup", 0)
+show(56, "matches_created_from_null_caller_table", 0)
+show(56, "calls_of_caller_table_for_null_caller_table", 0)
 show(56, "state_differences", 0)
 
 # Case 57: memory that the caller refuses, and two caller tables
@@ -1429,3 +1502,38 @@ PACE_WITHOUT_DURATION = Pace(0, rate=RATE_ABOVE)
 show(59, "ticks_at_clock_0_with_tick_duration_0", PACE_WITHOUT_DURATION.run(0, tick_limit=5))
 show(59, "waits_for_due_time", PACE_WITHOUT_DURATION.waits)
 show(59, "fraction_with_tick_duration_0", draw_fraction([(1, 0), (2, 0)], 0, 0, rate=RATE_ABOVE))
+
+# Case 60: the depth of a list in a snapshot of the C interface
+PROBE_NEST = nested_list(LIST_DEPTH_MAX + 1)
+
+
+def depth_of_value(value):
+    """N-PROTO.003, part (e): the depth of the deepest list of a value."""
+    if not isinstance(value, list):
+        return 0
+    return 1 + max((depth_of_value(entry) for entry in value), default=0)
+
+
+def restore_accepts_value(data, form_depth):
+    """N-FFI.009 with N-PROTO.009: 1 if the bytes are one tagged value of lists that part (e) allows.
+
+    Part (i) of N-PROTO.005 does not hold: the reader has no largest depth of its own."""
+    reader = Reader(data, depth_max=form_depth)
+    try:
+        reader.tagged()
+        if reader.position != len(data):
+            raise Failure()
+    except (Failure, IndexError):
+        return 0
+    return 1
+
+
+show(60, "list_depth_limit", LIST_DEPTH_MAX)
+show(60, "depth_of_list_of_probe_nest", depth_of_value(PROBE_NEST))
+show(60, "bytes_of_entry_of_probe_nest", len(entry_bytes((3, 0, 0), PROBE_NEST)))
+show(60, "returned_by_restore",
+     0 if restore_accepts_value(encode_tagged(PROBE_NEST), depth_of_value(PROBE_NEST)) else C_FAILURE_VALUES["snapshot_restore"])
+show(60, "reversible_state_differences", 0)
+show(60, "returned_for_list_deeper_than_form",
+     0 if restore_accepts_value(encode_tagged(nested_list(LIST_DEPTH_MAX + 2)), depth_of_value(PROBE_NEST))
+     else C_FAILURE_VALUES["snapshot_restore"])

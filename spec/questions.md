@@ -725,7 +725,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-09, task PP1-04a
-- Rules: F-PARAM.008
+- Rules: F-PARAM.008, N-BRIDGE.006
 - GDD says: §23: "Status: **settled** means decided by design; **provisional** means decided but expected to change in playtesting; **open** means no value yet (§21)." The GDD does not say how a value is tried in playtesting. `PLAN.md` plans balance matches between computer players that compare values. F-PARAM.005 lets a setup carry a changed set: other values of provisional numbers that hold for one match. The setup screen that the GDD describes (§5.8) offers the count of players, the teams, the map, the match speed and the victory condition, and no changed numbers.
 - Options:
   1. No. A match with at least one human player uses the numbers of the game as they are; only matches between computer players can use a changed set. Effect: every match that a person plays follows the same numbers. A player never meets a tower that costs half as much because of a setting that someone else chose. To try a number with people, the owner has a build made with the changed parameter file.
@@ -908,7 +908,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP1-05d
 - Rules: N-SERVER.003, N-SERVER.021
-- GDD says: §19.6: "The server computes the match and sends each client only what its team can see." The GDD has no rule for a game that loses its connection to the server during a match. `PLAN.md` lists the point as the gaps `GW-05` (a disconnected player returning to a running match) and `GO-09` (how long the match waits, and whether a computer player takes over). The server needs a rule now for the tick in which a connection ends: without one, a programmer has to choose between ending the match, eliminating the player and going on. In a match of 4 players, 1 lost connection concerns 3 other people.
+- GDD says: §19.6: "The server is the only authority (§19.1). Each client sends commands and receives a view: the part of the world that its player sees, with fogged cells as last seen and black cells empty (§10.6)." The GDD has no rule for a game that loses its connection to the server during a match. `PLAN.md` lists the point as the gaps `GW-05` (a disconnected player returning to a running match) and `GO-09` (how long the match waits, and whether a computer player takes over). The server needs a rule now for the tick in which a connection ends: without one, a programmer has to choose between ending the match, eliminating the player and going on. In a match of 4 players, 1 lost connection concerns 3 other people.
 - Options:
   1. The player stays in the match and can come back. The server keeps the seat; the units and buildings of the player keep their orders and stay in the world, and the match goes on at the same speed. A later file (`A3-saving-recordings-spectators.md`) states how the person comes back and whether a computer player gives orders in between. Effect: a player whose network fails for 30 seconds loses 30 seconds of orders and not the match. The other players go on playing against things that receive no new order until the person is back.
   2. The player is eliminated at the moment the connection ends. Effect: a network failure of 1 second loses the match for that player. The other players go on at once, with one opponent or teammate fewer.
@@ -921,7 +921,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP1-05d
 - Rules: N-SERVER.024
-- GDD says: §5.8 lists the victory conditions, and §19.6: "The server computes the match and sends each client only what its team can see." The GDD does not say what the server does with a match after a victory condition has ended it. The server has to do one of two things after the last tick: keep the match and go on sending views, or remove it. The screens after a match are a later file (`V7-menus-setup-screen.md`).
+- GDD says: §5.8 lists the victory conditions, and §19.6: "The server is the only authority (§19.1). Each client sends commands and receives a view: the part of the world that its player sees, with fogged cells as last seen and black cells empty (§10.6)." The GDD does not say what the server does with a match after a victory condition has ended it. The server has to do one of two things after the last tick: keep the match and go on sending views, or remove it. The screens after a match are a later file (`V7-menus-setup-screen.md`).
 - Options:
   1. The server sends each player the views of the last tick, with the events of that tick, and then removes the match. Each game keeps the last picture that it received and can show a result over it. Effect: a player sees the moment of the victory and the result. The player cannot move the camera to parts of the map that the team did not see, and nothing moves any more. To watch the match again, the player uses a recording (`A3-saving-recordings-spectators.md`).
   2. The server keeps the ended match and goes on computing ticks until every player has left. Effect: the players can go on looking at a world that still moves, and units go on fighting after the result is fixed. The server stays occupied for as long as one person stays.

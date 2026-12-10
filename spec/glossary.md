@@ -386,7 +386,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **face** — One of the six sides of the combining center. Each face connects by a tube to one barracks, and any face takes any type. (§11.2)
 
-**failure value** — The value that a function of the C interface returns when it has changed nothing: 1 for a function that returns a status, and the value that the rule of the function states for each other function. (§19.3; `N1-protocol-server-bridge.md`)
+**failure value** — The value that a function of the C interface returns when it does not do what its rule states: 1 for a function that returns a status, and the value that the rule of the function states for each other function. (§19.3; `N1-protocol-server-bridge.md`)
 
 **fall damage** — A fall of 1 level does no damage (provisional). A unit that falls or jumps 2 levels or more loses 5% of its maximum hit points for each level it falls, the first level included. (§10.5)
 
