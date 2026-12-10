@@ -1,0 +1,48 @@
+# Values of the prototype PP2-03 only.
+# They are not rules of the game and are not entries of spec/params.toml.
+# The prototype reads every rule value from spec/params.toml and these values from this file.
+
+[proto.match.time]
+value = "180"
+unit = "minutes"
+note = "Game time of the scripted match, counted by sim.tick (3 hours, PLAN.md risk RT-03)."
+
+[proto.map.seed]
+value = "20261210"
+unit = "none"
+note = "Number of the generated map of the scripted match."
+
+[proto.player.workers]
+value = "150"
+unit = "workers"
+note = "Workers of each player. The rest of param:population.player.target is soldiers in units of param:unit.size.soldiers_max."
+
+[proto.player.diggers]
+value = "50"
+unit = "workers"
+note = "Workers of each player that receive dig orders. They dig without pause."
+
+[proto.excavation.cube_time]
+value = "5"
+unit = "s"
+note = "Time to dig one cube of any material. spec/params.toml has no value yet (excavation.soil.cube_time is value_missing); see question 2 of the task file."
+
+[proto.order.dig_interval]
+value = "2"
+unit = "s"
+note = "Each player gives one dig order every this many seconds, to its diggers in turn."
+
+[proto.order.move_interval]
+value = "1"
+unit = "s"
+note = "Each player gives one move order to one of its soldier units every this many seconds."
+
+[proto.spring.inflow]
+value = "2"
+unit = "cubes per second"
+note = "Inflow of each spring. The map has one spring per player."
+
+[proto.probe.repeats]
+value = "5"
+unit = "runs"
+note = "Repetitions of each restore and replay measurement within one match run."
