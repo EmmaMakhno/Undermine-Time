@@ -234,3 +234,36 @@ fn scenario_keeps_one_unit_per_cell_and_is_deterministic() {
         assert_eq!(w.open_orders(), 0, "{strategy:?}: {:?}", w.open_report());
     }
 }
+
+#[test]
+fn gate_closes_in_3_s_and_opens_in_1_s() {
+    use pp2_02_path::map::GateState;
+    // §5.5: T_close = 3 s = 60 ticks, T_open = T_close / 3 = 1 s = 20 ticks.
+    // No units and no terrain changes: only the gate orders change the map.
+    let cfg = Config { units: 0, changes_per_s: 0, ..Config::standard(0, 1, Strategy::Shared) };
+    let mut w = World::new(cfg);
+    let c = w.map.gates[0].cell as usize;
+    let h = w.map.gates[0].height;
+    assert_eq!(w.map.ground_clear[c], h);
+    // Tick 0 orders gate 0 to close. It stays passable for 60 ticks.
+    for _ in 0..59 {
+        w.step();
+    }
+    assert_eq!(w.map.gates[0].state, GateState::Closing(1));
+    assert_eq!(w.map.ground_clear[c], h, "a closing gate is passable");
+    w.step();
+    assert_eq!(w.map.gates[0].state, GateState::Closed);
+    assert_eq!(w.map.ground_clear[c], 0);
+    // 16 gates, one order every 40 ticks: tick 640 orders gate 0 to open.
+    while w.tick < 640 {
+        w.step();
+    }
+    for _ in 0..19 {
+        w.step();
+    }
+    assert!(matches!(w.map.gates[0].state, GateState::Opening(1)));
+    assert_eq!(w.map.ground_clear[c], 0, "an opening gate is not passable yet");
+    w.step();
+    assert_eq!(w.map.gates[0].state, GateState::Open);
+    assert_eq!(w.map.ground_clear[c], h);
+}

@@ -66,8 +66,27 @@ pub struct Ladder {
 pub struct Gate {
     pub cell: u32,
     pub height: u8,
-    pub open: bool,
+    pub state: GateState,
 }
+
+/// State of a gate (§5.5). A gate closes in T_close = 3 s and opens in
+/// T_open = T_close / 3 = 1 s. A unit passes a gate that is open or closing; a
+/// closing gate shuts at the end of its closing time. A unit does not pass a gate
+/// that is closed or opening; an opening gate lets units pass once it is fully open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GateState {
+    Open,
+    /// Ticks of closing time left. The count pauses while a unit is in the opening.
+    Closing(u16),
+    Closed,
+    /// Ticks of opening time left.
+    Opening(u16),
+}
+
+/// T_close = 3 s = 60 ticks of 50 ms (§5.5, `spec/F1`: 20 ticks per second).
+pub const GATE_CLOSE_TICKS: u16 = 60;
+/// T_open = T_close / 3 = 1 s = 20 ticks (§5.5).
+pub const GATE_OPEN_TICKS: u16 = GATE_CLOSE_TICKS / 3;
 
 /// The ground data of one cell in one word, so that a step reads one load:
 /// level, clearance and flags.
@@ -251,7 +270,7 @@ impl Builder {
         self.ground_clear[c] = g;
         let top = self.ground_z[c] + h.max(g as i8);
         self.extra_list[c].push(Extra { cell: c as u32, z: top, clear: SKY, kind: Kind::GateTop, owner });
-        self.gates.push(Gate { cell: c as u32, height: g, open: true });
+        self.gates.push(Gate { cell: c as u32, height: g, state: GateState::Open });
     }
     /// A tower on 2 x 2 cells with its lower corner at (x, y) (§5.1). Its interior
     /// node in each cell joins the adjacent ground and wall tops, for the owner only.
