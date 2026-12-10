@@ -840,6 +840,15 @@ show(61, "slides_processed_in_ticks_5_to_7", between)
 show(61, "slides_pending_after_tick_7", left)
 show(61, "slides_processed_in_next_update_tick", slides(left, TEST_LIMIT, 8, TEST_INTERVAL)[0])
 
+# Case 98: the twenty ticks of one second, with more soil slides due than they can process.
+left = 3000
+second_total = 0
+for tick in range(1, 21):
+    processed, left = slides(left, TEST_LIMIT, tick, TEST_INTERVAL)
+    second_total += processed
+show(98, "slides_processed_in_ticks_1_to_20", second_total)
+show(98, "slides_pending_after_tick_20", left)
+
 # Case 62
 show(62, "ticks_per_real_second", param("sim.server.speed_factor") * TICK_RATE)
 show(62, "window_time_max", Fraction(param("snapshot.save.interval")) / param("sim.server.speed_factor"))

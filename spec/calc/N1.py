@@ -1484,6 +1484,26 @@ show(54, "ticks_of_ended_match_after_end", 0)
 show(54, "matches_started_from_waiting_setup", seats_accepted(KINDS_OF_BASE, [0, 1], [0, 1, 2]))
 show(54, "tick_number_of_first_view_of_second_match", 0)
 
+# Case 61: N-SERVER.024 with a pause ordered in the tick in which the match ended.
+def after_end(pause_ordered, waiting):
+    """The byte sequences that the server sends after the tick, and the pauses that start; waiting is the list of
+    byte sequences that waited during the tick, in the order of their arrival."""
+    sent = ["view_of_client_0", "view_of_client_1"]                      # act (a)
+    pauses = 1 if pause_ordered else 0                                  # act (b)
+    agreed = [kind for kind in waiting if kind == "resume_of_player_1"]  # act (c): direct requests only
+    pause_running = pauses == 1 and not agreed                          # F-SETUP.033: one waiting player
+    removed_during_pause = 0
+    if not pause_running:                                               # act (d) has ended
+        sent += ["match_removed_of_client_0", "match_removed_of_client_1"]  # removal after the reading of F-SNAP.009
+    sent += ["answer_to_" + kind for kind in waiting if kind == "hello"]    # handled after the removal
+    return sent, pauses, removed_during_pause
+
+SENT_61, PAUSES_61, REMOVED_DURING_PAUSE_61 = after_end(True, ["hello", "resume_of_player_1"])
+show(61, "pauses_started_after_end", PAUSES_61)
+for position, name in enumerate(SENT_61):
+    show(61, f"position_of_{name}", position + 1)
+show(61, "match_removed_before_the_end_of_the_pause", REMOVED_DURING_PAUSE_61)
+
 # Case 55: the values that the bridge hands to a script
 show(55, "events_in_view_of_tick_1", 3)
 show(55, "keys_of_event", len(["name", "content"]))
