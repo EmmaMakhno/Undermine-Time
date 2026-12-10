@@ -1304,6 +1304,7 @@ at_limit = limit - (window - 1) * TICK
 show(49, "window_ticks", window)
 show(49, "windows", windows)
 show(49, "limit_nanoseconds", limit)
+show(50, "limit_seconds", window_limit_seconds())
 for case, slow_time in ((49, at_limit - 1), (50, at_limit), (51, at_limit + 1)):
     _, _, _, slowest, failure = speed_check(times_with_slow_tick(400, 250, slow_time))
     show(case, "slowest_window_nanoseconds", slowest)

@@ -5,8 +5,8 @@
 - Systems: `A-CI`
 - GDD sections: §19.3, §19.4, §19.7
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md
-- Status: reviewed
-- Version: 5
+- Status: draft
+- Version: 6
 
 ## 2. Function
 
@@ -32,6 +32,8 @@ The automated build checks every change to the repository before a player receiv
 | §19.3 | Memory: the program that embeds the library supplies the allocator. | Other file: `N1-protocol-server-bridge.md` states what the embedding program supplies |
 | §19.3 | Time: the simulation counts ticks (§19.4) and never reads a clock. | Other file: `F1-numbers-time-jobs.md` states the count of ticks as F-TICK.001 and F-TICK.002 |
 | §19.3 | Randomness: a seeded random generator whose state is part of | Other file: `F1-numbers-time-jobs.md` states the random generator as F-TICK.024, F-TICK.025, F-TICK.026 and F-TICK.036 |
+| §19.3 | The server forms the seed by chance when a match with | Other file: `F3-parameters-match-setup.md` states who forms the seed and who learns it |
+| §19.3 | A match between computer players and a test name their seed. | Other file: `F3-parameters-match-setup.md` states the seed that a setup names |
 | §19.3 | Parallel work: the simulation splits a tick's work into independent jobs | Other file: `F1-numbers-time-jobs.md` states the jobs as F-JOBS.001 and F-JOBS.005 |
 | §19.3 | Consequence: `crates/sim` compiles for any processor that Rust's compiler supports | Explanation: follows from A-CI.021 |
 | §19.3 | Godot scripts hold no rules. | Other file: `N2-player-views.md` states that a number reaches Godot only as part of a view |
@@ -47,23 +49,26 @@ The automated build checks every change to the repository before a player receiv
 | §19.4 | No floating-point numbers in the rules. | A-CI.022 |
 | §19.4 | Floating-point results can differ between processors and compiler settings. | Explanation: gives the reason for A-CI.022 and for A-CI.040 |
 | §19.4 | The simulation uses fixed-point numbers: integers that count fixed fractions | Other file: `F1-numbers-time-jobs.md` states the fixed-point numbers as F-FIX.001 to F-FIX.010 and F-FIX.018 to F-FIX.022 |
-| §19.4 | Functions such as the exponentials in tower cost (§4.2), market prices | Other file: `F1-numbers-time-jobs.md` states the routines as F-FIX.011 to F-FIX.017 |
+| §19.4 | Functions such as the exponentials in tower cost (§4.2), market prices | Other file: `F1-numbers-time-jobs.md` states the routines as F-FIX.011 to F-FIX.016 |
 | §19.4 | Godot converts positions to floating point only for drawing, and applies | Other file: `V2-terrain-water-drawing.md` states the ratio of level height to cell width in drawing |
 | §19.4 | Ordered collections only. | A-CI.023 |
 | §19.4 | The rules iterate over lists and ordered maps, never over hash | A-CI.023 |
 | §19.4 | Commands are stamped with a tick. | Other file: `F1-numbers-time-jobs.md` states the stamp as F-TICK.005, F-TICK.007 and F-TICK.033 |
 | §19.4 | The server applies each command at the start of its tick, | Other file: `F1-numbers-time-jobs.md` states the order as F-TICK.008 and F-TICK.010 |
+| §19.4 | The first player changes with every tick: in tick \(n\) | Other file: `F1-numbers-time-jobs.md` states the first player of a tick as F-TICK.008 |
 | §19.4 | Simultaneous rewind requests (§15.4) follow from this rule. | Other file: `T1-crystals-rewind.md` states how rewind requests of one tick resolve |
 | §19.4 | Parallel jobs write separate data. | Other file: `F1-numbers-time-jobs.md` states it as F-JOBS.003 |
 | §19.4 | A job — for example the water flow of one map region | Other file: `F1-numbers-time-jobs.md` states the jobs as F-JOBS.001, F-JOBS.002, F-JOBS.003, F-JOBS.006 and F-JOBS.007 |
+| §19.4 | No job reads what another job of the same rule writes. | Other file: `F1-numbers-time-jobs.md` states it as F-JOBS.003 |
 | §19.4 | The results merge in a fixed order. | Other file: `F1-numbers-time-jobs.md` states the merge as F-JOBS.004 |
 | §19.4 | The outcome is therefore the same with 1 thread or 16, | Other file: `F1-numbers-time-jobs.md` states it as F-JOBS.005 |
 | §19.4 | The server must step the simulation at least 20 times faster | A-CI.030, A-CI.042 |
-| §19.4 | A rewind replays up to 10 s of recorded game time | Other file: `F1-numbers-time-jobs.md` states the window of the speed requirement as F-TICK.030 |
+| §19.4 | A rewind does not need this speed, because its replay is | Other file: `N1-protocol-server-bridge.md` states the real time in which the server computes a replayed tick |
+| §19.4 | The requirement stays as the measure by which the largest map | Question: Q-A1-002 |
 | §19.4 | Water flow and terrain settling may update every few ticks instead | Other file: `F1-numbers-time-jobs.md` states the update ticks as F-TICK.027 and F-TICK.028 |
-| §19.4 | The interval is set by measurement in Phase 4 (§20). | Other file: `F1-numbers-time-jobs.md` records the question of the interval as Q-F1-002 and states F-TICK.027 and F-TICK.028 for its recommended option |
-| §19.4 | Soil sliding (§6.3) processes at most a fixed number of slides | Other file: `F1-numbers-time-jobs.md` states the limit as F-TICK.029 |
-| §19.4 | The number is set by measurement (§21); the owner's answer of | Other file: `F1-numbers-time-jobs.md` records the question of the number as Q-F1-003 and states F-TICK.029 for its recommended option |
+| §19.4 | The interval is 4 ticks, which gives 5 updates per second | Other file: `F1-numbers-time-jobs.md` states the update ticks as F-TICK.027 |
+| §19.4 | Soil sliding (§6.3) is terrain settling: slides are processed only in | Other file: `F1-numbers-time-jobs.md` states the soil slides of an update tick as F-TICK.029 |
+| §19.4 | The number is 500 (provisional), which is 2,500 slides per second | Other file: `F1-numbers-time-jobs.md` states the limit as F-TICK.029 |
 | §19.7 | `crates/sim` carries the tests. | A-CI.006, A-CI.007, A-CI.008, A-CI.009, A-CI.033 |
 | §19.7 | Every number this document states as a result of its rules becomes | A-CI.010, A-CI.011, A-CI.012, A-CI.013, A-CI.039, A-CI.044 |
 | §19.7 | Examples: | Explanation: introduces the list of eight examples that follows |
@@ -345,12 +350,14 @@ Origin: GDD §19.7
 The speed match is the match file `tools/build-check/matches/speed-match.toml` (A-CI.041), which the speed test computes (A-CI.030). Its table `setup` names the largest width of the map, the largest height of the map and the largest count of players that `F3-parameters-match-setup.md` allows. The check of A-CI.030 fails if the speed match cannot be read, if its table `setup` names a width, a height or a count of players below the largest, if its tick count is below the snapshot interval in ticks (F-SNAP.004), or if the program of A-CI.030 rejects at least one command of the list while it computes the speed match (A-CI.043, F-TICK.007).
 
 Origin: GDD §19.4
+Question: Q-A1-002
 
 ### A-CI.030
 
 The speed test is this check. In every run the Linux machine builds the program `crates/server` with the parameter file of the run (A-CI.005), and that program, started in its speed mode, computes the speed match (A-CI.042) as A-CI.043 states, with no rendering and with the thread count that the program chooses. In the speed mode the program writes no record, and it reads a clock of the operating system that never goes backwards, in whole nanoseconds, at two moments of each tick that is not a replayed tick: directly before `step_commands` of the tick starts, and directly after `step_snapshot` of the tick has ended, before F-SNAP.009 reads `snapshot.rewind_pending`. The program keeps the readings in memory and writes them into a file when it has stopped. A window is a row of consecutive ticks that are not replayed ticks, in the order in which the server computes them, whose count is the count of ticks that F-TICK.030 states. The real time of a window is the reading after its last tick minus the reading before its first tick, so that the real time of a rewind that the server carries out between two ticks of the window is part of it. The windows of the check are all windows that lie completely within the ticks of the speed match, one starting at each tick. The allowed real time of a window, in nanoseconds, is the exact decimal text of param:snapshot.save.interval, which is in seconds, multiplied exactly by one thousand million and divided exactly by the exact decimal text of param:sim.server.speed_factor; the check program reads both entries from the parameter file of the run, and the quotient is not rounded. The check fails if the build fails and produces no program, if the program ends before it has stopped as A-CI.043 states, so that it wrote no file of readings, if the real time of at least one window is above the allowed real time, or if the entry of param:sim.server.speed_factor has no value or a value that is not above 0. The check states the speed for the Linux machine that the workflow files name, and for no other machine.
 
 Origin: GDD §19.4
+Question: Q-A1-002
 
 ### A-CI.031
 
@@ -977,7 +984,7 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 - Rules: A-CI.030
 - Start: the start of case 49; the tick 250 takes 301000000 nanoseconds
 - Action: the check. limit_seconds is the limit of a window in seconds
-- Expected: limit_seconds = 0.5 s; GDD §19.4
+- Expected: limit_seconds = 0.5 s; computed A1.py
 - Expected: slowest_window_nanoseconds = 500000000; computed A1.py
 - Expected: speed_failures = 0; computed A1.py
 
@@ -1213,3 +1220,4 @@ A probe, a test parameter file and a test build are those that the sections "Tes
 - Version 3, 2026-12-09: corrected after the closing review `docs/tasks/PP1-03e-review.md`, task `PP1-03f`. New rule A-CI.045, taken out of A-CI.003: a file that names no version of the compiler or of Godot, and a version that cannot be installed. A-CI.026 and A-CI.030 state the failure of their own build, A-CI.030 also the program that ends early, and A-CI.028 a Godot process that does not start. A-CI.037 states the order of the lines of several comparisons. A-CI.041 cites the kinds of a probe command. Cases 2, 8, 39, 43, 46, 61 and 63 changed; new cases 64 and 65; the paragraph on the cases that need a rule file names every case that reads a match file.
 - Version 4, 2026-12-09: corrected after the second closing review `docs/tasks/PP1-03g-review.md`, task `PP1-03h`. Case 8 has a seventh and an eighth start, for a file that names a version with no character, and states which given results the check program takes. The paragraph on the cases that need a rule file states what is given in every other case in place of a match file. The comparisons of case 65 end in an order that is neither the order of the report nor its reverse.
 - Version 5, 2026-12-09: status "reviewed" after the third closing review `docs/tasks/PP1-03i-review.md`, task `PP1-03i`, which found no open difference. No rule and no case changed.
+- Version 6, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. No statement of a rule changed: the owner chose the recommended option of `Q-A1-001`, of `Q-F1-002` and, for this file, of `Q-F1-003`. A-CI.030 and A-CI.042 carry the line `Question:` of the follow-up question `Q-A1-002`. Case 50 takes the limit of a window in seconds from the calculation script, because §19.4 no longer states 0.5 s. The coverage table follows the sentences of §19.3 and §19.4 as they stand. The status is "draft" until the closing review `PP1-21e`.
