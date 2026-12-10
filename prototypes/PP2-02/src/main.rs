@@ -1,0 +1,89 @@
+//! Measurement program. Floating point appears only in the reporting code.
+use pp2_02_path::sim::{Config, Strategy, World};
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let mut units: Vec<u32> = vec![2400];
+    let mut seeds: Vec<u64> = vec![1, 2, 3];
+    let mut strategy = Strategy::PerUnit;
+    let mut side = 512;
+    let mut active = 1200;
+    let mut drain = 8000;
+    let mut changes = 100;
+    let mut admissible = false;
+    let mut reorder = 15;
+    let mut max_expand = 20_000;
+    let mut i = 1;
+    while i < args.len() {
+        let v = args.get(i + 1).cloned().unwrap_or_default();
+        match args[i].as_str() {
+            "--units" => units = v.split(',').map(|s| s.parse().unwrap()).collect(),
+            "--seeds" => seeds = v.split(',').map(|s| s.parse().unwrap()).collect(),
+            "--strategy" => {
+                strategy = match v.as_str() {
+                    "astar" => Strategy::PerUnit,
+                    "field" => Strategy::Field,
+                    "shared" => Strategy::Shared,
+                    _ => panic!("strategy: astar, field or shared"),
+                }
+            }
+            "--side" => side = v.parse().unwrap(),
+            "--active-ticks" => active = v.parse().unwrap(),
+            "--drain-ticks" => drain = v.parse().unwrap(),
+            "--changes" => changes = v.parse().unwrap(),
+            "--reorder-s" => reorder = v.parse().unwrap(),
+            "--max-expand" => max_expand = v.parse().unwrap(),
+            "--heuristic" => {
+                admissible = match v.as_str() {
+                    "flat" => false,
+                    "admissible" => true,
+                    _ => panic!("heuristic: flat or admissible"),
+                }
+            }
+            _ => panic!("unknown argument {}", args[i]),
+        }
+        i += 2;
+    }
+    println!(
+        "units,seed,strategy,mean_tick_ms,p99_tick_ms,max_tick_ms,search_share_pct,drain_mean_ms,ordered,arrived,superseded,stopped_short,open_at_end,not_arrived,not_arrived_pct,partial_routes,repath_terrain,repath_blocked,retarget,continuations,terrain_changes,searches,expanded"
+    );
+    for &n in &units {
+        let mut means = Vec::new();
+        for &seed in &seeds {
+            let mut cfg = Config::standard(n, seed, strategy);
+            cfg.side = side;
+            cfg.active_ticks = active;
+            cfg.drain_ticks = drain;
+            cfg.changes_per_s = changes;
+            cfg.admissible = admissible;
+            cfg.reorder_s = reorder;
+            cfg.max_expand = max_expand;
+            let mut w = World::new(cfg);
+            w.run();
+            let s = &w.stats;
+            let mut t = s.tick_ns.clone();
+            t.sort_unstable();
+            let mean = t.iter().sum::<u64>() as f64 / t.len() as f64 / 1e6;
+            let p99 = t[(t.len() * 99 / 100).min(t.len() - 1)] as f64 / 1e6;
+            let max = *t.last().unwrap() as f64 / 1e6;
+            let share = s.search_ns as f64 / t.iter().sum::<u64>() as f64 * 100.0;
+            let drain_mean = if s.drain_tick_ns.is_empty() {
+                0.0
+            } else {
+                s.drain_tick_ns.iter().sum::<u64>() as f64 / s.drain_tick_ns.len() as f64 / 1e6
+            };
+            let na = w.not_arrived();
+            let counted = s.ordered - s.superseded;
+            let na_pct = if counted == 0 { 0.0 } else { na as f64 * 100.0 / counted as f64 };
+            println!(
+                "{n},{seed},{:?},{mean:.4},{p99:.4},{max:.4},{share:.1},{drain_mean:.4},{},{},{},{},{},{na},{na_pct:.2},{},{},{},{},{},{},{},{}",
+                strategy, s.ordered, s.arrived, s.superseded, s.stopped_short, w.open_orders(), s.partial_routes, s.repath_terrain, s.repath_blocked, s.retarget, s.continuations, s.terrain_changes, s.searches, s.expanded
+            );
+            means.push(mean);
+        }
+        let avg = means.iter().sum::<f64>() / means.len() as f64;
+        let lo = means.iter().cloned().fold(f64::MAX, f64::min);
+        let hi = means.iter().cloned().fold(0.0, f64::max);
+        println!("# units={n} strategy={strategy:?} mean_of_runs_ms={avg:.4} min_ms={lo:.4} max_ms={hi:.4} limit_ms=0.75 {}", if avg > 0.75 { "FAIL" } else { "pass" });
+    }
+}
