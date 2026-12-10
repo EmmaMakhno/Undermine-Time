@@ -86,7 +86,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP1-09` | State store: reversible state, ledger, ordered collections | open | | |
 | `PP1-10` | Snapshots, command log, replay to a tick. Test on one unit on flat ground: step, save, step, rewind, compare | open | | |
 | `PP1-11` | Parallel jobs that merge in fixed order. Test: 1 thread and 16 threads give equal state | open | | |
-| `PP1-12` | Loader of `params.toml`. The build fails when code reads a parameter the file lacks | open | | |
+| `PP1-12` | Loader of `params.toml`. The build fails when code reads a parameter the file lacks | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP1-12, 2026-12-10 17:47 UTC) | | |
 | `PP1-13` | Protocol messages for commands and views; the in-process server, first version | open | | |
 | `PP1-14` | `godot-bridge`, and a Godot scene that draws one unit moving | open | | |
 | `PP1-15` | `sim-ffi` C interface; build of `sim` and `protocol` for `aarch64-unknown-none` | open | | |
