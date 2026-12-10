@@ -331,7 +331,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP4-01d` | correct `V7-menus-setup-screen.md` | open | | |
 | `PP4-01e` | closing review of `V7-menus-setup-screen.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02a` | write `A6-statistics-crash-reports.md` | done (status "draft", 14 rules, 16 test cases, 2 questions) | `707bd9c` | 1 |
-| `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02b, 2026-12-10 18:28 UTC) | | |
+| `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02b, 2026-12-10 22:41 UTC) | | |
 | `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02d` | correct `A6-statistics-crash-reports.md` | open | | |
 | `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
