@@ -490,9 +490,9 @@ def pause_ended_by_time(nanoseconds, humans, values):
     return 1 if humans > 1 and nanoseconds >= pause_time_nanoseconds(values) else 0
 
 
-def recipients(teams, sender, name, has_text=True, further_arguments=0, request="message"):
-    """F-SETUP.034, F-SETUP.037"""
-    if request != "message" or not has_text or further_arguments:
+def recipients(teams, sender, name, has_text=True, further_arguments=0, request="message", text_in_form=True):
+    """F-SETUP.034, F-SETUP.037; the name None stands for a message without the argument recipients."""
+    if request != "message" or not has_text or further_arguments or name is None or not text_in_form:
         return []
     if name == "all":
         return list(range(len(teams)))
@@ -851,6 +851,21 @@ show(28, "raw_of_quotient_at_second", fixed_quotient_raw(RAW_28, speed_factor(VA
 # Case 29
 for identifier in SCALED_DURATIONS + SCALED_RATES:
     show(29, "scaled_mark_of_" + identifier.replace(".", "_"), is_scaled(identifier))
+# F-SETUP.018, parts (i) and (j): three timers that a rule forms with a further entry.
+# The durations in seconds are those of the line "Start:" of the case.
+FIELD_MERGE_29 = 6 * param("unit.forge.soldier_time") * param("unit.merge.field_time_factor")
+FORMED_TIMERS_29 = [
+    ("field_merge_timer", FIELD_MERGE_29),
+    ("split_timer", FIELD_MERGE_29 / param("unit.split.merge_time_divisor")),
+    ("wall_repair_timer", Fraction("10") * param("structure.wall.repair_time_factor")),
+]
+FORMED_MARKS_29 = []
+for name, seconds in FORMED_TIMERS_29:
+    # F-SETUP.019, part (a): the mark is 1 if the timer has fewer ticks at the speed fourth.
+    at_first = scaled_ticks_of_parameters(seconds, speed_factor(VALUES, "first"))
+    at_fourth = scaled_ticks_of_parameters(seconds, speed_factor(VALUES, "fourth"))
+    FORMED_MARKS_29.append(1 if at_fourth < at_first else 0)
+    show(29, "scaled_mark_of_" + name, FORMED_MARKS_29[-1])
 for identifier in [
     "gate.close.time", "water.mud.drying_time", "match.elimination.countdown_time", "match.pause.time_max",
     "rewind.player.allowance_time", "worker.job.retry_interval", "trade.broken_deal.price_time",
@@ -859,7 +874,7 @@ for identifier in [
     "soldier.base.damage_rate", "unit.heal.time_percent",
 ]:
     show(29, "scaled_mark_of_" + identifier.replace(".", "_"), is_scaled(identifier))
-show(29, "scaled_durations", len(SCALED_DURATIONS))
+show(29, "scaled_durations", len(SCALED_DURATIONS) + sum(FORMED_MARKS_29))
 show(29, "scaled_rates", len(SCALED_RATES))
 
 # Case 30
@@ -1034,6 +1049,20 @@ def resume_ends_pause(arguments, paused):
 show(38, "ended_by_resume_sent_during_the_tick_of_the_pause", resume_ends_pause(0, True))
 show(38, "ended_by_resume_with_an_argument", resume_ends_pause(1, True))
 
+
+def waits(moment):
+    """F-SETUP.032: a direct request waits if it reaches the server from the start of
+    step_commands of a tick to the end of the reading of F-SETUP.028 that follows the tick."""
+    return moment in ("in_tick", "in_rewind", "after_step_snapshot_before_reading")
+
+
+def paused_when_handled(moment):
+    """The tick is the tick of the command pause: the match is paused from the reading of F-SETUP.028."""
+    return waits(moment) or moment == "in_pause"
+
+show(38, "ended_by_resume_sent_after_the_tick_of_the_pause_and_before_the_reading",
+     resume_ends_pause(0, paused_when_handled("after_step_snapshot_before_reading")))
+
 # Case 39
 show(39, "commands_stored_before_the_pause", 1)
 show(39, "commands_stored_in_the_pause", 1)
@@ -1110,6 +1139,15 @@ show(43, "state_differences", 0)
 show(43, "view_events", 2)
 show(43, "events_of_request_sent_during_tick", 2)
 show(43, "state_differences_after_one_tick", 0)
+# F-SETUP.032: two requests of the tick 6, in the order in which they reached the server: (sender, moment).
+REQUESTS_43 = [(1, "in_tick"), (0, "after_step_snapshot_before_reading")]
+BEFORE_43 = [sender for sender, moment in REQUESTS_43 if not waits(moment)]
+AFTER_43 = [sender for sender, moment in REQUESTS_43 if waits(moment)]
+EVENTS_43 = [sender for sender in BEFORE_43 + AFTER_43 for _ in recipients([0, 1], sender, "all")]
+show(43, "events_of_tick_6_before_the_reading", sum(len(recipients([0, 1], sender, "all")) for sender in BEFORE_43))
+show(43, "events_of_tick_6_after_the_handling", len(EVENTS_43))
+show(43, "sender_of_first_event_of_tick_6", EVENTS_43[0])
+show(43, "sender_of_third_event_of_tick_6", EVENTS_43[2])
 
 # Case 44
 show(44, "events_of_all", len(recipients(TEAMS_20, 3, "all")))
@@ -1123,7 +1161,9 @@ show(44, "events_in_a_pause", len(recipients(TEAMS_20, 0, "all")))
 show(44, "sender_of_event", 3)
 show(44, "events_of_message_without_text", len(recipients(TEAMS_20, 0, "all", has_text=False)))
 show(44, "events_of_message_with_third_argument", len(recipients(TEAMS_20, 0, "all", further_arguments=1)))
+show(44, "events_of_message_without_recipients", len(recipients(TEAMS_20, 0, None)))
 show(44, "events_of_request_with_other_name", len(recipients(TEAMS_20, 0, "all", request="shout")))
+show(44, "events_of_message_with_text_in_another_form", len(recipients(TEAMS_20, 0, "all", text_in_form=False)))
 # F-SETUP.038, F-SETUP.032: the one stored command is the pause; no request is stored and none changes a state value.
 show(44, "commands_stored", 1)
 show(44, "state_differences", 0)
@@ -1204,6 +1244,22 @@ FILE_46 = dict(TEST_FILE)
 FILE_46["match.player.count_min"] = "9"
 show(46, "build_failures_with_smallest_count_above_largest", build_fails_with("match.player.count_min", "9"))
 show(46, "started_with_smallest_count_above_largest", started(base_setup(), FILE_46))
+
+
+def unit_build_fails(unit, taken_as):
+    """F-PARAM.011: 1 if a rule takes a parameter with this unit as a duration or as a rate and cannot read the unit."""
+    if taken_as == "duration":
+        return 0 if unit in ("s", "minutes") else 1
+    if taken_as == "rate":
+        return 0 if unit.endswith("per second") or unit.endswith("per minute") else 1
+    return 0
+
+for unit in ["ticks", "hours", "min", "seconds", "minutes"]:
+    show(46, "build_failures_with_duration_unit_" + unit, unit_build_fails(unit, "duration"))
+show(46, "build_failures_with_unit_hours_and_no_converting_rule", unit_build_fails("hours", "neither"))
+for unit in ["cells", "cells per second squared", "cells per minute"]:
+    show(46, "build_failures_with_rate_unit_" + unit.replace(" ", "_"), unit_build_fails(unit, "rate"))
+show(46, "build_failures_with_pause_time_unit_ticks", unit_build_fails("ticks", "duration"))
 
 # Case 47
 match = Match(["human", "human"], PAUSE_MAX)
