@@ -5,8 +5,8 @@
 - Systems: `F-PARAM`, `F-SETUP`
 - GDD sections: §3.2, §5.8, §15.8, §19.3, §23
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md
-- Status: draft
-- Version: 3
+- Status: reviewed
+- Version: 4
 
 ## 2. Function
 
@@ -1572,3 +1572,4 @@ A probe, a test parameter file and a raw value in a name are those that section 
 - Version 1, 2026-12-09: first version, task `PP1-04a`.
 - Version 2, 2026-12-09: corrected after the reviews `docs/tasks/PP1-04b-review.md` and `docs/tasks/PP1-04c-review.md`, task `PP1-04d`. Rules F-PARAM.009, F-PARAM.010 and F-SETUP.035 to F-SETUP.041 added; cases 45 to 48 added; five questions `Q-F3-010` to `Q-F3-014` added; §19.3 added to the header with its rows of the coverage table.
 - Version 3, 2026-12-10: corrected after the closing review `docs/tasks/PP1-04e-review.md`, task `PP1-04f`. Rule F-PARAM.011 added for the texts of a unit that a converting rule reads; F-SETUP.032 states one span of time in which a direct request waits; the coverage rows of §19.3 that name `A1-automated-build.md` carry its rule identifiers; cases 29, 38, 43, 44 and 46 received lines.
+- Version 4, 2026-12-10: status "reviewed" after the second closing review `docs/tasks/PP1-04g-review.md`, task `PP1-04g`. No rule and no case changed.
