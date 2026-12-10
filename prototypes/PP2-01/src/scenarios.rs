@@ -376,6 +376,7 @@ pub fn sluice(p: &Params, rule: &str) -> Outcome {
     let final_dh = log.last().map(|e| e.dh).unwrap_or(99);
     let blocked = log.iter().filter(|e| e.blocked).count();
     let blocked_empty = log.iter().filter(|e| e.blocked_empty).count();
+    let held_dh = held_back_dh(&log);
     // Equal levels: no flow.
     let mut eq = sluice_world(p, rule, Some(-4), Some(-4));
     let _ = run(&mut eq, 100, 1000);
@@ -389,7 +390,7 @@ pub fn sluice(p: &Params, rule: &str) -> Outcome {
         conserved,
         rest_at: rest,
         detail: format!(
-            "largest difference to the orifice equation {:.2e} cubes per update; whole cubes moved equal the flow counted up in {} updates without a blocked cube: {}; first flow {:.3}, last flow {:.3} cubes per update; final level difference {}; updates with a cube held back by §7.1 {}, by an empty source column {}; flow at equal levels {} cubes",
+            "largest difference to the orifice equation {:.2e} cubes per update; whole cubes moved equal the flow counted up in {} updates without a blocked cube: {}; first flow {:.3}, last flow {:.3} cubes per update; final level difference {}; updates with a cube held back by §7.1 {}, at level differences {:?}, by an empty source column {}; flow at equal levels {} cubes",
             max_err,
             checked,
             counted_ok,
@@ -397,10 +398,30 @@ pub fn sluice(p: &Params, rule: &str) -> Outcome {
             last_flow as f64 / one,
             final_dh,
             blocked - blocked_empty,
+            held_dh,
             blocked_empty,
             eq_moved
         ),
     }
+}
+
+/// The distinct level differences (absolute, in whole levels) of the
+/// updates in which a cube was held back by §7.1: no dry cube of the target
+/// cell lies below the source surface.
+pub fn held_back_dh(log: &[crate::sim::SluiceLog]) -> Vec<i64> {
+    let mut v: Vec<i64> = log.iter().filter(|e| e.blocked && !e.blocked_empty).map(|e| e.dh.abs()).collect();
+    v.sort();
+    v.dedup();
+    v
+}
+
+/// Runs the sluice scenario and returns the count of updates with a cube
+/// held back by §7.1 and their distinct level differences.
+pub fn sluice_held_back(p: &Params, rule: &str) -> (usize, Vec<i64>) {
+    let mut sim = sluice_world(p, rule, Some(-1), None);
+    let _ = run(&mut sim, 3000, 20);
+    let log = &sim.sluices[0].log;
+    (log.iter().filter(|e| e.blocked && !e.blocked_empty).count(), held_back_dh(log))
 }
 
 /// All four scenarios for one rule.

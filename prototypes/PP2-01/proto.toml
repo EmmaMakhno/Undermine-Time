@@ -18,6 +18,6 @@ unit = "ticks"
 note = "Ticks of one benchmark run: 60 s of game time at 20 ticks per second."
 
 [proto.bench.runs]
-value = "3"
+value = "5"
 unit = "runs"
 note = "Repeated runs of each benchmark number."
