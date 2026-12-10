@@ -184,7 +184,7 @@ pub const ALLOWED_UNITS: &[&str] = &[
     "gliders",
     "population",
     "players",
-    "slides per tick",
+    "slides per update",
     "loads",
     "levels per second squared",
     "resources",

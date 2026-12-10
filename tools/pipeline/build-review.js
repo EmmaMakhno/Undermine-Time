@@ -22,10 +22,11 @@ const code = args.code
 const failed = (r) => !r || (!!r.blocked && !r.pushed)
 const doneState = args.owner ? 'waiting for the owner' : 'done'
 const COMMON = `CLAUDE.md is in your context; follow it (shared-file rules 12, rules of work 3 to 6, rule 8). The owner ordered on 2026-12-10 in session ${SESSION} that agents work in parallel, push to main without asking, and that each code task gets one review and one fix (docs/decisions/2026-12-10-faster-procedure.md). Nobody can be asked.
-Start: \`git fetch origin main && git reset --hard origin/main\` in your worktree.
+Start: \`git fetch origin main && git reset --hard origin/main\` in your worktree. If a branch checkpoint/<this step's task code, with \":review\" written as \"-review\" or \"-fix\">  exists on origin, merge it and continue from it.
 Finish: fetch, merge, run tools/spec-index and \`cargo test\` in tools/spec-index, \`cargo test --workspace\`, commit with explicit paths, \`git push origin HEAD:main\` (repeat up to 5 times on rejection; never force-push). Every commit message ends with:
 ${TRAILER}
-A refused tool call is not retried: record a defect line at the end of STATUS.md's defects table and mention it in the summary.`
+A refused tool call is not retried: record a defect line at the end of STATUS.md's defects table and mention it in the summary.
+Shell commands: run one plain command per call. The check that keeps a workflow agent inside its worktree refuses a call that joins a git command with other commands, writes files with an inline script, or loops; use the editing tool to write files and separate calls for each command.`
 
 phase('Review')
 const review = await agent(`You are the one reviewer of the code of task \`${code}\` of Undermine Time, in your own git worktree. ${COMMON}

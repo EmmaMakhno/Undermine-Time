@@ -28,7 +28,7 @@ const r = await agent(`You are one agent of the Undermine Time build lane. You d
 
 The owner's orders, given in session ${SESSION} on 2026-12-10: "figure out how to continue building undermine time game with as many parallel agents as needed ... now you have permission"; "do this: 1. Start the code now, alongside the checking ... 2. Cut the review rounds"; "make sure you have as many working in parallel as possible on all the tasks possible". Agents of this session claim tasks and push to main without asking. Records: docs/decisions/2026-12-10-parallel-lanes.md, docs/decisions/2026-12-10-faster-procedure.md (read section 1). Nobody can be asked: work autonomously.
 
-1. \`git fetch origin main && git reset --hard origin/main\` in your worktree.
+1. \`git fetch origin main && git reset --hard origin/main\` in your worktree. Then run \`git ls-remote origin refs/heads/checkpoint/${code}\`: if that branch exists, it holds the unfinished work of an agent of this session that a usage limit stopped; fetch it and merge it (\`git fetch origin checkpoint/${code} && git merge --no-edit FETCH_HEAD\`), read what it holds, and continue from it instead of starting over.
 2. Read the task's line in STATUS.md. If it is already ${finalState.split(' (')[0]}" or later, return that state and change nothing. A claim of another session: return blocked "claimed by another". A claim of ${SESSION}: an earlier agent of this session was stopped; take the task over.
 3. Claim by rule 11 ("in work (session ${SESSION}, agent ${code}, <UTC time>)", commit only STATUS.md "claim ${code}", push).
 4. Read the task file docs/tasks/${code}.md and its read list; find rules through spec/index.md. Read the rule files as they stand on main now (the acceptance condition is replaced). Read the Result sections of the build tasks this one depends on, for hand-offs, and the defect lines of STATUS.md that hand work to ${code}.${godot}
@@ -38,6 +38,8 @@ The owner's orders, given in session ${SESSION} on 2026-12-10: "figure out how t
 ${TRAILER}
 8. After the push, check the automated build of your commit with \`gh api "repos/EmmaMakhno/Undermine-Time/actions/runs?head_sha=<sha>"\` (poll up to 15 minutes); correct a failure your change caused.
 9. A refused tool call or denied permission is not retried: record a defect line at the end of STATUS.md's defects table, find another way inside the rules, and mention it in the summary.
+
+Shell commands: run one plain command per call. The check that keeps a workflow agent inside its worktree refuses a call that joins a git command with other commands, writes files with an inline script, or loops; use the editing tool to write files and separate calls for each command.
 
 Return the structured result.`, { label: code, phase: 'Build', isolation: 'worktree', schema: RESULT })
 return r

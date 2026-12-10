@@ -17,3 +17,8 @@ doctest = false
 # The library depends on no other part of the repository (A-CI.032). A library that it
 # depends on is read by the build script as source text of the simulation (A-CI.022).
 [dependencies]
+
+# The build script reads the parameter file of the build, which is TOML (F-PARAM.001). A
+# dependency of the build script is no dependency of the library (A-CI.022, third group).
+[build-dependencies]
+toml = "0.8"

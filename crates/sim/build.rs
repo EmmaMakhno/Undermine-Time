@@ -9,7 +9,15 @@
 //! of files of the directory `crates/sim/probes` without the ending `.rs`, separated by commas
 //! (A-CI.006, part (b)). The script adds them to the library and reads them with the source text
 //! (A-CI.008). Every other build reads no file of that directory.
+//!
+//! The script also reads the parameter file of the build and writes the base values of the
+//! program (F-PARAM.001, `build/parameters.rs`): `spec/params.toml` of the repository, or, in a
+//! test build, the test parameter file that the environment variable `SIM_PARAMETER_FILE` names
+//! (A-CI.006, part (a)). The build fails if the file is absent, is not TOML, or holds an entry
+//! that is not in the form of an entry (F-PARAM.010).
 
+#[path = "build/parameters.rs"]
+mod parameters;
 #[path = "build/readings.rs"]
 mod readings;
 #[path = "build/sources.rs"]
@@ -44,9 +52,10 @@ fn probe_names() -> Vec<String> {
         .collect()
 }
 
-/// Makes the three readings on the source text of the simulation, the probe files of a test
-/// build included, and writes the generated file only if no reading fails.
-/// Rule: A-CI.004, A-CI.008, A-CI.022, A-CI.023, A-CI.024
+/// Reads the parameter file of the build, makes the three readings on the source text of the
+/// simulation, the probe files of a test build and the generated files included, and writes the
+/// generated files only if the parameter file has the form of F-PARAM.010 and no reading fails.
+/// Rule: A-CI.004, A-CI.008, A-CI.022, A-CI.023, A-CI.024, F-PARAM.001, F-PARAM.010
 fn run() -> Result<(), String> {
     let crate_directory = environment_path("CARGO_MANIFEST_DIR")?;
     let out_directory = environment_path("OUT_DIR")?;
@@ -58,7 +67,25 @@ fn run() -> Result<(), String> {
         .to_path_buf();
 
     println!("cargo::rerun-if-env-changed={PROBES_VARIABLE}");
+    println!(
+        "cargo::rerun-if-env-changed={}",
+        parameters::PARAMETER_FILE_VARIABLE
+    );
     println!("cargo::rerun-if-changed={}", crate_directory.display());
+
+    // The parameter file of the build (F-PARAM.001, A-CI.006 part (a)).
+    let parameter_file = match env::var_os(parameters::PARAMETER_FILE_VARIABLE) {
+        Some(path) if !path.is_empty() => PathBuf::from(path),
+        _ => parameters::REPOSITORY_PARAMETER_FILE
+            .iter()
+            .fold(repository.clone(), |path, part| path.join(part)),
+    };
+    println!("cargo::rerun-if-changed={}", parameter_file.display());
+    let entries = parameters::entries_of_file(&parameter_file)?;
+    let generated_parameters = sources::SourceFile {
+        path: out_directory.join(parameters::GENERATED_FILE),
+        text: parameters::generated_text(&entries, &parameter_file),
+    };
 
     let probes = sources::probe_files(&crate_directory, &probe_names())?;
     let generated = sources::SourceFile {
@@ -74,6 +101,7 @@ fn run() -> Result<(), String> {
     let mut files = sources::library_files(&crate_directory)?;
     files.extend(probes);
     files.push(generated.clone());
+    files.push(generated_parameters.clone());
     files.extend(dependency_files);
 
     let mut report = String::new();
@@ -95,14 +123,13 @@ fn run() -> Result<(), String> {
         ));
     }
 
-    let unchanged = fs::read_to_string(&generated.path).is_ok_and(|text| text == generated.text);
-    if !unchanged {
-        fs::write(&generated.path, &generated.text).map_err(|error| {
-            format!(
-                "cannot write the file {}: {error}",
-                generated.path.display()
-            )
-        })?;
+    for file in [&generated, &generated_parameters] {
+        let unchanged = fs::read_to_string(&file.path).is_ok_and(|text| text == file.text);
+        if !unchanged {
+            fs::write(&file.path, &file.text).map_err(|error| {
+                format!("cannot write the file {}: {error}", file.path.display())
+            })?;
+        }
     }
     Ok(())
 }
