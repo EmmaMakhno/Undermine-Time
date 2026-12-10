@@ -16,6 +16,25 @@ fn repo_file(relative: &str) -> String {
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
 }
 
+/// The questions of the repository without the sections of `W1-terrain.md`
+/// and `S2-towers.md`. The tests write example files under these two names,
+/// and the real questions of those files are not listed in the examples.
+fn repo_questions() -> String {
+    let text = repo_file("spec/questions.md");
+    let mut out = String::new();
+    let mut skip = false;
+    for line in text.lines() {
+        if line.starts_with("## ") {
+            skip = line == "## W1-terrain.md" || line == "## S2-towers.md";
+        }
+        if !skip {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
 /// The content of the first fenced code block after the heading `title`
 /// of `spec/README.md`.
 fn readme_block(title: &str) -> String {
@@ -66,7 +85,7 @@ fn check_with(text: &str, other: &str, questions: &str, calc: Option<Result<Stri
     let files = [
         file("S2-towers.md", text),
         file("W1-terrain.md", other),
-        file("questions.md", &format!("{}\n{questions}", repo_file("spec/questions.md"))),
+        file("questions.md", &format!("{}\n{questions}", repo_questions())),
         file("glossary.md", &repo_file("spec/glossary.md")),
     ];
     let mut outputs = CalcOutputs::new();
@@ -442,7 +461,7 @@ fn scratch_spec(name: &str, script: &str) -> std::path::PathBuf {
     fs::write(root.join("GDD.md"), repo_file("GDD.md")).unwrap();
     fs::write(dir.join("params.toml"), repo_file("spec/params.toml")).unwrap();
     fs::write(dir.join("glossary.md"), repo_file("spec/glossary.md")).unwrap();
-    fs::write(dir.join("questions.md"), format!("{}\n{QUESTIONS}", repo_file("spec/questions.md"))).unwrap();
+    fs::write(dir.join("questions.md"), format!("{}\n{QUESTIONS}", repo_questions())).unwrap();
     fs::write(dir.join("S2-towers.md"), example()).unwrap();
     fs::write(dir.join("W1-terrain.md"), companion()).unwrap();
     fs::write(dir.join("calc").join("S2.py"), script).unwrap();
@@ -818,7 +837,7 @@ fn origin_must_name_a_decision_file_that_exists() {
     let files = [
         file("S2-towers.md", &example()),
         file("W1-terrain.md", &companion()),
-        file("questions.md", &format!("{}\n{QUESTIONS}", repo_file("spec/questions.md"))),
+        file("questions.md", &format!("{}\n{QUESTIONS}", repo_questions())),
         file("glossary.md", &repo_file("spec/glossary.md")),
     ];
     let mut outputs = CalcOutputs::new();
