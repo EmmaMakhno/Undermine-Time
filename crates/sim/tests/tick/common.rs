@@ -7,7 +7,7 @@ use sim::tick::{
 };
 
 /// The texts of a test parameter file (`F1-numbers-time-jobs.md`, section 9): `params.toml` with
-/// `sim.slow_update.interval` 4 ticks and `soil.slide.tick_count_max` 500 soil slides per tick.
+/// `sim.slow_update.interval` 4 ticks and `soil.slide.tick_count_max` 500 soil slides per update.
 pub fn test_texts() -> TickParameterTexts {
     TickParameterTexts {
         slow_update_interval: b"4",
@@ -63,7 +63,6 @@ pub fn compute<W, C>(
 ) {
     for _ in 0..count {
         tick_loop.compute_tick(schedule, world);
-        tick_loop.receive_waiting();
     }
 }
 

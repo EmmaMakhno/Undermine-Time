@@ -6,7 +6,12 @@
 //! of the rule changes the value. An [`Exact`] holds such a value as a fraction of two integers
 //! of 128 bits in lowest terms. The build forms these values when it evaluates the constants of
 //! the program; a value whose numerator or denominator does not fit 128 bits, and a quotient by
-//! 0, stop the build with an [`ExactFailure`] instead of giving a value that is not exact.
+//! 0, stop the build with an [`ExactFailure`] instead of giving a value that is not exact. The
+//! rules state no limit on the digits of a decimal text or on the parts of an exact value, so the
+//! limit of 128 bits is recorded in the defects table of `STATUS.md` for the specification: the
+//! value of a decimal text of at most 38 digits always fits it, and a longer text can exceed it.
+//! The products and the quotient of the conversions of `super::time` are formed in 256 bits and
+//! have no such limit.
 
 use crate::num::Whole;
 use crate::num::text::PERCENT_ENDING;
@@ -44,6 +49,22 @@ const NINE_DIGIT: u8 = b'9';
 
 const fn is_digit(byte: u8) -> bool {
     byte >= ZERO_DIGIT && byte <= NINE_DIGIT
+}
+
+/// True if the text `text` ends with the text `ending`.
+const fn ends_with(text: &[u8], ending: &[u8]) -> bool {
+    if ending.len() > text.len() {
+        return false;
+    }
+    let start = text.len() - ending.len();
+    let mut index = 0;
+    while index < ending.len() {
+        if text[start + index] != ending[index] {
+            return false;
+        }
+        index += 1;
+    }
+    true
 }
 
 /// The greatest common divisor of two magnitudes; that of 0 and m is m.
@@ -148,11 +169,15 @@ impl Exact {
     /// The exact value with which the parameter `identifier` with the decimal text `text`
     /// enters part (a) of F-TICK.004: a parameter whose identifier ends with `_percent` enters as
     /// its decimal text divided exactly by one hundred, every other parameter as its decimal
-    /// text.
+    /// text. The compiler can evaluate it, so that a failure for a parameter that a constant of
+    /// the program forms stops the build.
     /// Rule: F-TICK.004
-    pub fn of_parameter(identifier: &str, text: &[u8]) -> Result<Exact, ExactFailure> {
-        let value = Exact::of_text(text)?;
-        if identifier.ends_with(PERCENT_ENDING) {
+    pub const fn of_parameter(identifier: &str, text: &[u8]) -> Result<Exact, ExactFailure> {
+        let value = match Exact::of_text(text) {
+            Ok(value) => value,
+            Err(failure) => return Err(failure),
+        };
+        if ends_with(identifier.as_bytes(), PERCENT_ENDING.as_bytes()) {
             value.divided_by(Exact {
                 numerator: PERCENT_DIVISOR,
                 denominator: 1,
