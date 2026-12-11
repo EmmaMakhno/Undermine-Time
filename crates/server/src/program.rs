@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use protocol::{Event, NamedValue, Value, ValueType};
 use sim::num::Whole;
 use sim::snapshot::SnapshotParameters;
-use sim::state::World;
+use sim::state::{World, WorldInTick};
 use sim::tick::{Schedule, TickLoop};
 
 /// The content of a command that the server stores: the name and the values of the arguments
@@ -124,7 +124,7 @@ pub trait Program {
     fn commands(&self) -> &[CommandEntry];
 
     /// The rules that a tick evaluates.
-    fn schedule(&self) -> &Schedule<World, CommandContent>;
+    fn schedule(&self) -> &Schedule<WorldInTick, CommandContent>;
 
     /// Match setup (F-SETUP.002) for the setup `setup`: the start of the match, or `None` if
     /// match setup rejects the setup (F-SETUP.003).

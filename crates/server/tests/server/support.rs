@@ -18,10 +18,10 @@ use sim::num::Whole;
 use sim::snapshot::{
     RecordedRewinds, RewindPending, RewindTarget, SnapshotParameterTexts, SnapshotParameters,
 };
-use sim::state::values::{CommandStored, NextIdentifier, RandomStateValue};
+use sim::state::values::{CommandStored, NextIdentifier, RandomStateValue, SimTick};
 use sim::state::{
-    Access, CommandRule, Owner, OwnerKind, Part, RegistryEntry, StateValue, StepRule, World,
-    command_rule, registry_with, step_rule,
+    Access, CommandRule, Owner, OwnerKind, Part, RegistryEntry, StateValue, StepRule, ThingKind,
+    World, WorldInTick, command_rule, registry_with, step_rule,
 };
 use sim::tick::{RandomState, Rule, Schedule, Step, StoredCommand, TickLoop, TickParameters};
 
@@ -192,6 +192,13 @@ impl StateValue for ProbeThingValue {
     type Data = Whole;
 }
 
+/// The kind of a probe thing: its one state value is `probe.thing_value` (F-STATE.011).
+pub struct ProbeThing;
+
+impl ThingKind for ProbeThing {
+    type Values = (ProbeThingValue,);
+}
+
 /// A probe event that a case plans: tick number, step, player (or none named), amount.
 type PlannedReport = (i64, Step, Option<i64>, i64);
 
@@ -270,7 +277,7 @@ impl CommandRule<CommandContent> for AddRule {
         } else {
             "content"
         };
-        if let (Some(amount), Some(value)) = (
+        if let (Some(amount), Some(mut value)) = (
             command.content.whole(argument),
             access.change::<ProbeValue>(Owner::Match),
         ) {
@@ -302,7 +309,7 @@ impl CommandRule<CommandContent> for CreateRule {
         command: &StoredCommand<CommandContent>,
     ) {
         if let Some(value) = command.content.whole("content") {
-            access.create::<ProbeThingValue>(value);
+            access.create::<ProbeThing>((value,));
         }
     }
 }
@@ -339,7 +346,7 @@ impl CommandRule<CommandContent> for OrderRule {
 
 sim::declaration! {
     struct QuietDeclaration {
-        reads: [ProbeValue],
+        reads: [ProbeValue, SimTick],
         changes: [],
     }
 }
@@ -432,7 +439,7 @@ fn push_all(incoming: Vec<Incoming>) {
 }
 
 /// The rules of a protocol build.
-const RULES: [Rule<World, CommandContent>; 6] = [
+const RULES: [Rule<WorldInTick, CommandContent>; 6] = [
     command_rule::<AddRule, CommandContent>(),
     command_rule::<CreateRule, CommandContent>(),
     command_rule::<OrderRule, CommandContent>(),
@@ -455,7 +462,7 @@ const SMALL: SnapshotParameterTexts<'static> = SnapshotParameterTexts {
 /// direct request `message` (F-SETUP.034) that cases 21 and 26 use.
 pub struct TestProgram {
     commands: Vec<CommandEntry>,
-    schedule: Schedule<World, CommandContent>,
+    schedule: Schedule<WorldInTick, CommandContent>,
     players: Cell<i64>,
 }
 
@@ -487,7 +494,7 @@ impl Program for TestProgram {
         &self.commands
     }
 
-    fn schedule(&self) -> &Schedule<World, CommandContent> {
+    fn schedule(&self) -> &Schedule<WorldInTick, CommandContent> {
         &self.schedule
     }
 
