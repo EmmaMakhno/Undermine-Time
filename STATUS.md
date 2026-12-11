@@ -133,7 +133,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-03c` | read `W2-water.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03d` | correct `W2-water.md` | open | | |
 | `PP3-03e` | closing review of `W2-water.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-04a` | write `U2-movement.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-04a, 2026-12-11T00:16Z) | | |
+| `PP3-04a` | write `U2-movement.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-04a, 2026-12-11T05:45Z) | | |
 | `PP3-04b` | review `U2-movement.md` against the GDD | open | | |
 | `PP3-04c` | read `U2-movement.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-04d` | correct `U2-movement.md` | open | | |
@@ -335,7 +335,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02d` | correct `A6-statistics-crash-reports.md` | waiting for the owner (19 of 19 differences corrected, 0 not a defect; status reviewed; check O) | `dcc5df9` | 1 |
 | `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP4-03a` | write `V2-terrain-water-drawing.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-03a, 2026-12-11T00:13Z) | | |
+| `PP4-03a` | write `V2-terrain-water-drawing.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-03a, 2026-12-11T05:46Z) | | |
 | `PP4-03b` | review `V2-terrain-water-drawing.md` against the GDD | open | | |
 | `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-03d` | correct `V2-terrain-water-drawing.md` | open | | |
