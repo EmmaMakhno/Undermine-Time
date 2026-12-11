@@ -1717,3 +1717,100 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. A printed letter. Effect: the key screen shows the letters of the GDD on every keyboard; on a French keyboard, the level views need Shift with the row of digits, and "Holding U with 1 to 7" needs three keys at once.
 - Recommendation: Option 1. Strategy games bind keys by place, so that groups of keys stay together on every keyboard.
 - Decision:
+
+## V2-terrain-water-drawing.md
+
+`Q-V2-001` to `Q-V2-007` were recorded by task `PP4-03a`. The file `V2-terrain-water-drawing.md` is written for the recommended option of each (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
+
+### Q-V2-001: How does Godot smooth the ground that it draws from the cubes?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.005, V-TERRAIN.006, V-TERRAIN.008, V-TERRAIN.009
+- Parameters: `terrain.chunk.side`
+- GDD says: §3.2: "Godot draws the terrain smoothed. The simulation stays discrete and deterministic (§19.4)." The GDD does not say how the smoothing works, how the ground ends at the edge of the map, or how much of the drawn ground is built again when a cube changes. The prototype of task `PP2-04` (`docs/measurements/PP2-04.md`) drew the ground smoothed from the cubes in pieces of 32 by 32 cells and built a piece again in a fraction of a frame.
+- Options:
+  1. One point of the drawn surface for each place where eight cubes meet, at the mean of the midpoints between their solid and their open cubes; four such points form each face between a solid cube and an open cube. Outside the map is open air, so the map ends in a visible cliff down to the level below the lowest level. The ground is built in pieces of 32 by 32 cells, and a change builds again only the pieces at the changed cell. Effect: a slope of 1 level per cell is drawn as a straight slope at 31.7 degrees; a single dug cube is a rounded hole; a tunnel one cube high is a rounded tube; the edge of the map reads as a cliff; a change shows in the next frames without a pause.
+  2. As option 1, with the points placed by the method "marching cubes", which cuts each group of eight cubes by a fixed table of shapes. Effect: steps and slopes look nearly the same as in option 1; corners are sharper, and some single cubes are drawn with narrow gaps or spikes.
+  3. No smoothing: each cube is drawn as a box. Effect: every level is a step of one cube; slopes read as stairs; this contradicts "Godot draws the terrain smoothed" of §3.2.
+- Recommendation: Option 1. It is what the prototype of `PP2-04` drew and measured, it gives every cube one place in the drawn ground, and it gives the slope of 31.7 degrees that §3.2 names.
+- Decision:
+
+### Q-V2-002: Which greys does the ground have, and how does light fall on it?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.010, V-TERRAIN.011, V-TERRAIN.016, V-TERRAIN.017
+- Parameters: `terrain.grey.lowest_fraction`, `terrain.grey.step_fraction`, `terrain.pattern.amplitude_fraction`, `terrain.sun.elevation_angle`, `terrain.sun.azimuth_angle`, `terrain.light.band_angle`, `terrain.light.shade_factor`
+- GDD says: §18.4: "darkest grey at the lowest level, \(Z=-7\), and lightest grey at the highest, \(Z=+7\), in 15 even steps (§3.1). Neither end is pure black or white." "Within that grey, terrain uses a stylized material system with clearly distinguishable states, shown by surface pattern rather than hue". §18.1 asks for "restrained cel shading". The GDD gives no grey as a number, no strength of a pattern and no direction of light.
+- Options:
+  1. The lowest level is the grey 0.15 and each level 0.05 lighter, so the highest level is 0.85 (0 is black, 1 white). A pattern darkens or lightens the grey of its level by at most 0.06, less than the step between two levels. The sun stands 60 degrees above the horizon; a face that turns at most 45 degrees away from the sun has full light, and every other face has 0.8 of it, in two bands without a gradient. Effect: two neighbouring levels never share a grey, so the level of a cell reads from its grey under every pattern; slopes and the walls of pits read by their shade; the picture has the look of cel shading.
+  2. As option 1, with three bands of light (full, 0.8 and 0.6). Effect: steep walls and overhangs read darker than slopes; a wall in the third band of a high level can match the grey of a lower level in full light.
+  3. As option 1, with no light: each face has the grey of its level and its pattern. Effect: the level reads exactly from the grey; slopes and the walls of a pit have the same grey as the flat ground of their level, so shapes read only from their outline.
+- Recommendation: Option 1. It keeps each of the 15 levels apart by its grey, as §18.4 requires, and gives the restrained cel shading of §18.1. The owner judges the look in the art test of gap `GP-01`, and the values are provisional.
+- Decision:
+
+### Q-V2-003: Where is "excavated ground" drawn, and which pattern does a face show when several apply?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.014, V-TERRAIN.015, V-TERRAIN.016
+- GDD says: §18.4 lists "Excavated ground" as one of ten states shown by surface pattern, beside soil, stone, metal ore and time crystal, rubble, the two farmland states and mud. §3.2 stores no record of which cube was dug: a dug cube is open space (W-TERRAIN.008), and its neighbours are soil, stone, metal ore or time crystal. The GDD does not say which faces show excavated ground, nor which of two states a face shows when both apply, such as a rubble cube under farmland.
+- Options:
+  1. Every face of the ground that borders an underground open cube (a tunnel, a chamber, a shaft under the surface) carries a hatch of excavated ground over the pattern of its material, so a tunnel wall of stone shows stone and the hatch. On the surface, farmland and mud show their own pattern; else a rubble cube shows rubble; else a face shows its material. Effect: a player tells dug spaces from the surface at a glance and still reads the material of every tunnel wall; a pit open to the sky shows its material without the hatch.
+  2. As option 1, and the simulation stores for each cube whether a worker dug it, so that only faces of dug cubes show the hatch. Effect: the same look in nearly every case; `W1-terrain.md` and the state registry hold one more value for each cube, and the state grows by one bit for each cube of the map.
+  3. Faces that border an underground open cube show excavated ground in place of their material. Effect: dug spaces read at once; a player cannot tell a tunnel in stone from one in soil until a level view (§18.5) shows the material.
+- Recommendation: Option 1. It needs no new state value, and it keeps the material of tunnel walls readable, which a player needs to plan digging (§18.5, "Geology is discovered by digging").
+- Decision:
+
+### Q-V2-004: §18.6 names four looks of a channel; §7.5 names three channel states. Which looks are drawn?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.014
+- GDD says: §18.6: "Each channel state has its own look: Filled with water. Drained. Muddy. Recovered." §7.5 lists three channel states: "Filled with water", "Drained and muddy" and "Dry and recovered", and says "Every surface cell that was full of water and drains becomes mud". The glossary entry "channel state" names the three states of §7.5. A cell that drains is mud at once, so no cell is drained and not muddy.
+- Options:
+  1. Three looks, one for each state of §7.5: filled with water is the water (V-TERRAIN.019 to V-TERRAIN.022); drained and muddy is the pattern of mud; dry and recovered is the pattern of the material of the cell, as ordinary land. Effect: each state that changes movement (§7.5) has its own look; "Drained" and "Muddy" of §18.6 are one look, because no cell is in one of them without the other.
+  2. Four looks: a drained cell shows the pattern of mud and, for a fixed time after it drained, a pattern of wet ground over it. Effect: a player sees how recently a channel was drained; the simulation stores for each mud cell when it drained, which §3.2 does not list, and the extra pattern has no effect in play.
+- Recommendation: Option 1. It draws every state that the simulation holds and stores nothing new. With option 1, §18.6 is read as naming the two words of the state "Drained and muddy" of §7.5 on two lines.
+- Decision:
+
+### Q-V2-005: How is water drawn, on the surface and in flooded tunnels?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.019, V-TERRAIN.020, V-TERRAIN.021, V-TERRAIN.022
+- Parameters: `terrain.water.opacity_fraction`, `terrain.water.overlay_fraction`, `terrain.water.flow_speed`
+- GDD says: §18.4: "Water is crystal clear, like spring water over limestone or sea over a white sand beach: the grey ground beneath shows through, and the water itself shows by surface shine, ripples, and flow (§18.6)." §18.6: "Water flow direction is visible." "Flooding is clearly visible, in tunnels and underground buildings as well as on the surface." The GDD gives no strength of the water look and no speed of the visible flow.
+- Options:
+  1. The surface of water is drawn as flat squares on the sides of each full cube that face an open dry cube; each square adds a grey water pattern at 0.25 strength, through which the ground shows at 0.75. Every face of the ground under or beside water shows the water pattern at 0.3 strength over its own grey, also in a flooded tunnel, where the water fills the whole tube. The water pattern moves at 0.5 cells per second in the flow direction of its cube. Effect: a pond shows its floor and its level; a flooded tunnel reads by the water pattern on its walls, even in the surface view through see-through ground; the direction of every stream and of every flood front is visible.
+  2. As option 1, with the water surface smoothed like the ground. Effect: shores look rounder; the level of the water between two cells is drawn at a slant that the simulation does not have.
+  3. As option 1, with no water pattern on the ground under water. Effect: a flooded tunnel without a water surface (every cube of it full) shows nothing of its water; flooding underground is not visible, which contradicts §18.6.
+- Recommendation: Option 1. It shows the ground through the water as §18.4 asks, it makes flooding visible in tunnels as §18.6 asks, and the water surface stands at the level where the simulation holds it.
+- Decision:
+
+### Q-V2-006: How is ground drawn that the player has never seen?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.005, V-TERRAIN.011, V-TERRAIN.018
+- Parameters: `terrain.black.grey_fraction`
+- GDD says: §10.6: a black cell shows "Nothing, not even terrain". §18.5, for the cut level: "Black: a plain dark fill, the same for every material." §18.4: the darkest ground is not "pure black". The GDD does not say at which height the surface view draws a black surface cell, nor how cubes that the player has never seen are drawn under a surface that the player has seen.
+- Options:
+  1. A black surface cell is drawn as flat ground at the level 0 with the plain dark fill, the grey 0.04, darker than the darkest ground (0.09 with its pattern). A black cube under a surface that the player has seen counts as solid ground, so an unknown tunnel leaves no hole; where a known open cube borders a black cube, the face between them has the dark fill. Effect: unexplored land reads as one dark plain that tells nothing of its shape; the shape of the known ground is not broken by the unknown below it; the edge of what the player knows is a dark face.
+  2. A black surface cell is not drawn at all. Effect: the unexplored map is a hole through which the background shows; the player sees the outline of the explored area sharply, and no ground is drawn where units could later appear.
+  3. A black surface cell is drawn at the height of the nearest cell that the player has seen. Effect: the map looks continuous; the drawn height suggests a shape of land that the player does not know, and two players see different shapes at the same place.
+- Recommendation: Option 1. It follows "a plain dark fill, the same for every material" of §18.5 and "Nothing, not even terrain" of §10.6, and it keeps the fill apart from every grey of the ground.
+- Decision:
+
+### Q-V2-007: How are tunnels drawn taller than their cubes?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.007
+- GDD says: §18.2: an opening of rated height \(G\) is drawn \(D(G)=0.6+0.8\,G\) levels tall, and "The rule applies to tunnels too, with tunnel height in place of \(G\)." §3.2: "Godot draws the terrain smoothed." The question `PP2-04-Q1` of task `PP2-04` (`docs/tasks/PP2-04.md`) asked the same point and recommended raising the ceiling.
+- Options:
+  1. A vertical run of open underground cubes in one cell with ground below and above it is a tunnel of the height G, its count of cubes. Where the drawn height D(G) is above G, the points of the drawn ceiling above the run move up by D(G) minus G levels. Effect: a tunnel of height 1 is drawn 1.4 levels tall and one of height 2 is drawn 2.2 levels tall, so every unit that passes at normal speed fits under the ceiling, as §18.2 requires; a tunnel of height 3 or more is drawn at its cube height, since D(G) is not above G; the ground above a low tunnel is drawn thinner than it is.
+  2. Tunnels are drawn at their cube height. Effect: a 1-soldier figure (1.28 levels) reaches through the ceiling of a tunnel of height 1, which §18.2 names as a failure.
+- Recommendation: Option 1. It applies §18.2 to tunnels as the GDD states, and it changes only the drawn ceiling, not the cubes of the simulation.
+- Decision:
