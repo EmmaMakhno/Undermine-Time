@@ -32,10 +32,11 @@ pub struct Report<R> {
 /// job read, on the parameters and on the cell, and not on the bounds of the regions: no bound of
 /// a region reaches the work of a cell. A change of a value of any other cell, in the region of
 /// the job or not, or of a value that belongs to no cell, is a report. F-JOBS.003 and F-JOBS.007
-/// do not state whether a job may write a value of another cell of its own region; the code
-/// follows the recommended option of question `Q-F1-008` of `spec/questions.md`, under which a
-/// change of another cell has the same effect whether that cell lies in the region of the job or
-/// not.
+/// do not state whether a job may write a value of another cell of its own region. The code
+/// follows the recommended option of the question that the correction of task `PP1-11` hands to
+/// the specification lane (`docs/tasks/PP1-11.md`, "Correction after review", and its line in the
+/// defects table of `STATUS.md`): under it a change of another cell has the same effect whether
+/// that cell lies in the region of the job or not.
 pub struct CellWork<'a, V, R> {
     cell: MapCell,
     parameters: &'a TickParameters,
