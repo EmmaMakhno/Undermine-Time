@@ -33,6 +33,10 @@ pub mod jobs;
 // things, declarations of rules and the event list of the tick (F-STATE). Task PP1-09.
 pub mod state;
 
+// Snapshots of the reversible state, the commands that a rewind discards, and the rewind with its
+// replay to a tick (F-SNAP). Task PP1-10.
+pub mod snapshot;
+
 // The probe files that a test build names (A-CI.006, A-CI.008). The build script writes this
 // file; it declares no module in every build that is no test build.
 include!(concat!(env!("OUT_DIR"), "/probes.rs"));

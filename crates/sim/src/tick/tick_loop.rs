@@ -1,6 +1,7 @@
 //! The tick loop: the state values of `F1-numbers-time-jobs.md`, section 4, the computing of one
 //! tick, and the receiving of commands between two ticks.
 
+use alloc::vec::Vec;
 use core::marker::PhantomData;
 
 use crate::num::{Fixed, Whole};
@@ -157,6 +158,15 @@ impl<C> TickLoop<C> {
     /// `command.stored`, in the order in which the server stored the commands.
     pub fn stored(&self) -> &[StoredCommand<C>] {
         self.commands.stored()
+    }
+
+    /// Removes from `command.stored` every command whose stamp is above `tick`, as a rewind to the
+    /// tick number `tick` does (`F2-state-snapshots.md`), and returns the removed commands in the
+    /// order that they had in `command.stored`. `command.arrival_count` does not change. Like the
+    /// restoring of a snapshot, it is a change outside a step (F-TICK.022).
+    /// Rule: F-SNAP.013
+    pub fn remove_commands_after(&mut self, tick: Whole) -> Vec<StoredCommand<C>> {
+        self.commands.remove_after(tick)
     }
 
     /// Receives a command between two ticks: a command of a client is stamped with `sim.tick`

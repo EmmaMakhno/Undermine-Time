@@ -193,9 +193,14 @@ func compute_ghost() -> Dictionary:
 	else:
 		ghost = {}
 		return ghost
+	# The cubes this order removes for certain: known and usable. Red cubes stay, and an unknown
+	# cube may be stone that stays, so ground of either kind above a cube counts for shoring.
 	var inorder := {}
 	for e in raw:
-		inorder[e[0]] = true
+		var u: Vector3i = e[0]
+		if not e[1] and w.inside(u.x, u.y) and u.z >= w.lmin and u.z <= w.lmax \
+				and w.known[w.idx(u.x, u.y, u.z)] == 1 and w.diggable(u.x, u.y, u.z, mining):
+			inorder[u] = true
 	var cubes: Array = []
 	var ok := 0
 	var red := 0
@@ -238,7 +243,9 @@ func compute_ghost() -> Dictionary:
 			soil += 1
 		else:
 			mined += 1
-		# Shoring timber (§6.2): ground above the cube that this order does not remove.
+		# Shoring timber (§6.2): ground above the cube that this order does not remove. The
+		# workers dig each column of an order from the top down (Crew._order_cube_above), so this
+		# is the timber they pay, unless soil slides onto the column while the order is dug.
 		for z in range(v.z + 1, w.top(v.x, v.y) + 1):
 			if w.m(v.x, v.y, z) != World.OPEN and not inorder.has(Vector3i(v.x, v.y, z)):
 				timber += w.shoring_cost
