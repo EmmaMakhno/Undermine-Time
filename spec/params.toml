@@ -2158,6 +2158,26 @@ status = "provisional"
 gdd = "§8.1"
 gdd_rows = ['Amount in each wild source']
 
+[wild_source.foraging.load_time]
+value = "20"
+unit = "s"
+status = "provisional"
+gdd = "§8.1"
+origin = "PLAN.md Part 1.2.1, gap GD-09: the time a worker takes to gather one load of food from a foraging source"
+range = ["5", "60"]
+question = "Q-E1-004"
+note = "Written for the recommended option of Q-E1-004. A rule divides it by the speed factor before it converts it to ticks (E-RES.018, Q-E1-005). GDD §23 has no row for it yet."
+
+[wild_source.wild_forest.load_time]
+value = "30"
+unit = "s"
+status = "provisional"
+gdd = "§8.1"
+origin = "PLAN.md Part 1.2.1, gap GD-09: the time a worker takes to gather one load of timber from a cell of wild forest"
+range = ["5", "90"]
+question = "Q-E1-004"
+note = "Written for the recommended option of Q-E1-004. A rule divides it by the speed factor before it converts it to ticks (E-RES.019, Q-E1-005). GDD §23 has no row for it yet."
+
 [map.pocket.share_count]
 value_missing = true
 unit = "none"

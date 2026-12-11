@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Corrected on 2026-12-10 by task `PP1-21a` for the changes that `docs/decisions/2026-12-10-gdd-changes-applied.md` records: 5 entries removed, 32 added, and the entries that restate a changed rule corrected. The review `docs/tasks/PP1-21b-review.md` read these changes, and task `PP1-21d` corrected what it found: the entries "breach", "charge shape", "closed ring", "direct request", "idle time after construction", "loss (of a raided player)", "pause", "pause queue", "ruins (of a time tower)", "setup", "soil slide", "test parameter file", "trade embargo" and "warp explosion", the entry "slides per tick", renamed "slides per update", three rows of the section "Symbols", and the place of the entry "foundation build", and added the entry "recorded act" for F-SETUP.050. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list". Task `PP4-02a` added 11 entries for terms that `A6-statistics-crash-reports.md` defines ("crash notice", "crash report", "date stamp", "end screen", "panic", "panic hook", "statistics build", "statistics file", "statistics value", "user data folder", "worker tick"). Task `PP3-02a` added 8 entries for terms that `U1-units.md` defines or uses ("damage per second", "damage taken", "kind (of a unit)", "maximum hit points", "owner (of a unit)", "resisting soldiers", "soldier count", "soldier unit"), each of which names that file as its source, and the entry "whole quotient" for the term of F-FIX.008 that `U1-units.md` uses. Task `PP3-02d` added the entry "damage factor" and corrected the entries "damage taken" and "maximum hit points" for the corrections of `U1-units.md`. Task `PP4-01a` added 24 entries for terms that `V7-menus-setup-screen.md` defines ("action list", "capture (of a key)", "computer row", "default key combination", "host mode", "host row", "in-match menu", "input action", "join screen", "joined person", "key combination", "key screen", "lobby screen", "local match", "local mode", "main menu", "match scene", "modifier key", "network match", "person row", "player row", "settings file", "settings screen", "setup screen"); each of them names that file as its source. Task `PP3-01d` added the entry "cell outside the map" for W-TERRAIN.019 of `W1-terrain.md`. Task `PP4-02d` added the entry "dig face" for `A6-statistics-crash-reports.md` and corrected the entries "crash report", "end screen", "panic", "panic hook", "statistics file" and "statistics value" of that file. Task `PP4-03a` added 29 entries for terms that `V2-terrain-water-drawing.md` defines ("chunk (of the drawn ground)", "crossing edge", "dark fill", "direction toward the sun", "drawing coordinates", "drawn elevation", "drawn ground", "drawn level height", "drawn terrain", "excavated mark", "flow direction", "front face (of a triangle)", "grey (of a colour)", "ground grey", "group (of the shape grid)", "level grey", "light factor", "open (of a cube of the shape grid)", "pattern coordinates", "pattern (of the ground)", "pattern value", "quad", "shape grid", "solid (of a cube of the shape grid)", "underground (of a cube of the shape grid)", "underground run", "vertex (of a group)", "water face", "water grey"); each of them names that file as its source.
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Corrected on 2026-12-10 by task `PP1-21a` for the changes that `docs/decisions/2026-12-10-gdd-changes-applied.md` records: 5 entries removed, 32 added, and the entries that restate a changed rule corrected. The review `docs/tasks/PP1-21b-review.md` read these changes, and task `PP1-21d` corrected what it found: the entries "breach", "charge shape", "closed ring", "direct request", "idle time after construction", "loss (of a raided player)", "pause", "pause queue", "ruins (of a time tower)", "setup", "soil slide", "test parameter file", "trade embargo" and "warp explosion", the entry "slides per tick", renamed "slides per update", three rows of the section "Symbols", and the place of the entry "foundation build", and added the entry "recorded act" for F-SETUP.050. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list". Task `PP4-02a` added 11 entries for terms that `A6-statistics-crash-reports.md` defines ("crash notice", "crash report", "date stamp", "end screen", "panic", "panic hook", "statistics build", "statistics file", "statistics value", "user data folder", "worker tick"). Task `PP3-02a` added 8 entries for terms that `U1-units.md` defines or uses ("damage per second", "damage taken", "kind (of a unit)", "maximum hit points", "owner (of a unit)", "resisting soldiers", "soldier count", "soldier unit"), each of which names that file as its source, and the entry "whole quotient" for the term of F-FIX.008 that `U1-units.md` uses. Task `PP3-02d` added the entry "damage factor" and corrected the entries "damage taken" and "maximum hit points" for the corrections of `U1-units.md`. Task `PP4-01a` added 24 entries for terms that `V7-menus-setup-screen.md` defines ("action list", "capture (of a key)", "computer row", "default key combination", "host mode", "host row", "in-match menu", "input action", "join screen", "joined person", "key combination", "key screen", "lobby screen", "local match", "local mode", "main menu", "match scene", "modifier key", "network match", "person row", "player row", "settings file", "settings screen", "setup screen"); each of them names that file as its source. Task `PP3-01d` added the entry "cell outside the map" for W-TERRAIN.019 of `W1-terrain.md`. Task `PP4-02d` added the entry "dig face" for `A6-statistics-crash-reports.md` and corrected the entries "crash report", "end screen", "panic", "panic hook", "statistics file" and "statistics value" of that file. Task `PP4-01d` added 17 entries for terms that the review `docs/tasks/PP4-01b-review.md` of `V7-menus-setup-screen.md` found missing or that its corrections use ("computer mode", "entry (of a screen)", "free (of a person row)", "held (of an input action)", "hosted match", "in front (of a screen)", "joined match", "kind selector", "match against the computer", "menu pause", "notice (of a screen)", "person", "screen (of the game)", "team number", "team selector", "waiting person", "waiting start"), removed the entries "local match" and "local mode", which "match against the computer" and "computer mode" replace, and corrected the entries "capture (of a key)", "computer row", "host mode", "in-match menu", "input action", "joined person", "match scene", "network match", "person row", "player row" and "setup screen". Task `PP3-05a` added 17 entries for terms that `E1-resources.md` defines ("amount (of a resource)", "covered (of a payment)", "delivery (of a resource)", "drop-off building", "drop-off distance", "drop-off target", "foraging source", "full (for a resource)", "gathering (of food)", "gathering time", "payment (of a player)", "resource number", "room (of a storing building)", "stock (of a player)", "storage (of a player)", "storing building", "usable building"); each of them names that file as its source. Task `PP4-03a` added 29 entries for terms that `V2-terrain-water-drawing.md` defines ("chunk (of the drawn ground)", "crossing edge", "dark fill", "direction toward the sun", "drawing coordinates", "drawn elevation", "drawn ground", "drawn level height", "drawn terrain", "excavated mark", "flow direction", "front face (of a triangle)", "grey (of a colour)", "ground grey", "group (of the shape grid)", "level grey", "light factor", "open (of a cube of the shape grid)", "pattern coordinates", "pattern (of the ground)", "pattern value", "quad", "shape grid", "solid (of a cube of the shape grid)", "underground (of a cube of the shape grid)", "underground run", "vertex (of a group)", "water face", "water grey"); each of them names that file as its source.
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 808 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 840 entries.
 
 ## Entries
 
@@ -39,6 +39,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **altitude function** — Z(t) = Z_launch + 1 − ⌊t/T⌋, where Z(t) is the glider altitude, Z_launch is the elevation of the launch tower's top, and T is the duration of each altitude segment. The glider descends one level at each segment boundary. (§13.4)
 
 **altitude segment** — One period T of flight at one altitude. The number of segments N_H is one for each level from one above the launch tower's top down to one above the ground beneath the glider. Short form: "segment". (§13.2)
+
+**amount (of a resource)** — A fixed-point number of units of a resource, 0 or more. A load of a resource is one amount of it that a parameter fixes. (§8.1; `E1-resources.md`)
 
 **arrival number** — A whole number that the server gives a command when it receives it from the client of a player: the count of commands that the server received earlier from the client of the same player. A command of a match recording keeps the arrival number that it carries. Of two commands of one player in one tick, the one with the lower arrival number is applied first. (§19.4; `F1-numbers-time-jobs.md`)
 
@@ -140,7 +142,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **capture** — An enemy who builds both a city center and a time tower inside the walls of a player who has neither takes control of all that player's remaining buildings and infrastructure. (§5.8)
 
-**capture (of a key)** — The wait of the key screen for a new key combination of one input action. It starts when the person chooses the key combination of a row of the key screen. The first press of a key that is not a modifier key ends it and gives the input action that key with the modifier keys held at that moment; a press of a mouse button ends it and changes nothing. During a capture no input event acts as an input action. (§18.5; `V7-menus-setup-screen.md`)
+**capture (of a key)** — The wait of the key screen for a new key combination of one input action. It starts when the person chooses the key combination of a row of the key screen. The first press of a key that is not a modifier key ends it and gives the input action that key with the modifier keys held at that moment; a press of a mouse button ends it and changes nothing, and the key screen then handles no input event until the release of that mouse button. A capture that gives the input action its own key combination changes nothing. During a capture no input event acts as an input action. (§18.5; `V7-menus-setup-screen.md`)
 
 **carrier** — Short form of **trade carrier**. (§8.8)
 
@@ -224,7 +226,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **computer player** — A player of a match that a program plays and no person. Match setup receives the kind of each player. (§5.8; `F3-parameters-match-setup.md`)
 
-**computer row** — A player row of the setup screen whose player is a computer player. In local mode every player row other than the person row is a computer row; in host mode a player row other than the host row is a computer row while its kind selector shows "Computer". A computer row shows the entry "Play this player". (§19.6; `V7-menus-setup-screen.md`)
+**computer mode** — The mode of the setup screen for a match against the computer. One player row is the person row, and every other player row is a computer row. (§19.6; `V7-menus-setup-screen.md`)
+
+**computer row** — A player row of the setup screen whose player is a computer player. In computer mode every player row other than the person row is a computer row; in host mode a player row other than the host row is a computer row while its kind selector shows "Computer". A computer row shows the entry "Play this player". (§19.6; `V7-menus-setup-screen.md`)
 
 **connection** — One path between the server and one client, over which a transport carries protocol messages in both directions. (§19.6; `N1-protocol-server-bridge.md`)
 
@@ -267,6 +271,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **covered building** — A building on which soil has come to rest because the pile rose above the building's roof. It collapses and is destroyed. Soil piled against a building does it no harm, and towers and walls never collapse from soil, however deep. The table in "How to read this document" names this "burial". (§6.3)
 
 **covered (of a kind of command)** — A kind of command is covered if the list of applied kinds holds it: while the server program of the Linux machine computed the build match, it applied at least one command of that kind in `step_commands` of a tick that is not a replayed tick. (§19.7; `A1-automated-build.md`)
+
+**covered (of a payment)** — A payment is covered when, for each resource of the payment, the stock of the player is at least the amount of the payment. A payment that is not covered takes nothing. (§8.1; `E1-resources.md`)
 
 **crash notice** — The notice that the game shows when its first scene is ready and the folder `user://crash/` holds crash reports. It states their count and the path of the folder and has one button; when the player presses it, the reports move into the folder `user://crash/shown/`. (`A6-statistics-crash-reports.md`)
 
@@ -325,6 +331,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **default speed** — The match speed that uses the timings in the GDD, which suit matches of 1.5 to 3 hours. Faster speeds divide the economic and construction timers by a fixed factor. (§5.8)
 
 **defection** — The fall of the cooperation level between two players to war. Each keeps its units and buildings where they stand, also those in the other's zone of control, and the two are enemies from that moment. (§5.8)
+
+**delivery (of a resource)** — A worker putting what it carries into a building. The building stores as much of the amount as its room for that resource allows, and nothing if it is no drop-off building of the worker; the worker keeps the rest. (§8.1; `E1-resources.md`)
 
 **depleted land** — Land whose fertility is below 1. (§8.2)
 
@@ -390,6 +398,12 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **drop-off** — A worker carries what it gathers to the nearest building that stores that resource: a city center or one of the resource's own buildings. Time crystals go to the nearest of the player's time towers; only a player with no time tower drops crystals at a city center. If that building is full, the worker goes on to the next nearest, and so on. (§8.1, §15.7)
 
+**drop-off building** — A building to which a worker can deliver a resource. For an ordinary resource it is a usable storing building of the worker's player that stores the resource and is not full for it. For time crystals it is a usable time tower of that player that is not full for them, or, while the player has no usable time tower, a usable city center that is not full for them. (§8.1, §15.7; `E1-resources.md`)
+
+**drop-off distance** — The length of the shortest route on which a worker can walk from its position to a building. A building to which the worker has no route has no drop-off distance. (§8.1; `E1-resources.md`)
+
+**drop-off target** — The drop-off building with the smallest drop-off distance from a worker, and of several at the same drop-off distance the one with the smallest identifier. A worker that has a route to none of its drop-off buildings has no drop-off target. (§8.1; `E1-resources.md`)
+
 **drying** — The change of mud cells to dry ground over 90 s, the cells beside the banks first and the centre line last. A worker dries a mud cell at once by laying soil on it. (§7.5)
 
 **D_segment** — The horizontal distance a glider covers in each altitude segment: D_segment = v_g T. (§13.3)
@@ -419,6 +433,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **enemy** — Of a player: every player with whom neither alliance nor shared ground is in force, and every unit or structure of such a player. A teammate is not an enemy. Who is an enemy can change during a match. (§5.8)
 
 **enemy control** — A switch the spy's owner sets for each spy. On: the enemy can select the spy and give it worker orders, and the owner cannot. Off: the owner controls the spy. (§12.2)
+
+**entry (of a screen)** — A button of a screen of the menus that a person chooses; choosing it makes Godot emit the signal `pressed` of the button. A disabled entry cannot be chosen. (§19.6; `V7-menus-setup-screen.md`)
 
 **entry point** — The point on the edge of the map where a player's starting glider enters. The map sets one per player, equally far from the other players' entry points. (§5.8, §3.2)
 
@@ -502,6 +518,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **food** — An ordinary resource. Farms produce it, foraging gives it as a wild source, and the granary stores it. (§8.1, §8.2)
 
+**foraging source** — A cell that holds food of the wild source foraging, that is a cell whose food is above 0. Workers gather food there with no building and no research. (§8.1; `E1-resources.md`)
+
 **forestry research** — The research items that each multiply the growth multiplier G: fertilization, irrigation, orchard seed, and clones. A larger G shortens the harvest age and speeds growth along the whole curve; B_max is unchanged. Slash and burn is also a forestry research item. (§8.4)
 
 **forging** — The making of a combined unit by the combining center. (§11.2)
@@ -514,11 +532,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **frame (of the bridge)** — One call that Godot makes of the method `_process` of the node `MatchBridge`, once for each picture that Godot draws. In each frame the bridge handles what the server has sent since the frame before. (§19.3; `N1-protocol-server-bridge.md`)
 
+**free (of a person row)** — In host mode, of a person row: held by no joined person. A waiting person takes a free person row (V-MENU.064). (§19.6; `V7-menus-setup-screen.md`)
+
 **free worker** — A worker that is not an assigned worker: a newly recruited worker without a rally point on a source, a worker whose assigned work is complete, and a worker that the player released with the release order. The automatic assignment gives free workers work. (§9.4)
 
 **fresh land** — Land with fertility 1. (§8.2)
 
 **front face (of a triangle)** — The side of a triangle of the drawn ground or of a water face that faces the open cube or the open neighbour; the other side is its back face. Godot draws the front face only. (§3.2; `V2-terrain-water-drawing.md`)
+
+**full (for a resource)** — A storing building is full for an ordinary resource when its room for that resource is 0. The storage of a player is full for that resource when each usable storing building of the player that stores it is full for it, and also when the player has no such building. (§8.1; `E1-resources.md`)
 
 **full size** — A unit size of 1 soldier, or a size that is a multiple of 3. (§5.5)
 
@@ -537,6 +559,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **gate height** — The height of a gate's opening, in levels. Symbol G. (§5.5)
 
 **gate state** — Whether a sluice gate is open or closed, and its held volume. It is world state and is recorded for rewind with the other channel states. (§7.8)
+
+**gathering (of food)** — A worker taking food from a foraging source: it takes one load of food, or the food left on the cell where that is less. (§8.1; `E1-resources.md`)
+
+**gathering time** — The time a worker takes to gather one load of food at a foraging source, or one load of timber at a cell of wild forest. A rule divides it by the speed factor of the match before it converts it to ticks. (§5.8, §8.1; `E1-resources.md`)
 
 **GDScript** — Godot's own scripting language, used for scene logic. Godot scripts hold no rules. (§19.3)
 
@@ -598,6 +624,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **healing time** — The time in which a unit heals from any damage to full hit points: 90% of the time it takes to recruit or produce a new unit of the same composition. (§10.9)
 
+**held (of an input action)** — While the match scene stands in front: from an input event that acts as the input action to the release of the key of its key combination. A release of a modifier key ends no hold, and every hold ends when another screen comes to stand in front. (§18.5; `V7-menus-setup-screen.md`)
+
 **held water** — The water a closed sluice holds on its upstream side. It remains part of the finite volume. (§7.8)
 
 **hexagon (symbol step)** — The third step of the symbol shape: the share of soldiers in complete Melee-Magic-Ranged sets moves the outline toward a regular hexagon. (§18.2)
@@ -620,9 +648,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **hospital capacity** — The number of units a hospital heals at once. It is open. (§10.9, §21)
 
-**host mode** — The mode of the setup screen for a match that the game of the person hosts on the network transport. One player row is the host row, and every other player row is a computer row or a person row. (§19.6; `V7-menus-setup-screen.md`)
+**host mode** — The mode of the setup screen for a hosted match. One player row is the host row, and every other player row is a computer row or a person row. (§19.6; `V7-menus-setup-screen.md`)
 
 **host row** — In host mode, the player row whose player the person who hosts plays. It shows the text "You". (§19.6; `V7-menus-setup-screen.md`)
+
+**hosted match** — A match that the game of a person hosts: its server runs inside the game process of that person, on the network transport, and the setup screen in host mode starts it. (§19.6; `V7-menus-setup-screen.md`)
 
 **housed unit** — A worker or soldier in the lower levels of a tower. A tower holds there at most as many soldiers and workers as its housing, H + 1; a combined unit counts as its number of soldiers. (§10.4, §4.4)
 
@@ -644,7 +674,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **improved trees** — The group of two forestry research items, orchard seed and clones. Clones replaces orchard seed. (§8.4)
 
-**in-match menu** — The screen that the input action `menu_open` shows over the match scene, with the entries "Back to the match", "Settings" and "Leave the match". In a local match, showing it orders a pause, and "Back to the match" ends the pause. (§5.8, §19.6; `V7-menus-setup-screen.md`)
+**in front (of a screen)** — Of a shown screen of the game: standing over every other shown screen. Only the screen that stands in front handles input events. (§19.6; `V7-menus-setup-screen.md`)
+
+**in-match menu** — The screen that the input action `menu_open` shows over the match scene, with the entries "Back to the match", "Settings" and "Leave the match". In a match against the computer, showing it orders the menu pause unless the match is paused already, and "Back to the match" ends the menu pause. (§5.8, §19.6; `V7-menus-setup-screen.md`)
 
 **in-process server** — The same server run inside the game process, through `godot-bridge`, for single-player and local matches. (§19.3, §19.6)
 
@@ -654,7 +686,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **initial segment** — The first altitude segment of a flight. (§13.3)
 
-**input action** — A name to which the key layout gives one key combination. A script of the game acts on an input event that matches it. A rule file that has an input action states its name, the text that the key screen shows for it and its default key combination. (§18.5; `V7-menus-setup-screen.md`)
+**input action** — A name to which the key layout gives one key combination. An input event acts as it when the event matches that key combination at a moment at which the input action has an effect, and no input action earlier in the action list matches the event and has an effect then. Each input action has a text that the key screen shows and a default key combination. (§18.5; `V7-menus-setup-screen.md`)
 
 **instant detonation** — A charge that explodes at once. (§12.4)
 
@@ -678,7 +710,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **join screen** — The screen on which a person enters the address of a host and connects the game to the server at that address. When the server welcomes the game, the lobby screen is shown. (§19.6; `V7-menus-setup-screen.md`)
 
-**joined person** — In host mode, a person whose game the server has welcomed on the network transport and whose connection lasts. A joined person holds a person row or waits for a free one. (§19.6; `V7-menus-setup-screen.md`)
+**joined match** — A match that the game of a joined person shows after the lobby screen; its server runs in the game process of the host. (§19.6; `V7-menus-setup-screen.md`)
+
+**joined person** — In host mode, a person whose game the server has welcomed on the network transport, on a connection other than that of the game of the host, from that welcome to the end of that connection. A joined person holds a person row or is a waiting person. (§19.6; `V7-menus-setup-screen.md`)
 
 **kept ticks** — The count of ticks for which the server keeps snapshots: the 10 minutes of §19.5 (provisional) in ticks, multiplied by the count of players. (§19.5; `F2-state-snapshots.md`)
 
@@ -695,6 +729,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **kind (of a command)** — The name of one command of the section "Commands and events" of a rule file. (§19.7; `A1-automated-build.md`)
 
 **kind (of a unit)** — Soldier unit, worker or spy: the three kinds of unit. (§10.1; `U1-units.md`)
+
+**kind selector** — In host mode, the selector of a player row other than the host row, with the entries "Computer" and "Person"; it makes the row a computer row or a person row. (§19.6; `V7-menus-setup-screen.md`)
 
 **kite** — The first step of the symbol shape: a four-pointed outline set by the leftover Melee and Ranged soldiers. (§18.2)
 
@@ -748,10 +784,6 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **lobby screen** — The screen that the game of a joined person shows from the welcome of the server to the first view of the match: the setup values that the host has chosen, none of which can be changed there, and the entry "Leave". (§5.8, §19.6; `V7-menus-setup-screen.md`)
 
-**local match** — A match that the game started from the setup screen in local mode: one person against computer players on the in-process server. Showing the in-match menu pauses it. (§19.6; `V7-menus-setup-screen.md`)
-
-**local mode** — The mode of the setup screen for a local match. One player row is the person row, and every other player row is a computer row. (§19.6; `V7-menus-setup-screen.md`)
-
 **lock (of a trade embargo)** — The 30 minutes of match clock (provisional) from the declaration of a trade embargo in which the two players can make no deal with each other and cannot raise the cooperation level between them, and in which a further destroyed carrier of the declaring player by the same destroyer gives no new right (`Q-GEN-057`). (§8.8)
 
 **lode** — The underground body of a material below an outcropping of that material: time crystal, stone or metal ore. It runs downward and grows larger at each deeper level, by the deposit rule. (§15.5, §8.5)
@@ -788,13 +820,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **match** — A match has 2 to 8 players. (§5.8)
 
+**match against the computer** — A match that the setup screen in computer mode starts: one person against computer players on the in-process server. Opening the in-match menu orders the menu pause in it. (§19.6; `V7-menus-setup-screen.md`)
+
 **match clock** — The clock that counts real time played and only moves forward. It does not run while the match is paused, nor during the shown replay of a rewind. (§15.8)
 
 **match file** — A file in the form TOML with three keys: `setup`, the values from which match setup makes the start of a match; `tick_count`, a whole number; and `commands`, a list of commands of a match recording. The repository holds three: the build match, the speed match and the scripted match. (§19.7; `A1-automated-build.md`)
 
 **match pointer** — The pointer through which a program that calls the C interface reaches one match. `ut_match_create` returns it. (§19.3; `N1-protocol-server-bridge.md`)
 
-**match scene** — The screen that draws the views of a match, as the rule files of presentation state. The game shows it at the first view of a match; the in-match menu and the question "Leave the match?" stand over it, and so does the end screen when the match is removed while the match scene is shown. (§19.6; `V7-menus-setup-screen.md`)
+**match scene** — The screen that draws the views of a match, as the rule files of presentation state. The game shows it at the first view of a match; the in-match menu, the question "Leave the match?", the settings screen and the key screen can stand over it while it goes on drawing, and so can the end screen when the match is removed while the match scene is shown. (§19.6; `V7-menus-setup-screen.md`)
 
 **match server** — The part `crates/server` of the repository. See "`crates/server`". (§19.3; `N1-protocol-server-bridge.md`)
 
@@ -815,6 +849,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **Melee-magic-ranged** — The triple with one soldier of each type. It loses to nothing of three soldiers or fewer and is the smallest siege brute. (§10.3, §5.7)
 
 **Melee-ranged** — The mixed dual of one Melee and one Ranged soldier. It deals melee and ranged damage, resists magic and melee damage, and is weak to ranged damage. (§10.3)
+
+**menu pause** — In a match against the computer, the pause that the in-match menu orders when it opens while the latest view does not show the match paused. "Back to the match", or the first view that shows the pause while no screen stands over the match scene, ends it with the direct request `resume`. A pause that the person orders with the order `pause` is no menu pause and lasts until the person orders a resume. (§5.8; `V7-menus-setup-screen.md`)
 
 **merge interface** — The interface that, when a group is selected, lists every way to regroup its soldiers into new units of at most 6 soldiers that are not siege brutes, plus, for a selected brute, its splits that keep brutes. Intelligence ranks the list; with an empty intelligence count, the list is not ranked. (§10.8)
 
@@ -860,7 +896,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **natural recovery** — Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn restores it. (§8.2)
 
-**network match** — A match that the game shows after host mode or after the lobby screen; its server runs on the network transport. (§19.6; `V7-menus-setup-screen.md`)
+**network match** — A hosted match or a joined match: a match whose server runs on the network transport. (§19.6; `V7-menus-setup-screen.md`)
 
 **network transport** — The transport that carries the byte sequences between a server and the clients of other processes or machines. `N3-network-online-services.md` states it. (§19.6; `N1-protocol-server-bridge.md`)
 
@@ -883,6 +919,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **normal speed** — The speed v_0 of a unit, used in the ducking speed. Symbol v_0. (§5.5)
 
 **`no_std`** — Rust's name for code written without the standard library, which uses only the core language and memory allocation. (§19.3)
+
+**notice (of a screen)** — A line of text that a screen of the menus shows about what has happened or what the game waits for, for instance "Starting the match" or "The match could not be hosted.". (§19.6; `V7-menus-setup-screen.md`)
 
 **observer** — A unit or structure that sees. (§10.6)
 
@@ -950,9 +988,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **pause queue** — The pauses that were ordered while the match was paused, in the order in which they were ordered. Each uses one of its player's pauses when it is queued. When the running pause ends, the first queued pause starts with a new 60 s. A queued pause of a player that is eliminated, surrenders, leaves the match or loses its connection before it starts is dropped, and so is a pause that a player orders in the tick in which it surrenders. (§5.8, §19.5)
 
+**payment (of a player)** — A list of amounts of ordinary resources that a rule takes from the stock of a player. A covered payment takes each resource in the order food, timber, stone, metal, from the usable storing buildings of the player in ascending order of their identifiers. (§8.1; `E1-resources.md`)
+
 **permaculture** — The farming method with yield factor 0.6 and yield capped at 2 Y_max. Fertility rises 2% per minute. It is one of the two ways, with slash and burn, to restore depleted land. (§8.2, §8.4)
 
-**person row** — A player row of the setup screen whose player is a human player and which is not the host row. In local mode it is the player row of the person who plays, with the text "You"; in host mode it is a player row whose kind selector shows "Person", which a joined person holds or which is free. (§19.6; `V7-menus-setup-screen.md`)
+**person** — The human who uses the game on one computer. A person plays a human player in a match: "player" names the side in the match, "person" the human at the screen. (§19.6; `V7-menus-setup-screen.md`)
+
+**person row** — A player row of the setup screen whose player is a human player and which is not the host row. In computer mode it is the player row of the person who plays, with the text "You"; in host mode it is a player row whose kind selector shows "Person", which a joined person holds or which is free. (§19.6; `V7-menus-setup-screen.md`)
 
 **phasing** — A researched spy ability to pass through solids. It costs t(t + 1)/2 crystals for t seconds inside one solid. (§12.2)
 
@@ -974,7 +1016,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **player number** — The whole number from 0 that match setup gives each player of a match. It decides the order in which the commands of one tick are applied. (§19.4; `F1-numbers-time-jobs.md`)
 
-**player row** — A row of the setup screen for one player number, from 0 to the chosen count of players minus 1. It shows the kind of its player and its team. (§5.8, §19.6; `V7-menus-setup-screen.md`)
+**player row** — A row of the setup screen for one player number, from 0 to the chosen count of players minus 1. It shows the kind of its player and its team selector. (§5.8, §19.6; `V7-menus-setup-screen.md`)
 
 **playtesting value** — A number that a prototype can start with as a placeholder and tune in play. (§21)
 
@@ -1104,6 +1146,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **resource investment** — The resources R invested in a tower's height. Height bought with resources follows H(R) = H_0 + a ln(1 + R/C). Symbol R. (§4.2)
 
+**resource number** — The number by which a state value names an ordinary resource: food 0, timber 1, stone 2, metal 3. (§8.1; `E1-resources.md`)
+
 **restoring land** — Raising the fertility of depleted land. Permaculture and slash and burn restore it: under permaculture fertility rises 2% per minute from whatever level it was depleted to, and a forest cell burned at harvest age gives fresh land. (§8.2, §8.4)
 
 **resume** — The direct request with which the client of a player ends its own pause, or agrees to end the pause of another player. It has no argument, and it changes nothing while the match is not paused. Only the player who paused ends its pause by a resume. (§5.8; `F3-parameters-match-setup.md`)
@@ -1127,6 +1171,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **rewind number** — The position of a rewind among the rewinds that were carried out in a match, counted from 1. Each command that a rewind discards is kept with the rewind number of that rewind. (§19.5; `F2-state-snapshots.md`)
 
 **roof** — In each column of a structure's support zone, the top H cubes of ground below the surface the structure stands on, where H is the structure's height in levels (provisional). (§6.5)
+
+**room (of a storing building)** — The storage maximum of a storing building for an ordinary resource minus the amount of that resource that it holds, and 0 where this difference is below 0. (§8.1; `E1-resources.md`)
 
 **rounding** — The second step of the symbol shape: the leftover Magic share moves the outline toward a circle. (§18.2)
 
@@ -1153,6 +1199,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **scaled duration** — A duration that the match speed scales: a rule divides it by the speed factor before it converts it to ticks. (§5.8; `F3-parameters-match-setup.md`)
 
 **scaled rate** — A rate that the match speed scales: a rule multiplies it by the speed factor before it converts it to an amount. (§5.8; `F3-parameters-match-setup.md`)
+
+**screen (of the game)** — What the game shows in its window for the menus or for a match: the main menu, the setup screen, the join screen, the lobby screen, the settings screen, the key screen, the match scene, the in-match menu and the question "Leave the match?". One of them is the base screen, and while the match scene is the base screen at most one other stands over it. (§19.6; `V7-menus-setup-screen.md`)
 
 **scripted match** — The match file `tools/build-check/matches/scripted-match.toml`, which the Godot project runs with no window in the automated build. The in-process server of the bridge computes it, one tick directly after another. (§19.7; `A1-automated-build.md`)
 
@@ -1182,7 +1230,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **setup connection** — The connection from which the server accepts a setup: the one with the smallest connection number among the connections that are welcomed at the moment at which the server handles the setup (`Q-N1-002`). (§19.3; `N1-protocol-server-bridge.md`)
 
-**setup screen** — The screen on which a person chooses the setup values of a match: the count of players, the kind and the team of each player, the map kind, the width, the height, the map number, the match speed, whether orders are accepted during a pause, which messages a match recording keeps and what a surrender does. It has local mode and host mode, and its entry "Start" starts the match. (§5.8, §19.6; `V7-menus-setup-screen.md`)
+**setup screen** — The screen on which a person chooses the setup values of a match: the count of players, the kind and the team number of each player, the map kind, the width, the height, the map number, the match speed, whether orders are accepted during a pause, which messages a match recording keeps and what a surrender does. It has computer mode and host mode, and its entry "Start" starts the match. (§5.8, §19.6; `V7-menus-setup-screen.md`)
 
 **several levels at once** — A level view of two or more levels together, shown while the player holds their number keys for 1 s (provisional). Every other level is hidden entirely. (§18.5)
 
@@ -1326,9 +1374,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **step (of a tick)** — One of the parts of a tick, which are evaluated in a fixed order from applying the commands to saving a snapshot. Every rule that is evaluated in a tick belongs to one step. (§19.4; `F1-numbers-time-jobs.md`)
 
+**stock (of a player)** — The amount of an ordinary resource that a player holds: the sum of the amounts of that resource in the usable storing buildings of the player. A player starts with the stock 0 of each ordinary resource. (§8.1; `E1-resources.md`)
+
 **stone** — An ordinary resource obtained from finite deposits. Towers, walls, and gates are built of it, and the quarry extracts, cuts, dresses, and stores it. (§8.5, §4.2)
 
 **storage maximum** — The most of its resource that a resource building stores. A player's storage for a resource is the sum of the maxima of the buildings that hold it. (§8.1)
+
+**storage (of a player)** — The sum of the storage maxima for an ordinary resource of the usable storing buildings of a player that store it. (§8.1; `E1-resources.md`)
+
+**storing building** — A building that holds amounts of ordinary resources: a city center holds food, timber, stone and metal, a granary food, a lumber mill timber, a quarry stone and a mine metal. (§8.1; `E1-resources.md`)
 
 **strike** — The act that brings one hit to the target: a Melee soldier swings its whip, a Magic soldier forms and throws its blast, a Ranged soldier aims and shoots its arrow. A strike takes the strike time, and its hit lands in the tick in which it ends. A strike that has started cannot miss; it is broken off when the attacking unit dies or receives another order or another target. (§10.2)
 
@@ -1377,6 +1431,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **take the tower** — The action of a unit that has landed on an enemy tower: it fights the tower's garrison and, if it wins, controls the tower until the enemy retakes it. (§13.11)
 
 **team** — Of a player: the player and its teammates. Match setup can put players in teams; the players of such a team start with the level alliance toward each other. Teammates share sight, cannot harm each other, pass each other on wall tops, in breaches and on open ground, and win together. Each keeps its own zone of control, economy and time crystals. (§5.8)
+
+**team number** — The whole number from 0 to the chosen count of players minus 1 that the team selector of a player row gives the player of that row; the players with one team number form one team. The selector shows the team number plus 1. (§5.8; `V7-menus-setup-screen.md`)
+
+**team selector** — The selector of a player row of the setup screen that chooses its team number. (§5.8; `V7-menus-setup-screen.md`)
 
 **teammate** — Of a player: every player with whom alliance or shared ground is in force. A teammate can build in the player's zone of control only with shared ground in force. Who is a teammate can change during a match. (§5.8)
 
@@ -1526,6 +1584,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **update tick** — A tick in which the slow systems update. (§19.4; `F1-numbers-time-jobs.md`)
 
+**usable building** — A building that belongs to a player, whose construction is complete and that is not destroyed. Only usable storing buildings receive deliveries, give to payments and count in the stock and the storage of a player. (§8.1; `E1-resources.md`)
+
 **user data folder** — The folder of the player's computer that the path `user://` of the Godot project names. The game writes its statistics files and crash reports into it. (`A6-statistics-crash-reports.md`)
 
 **value check** — A part of a rule that states that the build fails for a value of a parameter. The build evaluates it with the base values, and match setup evaluates it once more with the parameter set of the match. (§23; `F3-parameters-match-setup.md`)
@@ -1547,6 +1607,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **view (on screen)** — A way of showing the world to the player: the surface view or a level view. Every view obeys sight: it never shows a cell, unit or material that the player's map state hides. (§18.5)
 
 **visible** — The map state of a cell in sight now. The player sees everything there. (§10.6)
+
+**waiting person** — In host mode, a joined person who holds no person row. The waiting persons are ordered by the moments at which the server welcomed their games, the earliest first, and the first of them takes the next free person row. (§19.6; `V7-menus-setup-screen.md`)
+
+**waiting start** — The time from a call of `start_local` that returned true, or from the sending of a setup in host mode, to the first view, the rejection of the setup or the choice of "Back". While it exists, every entry and field of the setup screen other than "Back" is disabled. (§19.6; `V7-menus-setup-screen.md`)
 
 **walk** — A rule going through the entries of a collection one after another, in the fixed order of the collection. A walk goes through the entries that the collection held at the moment at which the walk started. (§19.4; `F2-state-snapshots.md`)
 

@@ -25,6 +25,10 @@ var _carry_nodes: Array = []
 var _grid: MeshInstance3D
 var _site_flag: MeshInstance3D
 var _dust: Array = []
+var _falling := {}           # structure id -> seconds left of its fall (state "Collapsing", §6.5)
+var _was_alive := {}         # structure id -> alive when last drawn
+var _fall_time := 2.5
+var freeze_fall := false     # pictures only: a fall drawn does not advance
 var _fade := 0.13
 var _fade_min := 0.25
 var _alpha := 0.42
@@ -40,6 +44,7 @@ func setup(world: World, c: Crew, v: ViewState, t: DrawTools) -> void:
 	_fade = float(Cfg.p("view", "fade_per_level"))
 	_fade_min = float(Cfg.p("view", "fade_min"))
 	_alpha = float(Cfg.p("view", "translucent_alpha"))
+	_fall_time = float(Cfg.p("view", "collapse_seconds"))
 	var box := BoxMesh.new()
 	box.size = Vector3(1.0, hl, 1.0)
 	for key in MATS + [RUBBLE_KEY, UNKNOWN_KEY]:
@@ -342,8 +347,14 @@ func _struct_material(s: Dictionary, outline: bool) -> StandardMaterial3D:
 	return m
 
 
+## Draws the structures. In a level view below ground they show as outlines (§18.5, cut with
+## faded depth). A level view above ground cuts through them: only their levels up to the cut
+## are drawn, solid (§18.5). A structure that is destroyed is drawn falling into the ground for
+## view.collapse_seconds with the label "Collapsing" (§6.5: Collapsing is shown while a
+## structure falls; in the rules it is already destroyed).
 func update_structures(delta: float) -> void:
-	var outline := view.is_level_view()
+	var cut_above := _cut_above_ground()
+	var outline := view.is_level_view() and cut_above < 0
 	for s in w.structures:
 		var n: MeshInstance3D = _struct_nodes.get(s.id)
 		if n == null:
@@ -369,10 +380,36 @@ func update_structures(delta: float) -> void:
 				bm.albedo_color = Color(0.85, 0.2, 0.18)
 				band.material_override = bm
 				band.position = Vector3(0, s.height * hl * 0.5 - 0.3, 0)
+				band.name = "Band"
 				n.add_child(band)
+			var lab := Label3D.new()
+			lab.name = "State"
+			lab.text = "Collapsing"
+			lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			lab.no_depth_test = true
+			lab.font_size = 64
+			lab.outline_size = 16
+			lab.modulate = Color(1.0, 0.55, 0.2)
+			lab.visible = false
+			add_child(lab)
+			n.set_meta("label", lab)
 			_struct_nodes[s.id] = n
 			_struct_drawn_base[s.id] = float(s.base)
-		n.visible = s.alive
+			_was_alive[s.id] = s.alive
+		if _was_alive[s.id] and not s.alive:
+			_falling[s.id] = _fall_time
+		_was_alive[s.id] = s.alive
+		var ctr: Vector2 = n.get_meta("center")
+		var lab3: Label3D = n.get_meta("label")
+		var fall_left: float = _falling.get(s.id, 0.0)
+		if fall_left > 0.0 and not freeze_fall:
+			fall_left = maxf(0.0, fall_left - delta)
+			_falling[s.id] = fall_left
+			if fall_left == 0.0:
+				_falling.erase(s.id)
+		var falling := fall_left > 0.0
+		n.visible = s.alive or falling
+		lab3.visible = falling
 		n.material_override = _struct_material(s, outline)
 		var target := float(s.base)
 		var drawn: float = _struct_drawn_base[s.id]
@@ -381,8 +418,41 @@ func update_structures(delta: float) -> void:
 			_struct_drawn_base[s.id] = drawn
 			if randf() < 0.5:
 				_spawn_dust(n.get_meta("center"), drawn)
-		var ctr: Vector2 = n.get_meta("center")
-		n.position = Vector3(ctr.x, (drawn + 1.0) * hl + s.height * hl * 0.5, -ctr.y)
+		# Levels drawn: all of them; up to the cut in a level view above ground; while falling,
+		# fewer and fewer as the structure goes into the ground.
+		var shown := float(s.height)
+		if cut_above >= 0:
+			shown = clampf(float(cut_above) - drawn, 0.0, float(s.height))
+		if falling:
+			shown = minf(shown, float(s.height) * fall_left / _fall_time)
+			if randf() < 0.3 and not freeze_fall:
+				_spawn_dust(ctr, drawn)
+		n.scale = Vector3(1.0, maxf(shown / float(s.height), 0.001), 1.0)
+		if s.alive and shown <= 0.0:
+			n.visible = false
+		var band_node := n.get_node_or_null("Band")
+		if band_node != null:
+			band_node.visible = shown >= float(s.height)
+		n.position = Vector3(ctr.x, (drawn + 1.0) * hl + shown * hl * 0.5, -ctr.y)
+		lab3.position = Vector3(ctr.x, (drawn + 1.0 + float(s.height)) * hl + 0.8, -ctr.y)
+
+
+## The cut level of a level view above ground (U with 1 to 7, alone or several levels), or -1.
+func _cut_above_ground() -> int:
+	if not view.multi.is_empty():
+		var top_level: int = view.multi.max()
+		return top_level if top_level > 0 else -1
+	return view.cut if view.cut > 0 else -1
+
+
+## Starts the fall of a destroyed structure with `fraction` of the fall time left (pictures).
+func start_fall(id: int, fraction: float) -> void:
+	_falling[id] = _fall_time * fraction
+
+
+## True while the structure is drawn falling, that is, while its state shows "Collapsing".
+func is_falling(id: int) -> bool:
+	return _falling.has(id)
 
 
 func _spawn_dust(ctr: Vector2, base: float) -> void:

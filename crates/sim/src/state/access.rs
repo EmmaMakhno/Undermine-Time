@@ -8,6 +8,7 @@
 //! declaration (F-STATE.006). The program makes each of its rules in a constant, so that a
 //! failed check stops the build.
 
+use alloc::boxed::Box;
 use alloc::vec::Vec;
 use core::marker::PhantomData;
 
@@ -15,7 +16,7 @@ use crate::num::{Fixed, Whole};
 use crate::tick::{Pass, Rule, RuleId, Step, StoredCommand, TickParameters};
 
 use super::declaration::{Changes, Declaration, Reads, require_declaration};
-use super::store::{Event, World};
+use super::store::{Column, Event, World};
 use super::value::{Cell, Owner, StateValue};
 use super::values::{MapHeight, MapWidth, NextIdentifier, PlayerCount, RandomStateValue, SimTick};
 
@@ -332,21 +333,40 @@ pub trait CommandRule<C: 'static>: 'static {
     fn apply(access: &mut Access<'_, '_, Self::Declaration, C>, command: &StoredCommand<C>);
 }
 
-/// Evaluates the rule `R` with the access that its declaration gives.
-/// Rule: F-STATE.015
-fn evaluate_step_rule<R: StepRule<C>, C: 'static>(pass: &mut Pass<'_, World, C>) {
-    let mut access = Access::<R::Declaration, C>::new(pass, RuleId::of_text(R::IDENTIFIER));
-    R::evaluate(&mut access);
+/// In a replayed tick (`F2-state-snapshots.md`, F-SNAP.014), copies of the columns of the ledger
+/// that the declaration `D` names for changing; none in every other tick. The rule does not read
+/// `snapshot.replaying`: the program reads it before the rule is evaluated.
+/// Rule: F-SNAP.015
+fn ledger_kept_in_replayed_tick<D: Declaration>(world: &World) -> Vec<Box<dyn Column>> {
+    if crate::snapshot::replaying(world) {
+        world.copy_ledger_columns(D::CHANGES)
+    } else {
+        Vec::new()
+    }
 }
 
-/// Applies a command with the rule `R` and the access that its declaration gives.
-/// Rule: F-STATE.015
+/// Evaluates the rule `R` with the access that its declaration gives. In a replayed tick the
+/// program leaves out every change that the rule makes to a value of the ledger when it accepts
+/// the changes of the rule, and every other part of the rule is evaluated (F-SNAP.015).
+/// Rule: F-STATE.015, F-SNAP.015
+fn evaluate_step_rule<R: StepRule<C>, C: 'static>(pass: &mut Pass<'_, World, C>) {
+    let kept = ledger_kept_in_replayed_tick::<R::Declaration>(pass.world);
+    let mut access = Access::<R::Declaration, C>::new(pass, RuleId::of_text(R::IDENTIFIER));
+    R::evaluate(&mut access);
+    pass.world.put_back_ledger_columns(kept);
+}
+
+/// Applies a command with the rule `R` and the access that its declaration gives. In a replayed
+/// tick every change that the rule makes to a value of the ledger is left out (F-SNAP.015).
+/// Rule: F-STATE.015, F-SNAP.015
 fn apply_command_rule<R: CommandRule<C>, C: 'static>(
     pass: &mut Pass<'_, World, C>,
     command: &StoredCommand<C>,
 ) {
+    let kept = ledger_kept_in_replayed_tick::<R::Declaration>(pass.world);
     let mut access = Access::<R::Declaration, C>::new(pass, RuleId::of_text(R::IDENTIFIER));
     R::apply(&mut access, command);
+    pass.world.put_back_ledger_columns(kept);
 }
 
 /// The rule of the tick loop for the step rule `R`. The build fails and produces no program if
