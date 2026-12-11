@@ -4,23 +4,23 @@
 use sim::num::Whole;
 use sim::snapshot::EntryName;
 use sim::state::values::{NextIdentifier, SimTick};
-use sim::state::{Access, Owner, RegistryEntry, StateValue, StepRule, World, step_rule};
+use sim::state::{Access, Owner, RegistryEntry, StateValue, StepRule, WorldInTick, step_rule};
 use sim::tick::{Rule, Step};
 
 use crate::game::{Game, ProbeCommand, Start};
-use crate::state_probes::{ProbeList, ProbeMap, ProbeThingValue, whole};
+use crate::state_probes::{ProbeList, ProbeMap, ProbeThing, ProbeThingValue, whole};
 use crate::support::{count, expected, flag, position};
 
 sim::declaration! {
     struct ListDeclaration {
-        reads: [NextIdentifier, ProbeList],
+        reads: [SimTick, NextIdentifier, ProbeList],
         changes: [ProbeThingValue, NextIdentifier, ProbeList],
     }
 }
 
 /// Sets `probe.list` to the whole numbers `entries`, in this order, after it removed every entry.
 fn set_list(access: &mut Access<'_, '_, ListDeclaration, ProbeCommand>, entries: [i64; 2]) {
-    let list = access.change::<ProbeList>(Owner::Match).unwrap();
+    let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
     list.clear();
     for entry in entries {
         list.push(vec![whole(entry)]);
@@ -39,7 +39,7 @@ impl StepRule<ProbeCommand> for ListProbe {
         match access.tick_number().get() {
             3 => {
                 for value in [30, 20, 10] {
-                    access.create::<ProbeThingValue>(whole(value));
+                    access.create::<ProbeThing>((whole(value),));
                 }
                 set_list(access, [5, 2]);
             }
@@ -50,7 +50,7 @@ impl StepRule<ProbeCommand> for ListProbe {
     }
 }
 
-const LIST_PROBE: Rule<World, ProbeCommand> = step_rule::<ListProbe, ProbeCommand>();
+const LIST_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<ListProbe, ProbeCommand>();
 
 /// The name and owner of a state entry of the match.
 fn of_match(name: &'static str) -> EntryName {
@@ -115,7 +115,7 @@ fn the_order_of_the_state_entries_of_a_snapshot_and_equal_collections() {
 
 sim::declaration! {
     struct MapDeclaration {
-        reads: [ProbeMap],
+        reads: [SimTick, ProbeMap],
         changes: [ProbeMap],
     }
 }
@@ -130,7 +130,7 @@ impl StepRule<ProbeCommand> for MapProbe {
 
     fn evaluate(access: &mut Access<'_, '_, MapDeclaration, ProbeCommand>) {
         let tick = access.tick_number().get();
-        let map = access.change::<ProbeMap>(Owner::Match).unwrap();
+        let mut map = access.change::<ProbeMap>(Owner::Match).unwrap();
         match tick {
             3 => {
                 map.insert(whole(5), whole(50));
@@ -154,7 +154,7 @@ impl StepRule<ProbeCommand> for MapProbe {
     }
 }
 
-const MAP_PROBE: Rule<World, ProbeCommand> = step_rule::<MapProbe, ProbeCommand>();
+const MAP_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<MapProbe, ProbeCommand>();
 
 // Rule: F-SNAP.024, F-SNAP.002
 // Case 55 of F2-state-snapshots.md.

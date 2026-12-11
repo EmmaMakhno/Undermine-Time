@@ -5,7 +5,7 @@
 
 use crate::num::Whole;
 use crate::probe_state_probe_values::ProbeValue;
-use crate::state::{Access, Owner, StepRule, World, step_rule};
+use crate::state::{Access, Owner, StepRule, WorldInTick, step_rule};
 use crate::tick::{Rule, Step};
 
 crate::declaration! {
@@ -34,4 +34,4 @@ impl StepRule<()> for DeclaredProbe {
 }
 
 /// The rule of the probe.
-pub const RULE: Rule<World, ()> = step_rule::<DeclaredProbe, ()>();
+pub const RULE: Rule<WorldInTick, ()> = step_rule::<DeclaredProbe, ()>();

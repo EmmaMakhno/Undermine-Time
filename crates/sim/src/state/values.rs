@@ -66,7 +66,7 @@ impl StateValue for NextIdentifier {
     const OWNER: OwnerKind = OwnerKind::Match;
     type Data = Whole;
 
-    /// Rule: F-STATE.010
+    /// Rule: F-SETUP.035
     fn start() -> Option<Whole> {
         Some(Whole::ONE)
     }

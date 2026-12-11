@@ -4,11 +4,11 @@
 use sim::num::Whole;
 use sim::snapshot::{EntryName, SnapshotParameterTexts, SnapshotParameters, State};
 use sim::state::values::{NextIdentifier, SimTick};
-use sim::state::{Access, Owner, Part, StateValue, StepRule, World, registry, step_rule};
+use sim::state::{Access, Owner, Part, StateValue, StepRule, WorldInTick, registry, step_rule};
 use sim::tick::{Rule, Step, TickLoop, TickParameters};
 
 use crate::game::{DRAW_PROBE, Game, ProbeCommand, SMALL, Start, parameters_of};
-use crate::state_probes::{ProbeThingValue, ProbeValue, whole};
+use crate::state_probes::{ProbeThing, ProbeThingValue, ProbeValue, whole};
 use crate::support::{count, expected, expected_exact, flag, minutes_of, position};
 
 /// The count of the state entries of `entries` whose value the program registry places in the
@@ -48,7 +48,7 @@ fn the_full_snapshot_of_the_start_of_a_match() {
 
 sim::declaration! {
     struct ChangesDeclaration {
-        reads: [ProbeValue, NextIdentifier],
+        reads: [SimTick, ProbeValue, NextIdentifier],
         changes: [ProbeValue, ProbeThingValue, NextIdentifier],
     }
 }
@@ -64,7 +64,7 @@ impl StepRule<ProbeCommand> for ChangesProbe {
     fn evaluate(access: &mut Access<'_, '_, ChangesDeclaration, ProbeCommand>) {
         match access.tick_number().get() {
             2 => {
-                access.create::<ProbeThingValue>(whole(5));
+                access.create::<ProbeThing>((whole(5),));
             }
             4 => {
                 access.set::<ProbeValue>(Owner::Match, whole(9));
@@ -73,13 +73,13 @@ impl StepRule<ProbeCommand> for ChangesProbe {
                 access.set::<ProbeValue>(Owner::Match, whole(0));
             }
             7 => {
-                access.create::<ProbeThingValue>(whole(7));
+                access.create::<ProbeThing>((whole(7),));
             }
             9 => {
-                access.remove::<ProbeThingValue>(whole(2));
+                access.remove::<ProbeThing>(whole(2));
             }
             12 => {
-                access.remove::<ProbeThingValue>(whole(1));
+                access.remove::<ProbeThing>(whole(1));
             }
             15 => {
                 access.set::<ProbeValue>(Owner::Match, whole(4));
@@ -89,7 +89,7 @@ impl StepRule<ProbeCommand> for ChangesProbe {
     }
 }
 
-const CHANGES_PROBE: Rule<World, ProbeCommand> = step_rule::<ChangesProbe, ProbeCommand>();
+const CHANGES_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<ChangesProbe, ProbeCommand>();
 
 /// The match of case 15 after its 20 ticks.
 fn case_15_match() -> Game {

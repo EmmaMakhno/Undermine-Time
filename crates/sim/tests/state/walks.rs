@@ -1,18 +1,20 @@
 //! The orders in which a rule walks lists, ordered maps, cells, things and players, and the walks
 //! during which entries and things are added and removed: cases 6, 8, 12 and 47 of
-//! `F2-state-snapshots.md` (F-STATE.007, F-STATE.009, F-STATE.011, F-STATE.014, F-STATE.016).
-//! A probe writes what it reaches into `probe.list`, or the test records it outside the program.
+//! `F2-state-snapshots.md` (F-STATE.007, F-STATE.009, F-STATE.011, F-STATE.014, F-STATE.016),
+//! and three walks during which an entry is added in the place of an entry that the walk has not
+//! reached (F-STATE.016, difference 3 of `docs/tasks/PP1-09-review.md`). A probe writes what it
+//! reaches into `probe.list`, or the test records it outside the program.
 
 use std::cell::RefCell;
 
 use sim::num::Whole;
-use sim::state::values::{MapHeight, MapWidth, NextIdentifier, PlayerCount};
-use sim::state::{Access, List, OrderedMap, Owner, RegistryEntry, StepRule, World, step_rule};
+use sim::state::values::{MapHeight, MapWidth, NextIdentifier, PlayerCount, SimTick};
+use sim::state::{Access, List, Owner, RegistryEntry, StepRule, WorldInTick, step_rule};
 use sim::tick::{Rule, Step};
 
 use crate::probes::{
-    Match, PLAYERS, ProbeList, ProbeMap, ProbeNamed, ProbeRowMap, ProbeThingValue, ProbeValue,
-    whole,
+    Match, PLAYERS, ProbeList, ProbeMap, ProbeNamed, ProbeRowMap, ProbeThing, ProbeThingValue,
+    ProbeValue, whole,
 };
 use crate::support::{count, expected, position};
 
@@ -44,7 +46,7 @@ fn raise_by_one<D, C>(access: &mut Access<'_, '_, D, C>)
 where
     D: sim::state::Reads<ProbeValue> + sim::state::Changes<ProbeValue>,
 {
-    if let Some(value) = access.change::<ProbeValue>(Owner::Match) {
+    if let Some(mut value) = access.change::<ProbeValue>(Owner::Match) {
         *value = *value + Whole::ONE;
     }
 }
@@ -71,17 +73,23 @@ impl StepRule<()> for OrderProbe {
     fn evaluate(access: &mut Access<'_, '_, OrderDeclaration, ()>) {
         let numbers = [5, 2, 9, -4].map(whole);
         let rows = [[2, 9], [10, 1], [2, 3], [-1, 5]].map(|row| row.map(whole));
-        let list = access.change::<ProbeList>(Owner::Match).unwrap();
-        for number in numbers {
-            list.push(vec![number]);
+        {
+            let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
+            for number in numbers {
+                list.push(vec![number]);
+            }
         }
-        let map = access.change::<ProbeMap>(Owner::Match).unwrap();
-        for number in numbers {
-            map.insert(number, Whole::ZERO);
+        {
+            let mut map = access.change::<ProbeMap>(Owner::Match).unwrap();
+            for number in numbers {
+                map.insert(number, Whole::ZERO);
+            }
         }
-        let row_map = access.change::<ProbeRowMap>(Owner::Match).unwrap();
-        for row in rows {
-            row_map.insert(row, Whole::ZERO);
+        {
+            let mut row_map = access.change::<ProbeRowMap>(Owner::Match).unwrap();
+            for row in rows {
+                row_map.insert(row, Whole::ZERO);
+            }
         }
 
         let list = access.get::<ProbeList>(Owner::Match).unwrap();
@@ -102,7 +110,7 @@ impl StepRule<()> for OrderProbe {
     }
 }
 
-const ORDER_RULE: Rule<World, ()> = step_rule::<OrderProbe, ()>();
+const ORDER_RULE: Rule<WorldInTick, ()> = step_rule::<OrderProbe, ()>();
 
 /// The text of a number in the name of an expected number: "minus_4" for −4.
 fn number_name(number: i64) -> String {
@@ -171,13 +179,13 @@ impl StepRule<()> for CellProbe {
 
     fn evaluate(access: &mut Access<'_, '_, CellDeclaration, ()>) {
         for cell in access.cells() {
-            let list = access.change::<ProbeList>(Owner::Match).unwrap();
+            let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
             list.push(vec![cell.column, cell.row]);
         }
     }
 }
 
-const CELL_RULE: Rule<World, ()> = step_rule::<CellProbe, ()>();
+const CELL_RULE: Rule<WorldInTick, ()> = step_rule::<CellProbe, ()>();
 
 // Rule: F-STATE.009
 // Case 8 of F2-state-snapshots.md.
@@ -241,7 +249,7 @@ impl StepRule<()> for NamedThingsProbe {
             .collect();
         let mut walk = access.walk_named_things::<ProbeThingValue>(named);
         while let Some(identifier) = walk.next(access) {
-            let list = access.change::<ProbeList>(Owner::Match).unwrap();
+            let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
             list.push(vec![identifier]);
         }
     }
@@ -270,18 +278,18 @@ impl StepRule<()> for NamedPlayersProbe {
             .copied()
             .collect();
         for player in access.named_players(named) {
-            let list = access.change::<ProbeList>(Owner::Match).unwrap();
+            let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
             list.push(vec![player]);
         }
     }
 }
 
-const NAMED_THINGS_RULE: Rule<World, ()> = step_rule::<NamedThingsProbe, ()>();
-const NAMED_PLAYERS_RULE: Rule<World, ()> = step_rule::<NamedPlayersProbe, ()>();
+const NAMED_THINGS_RULE: Rule<WorldInTick, ()> = step_rule::<NamedThingsProbe, ()>();
+const NAMED_PLAYERS_RULE: Rule<WorldInTick, ()> = step_rule::<NamedPlayersProbe, ()>();
 
 /// The start of case 12: a match of 3 players, three probe things with the identifiers 1, 2 and
 /// 3, and `probe.named` with the numbers `named`, in this order.
-fn named_start(named: [i64; 3], rule: Rule<World, ()>) -> Match {
+fn named_start(named: [i64; 3], rule: Rule<WorldInTick, ()>) -> Match {
     let mut game = Match::new(
         3,
         &[
@@ -292,7 +300,7 @@ fn named_start(named: [i64; 3], rule: Rule<World, ()>) -> Match {
         vec![rule],
     );
     for _ in 0..3 {
-        game.world.create_in_setup::<ProbeThingValue>(Whole::ZERO);
+        game.world.create_in_setup::<ProbeThing>((Whole::ZERO,));
     }
     assert_eq!(game.things(), [1, 2, 3].map(whole).to_vec());
     let mut list = List::new();
@@ -332,7 +340,7 @@ fn a_rule_acts_on_things_and_players_in_ascending_order() {
 
 sim::declaration! {
     struct ThingWalkDeclaration {
-        reads: [ProbeThingValue, ProbeValue, NextIdentifier],
+        reads: [SimTick, ProbeThingValue, ProbeValue, NextIdentifier],
         changes: [ProbeThingValue, ProbeValue, NextIdentifier],
     }
 }
@@ -351,16 +359,16 @@ impl StepRule<()> for ThingWalkProbe {
         let tick = access.tick_number().get();
         if tick == 1 {
             for _ in 0..3 {
-                access.create::<ProbeThingValue>(Whole::ZERO);
+                access.create::<ProbeThing>((Whole::ZERO,));
             }
         } else if tick == 2 {
             let mut walk = access.walk_things::<ProbeThingValue>();
             while let Some(identifier) = walk.next(access) {
                 reach(THING_WALK, vec![identifier]);
                 raise_by_one(access);
-                access.create::<ProbeThingValue>(Whole::ZERO);
+                access.create::<ProbeThing>((Whole::ZERO,));
                 if identifier == whole(1) {
-                    access.remove::<ProbeThingValue>(whole(2));
+                    access.remove::<ProbeThing>(whole(2));
                 }
             }
         }
@@ -369,7 +377,7 @@ impl StepRule<()> for ThingWalkProbe {
 
 sim::declaration! {
     struct ListWalkDeclaration {
-        reads: [ProbeList, ProbeValue],
+        reads: [SimTick, ProbeList, ProbeValue],
         changes: [ProbeList, ProbeValue],
     }
 }
@@ -385,7 +393,7 @@ impl StepRule<()> for ListWalkProbe {
     fn evaluate(access: &mut Access<'_, '_, ListWalkDeclaration, ()>) {
         let tick = access.tick_number().get();
         if tick == 1 {
-            let list = access.change::<ProbeList>(Owner::Match).unwrap();
+            let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
             for number in [5, 2, 9, -4] {
                 list.push(vec![whole(number)]);
             }
@@ -393,7 +401,7 @@ impl StepRule<()> for ListWalkProbe {
             let mut walk = access.get::<ProbeList>(Owner::Match).unwrap().walk();
             while let Some(entry) = walk.next(access.get::<ProbeList>(Owner::Match).unwrap()) {
                 raise_by_one(access);
-                let list = access.change::<ProbeList>(Owner::Match).unwrap();
+                let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
                 list.push(vec![entry[0] + whole(100)]);
                 if entry == vec![whole(5)] {
                     list.remove_first(&vec![whole(2)]);
@@ -405,7 +413,7 @@ impl StepRule<()> for ListWalkProbe {
 
 sim::declaration! {
     struct MapWalkDeclaration {
-        reads: [ProbeMap, ProbeValue],
+        reads: [SimTick, ProbeMap, ProbeValue],
         changes: [ProbeMap, ProbeValue],
     }
 }
@@ -421,7 +429,7 @@ impl StepRule<()> for MapWalkProbe {
     fn evaluate(access: &mut Access<'_, '_, MapWalkDeclaration, ()>) {
         let tick = access.tick_number().get();
         if tick == 1 {
-            let map = access.change::<ProbeMap>(Owner::Match).unwrap();
+            let mut map = access.change::<ProbeMap>(Owner::Match).unwrap();
             for key in [5, 2, 9] {
                 map.insert(whole(key), Whole::ZERO);
             }
@@ -429,8 +437,7 @@ impl StepRule<()> for MapWalkProbe {
             let mut walk = access.get::<ProbeMap>(Owner::Match).unwrap().walk();
             while let Some((key, _)) = walk.next(access.get::<ProbeMap>(Owner::Match).unwrap()) {
                 raise_by_one(access);
-                let map: &mut OrderedMap<Whole, Whole> =
-                    access.change::<ProbeMap>(Owner::Match).unwrap();
+                let mut map = access.change::<ProbeMap>(Owner::Match).unwrap();
                 map.insert(key + whole(100), Whole::ZERO);
                 if key == whole(2) {
                     map.remove(&whole(5));
@@ -440,9 +447,9 @@ impl StepRule<()> for MapWalkProbe {
     }
 }
 
-const THING_WALK_RULE: Rule<World, ()> = step_rule::<ThingWalkProbe, ()>();
-const LIST_WALK_RULE: Rule<World, ()> = step_rule::<ListWalkProbe, ()>();
-const MAP_WALK_RULE: Rule<World, ()> = step_rule::<MapWalkProbe, ()>();
+const THING_WALK_RULE: Rule<WorldInTick, ()> = step_rule::<ThingWalkProbe, ()>();
+const LIST_WALK_RULE: Rule<WorldInTick, ()> = step_rule::<ListWalkProbe, ()>();
+const MAP_WALK_RULE: Rule<WorldInTick, ()> = step_rule::<MapWalkProbe, ()>();
 
 // Rule: F-STATE.016, F-STATE.011, F-STATE.007
 // Case 47 of F2-state-snapshots.md.
@@ -487,4 +494,217 @@ fn a_walk_reaches_what_existed_when_it_started() {
     assert_eq!(game.probe_value(), expected(47, "map_entries_reached"));
     let map = game.world.get::<ProbeMap>(Owner::Match).unwrap();
     assert_eq!(count(map.len()), expected(47, "map_entries"));
+}
+
+const MAP_AGAIN_WALK: &str = "map_again";
+
+sim::declaration! {
+    struct MapAgainDeclaration {
+        reads: [ProbeMap],
+        changes: [ProbeMap],
+    }
+}
+
+/// A probe that fills `probe.map` with the keys 1, 2 and 3 and walks it; when the walk reaches
+/// the key 1, it removes the key 3 and adds the key 3 again with the entry 9.
+struct MapAgainProbe;
+
+impl StepRule<()> for MapAgainProbe {
+    const IDENTIFIER: &'static str = "PROBE-WALK.004";
+    const STEP: Step = Step::Work;
+    type Declaration = MapAgainDeclaration;
+
+    fn evaluate(access: &mut Access<'_, '_, MapAgainDeclaration, ()>) {
+        {
+            let mut map = access.change::<ProbeMap>(Owner::Match).unwrap();
+            for key in [1, 2, 3] {
+                map.insert(whole(key), Whole::ZERO);
+            }
+        }
+        let mut walk = access.get::<ProbeMap>(Owner::Match).unwrap().walk();
+        while let Some((key, entry)) = walk.next(access.get::<ProbeMap>(Owner::Match).unwrap()) {
+            reach(MAP_AGAIN_WALK, vec![key, entry]);
+            if key == whole(1) {
+                let mut map = access.change::<ProbeMap>(Owner::Match).unwrap();
+                map.remove(&whole(3));
+                map.insert(whole(3), whole(9));
+            }
+        }
+    }
+}
+
+const MAP_AGAIN_RULE: Rule<WorldInTick, ()> = step_rule::<MapAgainProbe, ()>();
+
+// Rule: F-STATE.016, F-STATE.007
+// Difference 3 (a) of docs/tasks/PP1-09-review.md: the entry of the key 3 that the map held when
+// the walk started is removed before the walk reaches it, and the entry of the key 3 that is
+// added during the walk is not reached.
+#[test]
+fn a_map_walk_leaves_out_a_key_that_was_removed_and_added_again() {
+    let mut game = Match::new(
+        PLAYERS,
+        &[RegistryEntry::of::<ProbeMap>()],
+        vec![MAP_AGAIN_RULE],
+    );
+    game.compute(1);
+    assert_eq!(
+        reached(MAP_AGAIN_WALK),
+        vec![vec![whole(1), Whole::ZERO], vec![whole(2), Whole::ZERO]]
+    );
+    let map = game.world.get::<ProbeMap>(Owner::Match).unwrap();
+    assert_eq!(map.get(&whole(3)), Some(&whole(9)));
+}
+
+const LIST_SET_WALK: &str = "list_set";
+const LIST_CHANGE_WALK: &str = "list_change";
+
+sim::declaration! {
+    struct ListReplacedDeclaration {
+        reads: [ProbeList],
+        changes: [ProbeList],
+    }
+}
+
+/// Fills `probe.list` with 10, 20 and 30 and walks it, recording what the walk reaches under the
+/// name `walk`; when the walk reaches 10, it puts a new list with 40 and 50 in place of the list,
+/// through [`Access::set`] if `through_set` is true, and through the value that
+/// [`Access::change`] hands out otherwise.
+fn walk_replaced_list(
+    access: &mut Access<'_, '_, ListReplacedDeclaration, ()>,
+    walk_name: &'static str,
+    through_set: bool,
+) {
+    {
+        let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
+        for number in [10, 20, 30] {
+            list.push(vec![whole(number)]);
+        }
+    }
+    let mut walk = access.get::<ProbeList>(Owner::Match).unwrap().walk();
+    while let Some(entry) = walk.next(access.get::<ProbeList>(Owner::Match).unwrap()) {
+        reach(walk_name, entry.clone());
+        if entry == vec![whole(10)] {
+            let mut replacement = List::new();
+            for number in [40, 50] {
+                replacement.push(vec![whole(number)]);
+            }
+            if through_set {
+                assert!(access.set::<ProbeList>(Owner::Match, replacement));
+            } else {
+                let mut list = access.change::<ProbeList>(Owner::Match).unwrap();
+                *list = replacement;
+            }
+        }
+    }
+}
+
+/// A probe that replaces the list during its walk through [`Access::set`].
+struct ListSetProbe;
+
+impl StepRule<()> for ListSetProbe {
+    const IDENTIFIER: &'static str = "PROBE-WALK.005";
+    const STEP: Step = Step::Work;
+    type Declaration = ListReplacedDeclaration;
+
+    fn evaluate(access: &mut Access<'_, '_, ListReplacedDeclaration, ()>) {
+        walk_replaced_list(access, LIST_SET_WALK, true);
+    }
+}
+
+/// A probe that replaces the list during its walk through the value that [`Access::change`]
+/// hands out.
+struct ListChangeProbe;
+
+impl StepRule<()> for ListChangeProbe {
+    const IDENTIFIER: &'static str = "PROBE-WALK.006";
+    const STEP: Step = Step::Work;
+    type Declaration = ListReplacedDeclaration;
+
+    fn evaluate(access: &mut Access<'_, '_, ListReplacedDeclaration, ()>) {
+        walk_replaced_list(access, LIST_CHANGE_WALK, false);
+    }
+}
+
+const LIST_SET_RULE: Rule<WorldInTick, ()> = step_rule::<ListSetProbe, ()>();
+const LIST_CHANGE_RULE: Rule<WorldInTick, ()> = step_rule::<ListChangeProbe, ()>();
+
+// Rule: F-STATE.016, F-STATE.007
+// Difference 3 (b) of docs/tasks/PP1-09-review.md: the entries 20 and 30 that the list held when
+// the walk started are removed with the list that the new list replaces, and the entries 40 and
+// 50 of the new list are added during the walk; the walk reaches 10 alone.
+#[test]
+fn a_list_walk_reaches_no_entry_of_a_list_that_replaces_the_list() {
+    for (walk_name, rule) in [
+        (LIST_SET_WALK, LIST_SET_RULE),
+        (LIST_CHANGE_WALK, LIST_CHANGE_RULE),
+    ] {
+        let mut game = Match::new(PLAYERS, &[RegistryEntry::of::<ProbeList>()], vec![rule]);
+        game.compute(1);
+        assert_eq!(reached(walk_name), vec![vec![whole(10)]], "{walk_name}");
+        assert_eq!(
+            game.list(),
+            vec![vec![whole(40)], vec![whole(50)]],
+            "{walk_name}"
+        );
+    }
+}
+
+const NAMED_CREATE_WALK: &str = "named_create";
+
+sim::declaration! {
+    struct NamedCreateDeclaration {
+        reads: [ProbeNamed, ProbeThingValue, NextIdentifier],
+        changes: [ProbeThingValue, NextIdentifier],
+    }
+}
+
+/// A probe that walks the things that `probe.named` names and creates one probe thing for each
+/// thing that the walk reaches.
+struct NamedCreateProbe;
+
+impl StepRule<()> for NamedCreateProbe {
+    const IDENTIFIER: &'static str = "PROBE-WALK.007";
+    const STEP: Step = Step::Work;
+    type Declaration = NamedCreateDeclaration;
+
+    fn evaluate(access: &mut Access<'_, '_, NamedCreateDeclaration, ()>) {
+        let named: Vec<Whole> = access
+            .get::<ProbeNamed>(Owner::Match)
+            .unwrap()
+            .iter()
+            .copied()
+            .collect();
+        let mut walk = access.walk_named_things::<ProbeThingValue>(named);
+        while let Some(identifier) = walk.next(access) {
+            reach(NAMED_CREATE_WALK, vec![identifier]);
+            access.create::<ProbeThing>((Whole::ZERO,));
+        }
+    }
+}
+
+const NAMED_CREATE_RULE: Rule<WorldInTick, ()> = step_rule::<NamedCreateProbe, ()>();
+
+// Rule: F-STATE.016, F-STATE.011, F-STATE.010
+// Difference 3 (c) of docs/tasks/PP1-09-review.md: the things 1 and 2 exist and `probe.named`
+// names 1 and 3; the thing created when the walk reaches the thing 1 receives the identifier 3,
+// is added during the walk, and is not reached.
+#[test]
+fn a_walk_of_named_things_reaches_no_thing_created_during_the_walk() {
+    let mut game = Match::new(
+        PLAYERS,
+        &[RegistryEntry::of::<ProbeNamed>()],
+        vec![NAMED_CREATE_RULE],
+    );
+    for _ in 0..2 {
+        game.world.create_in_setup::<ProbeThing>((Whole::ZERO,));
+    }
+    assert_eq!(game.things(), [1, 2].map(whole).to_vec());
+    let mut named = List::new();
+    for identifier in [1, 3] {
+        named.push(whole(identifier));
+    }
+    assert!(game.world.set_in_setup::<ProbeNamed>(Owner::Match, named));
+    game.compute(1);
+    assert_eq!(reached(NAMED_CREATE_WALK), vec![vec![whole(1)]]);
+    assert_eq!(game.things(), [1, 2, 3].map(whole).to_vec());
 }
