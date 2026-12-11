@@ -109,7 +109,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water, with snapshots every 10 s kept for 10 minutes and rewinds of up to 600 s (`RT-03`) | waiting for the owner (memory 324.7 MiB of 4 GB pass; restore at most 168.4 ms pass; restore and replay of 199 ticks 1.2 s mean fail for 0.5 s, pass for 3 s; one replayed tick 5.93 ms of 50 ms; processor of runs 3 to 5 2.10 GHz, review runs 2.30 GHz; review round 1: 15 differences, round 2: 5, all corrected; questions PP2-03-Q1, PP2-03-Q2; owner's PC waiting for the owner) | this commit | 4 |
 | `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | in work (correction of review round 2, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-04-fix2, 2026-12-11T05:58Z) | this commit | 2 |
 | `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | in work (review round 2, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-05-review2, 2026-12-11T05:45Z) | this commit | 3 |
-| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | in work (review round 2, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-06-review2, 2026-12-11T05:50Z) | | |
+| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | waiting for correction (review round 2: 3 differences, docs/tasks/PP2-06-review.md) | | |
 | `PP2-07` | Art test: one soldier of each type, a 6-soldier unit, a worker, a tower, a wall with a gate, terrain, by the cheapest method (`RP-01`) | in work (correction of review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-07-fix1, 2026-12-11T00:32Z) | this commit | 1 |
 | `PP2-08` | Summary: each measured value beside its threshold; the list of decisions the owner must make | open | | |
 | `PP2-09` | Delete `prototypes/`. Record the decisions in `params.toml` and `docs/decisions/` | open | | |
@@ -129,7 +129,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-02d` | correct `U1-units.md` | waiting for the owner (14 of 14 differences corrected, 0 not a defect; status reviewed; check O) | this commit | 1 |
 | `PP3-02e` | closing review of `U1-units.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03a` | write `W2-water.md` | done (status "draft", 14 rules, 24 test cases, 4 questions `Q-W2-001` to `Q-W2-004` written for the recommended option; `spec/W2-water.md` version 1 with 34 coverage rows for §7.1 and §7.7, 2 state values, 139 expected numbers, all computed by `spec/calc/W2.py`, 9 choices of the specification; 10 new glossary entries; no new parameter; `tools/spec-index` accepts the directory `spec`; 3 lines under "Defects outside tasks"; check R follows as `PP3-03b`) | this commit | 1 |
-| `PP3-03b` | review `W2-water.md` against the GDD | open | | |
+| `PP3-03b` | review `W2-water.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-03b, 2026-12-11T06:13Z) | | |
 | `PP3-03c` | read `W2-water.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03d` | correct `W2-water.md` | open | | |
 | `PP3-03e` | closing review of `W2-water.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
@@ -139,9 +139,9 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-04d` | correct `U2-movement.md` | open | | |
 | `PP3-04e` | closing review of `U2-movement.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-05a` | write `E1-resources.md` | done (status "draft", 21 rules, 24 test cases, 10 questions) | this commit | 1 |
-| `PP3-05b` | review `E1-resources.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-05b, 2026-12-11T05:55Z) | | |
+| `PP3-05b` | review `E1-resources.md` against the GDD | done, 12 differences (`docs/tasks/PP3-05b-review.md`: coverage 2, form 1, condition 8: 1, term 1, unhandled state 1, two programs 1, limit 1, weak test 4; the own script reproduces all 165 computed expected numbers; checklists of steps b and c in one report) | this commit | 1 |
 | `PP3-05c` | read `E1-resources.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-05d` | correct `E1-resources.md` | open | | |
+| `PP3-05d` | correct `E1-resources.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-05d, 2026-12-11T06:16Z) | | |
 | `PP3-05e` | closing review of `E1-resources.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-06a` | write `W3-channels.md` | open | | |
 | `PP3-06b` | review `W3-channels.md` against the GDD | open | | |
