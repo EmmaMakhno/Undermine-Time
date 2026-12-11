@@ -3,10 +3,12 @@
 # under the shared lock /home/user/measure.lock. Results go to prototypes/PP2-04/results/.
 #   sh prototypes/PP2-04/measure.sh            measurement without a window, then the benchmark under xvfb
 #   sh prototypes/PP2-04/measure.sh pictures   the six pictures of docs/measurements/PP2-04-*.png
+#   sh prototypes/PP2-04/measure.sh window     the measurement without a window only
+#   PP2_04_RESULTS=<folder> writes the results there instead of results/
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
-OUT="$HERE/results"
+OUT="${PP2_04_RESULTS:-$HERE/results}"   # another folder for runs on another machine
 mkdir -p "$OUT"
 STAMP=$(date -u +%Y%m%d-%H%M%S)
 export PATH="$HOME/.local/bin:$PATH"
@@ -25,6 +27,7 @@ fi
 
 flock /home/user/measure.lock godot --headless --path "$HERE" -- --measure \
     --out="$OUT/measure-$STAMP.txt" > "$OUT/measure-$STAMP-log.txt" 2>&1
+[ "${1:-}" = "window" ] && { echo "measure.sh: results in $OUT (stamp $STAMP)"; exit 0; }
 
 flock /home/user/measure.lock timeout 600 \
     xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \

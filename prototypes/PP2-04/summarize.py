@@ -27,6 +27,8 @@ MEASURE = [
     ("one dug cube, mean ms", r"Rebuild of all chunks one dug cube changes: \d+, mean ([\d.]+) ms"),
     ("one dug cube, 95th percentile ms", r"Rebuild of all chunks one dug cube changes: .*95th percentile ([\d.]+) ms"),
     ("one dug cube, longest ms", r"Rebuild of all chunks one dug cube changes: .*longest ([\d.]+) ms"),
+    ("sight search, one thread, mean ms", r"Sight search, one thread[^:]*: \d+, mean ([\d.]+) ms"),
+    ("sight search, one thread, longest ms", r"Sight search, one thread[^:]*: .*longest ([\d.]+) ms"),
     ("memory without a window, MiB", r"Resident memory of the process: ([\d.]+) MiB"),
 ]
 BENCH = [

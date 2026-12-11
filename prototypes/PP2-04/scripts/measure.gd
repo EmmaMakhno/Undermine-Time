@@ -32,6 +32,17 @@ static func run(main: Node, args: PackedStringArray) -> void:
 	lines.append("Generation (materials on worker threads): %.0f ms" % gen_ms)
 	lines.append("Scripted excavation before the first frame, %d cubes, and sight: %.0f ms" % [world.dug_count, pre_ms])
 
+	# Sight search (§10.6) for the player's excavators after the scripted excavation, repeated
+	# on this thread; in the program it runs on a worker thread (review round 2, difference 1).
+	var sight_per := PackedInt64Array()
+	var in_sight := 0
+	var r0 := int(Cfg.rule("sight.worker.radius"))
+	for k in int(Cfg.p("measure", "sight_repeats")):
+		var t1 := Time.get_ticks_usec()
+		in_sight = world.compute_sight(world.masks, exc.player_observers(), r0).size()
+		sight_per.append(Time.get_ticks_usec() - t1)
+	lines.append("Sight search, one thread, %d cubes in sight: %s" % [in_sight, Bench._usec_stats(sight_per)])
+
 	# Every chunk, one after another on this thread.
 	var per := PackedInt64Array()
 	var tris := 0
