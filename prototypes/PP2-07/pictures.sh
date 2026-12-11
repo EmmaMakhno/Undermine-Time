@@ -9,6 +9,7 @@ OUT="$ROOT/docs/measurements"
 "$HERE/prepare.sh"
 # name | stop | animation time (s) | movement ("" = each figure's own)
 LIST="lineup|line-up|0.3|
+sizes|sizes|0.3|
 unit6|six|1.1|
 worker|worker|0.62|
 wall|wall|1.1|

@@ -257,8 +257,8 @@ func _build_headgear(neck_h: float, head_r: float) -> void:
 	elif kind == Kind.SOLDIER and m > 0:
 		# Melee: a rounded helmet
 		var helm := Mats.mesh_instance(Mats.sphere(head_r * 1.08, 6, 14), Mats.cel(Params.lc("colours", "metal")), neck,
-				Vector3(0, neck_h + head_r * 1.15, -head_r * 0.05))
-		helm.scale = Vector3(1, 0.75, 1)
+				Vector3(0, neck_h + head_r * 1.55, -head_r * 0.12))
+		helm.scale = Vector3(1, 0.5, 1)
 	elif kind == Kind.SOLDIER and r > 0:
 		# Ranged: a hood
 		var hood := Mats.mesh_instance(Mats.sphere(head_r * 1.1, 6, 14), Mats.cel(Params.lc("colours", "hood")), neck,
@@ -627,8 +627,8 @@ func _whip_rest(t: float) -> void:
 		mi.position = Vector3(0, -seg_len * 0.5, 0)
 		if i > 0:
 			pv.position = Vector3(0, -seg_len, 0)
-		# the lower part of the whip coils, swaying a little
-		var curl := Params.lf("anim", "whip_curl") * _smooth(float(i) / float(segs) * 1.6 - 0.3)
+		# the whip hangs coiled in a loop at the hand, swaying a little
+		var curl := 0.0 if i == 0 else Params.lf("anim", "whip_curl")
 		pv.rotation.x = curl + sin(t * 2.0 + float(i)) * 0.03
 
 
@@ -778,7 +778,7 @@ func _climb(t: float) -> void:
 
 
 func _swim(t: float) -> void:
-	# §7.6: units in deep water swim; the body lies along the surface
+	# §7.3, §7.6: a unit in a cell full of water floats; the body lies along the surface
 	var p := t / Params.lf("anim", "swim_period") * TAU
 	body.rotation.x = Params.lf("anim", "swim_pitch")
 	body.position.y = Params.lf("anim", "swim_depth")

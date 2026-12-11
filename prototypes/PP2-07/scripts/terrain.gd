@@ -97,7 +97,7 @@ func build_mesh() -> void:
 		for i in w:
 			var lvl := levels[j * w + i]
 			var l := Params.ground_lightness(lvl)
-			var c := Color(l, l, l).srgb_to_linear()
+			var c := Color(l, l, l)   # sRGB; the renderer converts vertex colours to linear
 			var mat := float(mats[j * w + i])
 			var corners := [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]
 			var verts := []

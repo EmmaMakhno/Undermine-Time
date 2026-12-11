@@ -19,7 +19,7 @@ const STOPS := [
 	["terrain", "Terrain: grey by level, materials by pattern, clear water with flow"],
 	["close-up", "Close-up: Melee-magic-ranged and Magic, torso symbols and sleeves"],
 	["mutant", "A mutant beside a 6-soldier unit"],
-	["movements", "Movements: walk, fight, die, duck, climb, swim, dig, build, carry"],
+	["movements", "Movements: walk, fight, die, duck, climb; workers dig, carry, build (swim: see the pond)"],
 ]
 
 var t := 0.0
@@ -92,9 +92,12 @@ func _environment() -> void:
 	sky.sky_material = psm
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	# a fixed white ambient light and no tone mapping, so that a lit surface shows its own
+	# lightness (§18.4: the ground's lightness states its elevation)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color.WHITE
 	e.ambient_light_energy = Params.lf("light", "ambient")
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.environment = e
 	add_child(env)
 	var sun := DirectionalLight3D.new()
@@ -116,7 +119,8 @@ func _terrain() -> void:
 			for dx in 3:
 				var lvl := -1 if k == Terrain.Mat.EXCAVATED else 0
 				terrain.set_cell(xa + dx, 11 + dz, lvl, k)
-		_label(Terrain.MAT_NAMES[k], Vector3(xa + 1.5, 0.25, 14.9))
+		var ml := _label(Terrain.MAT_NAMES[k], Vector3(xa + 1.5, 0.25, 14.9))
+		ml.pixel_size *= Params.lf("ui", "material_label_scale")
 	# pond: a bowl down to level -3, with mud along its near shore
 	for z in range(17, 31):
 		for x in range(-30, -6):
@@ -230,16 +234,16 @@ func _lineup() -> void:
 	for k in back.size():
 		var u2: Array = back[k]
 		var x2 := (float(k) - float(back.size() - 1) * 0.5) * step
-		_fig(Figure.new().setup_soldier(u2[0], u2[1], u2[2], _player_colour(0)), Vector3(x2, 0, -1.5), 0.0, "idle")
-		_label(_unit_name(u2[0], u2[1], u2[2]), Vector3(x2, 0.08, -0.4))
+		_fig(Figure.new().setup_soldier(u2[0], u2[1], u2[2], _player_colour(0)), Vector3(x2, 0, -3.0), 0.0, "idle")
+		_label(_unit_name(u2[0], u2[1], u2[2]), Vector3(x2, 0.08, -1.9))
 
 
 func _sizes() -> void:
 	var step := Params.lf("layout", "sizes_step")
 	for n in range(1, 7):
-		var x := (float(n) - 3.5) * step
-		_fig(Figure.new().setup_soldier(n, 0, 0, _player_colour(0)), Vector3(x, 0, -5.5), 0.0, "idle")
-		_label("%d Melee, h = %.2f levels" % [n, Params.figure_height(n)], Vector3(x, 0.08, -4.4))
+		var x := 13.0 + float(n - 1) * step
+		_fig(Figure.new().setup_soldier(n, 0, 0, _player_colour(0)), Vector3(x, 0, -9.0), 0.0, "idle")
+		_label("%d Melee, h = %.2f levels" % [n, Params.figure_height(n)], Vector3(x, 0.08, -7.9))
 
 
 func _wall_scene() -> void:
@@ -315,36 +319,41 @@ func _fight_scene() -> void:
 func _workers() -> void:
 	var c := _player_colour(0)
 	var lh := Params.level_height()
-	_fig(Figure.new().setup_worker(c), Vector3(24.5, 0, 0.35), 0.0, "dig")
-	var digger2 := _fig(Figure.new().setup_worker(c), Vector3(26.0, 0, 0.35), 0.0, "dig")
+	# two diggers at the edge of the pit, facing it
+	_fig(Figure.new().setup_worker(c), Vector3(24.3, 0, 4.7), PI, "dig")
+	var digger2 := _fig(Figure.new().setup_worker(c), Vector3(25.9, 0, 4.7), PI, "dig")
 	digger2.phase += Params.lf("anim", "dig_period") * 0.5
-	var carrier := _fig(Figure.new().setup_worker(c), Vector3(28, 0, 4.5), 0.0, "carry")
-	patrols.append({"fig": carrier, "gate": null, "n": 1, "s": 0.0, "dir": 1.0, "a": Vector3(27.5, 0, 4.0), "b": Vector3(30.5, 0, 6.5)})
-	_fig(Figure.new().setup_worker(c), Vector3(22, 0, 6), PI * 0.25, "build")
+	var carrier := _fig(Figure.new().setup_worker(c), Vector3(27.4, 0, 5.4), 0.0, "carry")
+	patrols.append({"fig": carrier, "gate": null, "n": 1, "s": 0.0, "dir": 1.0, "a": Vector3(27.4, 0, 5.4), "b": Vector3(29.8, 0, 7.2)})
+	_fig(Figure.new().setup_worker(c), Vector3(22.2, 0, 6.6), PI * 0.35, "build")
 	# a soldier for comparison: workers are visibly distinct from soldiers (§18.2)
-	_fig(Figure.new().setup_soldier(1, 0, 0, c), Vector3(21.2, 0, 2.5), 0.0, "idle")
-	_label("Workers (no symbol) beside a Melee soldier", Vector3(25, 0.08, 8.6))
+	_fig(Figure.new().setup_soldier(1, 0, 0, c), Vector3(21.0, 0, 4.4), 0.3, "idle")
+	_label("Workers (no symbol) beside a Melee soldier", Vector3(25, 0.08, 8.9))
 
 
 func _mutant() -> void:
-	_fig(Figure.new().setup_mutant(7), Vector3(36, 0, -6), -0.3, "idle")
-	_fig(Figure.new().setup_soldier(6, 0, 0, _player_colour(1)), Vector3(32, 0, -6), 0.3, "idle")
-	_label("Mutant, 6 levels", Vector3(36, 0.08, -3.5))
-	_label("6 Melee, 3 levels", Vector3(32, 0.08, -4.5))
+	_fig(Figure.new().setup_mutant(7), Vector3(40, 0, -6), -0.3, "idle")
+	_fig(Figure.new().setup_soldier(6, 0, 0, _player_colour(1)), Vector3(36, 0, -6), 0.3, "idle")
+	_label("Mutant, 6 levels", Vector3(40, 0.08, -3.5))
+	_label("6 Melee, 3 levels", Vector3(36, 0.08, -4.5))
 
 
 func _movements() -> void:
 	# one Melee-magic-ranged figure per movement, in a row at the right
-	var moves := ["walk", "fight", "die", "duck", "climb", "swim"]
+	# (swimming is shown by the swimmer in the pond)
+	var moves := ["walk", "fight", "die", "duck", "climb"]
+	var phases: Array = Params.look("layout", "moves_phases")
 	for i in moves.size():
 		var x := 13.0 + float(i) * Params.lf("layout", "moves_step")
-		var f := _fig(Figure.new().setup_soldier(1, 1, 1, _player_colour(2)), Vector3(x, 0, -3.0), 0.0, moves[i])
-		_label(moves[i], Vector3(x, 0.08, -1.6))
+		var f := _fig(Figure.new().setup_soldier(1, 1, 1, _player_colour(2)), Vector3(x, 0, -16.0), 0.0, moves[i])
+		f.phase = phases[i]
+		_label(moves[i], Vector3(x, 0.08, -14.6))
 	var wmoves := ["dig", "carry", "build"]
 	for i in wmoves.size():
-		var x2 := 13.0 + float(i + 6) * Params.lf("layout", "moves_step")
-		_fig(Figure.new().setup_worker(_player_colour(2)), Vector3(x2, 0, -3.0), 0.0, wmoves[i])
-		_label("worker: " + wmoves[i], Vector3(x2, 0.08, -1.6))
+		var x2 := 13.0 + float(i + moves.size()) * Params.lf("layout", "moves_step")
+		var w := _fig(Figure.new().setup_worker(_player_colour(2)), Vector3(x2, 0, -16.0), 0.0, wmoves[i])
+		w.phase = phases[i + moves.size()]
+		_label("worker: " + wmoves[i], Vector3(x2, 0.08, -14.6))
 
 
 # ---------------------------------------------------------------- camera, keys, text
