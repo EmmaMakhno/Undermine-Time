@@ -338,7 +338,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP4-03a` | write `V2-terrain-water-drawing.md` | done (status "draft", 26 rules, 34 test cases, 7 questions) | this commit | 1 |
 | `PP4-03b` | review `V2-terrain-water-drawing.md` against the GDD | done, 30 differences | this commit | 1 |
 | `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP4-03d` | correct `V2-terrain-water-drawing.md` | open | | |
+| `PP4-03d` | correct `V2-terrain-water-drawing.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-03d, 2026-12-11T06:30Z) | | |
 | `PP4-03e` | closing review of `V2-terrain-water-drawing.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-04a` | write `V3-units-buildings-look.md` | open | | |
 | `PP4-04b` | review `V3-units-buildings-look.md` against the GDD | open | | |
