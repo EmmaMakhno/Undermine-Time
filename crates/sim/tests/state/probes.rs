@@ -6,7 +6,7 @@ use sim::num::Whole;
 use sim::state::values::{ArrivalCount, CommandStored, NextIdentifier, RandomStateValue, SimTick};
 use sim::state::{
     Event, Holder, List, OrderedMap, Owner, OwnerKind, Part, ROWS, RegistryEntry, Row, StateValue,
-    World, check, registry,
+    ThingKind, World, WorldInTick, check, registry,
 };
 use sim::tick::{RandomState, Rule, Schedule, TickLoop, TickParameters};
 
@@ -49,6 +49,13 @@ impl StateValue for ProbeThingValue {
     const PART: Part = Part::Reversible;
     const OWNER: OwnerKind = OwnerKind::Thing;
     type Data = Whole;
+}
+
+/// A probe thing: a thing with the one state value `probe.thing_value`.
+pub struct ProbeThing;
+
+impl ThingKind for ProbeThing {
+    type Values = (ProbeThingValue,);
 }
 
 /// `probe.list`: a list whose entries are whole numbers or rows of whole numbers; an entry that
@@ -162,12 +169,12 @@ pub fn case_registry(more: &[RegistryEntry]) -> Vec<RegistryEntry> {
 pub struct Match {
     pub world: World,
     pub tick_loop: TickLoop<()>,
-    pub schedule: Schedule<World, ()>,
+    pub schedule: Schedule<WorldInTick, ()>,
 }
 
 impl Match {
     /// A match of `players` players with the registry of the case and the rules `rules`.
-    pub fn new(players: i64, more: &[RegistryEntry], rules: Vec<Rule<World, ()>>) -> Match {
+    pub fn new(players: i64, more: &[RegistryEntry], rules: Vec<Rule<WorldInTick, ()>>) -> Match {
         let players = Whole::new(players);
         Match {
             world: World::for_match(&case_registry(more), players),

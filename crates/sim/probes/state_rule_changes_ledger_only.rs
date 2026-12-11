@@ -6,7 +6,7 @@
 
 use crate::num::Whole;
 use crate::probe_state_probe_values::{ProbeLedgerValue, ProbeValue};
-use crate::state::{Access, Owner, StepRule, World, step_rule};
+use crate::state::{Access, Owner, StepRule, WorldInTick, step_rule};
 use crate::tick::{Rule, Step};
 
 crate::declaration! {
@@ -30,11 +30,11 @@ impl StepRule<()> for LedgerOnlyProbe {
             .get::<ProbeValue>(Owner::Match)
             .copied()
             .unwrap_or(Whole::ZERO);
-        if let Some(ledger) = access.change::<ProbeLedgerValue>(Owner::Match) {
+        if let Some(mut ledger) = access.change::<ProbeLedgerValue>(Owner::Match) {
             *ledger = *ledger + value;
         }
     }
 }
 
 /// The rule of the probe.
-pub const RULE: Rule<World, ()> = step_rule::<LedgerOnlyProbe, ()>();
+pub const RULE: Rule<WorldInTick, ()> = step_rule::<LedgerOnlyProbe, ()>();

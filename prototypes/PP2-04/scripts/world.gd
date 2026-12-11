@@ -492,6 +492,18 @@ func excavate(x: int, z: int, c: int, seen := false) -> bool:
 const DIRS6: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1),
 	Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]
 
+## The 26 cubes around a cube: those that share a face, an edge or a corner with it.
+static func _dirs26() -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	for dy in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for dx in [-1, 0, 1]:
+				if dx != 0 or dy != 0 or dz != 0:
+					out.append(Vector3i(dx, dy, dz))
+	return out
+
+var _d26: Array[Vector3i] = _dirs26()
+
 
 ## Sight at once on this thread (start-up and pictures).
 func update_sight(observers: Array, r0: int) -> void:
@@ -501,14 +513,20 @@ func update_sight(observers: Array, r0: int) -> void:
 ## The cubes in sight, keys level index * nn + column. Reads only m (a copy of masks during
 ## play) and values fixed after generation, so it runs on a worker thread.
 ## observers: cubes (x, level index, z) of the player's units underground; r0: R0 of §10.6.
-## Candidates are the open cubes joined to the observer through open cubes within the
-## radius (a straight line through open space passes only such cubes); each candidate is
-## then tested with the straight line.
+## Candidates are the open cubes joined to the observer through open cubes, where each
+## step goes to one of the 26 cubes around a cube, within r0 plus the observer's level index
+## across the map (the largest radius any cube below can have). Each candidate is then tested
+## with the straight line and its own radius. This finds every cube that line_open shows:
+## the cubes a passing line runs through are open, each follows the one before as one of
+## its 26 neighbours, and none lies farther across the map than the end of the line
+## (review round 2, difference 1; checked against a test of every cube by
+## tools/sight_check.gd).
 func compute_sight(m: PackedInt32Array, observers: Array, r0: int) -> Dictionary:
 	var now := {}
 	for o: Vector3i in observers:
 		if not inside(o.x, o.z) or o.y < 0 or o.y >= levels:
 			continue
+		var rmax := r0 + o.y
 		var queue: Array[Vector3i] = [o]
 		var seen := {o: true}
 		var head := 0
@@ -516,20 +534,21 @@ func compute_sight(m: PackedInt32Array, observers: Array, r0: int) -> Dictionary
 		while head < queue.size():
 			var q: Vector3i = queue[head]
 			head += 1
-			for d: Vector3i in DIRS6:
+			for d: Vector3i in _d26:
 				var t := q + d
 				if seen.has(t) or not inside(t.x, t.z) or t.y < 0 or t.y >= levels:
 					continue
 				seen[t] = true
 				if _solid_in(m, t.x, t.z, t.y):
 					continue
-				var r := r0 + maxi(0, o.y - t.y)
 				var dx := t.x - o.x
 				var dz := t.z - o.z
-				if dx * dx + dz * dz > r * r:
+				var d2 := dx * dx + dz * dz
+				if d2 > rmax * rmax:
 					continue
 				queue.append(t)
-				if line_open(m, o, t):
+				var r := r0 + maxi(0, o.y - t.y)
+				if d2 <= r * r and line_open(m, o, t):
 					_see(m, t, now)
 	return now
 
@@ -573,7 +592,8 @@ func _solid_in(m: PackedInt32Array, x: int, z: int, c: int) -> bool:
 ## True if the straight line from the centre of cube a to the centre of cube b, in cube
 ## units (one level counts as one cube), passes through open cubes only. Where the line
 ## runs exactly through an edge or corner of cubes, it passes if one of the cubes it
-## touches there is open (PP2-04-Q3). Cubes are (x, level index, z).
+## touches there, other than the cube it leaves and the cube it enters, is open
+## (PP2-04-Q3): 2 cubes at an edge, 6 at a corner. Cubes are (x, level index, z).
 func line_open(m: PackedInt32Array, a: Vector3i, b: Vector3i) -> bool:
 	var ax := absi(b.x - a.x)
 	var ay := absi(b.y - a.y)
@@ -595,10 +615,20 @@ func line_open(m: PackedInt32Array, a: Vector3i, b: Vector3i) -> bool:
 		var mx := tx == tm
 		var my := ty == tm
 		var mz := tz == tm
-		if int(mx) + int(my) + int(mz) > 1:
-			var side_open := (mx and not _solid_in(m, p.x + sx, p.z, p.y)) \
-				or (my and not _solid_in(m, p.x, p.z, p.y + sy)) \
-				or (mz and not _solid_in(m, p.x, p.z + sz, p.y))
+		var crossing := int(mx) + int(my) + int(mz)
+		if crossing > 1:
+			# The cubes touched at the edge or corner: p moved along one crossing axis, or,
+			# at a corner, along two of the three.
+			var cx := sx if mx else 0
+			var cy := sy if my else 0
+			var cz := sz if mz else 0
+			var side_open := (mx and not _solid_in(m, p.x + cx, p.z, p.y)) \
+				or (my and not _solid_in(m, p.x, p.z, p.y + cy)) \
+				or (mz and not _solid_in(m, p.x, p.z + cz, p.y))
+			if not side_open and crossing == 3:
+				side_open = not _solid_in(m, p.x + cx, p.z, p.y + cy) \
+					or not _solid_in(m, p.x + cx, p.z + cz, p.y) \
+					or not _solid_in(m, p.x, p.z + cz, p.y + cy)
 			if not side_open:
 				return false
 		if mx:
