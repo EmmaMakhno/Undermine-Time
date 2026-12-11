@@ -126,7 +126,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-02a` | write `U1-units.md` | done (status "draft", 18 rules, 26 test cases, 0 questions) | this commit | 1 |
 | `PP3-02b` | review `U1-units.md` against the GDD | done, 14 differences | this commit | 1 |
 | `PP3-02c` | read `U1-units.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-02d` | correct `U1-units.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-02d, 2026-12-10 22:58 UTC) | | |
+| `PP3-02d` | correct `U1-units.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-02d, 2026-12-11 00:14 UTC) | | |
 | `PP3-02e` | closing review of `U1-units.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03a` | write `W2-water.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-03a, 2026-12-10 23:18 UTC) | | |
 | `PP3-03b` | review `W2-water.md` against the GDD | open | | |
