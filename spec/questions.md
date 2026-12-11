@@ -1501,20 +1501,19 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## A6-statistics-crash-reports.md
 
-`Q-A6-001` and `Q-A6-002` were recorded by task `PP4-02a`. The file `A6-statistics-crash-reports.md` is written for the recommended option of each. The GDD states nothing about statistics, an end screen or crash reports (`PLAN.md` Part 4, row of `PP4-02`); the defaults for tools and services stand in `docs/decisions/2026-12-10-statistics-crash-reports.md`.
+`Q-A6-001` and `Q-A6-002` were recorded by task `PP4-02a`, and `Q-A6-003` and `Q-A6-004` by task `PP4-02d` from the differences 2 and 10 of `docs/tasks/PP4-02b-review.md`; task `PP4-02d` also added to `Q-A6-001` the effect of a rewind on the numbers and the texts of the screen (differences 3 and 11). The file `A6-statistics-crash-reports.md` is written for the recommended option of each. The GDD states nothing about statistics, an end screen or crash reports (`PLAN.md` Part 4, row of `PP4-02`); the defaults for tools and services stand in `docs/decisions/2026-12-10-statistics-crash-reports.md`.
 
 ### Q-A6-001: What does the end screen show, and whose numbers?
 
 - Status: open
 - Asked: 2026-12-10, task PP4-02a
-- Rules: A-TELEM.004, A-TELEM.008, A-TELEM.009
-- Parameters: sim.tick.rate
-- GDD says: nothing. `PLAN.md` gap `GW-10` asks what a player sees when a match ends, and task `AL4-08` builds an end screen with match statistics. The game counts six numbers for each player: cubes excavated, structures collapsed by undermining, and the time that the player's workers waited to excavate, carried dug soil, stood idle while a job was open, and worked in all (task `PP5-44`, `PLAN.md` Part 6.1). After the last tick each player keeps the last picture of the match on screen (`Q-N1-004`, recommended option 1). Who won belongs to `S5-zone-victory.md`, and the rewinds of each player to `T1-crystals-rewind.md`; each of them adds its lines.
+- Rules: A-TELEM.004, A-TELEM.008, A-TELEM.009, A-TELEM.017
+- GDD says: nothing. `PLAN.md` gap `GW-10` asks what a player sees when a match ends, and task `AL4-08` builds an end screen with match statistics. The game counts six numbers for each player: the cubes of soil that the player's workers dug, the enemy structures that the player brought down by undermining (`Q-A6-003`), and the time that the player's workers waited for a free place at the dig face, carried dug soil, stood idle while a job was open, and worked in all (task `PP5-44`, `PLAN.md` Part 6.1). The numbers are part of the world that a rewind restores (§15.6), so they count only the play that no rewind undid: cubes dug before a rewind to an earlier moment are not counted, and the cubes dug again after it are. Counting all play would put the numbers into the ledger, which §19.5 lists, and so change the GDD. After the last tick each player keeps the last picture of the match on screen (`Q-N1-004`, recommended option 1). Who won belongs to `S5-zone-victory.md`, and the rewinds of each player to `T1-crystals-rewind.md`; each of them adds its lines.
 - Options:
-  1. After a match that a victory ended, every player sees one end screen with the length of the match in minutes and seconds and one row for each player, in the order of the player numbers, with the six numbers; the four times are shown in whole seconds of worker time, rounded down. The screen stays until the player presses its button. Effect: a player learns after the match how much the others dug, collapsed and carried, and can compare the own way of play with theirs. Nothing of this is shown during the match, so no hidden plan is revealed while it can still be used.
+  1. After a match that a victory ended, every player sees one end screen. At the top it shows "Match length" and the length of the match in minutes and seconds (`Q-A6-004`), written as "1:02" for 62 seconds. Below it stand the headings "Player", "Cubes dug", "Structures collapsed", "Waiting to dig (s)", "Carrying soil (s)", "Idle (s)" and "Worker time (s)", and one row for each player, in the order of the player numbers, with the six numbers; the four times are shown in whole seconds of worker time, rounded down. The own row is marked "You", and every other row "Player" with the number of its row: "Player 2" for the second row. The screen stays until the player presses its button "Continue". Effect: a player learns after the match how much the others dug, brought down and carried, and can compare the own way of play with theirs. Nothing of this is shown during the match, so no hidden plan is revealed while it can still be used: the numbers reach the games only in the last tick of the match, and `S5-zone-victory.md` asks for them only when no rewind is pending in that tick.
   2. The same screen, but each player sees only the own row. Effect: a player can compare the own match with earlier own matches, but learns nothing about how the others played. The developer still records all six numbers of every player in the statistics file of each player.
   3. No end screen in this file: the numbers go only into the statistics file, and the screens after a match are left to `S5-zone-victory.md` and `V7-menus-setup-screen.md`. Effect: a player sees no numbers after a match; the files for balance work are the same.
-- Recommendation: Option 1. Once the match has ended, nothing in the numbers can be used any more, and they show each player how the others played. A-TELEM.004 reports the numbers of all players to every view, and A-TELEM.008 and A-TELEM.009 show them. If the owner chooses option 2, A-TELEM.004 reports each player's row to that player's view only; with option 3, A-TELEM.008 and A-TELEM.009 are withdrawn.
+- Recommendation: Option 1. Once the match has ended, nothing in the numbers can be used any more, and they show each player how the others played. A-TELEM.004 reports the numbers of all players to every view, and A-TELEM.008, A-TELEM.009 and A-TELEM.017 show them. If the owner chooses option 2, A-TELEM.004 reports each player's row to that player's view only, and A-TELEM.017 shows one row; with option 3, A-TELEM.008, A-TELEM.009 and A-TELEM.017 are withdrawn.
 - Decision:
 
 ### Q-A6-002: Does the game tell the player at its next start that it wrote a crash report?
@@ -1522,12 +1521,38 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP4-02a
 - Rules: A-TELEM.013, A-TELEM.014
-- GDD says: nothing. `PLAN.md` gap `GO-06` asks for crash reports and the player's consent. By the default of `docs/decisions/2026-12-10-statistics-crash-reports.md` the game sends nothing: when its Rust code fails, it writes a short text file (version, operating system, place and message of the failure) into a folder of the player's computer, and the player can send it to the developer by hand.
+- GDD says: nothing. `PLAN.md` gap `GO-06` asks for crash reports and the player's consent. By the default of `docs/decisions/2026-12-10-statistics-crash-reports.md` the game sends nothing: when its Rust code fails, it writes a short text file (version, build, operating system, place and message of the failure) into a folder of the player's computer and ends, and the player can send it to the developer by hand.
 - Options:
   1. At its next start the game shows a notice with the count of new crash reports and the path of their folder, with one button. When the player presses it, the reports move into a sub-folder and the notice does not come back for them. Effect: a player whose game failed learns that a report exists and where it is, and can send it. A player who does not care presses the button once.
   2. No notice. The folder is named in the help text of the game. Effect: nothing interrupts the start of the game, and the developer receives a report only from a player who looks for it.
   3. A notice at every start for as long as a report is in the folder, until the player deletes it. Effect: the player is reminded until the report is dealt with, also when the player does not want to send it.
 - Recommendation: Option 1. It costs the player one press after a failure, and it is the only way a report reaches the developer when no service collects it. A-TELEM.013 and A-TELEM.014 are written for it. With option 2 both rules are withdrawn; with option 3 A-TELEM.014 is withdrawn.
+- Decision:
+
+### Q-A6-003: For which player does a structure that collapsed by undermining count?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-02d
+- Rules: none yet
+- GDD says: §6.5: a structure stands while at least one column of its support zone supports it; when the last supporting column breaks, the structure collapses. Undermining is excavation beneath the support zone of a structure. The GDD names no statistics. `PLAN.md` Part 6.1, question 1, asks how many structures collapsed by undermining "and whether the winner used them", and task `PP5-44` counts "structures collapsed by undermining". The end screen shows the number in the row of a player (`Q-A6-001`), and the statistics file holds it. The last column can be broken by a worker of the owner of the structure, of a teammate or of an enemy. A structure that a charge brings down (collapse by explosives, §6.5) is not brought down by the excavation of a worker and counts in no option.
+- Options:
+  1. It counts for the player whose worker's excavation broke the last support column, if the owner of the structure is an enemy of that player at that moment. Effect: the number tells how many enemy structures a player brought down by undermining, which answers question 1 of Part 6.1. A player who brings down an own structure or one of a teammate by digging counts nothing for it.
+  2. It counts for the player whose worker's excavation broke the last support column, whoever owns the structure. Effect: the number also holds the own structures that a player brought down by careless digging, so a high number does not tell whether the player attacked with undermining.
+  3. It counts for the owner of the structure that collapsed. Effect: the number tells how many structures each player lost by undermining; it does not tell who undermined them.
+- Recommendation: Option 1. It measures undermining as a way to attack, which is what question 1 of Part 6.1 asks about. The state value `statistics.structures_collapsed` of `A6-statistics-crash-reports.md` is described for it, and `W6-structural-support.md` reports the event `statistic_counted` for that player. With option 2 the description drops the condition on the owner; with option 3 it names the owner of the structure.
+- Decision:
+
+### Q-A6-004: Which length of the match does the end screen show?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-02d
+- Rules: A-TELEM.009, A-TELEM.017
+- GDD says: nothing about an end screen. The game time counts the ticks of the match, and a rewind sets it back (§19.4, §19.5). The match clock counts the time played and only moves forward; it does not run while the match is paused or during the shown replay of a rewind (§15.8). The two differ by the play that rewinds undid: a match of 40 minutes of play in which rewinds undid 10 minutes has a game time of 30 minutes and a match clock of 40 minutes. The six numbers of the end screen count only the play that no rewind undid (`Q-A6-001`). `PLAN.md` risk `RD-05` records the length of each match because test matches cost testers hours.
+- Options:
+  1. The game time that the match reached: the play that no rewind undid, the same play that the six numbers count. Effect: in the example the screen shows 30:00. The times of the workers and the length of the match describe the same play and can be compared. The time spent on play that rewinds undid is not shown.
+  2. The match clock: all play, also the play that rewinds undid, without pauses and without the shown replays. Effect: in the example the screen shows 40:00, which is how long the players played. The six numbers then count less play than the length shows.
+  3. Both, one below the other. Effect: the player sees how long the match took and how much of it rewinds undid; the screen holds one more line.
+- Recommendation: Option 1. All numbers of the end screen then describe the same play. A-TELEM.009 is written for it. With option 2 or 3, A-TELEM.004 adds the value `match.clock` of `F3-parameters-match-setup.md` to the event `match_statistics` and A-TELEM.009 shows it; that needs a row of section 8 in both files, which `STATUS.md` records under "Defects outside tasks", and the statistics file then holds the time played for `RD-05` as well.
 - Decision:
 
 ## W1-terrain.md

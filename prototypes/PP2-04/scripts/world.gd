@@ -10,9 +10,16 @@
 ##   0 is the lowest level). Bit 0 is the rock below the lowest level and is always set.
 ## - wmask[i]: water cubes, same bits.
 ## - cubes[c * n * n + i]: one byte per cube: material in bits 0-2, map state in bits 3-4.
-##   It is uploaded as a texture array (one layer per level) that the shaders read.
 ## - cols[i * 4 + k]: one RGBA texel per column: k = 0 see-through class (0 none, 1 fog,
 ##   2 visible), 1 top level index (255: none), 2 surface condition, 3 surface map state.
+##
+## What the player knows (§10.6: black shows nothing, fog shows terrain as last seen):
+## - vmasks, vwmask: the solid and water cubes as the player last saw them. A black cube is
+##   drawn solid, so the shape of what lies in black cubes is never drawn. A black surface
+##   column is drawn as flat ground at level 0 (question PP2-04-Q4).
+## - known: like cubes, with the material as last seen. The shaders read known (or cubes
+##   with key M), uploaded as a texture array with one layer per level.
+## - cols uses the drawn top (from vmasks); cols_real the real top (key M).
 class_name World
 extends RefCounted
 
@@ -48,6 +55,10 @@ var masks := PackedInt32Array()
 var wmask := PackedInt32Array()
 var cubes := PackedByteArray()
 var cols := PackedByteArray()
+var vmasks := PackedInt32Array()
+var vwmask := PackedInt32Array()
+var known := PackedByteArray()
+var cols_real := PackedByteArray()
 var flow := PackedVector2Array()
 
 var dirty_layers := {}
@@ -136,7 +147,39 @@ func _set_state_key(key: int, s: int) -> void:
 	var nv := (v & ~0x18) | (s << 3)
 	if nv != v:
 		cubes[key] = nv
+		known[key] = (known[key] & ~0x18) | (s << 3)
 		dirty_layers[key / nn] = true
+
+
+## True if the player sees cube c of column i now (§10.6): its map state is visible, or it
+## lies at or above the real top of a column whose surface cell is visible (the ground
+## surface and the air and water over it).
+func _known_now(i: int, c: int) -> bool:
+	if ((cubes[c * nn + i] >> 3) & 3) == VISIBLE:
+		return true
+	return cols[i * 4 + 3] == VISIBLE and c >= top_of_mask(masks[i])
+
+
+## Copies cube c of column i into what the player knows if the player sees it now, or
+## always with force. Marks the drawn ground, water and textures that change.
+func refresh(i: int, c: int, force := false) -> void:
+	if not force and not _known_now(i, c):
+		return
+	var bit := 1 << (c + 1)
+	var key := c * nn + i
+	var nk := (known[key] & 0x18) | (cubes[key] & 7)
+	if nk != known[key]:
+		known[key] = nk
+		dirty_layers[c] = true
+	var nv := (vmasks[i] & ~bit) | (masks[i] & bit)
+	if nv != vmasks[i]:
+		vmasks[i] = nv
+		_dirty_around(i % n, i / n, false)
+		_update_col(i)
+	var nw := (vwmask[i] & ~bit) | (wmask[i] & bit)
+	if nw != vwmask[i]:
+		vwmask[i] = nw
+		_dirty_around(i % n, i / n, true)
 
 
 func surface_y(x: int, z: int) -> float:
@@ -259,9 +302,25 @@ func generate() -> void:
 
 	_surface_details(pond_c, pond_r, zero_c)
 	_init_map_states()
+	_init_known(zero_c)
 	for i in nn:
 		_update_col(i)
 	_tops.clear()
+
+
+## What the player knows at the start: the ground of every surface cell that is not black,
+## as generated; every underground cube is black and drawn solid (it is solid at the start
+## anyway); a black surface column is drawn as flat ground up to level 0 with no water.
+func _init_known(zero_c: int) -> void:
+	vmasks = masks.duplicate()
+	vwmask = wmask.duplicate()
+	known = cubes.duplicate()
+	cols_real = cols.duplicate()
+	var flat := (1 << (zero_c + 2)) - 1
+	for i in nn:
+		if cols[i * 4 + 3] == BLACK:
+			vmasks[i] = flat
+			vwmask[i] = 0
 
 
 static func _flat_weight(d: float, r: float) -> float:
@@ -342,25 +401,35 @@ func _surface_details(pond_c: Vector2i, pond_r: int, _zero_c: int) -> void:
 
 
 ## §10.6: the map starts black except what the player has seen. The prototype starts with
-## the surface seen before (fog) out to black_distance from the player base, the surface
-## around the player base visible, and every underground cube black.
+## the surface seen before (fog) out to black_distance from the player base, and every
+## underground cube black. The surface is visible around the player base and, so that the
+## water can be watched as it flows, around the pond and along the stream; no observers are
+## drawn there, and the surface map states do not change while the prototype runs.
 func _init_map_states() -> void:
 	var black_d := float(Cfg.p("map", "black_distance"))
 	var vis_r := float(Cfg.p("map", "base_radius"))
+	var pond_c: Vector2i = Cfg.p("map", "pond_centre")
+	var pond_w := float(Cfg.p("map", "pond_radius")) + float(Cfg.p("map", "water_watch_margin"))
+	var s0: Vector2i = Cfg.p("map", "stream_start")
+	var s1: Vector2i = Cfg.p("map", "stream_end")
+	var stream_w := float(Cfg.p("map", "water_watch_margin"))
 	for z in n:
 		for x in n:
-			var d := Vector2(x, z).distance_to(Vector2(player_base))
+			var p := Vector2(x, z)
+			var d := p.distance_to(Vector2(player_base))
 			var s := FOG
 			if d > black_d:
 				s = BLACK
-			elif d <= vis_r:
+			elif d <= vis_r or p.distance_to(Vector2(pond_c)) <= pond_w \
+					or _dist_segment(p, Vector2(s0), Vector2(s1)) <= stream_w:
 				s = VISIBLE
 			cols[(z * n + x) * 4 + 3] = s
 
 
-## Recomputes the texel of column i: top level and see-through class (§18.5).
+## Recomputes the texels of column i: drawn top level and see-through class (§18.5) in
+## cols, the real top level in cols_real.
 func _update_col(i: int) -> void:
-	var m := masks[i]
+	var m := vmasks[i]
 	var top := top_of_mask(m)
 	cols[i * 4 + 1] = 255 if top < 0 else top
 	var best := 0
@@ -373,6 +442,11 @@ func _update_col(i: int) -> void:
 			if s == FOG:
 				best = 1
 	cols[i * 4] = best
+	var rtop := top_of_mask(masks[i])
+	cols_real[i * 4] = best
+	cols_real[i * 4 + 1] = 255 if rtop < 0 else rtop
+	cols_real[i * 4 + 2] = cols[i * 4 + 2]
+	cols_real[i * 4 + 3] = cols[i * 4 + 3]
 	cols_dirty = true
 
 
@@ -381,7 +455,9 @@ func _update_col(i: int) -> void:
 # keeps no dug soil (no piles, no material balance).
 # ---------------------------------------------------------------------------------------
 
-func excavate(x: int, z: int, c: int) -> bool:
+## seen: the player watches this excavation (the mouse of the prototype), so the cube
+## becomes known even where no unit sees it; it is then fog if it was black.
+func excavate(x: int, z: int, c: int, seen := false) -> bool:
 	if c < 0 or c >= levels or not inside(x, z):
 		return false
 	var i := z * n + x
@@ -391,6 +467,9 @@ func excavate(x: int, z: int, c: int) -> bool:
 	var key := c * nn + i
 	cubes[key] = (cubes[key] & 0x18) | DUG
 	dirty_layers[c] = true
+	if seen and ((cubes[key] >> 3) & 3) == BLACK:
+		_set_state_key(key, FOG)
+	refresh(i, c, seen)
 	_update_col(i)
 	_dirty_around(x, z, false)
 	dug_count += 1
@@ -403,37 +482,60 @@ func excavate(x: int, z: int, c: int) -> bool:
 
 
 # ---------------------------------------------------------------------------------------
-# Map states (§10.6, §18.5): an underground observer sees through open space only, out to
-# its sight radius. A solid cube becomes known when an open cube beside it is in sight.
+# Map states (§10.6, §18.5). An underground observer sees an open cube when the straight
+# line between them runs through open space only and the cube lies within R0 + h cells,
+# measured across the map (horizontally), where h is the count of levels the observer
+# stands above the cube (0 if the cube is as high or higher). A solid cube becomes known
+# when an open cube beside it is in sight. Details the GDD leaves open: PP2-04-Q3.
 # ---------------------------------------------------------------------------------------
 
-## observers: cubes (x, level index, z) of the player's units underground.
-func update_sight(observers: Array, radius: int) -> void:
+const DIRS6: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1),
+	Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]
+
+
+## Sight at once on this thread (start-up and pictures).
+func update_sight(observers: Array, r0: int) -> void:
+	apply_sight(compute_sight(masks, observers, r0))
+
+
+## The cubes in sight, keys level index * nn + column. Reads only m (a copy of masks during
+## play) and values fixed after generation, so it runs on a worker thread.
+## observers: cubes (x, level index, z) of the player's units underground; r0: R0 of §10.6.
+## Candidates are the open cubes joined to the observer through open cubes within the
+## radius (a straight line through open space passes only such cubes); each candidate is
+## then tested with the straight line.
+func compute_sight(m: PackedInt32Array, observers: Array, r0: int) -> Dictionary:
 	var now := {}
-	var r2 := radius * radius
 	for o: Vector3i in observers:
 		if not inside(o.x, o.z) or o.y < 0 or o.y >= levels:
 			continue
 		var queue: Array[Vector3i] = [o]
 		var seen := {o: true}
 		var head := 0
+		_see(m, o, now)
 		while head < queue.size():
 			var q: Vector3i = queue[head]
 			head += 1
-			now[q.y * nn + q.z * n + q.x] = true
-			for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1),
-					Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]:
+			for d: Vector3i in DIRS6:
 				var t := q + d
 				if seen.has(t) or not inside(t.x, t.z) or t.y < 0 or t.y >= levels:
 					continue
 				seen[t] = true
-				var dd := t - o
-				if dd.x * dd.x + dd.y * dd.y + dd.z * dd.z > r2:
+				if _solid_in(m, t.x, t.z, t.y):
 					continue
-				if is_solid(t.x, t.z, t.y):
-					now[t.y * nn + t.z * n + t.x] = true
-				else:
-					queue.append(t)
+				var r := r0 + maxi(0, o.y - t.y)
+				var dx := t.x - o.x
+				var dz := t.z - o.z
+				if dx * dx + dz * dz > r * r:
+					continue
+				queue.append(t)
+				if line_open(m, o, t):
+					_see(m, t, now)
+	return now
+
+
+## Applies the cubes in sight on the main thread: map states, what the player knows.
+func apply_sight(now: Dictionary) -> void:
 	var cols_touched := {}
 	for key in _visible_now:
 		if not now.has(key):
@@ -443,9 +545,74 @@ func update_sight(observers: Array, radius: int) -> void:
 		if not _visible_now.has(key):
 			_set_state_key(key, VISIBLE)
 			cols_touched[key % nn] = true
+			refresh(key % nn, key / nn)
 	_visible_now = now
 	for i in cols_touched:
 		_update_col(i)
+
+
+## Marks open cube t and the solid cubes beside it as in sight.
+func _see(m: PackedInt32Array, t: Vector3i, now: Dictionary) -> void:
+	now[t.y * nn + t.z * n + t.x] = true
+	for d: Vector3i in DIRS6:
+		var u := t + d
+		if u.y < 0 or u.y >= levels or not inside(u.x, u.z):
+			continue
+		if _solid_in(m, u.x, u.z, u.y):
+			now[u.y * nn + u.z * n + u.x] = true
+
+
+func _solid_in(m: PackedInt32Array, x: int, z: int, c: int) -> bool:
+	if c < 0:
+		return true
+	if c >= levels or not inside(x, z):
+		return false
+	return ((m[z * n + x] >> (c + 1)) & 1) == 1
+
+
+## True if the straight line from the centre of cube a to the centre of cube b, in cube
+## units (one level counts as one cube), passes through open cubes only. Where the line
+## runs exactly through an edge or corner of cubes, it passes if one of the cubes it
+## touches there is open (PP2-04-Q3). Cubes are (x, level index, z).
+func line_open(m: PackedInt32Array, a: Vector3i, b: Vector3i) -> bool:
+	var ax := absi(b.x - a.x)
+	var ay := absi(b.y - a.y)
+	var az := absi(b.z - a.z)
+	var sx := signi(b.x - a.x)
+	var sy := signi(b.y - a.y)
+	var sz := signi(b.z - a.z)
+	var kx := 1
+	var ky := 1
+	var kz := 1
+	var p := a
+	while p != b:
+		# Fraction of the line at the next crossing of each axis; equal fractions are equal
+		# floats, because each is one correctly rounded division of the same rational number.
+		var tx := INF if kx > ax else (2.0 * kx - 1.0) / (2.0 * ax)
+		var ty := INF if ky > ay else (2.0 * ky - 1.0) / (2.0 * ay)
+		var tz := INF if kz > az else (2.0 * kz - 1.0) / (2.0 * az)
+		var tm := minf(tx, minf(ty, tz))
+		var mx := tx == tm
+		var my := ty == tm
+		var mz := tz == tm
+		if int(mx) + int(my) + int(mz) > 1:
+			var side_open := (mx and not _solid_in(m, p.x + sx, p.z, p.y)) \
+				or (my and not _solid_in(m, p.x, p.z, p.y + sy)) \
+				or (mz and not _solid_in(m, p.x, p.z + sz, p.y))
+			if not side_open:
+				return false
+		if mx:
+			p.x += sx
+			kx += 1
+		if my:
+			p.y += sy
+			ky += 1
+		if mz:
+			p.z += sz
+			kz += 1
+		if p != b and _solid_in(m, p.x, p.z, p.y):
+			return false
+	return true
 
 
 # ---------------------------------------------------------------------------------------
@@ -564,6 +731,8 @@ func apply_water(moves: PackedInt32Array) -> void:
 			continue
 		wmask[di] &= ~(1 << (dc + 1))
 		wmask[ri] |= 1 << (rc + 1)
+		refresh(di, dc)
+		refresh(ri, rc)
 		next[kr] = true
 		# A water cube under the donor now borders an open cube: keep its body active.
 		if dc > 0 and ((wmask[di] >> dc) & 1) == 1:
@@ -586,6 +755,7 @@ func apply_water(moves: PackedInt32Array) -> void:
 		for c in range(0, spring_level_max + 1):
 			if ((m >> (c + 1)) & 1) == 0 and ((w >> (c + 1)) & 1) == 0:
 				wmask[spring_col] |= 1 << (c + 1)
+				refresh(spring_col, c)
 				next[spring_col * 16 + c] = true
 				_dirty_around(spring_col % n, spring_col / n, true)
 				break
@@ -593,6 +763,8 @@ func apply_water(moves: PackedInt32Array) -> void:
 	for i in sink_cols:
 		if wmask[i] != 0:
 			wmask[i] = 0
+			for c in levels:
+				refresh(i, c)
 			_dirty_around(i % n, i / n, true)
 	# Flow markers fade when water stops moving.
 	var gone := []
@@ -611,7 +783,10 @@ func apply_water(moves: PackedInt32Array) -> void:
 
 ## Water surfaces of one chunk as arrays for ArrayMesh: tops of water cubes under open dry
 ## cubes and the sides of water cubes beside open dry cubes. COLOR holds the flow direction.
-func water_arrays(k: int) -> Array:
+## real: draw the water as it is (key M); otherwise as the player knows it.
+func water_arrays(k: int, real := false) -> Array:
+	var wm := wmask if real else vwmask
+	var sm := masks if real else vmasks
 	var x0 := (k % nch) * cs
 	var z0 := (k / nch) * cs
 	var v := PackedVector3Array()
@@ -622,10 +797,10 @@ func water_arrays(k: int) -> Array:
 	for z in range(z0, mini(z0 + cs, n)):
 		for x in range(x0, mini(x0 + cs, n)):
 			var i := z * n + x
-			var w := wmask[i]
+			var w := wm[i]
 			if w == 0:
 				continue
-			var m := masks[i]
+			var m := sm[i]
 			var f := flow[i]
 			var fc := Color(f.x * 0.5 + 0.5, f.y * 0.5 + 0.5, f.length(), 1.0)
 			var tops := w & ~(w >> 1) & ~(m >> 1)
@@ -647,7 +822,7 @@ func water_arrays(k: int) -> Array:
 					if not inside(ax, az):
 						continue
 					var j := az * n + ax
-					if ((wmask[j] >> p) & 1) == 1 or ((masks[j] >> p) & 1) == 1:
+					if ((wm[j] >> p) & 1) == 1 or ((sm[j] >> p) & 1) == 1:
 						continue
 					match d:
 						0:

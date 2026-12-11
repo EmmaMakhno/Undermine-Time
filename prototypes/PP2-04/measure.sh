@@ -2,7 +2,7 @@
 # Runs the measurements of docs/measurements/PP2-04.md on this Linux machine, each Godot run
 # under the shared lock /home/user/measure.lock. Results go to prototypes/PP2-04/results/.
 #   sh prototypes/PP2-04/measure.sh            measurement without a window, then the benchmark under xvfb
-#   sh prototypes/PP2-04/measure.sh pictures   the five pictures of docs/measurements/PP2-04-*.png
+#   sh prototypes/PP2-04/measure.sh pictures   the six pictures of docs/measurements/PP2-04-*.png
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
@@ -14,7 +14,7 @@ python3 "$HERE/gen_rules.py" --check
 flock /home/user/measure.lock godot --headless --path "$HERE" --import >/dev/null 2>&1 || true
 
 if [ "${1:-}" = "pictures" ]; then
-    for s in whole_map smooth_close see_through level_tunnel_base water; do
+    for s in whole_map smooth_close see_through level_tunnel_base water level_black_tunnel; do
         name=$(echo "$s" | tr '_' '-')
         PICTURE_SIZE=1920x1080 PICTURE_FRAMES=${PICTURE_FRAMES:-8} PICTURE_TIMEOUT=600 \
             flock /home/user/measure.lock "$ROOT/tools/picture/render.sh" \

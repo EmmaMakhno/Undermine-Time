@@ -1,0 +1,47 @@
+Undermine Time, prototype PP2-04, benchmark of risk RT-05
+Date (UTC): 2026-12-11T00:39:24
+
+RESULT
+Frames per second, mean: 9.3
+Frames per second, 1% low: 4.2
+Frames per second, lowest: 4.0
+Threshold of RT-05: 60 frames per second at 1920 x 1080. Mean below it, 1% low below it.
+Frames: 557 in 60.0 s; mean frame time 107.79 ms; longest 250.74 ms
+Drawn size: 1920 x 1080 pixels (full screen on a 1920 x 1080 screen)
+
+PARTS OF THE ROUTE (start s, view, frames, mean, 1% low, lowest frames per second)
+  0.0  surface      49      6.2      4.3      4.3
+  8.0  surface      58      9.7      8.2      8.2
+ 14.0  cut-3       105     13.1     10.8     10.6
+ 22.0  cut-3        76     12.8     11.0     11.0
+ 28.0  only         42     10.2      8.4      8.4
+ 32.0  all          39      9.9      9.1      9.1
+ 36.0  multi        50      8.3      7.2      7.2
+ 42.0  insight      65     10.9      9.2      9.2
+ 48.0  cut+3        44      7.3      5.1      5.1
+ 54.0  graded       29      4.8      4.0      4.0
+
+WORK DURING THE RUN
+Cubes excavated: 594 (9.9 per second)
+Chunk rebuilds on worker threads (time per chunk): 699, mean 5.66 ms, median 5.06 ms, 95th percentile 9.40 ms, longest 15.98 ms
+Time from a change to the rebuilt chunk on screen: 699, mean 112.77 ms, median 101.66 ms, 95th percentile 201.31 ms, longest 251.19 ms
+Water updates on a worker thread: 254, mean 1.20 ms, median 1.72 ms, 95th percentile 2.58 ms, longest 5.29 ms
+Sight searches on a worker thread: 219, mean 2.68 ms, median 0.25 ms, 95th percentile 10.11 ms, longest 16.70 ms
+Sight updates applied on the main thread: 219, mean 0.35 ms, median 0.15 ms, 95th percentile 1.12 ms, longest 1.70 ms
+Ground triangles at the end: 641948; chunks: 256 of 32 x 32 cells
+Draw calls per frame: mean 97, most 300; primitives per frame, most 663060
+Video memory used by Godot: 38.1 MiB
+Memory used by Godot objects (static): 56.1 MiB
+Resident memory of the process: 518.9 MiB
+Start-up: generation 1164 ms, first excavation and sight 355 ms, all 256 chunks built in 1433 ms
+
+MACHINE (read by the program)
+Processor: Intel(R) Xeon(R) Processor @ 2.30GHz; 4 logical processors
+Graphics card: llvmpipe (LLVM 20.1.2, 256 bits); vendor: Mesa
+Graphics driver: not read
+Graphics interface: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5; rendering method: gl_compatibility; rendering driver: opengl3
+System memory: 15.71 GiB physical; 11.81 GiB available at the end of the run
+Operating system: Linux Ubuntu 24.04.5 LTS 24.04
+Screen: (1920, 1080) pixels, -nan Hz
+Godot: 4.7.2-stable (official)
+Video memory: not read on this operating system
