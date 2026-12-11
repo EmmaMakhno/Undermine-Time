@@ -36,7 +36,7 @@ Rules for entries:
 
 ## General
 
-The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-GEN-001` to `Q-GEN-007` are the seven differences between §23 and the sections it cites that the result of `docs/tasks/PP0-08.md` lists. `Q-GEN-008` to `Q-GEN-011` are the four numbers that the rules use and §23 does not list. `Q-GEN-012` to `Q-GEN-017` come from the review `docs/tasks/PP0-08-review.md`. The owner answered `Q-GEN-001` to `Q-GEN-010` and `Q-GEN-012` to `Q-GEN-017` on 2026-12-09; `Q-GEN-011` has no effect in play, and a session settled it by a default without asking the owner (`CLAUDE.md`, "What the owner is asked"). "GDD says" in each of these 17 restates the GDD as it was before that date. `Q-GEN-018` to `Q-GEN-022` were found while the answers were applied to `GDD.md`. `Q-GEN-023` to `Q-GEN-040` come from the three reviews of the changed design document (`docs/tasks/PP1-00a-review.md`, `PP1-00b-review.md`, `PP1-00c-review.md`) and were recorded by task `PP1-00d` (`docs/decisions/2026-12-09-gdd-review-corrections.md`). For `Q-GEN-019`, `Q-GEN-021` and `Q-GEN-023` to `Q-GEN-040`, `GDD.md` is written for the recommended option and marks the rule with the identifier (rule 6 above); `Q-GEN-018`, `Q-GEN-020` and `Q-GEN-022` concern points on which `GDD.md` states nothing. The owner answered `Q-GEN-019` to `Q-GEN-040` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`) and rejected both options of `Q-GEN-018`, which is closed as replaced by `Q-GEN-041`. `Q-GEN-041` to `Q-GEN-067` are the follow-up questions `FQ-01` to `FQ-27` of `docs/decisions/2026-12-10-gdd-change-proposal.md`: the points that the owner's answers of 2026-12-10 leave open. `Q-GEN-068` and `Q-GEN-069` are two further points that the proposal decided by a recommended reading without a follow-up question and that a player can see in a match. Task `PP1-21a` recorded them; for each, `GDD.md` is written for the recommended option and marks the rule with the identifier (`docs/decisions/2026-12-10-gdd-changes-applied.md`). "GDD says" in each question answered on 2026-12-10 restates the GDD as it was before that date. The owner answers the open questions in one form (`docs/decisions/2026-12-09-pipeline.md`, item 3).
+The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-GEN-001` to `Q-GEN-007` are the seven differences between §23 and the sections it cites that the result of `docs/tasks/PP0-08.md` lists. `Q-GEN-008` to `Q-GEN-011` are the four numbers that the rules use and §23 does not list. `Q-GEN-012` to `Q-GEN-017` come from the review `docs/tasks/PP0-08-review.md`. The owner answered `Q-GEN-001` to `Q-GEN-010` and `Q-GEN-012` to `Q-GEN-017` on 2026-12-09; `Q-GEN-011` has no effect in play, and a session settled it by a default without asking the owner (`CLAUDE.md`, "What the owner is asked"). "GDD says" in each of these 17 restates the GDD as it was before that date. `Q-GEN-018` to `Q-GEN-022` were found while the answers were applied to `GDD.md`. `Q-GEN-023` to `Q-GEN-040` come from the three reviews of the changed design document (`docs/tasks/PP1-00a-review.md`, `PP1-00b-review.md`, `PP1-00c-review.md`) and were recorded by task `PP1-00d` (`docs/decisions/2026-12-09-gdd-review-corrections.md`). For `Q-GEN-019`, `Q-GEN-021` and `Q-GEN-023` to `Q-GEN-040`, `GDD.md` is written for the recommended option and marks the rule with the identifier (rule 6 above); `Q-GEN-018`, `Q-GEN-020` and `Q-GEN-022` concern points on which `GDD.md` states nothing. The owner answered `Q-GEN-019` to `Q-GEN-040` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`) and rejected both options of `Q-GEN-018`, which is closed as replaced by `Q-GEN-041`. `Q-GEN-041` to `Q-GEN-067` are the follow-up questions `FQ-01` to `FQ-27` of `docs/decisions/2026-12-10-gdd-change-proposal.md`: the points that the owner's answers of 2026-12-10 leave open. `Q-GEN-068` and `Q-GEN-069` are two further points that the proposal decided by a recommended reading without a follow-up question and that a player can see in a match. Task `PP1-21a` recorded them; for each, `GDD.md` is written for the recommended option and marks the rule with the identifier (`docs/decisions/2026-12-10-gdd-changes-applied.md`). `Q-GEN-070` comes from the review `docs/tasks/PP1-21b-review.md` and was recorded by task `PP1-21d`; `GDD.md` is written for its recommended option and marks the rule. "GDD says" in each question answered on 2026-12-10 restates the GDD as it was before that date. The owner answers the open questions in one form (`docs/decisions/2026-12-09-pipeline.md`, item 3).
 
 ### Q-GEN-001: Is the ladder climbing speed settled or provisional?
 
@@ -345,7 +345,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The ruins of a time tower are the cells it stood on. They stay its ruins whether or not their rubble has been recycled, dug away or built on, and the crystals are held by the cells, not by the record of the rubble. Effect: no player can remove the victory site or the crystals by recycling or digging; an enemy who wants to build there must first destroy a building that stands on the ruins.
   2. The ruins are the rubble cubes. Recycling or digging the rubble removes the ruins, and the crystals go to the player whose worker recycles it. Effect: a player whose time tower fell can prevent its own elimination by recycling or digging its rubble before the enemy builds, and an enemy can take the crystals without building a time tower.
 - Recommendation: Option 1. Under option 2 the race that §5.8 describes ("the attacker to build on a time tower's ruins, the defender to rebuild") is decided by one worker with a dig order.
-- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. The ruins of a time tower are its crystals on its footprint. They are mined, in the time that building a time tower takes, or captured by building a time tower on them while they hold at least its crystal cost and the footprint is flat; undermined, they fall onto the same footprint (§5.8, §15.7, §15.2). Follow-up questions `Q-GEN-044`, `Q-GEN-045`, `Q-GEN-046`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. The ruins of a time tower are its crystals on its footprint. They are mined, in the time that building a time tower takes, or captured by building a time tower on them while, in the owner's word, their crystals remain "above" its crystal cost, which `GDD.md` writes as "more than", and the footprint is flat; undermined, they fall onto the same footprint (§5.8, §15.7, §15.2). Follow-up questions `Q-GEN-044`, `Q-GEN-045`, `Q-GEN-046`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-GEN-025: Does a breached ring leave a zone of 5 cells around each city center and time tower in it, or no zone at all?
 
@@ -597,12 +597,12 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-04` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-024`)
 - Rules: none yet
 - Parameters: `time_tower.build.crystal_cost`
-- GDD says: The owner's answer to `Q-GEN-024`: "As long as the ruins crystal quantity remains above the cost to build time tower it's buildiable presuming it's flat." The sentence presumes that the ruins hold at least the cost at first. §15.7 now states: the crystals that the tower stored, less those a mutant ate, and the crystals that its building cost lie in the ruins; a player who builds a time tower on the ruins pays its crystal cost out of them and stores the rest; a time tower can be built while the ruins hold at least the cost. The crystal cost of a time tower is open (§21). `GDD.md` is written for option 1 and marks the rule with this question.
+- GDD says: The owner's answer to `Q-GEN-024`: "As long as the ruins crystal quantity remains above the cost to build time tower it's buildiable presuming it's flat." The sentence presumes that the ruins hold at least the cost at first. §15.7 now states: the crystals that the tower stored, less those a mutant ate, and the crystals that its building cost lie in the ruins; a player who builds a time tower on the ruins pays its crystal cost out of them and stores the rest; a time tower can be built while the ruins hold more than the cost. The crystal cost of a time tower is open (§21). Task `PP1-21a` wrote "at least the cost" for option 1; task `PP1-21d` corrected it to "more than the cost" after difference 2 of `docs/tasks/PP1-21b-review.md`, because the owner wrote "above" and the owner's words come before the proposal (`docs/decisions/2026-12-09-gdd-changes-approved.md`, section 1, item 3). `GDD.md` is written for option 3 and marks the rule with this question.
 - Options:
   1. The ruins hold the crystals that the tower stored and the crystals of its building cost; a time tower built on them is paid out of them; ruins that hold exactly the cost pay for one time tower. Effect: every fallen time tower leaves a site on which a time tower can be built, until mining lowers it below the cost. The builder needs no crystals of its own, so a player that lost its only time tower and all its stored crystals can rebuild on its own ruins.
   2. The ruins hold only the stored crystals; the builder pays the cost from its own crystals and captures the stored ones. Effect: a time tower that stored fewer crystals than a time tower costs leaves ruins on which nobody can build, so a player that spends its crystals before its tower falls cannot be eliminated by a tower on its ruins.
   3. As option 1, and the ruins must hold more than the cost. Effect: ruins that hold exactly the cost, which is the case when a time tower falls with no stored crystals, are no site for a time tower.
-- Recommendation: Option 1. With option 2 a player removes the victory site by spending its crystals, and with option 3 by storing none.
+- Recommendation: Option 3. It is the owner's word "above". Its cost: a time tower that falls with no stored crystals leaves no site, so a player can remove the victory site by storing no crystals in its last time tower. Option 1 departs from "above" by one crystal and leaves a site in every case; with option 2 a player removes the site by spending its crystals.
 - Decision:
 
 ### Q-GEN-045: Who can mine the ruins of a time tower, and from what is the mining time counted?
@@ -610,12 +610,13 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: open
 - Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-05` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-GEN-024`)
 - Rules: none yet
-- GDD says: The owner's answer to `Q-GEN-024`: "You can mine the crystals from where the time tower stood" and "Mining those crystals must take the same  amount of time as building time tower on it." §15.7 now states: workers of any player, the former owner included, mine the crystals out of the ruins; mining out all the crystals that the ruins held when the tower was destroyed takes one worker as long as building a time tower takes one worker; a part of the crystals takes the same part of that time, and the time divides by the number of workers. The time to build a time tower has no value yet (§21). `GDD.md` is written for option 1 and marks the rule with this question.
+- GDD says: The owner's answer to `Q-GEN-024`: "You can mine the crystals from where the time tower stood" and "Mining those crystals must take the same  amount of time as building time tower on it." §15.7 now states: workers of any player, the former owner included, mine the crystals out of the ruins; mining out all the crystals that the ruins held when the tower was destroyed takes one worker as long as building a time tower takes one worker; a part of the crystals takes the same part of that time, and the time divides by the number of workers. The time to build a time tower has no value yet (§21). A time tower can be built on the ruins while they hold more than its crystal cost C (§5.8, `Q-GEN-044`). Ruins of a tower that stored S crystals hold S + C, so mining ends the site after S crystals, which under option 1 takes S/(S + C) of the time of building a time tower: always less than that time, and no time when S is 0 (difference 3 and 19 of `docs/tasks/PP1-21b-review.md`). The owner's sentence "Mining those crystals must take the same amount of time as building time tower on it" can name all the crystals (option 1) or the race between the two acts (option 4). `GDD.md` is written for option 1 and marks the rule with this question; §5.8, Consequence, states the effect of option 1.
 - Options:
-  1. Workers of any player; mining all crystals that the ruins held at the destruction takes as long as building a time tower, whatever the amount. Effect: the defender and the attacker can both mine. Emptying rich ruins and emptying poor ruins take the same time, so mining never beats building on the same ruins with the same number of workers.
+  1. Workers of any player; mining all crystals that the ruins held at the destruction takes as long as building a time tower, whatever the amount. Effect: the defender and the attacker can both mine. Emptying rich ruins and emptying poor ruins take the same time, but the site ends as soon as the ruins hold the cost or less, after the stored crystals are mined; so with the same number of workers the defender always ends the site before the attacker finishes a time tower on it, and the ruins of a tower that stored few crystals end as a site almost at once.
   2. Workers of any player; each crystal takes a fixed time, such that as many crystals as a time tower costs take as long as building one. Effect: ruins that hold three times the cost take three times as long to empty, and they stop being a building site after two thirds of that time.
   3. Only workers of enemies of the former owner mine; the owner can only rebuild. Effect: the defender cannot end the danger of elimination by mining its own ruins.
-- Recommendation: Option 1. It is the plain reading of the owner's two sentences.
+  4. Workers of any player; mining the ruins until they hold the crystal cost of a time tower or less takes as long as building a time tower with the same number of workers, whatever the amount, and mining the crystals that are left then takes as long again. Effect: the defender who mines and the attacker who builds race for the same time, as the consequence in §5.8 described before task `PP1-21d`; ruins that hold one crystal more than the cost take as long to end as a site as ruins that hold many.
+- Recommendation: Option 1. It is the plain reading of the owner's two sentences, "Mining those crystals must take the same amount of time as building time tower on it": all the crystals take the time of building. If the owner meant the race of the two acts, option 4 states it.
 - Decision:
 
 ### Q-GEN-046: Can a building other than a time tower stand on the ruins of a time tower?
@@ -874,7 +875,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: open
 - Asked: 2026-12-10, task PP1-21a (follow-up question `FQ-25` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, item `Q-F1-004`)
 - Rules: none yet
-- Parameters: `spy.charge.side_max`, `spy.explosive.volume`
+- Parameters: `spy.charge.side_max`, `spy.charge.height_max`, `spy.explosive.volume`
 - GDD says: The owner's answer to `Q-F1-004`: "There is no rounding. There is only precise shapes available. Like a 3x3x7 column shaped charge for example". §12.4, Charge shapes, now states: a charge is a box of whole cubes whose three sides the player chooses from 1 to 7 (provisional limit); it uses as many blast cubes as the box holds and destroys exactly those cubes. A spy has 343 blast cubes. `GDD.md` is written for option 1 and marks the rule with this question.
 - Options:
   1. Every box whose three sides are whole numbers from 1 to 7. Effect: 343 shapes; a spy can clear a column under one wall cell (1 × 1 × 7, 7 blast cubes) or a flat layer under a tower (4 × 4 × 1, 16 blast cubes); no charge reaches farther than the largest charge before the change.
@@ -935,9 +936,23 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Recommendation: Option 1. The answer names the towers of §4, which house population and fire.
 - Decision:
 
+### Q-GEN-070: Is the warp explosion researched only after stasis bombs, and does every new spy carry a crystal for it?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21d (difference 10 of `docs/tasks/PP1-21b-review.md`)
+- Rules: none yet
+- Parameters: `spy.warp.crystal_cost`
+- GDD says: The owner's note on `Q-F1-004`: "I want to add two types of tech. [...] And warp explosions which cost a time crystal and allow you to warp the entire selected blast area of soil to any position within your ZOC." §12.2, Crystal link: "The abilities are researched in order: cloaking, then phasing, then stasis bombs, then warp explosions. A spy holding 1 crystal can cloak, 2 can also phase, 3 can also set stasis bombs, and 4 can also set warp charges", and "Once an ability is researched, each new spy costs one time crystal on top of its other resources for each researched ability, and holds those crystals." §12.4: the warp explosion is "the fourth after stasis bombs", and each warp explosion costs 1 time crystal. The owner's words name the crystal of each explosion; they do not name the order of research or a crystal that every new spy carries for the ability. Task `PP1-21a` wrote the proposal's reading. `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. As written: the warp explosion is the fourth ability, researched after stasis bombs; once it is researched, every new spy costs and holds one more crystal, 4 in all, and each warp explosion costs 1 crystal more. Effect: a player reaches warp explosions only after three other spy researches, and each spy recruited after that costs 4 crystals; the crystal link of §12.2 stays one rule for all four abilities.
+  2. The warp explosion is researched apart from the order of the other three, and a spy carries no crystal for it; only the crystal of each explosion is paid, through the crystal link of a spy that holds at least one crystal. Effect: a player can research warp explosions first; a spy that can warp costs 1 crystal, not 4, and a spy recruited before any ability is researched holds no crystal and cannot warp.
+  3. As option 2, and the warp explosion needs no crystal link: the crystal of each explosion is paid from the player's time towers directly. Effect: every spy can warp once the item is researched, whatever crystals it holds; a player with no time tower cannot warp.
+- Recommendation: Option 1. It changes no rule of §12.2: every crystal ability of a spy is reached through the same crystal link and the same order. The owner can choose option 2 or 3 if the warp explosion is meant as a research item of its own.
+- Decision:
+
 ## F1-numbers-time-jobs.md
 
-`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer state the decided rule; task `PP1-22` corrects them.
+`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer stated the decided rule; task `PP1-22` corrected them. `Q-F1-006` and `Q-F1-007` were recorded by task `PP1-08`, which builds the tick loop: the code is built for the recommended option of each, and the rules F-TICK.024 and F-TICK.008 do not yet state it.
 
 ### Q-F1-001: When two players give commands in the same tick, whose command is applied first?
 
@@ -1006,6 +1021,31 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Recommendation: Option 2. It keeps what the sentence of §19.4 is there to secure: no job reads a value that another job is writing, so the result does not depend on the thread count. It needs no second copy of the world, and every rule of a tick reads the same world. The difference to option 1 is at most one tick, 0.05 s. If the owner chooses option 2, the sentence of §19.4 is changed to "reads the state as it is when the jobs start" by the change procedure; until then F-JOBS.003 carries the mark of this question.
 - Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Option 2. A job reads the state as it is at the moment at which the jobs of its rule start. F-JOBS.003 stays; the sentence of §19.4 is changed. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
+### Q-F1-006: Does the build fail when a shift of the random generator in the parameter file is below 0?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-08
+- Rules: F-TICK.024
+- GDD says: §19.3: "Randomness: a seeded random generator whose state is part of the world state, so a replay from a snapshot draws the same numbers." The GDD names no shift. F-TICK.024 divides each part by two to the power of a shift, rounded down, and states that every value of the parts is a number from 0 to M minus 1. A shift below 0 would multiply the part instead, and the part could then exceed M minus 1. F-TICK.024 states a failure of the build only for the offset and the two multipliers. `params.toml` holds the provisional shifts 30, 27 and 31 in the entries `sim.random.first_shift`, `sim.random.second_shift` and `sim.random.third_shift`, so the question concerns only a changed parameter file or a test parameter file; the answer changes none of the three values, and the question has no line `Parameters:`.
+- Options:
+  1. The build fails and produces no program if one of the three shifts is below 0, as it fails for an offset or a multiplier outside its range. Effect: no match runs with such a file, and the mistake shows at the build; the generator of `params.toml` does not change.
+  2. A shift below 0 counts as 0. Effect: the generator runs, its numbers are mixed less well, and a mistake in the file goes unnoticed.
+  3. The part is formed exactly and then replaced by the remainder of it divided by M. Effect: the generator runs with another mixing, and a mistake in the file goes unnoticed.
+- Recommendation: Option 1. It treats the shifts like the offset and the multipliers of the same rule, keeps every part from 0 to M minus 1 as F-TICK.024 states, and shows a mistake in a parameter file at the build and not in a match. The code of task `PP1-08` (`crates/sim/src/tick/parameters.rs`) is built for this option.
+- Decision:
+
+### Q-F1-007: In which order are two commands of one player applied that have the same stamp and the same arrival number?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-08
+- Rules: F-TICK.008, F-TICK.007
+- GDD says: §19.4: "The server applies each command at the start of its tick, in a fixed order by player and arrival, so simultaneous commands resolve the same way on replay." and "the commands of one player are applied in the order of their arrival." F-TICK.008 orders the commands of one player by ascending arrival number and states no order for two commands with the same number. A command from a client always receives a new arrival number (F-TICK.006), and F-TICK.007 changes neither the arrival number of a command of a match recording nor `command.arrival_count`. Two commands of one player with the same stamp and the same arrival number therefore reach the server only from a match recording that was changed by hand or by a tool, or after `command.arrival_count` has reached the largest whole number of F-FIX.001.
+- Options:
+  1. The two commands are applied in the order in which they stand in `command.stored`, which is the order in which the server received them. Effect: the order is fixed and the same on every replay; a changed recording plays as it is written.
+  2. The server rejects the second command when it receives it, as it rejects a command whose player number is not a player number of the match. Effect: the order needs no rule, and a changed recording loses the commands that repeat an arrival number.
+- Recommendation: Option 1. It keeps the order fixed, as §19.4 requires, follows the order of arrival that §19.4 names, and rejects no command that the rules accept today. The code of task `PP1-08` (`crates/sim/src/tick/command.rs`) is built for this option.
+- Decision:
+
 ## F2-state-snapshots.md
 
 `Q-F2-001` and `Q-F2-002` were recorded by task `PP1-02a`, and `Q-F2-003` and `Q-F2-004` by task `PP1-02d`. The file `F2-state-snapshots.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered `Q-F2-001` to `Q-F2-004` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F2-004` with option 2, so F-SNAP.022 no longer states the decided rule; task `PP1-22` corrects it. `Q-F2-005` is the follow-up question `FQ-28` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, recorded by task `PP1-21a`.
@@ -1070,7 +1110,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. As long as the game time between the restored snapshot and the moment of the rewind: from 0 s to just under 10 s, by where the snapshot lies. Effect: after some rewinds play starts again at once, after others the players watch up to 10 s; on average 5 s. The server computes nothing that it does not need.
   2. Always the last 10 s before the moment of the rewind. The server restores an earlier snapshot where needed, computes forward without showing, and shows 10 s. Effect: every rewind has the same lead-in of 10 s, also a rewind of 5 s, so all players wait 10 s of real time at each rewind. Near the start of a match the lead-in is shorter.
   3. A fixed shorter time, for example the last 3 s. Effect: a short lead-in that is the same for every rewind; a snapshot interval of 10 s does not fit it, so the server computes up to 7 s without showing.
-- Recommendation: Option 1. It is the reading of "replay ten seconds of the last to get up to the point the person rewound to", in which the ten seconds are the most that a snapshot interval allows.
+- Recommendation: Option 1. The owner's words name ten seconds twice, "replay ten seconds of the last" and "display the ten seconds to the players"; read word for word they state option 2, a replay of always 10 s. Option 1 reads the ten seconds as the most that one snapshot interval gives, which the words "you rewind farther back that the time requested" also describe: the server goes back to the last snapshot, up to 10 s before the moment of the rewind. Option 1 is recommended because no player waits for game time that the rewind did not need to compute again; if the owner meant a fixed lead-in, option 2 states it, and the rules that carry this question change.
 - Decision:
 
 ## A1-automated-build.md
@@ -1106,13 +1146,14 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## F3-parameters-match-setup.md
 
-`Q-F3-001` to `Q-F3-009` were recorded by task `PP1-04a`, and `Q-F3-010` to `Q-F3-014` by task `PP1-04d` from the reviews `docs/tasks/PP1-04b-review.md` and `docs/tasks/PP1-04c-review.md`. The file `F3-parameters-match-setup.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered `Q-F3-001` to `Q-F3-014` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`). The answers to `Q-F3-004`, `Q-F3-006`, `Q-F3-007`, `Q-F3-008`, `Q-F3-009` and `Q-F3-011` differ from the option for which the file is written, and the notes on `Q-F3-012` and `Q-F3-013` add rules; task `PP1-22` corrects the file. `Q-F3-015` to `Q-F3-019` are the follow-up questions `FQ-30` to `FQ-34` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, and `Q-F3-020` and `Q-F3-021` are two further points that the proposal decided by a recommended reading without a follow-up question; task `PP1-21a` recorded them. `GDD.md` is written for the recommended option of each; the rule file is written for them only after the correction of task `PP1-22`.
+`Q-F3-001` to `Q-F3-009` were recorded by task `PP1-04a`, and `Q-F3-010` to `Q-F3-014` by task `PP1-04d` from the reviews `docs/tasks/PP1-04b-review.md` and `docs/tasks/PP1-04c-review.md`. The file `F3-parameters-match-setup.md` is written for the recommended option of each, and for the recommended option of `Q-GEN-037` (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered `Q-F3-001` to `Q-F3-014` on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`). The answers to `Q-F3-004`, `Q-F3-006`, `Q-F3-007`, `Q-F3-008`, `Q-F3-009` and `Q-F3-011` differ from the option for which the file is written, and the notes on `Q-F3-012` and `Q-F3-013` add rules; task `PP1-22` corrected the file. `Q-F3-015` to `Q-F3-019` are the follow-up questions `FQ-30` to `FQ-34` of `docs/decisions/2026-12-10-gdd-change-proposal.md`, and `Q-F3-020` and `Q-F3-021` are two further points that the proposal decided by a recommended reading without a follow-up question; task `PP1-21a` recorded them. `GDD.md` and the rule file are written for the recommended option of each. `Q-F3-022` was recorded by task `PP1-22`, and `Q-F3-023` by task `PP1-21d` from difference 12 of `docs/tasks/PP1-21b-review.md`; the rule file and `GDD.md` are written for the recommended option of each.
 
 ### Q-F3-001: How many cells can the longer side of a map have until the server speed has been measured?
 
 - Status: answered
 - Asked: 2026-12-09, task PP1-04a
 - Rules: F-SETUP.005
+- Parameters: `map.size.side_max`
 - GDD says: §3.2: "The smallest map is 128 cells on each side (provisional). The largest size is open (§21): it is set by measured server speed and memory, since the server simulates every cube." §23 has the row "Largest map" with the value "—" and the status "open". `spec/params.toml` holds the entry `map.size.side_max` without a value. Match setup needs an upper limit: without one a setup can name a map that no server can hold, and the speed check of the automated build (A-CI.042) reads the largest width and height that this file allows. The measurement that §21 names can be made only when the simulation of terrain and water exists.
 - Options:
   1. 256 cells on each side until the measurement. Effect: the largest map is four times the area of the smallest. A unit crosses it in 128 s at 2 cells per second. Matches of 8 players have 8,192 cells for each player, an eighth of the area.
@@ -1246,7 +1287,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. Yes. Every player of the match can end a pause, an eliminated player included. Effect: a player who was eliminated and still watches can end the pause of the players who still play, at once. A pause is never held by fewer people than started the match.
   2. No. Only a player who is not eliminated can end a pause. Effect: the players who still play decide about their pauses alone. In a match in which the only human player is eliminated and a computer player pauses, no person can end the pause.
 - Recommendation: Option 1. It is the wording of §5.8, "any player", and ending a pause only shortens a wait of at most 60 s. F-SETUP.033 is written for it. If the owner chooses option 2, F-SETUP.037 rejects the `resume` of an eliminated player.
-- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. Only the player who paused ends its pause, unless it quits or disconnects or everyone agrees; eliminated players cannot pause; the timer ends every pause after 60 s (§5.8, Pauses). F-SETUP.033, F-SETUP.024 and F-SETUP.029, which are written for option 1, are corrected by task `PP1-22`. Follow-up question `Q-F3-017`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
+- Decision: 2026-12-10, `docs/decisions/2026-12-10-form-answers.md`. Other, in the owner's words. Only the player who paused ends its pause, unless it quits or disconnects or everyone agrees; eliminated players cannot pause; the timer ends every pause after 60 s in a match with more than one human player (§5.8, Pauses); whether it also does in a match with exactly one human player is `Q-F3-023`. F-SETUP.033, F-SETUP.024 and F-SETUP.029, which are written for option 1, are corrected by task `PP1-22`. Follow-up question `Q-F3-017`. Applied: `docs/decisions/2026-12-10-gdd-changes-applied.md`.
 
 ### Q-F3-012: Can an eliminated player send and receive text messages?
 
@@ -1380,12 +1421,25 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Asked: 2026-12-10, task PP1-22
 - Rules: F-SETUP.033
 - Parameters: `match.pause.time_max`
-- GDD says: §5.8, Pauses: a pause ends at the first of four moments, and the third is that "every other human player that is connected and not eliminated has agreed to end the pause, each by its own resume order (`Q-F3-017`)". The GDD does not say what holds when no such player exists: in a match of two human players in which the connection of the other player has ended, and in a match of several human players in which every other player is eliminated or has left. Read by its words alone, the condition "every other player has agreed" is then met at the start of the pause, and the pause would end at once.
+- GDD says: §5.8, Pauses: a pause ends at the first of four moments, and the third is that "every other human player that is connected and not eliminated has agreed to end the pause, each by its own resume order (`Q-F3-017`)". The GDD does not say what holds when no such player exists: in a match of two human players in which the connection of the other player has ended, and in a match of several human players in which every other player is eliminated or has left. Read by its words alone, the condition "every other player has agreed" is then met at the start of the pause, and the pause would end at once. Since task `PP1-21d` (difference 20 of `docs/tasks/PP1-21b-review.md`), §5.8 states option 1, "When no such other player exists, the pause ends only at one of the other moments", and marks it with this question.
 - Options:
-  1. No. A pause with no other human player that is connected and not eliminated lasts until the player who paused resumes, surrenders, leaves or loses its connection, or until 60 s have passed. Effect: a player whose last human enemy or teammate has lost its connection can still pause for up to 60 s, 3 times; the match then continues against the units of that player or against the computer players.
+  1. No. A pause with no other human player that is connected and not eliminated lasts until the player who paused resumes, leaves or loses its connection, or until 60 s have passed. Effect: a player whose last human enemy or teammate has lost its connection can still pause for up to 60 s, 3 times; the match then continues against the units of that player or against the computer players.
   2. Yes. Such a pause ends at the moment at which it starts, and it is counted as used. Effect: the player can no longer stop the match once every other person has left, and loses one of its 3 pauses with each attempt.
   3. Such a pause lasts as long as the player likes, as in a match with exactly one human player, and is not counted. Effect: the last connected person of a match of several human players can stop the match for any length of time; a person who comes back to the match (`Q-N1-003`) finds it paused.
 - Recommendation: Option 1. The pause is given for a break of the person, and the person needs the break whether or not another person is still connected. The limit of 60 s and of 3 pauses keeps the match from standing still.
+- Decision:
+
+### Q-F3-023: Does the limit of 60 s hold for a pause in a match with exactly one human player?
+
+- Status: open
+- Asked: 2026-12-10, task PP1-21d (difference 12 of `docs/tasks/PP1-21b-review.md`)
+- Rules: F-SETUP.029
+- Parameters: `match.pause.time_max`
+- GDD says: The owner chose option 1 of `Q-F3-005`: "One human player can pause as often and as long as the player likes; only that player's resume ends the pause." The owner's answer to `Q-F3-011`: "Only the player who paused can end their own pause unless they quit or disconnect or everyone agrees to end the pause. Dead players can't pause . The timer ends any pauses in 60s". The two answers disagree for a match with exactly one human player. `Q-F3-011` was asked about matches of several people, in which a player that was eliminated could end a pause. §5.8, Pauses: "In a match with exactly one human player, that player can pause as often and as long as it likes, and only its resume ends the pause." `GDD.md` is written for option 1 and marks the rule with this question.
+- Options:
+  1. No. In a match with exactly one human player a pause ends only by that player's resume; the 60 s and the count of 3 pauses hold in matches with more than one human player. Effect: a person who plays against the computer can leave the game for any length of time and find it where it stood.
+  2. Yes. Every pause ends after 60 s, also in a match with exactly one human player, which still has no limit of the count of pauses. Effect: a person who plays alone and is away longer than a minute finds the match running, and pauses again when it comes back.
+- Recommendation: Option 1. It is the option that the owner chose for this match, and the answer to `Q-F3-011` was given to a question about matches of several people.
 - Decision:
 
 ## N1-protocol-server-bridge.md
@@ -1397,7 +1451,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP1-05a
 - Rules: N-PROTO.007
-- Parameters: message.text.character_count_max
+- Parameters: `message.text.character_count_max`
 - GDD says: §5.8: "Players can send text messages to all players or to their teammates." The GDD states no length. The server has to refuse a text above some length, because a client could otherwise send texts of any size to every player. A player who types more than the limit cannot send the text in one message.
 - Options:
   1. At most 200 characters, and at least 1. Effect: a message holds two or three sentences. A longer text has to be sent as several messages. A message fits into two or three lines of a message panel.
@@ -1443,4 +1497,198 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. The server keeps the ended match and goes on computing ticks until every player has left. Effect: the players can go on looking at a world that still moves, and units go on fighting after the result is fixed. The server stays occupied for as long as one person stays.
   3. The server keeps the ended match without computing ticks and sends every player a view of the whole map. Effect: every player can look at the whole map after the end, also at what the opponents had hidden. The server stays occupied for as long as one person stays.
 - Recommendation: Option 1. The server is free for the next match at once, no rule is needed for orders after the end, and what a player may see of the opponents after the end stays a decision of the file about recordings. N-SERVER.024 is written for it. If the owner chooses option 2 or 3, the rule keeps the match until the last connection has ended, and `N2-player-views.md` states the view after the end.
+- Decision:
+
+## A6-statistics-crash-reports.md
+
+`Q-A6-001` and `Q-A6-002` were recorded by task `PP4-02a`. The file `A6-statistics-crash-reports.md` is written for the recommended option of each. The GDD states nothing about statistics, an end screen or crash reports (`PLAN.md` Part 4, row of `PP4-02`); the defaults for tools and services stand in `docs/decisions/2026-12-10-statistics-crash-reports.md`.
+
+### Q-A6-001: What does the end screen show, and whose numbers?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-02a
+- Rules: A-TELEM.004, A-TELEM.008, A-TELEM.009
+- Parameters: sim.tick.rate
+- GDD says: nothing. `PLAN.md` gap `GW-10` asks what a player sees when a match ends, and task `AL4-08` builds an end screen with match statistics. The game counts six numbers for each player: cubes excavated, structures collapsed by undermining, and the time that the player's workers waited to excavate, carried dug soil, stood idle while a job was open, and worked in all (task `PP5-44`, `PLAN.md` Part 6.1). After the last tick each player keeps the last picture of the match on screen (`Q-N1-004`, recommended option 1). Who won belongs to `S5-zone-victory.md`, and the rewinds of each player to `T1-crystals-rewind.md`; each of them adds its lines.
+- Options:
+  1. After a match that a victory ended, every player sees one end screen with the length of the match in minutes and seconds and one row for each player, in the order of the player numbers, with the six numbers; the four times are shown in whole seconds of worker time, rounded down. The screen stays until the player presses its button. Effect: a player learns after the match how much the others dug, collapsed and carried, and can compare the own way of play with theirs. Nothing of this is shown during the match, so no hidden plan is revealed while it can still be used.
+  2. The same screen, but each player sees only the own row. Effect: a player can compare the own match with earlier own matches, but learns nothing about how the others played. The developer still records all six numbers of every player in the statistics file of each player.
+  3. No end screen in this file: the numbers go only into the statistics file, and the screens after a match are left to `S5-zone-victory.md` and `V7-menus-setup-screen.md`. Effect: a player sees no numbers after a match; the files for balance work are the same.
+- Recommendation: Option 1. Once the match has ended, nothing in the numbers can be used any more, and they show each player how the others played. A-TELEM.004 reports the numbers of all players to every view, and A-TELEM.008 and A-TELEM.009 show them. If the owner chooses option 2, A-TELEM.004 reports each player's row to that player's view only; with option 3, A-TELEM.008 and A-TELEM.009 are withdrawn.
+- Decision:
+
+### Q-A6-002: Does the game tell the player at its next start that it wrote a crash report?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-02a
+- Rules: A-TELEM.013, A-TELEM.014
+- GDD says: nothing. `PLAN.md` gap `GO-06` asks for crash reports and the player's consent. By the default of `docs/decisions/2026-12-10-statistics-crash-reports.md` the game sends nothing: when its Rust code fails, it writes a short text file (version, operating system, place and message of the failure) into a folder of the player's computer, and the player can send it to the developer by hand.
+- Options:
+  1. At its next start the game shows a notice with the count of new crash reports and the path of their folder, with one button. When the player presses it, the reports move into a sub-folder and the notice does not come back for them. Effect: a player whose game failed learns that a report exists and where it is, and can send it. A player who does not care presses the button once.
+  2. No notice. The folder is named in the help text of the game. Effect: nothing interrupts the start of the game, and the developer receives a report only from a player who looks for it.
+  3. A notice at every start for as long as a report is in the folder, until the player deletes it. Effect: the player is reminded until the report is dealt with, also when the player does not want to send it.
+- Recommendation: Option 1. It costs the player one press after a failure, and it is the only way a report reaches the developer when no service collects it. A-TELEM.013 and A-TELEM.014 are written for it. With option 2 both rules are withdrawn; with option 3 A-TELEM.014 is withdrawn.
+- Decision:
+
+## W1-terrain.md
+
+`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, and `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+
+### Q-W1-001: What is the depth of a deposit at level 0 or above level 0?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01a
+- Rules: W-TERRAIN.003, W-TERRAIN.017
+- Parameters: `deposit.size.surface_amount`, `deposit.size.depth_factor`
+- GDD says: §8.5: "Deposits are small at the surface and grow geometrically with depth: a deposit at level \(-d\) is \(S_0\,2^{d}\) cubes, so one at −7 has 128 times as many cubes as a surface deposit". \(S_0\) is 10 cubes. §3.1: the levels run from −7 to +7, and level 0 is the nominal ground surface. The formula names levels at and below 0. The GDD does not state the size of a deposit at a level above 0, where an outcropping on a hill lies (§15.5: every stone and metal outcropping sits on a lode), and it does not say whether the depth is counted from level 0 or from the terrain surface of the cell.
+- Options:
+  1. The depth of a level below 0 is the count of levels from it up to level 0, and the depth of level 0 and of every level above 0 is 0. Effect: a deposit at level 0 or on a hill holds 10 cubes; a lode grows only below level 0, to 1,280 cubes at −7; a deposit is as large under a hill as under flat ground at the same level.
+  2. The formula holds for every level, so that a deposit at level +z holds \(S_0\) divided by \(2^{z}\) cubes, rounded down. Effect: a deposit holds 5 cubes at +1, 2 at +2, 1 at +3 and none from +4 up; an outcropping on a high hill holds almost nothing.
+  3. The depth is counted from the terrain elevation of the cell at the start of the match, not from level 0. Effect: a lode under a hill of +5 holds at −7 a deposit of \(10 \cdot 2^{12}\) = 40,960 cubes, 32 times the 1,280 cubes of §8.5; the size of a deposit depends on the hill above it.
+- Recommendation: Option 1. It keeps every number of §8.5 (10 cubes at the surface, 1,280 at −7, the ratio 128), and "a surface deposit" reads as the deposit at level 0. W-TERRAIN.003 and W-TERRAIN.017 are written for it. Option 2 changes W-TERRAIN.003 for the levels above 0, and option 3 makes the depth a value of each cell.
+- Decision:
+
+### Q-W1-002: What happens to the fertility, the timber stock and the surface condition of a cell when its terrain surface rises or falls?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01a
+- Rules: W-TERRAIN.016
+- GDD says: §3.2: "Each surface cell also holds its fertility (§8.2), timber stock (§8.4), and surface condition: ordinary, farmland, or mud (§7.5)." The three values belong to the cell, not to one of its cubes. §6.2: workers dig ordinary ground, farmland and rubble of soil. §7.5: "A worker dries a mud cell at once by laying soil on it." §8.2: "Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn (§8.4) restores it." The GDD does not say what happens to the trees and the timber stock of a cell, to its farmland and to its fertility when the top cube of the cell is dug away, when soil is laid on it, or when soil slides onto it or away from it.
+- Options:
+  1. When the terrain elevation of a cell changes, its timber stock becomes 0 and its surface condition becomes ordinary; its fertility keeps its value. A cube removed or added below the surface changes none of the three. Effect: digging the top of a forest cell or covering it with soil destroys its trees and their timber; a farm cell that is dug down or covered is no longer farmland; laying soil on mud dries it at once, as §7.5 states; depleted land stays depleted when it is dug down or covered, so earthwork does not restore land.
+  2. The three values keep their values whatever happens to the cubes. Effect: trees, farmland and mud move up and down with the surface; laying soil on mud does not dry it, which contradicts §7.5.
+  3. When the terrain elevation of a cell changes, its timber stock becomes 0, its surface condition becomes ordinary and its fertility becomes 1, the value of fresh land. Effect: a player restores depleted land by digging one cube and filling it again, which contradicts §8.2, by which only permaculture and slash and burn restore land.
+- Recommendation: Option 1. It agrees with §7.5 and with §8.2. W-TERRAIN.016 is written for it.
+- Decision:
+
+### Q-W1-003: Does a rubble cube keep its record when it slides or drops?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01a
+- Rules: W-TERRAIN.014
+- GDD says: §6.3: "A rubble cube is a cube that is drawn as rubble and records the stone and metal of the structure that stood there; it keeps its material." "A building placed on rubble keeps the record under it, to be recycled once the building is gone." "A dig order moves a rubble cube of soil as plain soil, and its record is lost." Soil at the top of every column under open sky slides by the pile rule (§6.3). In a collapse "the solid cubes above the open cubes drop into them, so the column keeps all its material [...] Nothing disappears" (§6.5). The GDD does not say whether a rubble cube that slides by the pile rule or drops in a collapse keeps its record.
+- Options:
+  1. The record moves with its cube: the cube at its new place is a rubble cube with the same record, and its old place holds no record. Effect: rubble that slides down a slope or drops in a collapse can still be recycled where it lands; a slide or a collapse loses no stone and no metal.
+  2. A cube that slides or drops loses its record. Effect: a collapse under rubble, or a slide of rubble of soil, destroys the stone and metal that the rubble records; a player who wants them recycles the rubble before undermining it.
+- Recommendation: Option 1. §6.5 says that nothing disappears in a collapse, and §6.3 names only the dig order as a way to lose the record of a cube of soil. W-TERRAIN.014 is written for it.
+- Decision:
+
+### Q-W1-004: Can the last cube of ground of a cell, at level −7, be removed, and what is the terrain elevation of the cell then?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01a
+- Rules: W-TERRAIN.009, W-TERRAIN.012
+- GDD says: §3.1: "Terrain elevation is bounded to −7 through +7." §6.2: "Excavation means digging and mining together: removing any cube of ground, soil or not." §8.5: a deposit at −7 is 1,280 cubes and "lasts 128 times as long" as a surface deposit. §5.3 and §6.5 count down to level −7. The terrain elevation of a cell is the level of its highest cube of ground (W-TERRAIN.009). A cell whose cubes are all removed, the cube at −7 included, has no cube of ground, and its terrain elevation would lie below −7. The GDD does not say whether such a cell can exist.
+- Options:
+  1. Every cube of ground can be removed. Below level −7 lies the bottom of the world, which is no cube and never changes. A cell without a cube of ground has the terrain elevation −8, and units and water rest on the bottom of the world there. Effect: every cube of a deposit at −7 can be mined, from a tunnel or from an open pit; the lowest terrain elevation is −8, one level below the bound of §3.1, which would then say "−8 through +7" for a cell without ground.
+  2. The cube at level −7 of a cell cannot be removed while every other cube of that cell is open space; every other cube of ground can be removed. Effect: the terrain elevation stays within −7 to +7; the cubes of a deposit at −7 under an open pit cannot be mined, and a deposit at −7 is mined in full only from a tunnel under a roof of ground.
+  3. No cube at level −7 can be removed: level −7 is the solid bottom of the world. Effect: the terrain elevation stays within −7 to +7; no cube at −7 can be mined, so the deepest deposit that pays out lies at −6, with 640 cubes, and the 1,280 cubes of §8.5 cannot be reached.
+- Recommendation: Option 1. Every deposit of §8.5 can be mined in full, and a removal needs no exception. W-TERRAIN.009 and W-TERRAIN.012 are written for it. Option 2 or 3 adds an exception to W-TERRAIN.012 and leaves W-TERRAIN.009 without a cell that has no cube of ground.
+- Decision:
+
+### Q-W1-005: Does a rubble cube keep its record when soil comes to lie on top of it?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01d
+- Rules: W-TERRAIN.010, W-TERRAIN.013, W-TERRAIN.014
+- GDD says: §6.3: "When a wall, tower or other structure is destroyed, the cube at the surface of each cell it stood on becomes rubble", and "A rubble cube can be built on like the plain cube of its material; a building placed on rubble keeps the record under it, to be recycled once the building is gone." §18.4 lists "Rubble: a surface cube of any material that records stone and metal". Soil comes to lie on top of a cube when a worker lays dug soil there (§6.2, §6.3), when soil slides onto it by the pile rule (§6.3), and when cubes drop in a collapse (§6.5: "Nothing disappears"). The GDD does not say whether a rubble cube that soil covers keeps the stone and metal it records.
+- Options:
+  1. A covered rubble cube keeps its record. Effect: rubble under a pile of dug soil, under soil that slid onto it or under the ground that dropped in a collapse still holds its stone and metal; once a player digs away the soil above it, a worker can recycle it. Burying rubble hides it and destroys nothing, as a building placed on rubble does.
+  2. A rubble cube loses its record when a cube of ground comes to lie directly on top of it. Effect: one cube of soil laid on rubble destroys the stone and metal it records, and so does a slide of soil onto rubble; a player denies an enemy the recycling of rubble by covering it. Soil and a building on rubble then differ: under a building the record stays.
+  3. Soil cannot be laid on a rubble cube, and soil does not slide onto one. Effect: rubble stays at the surface until it is recycled or dug; a pile site and a slide have to avoid rubble, which changes the shape of piles beside destroyed structures and needs an exception in the pile rule.
+- Recommendation: Option 1. It treats soil on rubble as §6.3 treats a building on rubble, it agrees with "Nothing disappears" of §6.5, and no rule needs an exception. W-TERRAIN.010, W-TERRAIN.013 and W-TERRAIN.014 are written for it. Option 2 adds to W-TERRAIN.013 and W-TERRAIN.014 the removal of the record of the cube below; option 3 makes the pile rule and the pile sites of other rule files avoid rubble. With option 1 the glossary entry "rubble" ("A cube at the surface") is corrected to say that a covered rubble cube stays one.
+- Decision:
+
+## V7-menus-setup-screen.md
+
+`Q-V7-001` to `Q-V7-007` were recorded by task `PP4-01a`. The file `V7-menus-setup-screen.md` is written for the recommended option of each, and for the recommended options of `Q-N1-002`, `Q-N1-004`, `Q-F3-016`, `Q-F3-023`, `Q-A6-001` and `Q-A6-002` (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
+
+### Q-V7-001: Which entries do the main menu and the in-match menu hold, and what does the game show when it starts?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.003, V-MENU.004, V-MENU.033, V-MENU.038
+- GDD says: §19.6: "Single-player and local matches run the same server inside the game process, through `godot-bridge`, so there is one code path for every kind of match." §5.8 lists what match setup offers, and §18.5 states that every key is rebindable. The GDD names no menu, no screen before a match and no way to leave a match. `PLAN.md` Part 1.1 gives the system `V-MENU` the main menu, match setup, the lobby, the settings and the key rebinding.
+- Options:
+  1. The game starts on the main menu with five entries, in this order: "Play against the computer", "Host a match", "Join a match", "Settings", "Quit". During a match, Escape opens an in-match menu with three entries: "Back to the match", "Settings" and "Leave the match"; leaving asks once more ("Leave" or "Stay"). Effect: every kind of match is one choice away from the start of the game; a key pressed by mistake does not end a match.
+  2. As option 1, with a title screen before the main menu that waits for a key. Effect: one more key press at every start of the game; the title screen can show the name of the game in full size.
+  3. The game starts directly on the setup screen for a match against the computer, and an entry of that screen leads to hosting, joining and the settings. Effect: a person who plays alone starts a match with one choice; a person who plays over a network looks for the entry on the setup screen.
+- Recommendation: Option 1. It is the order that strategy games on PC use, and it treats the three kinds of match alike, as §19.6 treats them alike.
+- Decision:
+
+### Q-V7-002: Which choices does the setup screen show when it opens?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.026
+- GDD says: §5.8: "A match has 2 to 8 players." "Match setup can put players in teams." Match setup offers four speeds, and the default speed uses the timings of the GDD; the surrender choice "neutral" "holds unless it is changed"; the match rule "orders during a pause" "is off unless it is chosen"; a match recording keeps no message "unless it is changed". §3.2: the smallest map is 128 cells on each side, and the players see the map number and can enter it at match setup. The GDD states no starting count of players, no starting teams, no starting map kind and no starting size of the map.
+- Options:
+  1. Fixed starting choices at each opening: the smallest count of players (2), the person plus computer players, each player in a team of its own, a symmetric map of the smallest size (128 by 128 cells), a newly drawn map number, the first speed, orders during a pause refused, no message kept, and surrender "neutral". Effect: the shortest match is one choice away; a person who wants another match changes the choices each time.
+  2. The choices of the last match that the person started from this screen, kept in the settings file, with a new map number; the choices of option 1 at the first start of the game. Effect: a person who plays the same kind of match again starts it at once; a person who returns after weeks finds the choices of the last match, not the shortest one.
+  3. As option 1, with the largest map (512 by 512 cells) and the largest count of players (8). Effect: the first match shows the whole game at once; it lasts longest and needs the most memory and speed.
+- Recommendation: Option 1. The match speed, the orders during a pause, the recorded messages and the surrender start at the values that the GDD names as the values that hold unless changed, and the other choices start at the smallest values that the GDD allows.
+- Decision:
+
+### Q-V7-003: From which numbers does the setup screen draw a map number, and which map numbers can a person enter?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.020, V-MENU.021
+- Parameters: `map.number.offered_max`
+- GDD says: §3.2: "Every generated map has a number. The players see it and can enter it at match setup. The generator makes the same map again from that number together with the kind of map, the width, the height and the count of players". The GDD states no largest map number. `F3-parameters-match-setup.md` accepts every map number from 0 to the largest whole number, a number of 19 digits (F-SETUP.005).
+- Options:
+  1. The screen draws a number from 0 to 999 999 when it opens and at each choice of "New number", each number with the same chance, and it accepts a typed number from 0 to 999 999. Effect: a map number has at most six digits and is easy to read to a friend; one million maps exist for each kind, size and count of players.
+  2. The screen draws and accepts every number from 0 to the largest whole number. Effect: a map number has up to 19 digits; two drawn numbers are practically never equal; numbers are hard to read aloud and to type without a mistake.
+  3. As option 1, from 0 to 9 999. Effect: a map number has at most four digits; ten thousand maps exist for each kind, size and count of players, and two drawn numbers are equal in one of ten thousand pairs of matches.
+- Recommendation: Option 1. Six digits are easy to share, and one million maps are more than a group of players plays.
+- Decision:
+
+### Q-V7-004: What happens when a person gives an action the key of another action?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.046, V-MENU.047, V-MENU.049
+- GDD says: §18.5: "Every key is rebindable. The number keys are taken by level views, so F1 to F8 select control groups 1 to 8, and Ctrl with F1 to F8 assigns the selected units to them (provisional)." The GDD does not say what happens when two actions would have the same key.
+- Options:
+  1. The two actions exchange their keys, and the change is saved at once; an entry "Default keys" gives every action its first key again. Effect: no action is ever without a key, and no key ever has two actions; a person who moves the control groups to the number keys finds the level views on the F keys.
+  2. The other action loses its key and has none until the person gives it one. Effect: the key layout can hold actions without a key; a person who forgets one cannot use that action in a match until the person returns to the key screen.
+  3. The screen refuses the key and shows which action has it. Effect: to exchange two keys, a person first moves one of them to a third key; no action is ever without a key.
+- Recommendation: Option 1. It keeps every action usable in every match, and it needs one choice where option 3 needs three.
+- Decision:
+
+### Q-V7-005: Does opening the in-match menu pause a match against the computer?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.034, V-MENU.035, V-MENU.036
+- GDD says: §5.8, Pauses: "In a match with exactly one human player, that player can pause as often and as long as it likes, and only its resume ends the pause (`Q-F3-023`)." The GDD names no way in which the person orders a pause or a resume.
+- Options:
+  1. Yes. In a match that the person started against the computer, the game orders a pause when the in-match menu opens and a resume when the person chooses "Back to the match"; while the menu is closed, the game ends every pause of that match. In a match of several human players, the in-match menu orders nothing. Effect: a person who plays alone stops the match with Escape and continues with Escape; in a match of several people the menu never uses one of the three pauses of a player.
+  2. No. The in-match menu orders nothing, and a key of its own orders a pause and a resume in every match. Effect: a person who plays alone and opens the menu to change a key loses game time meanwhile; one key works the same way in every match.
+- Recommendation: Option 1. It is how games for one player behave, and it gives the person the pause that §5.8 allows without a key to learn.
+- Decision:
+
+### Q-V7-006: In a hosted match, which player does a person who joins play?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.051, V-MENU.052
+- GDD says: §5.8: "A match has 2 to 8 players." "Match setup can put players in teams." The answer to `Q-N1-002` that the specification is written for: one person sets the options, and the other players see them and cannot change them. The GDD does not say how a person who joins a match gets a player of that match.
+- Options:
+  1. The host marks rows of the setup screen as "Person" or "Computer". A person who joins takes the free "Person" row with the smallest player number, and a person who leaves frees it. A person who finds no free row waits until one is free. Effect: the host decides the teams of the people by placing the "Person" rows; the people decide nothing before the match.
+  2. As option 1, and the host can move a joined person to another free "Person" row. Effect: the host can place friends in one team after they have joined; one more entry on each row.
+  3. A person who joins chooses a free "Person" row on the lobby screen. Effect: the people choose their own teams; two people who want the same row decide it among themselves.
+- Recommendation: Option 1. It follows the answer to `Q-N1-002`, in which one person sets the options, and it needs no rule for two people who choose the same row.
+- Decision:
+
+### Q-V7-007: Does a key of the key layout mean a place on the keyboard or a printed letter?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.043, V-MENU.044
+- GDD says: §18.5 names keys by their printed letters and digits: "1 to 7", "Holding U with 1 to 7", "0", "F1 to F8", "Ctrl with F1 to F8". It does not say what holds on a keyboard whose letters are placed differently, such as a French keyboard on which the digits need Shift.
+- Options:
+  1. A place on the keyboard. The first keys are the places that carry the named letters on a US keyboard; the key screen shows the letter that the person's keyboard prints at that place. Effect: on every keyboard the level views lie on the row of digits without Shift; a French person sees "&" for the level view −1 until the person changes the key.
+  2. A printed letter. Effect: the key screen shows the letters of the GDD on every keyboard; on a French keyboard, the level views need Shift with the row of digits, and "Holding U with 1 to 7" needs three keys at once.
+- Recommendation: Option 1. Strategy games bind keys by place, so that groups of keys stay together on every keyboard.
 - Decision:

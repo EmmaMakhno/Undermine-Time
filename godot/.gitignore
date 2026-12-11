@@ -1,0 +1,2 @@
+# The cache that the Godot editor writes when it imports the project.
+.godot/

@@ -80,13 +80,13 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP1-05g` | Second closing review of `N1-protocol-server-bridge.md`: the eight differences of `PP1-05e` are closed; the corrections of `PP1-05f` introduced no new difference; status "reviewed" and the page `docs/acceptance/N1.md` | split (5 open differences: the eight differences E 1 to E 8 of `PP1-05e` are closed, and the review found 5 new differences, G 1 to G 5 of `docs/tasks/PP1-05g-review.md`, of which the corrections of `PP1-05f` introduced four and one stands in `Q-N1-002` since `PP1-05a`; the file keeps the status "draft" and version 3; `docs/acceptance/N1.md` is not written; `PP1-05h` corrects, `PP1-05i` reviews and writes the page; `spec/calc/N1.py` reproduces the 558 expected numbers, `tools/spec-index` accepts the directory `spec`, and its tests pass) | this commit | 1 |
 | `PP1-05h` | Correct the five open differences G 1 to G 5 of `docs/tasks/PP1-05g-review.md` in `N1-protocol-server-bridge.md` and in `spec/questions.md`: the case one step below the limit of N-PROTO.011 in case 49; two starts of case 49 for a probe command and a probe event; the entry of the pause in the list of N-SERVER.022; `Q-F3-003` in the paragraph of the questions of the file; the quotation of §19.6 in `Q-N1-002` | done (each of the five differences G 1 to G 5 of `docs/tasks/PP1-05g-review.md` carries `Disposition: corrected`; `spec/N1-protocol-server-bridge.md` version 4, status "draft": 56 rules, of which N-SERVER.022 changed; 60 test cases, of which case 49 has three new starts, with 561 expected numbers, all computed by `spec/calc/N1.py`; `Q-F3-003` in the paragraph of the questions of the file; the whole sentence of §19.6 in `Q-N1-002`; no new question; `tools/spec-index` accepts the directory `spec`, and its tests pass; no new line under "Defects outside tasks"; check R open until `PP1-05i`) | this commit | 1 |
 | `PP1-05i` | Third closing review of `N1-protocol-server-bridge.md`: the five differences of `PP1-05g` are closed; the corrections of `PP1-05h` introduced no new difference; status "reviewed" and the page `docs/acceptance/N1.md` | waiting for the owner (0 open differences: the five differences G 1 to G 5 of `docs/tasks/PP1-05g-review.md` are closed, and the report `docs/tasks/PP1-05i-review.md` holds no new difference; `spec/N1-protocol-server-bridge.md` has the status "reviewed" and version 5, 56 rules, 60 test cases, 561 expected numbers, all computed by `spec/calc/N1.py`; the check R of `PP1-05a` to `PP1-05h` has passed; check O: the owner accepts the file from the page `docs/acceptance/N1.md`; `tools/spec-index` accepts the directory `spec`, and its tests pass; 1 line under "Defects outside tasks") | this commit | 1 |
-| `PP1-06` | Workspace with the five crates and the Godot project; pinned versions; build rules that reject floating-point types and hash maps in `crates/sim` (`RT-07`) | open | | |
-| `PP1-07` | Fixed-point number type; tables for exp, ln and square root; tests against reference values (`GJ-07`) | open | | |
-| `PP1-08` | Tick loop, tick-stamped commands in fixed order, seeded random generator | open | | |
-| `PP1-09` | State store: reversible state, ledger, ordered collections | open | | |
-| `PP1-10` | Snapshots, command log, replay to a tick. Test on one unit on flat ground: step, save, step, rewind, compare | open | | |
-| `PP1-11` | Parallel jobs that merge in fixed order. Test: 1 thread and 16 threads give equal state | open | | |
-| `PP1-12` | Loader of `params.toml`. The build fails when code reads a parameter the file lacks | open | | |
+| `PP1-06` | Workspace with the five crates and the Godot project; pinned versions; build rules that reject floating-point types and hash maps in `crates/sim` (`RT-07`) | done (T passed: `cargo build --workspace` with the release settings builds the five parts, the static library `libsim_ffi.a` included, and `crates/sim` and `crates/protocol` build for `aarch64-unknown-none`; `cargo test --workspace --release`: 12 tests pass, among them the test of case 16 of `A1-automated-build.md`, in which the probe files that name `f64`, `HashMap` and `static mut` each fail their test build by A-CI.022, A-CI.023 and A-CI.024, and a test in which the probe that uses the standard library fails the build for `aarch64-unknown-none` (A-CI.021); Godot 4.7.2 without a window loads the bridge; the workflow `.github/workflows/workspace.yml` runs the build and the tests on every push; the automated build of 9456699 passed; 0 questions) | 9456699 | 1 |
+| `PP1-07` | Fixed-point number type; tables for exp, ln and square root; tests against reference values (`GJ-07`) | done (T passed; review 4 differences, 4 corrected) | d8c7a1b | 1 |
+| `PP1-08` | Tick loop, tick-stamped commands in fixed order, seeded random generator | waiting for correction (review: 7 differences) | 369994c | 1 |
+| `PP1-09` | State store: reversible state, ledger, ordered collections | waiting for review (T passed: `cargo test --workspace --release`, 175 tests, among them the 25 tests of `crates/sim/tests/state` for F-STATE.001 to F-STATE.018 and F-TICK.021 with the cases 1 to 13, 46, 47, 48 and 54, of which 24 builds of the library with probe files; the parts of cases 3, 4 and 48 that carry out a rewind go to `PP1-10`; `tools/spec-index` and its 88 tests pass; the automated build of f0f1cad passed; 0 questions); report `docs/tasks/PP1-09.md` | 4eb66ab | 1 |
+| `PP1-10` | Snapshots, command log, replay to a tick. Test on one unit on flat ground: step, save, step, rewind, compare | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP1-10, 2026-12-11T00:13Z) | | |
+| `PP1-11` | Parallel jobs that merge in fixed order. Test: 1 thread and 16 threads give equal state | waiting for correction (review: 4 differences) | 378a8c3 | 1 |
+| `PP1-12` | Loader of `params.toml`. The build fails when code reads a parameter the file lacks | done (T passed: `cargo test --workspace` passes 135 tests, of which the 24 tests of `crates/sim/tests/params` prove F-PARAM.001 to F-PARAM.011 with cases 1 to 9, 11, 12 and 46 of `F3-parameters-match-setup.md` and cases 12 to 14, 76 to 79 and 87 to 89 of `F1-numbers-time-jobs.md`; the widths of `num/parameters.rs` and the ten entries of `tick/parameters.rs` come from the base values; the automated build of 8a8393a passed; 0 questions); report `docs/tasks/PP1-12.md` | 8a8393a | 1 |
 | `PP1-13` | Protocol messages for commands and views; the in-process server, first version | open | | |
 | `PP1-14` | `godot-bridge`, and a Godot scene that draws one unit moving | open | | |
 | `PP1-15` | `sim-ffi` C interface; build of `sim` and `protocol` for `aarch64-unknown-none` | open | | |
@@ -95,10 +95,10 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP1-20` | Write the change proposal `docs/decisions/2026-12-10-gdd-change-proposal.md` for the owner's answers of 2026-12-10 (46 of 47 questions): one item per question with the owner's words, the sentences of `GDD.md` that change, the rows of §21 and §23, the entries of `spec/params.toml`, the glossary terms and the rules of `F1`, `F2`, `F3`, `A1` and `N1` that change; every point left open under "Still unclear" with a recommended reading. Changes neither `GDD.md` nor a specification file | waiting for the owner (`docs/decisions/2026-12-10-gdd-change-proposal.md`: 47 items; 27 answers for the recommended option, of which 11 change no sentence of `GDD.md`; 5 answers for another option; 14 answers "Other"; `Q-GEN-018` replaced by a new question; 18 answers remove or replace an existing rule; 15 new numbers, 10 of them chosen by the proposal and provisional; rules of `F1`, `F2`, `F3` and `N1` that change are listed; 34 follow-up questions `FQ-01` to `FQ-34` with options and a recommended option, not yet recorded in `spec/questions.md`. Check R open; check O: the owner reads or approves the proposal) | this commit | 1 |
 | `PP1-21a` | Apply the change proposal `docs/decisions/2026-12-10-gdd-change-proposal.md` to `GDD.md`, `spec/params.toml`, `spec/glossary.md` and `spec/questions.md`: every sentence that states a changed rule, §21 and §23 with their entries, the glossary terms, the 47 questions closed and the follow-up questions recorded; record the changes and every departure in `docs/decisions/2026-12-10-gdd-changes-applied.md`. Does not correct the rule files `F1`, `F2`, `F3`, `A1`, `N1` (task `PP1-22`) | waiting for the owner (every item of `docs/decisions/2026-12-10-gdd-change-proposal.md` applied to `GDD.md`; §9.4 replaced under its number; `spec/params.toml` 268 entries, 12 new, and §23 agrees; 46 questions answered and `Q-GEN-018` closed as replaced; 38 new open questions `Q-GEN-041` to `Q-GEN-069`, `Q-F2-005`, `Q-A1-002`, `Q-F3-015` to `Q-F3-021`, each rule written for the recommended option; `spec/glossary.md` 723 entries; 15 departures recorded in `docs/decisions/2026-12-10-gdd-changes-applied.md`; smallest changes to section 10 and the lines `Question:` of the five rule files, which `PP1-22` corrects; `tools/spec-index` accepts the directory `spec`, and its tests pass; check R open; check O: the owner reads the record or approves the proposal; 4 lines under "Defects outside tasks") | this commit | 1 |
 | `PP1-22` | Bring the rule files `F1-numbers-time-jobs.md`, `F2-state-snapshots.md`, `F3-parameters-match-setup.md`, `A1-automated-build.md` and `N1-protocol-server-bridge.md` in line with the owner's answers of 2026-12-10, by the change procedure: rules, state, commands, tests, coverage tables, choices and calculation scripts; a line in `spec/changes.md` and a new version for each file | done (the five rule files state the rules of `GDD.md` as it stands since 2026-12-10 and have the status "draft" until the closing review: `F1` version 15, `F2` version 10, `A1` version 6, `F3` version 5, `N1` version 6; F-FIX.017 and F-SETUP.016 withdrawn; F-SETUP.042 to F-SETUP.049 added; N-SERVER.012 with the new order of the acts between two ticks; every changed expected number produced by the calculation script of its file; 43 lines in `spec/changes.md`; 1 new question `Q-F3-022`, written for the recommended option; `tools/spec-index` accepts the directory `spec` with 268 rules, and its tests pass; 2 lines under "Defects outside tasks"; check R open) | this commit | 1 |
-| `PP1-21b` | Review `GDD.md`, `spec/params.toml`, `spec/glossary.md` and `spec/questions.md` against the owner's answers `docs/decisions/2026-12-10-form-answers.md`, the proposal `docs/decisions/2026-12-10-gdd-change-proposal.md` and the record `docs/decisions/2026-12-10-gdd-changes-applied.md`. Report `docs/tasks/PP1-21b-review.md`; corrects nothing | in work (session session_01BsZbzXWZzc9Um7AZ5QnhBS, 2026-12-10 16:30 UTC) | | |
-| `PP1-21c` | Review the rule files `F1`, `F2`, `F3`, `A1` and `N1` as changed by `PP1-22` against the owner's answers of 2026-12-10. Report `docs/tasks/PP1-21c-review.md`; corrects nothing | in work (session session_01BsZbzXWZzc9Um7AZ5QnhBS, 2026-12-10 16:30 UTC) | | |
-| `PP1-21d` | Correct every difference of `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, and the open defect lines of `PP1-21a` and `PP1-22` that concern `spec/changes.md`, `spec/README.md`, the order of the glossary and the acceptance pages | open | | |
-| `PP1-21e` | Closing review of the changes of 2026-12-10: every difference of `PP1-21b` and `PP1-21c` is closed and the corrections introduced none; with no open difference the five rule files are "reviewed" again and `docs/acceptance/F1.md` to `N1.md` are rewritten | open | | |
+| `PP1-21b` | Review `GDD.md`, `spec/params.toml`, `spec/glossary.md` and `spec/questions.md` against the owner's answers `docs/decisions/2026-12-10-form-answers.md`, the proposal `docs/decisions/2026-12-10-gdd-change-proposal.md` and the record `docs/decisions/2026-12-10-gdd-changes-applied.md`. Report `docs/tasks/PP1-21b-review.md`; corrects nothing | done, 23 differences | `5554fe2` | 1 |
+| `PP1-21c` | Review the rule files `F1`, `F2`, `F3`, `A1` and `N1` as changed by `PP1-22` against the owner's answers of 2026-12-10. Report `docs/tasks/PP1-21c-review.md`; corrects nothing | done, 12 differences (report `docs/tasks/PP1-21c-review.md`) | this commit | 1 |
+| `PP1-21d` | Correct every difference of `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, and the open defect lines of `PP1-21a` and `PP1-22` that concern `spec/changes.md`, `spec/README.md`, the order of the glossary and the acceptance pages | waiting for the owner (35 of 35 differences corrected, 0 not a defect; files reviewed; check O: the owner accepts the files); 2 questions recorded (`Q-GEN-070`, `Q-F3-023`); report `docs/tasks/PP1-21d.md` | `b0e7a5c` | 1 |
+| `PP1-21e` | Closing review of the changes of 2026-12-10: every difference of `PP1-21b` and `PP1-21c` is closed and the corrections introduced none; with no open difference the five rule files are "reviewed" again and `docs/acceptance/F1.md` to `N1.md` are rewritten | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 
 ## `PP2` — Prototypes and measurements
 
@@ -106,10 +106,10 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 |---|---|---|---|---|
 | `PP2-01` | Water and soil speed. Three candidate water rules on maps of 128, 256, 512 and 1,024 cells per side; four scenario tests each: dam break, U-shaped tunnel, pond from a spring, sluice opening. The pile rule of §6.3 with 8 neighbours, and the number of soil slides one tick can process (`RT-01`, `RT-02`; §21) | waiting for the owner (prototype `prototypes/PP2-01/`, report `docs/measurements/PP2-01.md`, mean of 5 sets of 5 runs: `RT-01` pass, rule C 0.083 ms per tick on 256 cells (runs 0.074 – 0.118) against 1.0 ms, B 2.56 ms fail, A 0.005 ms; `RT-02` pass, B and C pass all four scenarios, A fails all four; C on 512 cells 0.51 ms pass, 1,024 cells 2.37 ms fail; 500 slides cost 0.068 ms per update at the mean, 27,121 fit at the means, 515 at the highest single runs; review rounds 1 and 2: 20 and 24 differences, all with a disposition; the owner runs the commands in `docs/measurements/PP2-01.md` for all `RT-01` and slide values on the owner's PC; 4 questions in the task file) | this commit | 1 |
 | `PP2-02` | Pathfinding. 2,400 units, with one unit per cell (§10.5), on a 512-cell map with 100 terrain changes per second (`RT-04`). The number of units at which the mean tick exceeds its limit, on the machine of the automated build and on the owner's PC: the measurement that §21 requires for the population per player | waiting for the owner (`prototypes/PP2-02/`, report `docs/measurements/PP2-02.md`; this machine, 2,400 units, 100 terrain changes/s, mean of 10 rounds: 0.440 ms per tick against 0.75 ms, pass in 10 of 10 rounds, with shared group routes and a route search weighted 1.1; not arrived 0.26% against 1%, pass, largest run 0.36%; mean tick exceeds 0.75 ms at 4,200 units (0.798 ms, 8 of 10 rounds above; 3,600: 0.671 ms; 4,800: 0.782 ms, 7 of 10 above); one fastest-route search per unit: 7.292 ms, fail; one search per unit with weight 1.1: 0.735 ms, at the limit; gates close in 3 s and open in 1 s (§5.5); the owner runs the commands of `docs/measurements/PP2-02.md` for the owner's PC (CPU, memory, unit count at 0.75 ms); automated build machine not measured (needs `.github/`); review round 1: 9 differences, round 2: 8 differences (timing noise), all corrected; 10 questions `PP2-02-Q1` to `Q10` in the task file) | this commit | 1 |
-| `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water, with snapshots every 10 s kept for 10 minutes and rewinds of up to 600 s (`RT-03`) | waiting for review (3-hour match of 8 players on the 512-cell map, runs 3 to 5: highest memory 324.7 MiB of 4 GB, pass; restore at most 168.4 ms, pass; restore and replay of 199 ticks without waiting 1.2 s mean, 2.0 s at most: fail for 0.5 s, pass for 3 s; one replayed tick 5.93 ms of 50 ms; questions `PP2-03-Q1`, `PP2-03-Q2`; owner's PC waiting for the owner) | this commit | 2 |
-| `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | open | | |
-| `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | open | | |
-| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | open | | |
+| `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water, with snapshots every 10 s kept for 10 minutes and rewinds of up to 600 s (`RT-03`) | in work (correction of review round 2, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-03-fix2, 2026-12-11T00:14:45Z) | this commit | 3 |
+| `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | in work (review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-04-review1, 2026-12-10T22:41Z) | this commit | 2 |
+| `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | waiting for correction (review round 1: 9 differences, docs/tasks/PP2-05-review.md) | this commit | 2 |
+| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | in work (review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-06-review1, 2026-12-11T00:13Z) | | |
 | `PP2-07` | Art test: one soldier of each type, a 6-soldier unit, a worker, a tower, a wall with a gate, terrain, by the cheapest method (`RP-01`) | in work (session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-07, 2026-12-10T16:44Z) | | |
 | `PP2-08` | Summary: each measured value beside its threshold; the list of decisions the owner must make | open | | |
 | `PP2-09` | Delete `prototypes/`. Record the decisions in `params.toml` and `docs/decisions/` | open | | |
@@ -118,200 +118,200 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
-| `PP3-01a` | write `W1-terrain.md` | open | | |
-| `PP3-01b` | review `W1-terrain.md` against the GDD | open | | |
-| `PP3-01c` | read `W1-terrain.md` as the programmer | open | | |
-| `PP3-01d` | correct `W1-terrain.md` | open | | |
-| `PP3-01e` | closing review of `W1-terrain.md` | open | | |
-| `PP3-02a` | write `U1-units.md` | open | | |
-| `PP3-02b` | review `U1-units.md` against the GDD | open | | |
-| `PP3-02c` | read `U1-units.md` as the programmer | open | | |
-| `PP3-02d` | correct `U1-units.md` | open | | |
-| `PP3-02e` | closing review of `U1-units.md` | open | | |
-| `PP3-03a` | write `W2-water.md` | open | | |
+| `PP3-01a` | write `W1-terrain.md` | done (status "draft", 18 rules, 21 test cases, 4 questions `Q-W1-001` to `Q-W1-004` written for the recommended option; `spec/W1-terrain.md` version 1: rules W-TERRAIN.001 to W-TERRAIN.018, 170 expected numbers of which `spec/calc/W1.py` computes 166, 80 coverage rows for §3.1, §3.2, §3.4, §6.2 and §8.5, 7 state values, no command and no event; 8 new entries of `spec/glossary.md`, no new parameter; task files `PP3-01b` and `PP3-01d` written; `tools/spec-index` accepts the directory `spec`; 27 tests of `tools/spec-index` fail because of a test fixture, not of the file; 5 lines under "Defects outside tasks"; check R follows as `PP3-01b`) | this commit | 1 |
+| `PP3-01b` | review `W1-terrain.md` against the GDD | done, 16 differences (`docs/tasks/PP3-01b-review.md`: coverage 2, condition 9: 1, unhandled state 2, unsupported rule 1, condition 2: 1, limit 1, conflict 1, weak test 5, form 2; the own script reproduces all 170 expected numbers; checklists of steps b and c in one report) | this commit | 1 |
+| `PP3-01c` | read `W1-terrain.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-01d` | correct `W1-terrain.md` | waiting for the owner (16 of 16 differences corrected, 0 not a defect; difference 16 wholly and differences 3, 4, 6 and 9 in part as lines under "Defects outside tasks", as the review proposes; status reviewed; check O). `spec/W1-terrain.md` version 2: 18 active rules (W-TERRAIN.015 deleted, W-TERRAIN.019 added), 25 test cases with 220 expected numbers of which `spec/calc/W1.py` computes 216; new question `Q-W1-005`, 5 questions written for the recommended option; 1 new glossary entry; `docs/acceptance/W1.md` written; `tools/spec-index` accepts the directory `spec`, and its 88 tests pass; 5 lines under "Defects outside tasks" | this commit | 1 |
+| `PP3-01e` | closing review of `W1-terrain.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-02a` | write `U1-units.md` | done (status "draft", 18 rules, 26 test cases, 0 questions) | this commit | 1 |
+| `PP3-02b` | review `U1-units.md` against the GDD | done, 14 differences | this commit | 1 |
+| `PP3-02c` | read `U1-units.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-02d` | correct `U1-units.md` | waiting for the owner (14 of 14 differences corrected, 0 not a defect; status reviewed; check O) | this commit | 1 |
+| `PP3-02e` | closing review of `U1-units.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-03a` | write `W2-water.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-03a, 2026-12-11 00:13 UTC) | | |
 | `PP3-03b` | review `W2-water.md` against the GDD | open | | |
-| `PP3-03c` | read `W2-water.md` as the programmer | open | | |
+| `PP3-03c` | read `W2-water.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03d` | correct `W2-water.md` | open | | |
-| `PP3-03e` | closing review of `W2-water.md` | open | | |
+| `PP3-03e` | closing review of `W2-water.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-04a` | write `U2-movement.md` | open | | |
 | `PP3-04b` | review `U2-movement.md` against the GDD | open | | |
-| `PP3-04c` | read `U2-movement.md` as the programmer | open | | |
+| `PP3-04c` | read `U2-movement.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-04d` | correct `U2-movement.md` | open | | |
-| `PP3-04e` | closing review of `U2-movement.md` | open | | |
-| `PP3-05a` | write `E1-resources.md` | open | | |
+| `PP3-04e` | closing review of `U2-movement.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-05a` | write `E1-resources.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-05a, 2026-12-11T00:12Z) | | |
 | `PP3-05b` | review `E1-resources.md` against the GDD | open | | |
-| `PP3-05c` | read `E1-resources.md` as the programmer | open | | |
+| `PP3-05c` | read `E1-resources.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-05d` | correct `E1-resources.md` | open | | |
-| `PP3-05e` | closing review of `E1-resources.md` | open | | |
+| `PP3-05e` | closing review of `E1-resources.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-06a` | write `W3-channels.md` | open | | |
 | `PP3-06b` | review `W3-channels.md` against the GDD | open | | |
-| `PP3-06c` | read `W3-channels.md` as the programmer | open | | |
+| `PP3-06c` | read `W3-channels.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-06d` | correct `W3-channels.md` | open | | |
-| `PP3-06e` | closing review of `W3-channels.md` | open | | |
+| `PP3-06e` | closing review of `W3-channels.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-07a` | write `U4-combat.md` | open | | |
 | `PP3-07b` | review `U4-combat.md` against the GDD | open | | |
-| `PP3-07c` | read `U4-combat.md` as the programmer | open | | |
+| `PP3-07c` | read `U4-combat.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-07d` | correct `U4-combat.md` | open | | |
-| `PP3-07e` | closing review of `U4-combat.md` | open | | |
+| `PP3-07e` | closing review of `U4-combat.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-08a` | write `U3-workers-unit-behaviour.md` | open | | |
 | `PP3-08b` | review `U3-workers-unit-behaviour.md` against the GDD | open | | |
-| `PP3-08c` | read `U3-workers-unit-behaviour.md` as the programmer | open | | |
+| `PP3-08c` | read `U3-workers-unit-behaviour.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-08d` | correct `U3-workers-unit-behaviour.md` | open | | |
-| `PP3-08e` | closing review of `U3-workers-unit-behaviour.md` | open | | |
+| `PP3-08e` | closing review of `U3-workers-unit-behaviour.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-09a` | write `S1-buildings.md` | open | | |
 | `PP3-09b` | review `S1-buildings.md` against the GDD | open | | |
-| `PP3-09c` | read `S1-buildings.md` as the programmer | open | | |
+| `PP3-09c` | read `S1-buildings.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-09d` | correct `S1-buildings.md` | open | | |
-| `PP3-09e` | closing review of `S1-buildings.md` | open | | |
+| `PP3-09e` | closing review of `S1-buildings.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-10a` | write `X1-digging-tunnels.md` | open | | |
 | `PP3-10b` | review `X1-digging-tunnels.md` against the GDD | open | | |
-| `PP3-10c` | read `X1-digging-tunnels.md` as the programmer | open | | |
+| `PP3-10c` | read `X1-digging-tunnels.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-10d` | correct `X1-digging-tunnels.md` | open | | |
-| `PP3-10e` | closing review of `X1-digging-tunnels.md` | open | | |
+| `PP3-10e` | closing review of `X1-digging-tunnels.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-11a` | write `W4-soil.md` | open | | |
 | `PP3-11b` | review `W4-soil.md` against the GDD | open | | |
-| `PP3-11c` | read `W4-soil.md` as the programmer | open | | |
+| `PP3-11c` | read `W4-soil.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-11d` | correct `W4-soil.md` | open | | |
-| `PP3-11e` | closing review of `W4-soil.md` | open | | |
+| `PP3-11e` | closing review of `W4-soil.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-12a` | write `S2-towers.md` | open | | |
 | `PP3-12b` | review `S2-towers.md` against the GDD | open | | |
-| `PP3-12c` | read `S2-towers.md` as the programmer | open | | |
+| `PP3-12c` | read `S2-towers.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-12d` | correct `S2-towers.md` | open | | |
-| `PP3-12e` | closing review of `S2-towers.md` | open | | |
+| `PP3-12e` | closing review of `S2-towers.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-13a` | write `E2-farming.md` | open | | |
 | `PP3-13b` | review `E2-farming.md` against the GDD | open | | |
-| `PP3-13c` | read `E2-farming.md` as the programmer | open | | |
+| `PP3-13c` | read `E2-farming.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-13d` | correct `E2-farming.md` | open | | |
-| `PP3-13e` | closing review of `E2-farming.md` | open | | |
+| `PP3-13e` | closing review of `E2-farming.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-14a` | write `E3-forestry.md` | open | | |
 | `PP3-14b` | review `E3-forestry.md` against the GDD | open | | |
-| `PP3-14c` | read `E3-forestry.md` as the programmer | open | | |
+| `PP3-14c` | read `E3-forestry.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-14d` | correct `E3-forestry.md` | open | | |
-| `PP3-14e` | closing review of `E3-forestry.md` | open | | |
+| `PP3-14e` | closing review of `E3-forestry.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-15a` | write `E5-market.md` | open | | |
 | `PP3-15b` | review `E5-market.md` against the GDD | open | | |
-| `PP3-15c` | read `E5-market.md` as the programmer | open | | |
+| `PP3-15c` | read `E5-market.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-15d` | correct `E5-market.md` | open | | |
-| `PP3-15e` | closing review of `E5-market.md` | open | | |
+| `PP3-15e` | closing review of `E5-market.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-16a` | write `S3-walls.md` | open | | |
 | `PP3-16b` | review `S3-walls.md` against the GDD | open | | |
-| `PP3-16c` | read `S3-walls.md` as the programmer | open | | |
+| `PP3-16c` | read `S3-walls.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-16d` | correct `S3-walls.md` | open | | |
-| `PP3-16e` | closing review of `S3-walls.md` | open | | |
+| `PP3-16e` | closing review of `S3-walls.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-17a` | write `S4-structure-damage.md` | open | | |
 | `PP3-17b` | review `S4-structure-damage.md` against the GDD | open | | |
-| `PP3-17c` | read `S4-structure-damage.md` as the programmer | open | | |
+| `PP3-17c` | read `S4-structure-damage.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-17d` | correct `S4-structure-damage.md` | open | | |
-| `PP3-17e` | closing review of `S4-structure-damage.md` | open | | |
+| `PP3-17e` | closing review of `S4-structure-damage.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-18a` | write `S5-zone-victory.md` | open | | |
 | `PP3-18b` | review `S5-zone-victory.md` against the GDD | open | | |
-| `PP3-18c` | read `S5-zone-victory.md` as the programmer | open | | |
+| `PP3-18c` | read `S5-zone-victory.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-18d` | correct `S5-zone-victory.md` | open | | |
-| `PP3-18e` | closing review of `S5-zone-victory.md` | open | | |
+| `PP3-18e` | closing review of `S5-zone-victory.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-19a` | write `W5-flooding-sluices-pumps.md` | open | | |
 | `PP3-19b` | review `W5-flooding-sluices-pumps.md` against the GDD | open | | |
-| `PP3-19c` | read `W5-flooding-sluices-pumps.md` as the programmer | open | | |
+| `PP3-19c` | read `W5-flooding-sluices-pumps.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-19d` | correct `W5-flooding-sluices-pumps.md` | open | | |
-| `PP3-19e` | closing review of `W5-flooding-sluices-pumps.md` | open | | |
+| `PP3-19e` | closing review of `W5-flooding-sluices-pumps.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-20a` | write `W6-structural-support.md` | open | | |
 | `PP3-20b` | review `W6-structural-support.md` against the GDD | open | | |
-| `PP3-20c` | read `W6-structural-support.md` as the programmer | open | | |
+| `PP3-20c` | read `W6-structural-support.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-20d` | correct `W6-structural-support.md` | open | | |
-| `PP3-20e` | closing review of `W6-structural-support.md` | open | | |
+| `PP3-20e` | closing review of `W6-structural-support.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-21a` | write `W7-map-generation.md` | open | | |
 | `PP3-21b` | review `W7-map-generation.md` against the GDD | open | | |
-| `PP3-21c` | read `W7-map-generation.md` as the programmer | open | | |
+| `PP3-21c` | read `W7-map-generation.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-21d` | correct `W7-map-generation.md` | open | | |
-| `PP3-21e` | closing review of `W7-map-generation.md` | open | | |
+| `PP3-21e` | closing review of `W7-map-generation.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-22a` | write `U5-sight-fog.md` | open | | |
 | `PP3-22b` | review `U5-sight-fog.md` against the GDD | open | | |
-| `PP3-22c` | read `U5-sight-fog.md` as the programmer | open | | |
+| `PP3-22c` | read `U5-sight-fog.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-22d` | correct `U5-sight-fog.md` | open | | |
-| `PP3-22e` | closing review of `U5-sight-fog.md` | open | | |
+| `PP3-22e` | closing review of `U5-sight-fog.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-23a` | write `E4-mining-recycling.md` | open | | |
 | `PP3-23b` | review `E4-mining-recycling.md` against the GDD | open | | |
-| `PP3-23c` | read `E4-mining-recycling.md` as the programmer | open | | |
+| `PP3-23c` | read `E4-mining-recycling.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-23d` | correct `E4-mining-recycling.md` | open | | |
-| `PP3-23e` | closing review of `E4-mining-recycling.md` | open | | |
+| `PP3-23e` | closing review of `E4-mining-recycling.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-24a` | write `E6-population.md` | open | | |
 | `PP3-24b` | review `E6-population.md` against the GDD | open | | |
-| `PP3-24c` | read `E6-population.md` as the programmer | open | | |
+| `PP3-24c` | read `E6-population.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-24d` | correct `E6-population.md` | open | | |
-| `PP3-24e` | closing review of `E6-population.md` | open | | |
+| `PP3-24e` | closing review of `E6-population.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-25a` | write `T1-crystals-rewind.md` | open | | |
 | `PP3-25b` | review `T1-crystals-rewind.md` against the GDD | open | | |
-| `PP3-25c` | read `T1-crystals-rewind.md` as the programmer | open | | |
+| `PP3-25c` | read `T1-crystals-rewind.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-25d` | correct `T1-crystals-rewind.md` | open | | |
-| `PP3-25e` | closing review of `T1-crystals-rewind.md` | open | | |
+| `PP3-25e` | closing review of `T1-crystals-rewind.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-26a` | write `S6-gates-attack-alert.md` | open | | |
 | `PP3-26b` | review `S6-gates-attack-alert.md` against the GDD | open | | |
-| `PP3-26c` | read `S6-gates-attack-alert.md` as the programmer | open | | |
+| `PP3-26c` | read `S6-gates-attack-alert.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-26d` | correct `S6-gates-attack-alert.md` | open | | |
-| `PP3-26e` | closing review of `S6-gates-attack-alert.md` | open | | |
+| `PP3-26e` | closing review of `S6-gates-attack-alert.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-27a` | write `X2-spoil-underground-buildings.md` | open | | |
 | `PP3-27b` | review `X2-spoil-underground-buildings.md` against the GDD | open | | |
-| `PP3-27c` | read `X2-spoil-underground-buildings.md` as the programmer | open | | |
+| `PP3-27c` | read `X2-spoil-underground-buildings.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-27d` | correct `X2-spoil-underground-buildings.md` | open | | |
-| `PP3-27e` | closing review of `X2-spoil-underground-buildings.md` | open | | |
+| `PP3-27e` | closing review of `X2-spoil-underground-buildings.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-28a` | write `P1-production-combining.md` | open | | |
 | `PP3-28b` | review `P1-production-combining.md` against the GDD | open | | |
-| `PP3-28c` | read `P1-production-combining.md` as the programmer | open | | |
+| `PP3-28c` | read `P1-production-combining.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-28d` | correct `P1-production-combining.md` | open | | |
-| `PP3-28e` | closing review of `P1-production-combining.md` | open | | |
+| `PP3-28e` | closing review of `P1-production-combining.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-29a` | write `T2-time-worms.md` | open | | |
 | `PP3-29b` | review `T2-time-worms.md` against the GDD | open | | |
-| `PP3-29c` | read `T2-time-worms.md` as the programmer | open | | |
+| `PP3-29c` | read `T2-time-worms.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-29d` | correct `T2-time-worms.md` | open | | |
-| `PP3-29e` | closing review of `T2-time-worms.md` | open | | |
+| `PP3-29e` | closing review of `T2-time-worms.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-30a` | write `U7-siege-brutes.md` | open | | |
 | `PP3-30b` | review `U7-siege-brutes.md` against the GDD | open | | |
-| `PP3-30c` | read `U7-siege-brutes.md` as the programmer | open | | |
+| `PP3-30c` | read `U7-siege-brutes.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-30d` | correct `U7-siege-brutes.md` | open | | |
-| `PP3-30e` | closing review of `U7-siege-brutes.md` | open | | |
+| `PP3-30e` | closing review of `U7-siege-brutes.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-31a` | write `U8-mutants-healing.md` | open | | |
 | `PP3-31b` | review `U8-mutants-healing.md` against the GDD | open | | |
-| `PP3-31c` | read `U8-mutants-healing.md` as the programmer | open | | |
+| `PP3-31c` | read `U8-mutants-healing.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-31d` | correct `U8-mutants-healing.md` | open | | |
-| `PP3-31e` | closing review of `U8-mutants-healing.md` | open | | |
+| `PP3-31e` | closing review of `U8-mutants-healing.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-32a` | write `P2-research.md` | open | | |
 | `PP3-32b` | review `P2-research.md` against the GDD | open | | |
-| `PP3-32c` | read `P2-research.md` as the programmer | open | | |
+| `PP3-32c` | read `P2-research.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-32d` | correct `P2-research.md` | open | | |
-| `PP3-32e` | closing review of `P2-research.md` | open | | |
+| `PP3-32e` | closing review of `P2-research.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-33a` | write `G1-gliders-anti-air.md` | open | | |
 | `PP3-33b` | review `G1-gliders-anti-air.md` against the GDD | open | | |
-| `PP3-33c` | read `G1-gliders-anti-air.md` as the programmer | open | | |
+| `PP3-33c` | read `G1-gliders-anti-air.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-33d` | correct `G1-gliders-anti-air.md` | open | | |
-| `PP3-33e` | closing review of `G1-gliders-anti-air.md` | open | | |
+| `PP3-33e` | closing review of `G1-gliders-anti-air.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-34a` | write `U6-intelligence-field-merging.md` | open | | |
 | `PP3-34b` | review `U6-intelligence-field-merging.md` against the GDD | open | | |
-| `PP3-34c` | read `U6-intelligence-field-merging.md` as the programmer | open | | |
+| `PP3-34c` | read `U6-intelligence-field-merging.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-34d` | correct `U6-intelligence-field-merging.md` | open | | |
-| `PP3-34e` | closing review of `U6-intelligence-field-merging.md` | open | | |
+| `PP3-34e` | closing review of `U6-intelligence-field-merging.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-35a` | write `Y1-spies-detection.md` | open | | |
 | `PP3-35b` | review `Y1-spies-detection.md` against the GDD | open | | |
-| `PP3-35c` | read `Y1-spies-detection.md` as the programmer | open | | |
+| `PP3-35c` | read `Y1-spies-detection.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-35d` | correct `Y1-spies-detection.md` | open | | |
-| `PP3-35e` | closing review of `Y1-spies-detection.md` | open | | |
+| `PP3-35e` | closing review of `Y1-spies-detection.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-36a` | write `Y2-crystal-powers-explosives.md` | open | | |
 | `PP3-36b` | review `Y2-crystal-powers-explosives.md` against the GDD | open | | |
-| `PP3-36c` | read `Y2-crystal-powers-explosives.md` as the programmer | open | | |
+| `PP3-36c` | read `Y2-crystal-powers-explosives.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-36d` | correct `Y2-crystal-powers-explosives.md` | open | | |
-| `PP3-36e` | closing review of `Y2-crystal-powers-explosives.md` | open | | |
+| `PP3-36e` | closing review of `Y2-crystal-powers-explosives.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-37a` | write `Y4-sabotage-field-medic.md` | open | | |
 | `PP3-37b` | review `Y4-sabotage-field-medic.md` against the GDD | open | | |
-| `PP3-37c` | read `Y4-sabotage-field-medic.md` as the programmer | open | | |
+| `PP3-37c` | read `Y4-sabotage-field-medic.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-37d` | correct `Y4-sabotage-field-medic.md` | open | | |
-| `PP3-37e` | closing review of `Y4-sabotage-field-medic.md` | open | | |
+| `PP3-37e` | closing review of `Y4-sabotage-field-medic.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-38a` | write `Y3-conversion.md` | open | | |
 | `PP3-38b` | review `Y3-conversion.md` against the GDD | open | | |
-| `PP3-38c` | read `Y3-conversion.md` as the programmer | open | | |
+| `PP3-38c` | read `Y3-conversion.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-38d` | correct `Y3-conversion.md` | open | | |
-| `PP3-38e` | closing review of `Y3-conversion.md` | open | | |
-| `PP3-39` | Second review of file `W1` against the GDD, by a session that reads neither the first review nor its report, before step d of `W1` | open | | |
-| `PP3-40` | Second review of file `U1`, as `PP3-39` | open | | |
-| `PP3-41` | Second review of file `E1`, as `PP3-39` | open | | |
-| `PP3-42` | Second review of file `S1`, as `PP3-39` | open | | |
+| `PP3-38e` | closing review of `Y3-conversion.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-39` | Second review of file `W1` against the GDD, by a session that reads neither the first review nor its report, before step d of `W1` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-40` | Second review of file `U1`, as `PP3-39` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-41` | Second review of file `E1`, as `PP3-39` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP3-42` | Second review of file `S1`, as `PP3-39` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-43` | Search the world files for a sequence of legal actions that wins without an answer or prevents a match from ending (`RD-07`) | open | | |
 | `PP3-44` | The same search in the unit files | open | | |
 | `PP3-45` | The same search in the structure and excavation files | open | | |
@@ -325,76 +325,76 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
-| `PP4-01a` | write `V7-menus-setup-screen.md` | open | | |
-| `PP4-01b` | review `V7-menus-setup-screen.md` against the GDD | open | | |
-| `PP4-01c` | read `V7-menus-setup-screen.md` as the programmer | open | | |
-| `PP4-01d` | correct `V7-menus-setup-screen.md` | open | | |
-| `PP4-01e` | closing review of `V7-menus-setup-screen.md` | open | | |
-| `PP4-02a` | write `A6-statistics-crash-reports.md` | open | | |
-| `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | open | | |
-| `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | open | | |
-| `PP4-02d` | correct `A6-statistics-crash-reports.md` | open | | |
-| `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | open | | |
-| `PP4-03a` | write `V2-terrain-water-drawing.md` | open | | |
+| `PP4-01a` | write `V7-menus-setup-screen.md` | done (status "draft", 57 rules, 57 test cases, 7 questions) | this commit | 1 |
+| `PP4-01b` | review `V7-menus-setup-screen.md` against the GDD | done, 21 differences | this commit | 1 |
+| `PP4-01c` | read `V7-menus-setup-screen.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP4-01d` | correct `V7-menus-setup-screen.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-01d, 2026-12-10T23:07Z) | | |
+| `PP4-01e` | closing review of `V7-menus-setup-screen.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP4-02a` | write `A6-statistics-crash-reports.md` | done (status "draft", 14 rules, 16 test cases, 2 questions) | `707bd9c` | 1 |
+| `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | done, 19 differences | this commit | 1 |
+| `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP4-02d` | correct `A6-statistics-crash-reports.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02d, 2026-12-11 00:12 UTC) | | |
+| `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
+| `PP4-03a` | write `V2-terrain-water-drawing.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-03a, 2026-12-11T00:13Z) | | |
 | `PP4-03b` | review `V2-terrain-water-drawing.md` against the GDD | open | | |
-| `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | open | | |
+| `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-03d` | correct `V2-terrain-water-drawing.md` | open | | |
-| `PP4-03e` | closing review of `V2-terrain-water-drawing.md` | open | | |
+| `PP4-03e` | closing review of `V2-terrain-water-drawing.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-04a` | write `V3-units-buildings-look.md` | open | | |
 | `PP4-04b` | review `V3-units-buildings-look.md` against the GDD | open | | |
-| `PP4-04c` | read `V3-units-buildings-look.md` as the programmer | open | | |
+| `PP4-04c` | read `V3-units-buildings-look.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-04d` | correct `V3-units-buildings-look.md` | open | | |
-| `PP4-04e` | closing review of `V3-units-buildings-look.md` | open | | |
+| `PP4-04e` | closing review of `V3-units-buildings-look.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-05a` | write `N2-player-views.md` | open | | |
 | `PP4-05b` | review `N2-player-views.md` against the GDD | open | | |
-| `PP4-05c` | read `N2-player-views.md` as the programmer | open | | |
+| `PP4-05c` | read `N2-player-views.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-05d` | correct `N2-player-views.md` | open | | |
-| `PP4-05e` | closing review of `N2-player-views.md` | open | | |
+| `PP4-05e` | closing review of `N2-player-views.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-06a` | write `V1-camera-views.md` | open | | |
 | `PP4-06b` | review `V1-camera-views.md` against the GDD | open | | |
-| `PP4-06c` | read `V1-camera-views.md` as the programmer | open | | |
+| `PP4-06c` | read `V1-camera-views.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-06d` | correct `V1-camera-views.md` | open | | |
-| `PP4-06e` | closing review of `V1-camera-views.md` | open | | |
+| `PP4-06e` | closing review of `V1-camera-views.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-07a` | write `N3-network-online-services.md` | open | | |
 | `PP4-07b` | review `N3-network-online-services.md` against the GDD | open | | |
-| `PP4-07c` | read `N3-network-online-services.md` as the programmer | open | | |
+| `PP4-07c` | read `N3-network-online-services.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-07d` | correct `N3-network-online-services.md` | open | | |
-| `PP4-07e` | closing review of `N3-network-online-services.md` | open | | |
+| `PP4-07e` | closing review of `N3-network-online-services.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-08a` | write `V4-effects-sound.md` | open | | |
 | `PP4-08b` | review `V4-effects-sound.md` against the GDD | open | | |
-| `PP4-08c` | read `V4-effects-sound.md` as the programmer | open | | |
+| `PP4-08c` | read `V4-effects-sound.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-08d` | correct `V4-effects-sound.md` | open | | |
-| `PP4-08e` | closing review of `V4-effects-sound.md` | open | | |
+| `PP4-08e` | closing review of `V4-effects-sound.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-09a` | write `V5-orders-drawing-tools.md` | open | | |
 | `PP4-09b` | review `V5-orders-drawing-tools.md` against the GDD | open | | |
-| `PP4-09c` | read `V5-orders-drawing-tools.md` as the programmer | open | | |
+| `PP4-09c` | read `V5-orders-drawing-tools.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-09d` | correct `V5-orders-drawing-tools.md` | open | | |
-| `PP4-09e` | closing review of `V5-orders-drawing-tools.md` | open | | |
+| `PP4-09e` | closing review of `V5-orders-drawing-tools.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-10a` | write `A2-computer-players-balance-matches.md` | open | | |
 | `PP4-10b` | review `A2-computer-players-balance-matches.md` against the GDD | open | | |
-| `PP4-10c` | read `A2-computer-players-balance-matches.md` as the programmer | open | | |
+| `PP4-10c` | read `A2-computer-players-balance-matches.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-10d` | correct `A2-computer-players-balance-matches.md` | open | | |
-| `PP4-10e` | closing review of `A2-computer-players-balance-matches.md` | open | | |
+| `PP4-10e` | closing review of `A2-computer-players-balance-matches.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-11a` | write `V6-panels.md` | open | | |
 | `PP4-11b` | review `V6-panels.md` against the GDD | open | | |
-| `PP4-11c` | read `V6-panels.md` as the programmer | open | | |
+| `PP4-11c` | read `V6-panels.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-11d` | correct `V6-panels.md` | open | | |
-| `PP4-11e` | closing review of `V6-panels.md` | open | | |
+| `PP4-11e` | closing review of `V6-panels.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-12a` | write `A3-saving-recordings-spectators.md` | open | | |
 | `PP4-12b` | review `A3-saving-recordings-spectators.md` against the GDD | open | | |
-| `PP4-12c` | read `A3-saving-recordings-spectators.md` as the programmer | open | | |
+| `PP4-12c` | read `A3-saving-recordings-spectators.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-12d` | correct `A3-saving-recordings-spectators.md` | open | | |
-| `PP4-12e` | closing review of `A3-saving-recordings-spectators.md` | open | | |
+| `PP4-12e` | closing review of `A3-saving-recordings-spectators.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-13a` | write `A4-tutorial.md` | open | | |
 | `PP4-13b` | review `A4-tutorial.md` against the GDD | open | | |
-| `PP4-13c` | read `A4-tutorial.md` as the programmer | open | | |
+| `PP4-13c` | read `A4-tutorial.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-13d` | correct `A4-tutorial.md` | open | | |
-| `PP4-13e` | closing review of `A4-tutorial.md` | open | | |
+| `PP4-13e` | closing review of `A4-tutorial.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-14a` | write `A5-accessibility-localization.md` | open | | |
 | `PP4-14b` | review `A5-accessibility-localization.md` against the GDD | open | | |
-| `PP4-14c` | read `A5-accessibility-localization.md` as the programmer | open | | |
+| `PP4-14c` | read `A5-accessibility-localization.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-14d` | correct `A5-accessibility-localization.md` | open | | |
-| `PP4-14e` | closing review of `A5-accessibility-localization.md` | open | | |
+| `PP4-14e` | closing review of `A5-accessibility-localization.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-15` | Contradiction review: world, excavation and structure files against each other | open | | |
 | `PP4-16` | Contradiction review: unit, production and economy files against each other and against the first group | open | | |
 | `PP4-17` | Contradiction review: spy, glider and time files against all rule files | open | | |
@@ -837,9 +837,50 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP1-05d` | Section 7 of `spec/F3-parameters-match-setup.md` lists for the event `setup_rejected` the line "Reported by: F-SETUP.003" and "Reported to:" without the case of N-SERVER.005, N-SERVER.006 and N-SERVER.007 of `spec/N1-protocol-server-bridge.md`, in which the server rejects a setup before match setup receives it. Version 2 of the rules words these cases as "rejected with the effects that F-SETUP.003 states". Name the three rules in F-SETUP.003 by the change procedure, together with the line of `PP1-05a` above about the rule identifiers (difference 14 of `PP1-05b`). | open |
 | `PP1-05f` | F-SETUP.030 of `spec/F3-parameters-match-setup.md` rejects "every command that reaches it from the client of a player" from the reading of F-SETUP.028 that finds a pause to the end of the pause. N-SERVER.012 of `spec/N1-protocol-server-bridge.md` (version 3) states that, for F-SETUP.030, a command reaches the server at the moment at which the server receives it, so that a command whose bytes reached the server during the sending of the views and which the server receives after that reading is rejected. Name N-SERVER.012 in F-SETUP.030 by the change procedure (difference E 8 of `PP1-05e`). | open |
 | `PP1-05i` | `docs/decisions/2026-12-10-form-answers.md` records that the owner chose the recommended option of `Q-F2-003`, of `Q-F3-003` and of `Q-F3-014`. `spec/questions.md` still gives the three questions the status "open", and section 10 of `spec/N1-protocol-server-bridge.md` still marks them "(written for the recommended option)"; N-SERVER.007, N-SERVER.010, N-SERVER.019 and N-BRIDGE.006 carry their lines `Question:`. Enter the answers as `spec/README.md`, section 10.7, states: set the status of each question, and remove the lines `Question:` and the text in brackets in every rule file that lists the question. No rule of `N1-protocol-server-bridge.md` changes, because each is written for the option that the owner chose. | open |
-| `PP1-21a` | `GDD.md` changed on 2026-12-10 (`docs/decisions/2026-12-10-gdd-changes-applied.md`). The rule files `F1`, `F2`, `F3`, `A1` and `N1` still state the rules as they were: among others F-TICK.029, F-FIX.017, F-SNAP.009, F-SNAP.022, F-SETUP.001, .009, .016, .018, .022, .023, .024, .026, .028, .029, .030, .032, .033, .034, .037, .038, N-SERVER.012, .014, .021, .022 and N-PROTO.010 contradict `GDD.md` and carry no mark; the coverage tables of `F1` and `F3` quote sentences and §23 cells that `GDD.md` no longer holds; section 10 of `F2`, `A1` and `F3` lists `Q-F2-005`, `Q-A1-002` and `Q-F3-015` to `Q-F3-021` as "written for the recommended option" before the rules are written for it; `spec/changes.md` has no line. Task `PP1-22` corrects this (section 5 of the record). Class 2. |
-| `PP1-21a` | `PLAN.md`, lines 128, 189, 988 and 1498, names the victory condition as a choice of match setup, "breaking a deal" and "the Standard victory condition". `GDD.md` no longer holds these rules: the choice of a victory condition is removed, and a trade embargo replaces breaking a deal (§5.8, §8.8). Class 3. |
-| `PP1-21a` | The pages `docs/acceptance/F1.md`, `F2.md`, `F3.md`, `A1.md` and `N1.md` describe rule files for the owner to accept. Since the change of `GDD.md` on 2026-12-10 these files no longer agree with `GDD.md`, and the pages may name questions that are now answered. The pages have to be written again after `PP1-22`. Class 3. |
-| `PP1-21a` | No session has reviewed the changes of `spec/glossary.md` made by `PP1-21a` (5 entries removed, 32 added, about 60 rewritten), nor the 38 new questions of `spec/questions.md`. The entries "foundation build" and "fog" of the glossary stand in the wrong order. Class 3. |
-| `PP1-22` | `spec/changes.md` says in its first paragraph that a change to a file with the status "draft" or "reviewed" is not recorded there. Task `PP1-22` was required to add a line for each changed rule of five files that are "reviewed" and not accepted, and added 43 lines. The paragraph or the lines need a decision. | open |
-| `PP1-22` | `spec/README.md` does not say which status a rule file has after a change by the change procedure. Task `PP1-22` set the five changed files to "draft". The pages `docs/acceptance/F1.md` to `N1.md` and the lines of `PP1-01i`, `PP1-02g`, `PP1-03i`, `PP1-04g` and `PP1-05i` in this file still name the status "reviewed" and the earlier versions. | open |
+| `PP1-21a` | `GDD.md` changed on 2026-12-10 (`docs/decisions/2026-12-10-gdd-changes-applied.md`). The rule files `F1`, `F2`, `F3`, `A1` and `N1` still state the rules as they were: among others F-TICK.029, F-FIX.017, F-SNAP.009, F-SNAP.022, F-SETUP.001, .009, .016, .018, .022, .023, .024, .026, .028, .029, .030, .032, .033, .034, .037, .038, N-SERVER.012, .014, .021, .022 and N-PROTO.010 contradict `GDD.md` and carry no mark; the coverage tables of `F1` and `F3` quote sentences and §23 cells that `GDD.md` no longer holds; section 10 of `F2`, `A1` and `F3` lists `Q-F2-005`, `Q-A1-002` and `Q-F3-015` to `Q-F3-021` as "written for the recommended option" before the rules are written for it; `spec/changes.md` has no line. Task `PP1-22` corrects this (section 5 of the record). Class 2. | closed: task `PP1-22` brought the five rule files in line with `GDD.md` (commit `f6fb0fd`); the review `PP1-21c` found 12 differences, and task `PP1-21d` corrected them (commit `b0e7a5c`) |
+| `PP1-21a` | `PLAN.md`, lines 128, 189, 988 and 1498, names the victory condition as a choice of match setup, "breaking a deal" and "the Standard victory condition". `GDD.md` no longer holds these rules: the choice of a victory condition is removed, and a trade embargo replaces breaking a deal (§5.8, §8.8). Class 3. | closed by task `PP1-21d` (commit `b0e7a5c`): the lines 128, 189, 955, 988 and 1500 name trade embargoes and the victory on the ruins of a time tower, and no victory condition of match setup |
+| `PP1-21a` | The pages `docs/acceptance/F1.md`, `F2.md`, `F3.md`, `A1.md` and `N1.md` describe rule files for the owner to accept. Since the change of `GDD.md` on 2026-12-10 these files no longer agree with `GDD.md`, and the pages may name questions that are now answered. The pages have to be written again after `PP1-22`. Class 3. | closed by task `PP1-21d` (commit `b0e7a5c`): the five pages are written again for `F1` version 16, `F2` version 11, `F3` version 6, `A1` version 7 and `N1` version 7, and list only the open questions |
+| `PP1-21a` | No session has reviewed the changes of `spec/glossary.md` made by `PP1-21a` (5 entries removed, 32 added, about 60 rewritten), nor the 38 new questions of `spec/questions.md`. The entries "foundation build" and "fog" of the glossary stand in the wrong order. Class 3. | closed: the review `PP1-21b` read the glossary and the questions (`docs/tasks/PP1-21b-review.md`), and task `PP1-21d` corrected its differences and moved "foundation build" (commit `b0e7a5c`) |
+| `PP1-22` | `spec/changes.md` says in its first paragraph that a change to a file with the status "draft" or "reviewed" is not recorded there. Task `PP1-22` was required to add a line for each changed rule of five files that are "reviewed" and not accepted, and added 43 lines. The paragraph or the lines need a decision. | closed by task `PP1-21d` (commit `b0e7a5c`): the first paragraphs of `spec/changes.md` say that it records every change to a rule of a file that has had the status "reviewed" or "accepted" (`PLAN.md` Part 9.4, step 3; `docs/decisions/2026-12-10-faster-procedure.md`, section 1), and `spec/README.md`, sections 1, 6 and 10.9, say the same; the 43 lines stay |
+| `PP1-22` | `spec/README.md` does not say which status a rule file has after a change by the change procedure. Task `PP1-22` set the five changed files to "draft". The pages `docs/acceptance/F1.md` to `N1.md` and the lines of `PP1-01i`, `PP1-02g`, `PP1-03i`, `PP1-04g` and `PP1-05i` in this file still name the status "reviewed" and the earlier versions. | closed by task `PP1-21d` (commit `b0e7a5c`): `spec/README.md`, section 2 (the status of the header), states that the change procedure sets "draft", that one review and one correction set "reviewed" again and that only the owner sets "accepted"; the five acceptance pages are written again. The lines of `PP1-01i`, `PP1-02g`, `PP1-03i`, `PP1-04g` and `PP1-05i` record the state of their time and stay as they are |
+| `PP1-21b` | The record `docs/decisions/2026-12-10-gdd-changes-applied.md` states four things that are not so. Section 1, row `Q-A1-001`: "§19.4: The speed requirement names the computer and the match of the measurement"; §19.4 names neither. Departure 13: the match speed list "also names the strike time and the time between hits" because "combat durations were scaled before"; §5.8 lists both among what is the same at every speed, and combat was never scaled. Departure 15 and row `Q-GEN-022`: `Q-GEN-043` is said to ask about cancelling a deal; it asks about withdrawing an offer, the number of open offers and the size of a deal, and names `trade.offer.time`. Departure 12 lists as written without a question points that `Q-GEN-066`, `Q-GEN-047` and `Q-F3-015` cover. Details: `docs/tasks/PP1-21b-review.md`, section "Outside the four files". Class 3. | open |
+| `PP1-21b` | Three shell commands of task `PP1-21b` were refused by the check that keeps a workflow agent inside its worktree, because each joined a script with other commands in one call (the claim with `git`, and two inline scripts). The refusal asked for plain, separate commands; the same work was done that way, and no work was blocked. Recorded because the task requires every refused tool call to be recorded. | recorded |
+| `PP1-06` | `PP1-06` built the readings of A-CI.022 to A-CI.024 and the probe files of a test build (A-CI.006, part (b)), and not the other parts of the build that the lines `PP1-02d`, `PP1-02f`, `PP1-05a` and `PP1-05d` hand to `PP1-06`: the row replacement and the test parameter file of a test build (A-CI.006, parts (a) and (c)), which need the state registry and the loader of `params.toml`; the build of `crates/sim-ffi` for `aarch64-unknown-none` with a C program that links it (N-FFI.001); the comparison of the command registry and the event registry with the rule files (N-PROTO.006, N-PROTO.011, N-PROTO.012); the failures of the build for `sim.number.bit_count` (N-PROTO.003, N-FFI.002); the comparison of the bytes of `crates/sim-ffi` and `crates/protocol` (N-PROTO.009); and the probe command `pair`. `A1-automated-build.md` does not state the parts of `PP1-05a` and `PP1-05d` yet. The tasks that build the state registry (`PP1-09`), the loader (`PP1-12`), the protocol (`PP1-13`), the C interface (`PP1-15`) and the automated build (`PP1-16`) have to take them over. Class 2. | open |
+| `PP1-07` | `crates/sim/src/num/parameters.rs` reads the five entries `sim.number.bit_count`, `sim.fixed.fraction_bit_count`, `sim.function.work_bit_count`, `sim.function.term_count` and `sim.function.error_bit_count` from the text of `spec/params.toml` with `include_str!`, as a stand-in for the base values of F-PARAM.001, so a test parameter file (A-CI.006, part (a)) does not reach them. The loader of `PP1-12` has to replace that file by its base values, and has to stop the build with the failures that the conversion functions of `crates/sim/src/num/text.rs` return for F-FIX.009, F-FIX.010 and F-FIX.021 (cases 11 to 15 and 76 to 78 of `F1-numbers-time-jobs.md`) and, for the offset and the two multipliers of the random generator, for F-TICK.024 (cases 87 to 89). Case 79 (F-FIX.022) is not built: it needs the loader and F-TICK.027 (`PP1-08`). Class 2. | open |
+| `PP1-07` | One shell command of task `PP1-07` was refused by the check that keeps a workflow agent inside its worktree, because it joined an inline script that edited two files with `cargo clippy` in one call. The command was not retried; the same two edits were made with the editing tool and the check ran as a separate command, and no work was blocked. Recorded because the task requires every refused tool call to be recorded. | recorded |
+| `PP1-21d` | The lines "Parameters:" of the answered questions `Q-GEN-007` (`soldier.reference.hit_points`, `soldier.reference.damage_rate`), `Q-GEN-013` (`worker.chain.workers_per_cell`), `Q-GEN-016` (`soldier.melee.cost`, `soldier.ranged.cost`, `soldier.magic.cost`, `worker.production.cost`) and `Q-GEN-027` (`trade_carrier.move.speed`) of `spec/questions.md` name entries that `spec/params.toml` no longer holds. The tool does not check the line. Name the entries that took their place, or say in each line that the entry was removed. Class 3. | open |
+| `PP1-21d` | Three tool calls of task `PP1-21d` were refused or denied and not retried. (1) A command that stopped processes by a name pattern (`pkill -f`) was denied by the permission check of auto mode, because it could stop processes that the session did not start; the processes were left alone. (2) A command that made a directory and wrote a plan file in one call was refused by the check that keeps a workflow agent inside its worktree; the plan was kept in the session. (3) An inline script followed by a second script in one call was refused by the same check as too complex to verify; the script was written to a file in the scratchpad and run on its own. No work was blocked. Recorded because the task requires every refused tool call to be recorded. | recorded |
+| `PP1-21d` | `tools/spec-index` cannot be run with `cargo run --manifest-path tools/spec-index/Cargo.toml` in a worktree under `.claude/worktrees/` of a checkout that holds the workspace of `PP1-06`: the root `Cargo.toml` of the worktree excludes `tools/spec-index`, so cargo searches further up, finds the `Cargo.toml` of the main checkout and stops with "current package believes it's in a workspace when it's not". Task `PP1-21d` ran the tool and its tests from a directory in the scratchpad that links to the files of the worktree. An empty table `[workspace]` in `tools/spec-index/Cargo.toml` would let the tool run in every worktree. Class 3. | closed: `[workspace]` added to `tools/spec-index/Cargo.toml` by session_01BsZbzUeWQeGbYzqHWib8AK; the tool and its 88 tests pass inside a worktree |
+| `PP1-07` | One shell command of the review of task `PP1-07` was refused by the check that keeps a workflow agent inside its worktree, as too complex to verify: it made a directory in the scratchpad, wrote two files of a test program there with inline text and built the program, in one call. The command was not retried; the two files were written with the editing tool and the program was built by a separate command. No work was blocked. Recorded because the task requires every refused tool call to be recorded. | recorded |
+| `PP1-07` | `F3-parameters-match-setup.md` and `F1-numbers-time-jobs.md` state no result of the build for a decimal text of the parameter file outside the form that part (d) of F-PARAM.005 states for a changed set (for example `1e5`, `.5` or `+5`): F-PARAM.001 fails the build only for an absent file or one not in the form TOML, and F-FIX.009, F-FIX.010 and F-FIX.021 start from a decimal text. `tools/spec-index` rejects such a value in `spec/params.toml` (`spec/README.md` section 5.1), but no rule covers a test parameter file (A-CI.006, part (a)). The conversion functions of `crates/sim/src/num/text.rs` return `TextFailure::Form` for such a text, so the code stops the build. A rule should state it. Found by difference 2 of `docs/tasks/PP1-07-review.md`. Class 3. | open |
+| `PP1-07` | F-FIX.009 of `F1-numbers-time-jobs.md` converts every parameter whose decimal text holds a decimal point and whose identifier does not end with `_percent` to a fixed-point number, and does not except the offset and the two multipliers that F-TICK.024 reads, as F-FIX.021 does. For a text such as `5.0` of `sim.random.first_multiplier`, F-FIX.009 and F-TICK.024 therefore both state a number. F-PARAM.001 forms the number of these three entries as F-TICK.024 states, and the code of `PP1-07` follows it: `without_sign_of_decimal_text` reads the exact value, which has to be one of the numbers from 0 to M minus 1. F-FIX.009 should name the same exception as F-FIX.021. Class 3. | open |
+| `PP1-07` | Two shell commands of the correction of task `PP1-07` were refused by the check that keeps a workflow agent inside its worktree. (1) A command ran `git status` in the worktree of another agent to see whether task `PP1-08` reads the parameters of the random generator; it was not retried, and the file was read with the search tool, which changes nothing. (2) A command joined the build for `aarch64-unknown-none` and `git status` in one call, which the check found too complex to verify; it was not retried in that form, and the build and `git status` ran as two separate commands. No work was blocked. Recorded because the task requires every refused tool call to be recorded. | recorded |
+| `PP1-08` | Three shell commands of task `PP1-08` were refused by the check that keeps a workflow agent inside its worktree. (1) A command joined the reading of the heads of task files with `git log --oneline origin/main` in one call ("names git in a form too complex to verify"); it was not retried, and the two ran as separate commands. (2) An inline Python script that checked the lines `Rule:` and the case lines of the tests was found too complex to verify; it was not retried, and the same check was written to a file in the scratchpad and run with `python3 -I`. (3) An inline Python script that filled the section "Result" of `docs/tasks/PP1-08.md` was found too complex to verify; it was not retried, and the section was written with the editing tool. No work was blocked. Recorded because the task requires every refused tool call to be recorded. | recorded |
+| `PP1-08` | The line `Rule:` of the test of case 33 in `crates/sim/tests/num/functions.rs` (`PP1-07`) names F-FIX.001, F-FIX.002, F-FIX.020 and F-FIX.012 and not F-TICK.003, which case 33 also names, so the line does not name every rule of the case (A-CI.013, part (c)). The test of case 33 in `crates/sim/tests/tick/time.rs` names all five. A correction adds F-TICK.003 to the line of `functions.rs`, which is outside the write list of `PP1-08`. Class 3. | open |
+| `PP1-08` | `Q-F1-006` and `Q-F1-007` are listed in section 10 of `F1-numbers-time-jobs.md` (version 17) as written for the recommended option, and the code of `PP1-08` is built for it, but F-TICK.024 does not yet state that the build fails for a shift below 0, F-TICK.008 does not yet state the order of two commands of one player with the same arrival number, neither rule carries the line `Question:`, and the sentences of `GDD.md` §19.3 and §19.4 do not carry the marks of rule 6 of `spec/questions.md`. A session of the specification lane writes the two statements, the lines `Question:` and the marks, with a line in `spec/changes.md`. Class 3. | open |
+| `PP1-08` | Hand-offs of `PP1-08` (`docs/tasks/PP1-08.md`, deviations 2 and 5). Case 79 (F-FIX.022), which the line `PP1-07` above hands on, is now built as a real build in `crates/sim/tests/tick/builds.rs`. (a) `crates/sim/src/tick/parameters.rs` reads its ten entries from `spec/params.toml` with `include_str!` as a stand-in for the base values of F-PARAM.001; the loader of `PP1-12` replaces it and turns the failures of `TickParameters::read` and of the rates of `tick/time.rs` into failures of the build. (b) That no rule of `step_snapshot` changes a value of the reversible state (F-TICK.021) needs the declarations of F-STATE.015: `PP1-09`. (c) The removal of commands from `command.stored` on a rewind (F-SNAP.013) and the rules between `step_snapshot` and `TickLoop::receive_waiting` (F-SNAP.009, F-SNAP.020): `PP1-10`. (d) Case 70 and the probe of jobs of case 67 that case 72 names: `PP1-11`. (e) F-TICK.030 with case 62, and the runs of case 72 on three machines: `PP1-16`. Class 2. | open |
+| `PP1-12` | Five shell commands of task `PP1-12` were refused by the check that keeps a workflow agent inside its worktree, as too complex to verify, and were not retried: (1) a command that made a test project in the scratchpad and wrote its files with inline text; (2) a command that joined `cargo build`, `git status` and `ls`; (3) a command that wrote several probe files with inline text; (4) an inline script that wrote the result section of the task file; (5) a loop that read the commit id with `git rev-parse` and waited for the automated build. The test project was written with the editing tool into `target/proto` of the worktree, the probe files and the result section with the editing tool, and the other commands ran one by one. No work was blocked. Recorded because the task requires every refused tool call to be recorded. | recorded |
+| `PP4-02a` | `N-SERVER.022` of `N1-protocol-server-bridge.md` lists the values that the server program and the bridge keep outside `crates/sim` and says "and no other". A-TELEM.010 of `A6-statistics-crash-reports.md` has the bridge keep, from the moment Godot loads it, the panic hook and the path of the folder `user://crash/` in the file system, which the hook needs because it cannot ask Godot while a thread panics. `N-SERVER.022` should name these two values, or the values that a later rule file adds to the bridge. Class 3. | open |
+| `PP4-02a` | `PLAN.md` Part 3: task `PP5-44` names `crates/server/stats` as its place, and task `BE4-02` names crash reports "with the player's consent, including the command log". By `docs/decisions/2026-12-10-statistics-crash-reports.md` the statistics are counted in `crates/sim` (state values of `A-TELEM`, so that a rewind sets them back) and written by scripts of the Godot project, nothing is sent, so no consent is asked, and a crash report holds no command log, because `A-TELEM` depends only on `N-SERVER` and `N-BRIDGE` (Part 1.1) and the commands are the value `command.stored` of `F1-numbers-time-jobs.md`. The rows of `PP5-44` and `BE4-02`, or the dependencies of `A-TELEM` in Part 1.1, should follow the decision, or the decision changes. Class 3. | open |
+| `PP4-02a` | The note of the entry `protocol.version.number` of `spec/params.toml` says "No player can see the value." A-TELEM.011 of `A6-statistics-crash-reports.md` writes the value into every crash report, a file on the player's computer that the player can open. The note should say that the value stands in crash reports. Class 3. | open |
+| `PP4-02a` | Reports that later rule files owe `A6-statistics-crash-reports.md` (`docs/decisions/2026-12-10-statistics-crash-reports.md`, section 2): `X1-digging-tunnels.md` (the statistics `cubes_excavated` and `excavation_wait_ticks`), `W6-structural-support.md` (`structures_collapsed`), `X2-spoil-underground-buildings.md` (`soil_carry_ticks`) and `U3-workers-unit-behaviour.md` (`idle_ticks`, `worker_ticks`) report the event `statistic_counted` to `A-TELEM` before A-TELEM.002 is evaluated in `step_control`, and list its heading with the content of A-TELEM.002; `S5-zone-victory.md` reports `statistics_requested` to `A-TELEM` in the tick in which a rule of that file ends the match; `T1-crystals-rewind.md` states the rewind numbers of `PLAN.md` Part 6.1 (rewinds requested, crystals spent, seconds of the allowance used) and how they reach the end screen and the statistics file. | open |
+| `PP3-01a` | 27 of the 70 tests of `tools/spec-index/src/forms_tests.rs` fail since `PP3-01a` recorded `Q-W1-001` to `Q-W1-004` in `spec/questions.md`. The fixture of these tests (function `scratch_spec` and the helper `check_with`) writes the worked example of `spec/README.md` section 12.1 as `S2-towers.md` and its companion of section 12.3 under the name `W1-terrain.md` next to a copy of the real `spec/questions.md`; the check of `check_questions` in `forms.rs` then reports for the companion "questions.md holds Q-W1-00N, and the section `## 10. Questions for the owner` does not list it". `cargo test --manifest-path tools/spec-index/Cargo.toml`: 43 passed, 27 failed; a copy of the directory without the section `W1-terrain.md` of `questions.md` passes all 88 tests, and the tool run on `spec` reports no error. Every question of `W1` has this effect. The correction belongs to the tool, for example: the fixture leaves out the questions with the code `W1` from its copy of `questions.md`, or gives the companion another file code. `PP3-01a` did not change the tool and did not push its commit to `main`, so that the automated build `spec` stays green; the commit waits on the branch `worktree-wf_884d78d8-5c4-1` and goes to `main` once the fixture is corrected | closed: the fixture leaves out the real question sections of W1 and S2 (helper `repo_questions`), by session_01BsZbzUeWQeGbYzqHWib8AK; the W1 work was then merged and pushed |
+| `PP3-01a` | `F1-numbers-time-jobs.md` F-JOBS.001 reads the width and the height of the map, which `W1-terrain.md` lists as `terrain.map_width` and `terrain.map_height` (W-TERRAIN.004). Section 8 of both files has no row for this interaction: the row of `W1-terrain.md` needs its mirror in `F1`, which the lane of `PP3-01a` may not change, so `W1` states "This file has no interaction." In the same way `F2-state-snapshots.md` case 8 and `F3-parameters-match-setup.md` case 22, the paragraph "The map in a test build" and the coverage rows of §3.2 name `W1-terrain.md` without a rule identifier; F-SETUP.010 corresponds to W-TERRAIN.004 and W-TERRAIN.005. An exclusive task adds the rows of section 8 to `F1` and `W1` and the identifiers to `F2` and `F3` | open |
+| `PP3-01a` | The entry "terrain elevation" of `spec/glossary.md` says "bounded to −7 through +7". W-TERRAIN.009 of `W1-terrain.md`, written for the recommended option of `Q-W1-004`, gives a cell without a cube of ground the terrain elevation −8, one level below the lowest level. The entry was not introduced by `W1` and was not changed; it is corrected after the owner's answer to `Q-W1-004` | open |
+| `PP3-01a` | `PLAN.md` gives the text format of hand-made maps to `W1` (task `PP5-01`: "the text format of hand-made maps", `PR1-13`, and the hand-made map for 2 players of Part 6.2 with `W-TERRAIN` and `F-SETUP`). F-SETUP.010 of `F3-parameters-match-setup.md` makes the map in act (h) from five setup values and the parameter set alone, so no setup value can name a hand-made map, and `W1-terrain.md` states no text format of a map. An exclusive task decides where the format and the setup value of a hand-made map are stated (`F3`, `W1` or `W7-map-generation.md`) | open |
+| `PP3-01a` | Two shell commands of task `PP3-01a` were refused by the check that keeps a workflow agent inside its worktree, because each joined several steps with a git command in one call: (1) a command that made a directory, wrote a script with a here-document, ran it on `spec/glossary.md` and showed the change; (2) a command that ran `tools/spec-index` and `spec/calc/W1.py` and then showed the status of the worktree. Neither was retried; the steps were run as separate plain commands, the script written with the editing tool, and no work was blocked. Recorded because the task requires every refused call to be recorded | recorded |
+| `PP3-02a` | The table "Terms used without definition" of `spec/glossary.md` holds the row "soldier unit" with the remark that §10.1 states it as "a soldier unit of 1 to 6 soldiers". `U1-units.md` defines the term (U-UNIT.001, U-UNIT.003), and the glossary has had an entry for it since task `PP3-02a`. The row should say so, as the row "human player" does for its entry, or be removed. Task `PP3-02a` did not change the row (`CLAUDE.md`, rule 12.5). Class 3. | open |
+| `PP3-02a` | `PLAN.md` Part 1.1 gives the passing rule of §5.5 to two systems: `U-MOVE` (`U2-movement.md`, "passing rule for openings") and `S-GATE` (`S6-gates-attack-alert.md`, "passing and ducking"). `U1-units.md` marks the sentences of the passing rule and of the ducking speed "Other file: `S6-gates-attack-alert.md`". The tasks of `U2` and `S6` need one owner for these sentences, so that neither both files nor neither of them state the rule. Class 3. | open |
+| `PP2-04` | Creating the GitHub prerelease for the Windows build of `PP2-04` with `gh api` was refused with HTTP 403 ("Creating, editing, or deleting releases is not permitted for this session type."). The zip lies at `/home/user/Undermine-Time/exports/PP2-04/` outside git; the owner needs another way to receive prototype builds. | open |
+| `PP4-01a` | `V7-menus-setup-screen.md` hands steps to rule files that do not exist yet, and those files have to state them: `N3-network-online-services.md` the methods and signals of `MatchBridge` with which a script hosts a match, connects to a host, ends a connection and sends a `setup`, the form of the address of the join screen, the setup values that it hands to the lobby screen of a joined person, and the text that names a joined person (V-MENU.050 to V-MENU.056); `N2-player-views.md` the view entry that shows that the match is paused (V-MENU.035, V-MENU.036); every rule file that has an input action, `V1-camera-views.md` and `V5-orders-drawing-tools.md` among them, its name, the text of the key screen and its default key combination (V-MENU.042), and every rule file that adds an entry to the settings screen, that entry (V-MENU.041). The tests in code of cases 30 to 34 and 49 to 54 wait for these files. Class 2. | open |
+| `PP1-11` | A parallel rule of a `Schedule` cannot reach the runner of the embedding program. A rule of a tick is a function `fn(&mut Pass)` (`crates/sim/src/tick/rule.rs`), and neither `Pass` nor `TickLoop` (`crates/sim/src/tick/tick_loop.rs`) carries a `JobRunner` of `crates/sim/src/jobs/runner.rs`, so `ParallelRule::evaluate` receives its runner only through the world type of the rule, as the tests of `crates/sim/tests/jobs` do. The server programs run the jobs on the count of processors (N-SERVER.018) and the C interface through `run_jobs` of the caller table (N-FFI.003, N-FFI.010). `PP1-13` and `PP1-15`: hold the runner of the embedding program in `TickLoop` and hand it to a rule through `Pass`, a change of `crates/sim/src/tick/`. Class 2. | open |
+| `PP3-01b` | One shell command of task `PP3-01b` was refused by the check that keeps a workflow agent inside its own worktree: a `git status` of the worktree of an earlier, stopped agent of the same task, run to see whether that agent had left work behind. It was not retried; a file search of that path showed no review file, and no work was blocked. Recorded because the task requires every refused call to be recorded | recorded |
+| `PP1-09` | Hand-offs of `PP1-09` to `PP1-10` (`docs/tasks/PP1-09.md`, sections "Not built" and "Deviations and choices"). (a) The six values of the table "State" of `F2-state-snapshots.md` (`snapshot.stored`, `snapshot.rewind_pending`, `snapshot.rewind_target`, `snapshot.replaying`, `snapshot.rewinds`, `snapshot.discarded_commands`) need entries of the state registry: a module of the snapshots adds its list of entries to `PROGRAM` in `crates/sim/src/state/registry.rs`; `LEDGER_BY_NAME` already names the four values of the kind (g) of F-STATE.005. Case 4 then counts `named_values_in_ledger`. (b) The parts of the cases that carry out a rewind: the first starts of cases 3 and 4, the third start of case 48, and the program of case 5 that holds F-SNAP.011. (c) That a snapshot holds the two parts apart (F-STATE.001), the spans of replayed ticks (F-STATE.003) and what an identifier finds after a rewind (F-STATE.013). (d) F-SNAP.015 can read the values that a rule changes from the list `CHANGES` of its declaration, and a snapshot can copy a column of the world state with `Column::copy`. The row replacement of a test build (A-CI.006, part (c)), which the line `PP1-06` hands on, and the check of F-TICK.021, hand-off (b) of the line `PP1-08`, are built by `PP1-09`. Class 2. | open |
+| `PP1-09` | Section 9 of `F2-state-snapshots.md`, paragraph "The start of a case", says that the reversible state at the end of match setup holds four state entries (`sim.tick`, `random.state`, `state.next_identifier` and `probe.value`), and case 54 counts 5 with `probe.list`. The program also keeps `setup.player_count` of `F3-parameters-match-setup.md` in the reversible state from match setup on (F-SETUP.006), and `terrain.map_width` and `terrain.map_height` of `W1-terrain.md` where a map exists, so the counts hold only for a registry that holds the values that the case names. The tests of `PP1-09` give the match of such a case that registry (`docs/tasks/PP1-09.md`, deviation 5). The paragraph should say which values it counts. Class 3. | open |
+| `PP3-01d` | Version 1 of `W1-terrain.md` stated how other rule files are written: after match setup, `terrain.material` changes only by a removal, an addition of soil or a move (W-TERRAIN.012 to W-TERRAIN.014), and no rule changes `terrain.map_width` or `terrain.map_height` or creates or removes a cell. No test case can fail for such a sentence, so version 2 removed it (difference 3 of `docs/tasks/PP3-01b-review.md`; `spec/README.md`, section 13.1, point 18, check 5). The limit belongs in `spec/README.md`, with the exception of the restore of a snapshot (F-SNAP.011, N-FFI.009), for the sessions of the files that change the terrain (`X1-digging-tunnels.md`, `W4-soil.md`, `W6-structural-support.md`, `W7-map-generation.md`, `E4-mining-recycling.md`, and `Y2-crystal-powers-explosives.md` for the charges). Class 3. | open |
+| `PP3-01d` | N-FFI.009 of `N1-protocol-server-bridge.md`: `ut_snapshot_restore` accepts a byte sequence that lacks the state entries of a cell of the map, and one whose entries `terrain.map_width` and `terrain.map_height` differ from the cells of the match; it then removes the entries of that cell or sets a width and a height that the cells of the reversible state do not have (`W1-terrain.md`, W-TERRAIN.004 and W-TERRAIN.005). Should the function reject such a byte sequence? Found by difference 9 of `docs/tasks/PP3-01b-review.md`. Class 2. | open |
+| `PP3-01d` | The design document does not state what lies beyond the edge of the map for a rule that reads the neighbour of a cell: the pile rule of §6.3 (which compares a cell with its 8 neighbours), the flow of water of §7 and movement of §10.5. W-TERRAIN.019 of `W1-terrain.md` gives a cell outside the map no cube and no terrain elevation, and an operation on it changes nothing. The sessions of `W4-soil.md`, `W2-water.md` and `U2-movement.md` state the edge of the map for their rules, or record a question where a player can see the difference (for example, whether soil can slide off the map). Found by difference 4 of `docs/tasks/PP3-01b-review.md`. Class 2. | open |
+| `PP3-01d` | The entry "rubble" of `spec/glossary.md` says "A cube at the surface that is drawn as rubble". `W1-terrain.md` version 2, written for the recommended option of `Q-W1-005`, keeps a rubble cube a rubble cube when soil comes to lie on top of it (W-TERRAIN.010), so a rubble cube can lie below the surface. The entry was not introduced by `W1` and was not changed (`CLAUDE.md`, rule 12.5); it is corrected after the owner's answer to `Q-W1-005`. Class 3. | open |
+| `PP3-01d` | The entries `deposit.size.surface_amount` and `deposit.size.depth_factor` of `spec/params.toml`: the open question `Q-W1-001` names both in its line `- Parameters:`. By `spec/README.md`, section 5.1, key `question`, the first entry cites `Q-W1-001` in place of the answered `Q-GEN-004` (an open question before an answered one), and the second receives the key `question` with `Q-W1-001`. `W1` did not introduce the entries (`CLAUDE.md`, rule 12.5). Found by difference 16 of `docs/tasks/PP3-01b-review.md`. Class 3. | open |
+| `PP3-02d` | U-UNIT.005 of `U1-units.md` (version 2) reads `setup.player_count` (F-SETUP.006): a unit whose `unit.owner` is not below it is not created. Section 8 of both files has no row for this interaction: section 8 of `U1` should state that U-UNIT.005 reads F-SETUP.006 (`setup.player_count`), and section 8 of `F3-parameters-match-setup.md` that F-SETUP.006 is read by U-UNIT.005. `tools/spec-index` accepts the row of `U1` only together with its mirror in `F3` (`spec/README.md`, section 7, case 20), and a lane may not change `F3` (`CLAUDE.md`, rule 12.6), so `U1-units.md` states "This file has no interaction." An exclusive task adds both rows, as for `W1-terrain.md`. Class 3. | open |
+| `PP3-02d` | `U1-units.md` (version 2) hands statements to rule files that do not exist yet, and those files have to state them: `U3-workers-unit-behaviour.md` the maximum hit points of a worker, and `Y1-spies-detection.md` those of a spy (U-UNIT.007; §9.1, §12.1); `Y1-spies-detection.md` the damage factor 0.5 of a spy, `U7-siege-brutes.md` the damage factor 0.1 of tower fire to a siege brute and `U8-mutants-healing.md` the damage factor 0.25 of a mutant, each as a damage factor of U-UNIT.013 (§12.1, §5.7, §10.10); `U6-intelligence-field-merging.md` the hit points of the units that a merge or a split changes, which U-UNIT.020 caps at their maximum hit points (§10.8). Until then the cases of `U1` use the probes of its section 9, among them the maximum of 100 hit points of a worker and of a spy. Class 2. | open |

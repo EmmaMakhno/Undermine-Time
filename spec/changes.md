@@ -1,8 +1,10 @@
-# Changes to accepted rules
+# Changes to reviewed and accepted rules
 
-This file records every change to a rule of an accepted specification file. A specification file is accepted when the owner has accepted it; its header then shows the status "accepted". A change to an accepted rule is made only by the change procedure of `PLAN.md` Part 9.4: the owner decides, the decision is recorded in `docs/decisions/`, and then a session corrects the rule and adds one line here.
+This file records every change to a rule of a specification file that has had the status "reviewed" or "accepted" (`spec/README.md`, section 2). The build tasks program from the rule files as they stand (`docs/decisions/2026-12-10-faster-procedure.md`, section 1), so a session that compares code with its rules finds here every rule that changed after a review had passed it.
 
-Changes to a file with the status "draft" or "reviewed" are not recorded here. They are recorded in the section "Change history" of that file.
+A change to such a rule is made by the change procedure of `PLAN.md` Part 9.4: the owner decides, the decision is recorded in `docs/decisions/`, and then a session corrects the rule and adds one line here (step 3 of the procedure). The task that corrects the file after the review of that change adds one line for each rule that its corrections change or add. A file with the status "accepted" changes only by the change procedure.
+
+A change that the steps of `spec/README.md` section 13 make to a file before the file first has the status "reviewed" is not recorded here. It is recorded in the section "Change history" of that file, as every change is.
 
 ## Format
 
@@ -13,9 +15,9 @@ One line of the table is one change to one rule. New lines are added at the end,
 | Date | The date of the change, as YYYY-MM-DD |
 | Rule | The rule identifier. The identifier stays the same when the rule changes |
 | File and version | The specification file and its new version number |
-| Kind | `changed`, `withdrawn`, `split` or `moved` |
-| Change | What the rule stated before and what it states now, in one sentence. For `split`, the identifier of the new second rule. For `moved`, the old file and the new file |
-| Decision | The decision file in `docs/decisions/` |
+| Kind | `changed`, `added`, `withdrawn`, `split` or `moved` |
+| Change | What the rule stated before and what it states now, in one sentence. For `added`, what the new rule states. For `split`, the identifier of the new second rule. For `moved`, the old file and the new file |
+| Decision | The decision file in `docs/decisions/` that the change follows. For a correction of a difference that a review found, the review report in `docs/tasks/` with the number of the difference, and the decision file if the correction follows one |
 
 ## Changes
 
@@ -28,7 +30,7 @@ One line of the table is one change to one rule. New lines are added at the end,
 | 2026-12-10 | F-SNAP.014 | `F2-state-snapshots.md`, 10 | changed | Now also defines the shown replay of a rewind | `docs/decisions/2026-12-10-form-answers.md` |
 | 2026-12-10 | F-SNAP.020 | `F2-state-snapshots.md`, 10 | changed | Before: every command waits during a rewind. Now: a command `pause` during the shown replay does not wait | `docs/decisions/2026-12-10-form-answers.md` |
 | 2026-12-10 | F-SNAP.022 | `F2-state-snapshots.md`, 10 | changed | Before: no event is reported to the view in a replayed tick. Now: events to the view are reported in replayed ticks as in other ticks | `docs/decisions/2026-12-10-form-answers.md` |
-| 2026-12-10 | F-STATE.004 | `F2-state-snapshots.md`, 10 | changed | The kinds of the reversible state name the cooperation levels and the player played by the computer | `docs/decisions/2026-12-10-form-answers.md` |
+| 2026-12-10 | F-STATE.004 | `F2-state-snapshots.md`, 10 | changed | The kinds of the reversible state follow the list of §15.2: amounts delivered, crystals in ruins, cooperation levels and surrenders, trade offers and trade embargoes; the kinds (s) to (y) have new letters (corrected by `PP1-21d`, difference 10 of `docs/tasks/PP1-21c-review.md`) | `docs/decisions/2026-12-10-form-answers.md` |
 | 2026-12-10 | F-STATE.005 | `F2-state-snapshots.md`, 10 | changed | The ledger names the pause player, the pause queue and `match.departed` | `docs/decisions/2026-12-10-form-answers.md` |
 | 2026-12-10 | A-CI.030 | `A1-automated-build.md`, 6 | changed | The rule carries the mark of the open question `Q-A1-002`; its statement is unchanged | `docs/decisions/2026-12-10-form-answers.md` |
 | 2026-12-10 | A-CI.042 | `A1-automated-build.md`, 6 | changed | The rule carries the mark of the open question `Q-A1-002`; its statement is unchanged | `docs/decisions/2026-12-10-form-answers.md` |
@@ -64,3 +66,17 @@ One line of the table is one change to one rule. New lines are added at the end,
 | 2026-12-10 | N-SERVER.022 | `N1-protocol-server-bridge.md`, 6 | changed | The values outside `crates/sim` name the agreement set, the block sets and the kept messages | `docs/decisions/2026-12-10-form-answers.md` |
 | 2026-12-10 | N-SERVER.024 | `N1-protocol-server-bridge.md`, 6 | changed | The acts after the tick in which the match ended follow the new order of N-SERVER.012 | `docs/decisions/2026-12-10-form-answers.md` |
 | 2026-12-10 | N-BRIDGE.008 | `N1-protocol-server-bridge.md`, 6 | changed | A waiting removal of the match is carried out at the end of act (f) | `docs/decisions/2026-12-10-form-answers.md` |
+| 2026-12-10 | F-TICK.022 | `F1-numbers-time-jobs.md`, 16 | changed | Before: three exceptions to the rule that no state value changes outside a step. Now: a fourth, the acts of the server that F-SETUP.045, F-SETUP.046, F-SETUP.047, F-SETUP.049 and F-SETUP.051 state | `docs/tasks/PP1-21c-review.md`, difference 3 |
+| 2026-12-10 | F-SETUP.029 | `F3-parameters-match-setup.md`, 6 | changed | The rule carries the mark of the open question `Q-F3-023`; its statement is unchanged | `docs/tasks/PP1-21b-review.md`, difference 12; `docs/decisions/2026-12-10-form-answers.md` |
+| 2026-12-10 | F-SETUP.036 | `F3-parameters-match-setup.md`, 6 | changed | Before: on a server without clients every pause ends at its start. Now: a pause at the place of a recorded act ends directly after the last recorded act of that place (F-SETUP.051) | `docs/tasks/PP1-21c-review.md`, difference 5 |
+| 2026-12-10 | F-SETUP.050 | `F3-parameters-match-setup.md`, 6 | added | A match recording holds each end of a connection of F-SETUP.045 and each `pause` of F-SETUP.046 and F-SETUP.047 with its place | `docs/tasks/PP1-21c-review.md`, difference 5 |
+| 2026-12-10 | F-SETUP.051 | `F3-parameters-match-setup.md`, 6 | added | A server that is started without clients makes each recorded act of F-SETUP.050 at its place, with the changes of state values that the server with clients made | `docs/tasks/PP1-21c-review.md`, difference 5 |
+| 2026-12-10 | N-SERVER.024 | `N1-protocol-server-bridge.md`, 7 | changed | Before: after the tick in which a rule ended the match, the views and then the reading of F-SNAP.009, without the reading of the pause. Now: the views, the reading of F-SETUP.028, the waiting direct requests and reports of an ended connection, the wait for the pause, and then the reading of F-SNAP.009 | `docs/tasks/PP1-21c-review.md`, difference 7 |
+
+## Rules whose meaning changed, by task
+
+One line for each task that corrects files after the review of a change: the rules of the table above whose meaning the task changed or that it added. A change of wording, of a mark or of a citation alone is not listed. A build task that implemented one of these rules before the change compares its code with the rule (`docs/decisions/2026-12-10-faster-procedure.md`, section 1).
+
+| Date | Task | Rules |
+|---|---|---|
+| 2026-12-10 | `PP1-21d` | F-TICK.022, F-SETUP.036, F-SETUP.050, F-SETUP.051, N-SERVER.024 |

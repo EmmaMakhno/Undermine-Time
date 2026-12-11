@@ -5,8 +5,8 @@
 - Systems: `F-FIX`, `F-TICK`, `F-JOBS`
 - GDD sections: §19.3, §19.4
 - Needs: none
-- Status: draft
-- Version: 15
+- Status: reviewed
+- Version: 17
 
 ## 2. Function
 
@@ -355,7 +355,7 @@ Origin: GDD §19.4
 
 ### F-TICK.022
 
-The steps that F-TICK.009 lists are all the steps of a tick. The statement of every rule that is evaluated in a tick names its step, and a rule whose activity one of F-TICK.010 to F-TICK.021 lists names the step of that list, whichever state values the rule changes. No rule changes a state value outside a step, with three exceptions: the receiving of a command between two ticks (F-TICK.005, F-TICK.006, F-TICK.034), match setup, which `F3-parameters-match-setup.md` states, and the restoring of a snapshot, which `F2-state-snapshots.md` states.
+The steps that F-TICK.009 lists are all the steps of a tick. The statement of every rule that is evaluated in a tick names its step, and a rule whose activity one of F-TICK.010 to F-TICK.021 lists names the step of that list, whichever state values the rule changes. No rule changes a state value outside a step, with four exceptions: the receiving of a command between two ticks (F-TICK.005, F-TICK.006, F-TICK.034), match setup, which `F3-parameters-match-setup.md` states, the restoring of a snapshot, which `F2-state-snapshots.md` states, and the acts of the server on the departure of a player, on a pause that is ordered during a pause or during the shown replay of a rewind, and on the pause player and the pause queue, which F-SETUP.045, F-SETUP.046, F-SETUP.047 and F-SETUP.049 state, and the same acts that a server started without clients makes from a match recording (F-SETUP.051).
 
 Origin: GDD §19.4
 
@@ -538,7 +538,7 @@ In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX
 
 A probe is a rule that exists only in a test. It does what the line `Start:` of its case states and nothing else, and it is evaluated in the step that the case names.
 
-A test parameter file is a copy of `params.toml` with two kinds of difference and no other. First, `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per tick, in every test parameter file. Second, the entries that the case names have the values that the case states; a value that the case states for one of the two entries stands in place of 4 or of 500. A case that names one of the two entries with the value 4 or 500 states the value that the file holds without it. A case that names a test parameter file builds the program with that file. A case that names no parameter file builds the program with the test parameter file in which the case names no entry. A program is built with `params.toml` only where the line `Start:` names "`params.toml` as it is": the first start of case 79, and case 62 as its line `Start:` states. `sim.slow_update.interval` and `soil.slide.tick_count_max` have no value in `params.toml` (Q-F1-002, Q-F1-003), and a program that computes a tick holds rules that cite both (F-TICK.027, F-TICK.029, F-TICK.035), so that the build with `params.toml` fails by F-FIX.022. The numbers 4 and 500 are starting values of the cases and stay as they are when the two entries receive a value. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program.
+A test parameter file is a copy of `params.toml` with two kinds of difference and no other. First, `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per update, in every test parameter file. Second, the entries that the case names have the values that the case states; a value that the case states for one of the two entries stands in place of 4 or of 500. A case that names one of the two entries with the value 4 or 500 states the value that the file holds without it. A case that names a test parameter file builds the program with that file. A case that names no parameter file builds the program with the test parameter file in which the case names no entry. A program is built with `params.toml` only where the line `Start:` names "`params.toml` as it is", which only case 62 does. The numbers 4 and 500 are the values that the owner's answers to Q-F1-002 and Q-F1-003 gave the two entries on 2026-12-10. They are starting values of the cases and stay as they are when a measurement changes the two entries. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program.
 
 ### Case 1: the limits of a whole number and of a fixed-point number
 
@@ -1131,7 +1131,7 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Start: the state of case 55 with `sim.tick` = 8. Second start: `sim.tick` = 0
 - Action: one tick is computed, the tick with the tick number 9. From the second start, 20 ticks are computed
 - Expected: update_ticks = 0; computed F1.py
-- Expected: update_ticks_in_ticks_1_to_20 = 5; computed F1.py
+- Expected: update_ticks_in_ticks_1_to_20 = 5; GDD §19.4
 
 ### Case 58: a rate as an amount per update
 
@@ -1146,7 +1146,7 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 ### Case 59: soil slides one below the limit of an update tick
 
 - Rules: F-TICK.029
-- Start: a test parameter file in which `soil.slide.tick_count_max` is 500 slides per tick and `sim.slow_update.interval` is 4 ticks. A probe in `step_terrain` stands in the place of the rule of soil slides of `W4-soil.md`: it holds a count of soil slides that are due, processes them one by one as F-TICK.029 states, and counts the soil slides that it processed in the tick. `sim.tick` = 3; 499 soil slides are due
+- Start: a test parameter file in which `soil.slide.tick_count_max` is 500 slides per update and `sim.slow_update.interval` is 4 ticks. A probe in `step_terrain` stands in the place of the rule of soil slides of `W4-soil.md`: it holds a count of soil slides that are due, processes them one by one as F-TICK.029 states, and counts the soil slides that it processed in the tick. `sim.tick` = 3; 499 soil slides are due
 - Action: one tick is computed, the tick with the tick number 4, which is an update tick. slides_pending is the count of soil slides that are still due after the tick
 - Expected: slides_processed = 499; computed F1.py
 - Expected: slides_pending = 0; computed F1.py
@@ -1169,6 +1169,14 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Expected: slides_processed_in_ticks_5_to_7 = 0; computed F1.py
 - Expected: slides_pending_after_tick_7 = 1; computed F1.py
 - Expected: slides_processed_in_next_update_tick = 1; computed F1.py
+
+### Case 98: soil slides in one second
+
+- Rules: F-TICK.029, F-TICK.027
+- Start: the state of case 59 with `sim.tick` = 0 and 3000 soil slides due
+- Action: twenty ticks are computed, the ticks with the tick numbers 1 to 20, which are one second of game time, and no new soil slide becomes due in them. slides_processed_in_ticks_1_to_20 is the sum of the soil slides processed in the twenty ticks; slides_pending_after_tick_20 is the count of soil slides that are still due after tick 20
+- Expected: slides_processed_in_ticks_1_to_20 = 2500; GDD §19.4
+- Expected: slides_pending_after_tick_20 = 500; computed F1.py
 
 ### Case 62: the speed requirement
 
@@ -1468,6 +1476,8 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Q-F1-003
 - Q-F1-004
 - Q-F1-005
+- Q-F1-006 (written for the recommended option)
+- Q-F1-007 (written for the recommended option)
 - Q-A1-002 (written for the recommended option)
 
 ## 11. Choices of the specification
@@ -1517,3 +1527,5 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 13, 2026-12-10: section 8 receives one row for version 2 of `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05d`: the function of the C interface that restores a snapshot drops stored commands from `command.stored` (N-FFI.009). No rule, no case and no number changed.
 - Version 14, 2026-12-10: section 8 receives one row for version 3 of `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05f`: the headless server program writes the value of `sim.tick` at the stop to its standard output (N-SERVER.023). No rule, no case and no number changed.
 - Version 15, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. F-TICK.029 processes soil slides in update ticks only and states that a soil slide is terrain settling (`Q-F1-003`, option 3). F-FIX.017, the whole cube root, is withdrawn, because a charge destroys exactly its box (`Q-F1-004`); cases 80 to 83 are removed. F-TICK.030 carries the line `Question:` of `Q-A1-002`. Cases 59 to 61 are computed in update ticks; case 62 computes the longest time of a window, which §19.4 no longer states; case 79 names a copy of `params.toml` in which the interval has no value. The coverage table follows the sentences of §19.3 and §19.4 as they stand; two rows of section 11 changed. The status is "draft" until the closing review `PP1-21e`.
+- Version 16, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). The introduction of section 9 no longer says that the two entries of the update interval and of the soil slides have no value, and names case 62 as the only case built with `params.toml` as it is (difference 1 of `PP1-21c`). F-TICK.022 names the acts of the server of F-SETUP.045, F-SETUP.046, F-SETUP.047, F-SETUP.049 and F-SETUP.051 as a fourth exception (difference 3 of `PP1-21c`). Case 57 gives the 5 updates of one second the source "GDD §19.4", and the new case 98 holds the 2,500 soil slides of one second (difference 2 of `PP1-21c`). The soil slides are counted "per update", the unit of `soil.slide.tick_count_max` (difference 23 of `PP1-21b`).
+- Version 17, 2026-12-10: section 10 lists the questions `Q-F1-006` and `Q-F1-007`, which task `PP1-08` recorded while it built the tick loop (`spec/README.md`, section 10.7). No rule, no case and no number changed; the rules F-TICK.024 and F-TICK.008 do not yet state the recommended options and carry no line `Question:`, and a line at the end of the defects table of `STATUS.md` hands them to the specification lane.

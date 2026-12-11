@@ -5,8 +5,8 @@
 - Systems: `F-STATE`, `F-SNAP`
 - GDD sections: §15.2, §15.3, §15.6, §19.4, §19.5
 - Needs: F1-numbers-time-jobs.md
-- Status: draft
-- Version: 10
+- Status: reviewed
+- Version: 11
 
 ## 2. Function
 
@@ -685,13 +685,17 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 23: the snapshots that a match of 2 players keeps
 
 - Rules: F-SNAP.007, F-SNAP.004
-- Start: the entries `snapshot.save.interval`, `snapshot.keep.window_time` and `sim.tick.rate` as `params.toml` holds them; a match of 2 players, so that the kept ticks are 2 times the window
-- Action: 24000 ticks are computed; the two numbers with "after_two_windows" are read then. Then 200 more ticks are computed, to the tick 24200. ticks_of_window is `snapshot.keep.window_time` in ticks
+- Start: the entries `snapshot.save.interval`, `snapshot.keep.window_time` and `sim.tick.rate` as `params.toml` holds them; a match of 2 players, so that the kept ticks are 2 times the window. Second start: the same entries and a match of 8 players
+- Action: 24000 ticks are computed; the two numbers with "after_two_windows" are read then. Then 200 more ticks are computed, to the tick 24200. ticks_of_window is `snapshot.keep.window_time` in ticks. kept_ticks is the count of kept ticks that F-SNAP.007 computes, and kept_game_time is that count divided by `sim.tick.rate`, in minutes; the two numbers that end with "of_8_players" are the same for the second start
 - Expected: ticks_of_window = 12000 ticks; computed F2.py
 - Expected: snapshots_after_two_windows = 121; computed F2.py
 - Expected: tick_number_of_oldest_snapshot_after_two_windows = 0; computed F2.py
 - Expected: snapshots = 121; computed F2.py
 - Expected: tick_number_of_oldest_snapshot = 200; computed F2.py
+- Expected: kept_ticks = 24000 ticks; computed F2.py
+- Expected: kept_game_time = 20 minutes; GDD §19.5
+- Expected: kept_ticks_of_8_players = 96000 ticks; computed F2.py
+- Expected: kept_game_time_of_8_players = 80 minutes; GDD §19.5
 
 ### Case 24: a snapshot interval one step below 1 tick
 
@@ -1179,3 +1183,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 8, 2026-12-10: section 8 receives the four rows of the interactions with `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05a`: the server reads `snapshot.rewinds` for the rewind count of a view and of a command, and the snapshot functions of the C interface read and change `state.next_identifier`. No rule, no case and no number changed.
 - Version 9, 2026-12-10: section 8 receives two rows for version 2 of `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05d`: the function of the C interface that restores a snapshot changes `snapshot.stored` and `snapshot.rewind_pending` (N-FFI.009). No rule, no case and no number changed.
 - Version 10, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. F-SNAP.022 reports an event to the view in a replayed tick as in every other tick (`Q-F2-004`, option 2); F-SNAP.009 names the reading of the pause of F-SETUP.028 as the act before its own reading (`Q-F3-008`); F-SNAP.014 defines the shown replay and carries, with F-SNAP.022, the line `Question:` of `Q-F2-005`; F-SNAP.020 excepts the command `pause` during the shown replay (`Q-F3-015`). F-STATE.004 and F-STATE.005 name the kinds that §15.2 and §19.5 now list; the kinds (s) to (y) of F-STATE.004 have new letters. Case 52 expects the events of the replayed ticks in the view. The coverage table follows the sentences of §15.2, §19.4 and §19.5 as they stand; two rows of section 11 changed. The status is "draft" until the closing review `PP1-21e`.
+- Version 11, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). Case 23 holds the kept game time of a match of 2 players, 20 minutes, and of a match of 8 players, 80 minutes, with the source "GDD §19.5", and the kept ticks of both (difference 4 of `PP1-21c`). No rule changed.

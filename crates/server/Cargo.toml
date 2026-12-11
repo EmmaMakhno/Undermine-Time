@@ -1,0 +1,23 @@
+[package]
+name = "server"
+description = "The match server of Undermine Time: a library and the headless server program (GDD §19.3, N-SERVER.001)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# The library holds the world state of a match and has the rules of crates/sim evaluated; the
+# headless server program is built from it and holds nothing else but its own start
+# (N-SERVER.001).
+[lib]
+doctest = false
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+# The parts that the server is allowed to name are crates/sim and crates/protocol (A-CI.032).
+# The network library is chosen by `N3-network-online-services.md` (GDD §19.6).
+[dependencies]
+sim = { path = "../sim" }
+protocol = { path = "../protocol" }

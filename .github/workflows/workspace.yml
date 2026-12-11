@@ -1,0 +1,59 @@
+# Task PP1-06. Runs on every push to `main`:
+# 1. the build of the five Rust parts of the workspace with the release settings (A-CI.004,
+#    A-CI.040); every build of `crates/sim` first makes the readings of A-CI.022, A-CI.023 and
+#    A-CI.024 in its build script;
+# 2. the tests of the workspace (A-CI.009). The tests of `crates/sim` make the test builds in
+#    which a floating-point type, a hash map, a changeable static value and the standard library
+#    each fail the build of `crates/sim` (A-CI.008, A-CI.021);
+# 3. the build of `crates/sim` and `crates/protocol` for `aarch64-unknown-none`, a processor with
+#    no operating system (A-CI.021).
+# Task PP1-16 builds the complete automated build of `spec/A1-automated-build.md` (three
+# machines, the check program `tools/build-check`, Godot without a window).
+name: workspace
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # The key changes when the dependencies or the pinned Rust version change.
+      - name: Restore the cargo cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: workspace-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+
+      # The version, the components and the target named in rust-toolchain.toml.
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal \
+            --component rustfmt --component clippy --target aarch64-unknown-none
+          cargo --version
+
+      - name: Build the workspace with the release settings
+        run: cargo build --workspace --release --locked
+
+      - name: Run the tests of the workspace
+        run: cargo test --workspace --release --locked
+
+      - name: Build crates/sim and crates/protocol without the standard library
+        run: cargo build --release --locked --package sim --package protocol --target aarch64-unknown-none

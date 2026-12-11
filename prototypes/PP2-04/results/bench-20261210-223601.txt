@@ -1,0 +1,46 @@
+Undermine Time, prototype PP2-04, benchmark of risk RT-05
+Date (UTC): 2026-12-10T22:37:21
+
+RESULT
+Frames per second, mean: 10.0
+Frames per second, 1% low: 4.8
+Frames per second, lowest: 4.5
+Threshold of RT-05: 60 frames per second at 1920 x 1080. Mean below it, 1% low below it.
+Frames: 597 in 60.0 s; mean frame time 100.39 ms; longest 224.16 ms
+Drawn size: 1920 x 1080 pixels (full screen on a 1920 x 1080 screen)
+
+PARTS OF THE ROUTE (start s, view, frames, mean, 1% low, lowest frames per second)
+  0.0  surface      51      6.4      4.5      4.5
+  8.0  surface      60     10.1      8.5      8.5
+ 14.0  cut-3       112     14.0      7.5      5.5
+ 22.0  cut-3        83     13.8     11.4     11.4
+ 28.0  only         44     11.1      8.9      8.9
+ 32.0  all          42     10.4      9.2      9.2
+ 36.0  multi        56      9.3      8.2      8.2
+ 42.0  insight      70     11.7      9.8      9.8
+ 48.0  cut+3        46      7.6      5.5      5.5
+ 54.0  graded       33      5.6      4.8      4.8
+
+WORK DURING THE RUN
+Cubes excavated: 605 (10.1 per second)
+Chunk rebuilds on worker threads (time per chunk): 656, mean 5.46 ms, median 5.26 ms, 95th percentile 6.89 ms, longest 14.30 ms
+Time from a change to the rebuilt chunk on screen: 656, mean 107.00 ms, median 97.14 ms, 95th percentile 180.71 ms, longest 209.49 ms
+Water updates on a worker thread: 262, mean 1.14 ms, median 1.75 ms, 95th percentile 2.28 ms, longest 3.88 ms
+Sight updates on the main thread: 224, mean 0.40 ms, median 0.17 ms, 95th percentile 1.10 ms, longest 3.01 ms
+Ground triangles at the end: 668140; chunks: 256 of 32 x 32 cells
+Draw calls per frame: mean 99, most 300; primitives per frame, most 686768
+Video memory used by Godot: 38.5 MiB
+Memory used by Godot objects (static): 49.2 MiB
+Resident memory of the process: 516.7 MiB
+Start-up: generation 981 ms, first excavation and sight 68 ms, all 256 chunks built in 1269 ms
+
+MACHINE (read by the program)
+Processor: Intel(R) Xeon(R) Processor @ 2.30GHz; 4 logical processors
+Graphics card: llvmpipe (LLVM 20.1.2, 256 bits); vendor: Mesa
+Graphics driver: not read
+Graphics interface: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5; rendering method: gl_compatibility; rendering driver: opengl3
+System memory: 15.71 GiB physical; 14.69 GiB available at the end of the run
+Operating system: Linux Ubuntu 24.04.5 LTS 24.04
+Screen: (1920, 1080) pixels, -nan Hz
+Godot: 4.7.2-stable (official)
+Video memory: not read on this operating system
