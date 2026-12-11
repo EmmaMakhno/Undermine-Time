@@ -47,6 +47,9 @@ pub struct Sizes {
     pub build_ns: Vec<u64>,
     pub zrle_ns: u128,
     pub var_ns: u128,
+    /// `thing_motion` entries of the measured ticks, all players: all, with
+    /// the target shortened to the player's sight, held at the position.
+    pub motion_count: [u64; 3],
 }
 
 /// Runs the fight and returns the sizes of the views. The views of the
@@ -68,6 +71,7 @@ pub fn run(p: &Params, o: &Options) -> (State, Sizes) {
         build_ns: Vec::new(),
         zrle_ns: 0,
         var_ns: 0,
+        motion_count: [0; 3],
     };
     // N-SERVER.014: one view directly after the seat table is set.
     for pl in 0..players {
@@ -92,6 +96,7 @@ pub fn run(p: &Params, o: &Options) -> (State, Sizes) {
         }
         let dt = t0.elapsed().as_nanos() as u64;
         if !measured {
+            b.motion_count = [0; 3];
             continue;
         }
         sz.build_ns.push(dt);
@@ -118,6 +123,7 @@ pub fn run(p: &Params, o: &Options) -> (State, Sizes) {
             sz.cols_seen[pl] += st.vis_list[pl].len() as u64;
         }
     }
+    sz.motion_count = b.motion_count;
     (st, sz)
 }
 
@@ -205,12 +211,15 @@ pub fn report(p: &Params, o: &Options, st: &State, sz: &Sizes, out: &mut impl Wr
     .unwrap();
     writeln!(
         out,
-        "counts things_destroyed={} cubes_dug={} water_cubes_moved={} drain_removed={} spring_emitted={}",
+        "counts things_destroyed={} cubes_dug={} water_cubes_moved={} drain_removed={} spring_emitted={} motion_entries={} motion_target_shortened={} motion_target_held={}",
         st.destroyed,
         st.cubes_dug,
         st.water_moved,
         st.drains.iter().map(|d| d.removed).sum::<u64>(),
-        st.springs.iter().map(|s| s.emitted).sum::<u64>()
+        st.springs.iter().map(|s| s.emitted).sum::<u64>(),
+        sz.motion_count[0],
+        sz.motion_count[1],
+        sz.motion_count[2]
     )
     .unwrap();
 }

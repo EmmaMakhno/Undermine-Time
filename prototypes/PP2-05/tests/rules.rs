@@ -173,6 +173,95 @@ fn run_length_encoding_returns_the_bytes() {
     }
 }
 
+/// §10.6, §19.6, N-SERVER.015: every position that a view carries lies in a
+/// cube that the receiving player sees: the position of a `thing_new` or a
+/// `thing_motion` entry, and the target of a `thing_motion` entry. The fight
+/// must hold targets outside the player's sight, so that the test checks the
+/// shortened and the held targets as well.
+#[test]
+fn motion_targets_lie_in_sight_s10_6_s19_6() {
+    let p = small();
+    for batch in [1u64, 5] {
+        let mut st = State::new(&p);
+        let mut b = Builder::new(&st, batch, true);
+        let mut hidden = 0u64;
+        let mut checked = 0u64;
+        let mut check = |st: &State, b: &Builder, pl: usize| {
+            for e in &b.entries {
+                let (x, y, tx, ty) = match *e {
+                    Entry::ThingMotion { x, y, tx, ty, .. } => (x, y, tx, ty),
+                    Entry::ThingNew { x, y, .. } => (x, y, x, y),
+                    _ => continue,
+                };
+                let t = st.things.iter().find(|t| t.id == match *e {
+                    Entry::ThingMotion { id, .. } | Entry::ThingNew { id, .. } => id,
+                    _ => unreachable!(),
+                });
+                let t = t.expect("an entry of an existing thing");
+                assert!(st.sees(pl, t), "tick {} player {pl}: thing {} not seen", st.tick, t.id);
+                assert_eq!((x, y), (t.x, t.y));
+                if (tx, ty) != (x, y) {
+                    assert!(st.sees_pos(pl, tx, ty), "tick {} player {pl}: target of thing {} not in sight", st.tick, t.id);
+                }
+                if !st.sees_pos(pl, t.tx, t.ty) {
+                    hidden += 1;
+                }
+                checked += 1;
+            }
+            // The encodings carry the same targets.
+            let h = Header { tick: st.tick as i64, rewinds: 0, player: pl as i64 };
+            let mut out = Vec::new();
+            encode_var(&h, &b.entries, &mut out);
+            let ev = decode_var(&out).unwrap().1;
+            let en = decode_n1(&b.bytes, whole_bytes(p.number_bits)).unwrap().1;
+            for (a, (v, n)) in b.entries.iter().zip(ev.iter().zip(en.iter())) {
+                if let Entry::ThingMotion { tx, ty, .. } = *a {
+                    assert_eq!((v[4], v[5]), (tx, ty));
+                    assert_eq!((n[4], n[5]), (tx, ty));
+                }
+            }
+        };
+        for pl in 0..p.players {
+            b.build(&st, pl, true);
+            check(&st, &b, pl);
+        }
+        for _ in 0..300 {
+            st.step();
+            for pl in 0..p.players {
+                b.build(&st, pl, false);
+                check(&st, &b, pl);
+            }
+        }
+        assert!(checked > 0 && hidden > 0, "batch {batch}: {checked} entries, {hidden} with a target out of sight");
+        assert!(b.motion_count[1] + b.motion_count[2] > 0);
+    }
+}
+
+/// N-PROTO.003 (b), (f): positions are tagged `fixed` (type number 1), the
+/// other values `whole` (type number 0).
+#[test]
+fn positions_are_tagged_fixed_n_proto_003() {
+    let nb = whole_bytes(64);
+    let h = Header { tick: 1, rewinds: 0, player: 0 };
+    let e = [Entry::ThingMotion { id: 3, x: 10, y: 11, tx: 12, ty: 13 }, Entry::ThingHp { id: 3, hp: 5 }];
+    let mut out = Vec::new();
+    encode_n1(&h, &e, nb, &mut out);
+    // Header 41 bytes; then the list tag and count (9 bytes); the values
+    // follow at steps of 9 bytes, each starting with its type number.
+    let tags: Vec<u8> = (0..6).map(|i| out[41 + 9 + 9 * i]).collect();
+    assert_eq!(tags, vec![0, 0, 1, 1, 1, 1]);
+    let second = 41 + 9 + 9 * 6;
+    assert_eq!(out[second], 4);
+    assert_eq!(out[second + 9], 0);
+    assert_eq!(out[second + 18], 0);
+    assert_eq!(out[second + 27], 0);
+    assert_eq!(decode_n1(&out, nb).unwrap().1, vec![vec![7, 3, 10, 11, 12, 13], vec![2, 3, 5]]);
+    // A position tagged `whole` is refused.
+    let mut bad = out.clone();
+    bad[41 + 9 + 9 * 2] = 0;
+    assert!(decode_n1(&bad, nb).is_err());
+}
+
 #[test]
 fn same_fight_gives_same_views_s19_4() {
     let p = small();

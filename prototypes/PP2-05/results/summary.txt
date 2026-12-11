@@ -1,73 +1,73 @@
 Sets: r1, r2, r3, r4, r5, r6, r7, r8, r9, r10
 
 ## main.txt (10 sets): side=512 players=8 workers=50 units=108 things=158 batch=1 motion=0 unit_sizes=[1, 1, 1, 2, 3, 6] warmup_ticks=200 measure_ticks=2400 whole_bytes=8
-counts: things_destroyed=10114 cubes_dug=2790 water_cubes_moved=9491 drain_removed=1300 spring_emitted=1300
+counts: things_destroyed=10114 cubes_dug=2790 water_cubes_moved=9491 drain_removed=1300 spring_emitted=1300 motion_entries=0 motion_target_shortened=0 motion_target_held=0
 player with the largest mean N1 view: 5
 | Encoding | Mean per tick (B) | 95th percentile per tick (B) | Largest per tick (B) | Mean per second (kbit/s) | 95th percentile per second (kbit/s) | Largest per second (kbit/s) | Mean per second, all players (kbit/s) |
 |---|---|---|---|---|---|---|---|
 | n1 | 6,785.4 | 9,185 | 14,144 | 1,085.7 | 1,334.6 | 1,423.4 | 602.0 to 1,085.7 |
-| n1-zrle | 3,581.6 | 4,708 | 6,608 | 573.1 | 706.9 | 745.0 | 301.4 to 573.1 |
+| n1-zrle | 3,847.8 | 5,036 | 6,956 | 615.6 | 759.1 | 801.7 | 328.1 to 615.6 |
 | var-delta | 2,650.1 | 3,508 | 5,115 | 424.0 | 518.1 | 556.5 | 222.9 to 426.1 |
 entries per tick of that player: thing_new 3.26, thing_move 120.72, thing_hp 3.97, thing_gone 3.22, terrain 1.54, water 0.90, visible 21.53, thing_motion 0.00; things seen 318.0 mean, 382 largest; columns seen 1561.3; first view 163,940 B
-time to build and encode the 8 views of one tick: mean 0.3661 (0.2979 to 0.4481) ms; 95th percentile 0.4799 (0.3465 to 0.5723) ms; largest 1.5395 (0.7823 to 3.0156) ms (largest single tick of all sets 3.0156 ms)
-other times per tick (ms): zrle8 0.0361 (0.0353 to 0.0374); var8 0.0172 (0.0166 to 0.0187); things_fight 0.0985 (0.0964 to 0.1010); water_soil 0.1910 (0.1750 to 0.2109); sight 1.9332 (1.8782 to 1.9858)
+time to build and encode the 8 views of one tick: mean 0.3666 (0.3121 to 0.4142) ms; 95th percentile 0.4649 (0.3644 to 0.5401) ms; largest 1.3136 (0.7877 to 2.2236) ms (largest single tick of all sets 2.2236 ms)
+other times per tick (ms): zrle8 0.0469 (0.0461 to 0.0484); var8 0.0211 (0.0207 to 0.0221); things_fight 0.0998 (0.0983 to 0.1022); water_soil 0.2009 (0.1783 to 0.2685); sight 1.9998 (1.9750 to 2.0331)
 
 ## single.txt (10 sets): side=512 players=8 workers=50 units=250 things=300 batch=1 motion=0 unit_sizes=[1] warmup_ticks=200 measure_ticks=2400 whole_bytes=8
-counts: things_destroyed=13436 cubes_dug=2777 water_cubes_moved=9520 drain_removed=1300 spring_emitted=1300
+counts: things_destroyed=13436 cubes_dug=2777 water_cubes_moved=9520 drain_removed=1300 spring_emitted=1300 motion_entries=0 motion_target_shortened=0 motion_target_held=0
 player with the largest mean N1 view: 5
 | Encoding | Mean per tick (B) | 95th percentile per tick (B) | Largest per tick (B) | Mean per second (kbit/s) | 95th percentile per second (kbit/s) | Largest per second (kbit/s) | Mean per second, all players (kbit/s) |
 |---|---|---|---|---|---|---|---|
 | n1 | 10,852.1 | 18,212 | 29,444 | 1,736.3 | 2,841.9 | 3,212.1 | 578.2 to 1,736.3 |
-| n1-zrle | 5,794.5 | 9,832 | 13,971 | 927.1 | 1,529.9 | 1,788.2 | 295.1 to 927.1 |
+| n1-zrle | 6,225.8 | 10,590 | 14,601 | 996.1 | 1,649.7 | 1,920.6 | 321.2 to 996.1 |
 | var-delta | 4,369.5 | 7,377 | 10,800 | 699.1 | 1,138.8 | 1,288.2 | 215.1 to 699.1 |
 entries per tick of that player: thing_new 6.10, thing_move 200.03, thing_hp 6.57, thing_gone 5.90, terrain 0.97, water 0.69, visible 26.70, thing_motion 0.00; things seen 787.9 mean, 1166 largest; columns seen 1523.3; first view 249,161 B
-time to build and encode the 8 views of one tick: mean 0.4732 (0.3802 to 0.6177) ms; 95th percentile 0.5957 (0.4410 to 0.7496) ms; largest 1.2832 (0.4924 to 2.0323) ms (largest single tick of all sets 2.0323 ms)
-other times per tick (ms): zrle8 0.0490 (0.0479 to 0.0499); var8 0.0232 (0.0220 to 0.0254); things_fight 0.2622 (0.2555 to 0.2666); water_soil 0.1996 (0.1766 to 0.2250); sight 3.0822 (2.9846 to 3.1486)
+time to build and encode the 8 views of one tick: mean 0.5350 (0.4592 to 0.6706) ms; 95th percentile 0.6945 (0.6011 to 0.9423) ms; largest 1.8506 (0.9816 to 2.9688) ms (largest single tick of all sets 2.9688 ms)
+other times per tick (ms): zrle8 0.0636 (0.0632 to 0.0640); var8 0.0295 (0.0289 to 0.0304); things_fight 0.2710 (0.2669 to 0.2778); water_soil 0.2322 (0.1936 to 0.2950); sight 3.2153 (3.1870 to 3.2617)
 
 ## batch20.txt (10 sets): side=512 players=8 workers=50 units=108 things=158 batch=20 motion=0 unit_sizes=[1, 1, 1, 2, 3, 6] warmup_ticks=200 measure_ticks=2400 whole_bytes=8
-counts: things_destroyed=10114 cubes_dug=2790 water_cubes_moved=9491 drain_removed=1300 spring_emitted=1300
+counts: things_destroyed=10114 cubes_dug=2790 water_cubes_moved=9491 drain_removed=1300 spring_emitted=1300 motion_entries=0 motion_target_shortened=0 motion_target_held=0
 player with the largest mean N1 view: 5
 | Encoding | Mean per tick (B) | 95th percentile per tick (B) | Largest per tick (B) | Mean per second (kbit/s) | 95th percentile per second (kbit/s) | Largest per second (kbit/s) | Mean per second, all players (kbit/s) |
 |---|---|---|---|---|---|---|---|
 | n1 | 6,341.9 | 8,204 | 26,303 | 1,014.7 | 1,242.7 | 1,331.4 | 557.8 to 1,014.7 |
-| n1-zrle | 3,410.9 | 4,331 | 11,620 | 545.7 | 671.0 | 718.4 | 284.4 to 545.7 |
+| n1-zrle | 3,677.1 | 4,669 | 11,990 | 588.3 | 723.0 | 775.2 | 311.1 to 588.3 |
 | var-delta | 2,514.5 | 3,224 | 9,076 | 402.3 | 492.0 | 519.1 | 209.3 to 402.3 |
 entries per tick of that player: thing_new 3.26, thing_move 120.72, thing_hp 3.97, thing_gone 3.22, terrain 1.49, water 0.74, visible 9.43, thing_motion 0.00; things seen 318.0 mean, 382 largest; columns seen 1561.3; first view 163,940 B
-time to build and encode the 8 views of one tick: mean 0.2342 (0.1685 to 0.2780) ms; 95th percentile 0.5697 (0.3709 to 0.7384) ms; largest 1.2289 (0.9263 to 1.6732) ms (largest single tick of all sets 1.6732 ms)
-other times per tick (ms): zrle8 0.0334 (0.0327 to 0.0344); var8 0.0158 (0.0153 to 0.0161); things_fight 0.0994 (0.0962 to 0.1015); water_soil 0.2051 (0.1819 to 0.2207); sight 1.9619 (1.8938 to 2.0022)
+time to build and encode the 8 views of one tick: mean 0.2362 (0.2144 to 0.2591) ms; 95th percentile 0.5817 (0.4843 to 0.7354) ms; largest 1.2163 (0.9114 to 1.9824) ms (largest single tick of all sets 1.9824 ms)
+other times per tick (ms): zrle8 0.0425 (0.0420 to 0.0437); var8 0.0197 (0.0193 to 0.0210); things_fight 0.0998 (0.0980 to 0.1037); water_soil 0.2279 (0.1885 to 0.3031); sight 2.0100 (1.9827 to 2.0839)
 
 ## motion.txt (10 sets): side=512 players=8 workers=50 units=108 things=158 batch=1 motion=1 unit_sizes=[1, 1, 1, 2, 3, 6] warmup_ticks=200 measure_ticks=2400 whole_bytes=8
-counts: things_destroyed=10114 cubes_dug=2790 water_cubes_moved=9491 drain_removed=1300 spring_emitted=1300
+counts: things_destroyed=10114 cubes_dug=2790 water_cubes_moved=9491 drain_removed=1300 spring_emitted=1300 motion_entries=273929 motion_target_shortened=120689 motion_target_held=32891
 player with the largest mean N1 view: 3
 | Encoding | Mean per tick (B) | 95th percentile per tick (B) | Largest per tick (B) | Mean per second (kbit/s) | 95th percentile per second (kbit/s) | Largest per second (kbit/s) | Mean per second, all players (kbit/s) |
 |---|---|---|---|---|---|---|---|
-| n1 | 3,049.2 | 7,979 | 16,538 | 487.9 | 1,015.1 | 1,468.2 | 156.5 to 487.9 |
-| n1-zrle | 1,486.8 | 4,768 | 8,012 | 237.9 | 574.6 | 905.8 | 63.6 to 237.9 |
-| var-delta | 1,227.8 | 3,924 | 6,650 | 196.5 | 476.6 | 758.0 | 56.4 to 196.5 |
-entries per tick of that player: thing_new 2.01, thing_move 0.00, thing_hp 2.49, thing_gone 1.99, terrain 1.63, water 0.68, visible 41.73, thing_motion 18.06; things seen 230.5 mean, 279 largest; columns seen 2014.5; first view 173,012 B
-time to build and encode the 8 views of one tick: mean 0.4042 (0.2984 to 0.4999) ms; 95th percentile 0.5194 (0.3513 to 0.6209) ms; largest 1.5409 (0.5862 to 3.0336) ms (largest single tick of all sets 3.0336 ms)
-other times per tick (ms): zrle8 0.0138 (0.0132 to 0.0143); var8 0.0068 (0.0063 to 0.0071); things_fight 0.0990 (0.0965 to 0.1017); water_soil 0.1984 (0.1755 to 0.2185); sight 1.9467 (1.8914 to 1.9980)
+| n1 | 3,134.8 | 8,069 | 16,538 | 501.6 | 1,025.2 | 1,481.8 | 196.2 to 501.6 |
+| n1-zrle | 1,632.2 | 5,252 | 8,573 | 261.2 | 624.5 | 997.7 | 96.1 to 261.2 |
+| var-delta | 1,275.8 | 4,030 | 6,650 | 204.1 | 482.3 | 765.7 | 78.6 to 206.6 |
+entries per tick of that player: thing_new 2.01, thing_move 0.00, thing_hp 2.49, thing_gone 1.99, terrain 1.63, water 0.68, visible 41.73, thing_motion 19.42; things seen 230.5 mean, 279 largest; columns seen 2014.5; first view 173,012 B
+time to build and encode the 8 views of one tick: mean 0.4108 (0.3644 to 0.4455) ms; 95th percentile 0.5130 (0.4772 to 0.6351) ms; largest 2.0620 (0.8067 to 4.1011) ms (largest single tick of all sets 4.1011 ms)
+other times per tick (ms): zrle8 0.0195 (0.0192 to 0.0200); var8 0.0093 (0.0091 to 0.0097); things_fight 0.1010 (0.0994 to 0.1052); water_soil 0.2180 (0.1916 to 0.2784); sight 2.0207 (1.9913 to 2.0844)
 
 ## motion-batch20.txt (10 sets): side=512 players=8 workers=50 units=108 things=158 batch=20 motion=1 unit_sizes=[1, 1, 1, 2, 3, 6] warmup_ticks=200 measure_ticks=2400 whole_bytes=8
-counts: things_destroyed=10114 cubes_dug=2790 water_cubes_moved=9491 drain_removed=1300 spring_emitted=1300
+counts: things_destroyed=10114 cubes_dug=2790 water_cubes_moved=9491 drain_removed=1300 spring_emitted=1300 motion_entries=273929 motion_target_shortened=120689 motion_target_held=32891
 player with the largest mean N1 view: 5
 | Encoding | Mean per tick (B) | 95th percentile per tick (B) | Largest per tick (B) | Mean per second (kbit/s) | 95th percentile per second (kbit/s) | Largest per second (kbit/s) | Mean per second, all players (kbit/s) |
 |---|---|---|---|---|---|---|---|
-| n1 | 2,248.0 | 5,936 | 25,691 | 359.7 | 887.7 | 1,051.9 | 114.5 to 359.7 |
-| n1-zrle | 1,154.7 | 3,293 | 11,589 | 184.8 | 483.6 | 610.3 | 47.6 to 184.8 |
-| var-delta | 1,035.5 | 2,936 | 9,821 | 165.7 | 450.1 | 538.6 | 43.4 to 165.7 |
-entries per tick of that player: thing_new 3.26, thing_move 0.00, thing_hp 3.97, thing_gone 3.22, terrain 1.49, water 0.74, visible 9.43, thing_motion 21.25; things seen 318.0 mean, 382 largest; columns seen 1561.3; first view 163,940 B
-time to build and encode the 8 views of one tick: mean 0.2304 (0.1742 to 0.2837) ms; 95th percentile 0.5635 (0.3766 to 0.7497) ms; largest 1.4948 (0.7573 to 2.8596) ms (largest single tick of all sets 2.8596 ms)
-other times per tick (ms): zrle8 0.0111 (0.0105 to 0.0120); var8 0.0057 (0.0054 to 0.0059); things_fight 0.0985 (0.0948 to 0.1012); water_soil 0.1999 (0.1760 to 0.2188); sight 1.9452 (1.8681 to 2.0085)
+| n1 | 2,461.9 | 6,044 | 25,754 | 393.9 | 916.1 | 1,078.1 | 154.2 to 393.9 |
+| n1-zrle | 1,432.3 | 3,709 | 12,170 | 229.2 | 570.0 | 681.0 | 80.1 to 229.2 |
+| var-delta | 1,155.7 | 3,006 | 9,856 | 184.9 | 458.1 | 553.2 | 65.6 to 184.9 |
+entries per tick of that player: thing_new 3.26, thing_move 0.00, thing_hp 3.97, thing_gone 3.22, terrain 1.49, water 0.74, visible 9.43, thing_motion 24.65; things seen 318.0 mean, 382 largest; columns seen 1561.3; first view 163,940 B
+time to build and encode the 8 views of one tick: mean 0.2377 (0.2007 to 0.2577) ms; 95th percentile 0.5711 (0.4658 to 0.6296) ms; largest 1.6070 (0.9212 to 3.4581) ms (largest single tick of all sets 3.4581 ms)
+other times per tick (ms): zrle8 0.0152 (0.0149 to 0.0155); var8 0.0077 (0.0075 to 0.0079); things_fight 0.0991 (0.0964 to 0.1017); water_soil 0.2146 (0.1802 to 0.2562); sight 2.0297 (1.9500 to 2.3008)
 
 ## single-motion-batch20.txt (10 sets): side=512 players=8 workers=50 units=250 things=300 batch=20 motion=1 unit_sizes=[1] warmup_ticks=200 measure_ticks=2400 whole_bytes=8
-counts: things_destroyed=13436 cubes_dug=2777 water_cubes_moved=9520 drain_removed=1300 spring_emitted=1300
+counts: things_destroyed=13436 cubes_dug=2777 water_cubes_moved=9520 drain_removed=1300 spring_emitted=1300 motion_entries=440382 motion_target_shortened=157078 motion_target_held=34017
 player with the largest mean N1 view: 5
 | Encoding | Mean per tick (B) | 95th percentile per tick (B) | Largest per tick (B) | Mean per second (kbit/s) | 95th percentile per second (kbit/s) | Largest per second (kbit/s) | Mean per second, all players (kbit/s) |
 |---|---|---|---|---|---|---|---|
-| n1 | 3,507.1 | 8,816 | 38,966 | 561.1 | 1,104.0 | 1,703.5 | 181.8 to 561.1 |
-| n1-zrle | 1,897.2 | 4,651 | 16,768 | 303.6 | 633.0 | 972.2 | 84.5 to 303.6 |
-| var-delta | 1,700.8 | 4,173 | 13,917 | 272.1 | 586.6 | 870.0 | 76.4 to 272.1 |
-entries per tick of that player: thing_new 6.10, thing_move 0.00, thing_hp 6.57, thing_gone 5.90, terrain 0.94, water 0.58, visible 8.33, thing_motion 36.87; things seen 787.9 mean, 1166 largest; columns seen 1523.3; first view 249,161 B
-time to build and encode the 8 views of one tick: mean 0.3509 (0.2930 to 0.4119) ms; 95th percentile 0.6351 (0.5775 to 0.6848) ms; largest 1.7757 (0.9830 to 3.5439) ms (largest single tick of all sets 3.5439 ms)
-other times per tick (ms): zrle8 0.0154 (0.0149 to 0.0160); var8 0.0080 (0.0077 to 0.0083); things_fight 0.2622 (0.2565 to 0.2704); water_soil 0.2053 (0.1848 to 0.2375); sight 3.0917 (3.0165 to 3.1903)
+| n1 | 3,769.1 | 9,140 | 39,344 | 603.1 | 1,148.8 | 1,799.8 | 196.2 to 603.1 |
+| n1-zrle | 2,278.4 | 5,301 | 17,729 | 364.6 | 742.9 | 1,130.2 | 109.1 to 364.6 |
+| var-delta | 1,848.1 | 4,352 | 14,477 | 295.7 | 619.0 | 915.5 | 86.8 to 295.7 |
+entries per tick of that player: thing_new 6.10, thing_move 0.00, thing_hp 6.57, thing_gone 5.90, terrain 0.94, water 0.58, visible 8.33, thing_motion 41.03; things seen 787.9 mean, 1166 largest; columns seen 1523.3; first view 249,161 B
+time to build and encode the 8 views of one tick: mean 0.3732 (0.3417 to 0.4235) ms; 95th percentile 0.6876 (0.6421 to 0.7514) ms; largest 1.8980 (1.1213 to 3.4206) ms (largest single tick of all sets 3.4206 ms)
+other times per tick (ms): zrle8 0.0213 (0.0208 to 0.0216); var8 0.0110 (0.0106 to 0.0114); things_fight 0.2686 (0.2667 to 0.2710); water_soil 0.2177 (0.1886 to 0.2691); sight 3.2020 (3.1738 to 3.2416)

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Prints the tables of docs/measurements/PP2-05.md from results/r*/*.txt.
 
+`python3 summarize.py [directory]` reads the sets <directory>/r*/ (default:
+results/; the sets before the correction of review round 1 are in
+results/v1/).
+
 Reporting only; no rule of the game is computed here. The sizes are
 deterministic: the script stops with an error if a size differs between
 sets. Times are given as the mean of the set values, with the smallest and
@@ -12,7 +16,8 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SETS = sorted(glob.glob(os.path.join(HERE, "results", "r*")), key=lambda d: int(re.sub(r"\D", "", os.path.basename(d)) or 0))
+BASE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "results")
+SETS = sorted(glob.glob(os.path.join(BASE, "r[0-9]*")), key=lambda d: int(re.sub(r"\D", "", os.path.basename(d)) or 0))
 FILES = ["main", "single", "batch20", "motion", "motion-batch20", "single-motion-batch20"]
 
 

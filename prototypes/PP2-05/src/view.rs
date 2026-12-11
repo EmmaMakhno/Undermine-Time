@@ -10,8 +10,10 @@
 //!
 //! The form of a view entry belongs to the file `N2-player-views.md`, which
 //! does not exist yet (N-PROTO.008). The prototype takes this form: a view
-//! entry is one tagged value of the value type `list` whose entries are
-//! `whole` values; the first is the kind of the entry (the table `KINDS`).
+//! entry is one tagged value of the value type `list` whose entries are tagged
+//! values; the first is the kind of the entry (the table `KINDS`). Positions
+//! and their changes are `fixed` values (their raw value, N-PROTO.003 (b));
+//! every other value is a `whole` value.
 //! Masks of the 15 levels of a column take 16 bits each, and four of them
 //! are packed into one whole number. Every value is encoded as N-PROTO.003
 //! states, the whole view as N-PROTO.004 and N-PROTO.008 state.
@@ -23,6 +25,7 @@ use crate::world::ActiveSet;
 pub const KIND_VIEW: u8 = 6;
 /// Type numbers of N-PROTO.003 (f).
 pub const TYPE_WHOLE: u8 = 0;
+pub const TYPE_FIXED: u8 = 1;
 pub const TYPE_LIST: u8 = 4;
 
 /// Kinds of view entry of the prototype and their whole numbers after the kind.
@@ -86,6 +89,27 @@ impl Entry {
             Entry::ThingMotion { id, x, y, tx, ty } => ([k, id as i64, x, y, tx, ty], 6),
         }
     }
+
+    /// Type number (N-PROTO.003 (f)) of value i of `values`: `fixed` for a
+    /// position or the change of a position, `whole` otherwise.
+    pub fn type_of(&self, i: usize) -> u8 {
+        type_of_kind(self.kind() as i64, i)
+    }
+}
+
+/// Type number of value i of an entry of kind k (see `Entry::type_of`).
+pub fn type_of_kind(k: i64, i: usize) -> u8 {
+    let fixed = match k {
+        0 => i == 3 || i == 4,
+        1 => i == 2 || i == 3,
+        7 => (2..=5).contains(&i),
+        _ => false,
+    };
+    if fixed {
+        TYPE_FIXED
+    } else {
+        TYPE_WHOLE
+    }
 }
 
 /// The whole-number fields of a view before its entries (N-PROTO.008):
@@ -114,7 +138,7 @@ pub fn whole_bytes(number_bits: u32) -> usize {
 
 /// N-PROTO.004 and N-PROTO.008: one `view` protocol message with no event.
 /// Each view entry is a tagged `list` (N-PROTO.003 (e), (f)) of tagged
-/// `whole` values.
+/// `whole` and `fixed` values.
 pub fn encode_n1(h: &Header, entries: &[Entry], nb: usize, out: &mut Vec<u8>) {
     out.push(KIND_VIEW);
     put_whole(out, h.tick, nb);
@@ -126,8 +150,8 @@ pub fn encode_n1(h: &Header, entries: &[Entry], nb: usize, out: &mut Vec<u8>) {
         out.push(TYPE_LIST);
         let (v, n) = e.values(false);
         put_whole(out, n as i64, nb);
-        for &x in &v[..n] {
-            out.push(TYPE_WHOLE);
+        for (i, &x) in v[..n].iter().enumerate() {
+            out.push(e.type_of(i));
             put_whole(out, x, nb);
         }
     }
@@ -202,8 +226,8 @@ pub fn encode_var(h: &Header, entries: &[Entry], out: &mut Vec<u8>) {
         out.push(TYPE_LIST);
         let (v, n) = e.values(true);
         put_var(out, n as i64);
-        for &x in &v[..n] {
-            out.push(TYPE_WHOLE);
+        for (i, &x) in v[..n].iter().enumerate() {
+            out.push(e.type_of(i));
             put_var(out, x);
         }
     }
@@ -243,10 +267,11 @@ pub fn decode_n1(b: &[u8], nb: usize) -> Result<(Header, Vec<Vec<i64>>), String>
         }
         i += 1;
         let n = whole(&mut i)?;
-        let mut v = Vec::new();
-        for _ in 0..n {
-            if b.get(i) != Some(&TYPE_WHOLE) {
-                return Err("value is no whole number".into());
+        let mut v: Vec<i64> = Vec::new();
+        for j in 0..n as usize {
+            let want = if j == 0 { TYPE_WHOLE } else { type_of_kind(v[0], j) };
+            if b.get(i) != Some(&want) {
+                return Err("value has the wrong type number".into());
             }
             i += 1;
             v.push(whole(&mut i)?);
@@ -286,8 +311,12 @@ pub fn decode_var(b: &[u8]) -> Result<(Header, Vec<Vec<i64>>), String> {
     for _ in 0..count {
         i += 1;
         let n = var(&mut i)?;
-        let mut v = Vec::new();
-        for _ in 0..n {
+        let mut v: Vec<i64> = Vec::new();
+        for j in 0..n as usize {
+            let want = if j == 0 { TYPE_WHOLE } else { type_of_kind(v[0], j) };
+            if b.get(i) != Some(&want) {
+                return Err("value has the wrong type number".into());
+            }
             i += 1;
             v.push(var(&mut i)?);
         }
@@ -306,8 +335,12 @@ struct Sent {
     x: i64,
     y: i64,
     hp: i64,
+    /// Target that the client holds (motion entries).
     tx: i64,
     ty: i64,
+    /// The server's target of the thing when the client's target was sent.
+    rtx: i64,
+    rty: i64,
 }
 
 /// What the server knows that one client holds.
@@ -346,6 +379,10 @@ pub struct Builder {
     epoch: u32,
     pub entries: Vec<Entry>,
     pub bytes: Vec<u8>,
+    /// Counts of `thing_motion` entries since the last reset: all, those
+    /// whose target was shortened to the sight of the player, and those that
+    /// hold the thing at its position (`seen_target`).
+    pub motion_count: [u64; 3],
 }
 
 impl Builder {
@@ -373,6 +410,7 @@ impl Builder {
             epoch: 0,
             entries: Vec::new(),
             bytes: Vec::new(),
+            motion_count: [0; 3],
         }
     }
 
@@ -430,25 +468,32 @@ impl Builder {
             if !s.present {
                 let info = t.owner as i64 + 256 * t.kind as i64 + 65536 * t.soldiers as i64;
                 self.entries.push(Entry::ThingNew { id: t.id, info, x: t.x, y: t.y, hp: t.hp });
-                *s = Sent { present: true, x: t.x, y: t.y, hp: t.hp, tx: t.x, ty: t.y };
+                *s = Sent { present: true, x: t.x, y: t.y, hp: t.hp, tx: t.x, ty: t.y, rtx: t.tx, rty: t.ty };
                 if self.motion && (t.tx, t.ty) != (t.x, t.y) {
-                    self.entries.push(Entry::ThingMotion { id: t.id, x: t.x, y: t.y, tx: t.tx, ty: t.ty });
-                    s.tx = t.tx;
-                    s.ty = t.ty;
+                    let (gx, gy) = seen_target(st, p, t);
+                    if (gx, gy) != (t.x, t.y) {
+                        count_motion(&mut self.motion_count, t, gx, gy);
+                        self.entries.push(Entry::ThingMotion { id: t.id, x: t.x, y: t.y, tx: gx, ty: gy });
+                        s.tx = gx;
+                        s.ty = gy;
+                    }
                 }
                 continue;
             }
             if self.motion {
-                // The client moves the thing by the movement rule; the
-                // server sends the motion again only where the client's
-                // position or target differs from the server's.
+                // The client moves the thing by the movement rule toward the
+                // target it holds; the server sends the motion again where
+                // the client's position differs from the server's, or where
+                // the server's target has changed since the last sending.
                 let mut c = Thing { x: s.x, y: s.y, tx: s.tx, ty: s.ty, ..t.clone() };
                 State::move_toward(&mut c, v);
                 s.x = c.x;
                 s.y = c.y;
-                if (s.x, s.y, s.tx, s.ty) != (t.x, t.y, t.tx, t.ty) {
-                    self.entries.push(Entry::ThingMotion { id: t.id, x: t.x, y: t.y, tx: t.tx, ty: t.ty });
-                    *s = Sent { present: true, x: t.x, y: t.y, hp: s.hp, tx: t.tx, ty: t.ty };
+                if (s.x, s.y, s.rtx, s.rty) != (t.x, t.y, t.tx, t.ty) {
+                    let (gx, gy) = seen_target(st, p, t);
+                    count_motion(&mut self.motion_count, t, gx, gy);
+                    self.entries.push(Entry::ThingMotion { id: t.id, x: t.x, y: t.y, tx: gx, ty: gy });
+                    *s = Sent { present: true, x: t.x, y: t.y, hp: s.hp, tx: gx, ty: gy, rtx: t.tx, rty: t.ty };
                 }
             } else if (s.x, s.y) != (t.x, t.y) {
                 self.entries.push(Entry::ThingMove { id: t.id, x: t.x, y: t.y, px: s.x, py: s.y });
@@ -531,6 +576,48 @@ impl Builder {
         }
         cl.vis_list = new_list;
     }
+}
+
+fn count_motion(c: &mut [u64; 3], t: &Thing, gx: i64, gy: i64) {
+    c[0] += 1;
+    if (gx, gy) != (t.tx, t.ty) {
+        if (gx, gy) == (t.x, t.y) {
+            c[2] += 1;
+        } else {
+            c[1] += 1;
+        }
+    }
+}
+
+/// The target of thing t that a motion entry to player p carries (§10.6,
+/// §19.6, N-SERVER.015: a view carries no position that p does not see).
+/// The server's target if its cube is visible to p. Otherwise the farthest
+/// point on the straight line from the thing toward that target, sampled
+/// once per cell along the longer axis, up to which every sample lies in a
+/// cube visible to p: the client learns only the direction of the walk
+/// inside its sight. If the first sample is not visible, the thing's own
+/// position: the client holds the thing still and the server corrects its
+/// position in the next view.
+pub fn seen_target(st: &State, p: usize, t: &Thing) -> (i64, i64) {
+    if st.sees_pos(p, t.tx, t.ty) {
+        return (t.tx, t.ty);
+    }
+    let dx = (t.tx - t.x) as i128;
+    let dy = (t.ty - t.y) as i128;
+    let m = dx.abs().max(dy.abs());
+    let one = st.one as i128;
+    let mut best = (t.x, t.y);
+    let mut d = one;
+    while d < m {
+        let x = t.x + (dx * d / m) as i64;
+        let y = t.y + (dy * d / m) as i64;
+        if !st.sees_pos(p, x, y) {
+            break;
+        }
+        best = (x, y);
+        d += one;
+    }
+    best
 }
 
 /// A client: applies the entries of views and holds what its player sees.

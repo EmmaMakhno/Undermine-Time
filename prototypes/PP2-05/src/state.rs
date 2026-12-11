@@ -111,7 +111,7 @@ pub struct State {
     pub vis_list: Vec<Vec<u32>>,
     disc_worker: Vec<SightCell>,
     disc_unit: Vec<Vec<SightCell>>,
-    one: i64,
+    pub one: i64,
     /// Centre of the fight, cells.
     pub center: (i64, i64),
     /// First row of the river.
@@ -384,6 +384,15 @@ impl State {
         let cx = (x / self.one).clamp(0, n - 1);
         let cy = (y / self.one).clamp(0, n - 1);
         (cy * n + cx) as usize
+    }
+
+    /// True if the open cube at the fixed-point position (x, y) is visible to
+    /// player p now (§10.6): the cube of the column's ground height, as
+    /// `sees` tests it for a thing that stands there.
+    pub fn sees_pos(&self, p: usize, x: i64, y: i64) -> bool {
+        let c = self.col_of(x, y);
+        let k = self.w.height(c).min(self.w.l - 1);
+        self.fog[p].t[F_VISIBLE][c] & (1u16 << k) != 0
     }
 
     /// True if player p sees thing t now: its own things always; another
