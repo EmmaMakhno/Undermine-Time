@@ -41,7 +41,7 @@ impl RegistryEntry {
             holder: Some(V::HOLDER),
             column: match V::HOLDER {
                 Holder::World => Some(new_column::<V> as fn(Whole) -> Box<dyn Column>),
-                Holder::TickLoop => None,
+                Holder::TickLoop | Holder::Snapshots => None,
             },
         }
     }
@@ -111,9 +111,9 @@ impl Row {
 // The rows that the build reads: `pub const ROWS: &[Row]`. The build script writes the file.
 include!(concat!(env!("OUT_DIR"), "/rows.rs"));
 
-/// The registry of the program: the entries of every module that keeps state values. Task PP1-10
-/// adds the entries of the snapshots.
-pub const PROGRAM: &[&[RegistryEntry]] = &[values::ENTRIES];
+/// The registry of the program: the entries of every module that keeps state values, among them
+/// the six values of the snapshots (`crate::snapshot::ENTRIES`, task PP1-10).
+pub const PROGRAM: &[&[RegistryEntry]] = &[values::ENTRIES, crate::snapshot::ENTRIES];
 
 /// The names that F-STATE.004 places in the reversible state.
 pub const REVERSIBLE_BY_NAME: &[&str] = &[

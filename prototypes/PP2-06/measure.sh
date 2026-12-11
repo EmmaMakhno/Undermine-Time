@@ -2,7 +2,7 @@
 # Runs every command of docs/measurements/PP2-06.md on this Linux machine, each Godot run under
 # the shared lock /home/user/measure.lock.
 #   sh prototypes/PP2-06/measure.sh            rule check, tests, autoplay
-#   sh prototypes/PP2-06/measure.sh pictures   the five pictures docs/measurements/PP2-06-*.png
+#   sh prototypes/PP2-06/measure.sh pictures   the seven pictures docs/measurements/PP2-06-*.png
 #   sh prototypes/PP2-06/measure.sh export     the Windows build in prototypes/PP2-06/build/
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -13,7 +13,7 @@ flock /home/user/measure.lock godot --headless --path "$HERE" --import >/dev/nul
 
 case "${1:-}" in
 pictures)
-    for s in base_above level_multi tools support_before tower_after; do
+    for s in base_above level_multi tools support_before tower_after collapsing cut_above; do
         name=$(echo "$s" | tr '_' '-')
         PICTURE_SIZE=1920x1080 PICTURE_FRAMES=${PICTURE_FRAMES:-8} PICTURE_TIMEOUT=600 \
             flock /home/user/measure.lock "$ROOT/tools/picture/render.sh" \
