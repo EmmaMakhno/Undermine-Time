@@ -138,7 +138,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-04c` | read `U2-movement.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-04d` | correct `U2-movement.md` | open | | |
 | `PP3-04e` | closing review of `U2-movement.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-05a` | write `E1-resources.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-05a, 2026-12-10T23:18Z) | | |
+| `PP3-05a` | write `E1-resources.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-05a, 2026-12-11T00:12Z) | | |
 | `PP3-05b` | review `E1-resources.md` against the GDD | open | | |
 | `PP3-05c` | read `E1-resources.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-05d` | correct `E1-resources.md` | open | | |
@@ -333,7 +333,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP4-02a` | write `A6-statistics-crash-reports.md` | done (status "draft", 14 rules, 16 test cases, 2 questions) | `707bd9c` | 1 |
 | `PP4-02b` | review `A6-statistics-crash-reports.md` against the GDD | done, 19 differences | this commit | 1 |
 | `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP4-02d` | correct `A6-statistics-crash-reports.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02d, 2026-12-10 23:02 UTC) | | |
+| `PP4-02d` | correct `A6-statistics-crash-reports.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02d, 2026-12-11 00:12 UTC) | | |
 | `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-03a` | write `V2-terrain-water-drawing.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-03a, 2026-12-10T23:18Z) | | |
 | `PP4-03b` | review `V2-terrain-water-drawing.md` against the GDD | open | | |
