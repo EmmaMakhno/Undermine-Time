@@ -129,7 +129,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-02d` | correct `U1-units.md` | waiting for the owner (14 of 14 differences corrected, 0 not a defect; status reviewed; check O) | this commit | 1 |
 | `PP3-02e` | closing review of `U1-units.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03a` | write `W2-water.md` | done (status "draft", 14 rules, 24 test cases, 4 questions `Q-W2-001` to `Q-W2-004` written for the recommended option; `spec/W2-water.md` version 1 with 34 coverage rows for §7.1 and §7.7, 2 state values, 139 expected numbers, all computed by `spec/calc/W2.py`, 9 choices of the specification; 10 new glossary entries; no new parameter; `tools/spec-index` accepts the directory `spec`; 3 lines under "Defects outside tasks"; check R follows as `PP3-03b`) | this commit | 1 |
-| `PP3-03b` | review `W2-water.md` against the GDD | open | | |
+| `PP3-03b` | review `W2-water.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-03b, 2026-12-11T06:13Z) | | |
 | `PP3-03c` | read `W2-water.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03d` | correct `W2-water.md` | open | | |
 | `PP3-03e` | closing review of `W2-water.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
