@@ -11,16 +11,17 @@ use sim::snapshot::{
     DiscardedCommand, RecordedRewind, RecordedRewinds, Replaying, RewindPending, RewindReading,
     RewindTarget, SnapshotParameterTexts, SnapshotParameters, Snapshots, State, WaitingRejection,
 };
-use sim::state::values::{CommandStored, NextIdentifier, RandomStateValue};
+use sim::state::values::{CommandStored, NextIdentifier, RandomStateValue, SimTick};
 use sim::state::{
-    Access, CommandRule, Owner, RegistryEntry, StepRule, World, command_rule, step_rule,
+    Access, CommandRule, Owner, RegistryEntry, StepRule, World, WorldInTick, command_rule,
+    step_rule,
 };
 use sim::tick::{
     Arrival, RandomState, Rejection, Rule, Schedule, Step, StoredCommand, TickLoop, TickParameters,
 };
 
 use crate::state_probes::{
-    ProbeLedgerValue, ProbeThingValue, ProbeValue, RANDOM_STATE, case_registry, whole,
+    ProbeLedgerValue, ProbeThing, ProbeThingValue, ProbeValue, RANDOM_STATE, case_registry, whole,
 };
 
 /// The texts of the small test parameter file (section 9): `snapshot.save.interval` 0.5 s,
@@ -103,7 +104,7 @@ impl CommandRule<ProbeCommand> for AddRule {
         command: &StoredCommand<ProbeCommand>,
     ) {
         count_applied();
-        if let (ProbeCommand::Add(amount), Some(value)) =
+        if let (ProbeCommand::Add(amount), Some(mut value)) =
             (command.content, access.change::<ProbeValue>(Owner::Match))
         {
             *value = *value + amount;
@@ -135,7 +136,7 @@ impl CommandRule<ProbeCommand> for CreateRule {
     ) {
         count_applied();
         if let ProbeCommand::Create(value) = command.content {
-            access.create::<ProbeThingValue>(value);
+            access.create::<ProbeThing>((value,));
         }
     }
 }
@@ -172,7 +173,7 @@ impl CommandRule<ProbeCommand> for OrderRule {
 
 sim::declaration! {
     struct ArrivalDeclaration {
-        reads: [Replaying],
+        reads: [SimTick, Replaying],
         changes: [],
     }
 }
@@ -223,7 +224,7 @@ impl StepRule<ProbeCommand> for DrawProbe {
 
     fn evaluate(access: &mut Access<'_, '_, DrawDeclaration, ProbeCommand>) {
         let number = access.draw_below(whole(1000));
-        if let Some(value) = access.change::<ProbeValue>(Owner::Match) {
+        if let Some(mut value) = access.change::<ProbeValue>(Owner::Match) {
             *value = *value + number;
         }
     }
@@ -231,7 +232,7 @@ impl StepRule<ProbeCommand> for DrawProbe {
 
 sim::declaration! {
     pub struct ThingsDeclaration {
-        reads: [NextIdentifier],
+        reads: [SimTick, NextIdentifier],
         changes: [ProbeThingValue, NextIdentifier],
     }
 }
@@ -249,16 +250,16 @@ impl StepRule<ProbeCommand> for ThingsProbe {
     fn evaluate(access: &mut Access<'_, '_, ThingsDeclaration, ProbeCommand>) {
         match access.tick_number().get() {
             3 => {
-                access.create::<ProbeThingValue>(whole(30));
+                access.create::<ProbeThing>((whole(30),));
             }
             14 => {
-                access.create::<ProbeThingValue>(whole(140));
+                access.create::<ProbeThing>((whole(140),));
             }
             18 => {
-                access.remove::<ProbeThingValue>(whole(1));
+                access.remove::<ProbeThing>(whole(1));
             }
             22 => {
-                access.create::<ProbeThingValue>(whole(220));
+                access.create::<ProbeThing>((whole(220),));
             }
             _ => {}
         }
@@ -282,19 +283,19 @@ impl StepRule<ProbeCommand> for LedgerProbe {
     type Declaration = LedgerDeclaration;
 
     fn evaluate(access: &mut Access<'_, '_, LedgerDeclaration, ProbeCommand>) {
-        if let Some(value) = access.change::<ProbeLedgerValue>(Owner::Match) {
+        if let Some(mut value) = access.change::<ProbeLedgerValue>(Owner::Match) {
             *value = *value + Whole::ONE;
         }
     }
 }
 
-pub const DRAW_PROBE: Rule<World, ProbeCommand> = step_rule::<DrawProbe, ProbeCommand>();
-pub const THINGS_PROBE: Rule<World, ProbeCommand> = step_rule::<ThingsProbe, ProbeCommand>();
-pub const LEDGER_PROBE: Rule<World, ProbeCommand> = step_rule::<LedgerProbe, ProbeCommand>();
+pub const DRAW_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<DrawProbe, ProbeCommand>();
+pub const THINGS_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<ThingsProbe, ProbeCommand>();
+pub const LEDGER_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<LedgerProbe, ProbeCommand>();
 
 /// The rules that every match of a case holds: the rules of the three kinds of probe commands and
 /// the probe that stands in the place of the network.
-const COMMON_RULES: [Rule<World, ProbeCommand>; 4] = [
+const COMMON_RULES: [Rule<WorldInTick, ProbeCommand>; 4] = [
     command_rule::<AddRule, ProbeCommand>(),
     command_rule::<CreateRule, ProbeCommand>(),
     command_rule::<OrderRule, ProbeCommand>(),
@@ -310,7 +311,7 @@ pub struct Start {
     /// The registry entries of the probe collections that the case names.
     pub more: Vec<RegistryEntry>,
     /// The probes of the case.
-    pub rules: Vec<Rule<World, ProbeCommand>>,
+    pub rules: Vec<Rule<WorldInTick, ProbeCommand>>,
     /// The value of `sim.tick` at the end of match setup.
     pub sim_tick: i64,
 }
@@ -329,7 +330,7 @@ impl Start {
     }
 
     /// The same start with the probes `rules`.
-    pub fn with_rules(mut self, rules: &[Rule<World, ProbeCommand>]) -> Start {
+    pub fn with_rules(mut self, rules: &[Rule<WorldInTick, ProbeCommand>]) -> Start {
         self.rules.extend_from_slice(rules);
         self
     }
@@ -390,7 +391,7 @@ pub fn base_match(order: Option<i64>) -> Game {
 pub struct Game {
     pub world: World,
     pub tick_loop: TickLoop<ProbeCommand>,
-    pub schedule: Schedule<World, ProbeCommand>,
+    pub schedule: Schedule<WorldInTick, ProbeCommand>,
     pub snapshots: Snapshots<ProbeCommand>,
     /// The saved copies, by tick number.
     copies: BTreeMap<i64, State>,

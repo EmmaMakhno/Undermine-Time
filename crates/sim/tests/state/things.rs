@@ -1,14 +1,18 @@
 //! Things and their identifiers: cases 9, 10, 11 and 13 of `F2-state-snapshots.md`
-//! (F-STATE.010, F-STATE.012, F-STATE.013).
+//! (F-STATE.010, F-STATE.012, F-STATE.013), and the removal of a thing of a kind with two state
+//! values (F-STATE.012, F-STATE.015).
 
 use std::cell::RefCell;
 
 use sim::num::Whole;
-use sim::state::values::NextIdentifier;
-use sim::state::{Access, Owner, StepRule, World, step_rule};
+use sim::state::values::{NextIdentifier, SimTick};
+use sim::state::{
+    Access, Owner, OwnerKind, Part, RegistryEntry, StateValue, StepRule, ThingKind, WorldInTick,
+    step_rule,
+};
 use sim::tick::{Rule, Step};
 
-use crate::probes::{Match, PLAYERS, ProbeThingValue, ProbeValue, whole};
+use crate::probes::{Match, PLAYERS, ProbeThing, ProbeThingValue, ProbeValue, whole};
 use crate::support::{count, expected};
 
 sim::declaration! {
@@ -27,7 +31,7 @@ impl StepRule<()> for CombatProbe {
     type Declaration = CreateDeclaration;
 
     fn evaluate(access: &mut Access<'_, '_, CreateDeclaration, ()>) {
-        access.create::<ProbeThingValue>(whole(1));
+        access.create::<ProbeThing>((whole(1),));
     }
 }
 
@@ -41,13 +45,13 @@ impl StepRule<()> for MovementProbe {
     type Declaration = CreateDeclaration;
 
     fn evaluate(access: &mut Access<'_, '_, CreateDeclaration, ()>) {
-        access.create::<ProbeThingValue>(whole(2));
-        access.create::<ProbeThingValue>(whole(3));
+        access.create::<ProbeThing>((whole(2),));
+        access.create::<ProbeThing>((whole(3),));
     }
 }
 
-const COMBAT_RULE: Rule<World, ()> = step_rule::<CombatProbe, ()>();
-const MOVEMENT_RULE: Rule<World, ()> = step_rule::<MovementProbe, ()>();
+const COMBAT_RULE: Rule<WorldInTick, ()> = step_rule::<CombatProbe, ()>();
+const MOVEMENT_RULE: Rule<WorldInTick, ()> = step_rule::<MovementProbe, ()>();
 
 // Rule: F-STATE.010
 // Case 9 of F2-state-snapshots.md.
@@ -88,14 +92,14 @@ impl StepRule<()> for RaiseAndCreateProbe {
     type Declaration = RaiseAndCreateDeclaration;
 
     fn evaluate(access: &mut Access<'_, '_, RaiseAndCreateDeclaration, ()>) {
-        if let Some(value) = access.change::<ProbeValue>(Owner::Match) {
+        if let Some(mut value) = access.change::<ProbeValue>(Owner::Match) {
             *value = *value + whole(5);
         }
-        access.create::<ProbeThingValue>(Whole::ZERO);
+        access.create::<ProbeThing>((Whole::ZERO,));
     }
 }
 
-const RAISE_AND_CREATE_RULE: Rule<World, ()> = step_rule::<RaiseAndCreateProbe, ()>();
+const RAISE_AND_CREATE_RULE: Rule<WorldInTick, ()> = step_rule::<RaiseAndCreateProbe, ()>();
 
 /// The start of cases 10 and 11: `state.next_identifier` is `next_identifier`.
 fn largest_start(next_identifier: Whole) -> Match {
@@ -156,7 +160,7 @@ thread_local! {
 
 sim::declaration! {
     struct CreateThreeDeclaration {
-        reads: [NextIdentifier],
+        reads: [SimTick, NextIdentifier],
         changes: [ProbeThingValue, NextIdentifier],
     }
 }
@@ -172,16 +176,16 @@ impl StepRule<()> for CreateThreeProbe {
 
     fn evaluate(access: &mut Access<'_, '_, CreateThreeDeclaration, ()>) {
         if access.tick_number() == whole(1) {
-            access.create::<ProbeThingValue>(whole(10));
-            let second = access.create::<ProbeThingValue>(whole(20)).unwrap();
-            access.create::<ProbeThingValue>(second);
+            access.create::<ProbeThing>((whole(10),));
+            let second = access.create::<ProbeThing>((whole(20),)).unwrap();
+            access.create::<ProbeThing>((second,));
         }
     }
 }
 
 sim::declaration! {
     struct RemoveDeclaration {
-        reads: [],
+        reads: [SimTick],
         changes: [ProbeThingValue],
     }
 }
@@ -196,7 +200,7 @@ impl StepRule<()> for RemoveProbe {
 
     fn evaluate(access: &mut Access<'_, '_, RemoveDeclaration, ()>) {
         if access.tick_number() == whole(2) {
-            access.remove::<ProbeThingValue>(whole(2));
+            access.remove::<ProbeThing>(whole(2));
         }
     }
 }
@@ -211,7 +215,7 @@ impl StepRule<()> for CreateOneProbe {
 
     fn evaluate(access: &mut Access<'_, '_, CreateThreeDeclaration, ()>) {
         if access.tick_number() == whole(3) {
-            let created = access.create::<ProbeThingValue>(Whole::ZERO);
+            let created = access.create::<ProbeThing>((Whole::ZERO,));
             CREATED.with(|cell| *cell.borrow_mut() = created);
         }
     }
@@ -219,7 +223,7 @@ impl StepRule<()> for CreateOneProbe {
 
 sim::declaration! {
     struct LookUpDeclaration {
-        reads: [ProbeThingValue],
+        reads: [SimTick, ProbeThingValue],
         changes: [],
     }
 }
@@ -240,10 +244,10 @@ impl StepRule<()> for LookUpProbe {
     }
 }
 
-const CREATE_THREE_RULE: Rule<World, ()> = step_rule::<CreateThreeProbe, ()>();
-const REMOVE_RULE: Rule<World, ()> = step_rule::<RemoveProbe, ()>();
-const CREATE_ONE_RULE: Rule<World, ()> = step_rule::<CreateOneProbe, ()>();
-const LOOK_UP_RULE: Rule<World, ()> = step_rule::<LookUpProbe, ()>();
+const CREATE_THREE_RULE: Rule<WorldInTick, ()> = step_rule::<CreateThreeProbe, ()>();
+const REMOVE_RULE: Rule<WorldInTick, ()> = step_rule::<RemoveProbe, ()>();
+const CREATE_ONE_RULE: Rule<WorldInTick, ()> = step_rule::<CreateOneProbe, ()>();
+const LOOK_UP_RULE: Rule<WorldInTick, ()> = step_rule::<LookUpProbe, ()>();
 
 /// The counts of things found with the identifiers 2 and 3 in the tick `tick`.
 fn found_in_tick(tick: i64) -> (i128, i128) {
@@ -298,4 +302,100 @@ fn a_removed_thing_keeps_its_identifier_unused() {
         found_2,
         expected(13, "things_found_with_identifier_2_after_new_thing")
     );
+}
+
+/// `probe.other_thing_value`: a second state value of a thing, a whole number of the reversible
+/// state. It exists only in this test; the test asserts that its registry agrees with one row for
+/// it, as for every probe value (F-STATE.002).
+struct ProbeOtherThingValue;
+
+impl StateValue for ProbeOtherThingValue {
+    const NAME: &'static str = "probe.other_thing_value";
+    const PART: Part = Part::Reversible;
+    const OWNER: OwnerKind = OwnerKind::Thing;
+    type Data = Whole;
+}
+
+/// A thing with the two state values `probe.thing_value` and `probe.other_thing_value`.
+struct PairThing;
+
+impl ThingKind for PairThing {
+    type Values = (ProbeThingValue, ProbeOtherThingValue);
+}
+
+sim::declaration! {
+    struct PairDeclaration {
+        reads: [SimTick, NextIdentifier],
+        changes: [ProbeThingValue, ProbeOtherThingValue, NextIdentifier],
+    }
+}
+
+thread_local! {
+    /// What the probe of the things with two state values found in the tick 2: whether the
+    /// removal as a probe thing removed the thing 1, whether the value of the thing 2 that its
+    /// kind lacks was set, and whether the removal as a thing of two values removed the thing 1.
+    static PAIR: RefCell<Option<(bool, bool, bool)>> = const { RefCell::new(None) };
+}
+
+/// The probe of the things with two state values: in the tick 1 it creates the thing 1 with both
+/// values and the probe thing 2; in the tick 2 it removes the thing 1 as a probe thing, sets the
+/// `probe.other_thing_value` of the thing 2, and removes the thing 1 as a thing of two values.
+struct PairProbe;
+
+impl StepRule<()> for PairProbe {
+    const IDENTIFIER: &'static str = "PROBE-PAIR.001";
+    const STEP: Step = Step::Work;
+    type Declaration = PairDeclaration;
+
+    fn evaluate(access: &mut Access<'_, '_, PairDeclaration, ()>) {
+        if access.tick_number() == whole(1) {
+            access.create::<PairThing>((whole(10), whole(5)));
+            access.create::<ProbeThing>((whole(20),));
+        } else if access.tick_number() == whole(2) {
+            let removed_as_probe_thing = access.remove::<ProbeThing>(whole(1));
+            let other_value_set =
+                access.set::<ProbeOtherThingValue>(Owner::Thing(whole(2)), whole(7));
+            let removed_as_pair = access.remove::<PairThing>(whole(1));
+            PAIR.with(|cell| {
+                *cell.borrow_mut() =
+                    Some((removed_as_probe_thing, other_value_set, removed_as_pair))
+            });
+        }
+    }
+}
+
+const PAIR_RULE: Rule<WorldInTick, ()> = step_rule::<PairProbe, ()>();
+
+// Rule: F-STATE.012, F-STATE.010, F-STATE.015
+// The removal of a thing changes only the state values that the declaration names: every state
+// entry of the thing is an entry of a state value of its kind, and the removal of the thing 1
+// removes the entries of both of its values (review of PP1-09, difference 2).
+#[test]
+fn the_removal_of_a_thing_removes_the_values_of_its_kind() {
+    let mut game = Match::new(
+        PLAYERS,
+        &[RegistryEntry::of::<ProbeOtherThingValue>()],
+        vec![PAIR_RULE],
+    );
+    game.compute(1);
+    let (thing, other) = (Owner::Thing(whole(1)), Owner::Thing(whole(2)));
+    assert!(game.world.get::<ProbeThingValue>(thing).is_some());
+    assert!(game.world.get::<ProbeOtherThingValue>(thing).is_some());
+    assert!(game.world.get::<ProbeOtherThingValue>(other).is_none());
+
+    game.compute(1);
+    let (removed_as_probe_thing, other_value_set, removed_as_pair) = PAIR
+        .with(|cell| *cell.borrow())
+        .expect("the probe was evaluated in the tick 2");
+    // The thing 1 holds a value that a probe thing lacks, so it is no probe thing.
+    assert!(!removed_as_probe_thing);
+    // A thing receives its state entries when it is created; none is added later.
+    assert!(!other_value_set);
+    assert!(game.world.get::<ProbeOtherThingValue>(other).is_none());
+    // The removal as a thing of two values removes both entries of the thing 1.
+    assert!(removed_as_pair);
+    assert!(!game.world.exists(whole(1)));
+    assert!(game.world.get::<ProbeThingValue>(thing).is_none());
+    assert!(game.world.get::<ProbeOtherThingValue>(thing).is_none());
+    assert!(game.world.exists(whole(2)));
 }

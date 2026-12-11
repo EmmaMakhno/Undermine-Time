@@ -5,7 +5,7 @@
 use alloc::vec::Vec;
 
 use crate::num::Whole;
-use crate::state::World;
+use crate::state::{World, WorldInTick};
 use crate::tick::{Schedule, TickLoop};
 
 use super::parameters::SnapshotParameters;
@@ -176,7 +176,7 @@ impl<C> Snapshots<C> {
         &mut self,
         world: &mut World,
         tick_loop: &mut TickLoop<C>,
-        schedule: &Schedule<World, C>,
+        schedule: &Schedule<WorldInTick, C>,
     ) -> bool {
         let replayed = super::replaying(world);
         world.compute_tick(tick_loop, schedule);

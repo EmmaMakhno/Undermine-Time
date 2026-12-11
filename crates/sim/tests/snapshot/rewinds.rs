@@ -9,12 +9,16 @@ use sim::snapshot::{
     DiscardedCommands, Replaying, RewindPending, RewindTarget, SnapshotParameters, SnapshotsStored,
     WaitingRejection,
 };
-use sim::state::values::{ArrivalCount, CommandStored};
-use sim::state::{Access, Event, Owner, Part, StateValue, StepRule, World, registry, step_rule};
+use sim::state::values::{ArrivalCount, CommandStored, SimTick};
+use sim::state::{
+    Access, Event, Owner, Part, StateValue, StepRule, WorldInTick, registry, step_rule,
+};
 use sim::tick::{Arrival, Rejection, Rule, Step};
 
 use crate::game::{DRAW_PROBE, Game, LEDGER_PROBE, ProbeCommand, Start, THINGS_PROBE, base_match};
-use crate::state_probes::{ProbeLedgerValue, ProbeSystemEvent, ProbeThingValue, ProbeValue, whole};
+use crate::state_probes::{
+    ProbeLedgerValue, ProbeSystemEvent, ProbeThing, ProbeThingValue, ProbeValue, whole,
+};
 use crate::support::{count, expected, expected_exact, minutes_of, seconds_of};
 
 /// A command of the kind `order` with the content `target` from a match recording.
@@ -336,7 +340,7 @@ fn the_moment_of_a_rewind_and_the_commands_that_waited_during_its_tick() {
 /// The match of cases 33 to 41: the small test parameter file, the probes `rules`, and a command
 /// of the kind `order` with the stamp `stamp`, the player 0, the arrival number 0 and the content
 /// `target`, computed for `stamp` ticks.
-fn ordered_match(rules: &[Rule<World, ProbeCommand>], stamp: i64, target: i64) -> Game {
+fn ordered_match(rules: &[Rule<WorldInTick, ProbeCommand>], stamp: i64, target: i64) -> Game {
     let mut game = Start::small().with_rules(rules).game();
     order(&mut game, stamp, 0, 0, target);
     game.run(usize::try_from(stamp).unwrap());
@@ -635,7 +639,7 @@ fn the_ledger_after_a_rewind() {
 
 sim::declaration! {
     struct CreateAtTwelveDeclaration {
-        reads: [sim::state::values::NextIdentifier],
+        reads: [SimTick, sim::state::values::NextIdentifier],
         changes: [ProbeThingValue, sim::state::values::NextIdentifier],
     }
 }
@@ -651,14 +655,14 @@ impl StepRule<ProbeCommand> for CreateAtTwelve {
 
     fn evaluate(access: &mut Access<'_, '_, CreateAtTwelveDeclaration, ProbeCommand>) {
         if access.tick_number() == whole(12) {
-            access.create::<ProbeThingValue>(whole(120));
+            access.create::<ProbeThing>((whole(120),));
         }
     }
 }
 
 sim::declaration! {
     struct NoteDeclaration {
-        reads: [],
+        reads: [SimTick],
         changes: [ProbeLedgerValue],
     }
 }
@@ -714,9 +718,11 @@ impl StepRule<ProbeCommand> for FindProbe {
     }
 }
 
-const CREATE_AT_TWELVE: Rule<World, ProbeCommand> = step_rule::<CreateAtTwelve, ProbeCommand>();
-const NOTE_IDENTIFIER: Rule<World, ProbeCommand> = step_rule::<NoteIdentifier, ProbeCommand>();
-const FIND_PROBE: Rule<World, ProbeCommand> = step_rule::<FindProbe, ProbeCommand>();
+const CREATE_AT_TWELVE: Rule<WorldInTick, ProbeCommand> =
+    step_rule::<CreateAtTwelve, ProbeCommand>();
+const NOTE_IDENTIFIER: Rule<WorldInTick, ProbeCommand> =
+    step_rule::<NoteIdentifier, ProbeCommand>();
+const FIND_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<FindProbe, ProbeCommand>();
 
 // Rule: F-STATE.017, F-STATE.013
 // Case 48 of F2-state-snapshots.md, the third start.
@@ -981,7 +987,7 @@ impl StepRule<ProbeCommand> for SecondProbe {
 
     fn evaluate(access: &mut Access<'_, '_, RaiseDeclaration, ProbeCommand>) {
         let received = access.received::<ProbeSystemEvent>().len();
-        if let Some(value) = access.change::<ProbeValue>(Owner::Match) {
+        if let Some(mut value) = access.change::<ProbeValue>(Owner::Match) {
             for _ in 0..received {
                 *value = *value + Whole::ONE;
             }
@@ -989,9 +995,9 @@ impl StepRule<ProbeCommand> for SecondProbe {
     }
 }
 
-const REPORT_PROBE: Rule<World, ProbeCommand> = step_rule::<ReportProbe, ProbeCommand>();
-const VIEW_PROBE: Rule<World, ProbeCommand> = step_rule::<ViewProbe, ProbeCommand>();
-const SECOND_PROBE: Rule<World, ProbeCommand> = step_rule::<SecondProbe, ProbeCommand>();
+const REPORT_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<ReportProbe, ProbeCommand>();
+const VIEW_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<ViewProbe, ProbeCommand>();
+const SECOND_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<SecondProbe, ProbeCommand>();
 
 // Rule: F-SNAP.022, F-SNAP.016
 // Case 52 of F2-state-snapshots.md.

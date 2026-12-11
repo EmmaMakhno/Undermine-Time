@@ -5,7 +5,7 @@
 //! simulation of such a type, so that the build fails. Only a test build that names this file
 //! reads it (A-CI.006).
 
-use crate::state::{Access, StepRule, World, step_rule};
+use crate::state::{Access, StepRule, WorldInTick, step_rule};
 use crate::tick::{Rule, Step};
 
 crate::declaration! {
@@ -34,4 +34,4 @@ impl StepRule<()> for LocalMapProbe {
 type HashMap = alloc::collections::BTreeMap<i64, i64>;
 
 /// The rule of the probe.
-pub const RULE: Rule<World, ()> = step_rule::<LocalMapProbe, ()>();
+pub const RULE: Rule<WorldInTick, ()> = step_rule::<LocalMapProbe, ()>();

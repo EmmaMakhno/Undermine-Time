@@ -120,7 +120,7 @@ fn the_registry_agrees_with_the_rows() {
     );
 }
 
-// Rule: F-STATE.001
+// Rule: F-STATE.001, F-SETUP.035
 #[test]
 fn the_world_state_holds_the_two_parts_apart() {
     let world = World::for_match(&case_registry(&[]), whole(2));
