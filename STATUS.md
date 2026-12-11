@@ -84,7 +84,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP1-07` | Fixed-point number type; tables for exp, ln and square root; tests against reference values (`GJ-07`) | done (T passed; review 4 differences, 4 corrected) | d8c7a1b | 1 |
 | `PP1-08` | Tick loop, tick-stamped commands in fixed order, seeded random generator | waiting for correction (review: 7 differences) | 369994c | 1 |
 | `PP1-09` | State store: reversible state, ledger, ordered collections | waiting for review (T passed: `cargo test --workspace --release`, 175 tests, among them the 25 tests of `crates/sim/tests/state` for F-STATE.001 to F-STATE.018 and F-TICK.021 with the cases 1 to 13, 46, 47, 48 and 54, of which 24 builds of the library with probe files; the parts of cases 3, 4 and 48 that carry out a rewind go to `PP1-10`; `tools/spec-index` and its 88 tests pass; the automated build of f0f1cad passed; 0 questions); report `docs/tasks/PP1-09.md` | 4eb66ab | 1 |
-| `PP1-10` | Snapshots, command log, replay to a tick. Test on one unit on flat ground: step, save, step, rewind, compare | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP1-10, 2026-12-10T23:18Z) | | |
+| `PP1-10` | Snapshots, command log, replay to a tick. Test on one unit on flat ground: step, save, step, rewind, compare | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP1-10, 2026-12-11T00:13Z) | | |
 | `PP1-11` | Parallel jobs that merge in fixed order. Test: 1 thread and 16 threads give equal state | waiting for correction (review: 4 differences) | 378a8c3 | 1 |
 | `PP1-12` | Loader of `params.toml`. The build fails when code reads a parameter the file lacks | done (T passed: `cargo test --workspace` passes 135 tests, of which the 24 tests of `crates/sim/tests/params` prove F-PARAM.001 to F-PARAM.011 with cases 1 to 9, 11, 12 and 46 of `F3-parameters-match-setup.md` and cases 12 to 14, 76 to 79 and 87 to 89 of `F1-numbers-time-jobs.md`; the widths of `num/parameters.rs` and the ten entries of `tick/parameters.rs` come from the base values; the automated build of 8a8393a passed; 0 questions); report `docs/tasks/PP1-12.md` | 8a8393a | 1 |
 | `PP1-13` | Protocol messages for commands and views; the in-process server, first version | open | | |
@@ -109,7 +109,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water, with snapshots every 10 s kept for 10 minutes and rewinds of up to 600 s (`RT-03`) | waiting for correction (review round 2: 5 differences, docs/tasks/PP2-03-review.md) | this commit | 3 |
 | `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | in work (review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-04-review1, 2026-12-10T22:41Z) | this commit | 2 |
 | `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | in work (review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-05-review1, 2026-12-10T22:40Z) | this commit | 2 |
-| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | waiting for review (Godot prototype prototypes/PP2-06: digging, shoring, piles, level views with several levels, drawing tools, undermining by §6.5; 52 test checks pass; scripted hint collapses the west tower after 139 s of game time; Windows zip in exports/PP2-06 for the owner's RD-09 test; 4 questions in the task file) | | |
+| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | in work (review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-06-review1, 2026-12-11T00:13Z) | | |
 | `PP2-07` | Art test: one soldier of each type, a 6-soldier unit, a worker, a tower, a wall with a gate, terrain, by the cheapest method (`RP-01`) | in work (session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-07, 2026-12-10T16:44Z) | | |
 | `PP2-08` | Summary: each measured value beside its threshold; the list of decisions the owner must make | open | | |
 | `PP2-09` | Delete `prototypes/`. Record the decisions in `params.toml` and `docs/decisions/` | open | | |
@@ -126,9 +126,9 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-02a` | write `U1-units.md` | done (status "draft", 18 rules, 26 test cases, 0 questions) | this commit | 1 |
 | `PP3-02b` | review `U1-units.md` against the GDD | done, 14 differences | this commit | 1 |
 | `PP3-02c` | read `U1-units.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-02d` | correct `U1-units.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-02d, 2026-12-10 22:58 UTC) | | |
+| `PP3-02d` | correct `U1-units.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-02d, 2026-12-11 00:14 UTC) | | |
 | `PP3-02e` | closing review of `U1-units.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-03a` | write `W2-water.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-03a, 2026-12-10 23:18 UTC) | | |
+| `PP3-03a` | write `W2-water.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-03a, 2026-12-11 00:13 UTC) | | |
 | `PP3-03b` | review `W2-water.md` against the GDD | open | | |
 | `PP3-03c` | read `W2-water.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03d` | correct `W2-water.md` | open | | |
@@ -335,7 +335,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP4-02c` | read `A6-statistics-crash-reports.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-02d` | correct `A6-statistics-crash-reports.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-02d, 2026-12-11 00:12 UTC) | | |
 | `PP4-02e` | closing review of `A6-statistics-crash-reports.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP4-03a` | write `V2-terrain-water-drawing.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-03a, 2026-12-10T23:18Z) | | |
+| `PP4-03a` | write `V2-terrain-water-drawing.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP4-03a, 2026-12-11T00:13Z) | | |
 | `PP4-03b` | review `V2-terrain-water-drawing.md` against the GDD | open | | |
 | `PP4-03c` | read `V2-terrain-water-drawing.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP4-03d` | correct `V2-terrain-water-drawing.md` | open | | |
