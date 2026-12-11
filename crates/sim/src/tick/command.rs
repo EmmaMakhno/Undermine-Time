@@ -131,6 +131,18 @@ impl<C> CommandLedger<C> {
         Ok(())
     }
 
+    /// Removes from `command.stored` every command whose stamp is above `tick`, and returns them
+    /// in the order that they had in `command.stored`. The commands whose stamp is not above
+    /// `tick` stay in their order, and no arrival count changes.
+    /// Rule: F-SNAP.013
+    pub(super) fn remove_after(&mut self, tick: Whole) -> Vec<StoredCommand<C>> {
+        let (kept, removed) = core::mem::take(&mut self.stored)
+            .into_iter()
+            .partition(|command| command.stamp <= tick);
+        self.stored = kept;
+        removed
+    }
+
     /// The indexes in `command.stored` of the commands whose stamp equals `tick_number`, in the
     /// order in which they are applied. First by player: the first player is the player whose
     /// player number is the remainder of the tick number divided by the count of players

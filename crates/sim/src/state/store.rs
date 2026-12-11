@@ -14,7 +14,7 @@ use crate::tick::{Schedule, TickLoop};
 use super::registry::RegistryEntry;
 use super::thing::new::NewThing;
 use super::thing::{ThingKind, ThingValues, names};
-use super::value::{Owner, OwnerKind, Part, StateData, StateValue};
+use super::value::{Declared, Owner, OwnerKind, Part, StateData, StateValue};
 use super::values::{NextIdentifier, PlayerCount};
 
 /// The values of one state value: one state entry for each owner that has one (F-SNAP.001). The
@@ -34,9 +34,15 @@ pub trait Column: Any {
     fn remove_entry(&mut self, owner: Owner) -> bool;
     /// A copy of every state entry.
     fn copy(&self) -> Box<dyn Column>;
+    /// A column of the same state value that holds no state entry.
+    fn empty(&self) -> Box<dyn Column>;
     /// True if `other` is a column of the same state value whose entry of `owner` is equal to the
     /// entry of `owner` of this column, or if both lack such an entry.
     fn equal_entry(&self, owner: Owner, other: &dyn Column) -> bool;
+    /// Sets the state entry of `owner` to a copy of the entry of `owner` of `other`, adding it if
+    /// this column lacks it. Returns false and changes nothing if `other` is no column of the same
+    /// state value or holds no entry of `owner`.
+    fn set_entry_from(&mut self, owner: Owner, other: &dyn Column) -> bool;
     fn as_any(&self) -> &dyn Any;
     fn as_any_mut(&mut self) -> &mut dyn Any;
 }
@@ -97,9 +103,31 @@ impl<V: StateValue> Column for Values<V> {
         })
     }
 
+    fn empty(&self) -> Box<dyn Column> {
+        Box::new(Values::<V> {
+            entries: BTreeMap::new(),
+            value: PhantomData,
+        })
+    }
+
     fn equal_entry(&self, owner: Owner, other: &dyn Column) -> bool {
         match other.as_any().downcast_ref::<Values<V>>() {
             Some(other) => self.get(owner) == other.get(owner),
+            None => false,
+        }
+    }
+
+    fn set_entry_from(&mut self, owner: Owner, other: &dyn Column) -> bool {
+        let data = other
+            .as_any()
+            .downcast_ref::<Values<V>>()
+            .and_then(|other| other.get(owner))
+            .cloned();
+        match data {
+            Some(data) => {
+                self.set(owner, data);
+                true
+            }
             None => false,
         }
     }
@@ -134,6 +162,13 @@ pub(super) fn new_column<V: StateValue>(players: Whole) -> Box<dyn Column> {
         }
     }
     Box::new(values)
+}
+
+/// The value of the state entry of `V` whose owner is `owner` in `column`; `None` if `column` is
+/// no column of `V` or holds no such entry. A copy of the reversible state, such as the state of a
+/// snapshot (`F2-state-snapshots.md`, F-SNAP.003), is read in this way.
+pub fn value_in<V: StateValue>(column: &dyn Column, owner: Owner) -> Option<&V::Data> {
+    column.as_any().downcast_ref::<Values<V>>()?.get(owner)
 }
 
 /// An event that a rule reports to another system (F-STATE.018). `Content` is what the event
@@ -470,6 +505,56 @@ impl World {
     /// The values of the ledger, in ascending order of their names.
     pub fn ledger(&self) -> impl Iterator<Item = &dyn Column> {
         self.ledger.values().map(|column| &**column)
+    }
+
+    /// Sets the reversible state that the world state holds to `columns`, a copy of the
+    /// reversible state by the names of its values: each value of the reversible state receives a
+    /// copy of the column of its name, so that every state entry of that column receives its value,
+    /// and a value whose name `columns` lacks loses every state entry. No value of the ledger
+    /// changes. The restoring of a snapshot is one of the changes outside a step (F-TICK.022).
+    /// Rule: F-SNAP.011, F-STATE.001
+    pub(crate) fn restore_reversible(&mut self, columns: &BTreeMap<&'static str, Box<dyn Column>>) {
+        for column in self.reversible.values_mut() {
+            let restored = match columns.get(column.name()) {
+                Some(saved) => saved.copy(),
+                None => column.empty(),
+            };
+            *column = restored;
+        }
+    }
+
+    /// The value of the state entry of `V` whose owner is `owner`, to change it outside a step:
+    /// the rules of a rewind change in this way the values of the ledger that F-SNAP.017 lists
+    /// (F-STATE.006, F-TICK.022).
+    /// Rule: F-SNAP.009, F-SNAP.014, F-SNAP.018
+    pub(crate) fn change_outside_step<V: StateValue>(
+        &mut self,
+        owner: Owner,
+    ) -> Option<&mut V::Data> {
+        self.get_mut::<V>(owner)
+    }
+
+    /// Copies of the columns of the ledger that `declared` names and that the world state holds.
+    /// In a replayed tick the program makes them before it evaluates a rule whose declaration
+    /// names these values for changing, and puts them back with
+    /// [`World::put_back_ledger_columns`] when it accepts the changes of the rule.
+    /// Rule: F-SNAP.015
+    pub(super) fn copy_ledger_columns(&self, declared: &[Declared]) -> Vec<Box<dyn Column>> {
+        declared
+            .iter()
+            .filter(|value| value.part == Part::Ledger)
+            .filter_map(|value| self.ledger.get(value.name))
+            .map(|column| column.copy())
+            .collect()
+    }
+
+    /// Puts back the columns of the ledger that [`World::copy_ledger_columns`] copied: every
+    /// change that the rule made to these values is left out.
+    /// Rule: F-SNAP.015
+    pub(super) fn put_back_ledger_columns(&mut self, columns: Vec<Box<dyn Column>>) {
+        for column in columns {
+            self.ledger.insert(column.name(), column);
+        }
     }
 
     /// Adds an event to the end of the event list of the tick.

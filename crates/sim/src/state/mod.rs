@@ -47,6 +47,6 @@ pub use registry::{
     LEDGER_BY_NAME, PROGRAM, REVERSIBLE_BY_NAME, ROWS, RegistryEntry, RegistryFailure, Row, check,
     registry, registry_with,
 };
-pub use store::{Column, Event, World, WorldInTick};
+pub use store::{Column, Event, World, WorldInTick, value_in};
 pub use thing::{ChangesAll, ThingKind, ThingValues};
 pub use value::{Cell, Declared, Holder, Owner, OwnerKind, Part, StateData, StateValue, same_name};
