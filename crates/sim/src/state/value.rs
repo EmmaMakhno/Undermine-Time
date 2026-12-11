@@ -117,11 +117,14 @@ impl Owner {
 /// Where the program holds the values of a state value. The world state of the match
 /// ([`super::World`]) holds most of them; the tick loop of `F1-numbers-time-jobs.md` holds
 /// `sim.tick`, `random.state`, `command.stored` and `command.arrival_count` (task PP1-08), and a
-/// rule reaches these through the functions of [`super::Access`] that name them.
+/// rule reaches these through the functions of [`super::Access`] that name them. The snapshots of
+/// `F2-state-snapshots.md` ([`crate::snapshot::Snapshots`], task PP1-10) hold `snapshot.stored`
+/// and `snapshot.discarded_commands`, which no rule of a step reads or changes.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Holder {
     World,
     TickLoop,
+    Snapshots,
 }
 
 /// A state value: a value that the simulation keeps from one tick to the next. Its name and its
