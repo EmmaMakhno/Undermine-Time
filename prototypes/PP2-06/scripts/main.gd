@@ -30,7 +30,7 @@ var collapse_text := ""
 var result_path := ""
 var orders_given := 0
 var help_opened := 0
-var shot_offset_ms := 0   # pictures only: a clock value to show
+var shot_clock_ms := -1   # pictures only: the clock value to show, from proto.cfg [shot]; -1: the real clock
 var _prev_tool := DrawTools.NONE
 var _vol_release_y := 0.0
 var _vol_depth_base := 1
@@ -152,8 +152,12 @@ func _on_events(from: int) -> void:
 			hud.say(txt, 8.0)
 
 
+## Minutes and seconds of `ms`. In a picture the clock shows the fixed value of proto.cfg
+## [shot], so that the picture does not depend on the time its capture takes.
 func _elapsed_text(ms: int) -> String:
-	var s := (ms + shot_offset_ms) / 1000
+	if shot_clock_ms >= 0:
+		ms = shot_clock_ms
+	var s := ms / 1000
 	return "%d:%02d" % [s / 60, s % 60]
 
 
@@ -269,7 +273,8 @@ func _update_text() -> void:
 		lines.append("")
 		lines.append("Selected: %s, height %d, stands on level %+d%s" % [s.name, s.height, s.base,
 			(", sank %d" % s.sunk) if s.sunk > 0 else ""])
-		lines.append("  hit points %d of %d: %s" % [s.hp, s.hp_max, world.structural_state(s)])
+		var state := "Collapsing" if render.is_falling(s.id) else world.structural_state(s)
+		lines.append("  hit points %d of %d: %s" % [s.hp, s.hp_max, state])
 		if s.alive:
 			var rb := world.roof_bottom(s)
 			var zone := world.support_zone(s)
@@ -278,6 +283,12 @@ func _update_text() -> void:
 				lines.append("  roof: levels %+d to %+d; a column breaks with one open cube from %+d down to %+d" % [s.base, rb, rb - 1, world.lmin])
 			else:
 				lines.append("  roof reaches level %+d: it cannot be undermined" % world.lmin)
+	var falling: Array = []
+	for st in world.structures:
+		if render.is_falling(st.id):
+			falling.append(st.name)
+	if not falling.is_empty():
+		lines.append("Collapsing: " + ", ".join(PackedStringArray(falling)))
 	lines.append("")
 	if first_order_ms < 0:
 		lines.append("Clock: starts with your first order")
@@ -610,7 +621,7 @@ func _make_shot(name: String) -> void:
 			_dig_all(vol.slice(0, 9))
 			view.set_multi([-5, -4, -3])
 			first_order_ms = Time.get_ticks_msec()
-			shot_offset_ms = 151000
+			shot_clock_ms = int(Cfg.p("shot", "level_multi_clock_ms"))
 			cam_target = Vector3(12, -2, -17)
 			cam_dist = 30.0
 			cam_pitch = 62.0
@@ -636,13 +647,13 @@ func _make_shot(name: String) -> void:
 			view.set_cut(-5)
 			render.selected = west.id
 			first_order_ms = Time.get_ticks_msec()
-			shot_offset_ms = 342000
+			shot_clock_ms = int(Cfg.p("shot", "support_before_clock_ms"))
 			cam_target = Vector3(11, -3, -21)
 			cam_dist = 22.0
 			cam_pitch = 64.0
 		"tower_after":
 			first_order_ms = Time.get_ticks_msec()
-			shot_offset_ms = 368000
+			shot_clock_ms = int(Cfg.p("shot", "tower_after_clock_ms"))
 			first_order_tick = 0
 			_dig_all(plan[0][1])
 			_dig_all(plan[1][1])
@@ -653,6 +664,28 @@ func _make_shot(name: String) -> void:
 			cam_dist = 20.0
 			cam_pitch = 30.0
 			cam_yaw = 0.5
+		"collapsing":
+			# A wall cell west of the west tower whose 9 support columns are broken at -3, under
+			# its roof of 3 levels: it collapses and is drawn falling, with the state Collapsing.
+			var cell: Dictionary = world.structures[_structure_named("wall cell 6")]
+			for c in world.support_zone(cell):
+				world.remove_cube(c.x, c.y, world.roof_bottom(cell) - 1)
+			_on_events(0)
+			render.freeze_fall = true
+			render.start_fall(cell.id, 0.55)
+			render.selected = cell.id
+			cam_target = Vector3(7, 0, -24)
+			cam_dist = 18.0
+			cam_pitch = 35.0
+			cam_yaw = 0.4
+		"cut_above":
+			# A level view above ground, cut at +3 (U with 3): the towers, 5 levels high, are cut
+			# through and drawn up to level +3; the wall and the gate, 3 levels high, whole.
+			view.set_cut(3)
+			render.selected = -1
+			cam_target = Vector3(19, 0, -24)
+			cam_dist = 30.0
+			cam_pitch = 40.0
 	render.terrain_dirty = true
 	_place_camera()
 	if tools.tool != DrawTools.NONE:

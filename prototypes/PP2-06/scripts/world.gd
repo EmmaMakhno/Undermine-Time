@@ -35,6 +35,7 @@ var occ := PackedInt32Array()     # 1 + index of the structure standing on the c
 
 var structures: Array = []        # Dictionary per structure, see add_structure
 var events: Array = []            # collapses since the last read, for the game and the tests
+var dropped_columns: Array = []   # columns whose ground dropped in a collapse, for the workers
 var timber_used := 0
 var cubes_removed := 0
 
@@ -280,6 +281,7 @@ func _compact_column(x: int, y: int) -> int:
 			flags.append(rubble[i])
 	if opened == 0:
 		return 0
+	dropped_columns.append(Vector2i(x, y))
 	for k in range(0, t - lmin + 1):
 		var i := idx(x, y, lmin + k)
 		if k < solids.size():
