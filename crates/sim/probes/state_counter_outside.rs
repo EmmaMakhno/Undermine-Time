@@ -35,4 +35,4 @@ impl StepRule<()> for CounterProbe {
 }
 
 /// The rule of the probe.
-pub const RULE: Rule<crate::state::World, ()> = step_rule::<CounterProbe, ()>();
+pub const RULE: Rule<crate::state::WorldInTick, ()> = step_rule::<CounterProbe, ()>();

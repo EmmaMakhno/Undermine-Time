@@ -1,6 +1,7 @@
-//! The cases of the build of `F2-state-snapshots.md`: test builds of the library `crates/sim`
-//! (A-CI.006), each with the probe files of its case (part (b)) and with the rows of its case
-//! (part (c), section 9 "A test build"). Each test build runs Cargo on the library of this
+//! The cases of the build of `F2-state-snapshots.md`, and the builds of the differences 1 and 2 of
+//! `docs/tasks/PP1-09-review.md`: test builds of the library `crates/sim` (A-CI.006), each with
+//! the probe files of its case (part (b)) and with the rows of its case (part (c), section 9 "A
+//! test build"). Each test build runs Cargo on the library of this
 //! repository; all test builds of this test program share one target directory, in which Cargo
 //! builds one at a time. A test build that fails produces no program.
 
@@ -319,4 +320,71 @@ fn a_value_of_the_ledger_has_no_thing_as_its_owner() {
         ledger_of_thing.build_failures(),
         expected(48, "build_failures_of_ledger_value_of_a_thing")
     );
+}
+
+// Rule: F-STATE.015
+// Difference 1 (a) of docs/tasks/PP1-09-review.md: a rule that the program makes with
+// `Rule::in_step` and no declaration reads a state value through its pass.
+#[test]
+fn a_rule_without_a_declaration_reaches_no_state_value() {
+    let build = test_build(
+        &[
+            PROBE_VALUES,
+            "state_registry_both",
+            "state_rule_without_declaration",
+        ],
+        PROBE_ROWS,
+    );
+    // The compiler does not accept the reading: the world state of a pass offers no state value
+    // outside the state store.
+    build.assert_failed_by("WorldInTick");
+}
+
+// Rule: F-STATE.006, F-STATE.015
+// Difference 1 (b) of docs/tasks/PP1-09-review.md: the declaration of the first probe of case 5,
+// with the rule made in a function and not in a constant.
+#[test]
+fn a_rule_made_in_a_function_stops_the_build_by_its_declaration() {
+    let build = test_build(
+        &[
+            PROBE_VALUES,
+            "state_registry_both",
+            "state_rule_made_in_function",
+        ],
+        PROBE_ROWS,
+    );
+    build.assert_failed_by("F-STATE.006");
+}
+
+// Rule: F-STATE.012, F-STATE.015, F-TICK.001
+// Difference 2 of docs/tasks/PP1-09-review.md: a rule removes a thing of a kind whose second state
+// value its declaration does not name for changing, and a rule reads the tick number without
+// naming `sim.tick` for reading.
+#[test]
+fn a_rule_reaches_through_removal_and_tick_number_only_declared_values() {
+    let mut rows = PROBE_ROWS.to_vec();
+    rows.push(("probe.thing_value", "reversible"));
+    let removal = test_build(
+        &[
+            PROBE_VALUES,
+            "state_registry_things",
+            "state_rule_removes_undeclared_value",
+        ],
+        &rows,
+    );
+    // The compiler does not accept the removal: the declaration does not implement `Changes` of
+    // `probe.other_thing_value`.
+    removal.assert_failed_by("Changes<ProbeOtherThingValue>");
+
+    let tick = test_build(
+        &[
+            PROBE_VALUES,
+            "state_registry_both",
+            "state_rule_reads_tick_undeclared",
+        ],
+        PROBE_ROWS,
+    );
+    // The compiler does not accept the reading: the declaration does not implement `Reads` of
+    // `sim.tick`.
+    tick.assert_failed_by("Reads<SimTick>");
 }

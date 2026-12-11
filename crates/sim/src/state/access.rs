@@ -5,31 +5,37 @@
 //!
 //! A rule of the program is a type that implements [`StepRule`] or [`CommandRule`]; the functions
 //! [`step_rule`] and [`command_rule`] make the [`Rule`] of the tick loop from it and check its
-//! declaration (F-STATE.006). The program makes each of its rules in a constant, so that a
-//! failed check stops the build.
+//! declaration (F-STATE.006, F-TICK.021). The compiler evaluates the check for every use of these
+//! functions, in a constant or in a function, so that a failed check stops the build. The tick
+//! loop gives a rule the world state as a [`WorldInTick`], through which only an [`Access`]
+//! reaches a state value: a function that a program gives the tick loop without these two
+//! functions reaches no value of the world state (F-STATE.015).
 
+use alloc::boxed::Box;
 use alloc::vec::Vec;
 use core::marker::PhantomData;
+use core::ops::{Deref, DerefMut};
 
 use crate::num::{Fixed, Whole};
 use crate::tick::{Pass, Rule, RuleId, Step, StoredCommand, TickParameters};
 
 use super::declaration::{Changes, Declaration, Reads, require_declaration};
-use super::store::{Event, World};
-use super::value::{Cell, Owner, StateValue};
+use super::store::{Column, Event, World, WorldInTick};
+use super::thing::{ChangesAll, ThingKind, ThingValues};
+use super::value::{Cell, Owner, StateData, StateValue};
 use super::values::{MapHeight, MapWidth, NextIdentifier, PlayerCount, RandomStateValue, SimTick};
 
 /// What a rule receives when it is evaluated: the state values that its declaration `D` names,
 /// and nothing else that outlives its evaluation (F-STATE.003, F-STATE.015). `C` is the content of
 /// a command.
 pub struct Access<'p, 'w, D: Declaration, C> {
-    pass: &'p mut Pass<'w, World, C>,
+    pass: &'p mut Pass<'w, WorldInTick, C>,
     rule: RuleId,
     declaration: PhantomData<D>,
 }
 
 impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
-    fn new(pass: &'p mut Pass<'w, World, C>, rule: RuleId) -> Access<'p, 'w, D, C> {
+    fn new(pass: &'p mut Pass<'w, WorldInTick, C>, rule: RuleId) -> Access<'p, 'w, D, C> {
         Access {
             pass,
             rule,
@@ -37,13 +43,27 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
         }
     }
 
+    fn world(&self) -> &World {
+        self.pass.world.world()
+    }
+
+    fn world_mut(&mut self) -> &mut World {
+        self.pass.world.world_mut()
+    }
+
     /// The identifier of the rule that is evaluated.
     pub fn rule(&self) -> RuleId {
         self.rule
     }
 
-    /// The tick number of the tick that is computed.
-    pub fn tick_number(&self) -> Whole {
+    /// The tick number of the tick that is computed: `sim.tick` plus 1 before `step_count`, and
+    /// `sim.tick` in and after it (F-TICK.001). It is read from `sim.tick`, which the declaration
+    /// names for reading.
+    /// Rule: F-STATE.015, F-TICK.001
+    pub fn tick_number(&self) -> Whole
+    where
+        D: Reads<SimTick>,
+    {
         self.pass.tick_number()
     }
 
@@ -92,52 +112,59 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     where
         D: Reads<V>,
     {
-        self.pass.world.get::<V>(owner)
+        self.world().get::<V>(owner)
     }
 
     /// Sets the state entry of `V` whose owner is `owner`, which the declaration names for
     /// changing. An entry of the match, of a player or of a cell is added if the world state
-    /// lacks it; an entry of a thing is set only if the thing exists (F-STATE.013). Returns true
-    /// if the entry was set.
+    /// lacks it; an entry of a thing is set only if the thing exists and holds an entry of `V`
+    /// (F-STATE.010, F-STATE.013). A collection that replaces the earlier value is a new value
+    /// for every walk of the earlier value (F-STATE.016). Returns true if the entry was set.
     /// Rule: F-STATE.015
     pub fn set<V: StateValue>(&mut self, owner: Owner, data: V::Data) -> bool
     where
         D: Changes<V>,
     {
-        self.pass.world.set::<V>(owner, data)
+        self.world_mut().set::<V>(owner, data)
     }
 
     /// The value of the state entry of `V` whose owner is `owner`, to read and change it; the
-    /// declaration names `V` for reading and for changing.
-    /// Rule: F-STATE.015
-    pub fn change<V: StateValue>(&mut self, owner: Owner) -> Option<&mut V::Data>
+    /// declaration names `V` for reading and for changing. A collection that the rule puts in
+    /// place of the value through it is a new value for every walk of the earlier value
+    /// (F-STATE.016).
+    /// Rule: F-STATE.015, F-STATE.016
+    pub fn change<V: StateValue>(&mut self, owner: Owner) -> Option<Changing<'_, V::Data>>
     where
         D: Reads<V> + Changes<V>,
     {
-        self.pass.world.get_mut::<V>(owner)
+        let data = self.world_mut().get_mut::<V>(owner)?;
+        let count = data.hold();
+        Some(Changing { data, count })
     }
 
-    /// Creates a thing whose first state entry is the entry of `V` with the value `data`, and
-    /// returns its identifier: the value of `state.next_identifier`, which then rises by 1. If
-    /// `state.next_identifier` equals the largest whole number, no thing is created, no state
-    /// value changes, and the rest of the rule is evaluated (F-STATE.010).
+    /// Creates a thing of the kind `K` whose state entries hold the values `data`, one for each
+    /// state value of `K`, and returns its identifier: the value of `state.next_identifier`, which
+    /// then rises by 1. If `state.next_identifier` equals the largest whole number, no thing is
+    /// created, no state value changes, and the rest of the rule is evaluated (F-STATE.010). The
+    /// declaration names every state value of `K` for changing.
     /// Rule: F-STATE.010, F-STATE.015
-    pub fn create<V: StateValue>(&mut self, data: V::Data) -> Option<Whole>
+    pub fn create<K: ThingKind>(&mut self, data: <K::Values as ThingValues>::Data) -> Option<Whole>
     where
-        D: Changes<V> + Reads<NextIdentifier> + Changes<NextIdentifier>,
+        D: ChangesAll<K::Values> + Reads<NextIdentifier> + Changes<NextIdentifier>,
     {
-        self.pass.world.create::<V>(data)
+        self.world_mut().create::<K>(data)
     }
 
-    /// Removes the thing of the kind of `V` with the identifier `identifier`: every state entry
-    /// whose owner is the thing leaves the reversible state (F-STATE.012). Returns true if the
-    /// thing existed.
+    /// Removes the thing of the kind `K` with the identifier `identifier`: every state entry whose
+    /// owner is the thing leaves the reversible state (F-STATE.012). The entries of a thing of
+    /// the kind `K` are entries of the state values of `K`, and the declaration names every one
+    /// of them for changing (F-STATE.015). Returns true if the thing existed and was removed.
     /// Rule: F-STATE.012, F-STATE.015
-    pub fn remove<V: StateValue>(&mut self, identifier: Whole) -> bool
+    pub fn remove<K: ThingKind>(&mut self, identifier: Whole) -> bool
     where
-        D: Changes<V>,
+        D: ChangesAll<K::Values>,
     {
-        self.pass.world.holds_thing::<V>(identifier) && self.pass.world.remove_thing(identifier)
+        self.world_mut().remove_thing::<K>(identifier)
     }
 
     /// Finds the thing of the kind of `V` that has the identifier `identifier` at this moment:
@@ -147,7 +174,7 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     where
         D: Reads<V>,
     {
-        self.pass.world.holds_thing::<V>(identifier)
+        self.world().holds_thing::<V>(identifier)
     }
 
     /// A walk through the things of the kind of `V`, in ascending order of their identifiers
@@ -157,12 +184,14 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     where
         D: Reads<V>,
     {
-        ThingWalk::of(self.pass.world.things::<V>())
+        ThingWalk::of(self.world().things::<V>())
     }
 
     /// A walk through the things of the kind of `V` whose identifiers `named` holds, such as a
     /// list or another collection that names them. The walk goes through them in ascending order
-    /// of their identifiers and not in the order of the collection, each once (F-STATE.011).
+    /// of their identifiers and not in the order of the collection, each once (F-STATE.011). It
+    /// goes through the named things that exist when it starts: an identifier of no such thing is
+    /// left out, also if a thing with that identifier is created during the walk (F-STATE.016).
     /// Rule: F-STATE.011, F-STATE.016
     pub fn walk_named_things<V: StateValue>(
         &self,
@@ -171,7 +200,13 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     where
         D: Reads<V>,
     {
-        ThingWalk::of(named.into_iter().collect())
+        let world = self.world();
+        ThingWalk::of(
+            named
+                .into_iter()
+                .filter(|identifier| world.holds_thing::<V>(*identifier))
+                .collect(),
+        )
     }
 
     /// The player numbers of the match, from 0 to `setup.player_count` minus 1, in ascending
@@ -205,8 +240,7 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     }
 
     fn player_count(&self) -> Whole {
-        self.pass
-            .world
+        self.world()
             .get::<PlayerCount>(Owner::Match)
             .copied()
             .unwrap_or(Whole::ZERO)
@@ -219,7 +253,7 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     where
         D: Reads<MapWidth> + Reads<MapHeight>,
     {
-        let world = &self.pass.world;
+        let world = self.world();
         let size = |value: Option<&Whole>| value.copied().unwrap_or(Whole::ZERO).max(Whole::ZERO);
         CellWalk {
             width: size(world.get::<MapWidth>(Owner::Match)),
@@ -235,7 +269,7 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     /// to the end of the event list of the tick (F-STATE.018).
     /// Rule: F-STATE.018
     pub fn report<E: Event>(&mut self, system: &'static str, content: E::Content) {
-        self.pass.world.report::<E>(system, content);
+        self.world_mut().report::<E>(system, content);
     }
 
     /// Every event of the name of `E` that the event list of the tick holds and that was reported
@@ -243,7 +277,37 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     /// (F-STATE.018).
     /// Rule: F-STATE.018
     pub fn received<E: Event>(&self) -> Vec<E::Content> {
-        self.pass.world.received::<E>(self.rule.system())
+        self.world().received::<E>(self.rule.system())
+    }
+}
+
+/// The value of a state entry while a rule changes it, as [`Access::change`] hands it out: it
+/// reads and changes as the value itself. When the rule has ended the change, a collection that
+/// the rule has put in place of the value gives its entries marks that follow the marks of the
+/// value that it replaced (F-STATE.016, [`StateData`]).
+pub struct Changing<'a, T: StateData> {
+    data: &'a mut T,
+    count: u64,
+}
+
+impl<T: StateData> Deref for Changing<'_, T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        self.data
+    }
+}
+
+impl<T: StateData> DerefMut for Changing<'_, T> {
+    fn deref_mut(&mut self) -> &mut T {
+        self.data
+    }
+}
+
+impl<T: StateData> Drop for Changing<'_, T> {
+    /// Rule: F-STATE.016
+    fn drop(&mut self) {
+        self.data.follow(self.count, true);
     }
 }
 
@@ -332,29 +396,49 @@ pub trait CommandRule<C: 'static>: 'static {
     fn apply(access: &mut Access<'_, '_, Self::Declaration, C>, command: &StoredCommand<C>);
 }
 
-/// Evaluates the rule `R` with the access that its declaration gives.
-/// Rule: F-STATE.015
-fn evaluate_step_rule<R: StepRule<C>, C: 'static>(pass: &mut Pass<'_, World, C>) {
-    let mut access = Access::<R::Declaration, C>::new(pass, RuleId::of_text(R::IDENTIFIER));
-    R::evaluate(&mut access);
+/// In a replayed tick (`F2-state-snapshots.md`, F-SNAP.014), copies of the columns of the ledger
+/// that the declaration `D` names for changing; none in every other tick. The rule does not read
+/// `snapshot.replaying`: the program reads it before the rule is evaluated.
+/// Rule: F-SNAP.015
+fn ledger_kept_in_replayed_tick<D: Declaration>(world: &World) -> Vec<Box<dyn Column>> {
+    if crate::snapshot::replaying(world) {
+        world.copy_ledger_columns(D::CHANGES)
+    } else {
+        Vec::new()
+    }
 }
 
-/// Applies a command with the rule `R` and the access that its declaration gives.
-/// Rule: F-STATE.015
+/// Evaluates the rule `R` with the access that its declaration gives. In a replayed tick the
+/// program leaves out every change that the rule makes to a value of the ledger when it accepts
+/// the changes of the rule, and every other part of the rule is evaluated (F-SNAP.015).
+/// Rule: F-STATE.015, F-SNAP.015
+fn evaluate_step_rule<R: StepRule<C>, C: 'static>(pass: &mut Pass<'_, WorldInTick, C>) {
+    let kept = ledger_kept_in_replayed_tick::<R::Declaration>(pass.world.world());
+    let mut access = Access::<R::Declaration, C>::new(pass, RuleId::of_text(R::IDENTIFIER));
+    R::evaluate(&mut access);
+    pass.world.world_mut().put_back_ledger_columns(kept);
+}
+
+/// Applies a command with the rule `R` and the access that its declaration gives. In a replayed
+/// tick every change that the rule makes to a value of the ledger is left out (F-SNAP.015).
+/// Rule: F-STATE.015, F-SNAP.015
 fn apply_command_rule<R: CommandRule<C>, C: 'static>(
-    pass: &mut Pass<'_, World, C>,
+    pass: &mut Pass<'_, WorldInTick, C>,
     command: &StoredCommand<C>,
 ) {
+    let kept = ledger_kept_in_replayed_tick::<R::Declaration>(pass.world.world());
     let mut access = Access::<R::Declaration, C>::new(pass, RuleId::of_text(R::IDENTIFIER));
     R::apply(&mut access, command);
+    pass.world.world_mut().put_back_ledger_columns(kept);
 }
 
 /// The rule of the tick loop for the step rule `R`. The build fails and produces no program if
-/// the declaration of `R` fails a check of [`super::check_declaration`]; the program makes the
-/// rule in a constant, so that the compiler evaluates the check.
+/// the declaration of `R` fails a check of [`super::check_declaration`]: the check stands in an
+/// inline constant, which the compiler evaluates for every use of this function with `R`, in a
+/// constant or in a function.
 /// Rule: F-STATE.006, F-STATE.015, F-TICK.021
-pub const fn step_rule<R: StepRule<C>, C: 'static>() -> Rule<World, C> {
-    require_declaration::<R::Declaration>(R::STEP, false);
+pub const fn step_rule<R: StepRule<C>, C: 'static>() -> Rule<WorldInTick, C> {
+    const { require_declaration::<R::Declaration>(R::STEP, false) };
     Rule::in_step(
         RuleId::of_text(R::IDENTIFIER),
         R::STEP,
@@ -364,8 +448,8 @@ pub const fn step_rule<R: StepRule<C>, C: 'static>() -> Rule<World, C> {
 
 /// The rule of the tick loop for the rule of a command `R`, with the checks of [`step_rule`].
 /// Rule: F-STATE.006, F-STATE.015
-pub const fn command_rule<R: CommandRule<C>, C: 'static>() -> Rule<World, C> {
-    require_declaration::<R::Declaration>(Step::Commands, true);
+pub const fn command_rule<R: CommandRule<C>, C: 'static>() -> Rule<WorldInTick, C> {
+    const { require_declaration::<R::Declaration>(Step::Commands, true) };
     Rule::of_command(
         RuleId::of_text(R::IDENTIFIER),
         R::of,

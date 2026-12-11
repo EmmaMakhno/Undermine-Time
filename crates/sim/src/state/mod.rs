@@ -18,9 +18,12 @@
 //!
 //! A rule receives an [`Access`] that gives it only the state values that its declaration names
 //! (F-STATE.015, [`declaration!`](crate::declaration)); the build checks the declaration of every
-//! rule of a step (F-STATE.006). An event that a rule reports to another system is held in the
-//! event list of the tick, which is no state value and is empty at the start and at the end of
-//! every tick (F-STATE.003, F-STATE.018).
+//! rule of a step (F-STATE.006). The tick loop receives the world state as a [`WorldInTick`],
+//! which only [`World::compute_tick`] makes and through which only an [`Access`] reaches a state
+//! value. A kind of thing ([`ThingKind`]) lists the state values of its things, which a rule that
+//! creates or removes such a thing names for changing. An event that a rule reports to another
+//! system is held in the event list of the tick, which is no state value and is empty at the start
+//! and at the end of every tick (F-STATE.003, F-STATE.018).
 //!
 //! Task PP1-09.
 
@@ -29,10 +32,13 @@ mod collections;
 mod declaration;
 mod registry;
 mod store;
+mod thing;
 mod value;
 pub mod values;
 
-pub use access::{Access, CellWalk, CommandRule, StepRule, ThingWalk, command_rule, step_rule};
+pub use access::{
+    Access, CellWalk, Changing, CommandRule, StepRule, ThingWalk, command_rule, step_rule,
+};
 pub use collections::{Key, List, ListWalk, MapWalk, OrderedMap};
 pub use declaration::{
     Changes, Declaration, DeclarationFailure, Reads, check_declaration, require_declaration,
@@ -41,5 +47,6 @@ pub use registry::{
     LEDGER_BY_NAME, PROGRAM, REVERSIBLE_BY_NAME, ROWS, RegistryEntry, RegistryFailure, Row, check,
     registry, registry_with,
 };
-pub use store::{Column, Event, World};
-pub use value::{Cell, Declared, Holder, Owner, OwnerKind, Part, StateValue, same_name};
+pub use store::{Column, Event, World, WorldInTick, value_in};
+pub use thing::{ChangesAll, ThingKind, ThingValues};
+pub use value::{Cell, Declared, Holder, Owner, OwnerKind, Part, StateData, StateValue, same_name};
