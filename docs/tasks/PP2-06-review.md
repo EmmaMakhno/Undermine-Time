@@ -105,3 +105,74 @@ The correcting agent of round 1 (session `session_01BsZbzTqYej41s3Mzi2kNMk/pp2-0
 5. Corrected. All pictures were drawn again with `sh prototypes/PP2-06/measure.sh pictures` (each run under the lock) from the code of the commit that holds them; the report says so. A second drawing of all seven was the same byte for byte. `tower-after` has no "Result written to" line.
 6. Corrected. `Hud._layout_help` in `scripts/hud.gd` sizes the page to the window with a 12-pixel margin; the first line, which names the key H, is a fixed title above a scroll area; the text takes the largest font size from 16 to 11 pixels at which it fits, and scrolls below that. Drawn at 1366 × 698, 1366 × 768 and 1920 × 1080: the whole page shows without scrolling in all three. The report states the sizes. The page also now says that a click that confirms a volume replaces the orders unless Shift is held (first note of round 1).
 
+
+## Round 2
+
+The review agent of round 2 (session `session_01BsZbzTqYej41s3Mzi2kNMk/pp2-06-review2`) repeated every command of `docs/measurements/PP2-06.md` on 2026-12-11 at commit `57621e1` of the prototype and the report. Main had not changed these files since that commit. It read the whole task file `docs/tasks/PP2-06.md`, the Result section included, as well as the report, round 1 and its dispositions above, the seven pictures, the code of `prototypes/PP2-06/` and the correction commit `57621e1`, and GDD §6.2, §6.3, §6.5, §18.5 and §18.9. It did not read the conversation or the notes of an earlier agent.
+
+### How the commands were repeated
+
+Every Godot run held the lock: `flock /home/user/measure.lock <command>`.
+
+- `sh prototypes/PP2-06/measure.sh` runs the rule copy check (`gen_rules.py --check`), the tests and the autoplay. After that, the autoplay ran twice more with `flock /home/user/measure.lock timeout 600 godot --headless --path prototypes/PP2-06 -- --autoplay`.
+- The seven pictures were drawn into a scratch folder with the commands of `measure.sh pictures`: `PICTURE_SIZE=1920x1080 PICTURE_FRAMES=8 PICTURE_TIMEOUT=600 flock /home/user/measure.lock tools/picture/render.sh prototypes/PP2-06/shots/<shot>.tscn <scratch>/PP2-06-<name>.png`. Each was then compared with the committed file using `cmp`.
+- The instruction page was drawn at `PICTURE_SIZE=1366x768` and `1366x698` with `tools/picture/render.sh prototypes/PP2-06/main.tscn <scratch>/help-<size>.png`.
+- The Windows export went into a scratch folder: `flock /home/user/measure.lock godot --headless --path prototypes/PP2-06 --export-release "Windows Desktop" <scratch>/PP2-06.exe`, then `zip`. The zip handed to the owner was checked with `stat -c %s` and `sha256sum`, and unzipped with `unzip`.
+- Two probes of the digging order ran on a copy of the project in a scratch folder. `probe.gd` draws an excavation volume with the tool code, on the prototype map with every cube known, and runs the workers as `run_crew` of the tests does, with a pile site that the player clicks. `probe2.gd` gives the orders of the hint (`Main.plan_orders`), with the tunnel's pile site clicked next to the tunnel mouth. The command was `flock /home/user/measure.lock timeout 600 godot --headless --path <scratch copy> --script res://probe.gd` (and `timeout 900` for `probe2.gd`). No file of the repository was changed.
+
+After the runs, `git status` was clean under `prototypes/` and `docs/measurements/`.
+
+Rule for a difference: the same as in round 1.
+
+### Machine
+
+| Item | Round 1 | Round 2 | Same or different |
+|---|---|---|---|
+| Processor | Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores | Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, 1 thread per core (`lscpu`); the machine was started again at 05:45 UTC | different |
+| Memory | 15 GiB | 15 GiB (`free -h`) | same |
+| Godot | 4.7.2 | 4.7.2 | same |
+
+### Values
+
+| Value | Reported | Review | Same or different |
+|---|---|---|---|
+| Rule copy check | rules.cfg matches spec/params.toml | same | same |
+| Tests | table "Tests and commands": `tests: 52 passed, 0 failed`; Tests paragraph and Result: 22 functions, 60 checks | `tests: 60 passed, 0 failed` | different in the table: difference 1 |
+| Probe lines of `test_ghost_timber_equals_paid_timber` | 58/0/0/58; 107/0/0/111; 98/90/8/187 | not printed by `measure.sh` (it keeps only the lines `tests:` and `FAIL`); the checks pass | same |
+| Autoplay: tunnel and volume cubes, ticks, game time | 10 and 16; 2787 ticks; 139 s | same (3 runs) | same |
+| Autoplay: cubes removed, timber, soil piled, outcome | 26, 25, 25; West Tower collapsed, sank 1 level, 6000 of 7000 (Stable) | same (3 runs) | same |
+| Autoplay: computer time | 19,373 to 19,658 ms | 23,581, 24,710 and 26,490 ms (+21% to +36%) | see the notes |
+| Pictures | seven files, the same byte for byte when drawn twice | all seven the same byte for byte as the committed files (147,306 to 283,606 bytes) | same |
+| Instruction page | fits 1366 × 698, 1366 × 768, 1920 × 1080 without scrolling | 1366 × 768 and 1366 × 698: the whole page shows on one page, with no scroll bar; the title line with "H shows or hides this page" is at the top | same |
+| Windows export | exe 109,360,048 bytes, zip 38,166,244 bytes | exe 109,360,048 bytes, zip 38,166,244 bytes; the export reported no error | same (see the notes) |
+| `exports/PP2-06/PP2-06-windows-2.zip` | 38,166,244 bytes, SHA-256 `aab01fa4…2722` | 38,166,244 bytes, SHA-256 `aab01fa4b2cf83183a65151972e0b3a53b2b20be61824b9f0e626103be312722`; it holds `PP2-06.exe`, the same byte for byte as `prototypes/PP2-06/build/PP2-06.exe` of the correcting agent's worktree, which was exported at 00:48 UTC. No file of `prototypes/PP2-06/` in that worktree is newer than the export. | same |
+
+### Dispositions of round 1, checked
+
+1. Top-down digging. `Crew._order_cube_above` and `_target_order` follow question 5, option 1. A dug cube stays a member of its order (`_dig` no longer clears `member`), and `_forget_dropped` takes the cells of collapsed columns out of the orders. `compute_ghost` counts red and unknown cubes as ground that stays. Question 5 states what the GDD says (§6.2, §18.9 with quotes), three options, each with its effect in play, and a recommended option. The test passes. Corrected, but the stated limit of option 1 is not true in every case: differences 2 and 3.
+2. Default pile site. `default_pile_site` and `_pile_ok` follow question 6, option 1. The three values are read from `proto.cfg` `[pile]`, and no distance is typed into `crew.gd`. Question 6 states the GDD sentences of §6.3, three options with their effects, and a recommended option. The report row "Pile sites" states the rule the code follows. Corrected. See the note on a site reused for an underground order.
+3. §18.5 and "Collapsing". "Collapsing" is shown only for a destroyed structure, during `view.collapse_seconds`, and the status text shows it (`Main._update_text`, `Render.is_falling`). This follows §6.5: "Collapsing is shown while a structure falls; in the rules it is already destroyed". A tower that sinks is not destroyed and is not shown as collapsing, which agrees with "A collapse does not destroy a tower by itself". `PP2-06-collapsing.png` shows wall cell 6 with the label and the state. `PP2-06-cut-above.png` shows the towers cut at +3. Simplification 9 lists see-through ground and the selected-unit key with their reasons. Corrected.
+4. Picture clocks. `shot_clock_ms` comes from `proto.cfg` `[shot]`. The redrawn pictures are the same byte for byte, and the report marks each clock value as set. Corrected.
+5. Pictures from the committed code. All seven, redrawn, are the same byte for byte. `tower-after` has no "Result written to" line. Corrected.
+6. Instruction page. `Hud._layout_help` fits the page to the window, with the title line fixed at the top. The page was checked at 1366 × 768 and 1366 × 698 (above). Corrected. The page also states that a click that confirms a volume replaces the orders unless Shift is held.
+
+### Notes that are not differences
+
+- Computer time of the autoplay: +21% to +36% against the report. The processor of this run is not the one of the report and of round 1 (2.10 GHz against 2.30 GHz; the machine was started again before this review). Another agent's measurement waited for the lock between the runs. The time is not a threshold value. At 8.5 to 9.5 ms per tick on average, the report's conclusion still holds: the time per tick stays far below the 50 ms of a tick at 20 ticks per second. The report could name the processor its timing was measured on.
+- The exported exe differs from the exe in the zip in 20 bytes near its end, inside the embedded pck (a resource identifier and the pck's file hashes). Its size is the same. A Godot export is not reproducible byte for byte, so the zip cannot be checked by a new export. The zip holds the exe exported in the correcting agent's worktree after the last change to the code.
+- An order that starts more than 1 level under the surface reuses the previous order's site, and the code does not check the full-size pile of the two orders together against the gap of question 6. In the hint, the default site (7, 9) takes 25 cubes and nothing slides back (26 cubes removed). The report states the reuse.
+- The instruction page is 1,120 pixels wide at both sizes checked. The status panel at the top left shows beside it, and faintly through it. The text stays readable.
+- The `measure.sh` default run does not print the probe lines that the report quotes from `test_ghost_timber_equals_paid_timber`. They show only in the full test output.
+
+### Differences
+
+1. The table "Tests and commands" of the report gives an old test count. Report value: row `sh prototypes/PP2-06/measure.sh`, result "`tests: 52 passed, 0 failed`". Review value: `tests: 60 passed, 0 failed`, which agrees with the report's own Tests paragraph (22 test functions, 60 checks) and with the Result section. Command: `sh prototypes/PP2-06/measure.sh`.
+   Disposition proposal: change the row to "`tests: 60 passed, 0 failed`".
+
+2. The timber paid can be far higher than the ghost's timber, against what the report and question 5 state. §18.9: the ghost is labelled with "its resource cost, shoring timber included (§6.2)". Report value, row "Digging order within an order": "the timber paid equals the ghost's, except that ground above a cube can slide away into a dug cell before the cube is dug, which lowers the timber paid". Question 5, option 1, names only the effect that lowers the timber. The Result section says the ghost's timber "is the most paid for a volume under the hill". Review value, from `probe.gd`: a volume on flat ground, x 15 to 19, y 5 to 9, cut at 0, with every cube under open sky, has a ghost of 50 cubes and 0 timber. With the pile site that the workers choose, it paid 0 timber and removed 69 cubes. With a pile site that the player clicks at (20, 7), next to the volume, it paid all 300 timber and removed 2,684 cubes, and after 1,200 s of game time the order was not done. With a site at (21, 7), one cell away, the result was 300 timber and 2,738 cubes, not done. A volume of 3 × 3 × 1 (x 15 to 17, y 5 to 7) with the site at (18, 6) has a ghost of 9 cubes and 0 timber; it paid 92 timber and removed 400 cubes. The cause: soil from the pile slides onto an order column above its top order cube. That cube then has ground above it, which the order does not remove, and pays 1 timber (§6.2). Simplification 10 names the repeated digging but not the timber. The comment in `compute_ghost` ("unless soil slides onto the column while the order is dug") says that the timber can rise, but the report does not.
+   Disposition proposal: the report (row "Digging order within an order", simplification 10, the Tests paragraph) and the effect text of question 5, option 1, state that soil sliding onto an order's columns from a pile the player places next to the order raises the timber paid above the ghost's, with the probe values above. The "paid ≤ ghost" claim is limited to the default pile site. If the correction of difference 3 keeps clicked piles away from the order, the statement can say so instead.
+
+3. Since the correction of round 1, a pile site that the player clicks next to the tunnel mouth stops the `RD-09` test: the orders of the hint never end and the tower never collapses. The correction keeps a dug cube as a cell of its order, so soil that slides into it is dug again (§18.9, "Workers dig every soil cell in the volume"). Before the correction, `_dig` took the cube out of the order, and an order ended once each cell had been dug once. Review value, from `probe2.gd`: the hint's orders, with the default site (7, 9), collapse the west tower after 2,787 ticks (26 cubes, 25 timber), as the autoplay does. With the tunnel's pile site clicked on a cell next to the mouth (10, 12), at (10, 11), (11, 12) or (9, 12), no structure collapsed in 24,000 ticks (1,200 s of game time, twice the 10 minutes of `RD-09`). The workers removed 536 to 541 cubes, and both orders were still open: the pile slides back into the mouth, and the workers carry the same soil back and forth. The instruction page says only "P pile site: click the cell where the dug soil goes". Simplification 10 says the workers dig the same soil again "for as long as the order lasts", but not that the order then never ends. None of this is stated where the owner reads it (section "For the owner", the instruction page). An owner who clicks a site beside the mouth, which §6.3 offers ("The player can instead click a pile site"), fails the test because of the prototype, not because of the views and tools that `RD-09` measures.
+   Disposition proposal: make a clicked pile site unable to feed soil back into its own order. Either the P tool shows a site red when its full-size pile (`World.pile_shape`) would come within `pile.gap_cells` of a cell of the order, in the same way as for the default site, or a cell that has been dug once leaves the order again when the soil that slides into it comes from the order's own pile. Whether a clicked site next to the dig is refused, warned or allowed is a game rule (§6.3 provides a warning only for the player's own buildings). It becomes question 7 of the task file, with the options and their effects, and the prototype takes the recommended option. The instruction page and "For the owner" state the outcome. A test runs the hint with a clicked site next to the mouth and checks that the tower collapses.
+
+Differences: 3

@@ -131,7 +131,7 @@ pub fn rows_of_text(text: &str) -> Result<Vec<StateRow>, String> {
 
 /// The rows that the environment variable of a test build names: `<name>=<mark>`, separated by
 /// commas.
-/// Rule: F-STATE.002
+/// Rule: F-STATE.002, A-CI.006
 pub fn rows_of_variable(text: &str) -> Result<Vec<StateRow>, String> {
     text.split(',')
         .map(str::trim)
@@ -152,7 +152,7 @@ pub fn rows_of_variable(text: &str) -> Result<Vec<StateRow>, String> {
 /// and the rows of the test build `test_rows`, each of which stands in place of the row of the
 /// same name or is added. A mark other than `reversible` and `ledger`, and a name that two rule
 /// files mark differently, stop the build.
-/// Rule: F-STATE.002
+/// Rule: F-STATE.002, A-CI.006
 pub fn rows(directory: &Path, test_rows: &[StateRow]) -> Result<Vec<StateRow>, String> {
     let mut rows: Vec<StateRow> = Vec::new();
     for file in rule_files(directory)? {

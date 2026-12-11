@@ -1637,6 +1637,63 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Recommendation: Option 1. It treats soil on rubble as §6.3 treats a building on rubble, it agrees with "Nothing disappears" of §6.5, and no rule needs an exception. W-TERRAIN.010, W-TERRAIN.013 and W-TERRAIN.014 are written for it. Option 2 adds to W-TERRAIN.013 and W-TERRAIN.014 the removal of the record of the cube below; option 3 makes the pile rule and the pile sites of other rule files avoid rubble. With option 1 the glossary entry "rubble" ("A cube at the surface") is corrected to say that a covered rubble cube stays one.
 - Decision:
 
+## W2-water.md
+
+`Q-W2-001` to `Q-W2-004` were recorded by task `PP3-03a`. The file `W2-water.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+
+### Q-W2-001: Which cell-to-cell rule moves water?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-03a
+- Rules: W-WATER.009, W-WATER.010, W-WATER.011, W-WATER.012, W-WATER.013, W-WATER.014
+- GDD says: §7.1: "The simulation is discrete: water moves between neighbouring cells toward lower hydraulic head, collects in depressions, and fills connected underground spaces. The exact cell-to-cell flow rule is open (§21) and is chosen by measured speed in Phase 4 (§20)." The measurement `docs/measurements/PP2-01.md` compared three rules that move whole cubes, on 5 updates per second (`Q-F1-002`). Rule A (a cube falls into a dry cube below it or moves to the side over an edge) left water standing in steps and failed all four scenario tests. Rule B (the moves of A, and a search through the connected water for a lower dry cube) passed the four tests and took 2.56 ms per tick on a map of 256 × 256 cells, above the limit of 1.0 ms. Rule C, "connected body", passed the four tests and took 0.083 ms per tick, and 0.51 ms on a map of 512 × 512 cells: each update it finds every body of connected water, takes cubes from the tops of its columns that are open to the air, highest first, and moves each to the lowest dry cube that touches the body, while that cube lies lower. In B and C the edge of the water advances one cell per update, 5 cells per second. While writing the rules for C, task `PP3-03a` found three cases in which C as measured leaves water where a player expects it to flow, and which the four scenarios did not contain: (i) C takes water only from a column open to the air, so a tunnel flooded under a roof of ground never drains, even when a lower outlet is dug at its end; (ii) a cube moves only to a dry cube at a lower level, so a layer of water one level deep stands at the brink of a deeper pit or a cliff without running over; (iii) of the cubes at one level, C takes them in the order in which its search finds them, so a flat channel one level deep loses the cube next to its outlet, is then cut off from the outlet, and keeps the rest of its water.
+- Options:
+  1. Rule C with three changes. Every cube of a body can give water, the highest first, so water drains from under a roof as well. A dry cube with a dry open cube directly below it counts as one level lower, so water runs over an edge. Of the cubes at one level, the cube farthest from the lowest receiving cube gives first, so the body stays joined to its outlet. As in C, each body is found once in each update, and its receiving cubes and the order of its giving cubes are fixed before its first move. Effect: water falls 5 levels per second and spreads 5 cells per second, and a body at rest has surfaces that differ by at most 1 level; a flooded tunnel or a flat channel with a lower outlet drains completely, from its far end toward the outlet, by one cube per update for each free cube at the outlet; water runs over the edge of a pit or a cliff. The changes were not measured: they add one count of distances inside each body and one reading of the cube below each receiving cube, work of the same size as the search of C, so the time per tick is expected to stay below the limit (unverified until the measurement of Phase 4).
+  2. Rule C as measured. Effect: as option 1, except that a tunnel flooded under a roof stays full apart from the column below an opening; a layer one level deep does not run over an edge into a pit; a flat channel one level deep keeps its water except in the cell beside its outlet. Draining a tunnel or a channel then needs a pump, or a bed that falls one level per cell toward the outlet.
+  3. Rule B. Effect: water runs over edges and drains tunnels; the time per tick on a map of 256 × 256 cells is 2.56 ms, more than twice the limit, so the largest map would have to shrink.
+- Recommendation: Option 1. It keeps the measured rule C, the only one within both limits, and adds what makes flooded tunnels and drained channels behave as §7.5, §7.6 and §7.7 describe ("Draining a channel can create a muddy movement obstacle"). W-WATER.009 to W-WATER.014 are written for it. The measurement of Phase 4 (§20) checks its speed on the largest map.
+- Decision:
+
+### Q-W2-002: Does water leave the map at its edge?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-03a
+- Rules: W-WATER.004
+- GDD says: §3.2: the map is a rectangle of cells whose width and height match setup chooses. §7.1: "Water must have finite volume." "Water never rises above the water level of its source by flowing: a spring, stream, pond or reservoir fills the cells connected to it only up to its own level." "Springs and streams add water at a fixed inflow per second that the map sets." The GDD does not say what lies beyond the edge of the map for water, and it names no place where water leaves the map. A line of task `PP3-01d` in `STATUS.md` asks this file to state it.
+- Options:
+  1. The edge of the map is closed: water does not pass it, as if ground stood beyond it at every level. Effect: every spring and stream fills the cells connected to it up to its own level and then stops; a stream that enters at one edge fills the low land connected to it up to its own level and does not flow out at another edge; the water of a map grows until every source stands at its own level, and the map generator places the sources with this in view.
+  2. The edge of the map is open: a cube of water that moves across the edge leaves the map. Effect: water that reaches the edge at any level drains away; a valley open to the edge holds no lake; a stream flows across the map for as long as its source adds water; the generator surrounds every lake with ground to keep it.
+  3. The map generator marks outlets, cells at the edge through which water leaves the map, and the rest of the edge is closed. Effect: a stream flows from its source to its outlet and keeps flowing; diverting it toward its outlet or away from it is a matter of earthworks; the generator has one more feature to place and to balance between the shares of the players (§3.2).
+- Recommendation: Option 1. It follows the sentence that a source fills the cells connected to it only up to its own level, and it needs no rule for water that leaves the map. W-WATER.004 is written for it. Option 3 could follow later as a change of this file and of `W7-map-generation.md`.
+- Decision:
+
+### Q-W2-003: Where does the water of a full cube go when soil fills the cube?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-03a
+- Rules: W-WATER.005
+- GDD says: §7.7: "Earthworks and water must share the same terrain model." "Soil deposited into a channel can block it." §7.1: "Water must have finite volume." "Water never rises above the water level of its source by flowing [...] Only a pump lifts water higher (§7.9)." §23, row "Water depth": "never above the level of its source unless a pump lifts it". A worker lays soil into an open cube (§6.2, §6.3), soil slides (§6.3), and cubes drop in a collapse (§6.5); each of them can fill a cube that is full of water. The GDD does not say where that water goes. The rules of `W1-terrain.md` change the material of a cube and not its water. Question 2 of `docs/tasks/PP2-01.md` handed this point to the specification.
+- Options:
+  1. In the same tick the water goes to the lowest dry open cube that touches the body of water of the filled cube and lies no higher than the filled cube; where there is no such cube, the water leaves the map. Effect: soil dumped into a pond or a channel that is full to its brim removes the water that it displaces, so filling a moat with soil removes its water cube by cube; soil dumped into water beside a dry hollow pushes the water into the hollow; water never stands higher than before.
+  2. In the same tick the water goes to the lowest dry open cube that touches its body, at any level, and leaves the map only where the body touches no dry open cube. Effect: the volume of water never shrinks; soil dumped into a lake raises the lake one cube above its level at a time, and a player can flood a base beside a lake by dumping soil into the lake, which contradicts "never above the level of its source unless a pump lifts it".
+  3. The water of a filled cube always leaves the map. Effect: soil removes all the water that it displaces, also where a dry hollow lies beside it.
+  4. The water moves up to the lowest dry open cube above it in the same cell; where there is none, the soil does not move (the proposal of `PP2-01`). Effect: as option 2 in an open channel; in a tunnel under a roof, soil cannot fill a flooded cube, which needs an exception in the rules of soil, digging and collapse of other files.
+- Recommendation: Option 1. It keeps the rule that water never rises above its source, it lets soil deposited into a channel block it, and it needs no change of another file. W-WATER.005 is written for it.
+- Decision:
+
+### Q-W2-004: What does a spring or a stream do while its water cannot move?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-03a
+- Rules: W-WATER.007, W-WATER.008, W-WATER.013, W-WATER.014
+- GDD says: §7.1: "Springs and streams add water at a fixed inflow per second that the map sets." "An inflow or a sluice flow that is a fraction of a cube per second is counted up until a whole cube has built up, and that cube then moves." "a spring, stream, pond or reservoir fills the cells connected to it only up to its own level." §7.7: "Soil deposited into a channel can block it." The water of a spring or a stream cannot move in two cases: soil fills the cube of the source, or the water connected to it stands at the level of the source. The GDD does not say what the source does then.
+- Options:
+  1. The source adds no water while its water cannot move, and it keeps at most one cube of counted inflow. A buried source adds water again once its cube is dug open. Effect: a player can cut an enemy's water by burying its spring and restore it by digging; a source whose water drains away refills it at its fixed inflow, at most one cube faster in the first update.
+  2. The source keeps counting its whole inflow while its water cannot move, and releases the counted water as soon as it can move. Effect: a spring of 10 cubes per second that is buried for one minute releases 600 cubes at once when it is dug open, one cube on each free cube of its body in each update; a spring pond that a pump empties refills at once with everything counted since it was full.
+  3. The cube of a source cannot be filled with soil, and the source keeps at most one cube while the water connected to it stands at its level. Effect: no player can block a source, only the channels that lead from it; the rules of soil, digging and collapse of other files need an exception for the cube of a source.
+- Recommendation: Option 1. It keeps the inflow fixed, as §7.1 says, gives earthworks the effect of §7.7 on sources as on channels, and needs no rule in another file. W-WATER.007, W-WATER.008, W-WATER.013 and W-WATER.014 are written for it.
+- Decision:
+
 ## V7-menus-setup-screen.md
 
 `Q-V7-001` to `Q-V7-007` were recorded by task `PP4-01a`. Task `PP4-01d` recorded `Q-V7-008`, rewrote the options of `Q-V7-005` and the texts of `Q-V7-004` and `Q-V7-006`, and brought the lines "Rules:" up to date, after the review `docs/tasks/PP4-01b-review.md`. The file `V7-menus-setup-screen.md` is written for the recommended option of each, and for the recommended options of `Q-N1-002`, `Q-N1-004`, `Q-F3-016`, `Q-F3-023`, `Q-A6-001` and `Q-A6-002` (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
@@ -1743,6 +1800,103 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. As option 1, with two differences: a new player row joins the first or the second team in turn, and Escape always cancels the wait for a key and cannot be given to an action. Effect: a match of two teams needs no team choice; Escape opens the menu in every match, and "Open the menu" is the one action whose key cannot change, which departs from §18.5 "Every key is rebindable."
   3. As option 1, with other texts of the notices and entries, which the owner names. Effect: only the words on screen change.
 - Recommendation: Option 1. Each detail is the plain behaviour of a menu that no sentence of the GDD rules out, every key stays rebindable as §18.5 states, and no field shows a value that match setup would refuse.
+- Decision:
+
+## V2-terrain-water-drawing.md
+
+`Q-V2-001` to `Q-V2-007` were recorded by task `PP4-03a`. The file `V2-terrain-water-drawing.md` is written for the recommended option of each (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
+
+### Q-V2-001: How does Godot smooth the ground that it draws from the cubes?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.005, V-TERRAIN.006, V-TERRAIN.008, V-TERRAIN.009, V-TERRAIN.026
+- Parameters: `terrain.chunk.side`
+- GDD says: §3.2: "Godot draws the terrain smoothed. The simulation stays discrete and deterministic (§19.4)." The GDD does not say how the smoothing works, how the ground ends at the edge of the map, or how much of the drawn ground is built again when a cube changes. The prototype of task `PP2-04` (`docs/measurements/PP2-04.md`) drew the ground smoothed from the cubes in pieces of 32 by 32 cells and built a piece again in a fraction of a frame.
+- Options:
+  1. One point of the drawn surface for each place where eight cubes meet, at the mean of the midpoints between their solid and their open cubes; four such points form each face between a solid cube and an open cube. Outside the map is open air, so the map ends in a visible cliff down to the level below the lowest level. The ground is built in pieces of 32 by 32 cells, and a change builds again only the pieces at the changed cell. Effect: a slope of 1 level per cell is drawn as a straight slope at 31.7 degrees; a single dug cube is a rounded hole; a tunnel one cube high is a rounded tube; a step of 2 or more levels between two neighbouring cells, such as the edge of a deep pond, is drawn as a steep face with a row of points along it, as in the pictures of `PP2-04` (`docs/measurements/PP2-04-smooth-close.png`); the edge of the map reads as a cliff; a change shows in the next frames without a pause.
+  2. As option 1, with the points placed by the method "marching cubes", which cuts each group of eight cubes by a fixed table of shapes. Effect: steps and slopes look nearly the same as in option 1; corners are sharper, and some single cubes are drawn with narrow gaps or spikes.
+  3. No smoothing: each cube is drawn as a box. Effect: every level is a step of one cube; slopes read as stairs; this contradicts "Godot draws the terrain smoothed" of §3.2.
+- Recommendation: Option 1. It is what the prototype of `PP2-04` drew and measured, it gives every cube one place in the drawn ground, and it gives the slope of 31.7 degrees that §3.2 names.
+- Decision:
+
+### Q-V2-002: Which greys does the ground have, and how does light fall on it?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.010, V-TERRAIN.011, V-TERRAIN.016, V-TERRAIN.017
+- Parameters: `terrain.grey.lowest_fraction`, `terrain.grey.step_fraction`, `terrain.pattern.amplitude_fraction`, `terrain.sun.elevation_angle`, `terrain.sun.azimuth_angle`, `terrain.light.band_angle`, `terrain.light.shade_factor`
+- GDD says: §18.4: "darkest grey at the lowest level, \(Z=-7\), and lightest grey at the highest, \(Z=+7\), in 15 even steps (§3.1). Neither end is pure black or white." "Within that grey, terrain uses a stylized material system with clearly distinguishable states, shown by surface pattern rather than hue". §18.1 asks for "restrained cel shading". The GDD gives no grey as a number, no strength of a pattern and no direction of light.
+- Options:
+  1. The lowest level is the grey 0.15 and each level 0.05 lighter, so the highest level is 0.85 (0 is black, 1 white). A pattern darkens or lightens the grey of its level by at most 0.06, less than the step between two levels. The sun stands 60 degrees above the horizon; a face that turns at most 45 degrees away from the sun has full light, and every other face has 0.8 of it, in two bands without a gradient. Effect: two neighbouring levels never share a grey, so the level of a cell reads from its grey under every pattern; slopes and the walls of pits read by their shade; the picture has the look of cel shading.
+  2. As option 1, with three bands of light (full, 0.8 and 0.6). Effect: steep walls and overhangs read darker than slopes; a wall in the third band of a high level can match the grey of a lower level in full light.
+  3. As option 1, with no light: each face has the grey of its level and its pattern. Effect: the level reads exactly from the grey; slopes and the walls of a pit have the same grey as the flat ground of their level, so shapes read only from their outline.
+- Recommendation: Option 1. It keeps each of the 15 levels apart by its grey, as §18.4 requires, and gives the restrained cel shading of §18.1. The owner judges the look in the art test of gap `GP-01`, and the values are provisional.
+- Decision:
+
+### Q-V2-003: Where is "excavated ground" drawn, and which pattern does a face show when several apply?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.014, V-TERRAIN.015, V-TERRAIN.016
+- GDD says: §18.4 lists "Excavated ground" as one of ten states shown by surface pattern, beside soil, stone, metal ore and time crystal, rubble, the two farmland states and mud. §3.2 stores no record of which cube was dug: a dug cube is open space (W-TERRAIN.008), and its neighbours are soil, stone, metal ore or time crystal. The GDD does not say which faces show excavated ground, nor which of two states a face shows when both apply, such as a rubble cube under farmland.
+- Options:
+  1. Every face of the ground that borders an underground open cube (a tunnel, a chamber, a shaft under the surface) carries a hatch of excavated ground over the pattern of its material, so a tunnel wall of stone shows stone and the hatch. On the surface, farmland and mud show their own pattern; else a rubble cube shows rubble; else a face shows its material. Effect: a player tells dug spaces from the surface at a glance and still reads the material of every tunnel wall; a pit open to the sky shows its material without the hatch.
+  2. As option 1, and the simulation stores for each cube whether a worker dug it, so that only faces of dug cubes show the hatch. Effect: the same look in nearly every case; `W1-terrain.md` and the state registry hold one more value for each cube, and the state grows by one bit for each cube of the map.
+  3. Faces that border an underground open cube show excavated ground in place of their material. Effect: dug spaces read at once; a player cannot tell a tunnel in stone from one in soil until a level view (§18.5) shows the material.
+- Recommendation: Option 1. It needs no new state value, and it keeps the material of tunnel walls readable, which a player needs to plan digging (§18.5, "Geology is discovered by digging").
+- Decision:
+
+### Q-V2-004: §18.6 names four looks of a channel; §7.5 names three channel states. Which looks are drawn?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.014
+- GDD says: §18.6: "Each channel state has its own look: Filled with water. Drained. Muddy. Recovered." §7.5 lists three channel states: "Filled with water", "Drained and muddy" and "Dry and recovered", and says "Every surface cell that was full of water and drains becomes mud". The glossary entry "channel state" names the three states of §7.5. A cell that drains is mud at once, so no cell is drained and not muddy.
+- Options:
+  1. Three looks, one for each state of §7.5: filled with water is the water (V-TERRAIN.019 to V-TERRAIN.022); drained and muddy is the pattern of mud; dry and recovered is the pattern of the material of the cell, as ordinary land. Effect: each state that changes movement (§7.5) has its own look; "Drained" and "Muddy" of §18.6 are one look, because no cell is in one of them without the other.
+  2. Four looks: a drained cell shows the pattern of mud and, for a fixed time after it drained, a pattern of wet ground over it. Effect: a player sees how recently a channel was drained; the simulation stores for each mud cell when it drained, which §3.2 does not list, and the extra pattern has no effect in play.
+- Recommendation: Option 1. It draws every state that the simulation holds and stores nothing new. With option 1, §18.6 is read as naming the two words of the state "Drained and muddy" of §7.5 on two lines.
+- Decision:
+
+### Q-V2-005: How is water drawn, on the surface and in flooded tunnels?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.011, V-TERRAIN.019, V-TERRAIN.020, V-TERRAIN.021, V-TERRAIN.022
+- Parameters: `terrain.water.opacity_fraction`, `terrain.water.overlay_fraction`, `terrain.water.flow_speed`
+- GDD says: §18.4: "Water is crystal clear, like spring water over limestone or sea over a white sand beach: the grey ground beneath shows through, and the water itself shows by surface shine, ripples, and flow (§18.6)." §18.6: "Water flow direction is visible." "Flooding is clearly visible, in tunnels and underground buildings as well as on the surface." The GDD gives no strength of the water look and no speed of the visible flow.
+- Options:
+  1. The surface of water is drawn as flat squares on the sides of each full cube that face an open dry cube; each square adds a grey water pattern at 0.25 strength, through which the ground shows at 0.75. The light streaks of the water pattern are the shine and the ripples of §18.4. Every face of the ground under or beside water shows the water pattern at 0.3 strength over its own grey, also in a flooded tunnel, where the water fills the whole tube. The water pattern moves at 0.5 cells per second in the flow direction of its cube. Effect: a pond shows its floor and its level; a flooded tunnel reads by the water pattern on its walls, even in the surface view through see-through ground; the direction of every stream and of every flood front is visible.
+  2. As option 1, with the water surface smoothed like the ground. Effect: shores look rounder; the level of the water between two cells is drawn at a slant that the simulation does not have.
+  3. As option 1, with no water pattern on the ground under water. Effect: a flooded tunnel without a water surface (every cube of it full) shows nothing of its water; flooding underground is not visible, which contradicts §18.6.
+- Recommendation: Option 1. It shows the ground through the water as §18.4 asks, it makes flooding visible in tunnels as §18.6 asks, and the water surface stands at the level where the simulation holds it.
+- Decision:
+
+### Q-V2-006: How is ground drawn that the player has never seen?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.005, V-TERRAIN.011, V-TERRAIN.018
+- Parameters: `terrain.black.grey_fraction`
+- GDD says: §10.6: a black cell shows "Nothing, not even terrain". §18.5, for the cut level: "Black: a plain dark fill, the same for every material." §18.4: the darkest ground is not "pure black". The GDD does not say at which height the surface view draws a black surface cell, nor how cubes that the player has never seen are drawn under a surface that the player has seen.
+- Options:
+  1. A black surface cell is drawn as flat ground at the level 0 with the plain dark fill, the grey 0.04, darker than the darkest ground (0.072: the lowest level with its darkest pattern, on a face in shade). A black cube under a surface that the player has seen counts as solid ground, so an unknown tunnel leaves no hole; where a known open cube borders a black cube, the face between them has the dark fill. Effect: unexplored land reads as one dark plain that tells nothing of its shape; the shape of the known ground is not broken by the unknown below it; the edge of what the player knows is a dark face.
+  2. A black surface cell is not drawn at all. Effect: the unexplored map is a hole through which the background shows; the player sees the outline of the explored area sharply, and no ground is drawn where units could later appear.
+  3. A black surface cell is drawn at the height of the nearest cell that the player has seen. Effect: the map looks continuous; the drawn height suggests a shape of land that the player does not know, and two players see different shapes at the same place.
+- Recommendation: Option 1. It follows "a plain dark fill, the same for every material" of §18.5 and "Nothing, not even terrain" of §10.6, and it keeps the fill apart from every grey of the ground.
+- Decision:
+
+### Q-V2-007: How are tunnels drawn taller than their cubes?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-03a
+- Rules: V-TERRAIN.007
+- GDD says: §18.2: an opening of rated height \(G\) is drawn \(D(G)=0.6+0.8\,G\) levels tall, and "The rule applies to tunnels too, with tunnel height in place of \(G\)." §3.2: "Godot draws the terrain smoothed." The question `PP2-04-Q1` of task `PP2-04` (`docs/tasks/PP2-04.md`) asked the same point and recommended raising the ceiling.
+- Options:
+  1. A vertical run of open underground cubes in one cell with ground below and above it is a tunnel of the height G, its count of cubes. Where the drawn height D(G) is above G, the points of the drawn ceiling above the run move up by D(G) minus G levels. Effect: a tunnel of height 1 is drawn 1.4 levels tall and one of height 2 is drawn 2.2 levels tall, so every unit that passes at normal speed fits under the ceiling, as §18.2 requires; a tunnel of height 3 or more is drawn at its cube height, since D(G) is not above G; the ground above a low tunnel is drawn thinner than it is.
+  2. Tunnels are drawn at their cube height. Effect: a 1-soldier figure (1.28 levels) reaches through the ceiling of a tunnel of height 1, which §18.2 names as a failure.
+- Recommendation: Option 1. It applies §18.2 to tunnels as the GDD states, and it changes only the drawn ceiling, not the cubes of the simulation.
 - Decision:
 
 ## E1-resources.md
@@ -1879,4 +2033,124 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. No: a storing building stores, receives loads and pays costs only once its construction is complete, and a time tower receives time crystals only then. Effect: workers carry to the existing buildings until a new granary is complete; placing a building adds no storage; while the first time tower of a player is being built, its workers carry time crystals to its city centers.
   2. Yes, from the moment the building is placed. Effect: a player gains storage by placing a building that is not built; workers carry loads to a place where nothing stands yet, and from the moment a time tower is placed no time crystal goes to a city center.
 - Recommendation: Option 1. A building that is not complete does not yet do what it is built for. E-RES.004 and E-RES.010 are written for it.
+- Decision:
+
+## U2-movement.md
+
+`Q-U2-001` to `Q-U2-009` were recorded by task `PP3-04a`. Five of them carry questions of the prototype of task `PP2-02` (`docs/tasks/PP2-02.md`, `PP2-02-Q1`, `PP2-02-Q3`, `PP2-02-Q8`, `PP2-02-Q9`) and the gap `GD-03` of `PLAN.md` Part 1.2. The file `U2-movement.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+
+### Q-U2-001: Do units step diagonally, and which diagonal steps can they walk?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.003, U-MOVE.004, U-MOVE.006
+- GDD says: §10.5: "A step to a neighbouring cell 1 level higher or lower can be walked; a difference of 2 levels or more is a cliff, which no path crosses." §6.3 lets a soil pile stand 2 levels above a diagonal neighbour. §5.1 draws a diagonal wall as every cell its line touches, "so a diagonal wall has no gaps at its corners". The GDD does not say whether the neighbouring cells of a cell include the 4 cells that touch it at a corner. This is `PP2-02-Q1`.
+- Options:
+  1. Four neighbouring cells, along the rows and the columns only. Effect: a route across open ground is a staircase; a unit needs 2 steps for each diagonal cell it crosses, so it is 41% slower on a diagonal than with option 2.
+  2. Eight neighbouring cells. A diagonal step is the square root of 2 cells long, its level limit is 1 level as for any step, and a unit steps diagonally only if it could step into both cells that touch the two cells at their sides (no cutting of corners). Effect: units walk straight lines across open ground; a unit cannot slip between two wall cells that touch at a corner, nor past the corner of a cliff.
+  3. Eight neighbouring cells, with a level limit of 2 levels for a diagonal step, to match the slope of a pile of §6.3. Effect: a unit climbs a pile diagonally where it cannot climb it along a row, and a cliff of 2 levels can be crossed diagonally, against "no path crosses" of §10.5.
+- Recommendation: Option 2. It keeps the cliff rule of §10.5 in every direction and the closed corners of §5.1. The prototype of `PP2-02` used it. U-MOVE.003, U-MOVE.004 and U-MOVE.006 are written for it.
+- Decision:
+
+### Q-U2-002: Do units larger than a given size take more than one cell?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.001
+- GDD says: §10.5: "Each unit stands on one cell, whatever its size, and a cell holds at most one standing unit." and "Whether units larger than a given size take more than one cell and block by size is open (§21)." §21 lists the same point. `PLAN.md` Part 1.2 records it as gap `GD-03`. The prototype of `PP2-02` gave every unit one cell and did not measure larger units.
+- Options:
+  1. Every unit takes one cell, whatever its size, as §10.5 states. Effect: a unit of 6 soldiers walks every route that a single walks, except through openings that are too low for it (§5.5); a gate, a breach or a tunnel one cell wide passes every unit that is not too tall.
+  2. A unit of more than a given count of soldiers takes a square of 2 by 2 cells and blocks the cells it covers. Effect: large units need passages 2 cells wide, so a gate, a breach or a tunnel one cell wide stops them however tall it is; the route search runs once more for each size of square; the speed of this search was not measured.
+- Recommendation: Option 1. It is the rule that §10.5 states, the speed of the route search was measured for it, and the passing rule of §5.5 already limits large units by height. U-MOVE.001 is written for it.
+- Decision:
+
+### Q-U2-003: Do the hill speed factors stay at 61.8% uphill and 161.8% downhill?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.011
+- Parameters: `unit.move.uphill_percent`, `unit.move.downhill_percent`
+- GDD says: §10.5: "Going uphill a unit moves at \(1/\varphi\approx61.8\%\) of its flat speed, 1.236 cells per second, and going downhill at \(\varphi\approx161.8\%\), 3.236 cells per second (provisional; \(\varphi\) as in §3.2). The two factors multiply to 1." §21 lists "the hill speed factors (§3.2, §10.5)" as open, together with the level height as a fraction of the cell width.
+- Options:
+  1. 61.8% uphill and 161.8% downhill, as §10.5 states, for every step of 1 level. Effect: a unit walks 1.236 cells per second uphill and 3.236 downhill; 10 cells up and 10 cells down take the time of 22.36 cells on flat ground, 11.8% more than 20 flat cells; a defender on a hill reaches the plain faster than an attacker climbs the hill.
+  2. One factor below 100% for both directions, from the length of the slope: a step 1 level up or down is longer than a flat step by the level height. Effect: a hill slows a unit the same in both directions, and no unit runs faster than on flat ground; the value depends on the level height, which §21 also lists as open.
+  3. 61.8% uphill and 100% downhill. Effect: a hill only slows; 10 cells up and 10 cells down take the time of 26.18 cells on flat ground, 30.9% more than 20 flat cells.
+- Recommendation: Option 1. It keeps every number that §10.5 states (1.236, 3.236, the product 1, 89.4% and 1.789 cells per second) and needs no value of the level height. U-MOVE.011 is written for it. The two values stay provisional, so a balance change can tune them.
+- Decision:
+
+### Q-U2-004: Does a unit always take the fastest route, and do the units of one command search their routes alone?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.018, U-MOVE.026, U-MOVE.027
+- Parameters: `unit.route.estimate_weight_percent`, `unit.route.node_max`, `unit.route.join_step_count`, `unit.route.join_node_max`
+- GDD says: nothing on the choice of a route. §10.5 gives the speeds and says "Movement must account for terrain state." `PLAN.md` risk `RT-04` limits movement and route search at 2,400 units to 0.75 ms per tick. Task `PP2-02` measured route searches on a prototype (`docs/measurements/PP2-02.md`) and recorded the question `PP2-02-Q3`.
+- Options:
+  1. Every unit searches the fastest route alone. Effect: at 2,400 units the prototype needed 7.292 ms per tick, 10 times the limit of `RT-04`; with large armies the game cannot keep its tick rate on the machine of the measurement.
+  2. A route close to the fastest: the search weights its estimate of the remaining time by 110% and closes at most 20,000 places; the first unit of a command searches to the goal, and every other unit of the command that is not taller than it searches only to the 8th place of that route and follows it from there. Effect: the prototype needed 0.440 ms per tick at 2,400 units and handled up to 3,600 units within the limit; a route takes on average 6.6% longer than the fastest and at most 51.7% longer (a route that misses a faster channel); a player sometimes sees a unit walk past a faster channel; units of one command walk one behind another along one route.
+  3. The fastest route through a precomputed division of the map into regions. Effect: not built and not measured; every terrain change, of which a match has up to 100 per second, changes the regions.
+- Recommendation: Option 2. It is the one option measured within the limit of `RT-04`. U-MOVE.018, U-MOVE.026 and U-MOVE.027 are written for it, with the four provisional parameters above. A balance search can lower the weight toward 100% where the measured time allows it.
+- Decision:
+
+### Q-U2-005: What does a unit do when its route closes?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.019, U-MOVE.022, U-MOVE.024, U-MOVE.028
+- GDD says: §5.5: "A closed gate blocks every unit." §10.5: a difference of 2 levels or more "is a cliff, which no path crosses", and "Movement must account for terrain state." Digging and soil slides change the terrain while units walk. The GDD does not say whether a unit whose route closes waits or gives up, or what a unit does that cannot reach its goal. This is `PP2-02-Q9`.
+- Options:
+  1. The unit searches a new route in the next tick. If no route reaches the goal, it walks to the place nearest the goal that it can reach, and its order ends there. A unit that is in a step into a cell that closes (a new cliff, a new structure, an opening that became too low) goes back to the cell it left and searches again. Effect: the player sees the unit stop at the wall or at the cliff, as near the goal as it gets; in the prototype 0.26% of the ordered units did not arrive.
+  2. The unit waits where its route is closed, as long as its order stands, and walks on when the route opens. Effect: the units of an attacker gather in front of a closed enemy gate and wait there under tower fire until the player gives a new order; a unit in front of a new cliff waits for ever.
+- Recommendation: Option 1. A unit that waits without end in front of an enemy gate is worse for the player than one that stops where the player sees it. The prototype of `PP2-02` used it. U-MOVE.019, U-MOVE.022, U-MOVE.024 and U-MOVE.028 are written for it. A unit whose cell became a pit with cliffs on all sides cannot leave it until the terrain changes, which follows from §10.5 (`PP2-02-Q7`).
+- Decision:
+
+### Q-U2-006: Does the slope change the speed of a unit in water?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.011
+- GDD says: §7.3: every cell full of water "doubles movement speed". §10.5 gives the hill factors for a step 1 level up or down. A stream can step down 1 level between two cells of water. This is `PP2-02-Q8`.
+- Options:
+  1. In water the hill factor does not apply: a unit moves at 2 times its flat speed on every step in water, up or down. Effect: a channel is equally fast in both directions; a unit swims up a stream as fast as down it.
+  2. The hill factor applies in water too. Effect: a step down a stream is 2 × 161.8% = 3.236 times flat speed, a step up it 1.236 times flat speed; a channel that runs downhill is a fast one-way road.
+- Recommendation: Option 1, because a unit that floats does not climb. The prototype of `PP2-02` used it. U-MOVE.011 is written for it.
+- Decision:
+
+### Q-U2-007: What happens to a unit when the ground under it rises?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.021
+- GDD says: §10.5: "A unit whose ground is dug away, slides or caves in falls to the ground below it." Workers lay soil (§6.2), soil slides onto lower cells (§6.3) and cubes drop in a collapse (§6.5), so the ground of a cell on which a unit stands can rise. The GDD does not say what happens to that unit.
+- Options:
+  1. The unit rises with the ground to the new surface and takes no damage. Effect: soil that a worker lays or that slides onto a cell lifts the unit that stands there; no unit is buried; an enemy cannot kill units by dropping soil on them.
+  2. A unit whose ground rises by 2 levels or more is buried and loses its hit points. Effect: a soil slide or a collapse on enemy units kills them; players can dig above an enemy army to bury it.
+  3. A unit whose ground rises loses hit points as for a fall of the same count of levels. Effect: soil that slides onto units hurts them as much as a fall; burying becomes a weapon that is as strong as dropping units.
+- Recommendation: Option 1. The GDD names damage only for falls and jumps (§10.5), and options 2 and 3 add a weapon that no section of the GDD states. U-MOVE.021 is written for it.
+- Decision:
+
+### Q-U2-008: Where does a unit stop when another unit already stands on the cell where its route ends?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.015, U-MOVE.020
+- GDD says: §10.5: "Each unit stands on one cell, whatever its size, and a cell holds at most one standing unit. A player's own units and its teammates' units pass through each other's cells but do not stop there". The GDD does not say where a unit stops whose goal cell already holds a standing unit, for example when a player orders ten units to one cell.
+- Options:
+  1. The unit walks on to the nearest free place: the place that it reaches in the shortest walking time and that no other unit stands on or walks into. Effect: units ordered to one cell spread around it in the order of their arrival, the nearest cells first; the player does not choose the shape of the group.
+  2. The unit stops on the last place of its route on which no unit stands. Effect: the units of a group line up one behind another along the route they came by; a group ordered to one cell forms a column, not a cluster.
+  3. When the command is given, every unit of the command receives its own goal cell, in a fixed pattern around the goal. Effect: a group keeps a fixed formation; a unit of the pattern whose cell is a cliff or a wall needs another rule.
+- Recommendation: Option 1. It needs no pattern and no second goal, and every unit stops as near the goal as the walking time allows. U-MOVE.015 and U-MOVE.020 are written for it.
+- Decision:
+
+### Q-U2-009: Which units wait at an opening while another unit is in it?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.024
+- GDD says: §5.5: "\(G=S(n)\) and interim size: the unit ducks and passes at reduced speed. Units queued behind it wait, so the flow of units through the gate drops." and "Interim-sized units clog narrow gates and slow every unit queued behind them." §5.7: "A player's own units and its teammates' units pass each other in a breach (§5.8)", and a unit too large for a breach "follows the gate ducking rule". §6.1 applies the passing rule to tunnels and says that workers pass each other in a tunnel of any width. §10.5: own and teammates' units pass through each other's cells. The GDD does not say whether units that pass an opening at normal speed also wait for each other.
+- Options:
+  1. Only a unit that ducks makes others wait: no unit starts a step into the cell of an opening while another unit that ducks in that opening is in that cell or steps into it; units at normal speed pass each other in an opening as on open ground. Effect: a gate built for the largest unit lets an army through at full speed; a unit of 2 soldiers that ducks in a gate of height 1 holds the units behind it for about 1.9 s, a unit of 5 soldiers in a gate of height 2 for about 4.2 s, against no wait for units that do not duck.
+  2. One unit at a time: no unit starts a step into the cell of an opening while any other unit is in that cell or steps into it. Effect: every gate, breach and tunnel lets about one unit per second through, whatever the sizes, so an army of 40 units needs at least 40 s to pass one gate; this contradicts §5.7 for breaches and §6.1 for workers in tunnels.
+  3. No unit waits: units of a player and its teammates pass each other in an opening always, and a unit that ducks slows only itself. Effect: "Units queued behind it wait" of §5.5 does not hold, and an interim-sized unit does not clog a gate.
+- Recommendation: Option 1. It is the one option that agrees with §5.5, §5.7, §6.1 and §10.5 together. U-MOVE.024 is written for it.
 - Decision:

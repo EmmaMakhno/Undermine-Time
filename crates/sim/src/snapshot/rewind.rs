@@ -23,7 +23,7 @@
 use alloc::vec::Vec;
 
 use crate::num::Whole;
-use crate::state::{List, Owner, World};
+use crate::state::{List, Owner, World, WorldInTick};
 use crate::tick::{Arrival, Rejection, Schedule, TickLoop};
 
 use super::replaying;
@@ -201,7 +201,7 @@ impl<C> Snapshots<C> {
         &mut self,
         world: &mut World,
         tick_loop: &mut TickLoop<C>,
-        schedule: &Schedule<World, C>,
+        schedule: &Schedule<WorldInTick, C>,
     ) -> bool {
         if !replaying(world) || tick_loop.tick() >= rewind_target(world) {
             return false;

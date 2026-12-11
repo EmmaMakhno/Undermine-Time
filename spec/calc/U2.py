@@ -146,8 +146,11 @@ def sqrt(raw):
     return 0 if raw <= 0 else integer_root(raw * ONE)
 
 
-SQRT2 = sqrt(fixed_of_whole(2))
-WATER_FACTOR = 2
+SQRT2 = sqrt(fixed_of_whole(1 + 1))
+# The probe of section 9 of U2-movement.md: a speed factor that a rule of another
+# file states for a half of a step in water, with the value of the entry
+# unit.move.water_factor; the hill factor is 1 in such a half (U-MOVE.011).
+WATER_FACTOR = param("unit.move.water_factor")
 
 
 class Config:
@@ -173,23 +176,23 @@ class Config:
         self.uphill = Fraction(texts["uphill"]) / 100
         self.downhill = Fraction(texts["downhill"]) / 100
         self.mud = Fraction(texts["mud"])
-        self.step_max = int(texts["step_max"])
+        self.step_max = round_down(Fraction(texts["step_max"]))
         self.fall_percent = Fraction(texts["fall_percent"]) / 100
-        self.free_levels = int(texts["free_levels"])
+        self.free_levels = round_down(Fraction(texts["free_levels"]))
         self.weight = Fraction(texts["weight"]) / 100
-        self.node_max = int(texts["node_max"])
-        self.join_count = int(texts["join_count"])
-        self.join_node_max = int(texts["join_node_max"])
+        self.node_max = round_down(Fraction(texts["node_max"]))
+        self.join_count = round_down(Fraction(texts["join_count"]))
+        self.join_node_max = round_down(Fraction(texts["join_node_max"]))
 
     def amount(self, factor):
-        """U-MOVE.012: a rate formed from parameters alone, F-TICK.004 part (a)."""
+        """U-MOVE.010: a rate formed from parameters alone, F-TICK.004 part (a)."""
         return round_to_fixed(self.speed * factor / TICK_RATE)
 
     def flat_amount(self):
         return self.amount(Fraction(1))
 
     def build_failures(self):
-        """U-MOVE.034"""
+        """U-MOVE.030"""
         t = self.texts
         whole_texts = [t["step_max"], t["free_levels"], t["node_max"], t["join_count"], t["join_node_max"]]
         if any("." in text for text in whole_texts):
@@ -222,7 +225,7 @@ def full_size(size):
 
 
 def largest_normal_size(height):
-    """n_G of U-MOVE.013: the largest full size whose unit height is at most G."""
+    """n_G of U-MOVE.007: the largest full size whose unit height is at most G."""
     best = 0
     for size in range(1, SIZE_MAX + 1):
         if full_size(size) and unit_height(size) <= height:
@@ -231,7 +234,7 @@ def largest_normal_size(height):
 
 
 def ducking_soldiers(size, height):
-    """k of U-MOVE.013"""
+    """The ducking count k of U-MOVE.007"""
     return max(0, size - largest_normal_size(height))
 
 
@@ -293,18 +296,24 @@ class World:
         return unit
 
     def has_place(self, cell):
-        """U-MOVE.002"""
+        """U-MOVE.002: the cell has an open ground place."""
         return cell in self.elevation and cell not in self.structures
 
     def place_of(self, cell):
+        """U-MOVE.002: the ground place of a cell of the map."""
         return (cell[0], cell[1], self.elevation[cell])
 
     def enemies(self, a, b):
+        """U-MOVE.008 with F-SETUP.009: teams stand for the cooperation levels."""
         return a.owner != b.owner and self.teams[a.owner] != self.teams[b.owner]
 
     def holders(self, place):
-        """U-MOVE.021"""
+        """U-MOVE.008"""
         return [u for u in self.sorted_units() if u.place() == place or u.next_place() == place]
+
+    def ducks(self, unit, cell):
+        """U-MOVE.007: the unit ducks in the opening of the cell."""
+        return cell in self.openings and ducking_soldiers(unit.size, self.openings[cell]) > 0
 
     def sorted_units(self):
         return [self.units[i] for i in sorted(self.units)]
@@ -325,7 +334,7 @@ class World:
         return abs(b[2] - a[2]) <= self.config.step_max
 
     def step_possible(self, unit, a, b):
-        """U-MOVE.004 to U-MOVE.007"""
+        """U-MOVE.006, with the passing rule of U-MOVE.007"""
         if (b[0], b[1]) not in self.neighbours((a[0], a[1])) or not self.has_place((b[0], b[1])):
             return False
         if b[2] != self.elevation[(b[0], b[1])]:
@@ -346,7 +355,7 @@ class World:
         return SQRT2 if a[0] != b[0] and a[1] != b[1] else ONE
 
     def half_amount(self, unit, a, b, second):
-        """U-MOVE.008 to U-MOVE.013: the amount per tick of one half of the step from a to b."""
+        """U-MOVE.009 to U-MOVE.013: the amount per tick of one half of the step from a to b."""
         cell = (b[0], b[1]) if second else (a[0], a[1])
         factor = Fraction(1)
         if cell in self.water:
@@ -364,22 +373,22 @@ class World:
         return amount
 
     def step_time(self, unit, a, b):
-        """U-MOVE.026"""
+        """U-MOVE.025"""
         half = round_nearest(Fraction(self.length(a, b), 2))
         return divide(half, self.half_amount(unit, a, b, False)) + divide(half, self.half_amount(unit, a, b, True))
 
     # Route search
     def octile(self, cell, goal):
-        """U-MOVE.027"""
+        """U-MOVE.026"""
         a, b = abs(cell[0] - goal[0]), abs(cell[1] - goal[1])
         return (max(a, b) - min(a, b)) * ONE + min(a, b) * SQRT2
 
     def estimate(self, cell, goal):
-        """U-MOVE.027"""
+        """U-MOVE.026"""
         return round_nearest(Fraction(self.octile(cell, goal)) * self.config.weight * ONE / self.config.flat_amount())
 
     def search(self, unit, start, goal, node_max, target=None, use_estimate=True):
-        """U-MOVE.025, U-MOVE.028, U-MOVE.029: (route, reached, cut)."""
+        """U-MOVE.027, U-MOVE.028: (route, reached, cut)."""
         if target is None:
             def target(place):
                 return (place[0], place[1]) == goal
@@ -433,7 +442,7 @@ class World:
 
     # Rules of the steps of a tick
     def end_of_route(self, unit, by_step):
-        """U-MOVE.022"""
+        """U-MOVE.015"""
         if any(v is not unit and not v.in_step() and v.place() == unit.place() for v in self.sorted_units()):
             unit.order = "room"
         elif by_step and unit.order == "move" and unit.cut:
@@ -442,15 +451,16 @@ class World:
             unit.order = "none"
 
     def command_move(self, player, identifiers, goal):
-        """U-MOVE.030 to U-MOVE.032"""
+        """U-MOVE.016 to U-MOVE.018"""
         if goal not in self.elevation:
             return
         units = [self.units[i] for i in sorted(set(identifiers)) if i in self.units and self.units[i].owner == player]
-        lead = lead_route = None
-        lead_reached = False
         for unit in units:
             unit.order = "move"
             unit.goal = goal
+        lead = lead_route = None
+        lead_reached = False
+        for unit in units:
             start = unit.next_place()
             route = None
             if lead is None:
@@ -470,7 +480,7 @@ class World:
                 self.end_of_route(unit, False)
 
     def behaviour(self):
-        """U-MOVE.023, then U-MOVE.024"""
+        """U-MOVE.019, then U-MOVE.020"""
         for unit in self.sorted_units():
             if unit.order == "move" and not unit.in_step() and not unit.route:
                 unit.route, _, unit.cut = self.search(unit, unit.place(), unit.goal, self.config.node_max)
@@ -490,14 +500,14 @@ class World:
                         self.end_of_route(unit, False)
 
     def fall_damage(self, unit, levels):
-        """U-MOVE.016, with U-UNIT.013 for a unit without damage factor"""
+        """U-MOVE.014, with U-UNIT.013 for damage without a damage type and no damage factor"""
         if levels > self.config.free_levels:
             damage = round_to_fixed(levels * self.config.fall_percent * Fraction(unit.max_hp, ONE))
             unit.hp = max(0, unit.hp - damage)
 
     def movement(self):
         for unit in self.sorted_units():
-            """U-MOVE.014"""
+            """U-MOVE.021"""
             ground = self.elevation[(unit.x, unit.y)]
             if ground < unit.level:
                 fall = unit.level - ground
@@ -505,25 +515,20 @@ class World:
                     unit.nlevel = ground
                 unit.level = ground
                 self.fall_damage(unit, fall)
-        for unit in self.sorted_units():
-            """U-MOVE.015"""
-            ground = self.elevation[(unit.x, unit.y)]
-            if ground > unit.level:
+            elif ground > unit.level:
                 if not unit.in_step():
                     unit.nlevel = ground
                 unit.level = ground
         for unit in self.sorted_units():
-            """U-MOVE.017"""
+            """U-MOVE.022"""
             if unit.in_step():
-                cell = (unit.nx, unit.ny)
-                if self.has_place(cell):
-                    unit.nlevel = self.elevation[cell]
-                if not self.has_place(cell) or not self.step_possible(unit, unit.place(), unit.next_place()):
+                unit.nlevel = self.elevation[(unit.nx, unit.ny)]
+                if not self.step_possible(unit, unit.place(), unit.next_place()):
                     unit.nx, unit.ny, unit.nlevel = unit.place()
                     unit.progress = 0
                     unit.route = []
         for unit in self.sorted_units():
-            """U-MOVE.018"""
+            """U-MOVE.023"""
             if unit.in_step():
                 a, b = unit.place(), unit.next_place()
                 length = self.length(a, b)
@@ -535,7 +540,7 @@ class World:
                     if not unit.route:
                         self.end_of_route(unit, True)
         for unit in self.sorted_units():
-            """U-MOVE.020 and U-MOVE.035"""
+            """U-MOVE.024"""
             if unit.in_step():
                 continue
             if unit.route:
@@ -543,8 +548,8 @@ class World:
                 possible = self.step_possible(unit, unit.place(), target)
                 holders = [v for v in self.holders(target) if v is not unit]
                 enemy = any(self.enemies(unit, v) for v in holders)
-                crowded_opening = (target[0], target[1]) in self.openings and holders
-                if possible and not enemy and not crowded_opening:
+                ducking_holder = any(self.ducks(v, (target[0], target[1])) for v in holders)
+                if possible and not enemy and not ducking_holder:
                     unit.nx, unit.ny, unit.nlevel = target
                     unit.route = unit.route[1:]
                     continue
@@ -785,10 +790,10 @@ for teams, label in (((0, 1), "enemy"), ((0, 0), "teammate")):
     w.commands[2] = [(0, [1], (4, 1))]
     w.run_to(2)
     route = [a.next_place()] + a.route
-    show(13, f"route_places_of_a_{label}", len(route))
+    show(13, f"planned_places_of_a_{label}", len(route))
     for index, place in enumerate(route, start=1):
-        show(13, f"route_cell_x_{index}_of_a_{label}", place[0])
-        show(13, f"route_cell_y_{index}_of_a_{label}", place[1])
+        show(13, f"planned_cell_x_{index}_of_a_{label}", place[0])
+        show(13, f"planned_cell_y_{index}_of_a_{label}", place[1])
     w.run_to(80)
     show(13, f"cell_x_of_a_after_tick_80_{label}", a.x)
 
@@ -868,14 +873,19 @@ w3.terrain_changes[2] = [give_way_one]
 w3.run_to(3)
 show(16, "hit_points_raw_of_e_with_no_free_level", e.hp)
 
-# Case 17: the fall damage of 10, 20 and 21 levels
-w = World(4, 1)
+# Case 17: the fall damage of 1, 2, 10, 20 and 21 levels
+w = World(6, 1)
 a = w.create(0, 0)
 b = w.create(1, 0)
 c = w.create(2, 0)
 d = w.create(3, 0, size=4)
-w.falls[2] = [(a, 10), (b, 20), (c, 21), (d, 10)]
+e = w.create(4, 0)
+f = w.create(5, 0)
+w.falls[2] = [(a, 10), (b, 20), (c, 21), (d, 10), (e, 1), (f, 2)]
 w.run_to(2)
+show(17, "hit_points_raw_of_e", e.hp)
+show(17, "hit_points_raw_of_f", f.hp)
+show(17, "lost_fraction_of_f", Fraction(f.max_hp - f.hp, f.max_hp))
 show(17, "hit_points_raw_of_a", a.hp)
 show(17, "hit_points_raw_of_b", b.hp)
 show(17, "hit_points_raw_of_c", c.hp)
@@ -904,7 +914,7 @@ for limit in ("3", "5", "6", "7"):
     w.commands[2] = [(0, [1], (5, 0))]
     w.run_to(2)
     show(19, f"route_cut_of_a_with_limit_{limit}", 1 if a.cut else 0)
-    show(19, f"route_places_of_a_with_limit_{limit}", len(a.route) + (1 if a.in_step() else 0))
+    show(19, f"planned_places_of_a_with_limit_{limit}", len(a.route) + (1 if a.in_step() else 0))
     arrived = None
     while w.tick_number < 200:
         w.run_tick()
@@ -922,10 +932,10 @@ w.commands[2] = [(0, [3, 2, 1], (7, 2))]
 w.run_to(2)
 for name, unit in (("a", a), ("b", b), ("c", c)):
     route = [unit.next_place()] + unit.route
-    show(20, f"route_places_of_{name}", len(route))
+    show(20, f"planned_places_of_{name}", len(route))
     for index, place in enumerate(route, start=1):
-        show(20, f"route_cell_x_{index}_of_{name}", place[0])
-        show(20, f"route_cell_y_{index}_of_{name}", place[1])
+        show(20, f"planned_cell_x_{index}_of_{name}", place[0])
+        show(20, f"planned_cell_y_{index}_of_{name}", place[1])
 
 # Case 21: the command move
 w = World(4, 2)
@@ -950,7 +960,7 @@ w.run_to(6)
 
 
 def centre(unit):
-    """U-MOVE.033"""
+    """U-MOVE.029"""
     if not unit.in_step():
         q = 0
     else:
@@ -984,6 +994,14 @@ for label, changes in (
     ("node_max_0", {"node_max": "0"}),
     ("node_max_1", {"node_max": "1"}),
     ("join_count_0", {"join_count": "0"}),
+    ("join_count_1", {"join_count": "1"}),
+    ("join_node_max_0", {"join_node_max": "0"}),
+    ("step_max_0", {"step_max": "0"}),
+    ("free_levels_0", {"free_levels": "0"}),
+    ("weight_below_0", {"weight": "-1"}),
+    ("weight_0", {"weight": "0"}),
+    ("downhill_0", {"downhill": "0"}),
+    ("node_max_with_point", {"node_max": "20000.5"}),
 ):
     show(23, f"build_failures_{label}", Config(**changes).build_failures())
 
@@ -993,7 +1011,7 @@ a = w.create(0, 1, owner=0)
 b = w.create(2, 0, owner=1)
 w.commands[2] = [(0, [1], (4, 1)), (1, [2], (2, 1))]
 w.run_to(2)
-show(24, "route_places_of_a_after_tick_2", len(a.route) + 1)
+show(24, "planned_places_of_a_after_tick_2", len(a.route) + 1)
 w.run_to(12)
 show(24, "cell_x_of_a_after_tick_12", a.x)
 show(24, "cell_x_of_b_after_tick_12", b.x)
@@ -1001,10 +1019,10 @@ show(24, "cell_y_of_b_after_tick_12", b.y)
 show(24, "route_places_of_a_after_tick_12", len(a.route))
 w.run_to(13)
 route = [a.next_place()] + a.route
-show(24, "route_places_of_a_after_tick_13", len(route))
+show(24, "planned_places_of_a_after_tick_13", len(route))
 for index, place in enumerate(route, start=1):
-    show(24, f"route_cell_x_{index}_of_a_after_tick_13", place[0])
-    show(24, f"route_cell_y_{index}_of_a_after_tick_13", place[1])
+    show(24, f"planned_cell_x_{index}_of_a_after_tick_13", place[0])
+    show(24, f"planned_cell_y_{index}_of_a_after_tick_13", place[1])
 arrived = None
 while arrived is None:
     w.run_tick()
@@ -1047,3 +1065,37 @@ show(27, "step_time_raw_to_2_1", w.step_time(a, a.place(), (2, 1, 1)))
 show(27, "step_time_raw_to_0_1", w.step_time(a, a.place(), (0, 1, 0)))
 w2 = World(8, 8, Config(weight="100"))
 show(27, "estimate_raw_of_1_1_to_4_3_with_weight_100", w2.estimate((1, 1), (4, 3)))
+
+
+def opening_run(size_a, size_b, height):
+    """Two units of player 0 walk from the west through an opening at the cell 2_1."""
+    w = World(6, 3)
+    w.structures.update({(2, 0), (2, 2)})
+    w.openings[(2, 1)] = height
+    a = w.create(1, 1, size=size_a)
+    b = w.create(0, 1, size=size_b)
+    w.commands[2] = [(0, [1, 2], (5, 1))]
+    history = {}
+    for t in range(2, 200):
+        w.run_to(t)
+        history[t] = (a.place(), a.next_place(), b.place(), b.next_place())
+    a_enters = min(t for t, s in history.items() if s[1][0] == 2)
+    a_leaves = min(t for t, s in history.items() if s[0][0] == 3)
+    b_enters = min(t for t, s in history.items() if s[3][0] == 2)
+    return a_enters, a_leaves, b_enters
+
+
+# Case 28: units at normal speed pass each other in an opening
+enters, leaves, b_enters = opening_run(1, 1, 1)
+show(28, "tick_in_which_a_starts_its_step_into_2_1", enters)
+show(28, "tick_in_which_a_reaches_3_1", leaves)
+show(28, "tick_in_which_b_starts_its_step_into_2_1", b_enters)
+
+# Case 29: a unit that ducks with two soldiers over holds the opening
+enters, leaves, b_enters = opening_run(5, 1, 2)
+show(29, "tick_in_which_a_starts_its_step_into_2_1", enters)
+show(29, "tick_in_which_a_reaches_3_1", leaves)
+show(29, "tick_in_which_b_starts_its_step_into_2_1", b_enters)
+show(29, "seconds_in_which_a_holds_2_1", Fraction(leaves - enters, 1) / TICK_RATE)
+enters, leaves, b_enters = opening_run(2, 1, 1)
+show(29, "seconds_in_which_a_holds_2_1_with_one_soldier_over", Fraction(leaves - enters, 1) / TICK_RATE)
