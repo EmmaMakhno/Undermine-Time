@@ -33,6 +33,9 @@ var _cube_ticks := {}
 var _searches_per_tick := 3
 var _nz := 0
 var _step_max := 1
+var _pile_radius_max := 12
+var _pile_gap := 1
+var _pile_underground := 1
 
 
 func _init(world: World) -> void:
@@ -53,6 +56,9 @@ func _init(world: World) -> void:
 		World.CRYSTAL: int(Cfg.p("proto", "crystal_cube_time_ticks")),
 	}
 	_searches_per_tick = int(Cfg.p("proto", "searches_per_tick"))
+	_pile_radius_max = int(Cfg.p("pile", "search_radius_max"))
+	_pile_gap = int(Cfg.p("pile", "gap_cells"))
+	_pile_underground = int(Cfg.p("pile", "underground_levels"))
 	timber = int(Cfg.p("proto", "timber_start"))
 	camp = Cfg.p("map", "camp")
 	var count := int(Cfg.p("proto", "worker_count"))
@@ -185,41 +191,56 @@ func clear_orders() -> void:
 			wk.path = []
 
 
-## The default pile site (§6.3): the nearest cell to the start of the order where the pile
-## cannot cover a building of the player. The player has no building in the prototype, so the
-## site is the nearest free surface cell 3 to 12 cells from the order's cells, outside the
-## enemy's structures and their support zones.
+## The default pile site (§6.3; question 6 of the task file, option 1): "the nearest place
+## where the pile, at its full size for the job, can never cover one of the player's own
+## buildings". The player has no building in the prototype. The prototype takes:
+## - nearest to the first cell of the order; for an order whose first cube lies more than
+##   pile.underground_levels levels below the surface of its column (an order reached through
+##   an earlier tunnel), the site of the previous order, which stands for the mouth the soil
+##   leaves through;
+## - the full-size pile: the pile of the order's soil cubes by the pile rule (World.pile_shape),
+##   with its reach in cells and its height;
+## - a site whose full-size pile stays below level terrain.level.max and keeps pile.gap_cells
+##   free cells between itself and every structure (the enemy's too) and every cell of the order;
+## - searched in square rings up to pile.search_radius_max cells out; with none found, the camp.
 func default_pile_site(cubes: Array) -> Vector2i:
 	if cubes.is_empty():
 		return last_pile if last_pile.x >= 0 else camp
 	var start: Vector3i = cubes[0]
 	var cols := {}
+	var soil := 0
 	for c in cubes:
 		cols[Vector2i(c.x, c.y)] = true
-	if start.z < w.top(start.x, start.y) - 1 and last_pile.x >= 0:
+		if w.m(c.x, c.y, c.z) == World.SOIL:
+			soil += 1
+	if start.z < w.top(start.x, start.y) - _pile_underground and last_pile.x >= 0:
 		return last_pile
-	for r in range(3, 13):
+	var shape := w.pile_shape(Vector2i(start.x, start.y), soil)
+	var reach := 0
+	var high := 0
+	for c in shape:
+		reach = maxi(reach, maxi(absi(c.x - start.x), absi(c.y - start.y)))
+		high = maxi(high, shape[c])
+	for r in range(1, _pile_radius_max + 1):
 		for dy in range(-r, r + 1):
 			for dx in range(-r, r + 1):
 				if maxi(absi(dx), absi(dy)) != r:
 					continue
 				var c := Vector2i(start.x + dx, start.y + dy)
-				if _pile_ok(c, cols):
+				if _pile_ok(c, cols, reach + _pile_gap, high):
 					return c
 	return camp
 
 
-func _pile_ok(c: Vector2i, cols: Dictionary) -> bool:
-	if not w.inside(c.x, c.y) or w.top(c.x, c.y) >= w.lmax - 3:
+func _pile_ok(c: Vector2i, cols: Dictionary, clear: int, high: int) -> bool:
+	if not w.inside(c.x, c.y) or w.top(c.x, c.y) + high > w.lmax:
 		return false
-	for dy in range(-3, 4):
-		for dx in range(-3, 4):
+	for dy in range(-clear, clear + 1):
+		for dx in range(-clear, clear + 1):
 			var a := Vector2i(c.x + dx, c.y + dy)
 			if not w.inside(a.x, a.y):
 				continue
-			if w.occ[w.col(a.x, a.y)] != 0:
-				return false
-			if maxi(absi(dx), absi(dy)) <= 2 and cols.has(a):
+			if w.occ[w.col(a.x, a.y)] != 0 or cols.has(a):
 				return false
 	return true
 
@@ -234,7 +255,20 @@ func _target_order(x: int, y: int, z: int) -> int:
 	var o: Dictionary = orders_by_id.get(id, {})
 	if o.is_empty() or not w.diggable(x, y, z, o.mining):
 		return 0
+	if _order_cube_above(x, y, z, id, o.mining):
+		return 0
 	return id
+
+
+## Top-down digging (question 5 of the task file): a worker takes a cube of an order only when
+## no cube of the same order that is still to be removed lies above it in the same column. So a
+## cube pays shoring timber (§6.2) only for ground that the order does not remove, which is the
+## timber the ghost shows (§18.9).
+func _order_cube_above(x: int, y: int, z: int, id: int, mining: bool) -> bool:
+	for zz in range(z + 1, w.lmax + 1):
+		if member[w.idx(x, y, zz)] == id and w.diggable(x, y, zz, mining):
+			return true
+	return false
 
 
 ## Cubes a worker standing at `p` can dig: the floor and the ceiling of its cube, and the cubes
@@ -387,8 +421,9 @@ func _dig(wk: Dictionary) -> void:
 		return
 	var material := w.m(t.x, t.y, t.z)
 	timber -= w.remove_cube(t.x, t.y, t.z)
+	# The cube stays a cell of the order: soil that slides into it by the pile rule (§6.3) is
+	# dug again, as §18.9 says that workers dig every soil cell in the volume.
 	reserved[w.idx(t.x, t.y, t.z)] = 0
-	member[w.idx(t.x, t.y, t.z)] = 0
 	wk.carry = material
 	wk.dig_left = 0
 	wk.state = SEEK_DROP
@@ -417,6 +452,7 @@ func _retire_orders() -> void:
 ## Moves every worker whose cube is no longer a place to stand: down into an open space under
 ## it, or up out of ground that a collapse filled.
 func relocate_all() -> void:
+	_forget_dropped()
 	for wk in workers:
 		var p: Vector3i = wk.pos
 		if walkable(p.x, p.y, p.z):
@@ -439,6 +475,27 @@ func relocate_all() -> void:
 			wk.state = IDLE
 		elif wk.state == WALK_DROP:
 			wk.state = SEEK_DROP
+
+
+## A collapse (§6.5) drops the ground of whole columns, so the cells of an order in those
+## columns no longer hold the cubes the player drew. The prototype takes them out of the orders,
+## and a worker on its way to such a cube looks for another one.
+func _forget_dropped() -> void:
+	if w.dropped_columns.is_empty():
+		return
+	var cols := {}
+	for c in w.dropped_columns:
+		cols[c] = true
+		for z in range(w.lmin, w.lmax + 1):
+			var i := w.idx(c.x, c.y, z)
+			member[i] = 0
+			reserved[i] = 0
+	w.dropped_columns.clear()
+	for wk in workers:
+		if (wk.state == WALK_DIG or wk.state == DIG) and cols.has(Vector2i(wk.target.x, wk.target.y)):
+			wk.state = IDLE
+			wk.path = []
+			wk.step_left = 0
 
 
 func busy_count() -> int:

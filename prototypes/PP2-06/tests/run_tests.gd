@@ -32,6 +32,8 @@ func _initialize() -> void:
 		"test_pile_rule_diagonal_limit",
 		"test_tunnel_slopes_evenly",
 		"test_scenario_plan_collapses_west_tower_only",
+		"test_ghost_timber_equals_paid_timber",
+		"test_default_pile_site_keeps_full_pile_clear",
 	]:
 		call(t)
 	print("tests: %d passed, %d failed" % [passed, failed])
@@ -316,4 +318,78 @@ func test_scenario_plan_collapses_west_tower_only() -> void:
 	for e in main.world.events:
 		names.append(e.name)
 	check(names == ["west tower"], "§6.5 only the west tower collapses: %s" % [names])
+	main.free()
+
+
+## Runs the workers as the game does (Main.sim_tick without drawing) until no order is left or
+## `limit` ticks have passed. Returns the number of ticks.
+func run_crew(w: World, crew: Crew, limit: int) -> int:
+	var interval := Cfg.ri("sim.slow_update.interval")
+	var slides := Cfg.ri("soil.slide.tick_count_max")
+	while not crew.orders.is_empty() and crew.tick < limit:
+		var before := w.events.size()
+		crew.step()
+		if crew.tick % interval == 0 and w.settle(slides) > 0:
+			crew.relocate_all()
+		if w.events.size() > before:
+			crew.relocate_all()
+	return crew.tick
+
+
+# §18.9 with §6.2 (X-DIG), question 5 of the task file: the ghost's shoring timber is the timber
+# the workers pay. The volumes are the probe of review round 1 (difference 1): on the prototype
+# map with every cube known, x 28 to 34, y 7 to 13, cut at +2, depth 2 and depth 3: the paid
+# timber equals the ghost's. The same rectangle cut at 0 with depth 2 lies under the hill: there
+# the hill's soil slides into the dug cells by the pile rule (§6.3) before the cubes under it are
+# dug, so less is paid than the ghost shows; the check is that the ghost's timber is the most.
+func test_ghost_timber_equals_paid_timber() -> void:
+	for probe in [[2, 2], [2, 3], [0, 2]]:
+		var level: int = probe[0]
+		var d: int = probe[1]
+		var w := Scenario.build()
+		w.known.fill(1)
+		var crew := Crew.new(w)
+		var t := DrawTools.new(w, crew)
+		t.start(DrawTools.VOLUME)
+		t.vol_a = Vector2i(28, 7)
+		t.vol_b = Vector2i(34, 13)
+		t.vol_level = level
+		t.vol_phase = 2
+		t.depth = d
+		var g := t.compute_ghost()
+		crew.add_order("excavation volume", g.order, Vector2i(-1, -1), false, false)
+		var ticks := run_crew(w, crew, Cfg.ri("sim.tick.rate") * 600)
+		print("probe cut %+d depth %d: ghost %d cubes, timber %d; paid timber %d, cubes removed %d, ticks %d" % [
+			level, d, g.ok, g.timber, w.timber_used, w.cubes_removed, ticks])
+		check(crew.orders.is_empty(), "§6.2 the probe volume cut %+d depth %d is dug out" % [level, d])
+		if level == 2:
+			check(w.timber_used == g.timber, "§18.9 cut %+d depth %d: ghost timber %d, paid %d" % [level, d, g.timber, w.timber_used])
+		else:
+			check(w.timber_used <= g.timber, "§18.9 cut %+d depth %d: paid %d is at most the ghost's %d" % [level, d, w.timber_used, g.timber])
+
+
+# §6.3 (X-SPOIL), question 6 of the task file, option 1: the default pile site of the hint's
+# tunnel is one where the pile at its full size keeps pile.gap_cells free cells to every
+# structure and to every cell of the order.
+func test_default_pile_site_keeps_full_pile_clear() -> void:
+	var main = load("res://scripts/main.gd").new()
+	main.world = Scenario.build()
+	main.crew = Crew.new(main.world)
+	var w: World = main.world
+	var cubes: Array = main.plan_orders()[0][1]
+	var site: Vector2i = main.crew.default_pile_site(cubes)
+	var shape := w.pile_shape(site, cubes.size())
+	var gap := int(Cfg.p("pile", "gap_cells"))
+	var cols := {}
+	for c in cubes:
+		cols[Vector2i(c.x, c.y)] = true
+	var clear := true
+	for p in shape:
+		for dy in range(-gap, gap + 1):
+			for dx in range(-gap, gap + 1):
+				var a: Vector2i = p + Vector2i(dx, dy)
+				if w.inside(a.x, a.y) and (w.occ[w.col(a.x, a.y)] != 0 or cols.has(a)):
+					clear = false
+	check(site != main.crew.camp and shape.size() > 0, "§6.3 a site near the order is found: %s" % [site])
+	check(clear, "§6.3 the full pile at %s keeps %d free cells to structures and the order" % [site, gap])
 	main.free()
