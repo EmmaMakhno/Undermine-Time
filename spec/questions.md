@@ -1599,6 +1599,64 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Recommendation: Option 1. It treats soil on rubble as §6.3 treats a building on rubble, it agrees with "Nothing disappears" of §6.5, and no rule needs an exception. W-TERRAIN.010, W-TERRAIN.013 and W-TERRAIN.014 are written for it. Option 2 adds to W-TERRAIN.013 and W-TERRAIN.014 the removal of the record of the cube below; option 3 makes the pile rule and the pile sites of other rule files avoid rubble. With option 1 the glossary entry "rubble" ("A cube at the surface") is corrected to say that a covered rubble cube stays one.
 - Decision:
 
+## W2-water.md
+
+`Q-W2-001` to `Q-W2-004` were recorded by task `PP3-03a`. The file `W2-water.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+
+### Q-W2-001: Which cell-to-cell rule moves water?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-03a
+- Rules: W-WATER.008
+- Parameters: `sim.slow_update.interval`
+- GDD says: §7.1: "The simulation is discrete: water moves between neighbouring cells toward lower hydraulic head, collects in depressions, and fills connected underground spaces. The exact cell-to-cell flow rule is open (§21) and is chosen by measured speed in Phase 4 (§20)." The measurement `docs/measurements/PP2-01.md` compared three rules that move whole cubes, on 5 updates per second (`Q-F1-002`). Rule A (a cube falls into a dry cube below it or moves to the side over an edge) left water standing in steps and failed all four scenario tests. Rule B (the moves of A, and a search through the connected water for a lower dry cube) passed the four tests and took 2.56 ms per tick on a map of 256 × 256 cells, above the limit of 1.0 ms. Rule C, "connected body", passed the four tests and took 0.083 ms per tick, and 0.51 ms on a map of 512 × 512 cells: each update it finds every body of connected water, takes cubes from the tops of its columns that are open to the air, highest first, and moves each to the lowest dry cube that touches the body, while that cube lies lower. In B and C the edge of the water advances one cell per update, 5 cells per second. While writing the rules for C, task `PP3-03a` found three cases in which C as measured leaves water where a player expects it to flow, and which the four scenarios did not contain: (i) C takes water only from a column open to the air, so a tunnel flooded under a roof of ground never drains, even when a lower outlet is dug at its end; (ii) a cube moves only to a dry cube at a lower level, so a layer of water one level deep stands at the brink of a deeper pit or a cliff without running over; (iii) of the cubes at one level, C takes them in the order in which its search finds them, so a flat channel one level deep loses the cube next to its outlet, is then cut off from the outlet, and keeps the rest of its water.
+- Options:
+  1. Rule C with three changes. Every cube of a body can give water, the highest first, so water drains from under a roof as well. A dry cube with a dry open cube directly below it counts as one level lower, so water runs over an edge. Of the cubes at one level, the cube farthest from the lowest receiving cube gives first, so the body stays joined to its outlet. Effect: water falls 5 levels per second and spreads 5 cells per second, and a body at rest has surfaces that differ by at most 1 level; a flooded tunnel or a flat channel with a lower outlet drains completely, from its far end toward the outlet, by one cube per update for each free cube at the outlet; water runs over the edge of a pit or a cliff. The changes were not measured: they add one count of distances inside each body and one reading of the cube below each receiving cube, work of the same size as the search of C, so the time per tick is expected to stay below the limit (unverified until the measurement of Phase 4).
+  2. Rule C as measured. Effect: as option 1, except that a tunnel flooded under a roof stays full apart from the column below an opening; a layer one level deep does not run over an edge into a pit; a flat channel one level deep keeps its water except in the cell beside its outlet. Draining a tunnel or a channel then needs a pump, or a bed that falls one level per cell toward the outlet.
+  3. Rule B. Effect: water runs over edges and drains tunnels; the time per tick on a map of 256 × 256 cells is 2.56 ms, more than twice the limit, so the largest map would have to shrink.
+- Recommendation: Option 1. It keeps the measured rule C, the only one within both limits, and adds what makes flooded tunnels and drained channels behave as §7.5, §7.6 and §7.7 describe ("Draining a channel can create a muddy movement obstacle"). W-WATER.008 is written for it. The measurement of Phase 4 (§20) checks its speed on the largest map.
+- Decision:
+
+### Q-W2-002: Does water leave the map at its edge?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-03a
+- Rules: W-WATER.004
+- GDD says: §3.2: the map is a rectangle of cells whose width and height match setup chooses. §7.1: "Water must have finite volume." "Water never rises above the water level of its source by flowing: a spring, stream, pond or reservoir fills the cells connected to it only up to its own level." "Springs and streams add water at a fixed inflow per second that the map sets." The GDD does not say what lies beyond the edge of the map for water, and it names no place where water leaves the map. A line of task `PP3-01d` in `STATUS.md` asks this file to state it.
+- Options:
+  1. The edge of the map is closed: water does not pass it, as if ground stood beyond it at every level. Effect: every spring and stream fills the cells connected to it up to its own level and then stops; a stream that enters at one edge fills the low land connected to it up to its own level and does not flow out at another edge; the water of a map grows until every source stands at its own level, and the map generator places the sources with this in view.
+  2. The edge of the map is open: a cube of water that moves across the edge leaves the map. Effect: water that reaches the edge at any level drains away; a valley open to the edge holds no lake; a stream flows across the map for as long as its source adds water; the generator surrounds every lake with ground to keep it.
+  3. The map generator marks outlets, cells at the edge through which water leaves the map, and the rest of the edge is closed. Effect: a stream flows from its source to its outlet and keeps flowing; diverting it toward its outlet or away from it is a matter of earthworks; the generator has one more feature to place and to balance between the shares of the players (§3.2).
+- Recommendation: Option 1. It follows the sentence that a source fills the cells connected to it only up to its own level, and it needs no rule for water that leaves the map. W-WATER.004 is written for it. Option 3 could follow later as a change of this file and of `W7-map-generation.md`.
+- Decision:
+
+### Q-W2-003: Where does the water of a full cube go when soil fills the cube?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-03a
+- Rules: W-WATER.005
+- GDD says: §7.7: "Earthworks and water must share the same terrain model." "Soil deposited into a channel can block it." §7.1: "Water must have finite volume." "Water never rises above the water level of its source by flowing [...] Only a pump lifts water higher (§7.9)." §23, row "Water depth": "never above the level of its source unless a pump lifts it". A worker lays soil into an open cube (§6.2, §6.3), soil slides (§6.3), and cubes drop in a collapse (§6.5); each of them can fill a cube that is full of water. The GDD does not say where that water goes. The rules of `W1-terrain.md` change the material of a cube and not its water. Question 2 of `docs/tasks/PP2-01.md` handed this point to the specification.
+- Options:
+  1. In the same tick the water goes to the lowest dry open cube that touches the body of water of the filled cube and lies no higher than the filled cube; where there is no such cube, the water leaves the map. Effect: soil dumped into a pond or a channel that is full to its brim removes the water that it displaces, so filling a moat with soil removes its water cube by cube; soil dumped into water beside a dry hollow pushes the water into the hollow; water never stands higher than before.
+  2. In the same tick the water goes to the lowest dry open cube that touches its body, at any level, and leaves the map only where the body touches no dry open cube. Effect: the volume of water never shrinks; soil dumped into a lake raises the lake one cube above its level at a time, and a player can flood a base beside a lake by dumping soil into the lake, which contradicts "never above the level of its source unless a pump lifts it".
+  3. The water of a filled cube always leaves the map. Effect: soil removes all the water that it displaces, also where a dry hollow lies beside it.
+  4. The water moves up to the lowest dry open cube above it in the same cell; where there is none, the soil does not move (the proposal of `PP2-01`). Effect: as option 2 in an open channel; in a tunnel under a roof, soil cannot fill a flooded cube, which needs an exception in the rules of soil, digging and collapse of other files.
+- Recommendation: Option 1. It keeps the rule that water never rises above its source, it lets soil deposited into a channel block it, and it needs no change of another file. W-WATER.005 is written for it.
+- Decision:
+
+### Q-W2-004: What does a spring or a stream do while its water cannot move?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-03a
+- Rules: W-WATER.006, W-WATER.007, W-WATER.008
+- GDD says: §7.1: "Springs and streams add water at a fixed inflow per second that the map sets." "An inflow or a sluice flow that is a fraction of a cube per second is counted up until a whole cube has built up, and that cube then moves." "a spring, stream, pond or reservoir fills the cells connected to it only up to its own level." §7.7: "Soil deposited into a channel can block it." The water of a spring or a stream cannot move in two cases: soil fills the cube of the source, or the water connected to it stands at the level of the source. The GDD does not say what the source does then.
+- Options:
+  1. The source adds no water while its water cannot move, and it keeps at most one cube of counted inflow. A buried source adds water again once its cube is dug open. Effect: a player can cut an enemy's water by burying its spring and restore it by digging; a source whose water drains away refills it at its fixed inflow, at most one cube faster in the first update.
+  2. The source keeps counting its whole inflow while its water cannot move, and releases the counted water as soon as it can move. Effect: a spring of 10 cubes per second that is buried for one minute releases 600 cubes at once when it is dug open, one cube on each free cube of its body in each update; a spring pond that a pump empties refills at once with everything counted since it was full.
+  3. The cube of a source cannot be filled with soil, and the source keeps at most one cube while the water connected to it stands at its level. Effect: no player can block a source, only the channels that lead from it; the rules of soil, digging and collapse of other files need an exception for the cube of a source.
+- Recommendation: Option 1. It keeps the inflow fixed, as §7.1 says, gives earthworks the effect of §7.7 on sources as on channels, and needs no rule in another file. W-WATER.006, W-WATER.007 and W-WATER.008 are written for it.
+- Decision:
+
 ## V7-menus-setup-screen.md
 
 `Q-V7-001` to `Q-V7-007` were recorded by task `PP4-01a`. The file `V7-menus-setup-screen.md` is written for the recommended option of each, and for the recommended options of `Q-N1-002`, `Q-N1-004`, `Q-F3-016`, `Q-F3-023`, `Q-A6-001` and `Q-A6-002` (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
