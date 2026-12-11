@@ -12,7 +12,9 @@ use crate::num::Whole;
 use crate::tick::{Schedule, TickLoop};
 
 use super::registry::RegistryEntry;
-use super::value::{Owner, OwnerKind, Part, StateValue};
+use super::thing::new::NewThing;
+use super::thing::{ThingKind, ThingValues, names};
+use super::value::{Owner, OwnerKind, Part, StateData, StateValue};
 use super::values::{NextIdentifier, PlayerCount};
 
 /// The values of one state value: one state entry for each owner that has one (F-SNAP.001). The
@@ -114,6 +116,7 @@ impl<V: StateValue> Column for Values<V> {
 /// The empty values of the state value `V` for a match of `players` players: the starting value
 /// of `V` (F-SETUP.035, act (f)) once for the match or once for each player number from 0 to
 /// `players` minus 1, where `V` has one; no entry otherwise.
+/// Rule: F-SETUP.035
 pub(super) fn new_column<V: StateValue>(players: Whole) -> Box<dyn Column> {
     let mut values = Values::<V> {
         entries: BTreeMap::new(),
@@ -155,9 +158,11 @@ struct ReportedEvent {
 ///
 /// The world state holds the state values of the registry whose holder is the world
 /// ([`super::Holder::World`]); the tick loop holds the others. A rule reaches a state value only
-/// through the [`super::Access`] that it receives (F-STATE.015). Outside a rule, the embedding
-/// program and the tests read the values with [`World::get`], and match setup sets them with
-/// [`World::set_in_setup`] and creates things with [`World::create_in_setup`] (F-TICK.022).
+/// through the [`super::Access`] that it receives (F-STATE.015): the tick loop receives the world
+/// state as a [`WorldInTick`], through which no function outside the state module reaches a state
+/// value. Outside a tick, the embedding program and the tests read the values with
+/// [`World::get`], and match setup sets them with [`World::set_in_setup`] and creates things with
+/// [`World::create_in_setup`] (F-TICK.022).
 pub struct World {
     reversible: BTreeMap<&'static str, Box<dyn Column>>,
     ledger: BTreeMap<&'static str, Box<dyn Column>>,
@@ -165,12 +170,49 @@ pub struct World {
     events: Vec<ReportedEvent>,
 }
 
+/// The world state of a match while the tick loop computes a tick of it: the type of the world
+/// that [`TickLoop::compute_tick`] receives, and that a rule finds in its [`crate::tick::Pass`].
+/// It has no function that a program outside the state module can call, and no function outside
+/// the state module can make one: [`World::compute_tick`] alone hands it to the tick loop. So a
+/// rule of the tick loop for this world reaches a state value only through the [`super::Access`]
+/// that [`super::step_rule`] and [`super::command_rule`] give it, with the checks of its
+/// declaration (F-STATE.006, F-STATE.015, F-TICK.021), and a tick with these rules is computed
+/// only with the event list of F-STATE.018. The tick loop itself accepts a world of any type; a
+/// program that gives it a [`World`] in place of a [`WorldInTick`] is outside these checks, and
+/// the defects table of `STATUS.md` hands that part to the tick module.
+pub struct WorldInTick {
+    world: World,
+}
+
+impl WorldInTick {
+    /// The world state, for the functions of [`super::Access`].
+    pub(super) fn world(&self) -> &World {
+        &self.world
+    }
+
+    /// The world state, for the functions of [`super::Access`] that change it.
+    pub(super) fn world_mut(&mut self) -> &mut World {
+        &mut self.world
+    }
+}
+
 impl World {
+    /// A world state with no state value and no registry. [`World::compute_tick`] leaves it in
+    /// place of the world state while the tick loop holds the world state.
+    const fn empty() -> World {
+        World {
+            reversible: BTreeMap::new(),
+            ledger: BTreeMap::new(),
+            registry: Vec::new(),
+            events: Vec::new(),
+        }
+    }
+
     /// The world state of a match of `players` players with the state registry `registry`: each
     /// state value that the world holds is placed in the part that its entry names, with its
     /// starting values (F-SETUP.035, act (f)); `setup.player_count` is set to `players`
     /// (F-SETUP.006), if the registry holds it. The program gives [`super::registry`].
-    /// Rule: F-STATE.001, F-STATE.002
+    /// Rule: F-STATE.001, F-STATE.002, F-SETUP.035, F-SETUP.006
     pub fn for_match(registry: &[RegistryEntry], players: Whole) -> World {
         let mut world = World {
             reversible: BTreeMap::new(),
@@ -240,24 +282,33 @@ impl World {
         self.values_mut::<V>()?.get_mut(owner)
     }
 
-    /// Sets the state entry of `V` whose owner is `owner` to `data`, adding it if the world state
-    /// lacks it. The owner of a thing must exist (F-STATE.013): a value is never set for a thing
-    /// that no rule created. Returns true if the entry was set.
-    pub(super) fn set<V: StateValue>(&mut self, owner: Owner, data: V::Data) -> bool {
+    /// Sets the state entry of `V` whose owner is `owner` to `data`. An entry of the match, of a
+    /// player or of a cell is added if the world state lacks it. A thing receives its state
+    /// entries when it is created (F-STATE.010), so the entry of a thing is set only if the thing
+    /// exists and holds an entry of `V` (F-STATE.013): no entry is added to a thing. The new value
+    /// replaces the earlier one as F-STATE.016 needs ([`StateData`]). Returns true if the entry
+    /// was set.
+    /// Rule: F-STATE.010, F-STATE.013, F-STATE.016
+    pub(super) fn set<V: StateValue>(&mut self, owner: Owner, mut data: V::Data) -> bool {
         if owner.kind() != V::OWNER {
             return false;
         }
-        if let Owner::Thing(identifier) = owner
-            && !self.exists(identifier)
-        {
+        let Some(values) = self.values_mut::<V>() else {
             return false;
-        }
-        match self.values_mut::<V>() {
-            Some(values) => {
+        };
+        match values.get_mut(owner) {
+            Some(held) => {
+                let count = held.hold();
+                data.follow(count, false);
+                *held = data;
+                true
+            }
+            None if owner.kind() == OwnerKind::Thing => false,
+            None => {
+                data.follow(0, false);
                 values.set(owner, data);
                 true
             }
-            None => false,
         }
     }
 
@@ -269,48 +320,94 @@ impl World {
         self.set::<V>(owner, data)
     }
 
-    /// Creates a thing as match setup does (F-STATE.010): see [`World::create`].
+    /// Creates a thing of the kind `K` as match setup does (F-STATE.010): see [`World::create`].
     /// Rule: F-STATE.010
-    pub fn create_in_setup<V: StateValue>(&mut self, data: V::Data) -> Option<Whole> {
-        self.create::<V>(data)
+    pub fn create_in_setup<K: ThingKind>(
+        &mut self,
+        data: <K::Values as ThingValues>::Data,
+    ) -> Option<Whole> {
+        self.create::<K>(data)
     }
 
-    /// Creates a thing whose one state entry is the entry of `V` with the value `data`: the thing
-    /// receives the value of `state.next_identifier` as its identifier, the entry is added to the
-    /// reversible state, and `state.next_identifier` rises by 1. If `state.next_identifier`
-    /// equals the largest whole number, no thing is created, no entry is added and no value
-    /// changes. Returns the identifier of the thing created. A rule adds the other values of the
-    /// thing in the same evaluation.
+    /// Creates a thing of the kind `K` whose state entries are those of the state values of `K`,
+    /// with the values `data`: the thing receives the value of `state.next_identifier` as its
+    /// identifier, its entries are added to the reversible state, and `state.next_identifier`
+    /// then rises by 1. Each state value of `K` is a value of the reversible state whose owner is
+    /// a thing, and the world state holds at least one of them, so that the thing has a state
+    /// entry; an entry is added for each value of `K` that the world state holds. If
+    /// `state.next_identifier` equals the largest whole number, or if `K` does not fit these
+    /// conditions, no thing is created, no entry is added and no value changes. Returns the
+    /// identifier of the thing created.
     /// Rule: F-STATE.010
-    pub(super) fn create<V: StateValue>(&mut self, data: V::Data) -> Option<Whole> {
-        if V::OWNER != OwnerKind::Thing || V::PART != Part::Reversible {
+    pub(super) fn create<K: ThingKind>(
+        &mut self,
+        data: <K::Values as ThingValues>::Data,
+    ) -> Option<Whole> {
+        let mut held = 0;
+        for value in K::Values::DECLARED {
+            if value.part != Part::Reversible {
+                return None;
+            }
+            match self.reversible.get(value.name) {
+                Some(column) if column.owner_kind() != OwnerKind::Thing => return None,
+                Some(_) => held += 1,
+                None => {}
+            }
+        }
+        if held == 0 {
             return None;
         }
         let identifier = *self.get::<NextIdentifier>(Owner::Match)?;
         if identifier == Whole::LARGEST {
             return None;
         }
-        let values = self.values_mut::<V>()?;
-        values.set(Owner::Thing(identifier), data);
+        K::Values::add(
+            data,
+            &mut NewThing {
+                world: self,
+                identifier,
+            },
+        );
         self.set::<NextIdentifier>(Owner::Match, identifier + Whole::ONE);
         Some(identifier)
     }
 
-    /// Removes the thing with the identifier `identifier`: every state entry whose owner is the
-    /// thing leaves the reversible state. `state.next_identifier` does not change, a value of
-    /// another owner that holds the identifier keeps it, and no value of the ledger changes,
-    /// because no value of the ledger has a thing as its owner (F-STATE.017). Returns true if the
-    /// thing existed.
-    /// Rule: F-STATE.012
-    pub(super) fn remove_thing(&mut self, identifier: Whole) -> bool {
+    /// Adds the state entry of `V` whose owner is `owner`, a thing that is created
+    /// (F-STATE.010).
+    pub(super) fn add_thing_entry<V: StateValue>(&mut self, owner: Owner, mut data: V::Data) {
+        if let Some(values) = self.values_mut::<V>() {
+            data.follow(0, false);
+            values.set(owner, data);
+        }
+    }
+
+    /// Removes the thing of the kind `K` with the identifier `identifier`: every state entry whose
+    /// owner is the thing leaves the reversible state. Every such entry is an entry of a state
+    /// value of `K`, which the declaration of the rule names for changing (F-STATE.015); a thing
+    /// that holds an entry of another state value is no thing of the kind `K`, and nothing is
+    /// removed. `state.next_identifier` does not change, a value of another owner that holds the
+    /// identifier keeps it, and no value of the ledger changes, because no value of the ledger has
+    /// a thing as its owner (F-STATE.017). Returns true if the thing existed and was removed.
+    /// Rule: F-STATE.012, F-STATE.015
+    pub(super) fn remove_thing<K: ThingKind>(&mut self, identifier: Whole) -> bool {
         let owner = Owner::Thing(identifier);
-        let mut removed = false;
-        for column in self.reversible.values_mut() {
-            if column.owner_kind() == OwnerKind::Thing {
-                removed |= column.remove_entry(owner);
+        let mut exists = false;
+        for column in self.reversible.values() {
+            if column.owner_kind() == OwnerKind::Thing && column.holds(owner) {
+                if !names(K::Values::DECLARED, column.name()) {
+                    return false;
+                }
+                exists = true;
             }
         }
-        removed
+        if exists {
+            for column in self.reversible.values_mut() {
+                if column.owner_kind() == OwnerKind::Thing {
+                    column.remove_entry(owner);
+                }
+            }
+        }
+        exists
     }
 
     /// True if the thing with the identifier `identifier` exists: the reversible state holds a
@@ -406,10 +503,24 @@ impl World {
     /// removed when `step_snapshot` has ended, so that no event is kept from one tick to the
     /// next, in a replayed tick as in every other tick. A value that is no state value lives only
     /// within the evaluation of a rule or within this list.
-    /// Rule: F-STATE.003, F-STATE.018
-    pub fn compute_tick<C>(&mut self, tick_loop: &mut TickLoop<C>, schedule: &Schedule<World, C>) {
-        self.events.clear();
-        tick_loop.compute_tick(schedule, self);
-        self.events.clear();
+    ///
+    /// This is the only way to compute a tick with the rules that [`super::step_rule`] and
+    /// [`super::command_rule`] make: the tick loop receives the world state as a [`WorldInTick`],
+    /// which only this function makes. While the tick loop holds it,
+    /// an empty world state stands in its place, which no function can reach, because this
+    /// function holds the world state for the whole tick.
+    /// Rule: F-STATE.003, F-STATE.015, F-STATE.018
+    pub fn compute_tick<C>(
+        &mut self,
+        tick_loop: &mut TickLoop<C>,
+        schedule: &Schedule<WorldInTick, C>,
+    ) {
+        let mut in_tick = WorldInTick {
+            world: core::mem::replace(self, World::empty()),
+        };
+        in_tick.world.events.clear();
+        tick_loop.compute_tick(schedule, &mut in_tick);
+        in_tick.world.events.clear();
+        *self = in_tick.world;
     }
 }

@@ -124,6 +124,45 @@ pub enum Holder {
     TickLoop,
 }
 
+/// The value of one state entry (F-SNAP.001): what [`StateValue::Data`] is.
+///
+/// A collection ([`super::List`], [`super::OrderedMap`]) gives each of its entries a mark that
+/// tells the entry apart from every other entry of the same state entry while a walk goes through
+/// it (F-STATE.016). The two functions keep these marks apart when a rule replaces the value of a
+/// state entry: the entries of the new value are added during the walk, and a walk that started
+/// on the replaced value reaches none of them. Data that is no collection keeps the provided
+/// functions, which do nothing; data that holds a collection as one of its parts calls the two
+/// functions of each such part.
+pub trait StateData: Clone + PartialEq + Debug + 'static {
+    /// The world state calls this function before it hands the value to a rule to change it
+    /// ([`super::Access::change`]) and before a new value replaces it ([`super::Access::set`]). A
+    /// collection notes that it is the value that is held, and returns the count of marks that it
+    /// has given its entries; data that is no collection returns 0.
+    /// Rule: F-STATE.016
+    fn hold(&mut self) -> u64 {
+        0
+    }
+
+    /// The world state calls this function for the value that the state entry holds after the
+    /// change, or for the new value that replaces the held value. `count` is what
+    /// [`StateData::hold`] returned. If `may_be_held` is true and this value is the held value,
+    /// the value was changed in place: it keeps its marks and is no longer held. Otherwise this
+    /// value replaces the held value: a collection gives its entries new marks from `count` on,
+    /// in their order.
+    /// Rule: F-STATE.016
+    fn follow(&mut self, _count: u64, _may_be_held: bool) {}
+}
+
+impl StateData for Whole {}
+
+impl StateData for crate::num::Fixed {}
+
+impl StateData for bool {}
+
+impl StateData for () {}
+
+impl StateData for crate::tick::RandomState {}
+
 /// A state value: a value that the simulation keeps from one tick to the next. Its name and its
 /// part are those of its row in the section "State" of its rule file; the build compares them
 /// (F-STATE.002). `Data` is the value of one state entry: a whole number, a fixed-point number, a
@@ -138,7 +177,7 @@ pub trait StateValue: 'static {
     /// Where the program holds it.
     const HOLDER: Holder = Holder::World;
     /// The value of one state entry.
-    type Data: Clone + PartialEq + Debug + 'static;
+    type Data: StateData;
 
     /// The starting value that match setup gives the state value once for the match or once for
     /// each player, if its row states one and names no rule that sets it (F-SETUP.035, act (f)).
