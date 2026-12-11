@@ -1601,13 +1601,13 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## V7-menus-setup-screen.md
 
-`Q-V7-001` to `Q-V7-007` were recorded by task `PP4-01a`. The file `V7-menus-setup-screen.md` is written for the recommended option of each, and for the recommended options of `Q-N1-002`, `Q-N1-004`, `Q-F3-016`, `Q-F3-023`, `Q-A6-001` and `Q-A6-002` (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
+`Q-V7-001` to `Q-V7-007` were recorded by task `PP4-01a`. Task `PP4-01d` recorded `Q-V7-008`, rewrote the options of `Q-V7-005` and the texts of `Q-V7-004` and `Q-V7-006`, and brought the lines "Rules:" up to date, after the review `docs/tasks/PP4-01b-review.md`. The file `V7-menus-setup-screen.md` is written for the recommended option of each, and for the recommended options of `Q-N1-002`, `Q-N1-004`, `Q-F3-016`, `Q-F3-023`, `Q-A6-001` and `Q-A6-002` (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
 
 ### Q-V7-001: Which entries do the main menu and the in-match menu hold, and what does the game show when it starts?
 
 - Status: open
 - Asked: 2026-12-10, task PP4-01a
-- Rules: V-MENU.003, V-MENU.004, V-MENU.033, V-MENU.038
+- Rules: V-MENU.001, V-MENU.003, V-MENU.004, V-MENU.005, V-MENU.006, V-MENU.007, V-MENU.032, V-MENU.033, V-MENU.037, V-MENU.038, V-MENU.039, V-MENU.059, V-MENU.061, V-MENU.063
 - GDD says: §19.6: "Single-player and local matches run the same server inside the game process, through `godot-bridge`, so there is one code path for every kind of match." §5.8 lists what match setup offers, and §18.5 states that every key is rebindable. The GDD names no menu, no screen before a match and no way to leave a match. `PLAN.md` Part 1.1 gives the system `V-MENU` the main menu, match setup, the lobby, the settings and the key rebinding.
 - Options:
   1. The game starts on the main menu with five entries, in this order: "Play against the computer", "Host a match", "Join a match", "Settings", "Quit". During a match, Escape opens an in-match menu with three entries: "Back to the match", "Settings" and "Leave the match"; leaving asks once more ("Leave" or "Stay"). Effect: every kind of match is one choice away from the start of the game; a key pressed by mistake does not end a match.
@@ -1647,11 +1647,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-10, task PP4-01a
-- Rules: V-MENU.046, V-MENU.047, V-MENU.049
-- GDD says: §18.5: "Every key is rebindable. The number keys are taken by level views, so F1 to F8 select control groups 1 to 8, and Ctrl with F1 to F8 assigns the selected units to them (provisional)." The GDD does not say what happens when two actions would have the same key.
+- Rules: V-MENU.046, V-MENU.047, V-MENU.049, V-MENU.070
+- GDD says: §18.5: "Every key is rebindable. The number keys are taken by level views, so F1 to F8 select control groups 1 to 8, and Ctrl with F1 to F8 assigns the selected units to them (provisional)." §18.9: "Escape cancels" a drawing tool, while the in-match menu opens with Escape (`Q-V7-001`), so two actions of two parts of the game can have the same first key. The GDD does not say what happens when two actions have the same key.
 - Options:
-  1. The two actions exchange their keys, and the change is saved at once; an entry "Default keys" gives every action its first key again. Effect: no action is ever without a key, and no key ever has two actions; a person who moves the control groups to the number keys finds the level views on the F keys.
-  2. The other action loses its key and has none until the person gives it one. Effect: the key layout can hold actions without a key; a person who forgets one cannot use that action in a match until the person returns to the key screen.
+  1. An action that takes a key which other actions have gives each of them its own former key, and the change is saved at once; giving an action the key it already has changes nothing. An entry "Default keys" gives every action its first key again. When two actions have the same key, a press of that key acts as the action that stands first in the list of actions among those that do something at that moment; for example, Escape cancels a drawing tool while one is in use and opens the menu at every other moment. Effect: no action is ever left without a key; after a person gives a key to one action, no other action shares it; two actions share a key only where their first keys are the same.
+  2. The other actions lose their key and have none until the person gives them one. Effect: the key layout can hold actions without a key; a person who forgets one cannot use that action in a match until the person returns to the key screen.
   3. The screen refuses the key and shows which action has it. Effect: to exchange two keys, a person first moves one of them to a third key; no action is ever without a key.
 - Recommendation: Option 1. It keeps every action usable in every match, and it needs one choice where option 3 needs three.
 - Decision:
@@ -1660,22 +1660,23 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-10, task PP4-01a
-- Rules: V-MENU.034, V-MENU.035, V-MENU.036
-- GDD says: §5.8, Pauses: "In a match with exactly one human player, that player can pause as often and as long as it likes, and only its resume ends the pause (`Q-F3-023`)." The GDD names no way in which the person orders a pause or a resume.
+- Rules: V-MENU.034, V-MENU.035, V-MENU.036, V-MENU.068
+- GDD says: §5.8, Pauses: "In a match with exactly one human player, that player can pause as often and as long as it likes, and only its resume ends the pause (`Q-F3-023`)." "During a pause the server refuses every order. The players can look at the map, send messages, block and unblock the messages of a player". §18.10 lists the orders "pause, resume, agree to end a pause", which `V5-orders-drawing-tools.md` states for every match. The GDD does not say whether the in-match menu pauses a match.
 - Options:
-  1. Yes. In a match that the person started against the computer, the game orders a pause when the in-match menu opens and a resume when the person chooses "Back to the match"; while the menu is closed, the game ends every pause of that match. In a match of several human players, the in-match menu orders nothing. Effect: a person who plays alone stops the match with Escape and continues with Escape; in a match of several people the menu never uses one of the three pauses of a player.
-  2. No. The in-match menu orders nothing, and a key of its own orders a pause and a resume in every match. Effect: a person who plays alone and opens the menu to change a key loses game time meanwhile; one key works the same way in every match.
-- Recommendation: Option 1. It is how games for one player behave, and it gives the person the pause that §5.8 allows without a key to learn.
+  1. Yes, with a pause of the menu. In a match that the person started against the computer, the game orders a pause when the in-match menu opens while the match is not paused, and it ends that pause when the person chooses "Back to the match". A pause that the person orders with the order "pause" lasts until the person orders a resume, also when the person opens and closes the menu meanwhile; during it the person looks at the map and sends messages. When the server refuses the pause of the menu (the person has surrendered, a computer player plays for the person, or a pause is already ordered), the menu stays open and the match runs on under it until the person closes the menu. In a hosted or joined match the menu orders nothing. Effect: a person who plays alone stops the match with Escape and continues with Escape; to look at the map during a pause the person uses the order "pause"; in a match of several people the menu never uses one of the three pauses of a player. If the person orders a pause and opens the menu before the match on screen shows that pause, closing the menu ends that pause too.
+  2. No. The in-match menu orders nothing; the orders pause and resume work in every match. Effect: a person who plays alone and opens the menu to change a key loses game time meanwhile; one way of pausing works the same in every match.
+  3. Yes, and while the menu is closed the game ends every pause of a match against the computer. Effect: a pause lasts only while the menu stands over the match; the person cannot look at the map or send messages during a pause, and a pause ordered with the order "pause" ends at once.
+- Recommendation: Option 1. It is how games for one player behave, and it keeps the pause of §5.8 in which the player looks at the map and sends messages.
 - Decision:
 
 ### Q-V7-006: In a hosted match, which player does a person who joins play?
 
 - Status: open
 - Asked: 2026-12-10, task PP4-01a
-- Rules: V-MENU.051, V-MENU.052
+- Rules: V-MENU.051, V-MENU.052, V-MENU.064, V-MENU.065, V-MENU.066, V-MENU.067, V-MENU.073
 - GDD says: §5.8: "A match has 2 to 8 players." "Match setup can put players in teams." The answer to `Q-N1-002` that the specification is written for: one person sets the options, and the other players see them and cannot change them. The GDD does not say how a person who joins a match gets a player of that match.
 - Options:
-  1. The host marks rows of the setup screen as "Person" or "Computer". A person who joins takes the free "Person" row with the smallest player number, and a person who leaves frees it. A person who finds no free row waits until one is free. Effect: the host decides the teams of the people by placing the "Person" rows; the people decide nothing before the match.
+  1. The host marks rows of the setup screen as "Person" or "Computer". A person who joins takes the free "Person" row with the smallest player number, and a person who leaves frees it. A person who finds no free row waits; the waiting persons take free rows in the order in which they joined. When the host turns a held row into a "Computer" row or into the host's own row, or removes it, its person waits again, at the place that the moment of joining gives. Each "Person" row shows the name of its person or "Free", and the setup screen shows how many persons wait. When the host starts the match, a person who still waits sees "The match started without you." Effect: the host decides the teams of the people by placing the "Person" rows; the people decide nothing before the match; a person who joined early keeps the first claim on a row.
   2. As option 1, and the host can move a joined person to another free "Person" row. Effect: the host can place friends in one team after they have joined; one more entry on each row.
   3. A person who joins chooses a free "Person" row on the lobby screen. Effect: the people choose their own teams; two people who want the same row decide it among themselves.
 - Recommendation: Option 1. It follows the answer to `Q-N1-002`, in which one person sets the options, and it needs no rule for two people who choose the same row.
@@ -1691,4 +1692,17 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. A place on the keyboard. The first keys are the places that carry the named letters on a US keyboard; the key screen shows the letter that the person's keyboard prints at that place. Effect: on every keyboard the level views lie on the row of digits without Shift; a French person sees "&" for the level view −1 until the person changes the key.
   2. A printed letter. Effect: the key screen shows the letters of the GDD on every keyboard; on a French keyboard, the level views need Shift with the row of digits, and "Holding U with 1 to 7" needs three keys at once.
 - Recommendation: Option 1. Strategy games bind keys by place, so that groups of keys stay together on every keyboard.
+- Decision:
+
+### Q-V7-008: How do the rows, the fields, the notices and the key screen behave in the details that the GDD does not name?
+
+- Status: open
+- Asked: 2026-12-11, task PP4-01d
+- Rules: V-MENU.002, V-MENU.010, V-MENU.011, V-MENU.012, V-MENU.013, V-MENU.014, V-MENU.017, V-MENU.019, V-MENU.020, V-MENU.029, V-MENU.030, V-MENU.031, V-MENU.041, V-MENU.044, V-MENU.045, V-MENU.048, V-MENU.050, V-MENU.055, V-MENU.067, V-MENU.069, V-MENU.071, V-MENU.072, V-MENU.073, V-MENU.074, V-MENU.075, V-MENU.076
+- GDD says: §5.8: "A match has 2 to 8 players." "Match setup can put players in teams. It accepts every division of the players into at least two teams". §3.2: "The map's width and height in cells are set independently, in steps of one cell", from 128 to 512 cells on each side, and the players see the map number "and can enter it at match setup". §18.5: "Every key is rebindable." The GDD names no row, no field, no entry, no notice and no text of the screens, and it does not say what the screens do while a match starts or when a connection ends.
+- Options:
+  1. The details that `V7-menus-setup-screen.md` states. Each player row shows its kind: "You" on the person's own row, and on each computer row the entry "Play this player", which makes it the person's row without a change of team. A new row is a computer row in a team of its own; when the count of players falls, the rows above it go away, the person's row moves to the first row if it went away, and a row whose team no longer exists goes back to the team of its own number. The count, width and height fields take a typed text only if it is digits with at most one "+" or "-" before them, and they replace a number outside the limits by the nearest limit; the map number field puts back its former number for every other text. While a match starts, every choice other than "Back" is locked, and the screen shows "Starting the match". The notices read "All players are in one team. Put a player in another team to start.", "The match could not start with these choices.", "The keys could not be saved.", "The match could not be hosted.", "No match was found at this address.", "The connection to the host has ended.", "The match has ended.", "You wait for a free row." and "The match started without you."; a notice of the main menu stays until the person chooses an entry there. The settings screen holds "Keys" first, then the settings of the other parts of the game, then "Back", and it opens from the main menu and from the in-match menu. The key screen holds one row for each action, "Default keys" and "Back". While it waits for a key, a mouse click ends the wait without a change and chooses nothing, and Escape is taken like every other key. When the keys cannot be saved, the new keys hold until the game ends. When the connection to the host ends, the game shows the main menu with a notice. A host who leaves a hosted match ends it for every player, because its server runs in the game of the host. Effect: every field shows a value that match setup accepts; a person who clicks away from a waiting key keeps the old key; a person can give Escape to another action, and "Open the menu" then takes that action's former key.
+  2. As option 1, with two differences: a new player row joins the first or the second team in turn, and Escape always cancels the wait for a key and cannot be given to an action. Effect: a match of two teams needs no team choice; Escape opens the menu in every match, and "Open the menu" is the one action whose key cannot change, which departs from §18.5 "Every key is rebindable."
+  3. As option 1, with other texts of the notices and entries, which the owner names. Effect: only the words on screen change.
+- Recommendation: Option 1. Each detail is the plain behaviour of a menu that no sentence of the GDD rules out, every key stays rebindable as §18.5 states, and no field shows a value that match setup would refuse.
 - Decision:
