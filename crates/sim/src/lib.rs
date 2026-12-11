@@ -25,6 +25,14 @@ pub mod num;
 // random generator, and the conversions of durations and rates (F-TICK). Task PP1-08.
 pub mod tick;
 
+// Parallel jobs: the regions of the map, the jobs of a parallel rule, and the merge of their
+// results in a fixed order, the same for every thread count (F-JOBS). Task PP1-11.
+pub mod jobs;
+
+// The world state: the reversible state and the ledger, the state registry, ordered collections,
+// things, declarations of rules and the event list of the tick (F-STATE). Task PP1-09.
+pub mod state;
+
 // The probe files that a test build names (A-CI.006, A-CI.008). The build script writes this
 // file; it declares no module in every build that is no test build.
 include!(concat!(env!("OUT_DIR"), "/probes.rs"));

@@ -1532,7 +1532,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W1-terrain.md
 
-`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, and `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
 
 ### Q-W1-001: What is the depth of a deposit at level 0 or above level 0?
 
@@ -1584,4 +1584,111 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. The cube at level −7 of a cell cannot be removed while every other cube of that cell is open space; every other cube of ground can be removed. Effect: the terrain elevation stays within −7 to +7; the cubes of a deposit at −7 under an open pit cannot be mined, and a deposit at −7 is mined in full only from a tunnel under a roof of ground.
   3. No cube at level −7 can be removed: level −7 is the solid bottom of the world. Effect: the terrain elevation stays within −7 to +7; no cube at −7 can be mined, so the deepest deposit that pays out lies at −6, with 640 cubes, and the 1,280 cubes of §8.5 cannot be reached.
 - Recommendation: Option 1. Every deposit of §8.5 can be mined in full, and a removal needs no exception. W-TERRAIN.009 and W-TERRAIN.012 are written for it. Option 2 or 3 adds an exception to W-TERRAIN.012 and leaves W-TERRAIN.009 without a cell that has no cube of ground.
+- Decision:
+
+### Q-W1-005: Does a rubble cube keep its record when soil comes to lie on top of it?
+
+- Status: open
+- Asked: 2026-12-10, task PP3-01d
+- Rules: W-TERRAIN.010, W-TERRAIN.013, W-TERRAIN.014
+- GDD says: §6.3: "When a wall, tower or other structure is destroyed, the cube at the surface of each cell it stood on becomes rubble", and "A rubble cube can be built on like the plain cube of its material; a building placed on rubble keeps the record under it, to be recycled once the building is gone." §18.4 lists "Rubble: a surface cube of any material that records stone and metal". Soil comes to lie on top of a cube when a worker lays dug soil there (§6.2, §6.3), when soil slides onto it by the pile rule (§6.3), and when cubes drop in a collapse (§6.5: "Nothing disappears"). The GDD does not say whether a rubble cube that soil covers keeps the stone and metal it records.
+- Options:
+  1. A covered rubble cube keeps its record. Effect: rubble under a pile of dug soil, under soil that slid onto it or under the ground that dropped in a collapse still holds its stone and metal; once a player digs away the soil above it, a worker can recycle it. Burying rubble hides it and destroys nothing, as a building placed on rubble does.
+  2. A rubble cube loses its record when a cube of ground comes to lie directly on top of it. Effect: one cube of soil laid on rubble destroys the stone and metal it records, and so does a slide of soil onto rubble; a player denies an enemy the recycling of rubble by covering it. Soil and a building on rubble then differ: under a building the record stays.
+  3. Soil cannot be laid on a rubble cube, and soil does not slide onto one. Effect: rubble stays at the surface until it is recycled or dug; a pile site and a slide have to avoid rubble, which changes the shape of piles beside destroyed structures and needs an exception in the pile rule.
+- Recommendation: Option 1. It treats soil on rubble as §6.3 treats a building on rubble, it agrees with "Nothing disappears" of §6.5, and no rule needs an exception. W-TERRAIN.010, W-TERRAIN.013 and W-TERRAIN.014 are written for it. Option 2 adds to W-TERRAIN.013 and W-TERRAIN.014 the removal of the record of the cube below; option 3 makes the pile rule and the pile sites of other rule files avoid rubble. With option 1 the glossary entry "rubble" ("A cube at the surface") is corrected to say that a covered rubble cube stays one.
+- Decision:
+
+## V7-menus-setup-screen.md
+
+`Q-V7-001` to `Q-V7-007` were recorded by task `PP4-01a`. The file `V7-menus-setup-screen.md` is written for the recommended option of each, and for the recommended options of `Q-N1-002`, `Q-N1-004`, `Q-F3-016`, `Q-F3-023`, `Q-A6-001` and `Q-A6-002` (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
+
+### Q-V7-001: Which entries do the main menu and the in-match menu hold, and what does the game show when it starts?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.003, V-MENU.004, V-MENU.033, V-MENU.038
+- GDD says: §19.6: "Single-player and local matches run the same server inside the game process, through `godot-bridge`, so there is one code path for every kind of match." §5.8 lists what match setup offers, and §18.5 states that every key is rebindable. The GDD names no menu, no screen before a match and no way to leave a match. `PLAN.md` Part 1.1 gives the system `V-MENU` the main menu, match setup, the lobby, the settings and the key rebinding.
+- Options:
+  1. The game starts on the main menu with five entries, in this order: "Play against the computer", "Host a match", "Join a match", "Settings", "Quit". During a match, Escape opens an in-match menu with three entries: "Back to the match", "Settings" and "Leave the match"; leaving asks once more ("Leave" or "Stay"). Effect: every kind of match is one choice away from the start of the game; a key pressed by mistake does not end a match.
+  2. As option 1, with a title screen before the main menu that waits for a key. Effect: one more key press at every start of the game; the title screen can show the name of the game in full size.
+  3. The game starts directly on the setup screen for a match against the computer, and an entry of that screen leads to hosting, joining and the settings. Effect: a person who plays alone starts a match with one choice; a person who plays over a network looks for the entry on the setup screen.
+- Recommendation: Option 1. It is the order that strategy games on PC use, and it treats the three kinds of match alike, as §19.6 treats them alike.
+- Decision:
+
+### Q-V7-002: Which choices does the setup screen show when it opens?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.026
+- GDD says: §5.8: "A match has 2 to 8 players." "Match setup can put players in teams." Match setup offers four speeds, and the default speed uses the timings of the GDD; the surrender choice "neutral" "holds unless it is changed"; the match rule "orders during a pause" "is off unless it is chosen"; a match recording keeps no message "unless it is changed". §3.2: the smallest map is 128 cells on each side, and the players see the map number and can enter it at match setup. The GDD states no starting count of players, no starting teams, no starting map kind and no starting size of the map.
+- Options:
+  1. Fixed starting choices at each opening: the smallest count of players (2), the person plus computer players, each player in a team of its own, a symmetric map of the smallest size (128 by 128 cells), a newly drawn map number, the first speed, orders during a pause refused, no message kept, and surrender "neutral". Effect: the shortest match is one choice away; a person who wants another match changes the choices each time.
+  2. The choices of the last match that the person started from this screen, kept in the settings file, with a new map number; the choices of option 1 at the first start of the game. Effect: a person who plays the same kind of match again starts it at once; a person who returns after weeks finds the choices of the last match, not the shortest one.
+  3. As option 1, with the largest map (512 by 512 cells) and the largest count of players (8). Effect: the first match shows the whole game at once; it lasts longest and needs the most memory and speed.
+- Recommendation: Option 1. The match speed, the orders during a pause, the recorded messages and the surrender start at the values that the GDD names as the values that hold unless changed, and the other choices start at the smallest values that the GDD allows.
+- Decision:
+
+### Q-V7-003: From which numbers does the setup screen draw a map number, and which map numbers can a person enter?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.020, V-MENU.021
+- Parameters: `map.number.offered_max`
+- GDD says: §3.2: "Every generated map has a number. The players see it and can enter it at match setup. The generator makes the same map again from that number together with the kind of map, the width, the height and the count of players". The GDD states no largest map number. `F3-parameters-match-setup.md` accepts every map number from 0 to the largest whole number, a number of 19 digits (F-SETUP.005).
+- Options:
+  1. The screen draws a number from 0 to 999 999 when it opens and at each choice of "New number", each number with the same chance, and it accepts a typed number from 0 to 999 999. Effect: a map number has at most six digits and is easy to read to a friend; one million maps exist for each kind, size and count of players.
+  2. The screen draws and accepts every number from 0 to the largest whole number. Effect: a map number has up to 19 digits; two drawn numbers are practically never equal; numbers are hard to read aloud and to type without a mistake.
+  3. As option 1, from 0 to 9 999. Effect: a map number has at most four digits; ten thousand maps exist for each kind, size and count of players, and two drawn numbers are equal in one of ten thousand pairs of matches.
+- Recommendation: Option 1. Six digits are easy to share, and one million maps are more than a group of players plays.
+- Decision:
+
+### Q-V7-004: What happens when a person gives an action the key of another action?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.046, V-MENU.047, V-MENU.049
+- GDD says: §18.5: "Every key is rebindable. The number keys are taken by level views, so F1 to F8 select control groups 1 to 8, and Ctrl with F1 to F8 assigns the selected units to them (provisional)." The GDD does not say what happens when two actions would have the same key.
+- Options:
+  1. The two actions exchange their keys, and the change is saved at once; an entry "Default keys" gives every action its first key again. Effect: no action is ever without a key, and no key ever has two actions; a person who moves the control groups to the number keys finds the level views on the F keys.
+  2. The other action loses its key and has none until the person gives it one. Effect: the key layout can hold actions without a key; a person who forgets one cannot use that action in a match until the person returns to the key screen.
+  3. The screen refuses the key and shows which action has it. Effect: to exchange two keys, a person first moves one of them to a third key; no action is ever without a key.
+- Recommendation: Option 1. It keeps every action usable in every match, and it needs one choice where option 3 needs three.
+- Decision:
+
+### Q-V7-005: Does opening the in-match menu pause a match against the computer?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.034, V-MENU.035, V-MENU.036
+- GDD says: §5.8, Pauses: "In a match with exactly one human player, that player can pause as often and as long as it likes, and only its resume ends the pause (`Q-F3-023`)." The GDD names no way in which the person orders a pause or a resume.
+- Options:
+  1. Yes. In a match that the person started against the computer, the game orders a pause when the in-match menu opens and a resume when the person chooses "Back to the match"; while the menu is closed, the game ends every pause of that match. In a match of several human players, the in-match menu orders nothing. Effect: a person who plays alone stops the match with Escape and continues with Escape; in a match of several people the menu never uses one of the three pauses of a player.
+  2. No. The in-match menu orders nothing, and a key of its own orders a pause and a resume in every match. Effect: a person who plays alone and opens the menu to change a key loses game time meanwhile; one key works the same way in every match.
+- Recommendation: Option 1. It is how games for one player behave, and it gives the person the pause that §5.8 allows without a key to learn.
+- Decision:
+
+### Q-V7-006: In a hosted match, which player does a person who joins play?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.051, V-MENU.052
+- GDD says: §5.8: "A match has 2 to 8 players." "Match setup can put players in teams." The answer to `Q-N1-002` that the specification is written for: one person sets the options, and the other players see them and cannot change them. The GDD does not say how a person who joins a match gets a player of that match.
+- Options:
+  1. The host marks rows of the setup screen as "Person" or "Computer". A person who joins takes the free "Person" row with the smallest player number, and a person who leaves frees it. A person who finds no free row waits until one is free. Effect: the host decides the teams of the people by placing the "Person" rows; the people decide nothing before the match.
+  2. As option 1, and the host can move a joined person to another free "Person" row. Effect: the host can place friends in one team after they have joined; one more entry on each row.
+  3. A person who joins chooses a free "Person" row on the lobby screen. Effect: the people choose their own teams; two people who want the same row decide it among themselves.
+- Recommendation: Option 1. It follows the answer to `Q-N1-002`, in which one person sets the options, and it needs no rule for two people who choose the same row.
+- Decision:
+
+### Q-V7-007: Does a key of the key layout mean a place on the keyboard or a printed letter?
+
+- Status: open
+- Asked: 2026-12-10, task PP4-01a
+- Rules: V-MENU.043, V-MENU.044
+- GDD says: §18.5 names keys by their printed letters and digits: "1 to 7", "Holding U with 1 to 7", "0", "F1 to F8", "Ctrl with F1 to F8". It does not say what holds on a keyboard whose letters are placed differently, such as a French keyboard on which the digits need Shift.
+- Options:
+  1. A place on the keyboard. The first keys are the places that carry the named letters on a US keyboard; the key screen shows the letter that the person's keyboard prints at that place. Effect: on every keyboard the level views lie on the row of digits without Shift; a French person sees "&" for the level view −1 until the person changes the key.
+  2. A printed letter. Effect: the key screen shows the letters of the GDD on every keyboard; on a French keyboard, the level views need Shift with the row of digits, and "Holding U with 1 to 7" needs three keys at once.
+- Recommendation: Option 1. Strategy games bind keys by place, so that groups of keys stay together on every keyboard.
 - Decision:
