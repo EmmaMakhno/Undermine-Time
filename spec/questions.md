@@ -1499,6 +1499,19 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Recommendation: Option 1. The server is free for the next match at once, no rule is needed for orders after the end, and what a player may see of the opponents after the end stays a decision of the file about recordings. N-SERVER.024 is written for it. If the owner chooses option 2 or 3, the rule keeps the match until the last connection has ended, and `N2-player-views.md` states the view after the end.
 - Decision:
 
+### Q-N1-005: Until the rules of the player views exist, what does a game do with a view that holds a view entry?
+
+- Status: open
+- Asked: 2026-12-11, task PP1-13
+- Rules: N-PROTO.005, N-PROTO.008
+- GDD says: §19.6: "Each client sends commands and receives a view: the part of the world that its player sees, with fogged cells as last seen and black cells empty (§10.6)." N-PROTO.008 states the fields of a view and says: "The form of a view entry is stated by `N2-player-views.md`; a program that holds no rule of that file sends the count 0 and no view entry." N-PROTO.005 lists the cases in which decoding fails "and in no other", and none of them names a view entry. `N2-player-views.md` is not written yet (task `PP4-05a`). The decoder of a game therefore has no rule for a view whose count of view entries is above 0: it cannot know where a view entry ends, so it cannot tell whether bytes follow the last field. This concerns only a game and a server of different builds, or a damaged byte sequence: a server of the same build sends the count 0.
+- Options:
+  1. Decoding fails for a view whose count of view entries is not 0, until `N2-player-views.md` states the form of a view entry. Effect: a game drops such a view and shows the previous picture; nothing of the view is shown. A game and a server of the same build never meet the case.
+  2. Decoding reads each view entry as one tagged value (N-PROTO.003) and keeps it unread. Effect: a game accepts views of a later server whose entries happen to be tagged values, and shows nothing of them; a later form that is not a tagged value makes decoding fail anyway.
+  3. Decoding ignores every byte after the count of view entries. Effect: a game accepts any bytes after the count, also damaged ones, against part (b) of N-PROTO.005.
+- Recommendation: Option 1. It keeps the rule "decoding the bytes that encoding gave returns the protocol message" true for every view that a server of this build sends, and it guesses no form that `N2-player-views.md` has not stated. The protocol version (`protocol.version.number`) rises when that file adds the form, so a game and a server of different forms refuse each other at the `hello` (N-SERVER.003). `crates/protocol` is written for it (`DecodeFailure::ViewEntry`). If the owner chooses option 2 or 3, the decoder of a view changes and no other rule.
+- Decision:
+
 ## A6-statistics-crash-reports.md
 
 `Q-A6-001` and `Q-A6-002` were recorded by task `PP4-02a`, and `Q-A6-003` and `Q-A6-004` by task `PP4-02d` from the differences 2 and 10 of `docs/tasks/PP4-02b-review.md`; task `PP4-02d` also added to `Q-A6-001` the effect of a rewind on the numbers and the texts of the screen (differences 3 and 11). The file `A6-statistics-crash-reports.md` is written for the recommended option of each. The GDD states nothing about statistics, an end screen or crash reports (`PLAN.md` Part 4, row of `PP4-02`); the defaults for tools and services stand in `docs/decisions/2026-12-10-statistics-crash-reports.md`.
