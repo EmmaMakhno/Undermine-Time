@@ -4,22 +4,25 @@
 use sim::num::Whole;
 use sim::snapshot::{EntryName, SnapshotParameterTexts, SnapshotParameters, State};
 use sim::state::values::{NextIdentifier, SimTick};
-use sim::state::{Access, Owner, Part, StateValue, StepRule, WorldInTick, registry, step_rule};
+use sim::state::{
+    Access, Owner, Part, RegistryEntry, StateValue, StepRule, WorldInTick, step_rule,
+};
 use sim::tick::{Rule, Step, TickLoop, TickParameters};
 
 use crate::game::{DRAW_PROBE, Game, ProbeCommand, SMALL, Start, parameters_of};
 use crate::state_probes::{ProbeThing, ProbeThingValue, ProbeValue, whole};
 use crate::support::{count, expected, expected_exact, flag, minutes_of, position};
 
-/// The count of the state entries of `entries` whose value the program registry places in the
-/// ledger.
-fn ledger_values(entries: &[EntryName]) -> i128 {
-    let program = registry();
+/// ledger_values_held of section 9: the count of the state entries of `entries` whose value the
+/// state registry of the world of the case, `registry`, places in the ledger. That registry holds
+/// the values of the program, the probe values of the case (`probe.ledger_value` among them) and
+/// the values of the snapshots.
+fn ledger_values(registry: &[RegistryEntry], entries: &[EntryName]) -> i128 {
     count(
         entries
             .iter()
             .filter(|entry| {
-                program
+                registry
                     .iter()
                     .any(|value| value.name() == entry.name && value.part() == Part::Ledger)
             })
@@ -41,7 +44,7 @@ fn the_full_snapshot_of_the_start_of_a_match() {
     );
     assert_eq!(count(stored[0].held().len()), expected(14, "entries_held"));
     assert_eq!(
-        ledger_values(&stored[0].held()),
+        ledger_values(game.world.registry(), &stored[0].held()),
         expected(14, "ledger_values_held")
     );
 }
@@ -162,7 +165,7 @@ fn a_difference_snapshot_holds_what_differs() {
 
     let ledger_values_held: i128 = stored
         .iter()
-        .map(|snapshot| ledger_values(&snapshot.held()))
+        .map(|snapshot| ledger_values(game.world.registry(), &snapshot.held()))
         .sum();
     assert_eq!(ledger_values_held, expected(15, "ledger_values_held"));
 }

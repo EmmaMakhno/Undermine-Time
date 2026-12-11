@@ -49,9 +49,10 @@ fn from_recording(
     })
 }
 
+// The first start of case 3: the probes of the base match change the values of the kinds (y)
+// and (z); a rule file lists no value of another kind today.
 // Rule: F-STATE.004, F-STATE.001
-// Case 3 of F2-state-snapshots.md, the first start: the probes of the base match change the
-// values of the kinds (y) and (z); a rule file lists no value of another kind today.
+// Case 3 of F2-state-snapshots.md.
 #[test]
 fn a_rewind_restores_every_kind_of_the_reversible_state() {
     let mut game = base_match(Some(17));
@@ -63,9 +64,9 @@ fn a_rewind_restores_every_kind_of_the_reversible_state() {
     );
 }
 
+// The first start of case 4, and the six values of the kinds (f) and (g) in the program registry.
 // Rule: F-STATE.005, F-STATE.001
-// Case 4 of F2-state-snapshots.md, the first start, and the six values of the kinds (f) and (g)
-// in the program registry.
+// Case 4 of F2-state-snapshots.md.
 #[test]
 fn a_rewind_leaves_the_ledger_as_it_was() {
     let mut game = base_match(Some(17));
@@ -111,9 +112,9 @@ fn a_rewind_leaves_the_ledger_as_it_was() {
     }
 }
 
-// Rule: F-SNAP.009, F-SNAP.010, F-SNAP.011, F-SNAP.012, F-SNAP.013, F-SNAP.014, F-SNAP.015,
-// F-SNAP.016, F-SNAP.017, F-SNAP.018, F-SNAP.019
-// Case 30 of F2-state-snapshots.md: the test of §19.7, step, save a copy, step, rewind, compare.
+// The test of §19.7: step, save a copy, step, rewind, compare.
+// Rule: F-SNAP.009, F-SNAP.010, F-SNAP.011, F-SNAP.012, F-SNAP.013, F-SNAP.014, F-SNAP.015, F-SNAP.016, F-SNAP.017, F-SNAP.018, F-SNAP.019
+// Case 30 of F2-state-snapshots.md.
 #[test]
 fn step_save_a_copy_step_rewind_compare() {
     let mut game = base_match(Some(17));
@@ -724,8 +725,9 @@ const NOTE_IDENTIFIER: Rule<WorldInTick, ProbeCommand> =
     step_rule::<NoteIdentifier, ProbeCommand>();
 const FIND_PROBE: Rule<WorldInTick, ProbeCommand> = step_rule::<FindProbe, ProbeCommand>();
 
+// The third start of case 48.
 // Rule: F-STATE.017, F-STATE.013
-// Case 48 of F2-state-snapshots.md, the third start.
+// Case 48 of F2-state-snapshots.md.
 #[test]
 fn the_ledger_and_things_after_a_rewind() {
     let mut game = Start::small()
@@ -757,7 +759,7 @@ fn the_ledger_and_things_after_a_rewind() {
     assert_eq!(count(game.things().len()), expected(48, "things"));
 }
 
-// Rule: F-SNAP.012, F-SNAP.011
+// Rule: F-SNAP.012, F-SNAP.011, F-SNAP.016
 // Case 49 of F2-state-snapshots.md.
 #[test]
 fn targets_one_tick_below_a_snapshot_tick_at_it_and_one_tick_above_it() {

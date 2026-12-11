@@ -140,10 +140,10 @@ impl<C> TickLoop<C> {
         }
     }
 
-    /// Sets `sim.tick` and `random.state`, as the restoring of a snapshot does
-    /// (`F2-state-snapshots.md`), and changes no value of the ledger. It is one of the four
-    /// exceptions of F-TICK.022, the changes outside a step.
-    /// Rule: F-TICK.022
+    /// Sets `sim.tick` and `random.state`, as the restoring of a snapshot does (F-SNAP.011:
+    /// `sim.tick` then equals the tick number of that snapshot), and changes no value of the
+    /// ledger. It is one of the four exceptions of F-TICK.022, the changes outside a step.
+    /// Rule: F-TICK.022, F-SNAP.011
     pub fn restore(&mut self, values: TickValues) {
         self.tick = values.tick;
         self.random = values.random;
