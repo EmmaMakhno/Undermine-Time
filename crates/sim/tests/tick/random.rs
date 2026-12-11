@@ -190,7 +190,9 @@ fn two_rules_draw_in_the_order_of_their_steps() {
     );
 }
 
-// Rule: F-TICK.024
+// The last two assertions prove `RandomState::of_seed`, the state that match setup sets from the
+// seed of the match (F-SETUP.012).
+// Rule: F-TICK.024, F-SETUP.012
 #[test]
 fn a_state_is_a_number_below_the_modulus_and_a_seed_is_not_below_zero() {
     assert!(RandomState::of_value(largest_state()).is_some());

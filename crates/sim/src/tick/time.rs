@@ -3,16 +3,19 @@
 //! timers (F-TICK.032).
 //!
 //! A duration or a rate that is formed from parameters alone enters as an [`Exact`] value (part
-//! (a) of F-TICK.003 and F-TICK.004); the build forms it. A count of ticks that 128 bits cannot
-//! hold lies above the largest whole number and is limited; a rate whose exact amount 128 bits
-//! cannot hold returns the reason why the build fails. A duration or a rate that a rule computed
-//! enters as a fixed-point number (part (b)).
+//! (a) of F-TICK.003 and F-TICK.004); the build forms it. Its product with the tick rate, sixty,
+//! the interval and two to the power `sim.fixed.fraction_bit_count` is formed exactly in 256 bits
+//! ([`super::wide`]), so every exact value gives the one rounding of the rule: a count of ticks
+//! above the largest whole number is limited (F-FIX.018), and an amount is rounded and limited
+//! by F-FIX.019. A duration or a rate that a rule computed enters as a fixed-point number (part
+//! (b)).
 
 use crate::num::parameters::FRACTION_BIT_COUNT;
 use crate::num::{Fixed, Rounding, Whole};
 
-use super::exact::{Exact, ExactFailure};
+use super::exact::Exact;
 use super::parameters::TickParameters;
+use super::wide::{Wide, rounded_quotient};
 
 /// The unit of time of a duration, or of the time in a rate.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -28,6 +31,10 @@ const SECONDS_PER_MINUTE: i128 = 60;
 /// Two to the power `sim.fixed.fraction_bit_count`: the raw value of the fixed-point number 1.
 const ONE_RAW: i128 = 1 << FRACTION_BIT_COUNT;
 
+/// The raw value of the fixed-point number 1 as a factor of 64 bits without sign. There are at
+/// most 63 fraction bits: the assertion of `num/fixed.rs` keeps twice their count below 127.
+const ONE_RAW_FACTOR: u64 = 1 << FRACTION_BIT_COUNT;
+
 impl TimeUnit {
     /// The seconds of one unit.
     const fn seconds(self) -> i128 {
@@ -36,97 +43,95 @@ impl TimeUnit {
             TimeUnit::Minute => SECONDS_PER_MINUTE,
         }
     }
-}
 
-/// The product of three numbers, exact; `None` if it does not fit 128 bits.
-const fn product_of_three(first: i128, second: i128, third: i128) -> Option<i128> {
-    match first.checked_mul(second) {
-        Some(product) => product.checked_mul(third),
-        None => None,
+    /// The seconds of one unit as a factor of 64 bits without sign.
+    const fn seconds_factor(self) -> u64 {
+        self.seconds().unsigned_abs() as u64
     }
 }
 
-/// The whole count of ticks of an exact count `numerator` divided by `denominator` (the
-/// denominator is above 0), rounded by `rounding`: 0 for a count below 0, and limited above the
-/// largest whole number. `None` for a numerator that did not fit 128 bits stands for a count
-/// above every limit.
-const fn whole_ticks(
-    numerator: Option<i128>,
-    denominator: i128,
-    negative: bool,
-    rounding: Rounding,
-) -> Whole {
-    if negative {
-        return Whole::ZERO;
-    }
-    match numerator {
-        Some(numerator) => Whole::limited(rounding.quotient(numerator, denominator)),
-        None => Whole::LARGEST,
-    }
+/// `sim.tick.rate` as a factor of 64 bits without sign; it is at least 1 (F-TICK.035).
+const fn tick_rate_factor(parameters: &TickParameters) -> u64 {
+    parameters.tick_rate().get().unsigned_abs()
 }
 
 /// A duration formed from parameters alone, as a whole count of ticks: the exact duration in
 /// seconds, multiplied exactly by `sim.tick.rate`, rounded up. A duration in minutes is first
 /// multiplied exactly by sixty. A duration below 0 gives 0 ticks; a count above the largest
-/// whole number is limited.
-/// Rule: F-TICK.003
+/// whole number is limited. The exact product is formed in 256 bits, so every exact duration
+/// gives the count of the rule.
+/// Rule: F-TICK.003, F-FIX.007, F-FIX.018
 pub const fn ticks_of_parameter_duration(
     duration: Exact,
     unit: TimeUnit,
     parameters: &TickParameters,
 ) -> Whole {
-    let numerator = product_of_three(
-        duration.numerator(),
-        unit.seconds(),
-        parameters.tick_rate().get() as i128,
+    if duration.is_below_zero() {
+        return Whole::ZERO;
+    }
+    let dividend = Wide::product(
+        duration.numerator().unsigned_abs(),
+        unit.seconds_factor(),
+        tick_rate_factor(parameters),
     );
-    whole_ticks(
-        numerator,
-        duration.denominator(),
-        duration.is_below_zero(),
-        Rounding::Up,
-    )
+    let divisor = Wide::product(duration.denominator().unsigned_abs(), 1, 1);
+    Whole::limited(rounded_quotient(dividend, divisor, false, Rounding::Up))
 }
 
 /// A duration that a rule computed, a fixed-point number, as a whole count of ticks: its value
 /// in seconds, multiplied exactly by `sim.tick.rate`, rounded by the default rounding of
 /// F-FIX.004. A duration in minutes is first multiplied exactly by sixty. A duration below 0
 /// gives 0 ticks; a count above the largest whole number is limited.
-/// Rule: F-TICK.003
+/// Rule: F-TICK.003, F-FIX.004, F-FIX.018
 pub const fn ticks_of_computed_duration(
     duration: Fixed,
     unit: TimeUnit,
     parameters: &TickParameters,
 ) -> Whole {
-    let numerator = product_of_three(
-        duration.raw() as i128,
-        unit.seconds(),
-        parameters.tick_rate().get() as i128,
+    if duration.raw() < 0 {
+        return Whole::ZERO;
+    }
+    let dividend = Wide::product(
+        duration.raw().unsigned_abs() as u128,
+        unit.seconds_factor(),
+        tick_rate_factor(parameters),
     );
-    whole_ticks(numerator, ONE_RAW, duration.raw() < 0, Rounding::DEFAULT)
+    let divisor = Wide::product(ONE_RAW.unsigned_abs(), 1, 1);
+    Whole::limited(rounded_quotient(
+        dividend,
+        divisor,
+        false,
+        Rounding::DEFAULT,
+    ))
 }
 
 /// The fixed-point number of an exact rate `rate` per `unit`, multiplied exactly by `factor` and
-/// divided exactly by `sim.tick.rate`, rounded once by F-FIX.019.
+/// divided exactly by `sim.tick.rate`, rounded once by F-FIX.019: the exact amount is divided
+/// exactly by the smallest unit, rounded by the default rounding and limited. The exact products
+/// are formed in 256 bits, so every exact rate gives the amount of the rule.
 const fn amount_of_exact_rate(
     rate: Exact,
     unit: TimeUnit,
     factor: Whole,
     parameters: &TickParameters,
-) -> Result<Fixed, ExactFailure> {
-    let numerator = match product_of_three(rate.numerator(), factor.get() as i128, ONE_RAW) {
-        Some(value) => value,
-        None => return Err(ExactFailure::TooLarge),
-    };
-    let denominator = match product_of_three(
-        rate.denominator(),
-        unit.seconds(),
-        parameters.tick_rate().get() as i128,
-    ) {
-        Some(value) => value,
-        None => return Err(ExactFailure::TooLarge),
-    };
-    Ok(Fixed::round_quotient(numerator, denominator))
+) -> Fixed {
+    let negative = rate.is_below_zero() != (factor.get() < 0);
+    let dividend = Wide::product(
+        rate.numerator().unsigned_abs(),
+        factor.get().unsigned_abs(),
+        ONE_RAW_FACTOR,
+    );
+    let divisor = Wide::product(
+        rate.denominator().unsigned_abs(),
+        unit.seconds_factor(),
+        tick_rate_factor(parameters),
+    );
+    Fixed::limited(rounded_quotient(
+        dividend,
+        divisor,
+        negative,
+        Rounding::DEFAULT,
+    ))
 }
 
 /// The fixed-point number of a computed rate `rate` per `unit`, multiplied exactly by `factor`
@@ -148,12 +153,12 @@ const fn amount_of_computed_rate(
 /// exact rate divided exactly by `sim.tick.rate`, and by sixty for a rate per minute, rounded
 /// once by F-FIX.019. A parameter in percent enters as its decimal text divided exactly by one
 /// hundred ([`Exact::of_parameter`]).
-/// Rule: F-TICK.004
+/// Rule: F-TICK.004, F-FIX.019
 pub const fn amount_per_tick_of_parameter_rate(
     rate: Exact,
     unit: TimeUnit,
     parameters: &TickParameters,
-) -> Result<Fixed, ExactFailure> {
+) -> Fixed {
     amount_of_exact_rate(rate, unit, Whole::ONE, parameters)
 }
 
@@ -173,12 +178,12 @@ pub const fn amount_per_tick_of_computed_rate(
 /// rule that is evaluated in update ticks only: the exact rate multiplied exactly by
 /// `sim.slow_update.interval` and divided exactly by `sim.tick.rate`, and by sixty for a rate per
 /// minute, rounded once by F-FIX.019.
-/// Rule: F-TICK.028
+/// Rule: F-TICK.028, F-FIX.019
 pub const fn amount_per_update_of_parameter_rate(
     rate: Exact,
     unit: TimeUnit,
     parameters: &TickParameters,
-) -> Result<Fixed, ExactFailure> {
+) -> Fixed {
     amount_of_exact_rate(rate, unit, parameters.slow_update_interval(), parameters)
 }
 

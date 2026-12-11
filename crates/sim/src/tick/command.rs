@@ -56,6 +56,7 @@ pub(super) struct CommandLedger<C> {
 impl<C> CommandLedger<C> {
     /// The starting values of match setup (F-SETUP.035): each arrival count 0, no stored
     /// command. A count of players below 0 counts as 0 players.
+    /// Rule: F-SETUP.035
     pub(super) fn new(player_count: Whole) -> CommandLedger<C> {
         let players = usize::try_from(player_count.get()).unwrap_or(0);
         CommandLedger {

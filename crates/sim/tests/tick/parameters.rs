@@ -74,7 +74,8 @@ fn a_multiplier_of_the_random_generator_one_step_above_its_largest_value() {
     );
 }
 
-// Rule: F-TICK.024
+// The last assertion proves that a shift, a count of bits, is read as a whole number (F-FIX.021).
+// Rule: F-TICK.024, F-FIX.021
 #[test]
 fn an_offset_with_a_fraction_and_a_shift_below_zero_stop_the_build() {
     let fraction = TickParameterTexts {

@@ -47,9 +47,9 @@ TICK_RATE = whole_param("sim.tick.rate")
 PROTOCOL_VERSION = whole_param("protocol.version.number")
 
 STATISTICS = [
-    "cubes_excavated",
+    "cubes_dug",
     "structures_collapsed",
-    "excavation_wait_ticks",
+    "dig_wait_ticks",
     "soil_carry_ticks",
     "idle_ticks",
     "worker_ticks",
@@ -95,19 +95,24 @@ def count(state, events):
         state[(statistic, player)] = limited(state[(statistic, player)] + amount)
 
 
-def end_report(state, requests):
-    """A-TELEM.004: one event match_statistics if the tick holds a request, else none."""
-    if requests == 0:
-        return None
+def statistics_lists(state, tick_rate):
+    """The tick rate and the six lists of A-TELEM.004 and A-TELEM.016, in their order."""
     players = sorted({player for (_, player) in state})
-    content = [("tick_rate", TICK_RATE)]
+    content = [("tick_rate", tick_rate)]
     for name in STATISTICS:
         content.append((name, [state[(name, player)] for player in players]))
     return content
 
 
+def end_report(state, requests):
+    """A-TELEM.004: one event match_statistics if the tick holds a request, else none."""
+    if requests == 0:
+        return None
+    return statistics_lists(state, TICK_RATE)
+
+
 def statistics_file(view, events):
-    """A-TELEM.007: the lines of a statistics file, as pairs of key and value."""
+    """A-TELEM.007: the lines of a statistics file, as pairs of key and value; no rule adds part (d)."""
     tick_number, rewind_count, player_number = view
     lines = [("player_number", player_number), ("tick_number", tick_number), ("rewind_count", rewind_count)]
     reports = [content for content in events if content is not None]
@@ -115,6 +120,11 @@ def statistics_file(view, events):
     if reports:
         lines.extend(reports[0])
     return lines
+
+
+def server_statistics_file(state):
+    """A-TELEM.016: the lines of the statistics file of the headless server program."""
+    return statistics_lists(state, TICK_RATE)
 
 
 def file_name(prefix, stamp, extension, folder):
@@ -134,33 +144,43 @@ def seconds(ticks, tick_rate):
     return whole_quotient(ticks, tick_rate)
 
 
+HEADINGS = ["Player", "Cubes dug", "Structures collapsed", "Waiting to dig (s)", "Carrying soil (s)",
+            "Idle (s)", "Worker time (s)"]
+
+
 def end_screen(lines):
-    """A-TELEM.008, A-TELEM.009: the rows and the match length that the end screen shows."""
+    """A-TELEM.008, A-TELEM.009, A-TELEM.017: what the end screen shows."""
     values = dict(lines)
     if not values["statistics_received"]:
         return None
     rate = values["tick_rate"]
     length = seconds(values["tick_number"], rate)
+    minutes = length // 60  # whole minutes
+    remaining = length % 60  # the whole seconds that remain
     rows = []
-    for index in range(len(values["cubes_excavated"])):
+    for player in range(len(values["cubes_dug"])):
         rows.append({
-            "cubes_excavated": values["cubes_excavated"][index],
-            "structures_collapsed": values["structures_collapsed"][index],
-            "excavation_wait_seconds": seconds(values["excavation_wait_ticks"][index], rate),
-            "soil_carry_seconds": seconds(values["soil_carry_ticks"][index], rate),
-            "idle_seconds": seconds(values["idle_ticks"][index], rate),
-            "worker_seconds": seconds(values["worker_ticks"][index], rate),
+            # A-TELEM.017: the label of the row of the player number p
+            "label": "You" if player == values["player_number"] else f"Player {player + 1}",
+            "cubes_dug": values["cubes_dug"][player],
+            "structures_collapsed": values["structures_collapsed"][player],
+            "dig_wait_seconds": seconds(values["dig_wait_ticks"][player], rate),
+            "soil_carry_seconds": seconds(values["soil_carry_ticks"][player], rate),
+            "idle_seconds": seconds(values["idle_ticks"][player], rate),
+            "worker_seconds": seconds(values["worker_ticks"][player], rate),
         })
-    # Whole minutes and the whole seconds that remain.
-    return {"minutes": length // 60, "seconds": length % 60, "rows": rows}
+    length_text = f"Match length {minutes}:{remaining:02d}"
+    return {"minutes": minutes, "seconds": remaining, "rows": rows, "length_text": length_text,
+            "headings": list(HEADINGS), "button": "Continue"}
 
 
-CRASH_KEYS = ["version", "system", "thread", "place", "message"]
+CRASH_KEYS = ["version", "commit", "system", "thread", "place", "message"]
 
 
 def crash_report(version):
-    """A-TELEM.011: the five keys of a crash report, in their order."""
-    return [("version", version), ("system", "os"), ("thread", ""), ("place", "probe"), ("message", "probe panic")]
+    """A-TELEM.011: the six keys of a crash report, in their order."""
+    return [("version", version), ("commit", "build"), ("system", "os"), ("thread", ""), ("place", "probe"),
+            ("message", "probe panic")]
 
 
 def is_crash_report(name):
@@ -175,7 +195,8 @@ def crash_notice(crash_folder):
 
 
 def move_shown(crash_folder, shown_folder):
-    """A-TELEM.014: move the counted files into the folder shown, with a number where the name exists."""
+    """A-TELEM.014: move the counted files into the folder shown, in ascending order of the names
+    compared character by character by character code, with a number where the name exists."""
     for name in sorted(crash_folder):
         if not is_crash_report(name):
             continue
@@ -194,10 +215,14 @@ def run_ticks(state, events_by_tick, first, last):
         count(state, events_by_tick.get(tick, []))
 
 
+def line_position(lines, key):
+    return [name for name, _ in lines].index(key) + 1
+
+
 # Case 1
 state = setup(2)
 show(1, "statistics_entries", len(state))
-show(1, "cubes_excavated_of_player_1", state[("cubes_excavated", 1)])
+show(1, "cubes_dug_of_player_1", state[("cubes_dug", 1)])
 show(1, "worker_ticks_of_player_0", state[("worker_ticks", 0)])
 snapshot_of_tick_0 = dict(state)  # F-SETUP.002 act (i) follows act (h)
 show(1, "statistics_entries_in_snapshot_of_tick_0", len(snapshot_of_tick_0))
@@ -208,19 +233,19 @@ show(1, "idle_ticks_of_player_2_with_three_players", three[("idle_ticks", 2)])
 # Case 2
 state = setup(2)
 events = {
-    1: [("cubes_excavated", 0, 12), ("structures_collapsed", 1, 2), ("excavation_wait_ticks", 0, 39),
-        ("soil_carry_ticks", 1, 130), ("idle_ticks", 0, 61), ("worker_ticks", 1, 880), ("cubes_excavated", 0, 5)],
-    2: [("cubes_excavated", 1, 7), ("worker_ticks", 0, 900)],
+    1: [("cubes_dug", 0, 12), ("structures_collapsed", 1, 2), ("dig_wait_ticks", 0, 39),
+        ("soil_carry_ticks", 1, 130), ("idle_ticks", 0, 61), ("worker_ticks", 1, 880), ("cubes_dug", 0, 5)],
+    2: [("cubes_dug", 1, 7), ("worker_ticks", 0, 900)],
 }
 run_ticks(state, events, 1, 1)
-show(2, "cubes_excavated_of_player_0_after_tick_1", state[("cubes_excavated", 0)])
-show(2, "cubes_excavated_of_player_1_after_tick_1", state[("cubes_excavated", 1)])
+show(2, "cubes_dug_of_player_0_after_tick_1", state[("cubes_dug", 0)])
+show(2, "cubes_dug_of_player_1_after_tick_1", state[("cubes_dug", 1)])
 run_ticks(state, events, 2, 2)
-show(2, "cubes_excavated_of_player_0", state[("cubes_excavated", 0)])
-show(2, "cubes_excavated_of_player_1", state[("cubes_excavated", 1)])
+show(2, "cubes_dug_of_player_0", state[("cubes_dug", 0)])
+show(2, "cubes_dug_of_player_1", state[("cubes_dug", 1)])
 show(2, "structures_collapsed_of_player_0", state[("structures_collapsed", 0)])
 show(2, "structures_collapsed_of_player_1", state[("structures_collapsed", 1)])
-show(2, "excavation_wait_ticks_of_player_0", state[("excavation_wait_ticks", 0)])
+show(2, "dig_wait_ticks_of_player_0", state[("dig_wait_ticks", 0)])
 show(2, "soil_carry_ticks_of_player_1", state[("soil_carry_ticks", 1)])
 show(2, "idle_ticks_of_player_0", state[("idle_ticks", 0)])
 show(2, "idle_ticks_of_player_1", state[("idle_ticks", 1)])
@@ -231,28 +256,28 @@ show(2, "worker_ticks_of_player_1", state[("worker_ticks", 1)])
 # the events that stand in the list when it is evaluated in step_control (F-STATE.018).
 state = setup(2)
 tick_1 = [
-    ("step_combat", ("cubes_excavated", 0, 3)),
-    ("step_control before A-TELEM.002", ("cubes_excavated", 1, 6)),
-    ("step_control after A-TELEM.002", ("cubes_excavated", 0, 9)),
-    ("step_sight", ("cubes_excavated", 0, 4)),
+    ("step_combat", ("cubes_dug", 0, 3)),
+    ("step_control before A-TELEM.002", ("cubes_dug", 1, 6)),
+    ("step_control after A-TELEM.002", ("cubes_dug", 0, 9)),
+    ("step_sight", ("cubes_dug", 0, 4)),
 ]
 received = [event for place, event in tick_1 if place in ("step_combat", "step_control before A-TELEM.002")]
 count(state, received)
-show(3, "cubes_excavated_of_player_0_after_tick_1", state[("cubes_excavated", 0)])
-show(3, "cubes_excavated_of_player_1_after_tick_1", state[("cubes_excavated", 1)])
+show(3, "cubes_dug_of_player_0_after_tick_1", state[("cubes_dug", 0)])
+show(3, "cubes_dug_of_player_1_after_tick_1", state[("cubes_dug", 1)])
 count(state, [])  # the tick 2 holds no event: the list was emptied at the end of the tick 1
-show(3, "cubes_excavated_of_player_0_after_tick_2", state[("cubes_excavated", 0)])
-show(3, "cubes_excavated_of_player_1_after_tick_2", state[("cubes_excavated", 1)])
+show(3, "cubes_dug_of_player_0_after_tick_2", state[("cubes_dug", 0)])
+show(3, "cubes_dug_of_player_1_after_tick_2", state[("cubes_dug", 1)])
 
 # Case 4
 state = setup(2)
 count(state, [
-    ("cubes_excavated", 0, 10), ("cubes_excavated", 2, 5), ("cubes_excavated", -1, 5), ("cubes_excavated", 1, 1),
-    ("cubes_excavated", 0, -1), ("cubes_excavated", 1, 0), ("cubes_dug", 0, 5),
-    ("statistics.cubes_excavated", 0, 5), ("worker_ticks", 0, 2),
+    ("cubes_dug", 0, 10), ("cubes_dug", 2, 5), ("cubes_dug", -1, 5), ("cubes_dug", 1, 1),
+    ("cubes_dug", 0, -1), ("cubes_dug", 1, 0), ("cubes_excavated", 0, 5),
+    ("statistics.cubes_dug", 0, 5), ("worker_ticks", 0, 2),
 ])
-show(4, "cubes_excavated_of_player_0", state[("cubes_excavated", 0)])
-show(4, "cubes_excavated_of_player_1", state[("cubes_excavated", 1)])
+show(4, "cubes_dug_of_player_0", state[("cubes_dug", 0)])
+show(4, "cubes_dug_of_player_1", state[("cubes_dug", 1)])
 show(4, "worker_ticks_of_player_0", state[("worker_ticks", 0)])
 show(4, "statistics_entries", len(state))
 
@@ -277,21 +302,21 @@ state = setup(2)
 saved = {0: dict(state)}
 values_after = {}
 for tick in range(1, ORDER_STAMP + 1):
-    count(state, [("cubes_excavated", 0, 1)])
-    values_after[tick] = state[("cubes_excavated", 0)]
+    count(state, [("cubes_dug", 0, 1)])
+    values_after[tick] = state[("cubes_dug", 0)]
     if tick % interval_ticks == 0:
         saved[tick] = dict(state)
-show(6, "cubes_excavated_of_player_0_after_tick_26", values_after[26])
-show(6, "cubes_excavated_of_player_0_after_tick_27", values_after[27])
+show(6, "cubes_dug_of_player_0_after_tick_26", values_after[26])
+show(6, "cubes_dug_of_player_0_after_tick_27", values_after[27])
 restored_tick = max(tick for tick in saved if tick <= REWIND_TARGET)
 state = dict(saved[restored_tick])
 replayed = 0
 for tick in range(restored_tick + 1, REWIND_TARGET + 1):
-    count(state, [("cubes_excavated", 0, 1)])
+    count(state, [("cubes_dug", 0, 1)])
     replayed += 1
 show(6, "rewinds_carried_out", 1)
 show(6, "replayed_ticks", replayed)
-show(6, "cubes_excavated_of_player_0", state[("cubes_excavated", 0)])
+show(6, "cubes_dug_of_player_0", state[("cubes_dug", 0)])
 
 # Case 7
 state = setup(2)
@@ -299,7 +324,7 @@ requests_by_tick = {2: 2}
 reports = {}
 for tick in range(1, 4):
     if tick == 1:
-        count(state, [("cubes_excavated", 0, 12), ("cubes_excavated", 1, 7), ("soil_carry_ticks", 1, 130)])
+        count(state, [("cubes_dug", 0, 12), ("cubes_dug", 1, 7), ("soil_carry_ticks", 1, 130)])
     reports[tick] = end_report(state, requests_by_tick.get(tick, 0))
 
 
@@ -317,57 +342,73 @@ names = [name for name, _ in content]
 values = dict(content)
 show(7, "content_values", len(content))
 show(7, "tick_rate", values["tick_rate"])
-show(7, "position_of_cubes_excavated", names.index("cubes_excavated") + 1)
+show(7, "position_of_cubes_dug", names.index("cubes_dug") + 1)
 show(7, "position_of_worker_ticks", names.index("worker_ticks") + 1)
-show(7, "first_entry_of_cubes_excavated", values["cubes_excavated"][0])
-show(7, "second_entry_of_cubes_excavated", values["cubes_excavated"][1])
+show(7, "first_entry_of_cubes_dug", values["cubes_dug"][0])
+show(7, "second_entry_of_cubes_dug", values["cubes_dug"][1])
 show(7, "second_entry_of_soil_carry_ticks", values["soil_carry_ticks"][1])
 show(7, "first_entry_of_structures_collapsed", values["structures_collapsed"][0])
 
-# Cases 8 to 11: the local match of a Godot case; the script is the client of the player 0.
+# Cases 8 to 11, 18 and 20: the counted match of the Godot cases.
 STAMP = (2027, 1, 5, 14, 3, 9)
-GODOT_EVENTS = [("cubes_excavated", 0, 12), ("cubes_excavated", 1, 7), ("excavation_wait_ticks", 0, 39),
-                ("soil_carry_ticks", 1, 130), ("idle_ticks", 0, 61), ("worker_ticks", 0, 900),
-                ("worker_ticks", 1, 880)]
+COUNTED_EVENTS = [("cubes_dug", 0, 12), ("cubes_dug", 1, 7), ("dig_wait_ticks", 0, 39),
+                  ("soil_carry_ticks", 1, 130), ("idle_ticks", 0, 61), ("worker_ticks", 0, 900),
+                  ("worker_ticks", 1, 880)]
 
 
-def godot_match(request_tick, last_tick, folder):
-    """The local match: counting in the tick 1, a request in request_tick, removal after last_tick."""
+def counted_match(request_tick, last_tick, player_number=0, rewind=None):
+    """The counted match: counting in the tick 1, a request in request_tick, removal after last_tick.
+    rewind is (tick of the order, target): after that tick the snapshot of the tick 0 is restored
+    (snapshot interval 10 ticks) and the ticks up to the target are replayed (F-SNAP.009 to F-SNAP.014)."""
     state = setup(2)
+    saved = dict(state)  # the full snapshot of the tick 0
+    rewind_count = 0
     latest_events = []
-    for tick in range(1, last_tick + 1):
+    tick = 0
+    while tick < last_tick:
+        tick += 1
         if tick == 1:
-            count(state, GODOT_EVENTS)
+            count(state, COUNTED_EVENTS)
         latest_events = [end_report(state, 1 if tick == request_tick else 0)]
-    lines = statistics_file((last_tick, 0, 0), latest_events)  # A-TELEM.005: the latest view
-    name = file_name("statistics-", STAMP, ".toml", folder)
-    folder.add(name)
-    return lines, name
+        if rewind is not None and tick == rewind[0] and rewind_count == 0:
+            state = dict(saved)
+            rewind_count += 1
+            for replayed_tick in range(1, rewind[1] + 1):
+                if replayed_tick == 1:
+                    count(state, COUNTED_EVENTS)
+            tick = rewind[1]
+    return statistics_file((last_tick, rewind_count, player_number), latest_events)
 
 
 def file_value(lines, key):
     return dict(lines)[key]
 
 
-# Case 8
+# Case 8: the second local match (the script is the client of the player 1) with a rewind to the tick 1
+# ordered by a command of the stamp 2.
 folder = set()
-lines, name = godot_match(3, 3, folder)
+lines = counted_match(3, 3, player_number=1, rewind=(2, 1))
+folder.add(file_name("statistics-", STAMP, ".toml", folder))
 show(8, "statistics_files", len(folder))
-show(8, "files_named_statistics_20270105_140309_toml", 1 if "statistics-20270105-140309.toml" in folder else 0)
+show(8, "files_named_statistics_20270105_140309_toml_in_statistics_folder",
+     1 if "statistics-20270105-140309.toml" in folder else 0)
 show(8, "file_lines", len(lines))
 show(8, "file_player_number", file_value(lines, "player_number"))
 show(8, "file_tick_number", file_value(lines, "tick_number"))
 show(8, "file_rewind_count", file_value(lines, "rewind_count"))
 show(8, "file_statistics_received", file_value(lines, "statistics_received"))
 show(8, "file_tick_rate", file_value(lines, "tick_rate"))
-show(8, "file_line_of_cubes_excavated", [key for key, _ in lines].index("cubes_excavated") + 1)
-show(8, "file_first_entry_of_excavation_wait_ticks", file_value(lines, "excavation_wait_ticks")[0])
-show(8, "file_second_entry_of_cubes_excavated", file_value(lines, "cubes_excavated")[1])
+for key in ["player_number", "tick_number", "rewind_count", "statistics_received", "tick_rate", "cubes_dug",
+            "worker_ticks"]:
+    show(8, f"file_line_of_{key}", line_position(lines, key))
+show(8, "file_first_entry_of_dig_wait_ticks", file_value(lines, "dig_wait_ticks")[0])
+show(8, "file_second_entry_of_cubes_dug", file_value(lines, "cubes_dug")[1])
 show(8, "file_second_entry_of_worker_ticks", file_value(lines, "worker_ticks")[1])
 
 # Case 9
 folder = set()
-lines, name = godot_match(2, 3, folder)
+lines = counted_match(2, 3)
+folder.add(file_name("statistics-", STAMP, ".toml", folder))
 show(9, "statistics_files", len(folder))
 show(9, "file_lines", len(lines))
 show(9, "file_tick_number", file_value(lines, "tick_number"))
@@ -378,51 +419,61 @@ show(9, "statistics_files_of_second_start", len(second_folder))
 
 # Case 10
 folder = {"statistics-20270105-140309.toml", "statistics-20270105-140309-1.toml", "statistics-20270105-140309-3.toml"}
-lines, name = godot_match(1, 1, folder)
+lines = counted_match(1, 1)
+folder.add(file_name("statistics-", STAMP, ".toml", folder))
 show(10, "statistics_files", len(folder))
-show(10, "files_named_statistics_20270105_140309_2_toml", 1 if "statistics-20270105-140309-2.toml" in folder else 0)
+show(10, "files_named_statistics_20270105_140309_2_toml_in_statistics_folder",
+     1 if "statistics-20270105-140309-2.toml" in folder else 0)
 
 # Case 11
-folder = set()
-lines, name = godot_match(1257, 1257, folder)
+lines = counted_match(1257, 1257)
 screen = end_screen(lines)
 show(11, "end_screens_shown", 0 if screen is None else 1)
 show(11, "shown_rows", len(screen["rows"]))
 show(11, "shown_match_minutes", screen["minutes"])
 show(11, "shown_match_seconds", screen["seconds"])
-show(11, "shown_cubes_excavated_of_player_0", screen["rows"][0]["cubes_excavated"])
+show(11, "shown_cubes_dug_of_player_0", screen["rows"][0]["cubes_dug"])
 show(11, "shown_structures_collapsed_of_player_1", screen["rows"][1]["structures_collapsed"])
-show(11, "shown_excavation_wait_seconds_of_player_0", screen["rows"][0]["excavation_wait_seconds"])
+show(11, "shown_dig_wait_seconds_of_player_0", screen["rows"][0]["dig_wait_seconds"])
 show(11, "shown_soil_carry_seconds_of_player_1", screen["rows"][1]["soil_carry_seconds"])
 show(11, "shown_idle_seconds_of_player_0", screen["rows"][0]["idle_seconds"])
 show(11, "shown_worker_seconds_of_player_0", screen["rows"][0]["worker_seconds"])
 show(11, "shown_worker_seconds_of_player_1", screen["rows"][1]["worker_seconds"])
 show(11, "end_screens_shown_after_button", 0)  # A-TELEM.008: until the button is pressed
-# Second start: the folder user://statistics/ cannot be created (A-TELEM.005); the end screen reads the view (A-TELEM.008).
+# Second start: the folder user://statistics/ cannot be created (A-TELEM.015); the end screen reads the view (A-TELEM.008).
 show(11, "statistics_files_of_second_start", 0)
 show(11, "end_screens_shown_of_second_start", 0 if screen is None else 1)
 
-# Case 12
+# Case 12: the panic in the tick 2 ends the program before the server stops (A-TELEM.018), so neither the
+# line of N-SERVER.023 nor the statistics file of A-TELEM.016 is written.
 report = crash_report(PROTOCOL_VERSION)
 show(12, "crash_reports", 1)
+show(12, "report_name_is_stamp_of_run", 1)
 show(12, "report_lines", len(report))
+for key in CRASH_KEYS:
+    show(12, f"report_line_of_{key}", line_position(report, key))
 show(12, "report_version", dict(report)["version"])
+show(12, "report_commit_is_build_commit", 1)
 show(12, "report_message_is_probe_text", 1 if dict(report)["message"] == "probe panic" else 0)
 show(12, "report_system_is_os_constant", 1)
 show(12, "report_place_names_probe_file", 1)
-show(12, "output_lines", 0)  # N-SERVER.023 writes its line only after the server has stopped
+show(12, "output_lines", 0)
+show(12, "server_statistics_files", 0)
+show(12, "exit_code_0_or_1", 0)  # A-TELEM.018: the process ends by an abort
 
 # Case 13
 show(13, "crash_reports_in_crash_folder", 1)
 show(13, "report_lines", len(crash_report(PROTOCOL_VERSION)))
 show(13, "statistics_files", 0)  # the game process ends at the panic; no match is removed
+show(13, "exit_code_0_or_1", 0)
 
 # Case 14: A-TELEM.012
 show(14, "crash_reports", 0)
 show(14, "report_keys_in_error_output", len(CRASH_KEYS))
+show(14, "exit_code_0_or_1", 0)
 
 # Case 15
-crash_folder = {"crash-20270105-140309.txt", "crash-20270106-090000.txt", "notes.txt"}
+crash_folder = {"crash-20270105-140309.txt", "crash-20270106-090000.txt", "crash-20270105-140309-1.txt", "notes.txt"}
 shown_folder = {"crash-20270105-140309.txt"}
 notice = crash_notice(crash_folder)
 show(15, "notices_shown", 0 if notice is None else 1)
@@ -432,12 +483,13 @@ show(15, "notices_shown_after_button", 0)
 show(15, "reports_in_crash_folder", len([name for name in crash_folder if is_crash_report(name)]))
 show(15, "files_in_crash_folder", len(crash_folder))
 show(15, "files_in_shown_folder", len(shown_folder))
-show(15, "files_named_crash_20270105_140309_1_txt_in_shown_folder", 1 if "crash-20270105-140309-1.txt" in shown_folder else 0)
+for number in ["1", "2", "1_1"]:
+    name = "crash-20270105-140309-" + number.replace("_", "-") + ".txt"
+    show(15, f"files_named_crash_20270105_140309_{number}_txt_in_shown_folder", 1 if name in shown_folder else 0)
 show(15, "notices_shown_at_second_start", 0 if crash_notice(crash_folder) is None else 1)
 show(15, "notices_shown_at_third_start", 0 if crash_notice(set()) is None else 1)
 # Fourth start: the folder shown cannot be created, so the file stays (A-TELEM.014) and is counted again.
 fourth_crash_folder = {"crash-20270105-140309.txt", "shown"}
-fourth_notice = crash_notice(fourth_crash_folder)
 show(15, "reports_in_crash_folder_of_fourth_start", len([name for name in fourth_crash_folder if is_crash_report(name)]))
 show(15, "shown_report_count_at_restart_of_fourth_start", crash_notice(fourth_crash_folder))
 
@@ -448,3 +500,69 @@ report = end_report(state, 1)
 report = [(name, CHANGED_TICK_RATE if name == "tick_rate" else value) for name, value in report]
 show(16, "statistics_events_in_latest_view", 1)  # N-SERVER.020: the view after the tick 2, at which the server stops
 show(16, "tick_rate_in_latest_view", dict(report)["tick_rate"])
+
+# Case 17: the request reaches the event list in step_count, after step_control and step_sight;
+# A-TELEM.004 receives it in step_snapshot of the same tick (F-STATE.018).
+state = setup(2)
+reports = {}
+for tick in range(1, 4):
+    if tick == 1:
+        count(state, [("cubes_dug", 1, 4)])
+    if tick == 2:
+        count(state, [("cubes_dug", 0, 9)])  # step_combat, before A-TELEM.002
+    reports[tick] = end_report(state, 1 if tick == 2 else 0)
+show(17, "statistics_events_in_view_of_tick_2_of_client_0", events_in_view(2))
+show(17, "statistics_events_in_view_of_tick_2_of_client_1", events_in_view(2))
+show(17, "statistics_events_in_view_of_tick_3_of_client_0", events_in_view(3))
+show(17, "first_entry_of_cubes_dug", dict(reports[2])["cubes_dug"][0])
+show(17, "second_entry_of_cubes_dug", dict(reports[2])["cubes_dug"][1])
+
+# Case 18: the writing fails after the first line; A-TELEM.015 deletes the part, the end screen is shown.
+lines = counted_match(1, 1)
+show(18, "statistics_files", 0)
+show(18, "end_screens_shown", 0 if end_screen(lines) is None else 1)
+
+# Case 19: the headless server program computes the match file of the headless cases (tick count 5).
+state = setup(2)
+run_ticks(state, {1: [("cubes_dug", 0, 12), ("cubes_dug", 1, 7), ("worker_ticks", 1, 880)]}, 1, 5)
+lines = server_statistics_file(state)
+show(19, "server_statistics_files", 1)
+show(19, "server_file_name_is_stamp_of_run", 1)
+show(19, "file_lines", len(lines))
+show(19, "file_line_of_tick_rate", line_position(lines, "tick_rate"))
+show(19, "file_tick_rate", file_value(lines, "tick_rate"))
+show(19, "file_line_of_cubes_dug", line_position(lines, "cubes_dug"))
+show(19, "file_line_of_worker_ticks", line_position(lines, "worker_ticks"))
+show(19, "file_first_entry_of_cubes_dug", file_value(lines, "cubes_dug")[0])
+show(19, "file_second_entry_of_cubes_dug", file_value(lines, "cubes_dug")[1])
+show(19, "file_first_entry_of_structures_collapsed", file_value(lines, "structures_collapsed")[0])
+show(19, "file_second_entry_of_worker_ticks", file_value(lines, "worker_ticks")[1])
+show(19, "output_lines", 1)  # N-SERVER.023: one line after the stop
+show(19, "exit_code", 0)
+# Second start: the folder statistics cannot be created (A-TELEM.015); the line and the exit code stay.
+show(19, "server_statistics_files_of_second_start", 0)
+show(19, "output_lines_of_second_start", 1)
+show(19, "exit_code_of_second_start", 0)
+
+# Case 20: the texts of the end screen (A-TELEM.017), for the player 0 and for the player 1.
+for start, player_number in [("", 0), ("_of_second_start", 1)]:
+    screen = end_screen(counted_match(1257, 1257, player_number=player_number))
+    labels = [row["label"] for row in screen["rows"]]
+    you = labels.index("You") + 1
+
+    def label_number(position):
+        label = labels[position - 1]
+        return 0 if label == "You" else int(label.split(" ")[1])
+
+    if start == "":
+        expected_text = f"Match length {screen['minutes']}:{screen['seconds']:02d}"
+        show(20, "length_text_as_stated", 1 if screen["length_text"] == expected_text else 0)
+        show(20, "headings_shown", len(screen["headings"]))
+        show(20, "headings_as_stated", 1 if screen["headings"] == HEADINGS else 0)
+        show(20, "row_labelled_you", you)
+        show(20, "rows_labelled_you", labels.count("You"))
+        show(20, "label_number_of_row_2", label_number(2))
+        show(20, "button_text_as_stated", 1 if screen["button"] == "Continue" else 0)
+    else:
+        show(20, "row_labelled_you" + start, you)
+        show(20, "label_number_of_row_1" + start, label_number(1))

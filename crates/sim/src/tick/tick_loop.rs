@@ -1,7 +1,7 @@
 //! The tick loop: the state values of `F1-numbers-time-jobs.md`, section 4, the computing of one
 //! tick, and the receiving of commands between two ticks.
 
-use alloc::vec::Vec;
+use core::marker::PhantomData;
 
 use crate::num::{Fixed, Whole};
 
@@ -21,7 +21,10 @@ pub struct TickValues {
 }
 
 /// What a rule receives when it is evaluated: the world, the tick, and the random generator.
-/// Through a pass a rule draws only by F-TICK.025 and F-TICK.036 (F-TICK.026).
+/// Through a pass a rule draws only by F-TICK.025 and F-TICK.036 (F-TICK.026). A pass gives no
+/// access to the commands: no rule creates a command, and a command reaches the tick loop only
+/// through [`TickLoop::receive`] between two ticks (F-TICK.034). `C` is the content of the
+/// commands of the tick loop, the same type that a rule of a command receives.
 pub struct Pass<'a, W, C> {
     /// The world state of the program that embeds the tick loop.
     pub world: &'a mut W,
@@ -30,7 +33,7 @@ pub struct Pass<'a, W, C> {
     step: Step,
     random: &'a mut RandomState,
     parameters: &'a TickParameters,
-    waiting: &'a mut Vec<Arrival<C>>,
+    content: PhantomData<fn() -> C>,
 }
 
 impl<W, C> Pass<'_, W, C> {
@@ -68,40 +71,32 @@ impl<W, C> Pass<'_, W, C> {
     pub fn draw_fraction(&mut self) -> Fixed {
         self.random.draw_fraction(self.parameters.random())
     }
-
-    /// A command reaches the server while the tick is computed. It waits: the server receives it
-    /// after `step_snapshot` of the tick has ended, in the order in which the waiting commands
-    /// reached the server ([`TickLoop::receive_waiting`]).
-    /// Rule: F-TICK.034
-    pub fn reach_server(&mut self, arrival: Arrival<C>) {
-        self.waiting.push(arrival);
-    }
 }
 
 /// The tick loop of one match: the parameters, the count of players, the state values `sim.tick`
-/// and `random.state` of the reversible state, the state values `command.arrival_count` and
-/// `command.stored` of the ledger, and the commands that reached the server while a tick was
-/// computed. `C` is the content of a command. The world state, which the rules change, is given
-/// to [`TickLoop::compute_tick`].
+/// and `random.state` of the reversible state, and the state values `command.arrival_count` and
+/// `command.stored` of the ledger. `C` is the content of a command. The world state, which the
+/// rules change, is given to [`TickLoop::compute_tick`]. The commands that reach the server while
+/// a tick is computed wait in the server program, outside this library: they are no state value
+/// (N-SERVER.012).
 pub struct TickLoop<C> {
     parameters: TickParameters,
     tick: Whole,
     random: RandomState,
     commands: CommandLedger<C>,
-    waiting: Vec<Arrival<C>>,
 }
 
 impl<C> TickLoop<C> {
     /// The tick loop after match setup: `sim.tick` 0, no stored command, the arrival count of
     /// each player 0 (F-SETUP.035), and `random.state` set to the seed (F-SETUP.012). The players
     /// are the player numbers from 0 to `player_count` minus 1.
+    /// Rule: F-SETUP.035, F-SETUP.012
     pub fn new(parameters: TickParameters, player_count: Whole, seed: RandomState) -> TickLoop<C> {
         TickLoop {
             parameters,
             tick: Whole::ZERO,
             random: seed,
             commands: CommandLedger::new(player_count),
-            waiting: Vec::new(),
         }
     }
 
@@ -164,18 +159,16 @@ impl<C> TickLoop<C> {
         self.commands.stored()
     }
 
-    /// The commands that reached the server while a tick was computed and that it has not yet
-    /// received.
-    pub fn waiting(&self) -> &[Arrival<C>] {
-        &self.waiting
-    }
-
     /// Receives a command between two ticks: a command of a client is stamped with `sim.tick`
     /// plus 1 and receives its arrival number (F-TICK.033, F-TICK.006); a command of a match
     /// recording keeps its numbers and is rejected if its stamp is not above `sim.tick` or its
-    /// player number is no player number of the match (F-TICK.007). The embedding program calls
-    /// this only between two ticks; while a tick is computed it cannot, because the computing
-    /// holds the tick loop.
+    /// player number is no player number of the match (F-TICK.007). This is the only way in
+    /// which a command reaches the tick loop, and it needs the tick loop, which
+    /// [`TickLoop::compute_tick`] holds while a tick is computed: so the server receives a
+    /// command only between two ticks. The server program holds a command that reaches it while
+    /// a tick is computed, and receives the waiting commands with this function after
+    /// `step_snapshot` of that tick has ended, in the order in which they reached it (F-TICK.034,
+    /// act (f) of N-SERVER.012).
     /// Rule: F-TICK.005, F-TICK.006, F-TICK.007, F-TICK.033, F-TICK.034
     pub fn receive(&mut self, arrival: Arrival<C>) -> Result<(), Rejection> {
         match arrival {
@@ -186,20 +179,6 @@ impl<C> TickLoop<C> {
                 self.commands.receive_from_recording(self.tick, command)
             }
         }
-    }
-
-    /// Receives the commands that reached the server while the last tick was computed, one after
-    /// another in the order in which they reached it. The embedding program calls this after
-    /// `step_snapshot` of the tick has ended and before the next tick; the rule file of snapshots
-    /// states what it does first (`F2-state-snapshots.md`, F-SNAP.009). Returns the result of
-    /// each command, in the same order.
-    /// Rule: F-TICK.034
-    pub fn receive_waiting(&mut self) -> Vec<Result<(), Rejection>> {
-        let waiting = core::mem::take(&mut self.waiting);
-        waiting
-            .into_iter()
-            .map(|arrival| self.receive(arrival))
-            .collect()
     }
 
     /// Computes one tick, the tick whose tick number is `sim.tick` plus 1: the steps of F-TICK.009
@@ -254,7 +233,7 @@ impl<C> TickLoop<C> {
                     step,
                     random: &mut self.random,
                     parameters: &self.parameters,
-                    waiting: &mut self.waiting,
+                    content: PhantomData,
                 };
                 evaluate(&mut pass);
             }
@@ -291,7 +270,7 @@ impl<C> TickLoop<C> {
                         step: Step::Commands,
                         random: &mut self.random,
                         parameters: &self.parameters,
-                        waiting: &mut self.waiting,
+                        content: PhantomData,
                     };
                     apply(&mut pass, command);
                 }

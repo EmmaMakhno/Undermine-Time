@@ -9,8 +9,22 @@ use sim::tick::{
     check_rules,
 };
 
+use crate::builds::build_program;
 use crate::common::{compute, id, position, test_parameters, tick_loop_at, tick_loop_with, whole};
 use crate::support::expected_number;
+
+/// The four probes of case 49, which the programs of case 86 also hold.
+mod case_49_probes {
+    use sim::tick;
+    include!("programs/case_49_probes.rs");
+}
+
+use case_49_probes::{Order, probe_f_fix_004, probe_f_fix_012, probe_f_jobs_001, probe_f_tick_003};
+
+/// The program files of the two starts of case 86.
+const CASE_49_PROBES: &str = include_str!("programs/case_49_probes.rs");
+const CASE_86_CIRCLE: &str = include_str!("programs/case_86_circle.rs");
+const CASE_86_SECOND_RUN: &str = include_str!("programs/case_86_second_run.rs");
 
 /// The world of the probes of case 48: for each evaluation the step and the value of `sim.tick`
 /// that the probe read.
@@ -100,7 +114,9 @@ fn the_order_of_the_steps_of_a_tick() {
     );
 }
 
-// Rule: F-TICK.020
+// The second assertion proves that a rule of step_commands is a rule of a command (F-TICK.010),
+// the third the refusal of two rules with one identifier, which the order of F-TICK.023 needs.
+// Rule: F-TICK.020, F-TICK.010, F-TICK.023
 #[test]
 fn a_rule_that_is_no_probe_does_not_stand_in_step_count_and_a_rule_of_step_commands_is_a_rule_of_a_command()
  {
@@ -124,28 +140,6 @@ fn a_rule_that_is_no_probe_does_not_stand_in_step_count_and_a_rule_of_step_comma
         check_rules(&twice),
         Err(ScheduleFailure::SameIdentifier(id("F-TICK.013")))
     );
-}
-
-/// The world of the probes of case 49: the identifiers in the order of evaluation.
-#[derive(Default)]
-struct Order {
-    identifiers: Vec<RuleId>,
-}
-
-fn probe_f_fix_012(pass: &mut Pass<'_, Order, ()>) {
-    pass.world.identifiers.push(id("F-FIX.012"));
-}
-
-fn probe_f_tick_003(pass: &mut Pass<'_, Order, ()>) {
-    pass.world.identifiers.push(id("F-TICK.003"));
-}
-
-fn probe_f_fix_004(pass: &mut Pass<'_, Order, ()>) {
-    pass.world.identifiers.push(id("F-FIX.004"));
-}
-
-fn probe_f_jobs_001(pass: &mut Pass<'_, Order, ()>) {
-    pass.world.identifiers.push(id("F-JOBS.001"));
 }
 
 /// A probe of case 49.
@@ -236,28 +230,30 @@ fn the_order_of_the_rules_of_one_step() {
 // Case 86 of F1-numbers-time-jobs.md.
 #[test]
 fn two_rules_that_follow_each_other() {
-    let circle = probes_of_case_49(&[("F-FIX.004", "F-JOBS.001"), ("F-JOBS.001", "F-FIX.004")]);
-    let build_failures = i128::from(check_rules(&circle).is_err());
+    // First start: the program whose rules `rules_of_program!` declares in
+    // `programs/case_86_circle.rs`. The check of the table runs while the program is built.
+    let (build_failures, errors) =
+        build_program("case-86-circle", &[CASE_49_PROBES, CASE_86_CIRCLE]);
+    let statement = ScheduleFailure::FollowerOfItself(id("F-FIX.004")).statement();
+    assert!(
+        errors.contains(statement),
+        "the build does not fail by F-TICK.023:\n{errors}"
+    );
     assert_eq!(build_failures, expected_number(86, "build_failures"));
+    // Second start: the second run of case 49.
+    let (build_failures, errors) =
+        build_program("case-86-second-run", &[CASE_49_PROBES, CASE_86_SECOND_RUN]);
+    assert_eq!(
+        build_failures,
+        expected_number(86, "build_failures_without_circle"),
+        "{errors}"
+    );
+    // Rules that a test forms while it runs: the schedule returns the same failure.
+    let circle = probes_of_case_49(&[("F-FIX.004", "F-JOBS.001"), ("F-JOBS.001", "F-FIX.004")]);
     assert!(matches!(
         Schedule::new(circle),
         Err(ScheduleFailure::FollowerOfItself(_))
     ));
-    let second_run = probes_of_case_49(&[("F-FIX.004", "F-JOBS.001")]);
-    let build_failures = i128::from(check_rules(&second_run).is_err());
-    assert_eq!(
-        build_failures,
-        expected_number(86, "build_failures_without_circle")
-    );
-    // The compiler evaluates the check for rules that form a constant: this constant would stop
-    // the build if it were an error.
-    const CHECKED: Result<(), ScheduleFailure> = check_rules::<Order, ()>(&[
-        Rule::in_step(RuleId::of_text("F-FIX.004"), Step::Work, probe_f_fix_004)
-            .following(RuleId::of_text("F-JOBS.001"))
-            .as_probe(),
-        Rule::in_step(RuleId::of_text("F-JOBS.001"), Step::Work, probe_f_jobs_001).as_probe(),
-    ]);
-    assert_eq!(CHECKED, Ok(()));
 }
 
 /// The world of the update probes: the count of their evaluations.
