@@ -11,13 +11,26 @@ use sim::jobs::{CellWork, Job, JobRunner, MapCell, ParallelRule, Regions};
 use sim::num::Whole;
 use sim::tick::{RandomState, RuleId, TickLoop, TickParameterTexts, TickParameters, TickValues};
 
+/// The width of the first map of case 63, in cells (line "Start:" of the case). Cases 64 to 66
+/// and 69 use the same map.
+pub const FIRST_MAP_WIDTH: i64 = 100;
+
+/// The height of the first map of case 63, in cells.
+pub const FIRST_MAP_HEIGHT: i64 = 70;
+
 /// The texts of a test parameter file (`F1-numbers-time-jobs.md`, section 9): `params.toml` with
 /// `sim.slow_update.interval` 4 ticks and `soil.slide.tick_count_max` 500 soil slides per update.
 /// No case of `F-JOBS` names an entry, so `sim.job.region_size` has the value of `params.toml`.
 pub fn test_parameters() -> TickParameters {
+    parameters_with_slide_limit(b"500")
+}
+
+/// The test parameter file of [`test_parameters`] with the text `slide_limit` for
+/// `soil.slide.tick_count_max`.
+pub fn parameters_with_slide_limit(slide_limit: &'static [u8]) -> TickParameters {
     TickParameters::read(&TickParameterTexts {
         slow_update_interval: b"4",
-        slide_tick_count_max: b"500",
+        slide_tick_count_max: slide_limit,
         ..TickParameterTexts::BASE
     })
     .unwrap()
@@ -48,8 +61,18 @@ pub fn regions(width: i64, height: i64) -> Regions {
 /// A tick loop of `players` players with the test parameter file, whose `sim.tick` is `tick` and
 /// whose `random.state` is `random`.
 pub fn tick_loop_at<C>(players: i64, tick: i64, random: u64) -> TickLoop<C> {
+    tick_loop_with(test_parameters(), players, tick, random)
+}
+
+/// A tick loop as [`tick_loop_at`] with the parameters `parameters`.
+pub fn tick_loop_with<C>(
+    parameters: TickParameters,
+    players: i64,
+    tick: i64,
+    random: u64,
+) -> TickLoop<C> {
     let state = RandomState::of_value(random).unwrap();
-    let mut tick_loop = TickLoop::new(test_parameters(), whole(players), state);
+    let mut tick_loop = TickLoop::new(parameters, whole(players), state);
     tick_loop.restore(TickValues {
         tick: whole(tick),
         random: state,
@@ -257,12 +280,13 @@ pub fn store_first(grid: &mut Grid, cell: MapCell, written: Written) {
 pub const ADD_NEIGHBOURS: ParallelRule<Grid, Written, ()> =
     ParallelRule::new(add_neighbours, store_first);
 
-/// Evaluates the probe of case 67 once on `grid` with `runner`, outside a tick; returns the count
-/// of reports of the merged list.
+/// Evaluates the probe of case 67 once on `grid` with `runner`, outside a tick, with the test
+/// parameter file; returns the count of reports that the rule applied.
 pub fn add_neighbours_once(grid: &mut Grid, runner: &dyn JobRunner) -> usize {
-    let regions = grid.regions();
-    let reports = ADD_NEIGHBOURS.run(grid, &regions, runner);
-    let count = reports.len();
-    reports.apply_in_order(|_| {});
-    count
+    let (width, height) = (whole(grid.width), whole(grid.height));
+    let mut applied = 0;
+    ADD_NEIGHBOURS.run(grid, &test_parameters(), width, height, runner, |_, _| {
+        applied += 1
+    });
+    applied
 }

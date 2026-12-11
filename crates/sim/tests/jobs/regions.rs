@@ -1,7 +1,7 @@
 //! Cases 63 to 66 of `F1-numbers-time-jobs.md`: the division of a map into regions (F-JOBS.001)
 //! and the region number of a cell (F-JOBS.002).
 
-use crate::common::{cell, region_size, regions, whole};
+use crate::common::{FIRST_MAP_HEIGHT, FIRST_MAP_WIDTH, cell, region_size, regions, whole};
 use crate::support::expected_number;
 
 // Rule: F-JOBS.001, F-JOBS.002
@@ -9,7 +9,8 @@ use crate::support::expected_number;
 #[test]
 fn the_regions_of_a_map() {
     let size = region_size();
-    let map = regions(100, 70);
+    let (width, height) = (FIRST_MAP_WIDTH, FIRST_MAP_HEIGHT);
+    let map = regions(width, height);
     assert_eq!(
         i128::from(map.columns().get()),
         expected_number(63, "region_columns")
@@ -23,18 +24,18 @@ fn the_regions_of_a_map() {
         expected_number(63, "regions")
     );
     assert_eq!(
-        i128::from(map.region_of(cell(99, 69)).get()),
+        i128::from(map.region_of(cell(width - 1, height - 1)).get()),
         expected_number(63, "region_of_last_cell")
     );
     // The second map and the maps 1 cell narrower and 1 cell wider; their height is that of the
     // first map.
-    for (width, name) in [
+    for (other_width, name) in [
         (2 * size, "region_columns_of_exact_map"),
         (2 * size - 1, "region_columns_one_cell_below"),
         (2 * size + 1, "region_columns_one_cell_above"),
     ] {
         assert_eq!(
-            i128::from(regions(width, 70).columns().get()),
+            i128::from(regions(other_width, height).columns().get()),
             expected_number(63, name),
             "{name}"
         );
@@ -45,7 +46,7 @@ fn the_regions_of_a_map() {
 /// 63: the cell with the column number `column` in row 0, and the cell with the row number
 /// `column` in column 0.
 fn regions_of_edge_cells(column: i64) -> (i128, i128) {
-    let map = regions(100, 70);
+    let map = regions(FIRST_MAP_WIDTH, FIRST_MAP_HEIGHT);
     (
         i128::from(map.region_of(cell(column, 0)).get()),
         i128::from(map.region_of(cell(0, column)).get()),
@@ -87,7 +88,7 @@ fn a_cell_one_step_above_the_edge_of_a_region() {
 fn every_cell_of_a_map_lies_in_the_one_region_that_its_region_number_names() {
     let size = region_size();
     for (width, height) in [
-        (100, 70),
+        (FIRST_MAP_WIDTH, FIRST_MAP_HEIGHT),
         (2 * size, 1),
         (1, 1),
         (size, size),
@@ -128,7 +129,7 @@ fn every_cell_of_a_map_lies_in_the_one_region_that_its_region_number_names() {
         assert!(map.region(whole(-1)).is_none());
     }
     // A map with no cell has no region.
-    assert_eq!(regions(0, 70).count(), whole(0));
+    assert_eq!(regions(0, FIRST_MAP_HEIGHT).count(), whole(0));
 }
 
 // A region holds the cells of a square of `sim.job.region_size` cells that the map has, and a job
@@ -139,7 +140,7 @@ fn every_cell_of_a_map_lies_in_the_one_region_that_its_region_number_names() {
 fn the_cells_of_a_region_come_row_by_row() {
     let size = region_size();
     // The first map of case 63.
-    let (width, height) = (100, 70);
+    let (width, height) = (FIRST_MAP_WIDTH, FIRST_MAP_HEIGHT);
     let map = regions(width, height);
     for region in map.iter() {
         let cells: Vec<_> = region.cells().collect();
