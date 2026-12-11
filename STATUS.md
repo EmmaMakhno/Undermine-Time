@@ -141,7 +141,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-05a` | write `E1-resources.md` | done (status "draft", 21 rules, 24 test cases, 10 questions) | this commit | 1 |
 | `PP3-05b` | review `E1-resources.md` against the GDD | done, 12 differences (`docs/tasks/PP3-05b-review.md`: coverage 2, form 1, condition 8: 1, term 1, unhandled state 1, two programs 1, limit 1, weak test 4; the own script reproduces all 165 computed expected numbers; checklists of steps b and c in one report) | this commit | 1 |
 | `PP3-05c` | read `E1-resources.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-05d` | correct `E1-resources.md` | open | | |
+| `PP3-05d` | correct `E1-resources.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-05d, 2026-12-11T06:16Z) | | |
 | `PP3-05e` | closing review of `E1-resources.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-06a` | write `W3-channels.md` | open | | |
 | `PP3-06b` | review `W3-channels.md` against the GDD | open | | |
