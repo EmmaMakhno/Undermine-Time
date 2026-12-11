@@ -1,6 +1,8 @@
 ## Draws the world: one mesh of smoothed ground per chunk, rebuilt on worker threads only
 ## where cubes changed; one water mesh per chunk; the textures that hold each cube's
 ## material and map state; and one face per level for level views (§3.2, §18.4, §18.5).
+## It draws the world as the player knows it (§10.6: World.vmasks, vwmask, known), or as it
+## is while key M (show_all) is on.
 class_name TerrainView
 extends Node3D
 
@@ -25,6 +27,7 @@ var _water_per_frame := 6
 var build_usec := PackedInt64Array()    # worker time of each chunk rebuild after the start
 var latency_usec := PackedInt64Array()  # time from the change to the new mesh on screen
 var triangles := 0
+var show_all := false
 
 
 func setup(w: World) -> void:
@@ -90,18 +93,44 @@ func _make_textures() -> void:
 
 
 func _layer_image(c: int) -> Image:
+	var src := world.cubes if show_all else world.known
 	return Image.create_from_data(world.n, world.n, false, Image.FORMAT_R8,
-		world.cubes.slice(c * world.nn, (c + 1) * world.nn))
+		src.slice(c * world.nn, (c + 1) * world.nn))
 
 
 func _col_image() -> Image:
-	return Image.create_from_data(world.n, world.n, false, Image.FORMAT_RGBA8, world.cols)
+	return Image.create_from_data(world.n, world.n, false, Image.FORMAT_RGBA8,
+		world.cols_real if show_all else world.cols)
+
+
+## The solid cubes the ground is drawn from.
+func _draw_masks() -> PackedInt32Array:
+	return world.masks if show_all else world.vmasks
+
+
+## Key M: draws the world as it is (true) or as the player knows it (false); uploads every
+## texture and rebuilds every chunk.
+func set_show_all(on: bool) -> void:
+	show_all = on
+	for c in world.levels:
+		cube_tex.update_layer(_layer_image(c), c)
+	world.dirty_layers.clear()
+	col_tex.update(_col_image())
+	world.cols_dirty = false
+	for k in _in_flight:
+		WorkerThreadPool.wait_for_task_completion(_in_flight[k])
+	_in_flight.clear()
+	_redo.clear()
+	_mutex.lock()
+	_results.clear()
+	_mutex.unlock()
+	build_all()
 
 
 ## Builds every chunk at once on all worker threads and waits (start-up and pictures).
 func build_all() -> int:
 	var t0 := Time.get_ticks_usec()
-	var snap := world.masks.duplicate()
+	var snap := _draw_masks().duplicate()
 	var count := world.nch * world.nch
 	var out := []
 	out.resize(count)
@@ -147,7 +176,7 @@ func _apply_terrain(k: int, arrays: Array) -> void:
 
 
 func _apply_water(k: int) -> void:
-	var arrays := world.water_arrays(k)
+	var arrays := world.water_arrays(k, show_all)
 	if arrays.is_empty():
 		water_nodes[k].mesh = null
 		return
@@ -188,7 +217,7 @@ func update() -> void:
 			_redo[k] = true
 			continue
 		if snap.is_empty():
-			snap = world.masks.duplicate()
+			snap = _draw_masks().duplicate()
 		_in_flight[k] = WorkerThreadPool.add_task(_job.bind(k, snap, now), false, "chunk")
 		started += 1
 

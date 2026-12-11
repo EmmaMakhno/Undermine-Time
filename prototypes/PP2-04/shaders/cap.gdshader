@@ -14,9 +14,13 @@ void vertex() {
 
 void fragment() {
 	ivec2 c = ivec2(floor(wpos.xz));
+	// cube_tex holds what the player knows (§10.6): the material as last seen. A black cube
+	// keeps the solid material it had before it became unknown, so it is drawn as a plain
+	// dark fill whether it is open or solid now (§18.5). Above the drawn top of a column
+	// (a black surface column is drawn up to level 0) the cube is drawn as air.
 	int code = cube_code(ivec3(c, layer));
 	int mat = code & 7;
-	if (mat == MAT_OPEN || mat == MAT_DUG) {
+	if (mat == MAT_OPEN || mat == MAT_DUG || layer > column_top(c)) {
 		discard;
 	}
 	int st = show_all ? 2 : ((code >> 3) & 3);

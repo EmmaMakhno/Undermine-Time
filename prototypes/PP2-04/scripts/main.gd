@@ -20,7 +20,8 @@ var bench: Bench = null
 
 var startup := {}
 var water_usec := PackedInt64Array()
-var sight_usec := PackedInt64Array()
+var sight_usec := PackedInt64Array()         # applying sight on the main thread
+var sight_work_usec := PackedInt64Array()    # searching sight on a worker thread
 
 var _help: Label
 var _stats: Label
@@ -31,6 +32,8 @@ var _water_t0 := 0
 var _water_timer := 0.0
 var _water_interval := 0.2
 var _sight_timer := 0.0
+var _sight_task := -1
+var _sight_out := {}
 var _sight_interval := 0.25
 var _sight_radius := 5
 var _mouse_timer := 0.0
@@ -109,12 +112,7 @@ func _process(delta: float) -> void:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	exc.process(delta)
-	_sight_timer += delta
-	if _sight_timer >= _sight_interval:
-		_sight_timer = fmod(_sight_timer, _sight_interval)
-		var t0 := Time.get_ticks_usec()
-		world.update_sight(exc.player_observers(), _sight_radius)
-		sight_usec.append(Time.get_ticks_usec() - t0)
+	_sight_step(delta)
 	_water_step(delta)
 	if bench == null and shot == "" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_mouse_timer += delta
@@ -133,6 +131,31 @@ func _process(delta: float) -> void:
 	if bench != null:
 		bench.process()
 	_update_stats(delta)
+
+
+## Sight (§10.6) every sight interval: searched on a worker thread from a copy of the
+## masks, applied on this thread.
+func _sight_step(delta: float) -> void:
+	_sight_timer += delta
+	if _sight_task >= 0:
+		if WorkerThreadPool.is_task_completed(_sight_task):
+			WorkerThreadPool.wait_for_task_completion(_sight_task)
+			_sight_task = -1
+			var t0 := Time.get_ticks_usec()
+			world.apply_sight(_sight_out)
+			sight_usec.append(Time.get_ticks_usec() - t0)
+		return
+	if _sight_timer < _sight_interval:
+		return
+	_sight_timer = minf(_sight_timer - _sight_interval, _sight_interval)
+	_sight_task = WorkerThreadPool.add_task(
+		_sight_job.bind(world.masks.duplicate(), exc.player_observers()), false, "sight")
+
+
+func _sight_job(m: PackedInt32Array, observers: Array) -> void:
+	var t0 := Time.get_ticks_usec()
+	_sight_out = world.compute_sight(m, observers, _sight_radius)
+	sight_work_usec.append(Time.get_ticks_usec() - t0)
 
 
 ## One water update (§7.1) every update interval (sim.slow_update.interval ticks), searched
@@ -288,7 +311,7 @@ func _mouse_excavate() -> void:
 			return
 		var y := (lv + 0.5) * world.h
 		var p := o + d * ((y - o.y) / d.y)
-		world.excavate(int(floor(p.x)), int(floor(p.z)), world.li(lv))
+		world.excavate(int(floor(p.x)), int(floor(p.z)), world.li(lv), true)
 		return
 	var t := 0.0
 	while t < 4000.0:
@@ -298,7 +321,7 @@ func _mouse_excavate() -> void:
 		if world.inside(x, z):
 			var top := world.top_index(x, z)
 			if p.y <= (top + world.lmin + 1) * world.h:
-				world.excavate(x, z, top)
+				world.excavate(x, z, top, true)
 				return
 		elif p.y < world.lmin * world.h:
 			return
@@ -457,6 +480,9 @@ const SHOTS := {
 		"dist": 95.0, "cut": -3},
 	"water": {"target": Vector3(160, 0, 222), "yaw": 0.3, "pitch": 0.65, "dist": 70.0,
 		"extra_steps": 140, "water_updates": 160},
+	# Review round 1, difference 5: the enemy tunnel E at level -2 under your base, unseen.
+	"level_black_tunnel": {"target": Vector3(122, 0, 127), "yaw": 0.0, "pitch": 1.35,
+		"dist": 70.0, "cut": -2},
 }
 
 

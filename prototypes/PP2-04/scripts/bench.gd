@@ -36,6 +36,7 @@ var dug_at_start := 0
 var builds_at_start := 0
 var water_at_start := 0
 var sight_at_start := 0
+var sight_work_at_start := 0
 var draw_calls := PackedInt64Array()
 var primitives := PackedInt64Array()
 var done := false
@@ -81,6 +82,7 @@ func process() -> void:
 			builds_at_start = main.terrain.build_usec.size()
 			water_at_start = main.water_usec.size()
 			sight_at_start = main.sight_usec.size()
+			sight_work_at_start = main.sight_work_usec.size()
 		else:
 			frames.append(now - last_us)
 			frame_part.append(part)
@@ -209,7 +211,8 @@ func _finish() -> void:
 	lines.append("Chunk rebuilds on worker threads (time per chunk): " + _usec_stats(t.build_usec.slice(builds_at_start)))
 	lines.append("Time from a change to the rebuilt chunk on screen: " + _usec_stats(t.latency_usec.slice(builds_at_start)))
 	lines.append("Water updates on a worker thread: " + _usec_stats(main.water_usec.slice(water_at_start)))
-	lines.append("Sight updates on the main thread: " + _usec_stats(main.sight_usec.slice(sight_at_start)))
+	lines.append("Sight searches on a worker thread: " + _usec_stats(main.sight_work_usec.slice(sight_work_at_start)))
+	lines.append("Sight updates applied on the main thread: " + _usec_stats(main.sight_usec.slice(sight_at_start)))
 	lines.append("Ground triangles at the end: %d; chunks: %d of %d x %d cells" % [t.triangles,
 		main.world.nch * main.world.nch, main.world.cs, main.world.cs])
 	var dc_total := 0

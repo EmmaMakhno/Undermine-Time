@@ -76,6 +76,7 @@ func cycle_see() -> void:
 
 func toggle_show_all() -> void:
 	show_all = not show_all
+	terrain.set_show_all(show_all)
 	apply()
 
 
@@ -154,9 +155,10 @@ func apply() -> void:
 		_set_params(m, mode, top, bottom, mask)
 		var node: Node3D = o["node"]
 		if o["surface"]:
-			# In an underground level view, surface units and buildings show as outlines (§18.5).
-			var outline := (mode == 3) or (under and style == STYLE_FADED and mode != 0) \
-				or (mode == 2 and under)
+			# In an underground cut with faded depth, and with all levels, surface units and
+			# buildings show as outlines (§18.5). With "cut level only" and with several levels
+			# underground they are hidden: object.gdshader hides every level that is not shown.
+			var outline := (mode == 3) or (under and style == STYLE_FADED and mode == 1)
 			node.visible = not (mode == 1 and under and style == STYLE_ONLY)
 			m.set_shader_parameter("mode", 1 if outline else 0)
 			m.set_shader_parameter("clip_by_cut", not outline)
