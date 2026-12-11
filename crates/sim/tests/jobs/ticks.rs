@@ -1,13 +1,17 @@
 //! Parallel rules in a tick: cases 95, 70 and 72 of `F1-numbers-time-jobs.md`. A job reads what an
 //! earlier step of the same tick changed (F-JOBS.003); a job makes no draw (F-JOBS.006); and two
 //! runs of the same match with the probe of case 67 have the same state after every tick, with 1
-//! thread and with 16 (F-TICK.031, F-JOBS.005).
+//! thread and with 16 (F-TICK.031, F-JOBS.005). One more test: a job reads the parameters of its
+//! rule (F-JOBS.003).
 
 use sim::jobs::{CellWork, JobRunner, MapCell, OneThread, ParallelRule};
 use sim::num::Whole;
 use sim::tick::{Arrival, Pass, Rule, Schedule, Step, StoredCommand, TickLoop};
 
-use crate::common::{Grid, Threads, Written, add_neighbours, id, store_first, tick_loop_at, whole};
+use crate::common::{
+    Grid, Threads, Written, add_neighbours, id, parameters_with_slide_limit, store_first,
+    test_parameters, tick_loop_at, tick_loop_with, whole,
+};
 use crate::support::expected_number;
 
 /// A world of cells for the probes of a tick, with the thread count on which the embedding
@@ -115,6 +119,56 @@ fn a_job_reads_what_an_earlier_step_of_the_same_tick_changed() {
         i128::from(grid.second[0].get()),
         expected_number(95, "value_read_by_job")
     );
+}
+
+/// The work of a parallel probe for one cell: the limit of soil slides of the parameters that the
+/// job received is written as the second number of the cell.
+fn write_slide_limit(_: &Grid, work: &mut CellWork<'_, Whole, ()>) {
+    let limit = work.parameters().slide_tick_count_max();
+    work.write(limit);
+}
+
+/// The parallel probe that writes the limit of soil slides into every cell.
+const WRITE_SLIDE_LIMIT: ParallelRule<Grid, Whole, ()> =
+    ParallelRule::new(write_slide_limit, store_second);
+
+/// The probe that writes the limit of soil slides, as a rule of `step_water` whose jobs run on
+/// two threads.
+fn write_slide_limit_in_step(pass: &mut Pass<'_, Grid, ()>) {
+    let (width, height) = (whole(pass.world.width), whole(pass.world.height));
+    WRITE_SLIDE_LIMIT.evaluate(pass, width, height, &Threads(2), |_, _| {});
+}
+
+// A job reads the parameters that its rule receives when it is evaluated (F-STATE.003): the value
+// that it writes for a cell depends on them (F-JOBS.003). Two tick loops whose parameters differ
+// in `soil.slide.tick_count_max` give the jobs of the same probe their own number, in a tick and
+// outside one.
+// Rule: F-JOBS.003
+#[test]
+fn a_job_reads_the_parameters_of_its_rule() {
+    let base = test_parameters();
+    // A second parameter set whose limit of soil slides is 1 above that of the test parameter
+    // file.
+    let changed_text = (base.slide_tick_count_max().get() + 1).to_string();
+    let changed = parameters_with_slide_limit(changed_text.leak().as_bytes());
+    assert_ne!(changed.slide_tick_count_max(), base.slide_tick_count_max());
+    for parameters in [base, changed] {
+        let limit = parameters.slide_tick_count_max();
+        // In a tick: the jobs read the parameters of the pass.
+        let mut grid = Grid::of_case_67();
+        let schedule = Schedule::new(vec![
+            Rule::in_step(id("F-JOBS.003"), Step::Water, write_slide_limit_in_step).as_probe(),
+        ])
+        .unwrap();
+        let mut tick_loop = tick_loop_with::<()>(parameters, 1, 0, 1234567);
+        tick_loop.compute_tick(&schedule, &mut grid);
+        assert!(grid.second.iter().all(|value| *value == limit));
+        // Outside a tick: the jobs read the parameters given to the rule.
+        let mut grid = Grid::of_case_67();
+        let (width, height) = (whole(grid.width), whole(grid.height));
+        WRITE_SLIDE_LIMIT.run(&mut grid, &parameters, width, height, &OneThread, |_, _| {});
+        assert!(grid.second.iter().all(|value| *value == limit));
+    }
 }
 
 // Rule: F-JOBS.006, F-TICK.026

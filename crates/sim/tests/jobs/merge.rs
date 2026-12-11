@@ -9,7 +9,10 @@ use sim::jobs::{CellWork, MapCell, ParallelRule, Report};
 use sim::num::Whole;
 use sim::tick::{Pass, Rule, Schedule, Step};
 
-use crate::common::{Reversed, Threads, cell, id, region_size, regions, tick_loop_at};
+use crate::common::{
+    FIRST_MAP_HEIGHT, FIRST_MAP_WIDTH, Reversed, Threads, cell, id, region_size, regions,
+    test_parameters, tick_loop_at,
+};
 use crate::support::expected_number;
 
 /// The change of a report of the probe of case 68: the name of the report. The count of reports
@@ -150,12 +153,13 @@ const WRITE_OWN_CELL: ParallelRule<Order, MapCell, MapCell> =
 
 // The values written become state values region by region in ascending region number, and within
 // a region in the order in which its job went through the cells; the reports form one list in the
-// order of the cells that they name, and each names the cell that its job was going through.
+// order of the cells that they name, each names the cell that its job was going through, and the
+// rule applies all of them before it returns. The function that applies the reports records them.
 // Rule: F-JOBS.003, F-JOBS.004, F-JOBS.007
 #[test]
 fn the_values_written_become_state_values_region_by_region() {
     let size = region_size();
-    let (width, height) = (100, 70);
+    let (width, height) = (FIRST_MAP_WIDTH, FIRST_MAP_HEIGHT);
     let map = regions(width, height);
     let columns = map.columns().get();
     let mut expected = Vec::new();
@@ -169,20 +173,30 @@ fn the_values_written_become_state_values_region_by_region() {
     }
     for runner in [&Threads(16) as &dyn sim::jobs::JobRunner, &Reversed] {
         let mut order = Order::default();
-        let reports = WRITE_OWN_CELL.run(&mut order, &map, runner);
+        let mut applied: Vec<Report<MapCell>> = Vec::new();
+        WRITE_OWN_CELL.run(
+            &mut order,
+            &test_parameters(),
+            Whole::new(width),
+            Whole::new(height),
+            runner,
+            |order: &mut Order, report| {
+                // The values written became state values before the first report is applied.
+                assert_eq!(order.stored.len(), expected.len());
+                applied.push(report);
+            },
+        );
         assert_eq!(order.stored, expected);
-        let named: Vec<MapCell> = reports.iter().map(|report| report.cell).collect();
+        let named: Vec<MapCell> = applied.iter().map(|report| report.cell).collect();
         let mut by_cell = expected.clone();
         by_cell.sort();
         assert_eq!(named, by_cell);
-        for report in reports.iter() {
+        for report in &applied {
             assert_eq!(
                 report.change,
                 MapCell::new(report.cell.column() - Whole::ONE, report.cell.row())
             );
         }
-        let mut applied = 0;
-        reports.apply_in_order(|_| applied += 1);
-        assert_eq!(applied, width * height);
+        assert_eq!(applied.len() as i64, width * height);
     }
 }

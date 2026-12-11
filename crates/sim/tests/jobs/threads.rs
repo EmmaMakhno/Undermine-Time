@@ -5,7 +5,8 @@
 use sim::jobs::{JobRunner, OneThread};
 
 use crate::common::{
-    Grid, InOrder, NoJob, Reversed, Threads, Twice, add_neighbours_once, region_size,
+    FIRST_MAP_HEIGHT, FIRST_MAP_WIDTH, Grid, InOrder, NoJob, Reversed, Threads, Twice,
+    add_neighbours_once, region_size,
 };
 use crate::support::expected_number;
 
@@ -46,7 +47,9 @@ fn jobs_read_the_state_from_before_their_start() {
 /// The state values after each of `count` evaluations of the probe of case 67 with `runner`, on
 /// the first map of case 63 with every cell holding its column number plus its row number.
 fn evaluations(runner: &dyn JobRunner, count: usize) -> Vec<Grid> {
-    let mut grid = Grid::new(100, 70, |column, row| column + row);
+    let mut grid = Grid::new(FIRST_MAP_WIDTH, FIRST_MAP_HEIGHT, |column, row| {
+        column + row
+    });
     let mut states = Vec::new();
     for _ in 0..count {
         add_neighbours_once(&mut grid, runner);
