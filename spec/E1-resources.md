@@ -5,12 +5,12 @@
 - Systems: `E-RES`
 - GDD sections: §8.1
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, W1-terrain.md, U1-units.md
-- Status: draft
-- Version: 1
+- Status: reviewed
+- Version: 2
 
 ## 2. Function
 
-Resources pay for everything a player builds, recruits and researches. This file names the resources and keeps the food, timber, stone and metal of each player in its storing buildings: a resource building holds a large amount of its own resource, and a city center a bare minimum of each. It states the building to which a worker carries a load: the nearest storing building of its player that stores the resource and still has room, and for time crystals a time tower, or a city center while the player has no time tower. It states how a cost is taken from the stock of several buildings. It also holds the foraging sources from which workers gather food, with no building and no research, from the start of a match, and the time a worker takes to gather a load of food or of timber.
+Resources pay for everything a player builds, recruits and researches. This file names the resources and keeps the food, timber, stone and metal of each player in its storing buildings: a resource building holds a large amount of its own resource, and a city center a bare minimum of each. It states the building to which a worker carries a load: the nearest storing building of its player that stores the resource and still has room, and for time crystals a time tower, or a city center while the player has no time tower. It states how a cost is taken from the stock of several buildings. It also holds the foraging sources from which workers gather food, with no building and no research, from the start of a match, and the time a worker takes to gather a load of food or of timber, or the part of a load that a source still holds.
 
 ## 3. Coverage of the GDD
 
@@ -24,23 +24,23 @@ Resources pay for everything a player builds, recruits and researches. This file
 | §8.1 | Special resources: | E-RES.001 |
 | §8.1 | Time Crystals. | E-RES.001 |
 | §8.1 | Explosives, supplied to each spy when it is recruited | E-RES.001 |
-| §8.1 | Players start with no resource stock and build | E-RES.005, E-RES.008 |
+| §8.1 | Players start with no resource stock and build | Other file: `S5-zone-victory.md` states that the first city center of a player costs nothing (§5.8); E-RES.005 and E-RES.008 of this file state that a player starts with the stock 0 of each ordinary resource |
 | §8.1 | Workers gather from wild sources on the map, | E-RES.002, E-RES.010, E-RES.011, E-RES.017 |
-| §8.1 | Foraging \| Food | E-RES.015, E-RES.016, E-RES.017, E-RES.018, E-RES.020 |
-| §8.1 | Wild forest \| Timber | E-RES.019 |
-| §8.1 | Stone outcroppings \| Stone | Other file: `E4-mining-recycling.md` states the mining of a stone outcropping, a cube of which yields one load (§6.2), and `W7-map-generation.md` places the outcroppings |
-| §8.1 | Metal outcroppings \| Metal | Other file: `E4-mining-recycling.md` states the mining of a metal outcropping and the smelting of its ore, and `W7-map-generation.md` places the outcroppings |
+| §8.1 | Foraging \| Food | E-RES.015, E-RES.016, E-RES.017, E-RES.018, E-RES.020, E-RES.022 |
+| §8.1 | Wild forest \| Timber | E-RES.019, E-RES.022 |
+| §8.1 | Stone outcroppings \| Stone | Other file: `E4-mining-recycling.md` states the mining of a stone outcropping, a cube of which yields one load (§6.2); the rules of map generation place the outcroppings |
+| §8.1 | Metal outcroppings \| Metal | Other file: `E4-mining-recycling.md` states the mining of a metal outcropping and the smelting of its ore; the rules of map generation place the outcroppings |
 | §8.1 | Time crystal outcroppings \| Time crystals | Other file: `T1-crystals-rewind.md` states the time crystal outcroppings and the storage of the crystals gathered there (§15.5, §15.7) |
 | §8.1 | Wild sources pay for a player's first research | E-RES.008, E-RES.013, E-RES.017 |
 | §8.1 | How much each wild source holds is open | Question: Q-E1-002 (the amount of a foraging source, and that a wild forest holds the timber stock of its cells and an outcropping its cubes; E-RES.016 is written for the recommended option); Q-E1-003 holds the regrowth, and its recommended option needs no rule |
-| §8.1 | Each ordinary resource has one building that extracts | E-RES.003, E-RES.014 |
+| §8.1 | Each ordinary resource has one building that extracts | Other file: `E4-mining-recycling.md` states how the quarry and the mine extract and process stone and metal (§8.5, §8.6); the rules of farming state how food reaches a granary (§8.3), and the rules of forestry how a lumber mill cuts timber (§8.4); E-RES.003 and E-RES.005 of this file state which building stores which resource |
 | §8.1 | There are no separate processing or storage buildings. | E-RES.003 |
-| §8.1 | Every resource building has a storage maximum, and | E-RES.004, E-RES.006, E-RES.008, E-RES.009 |
+| §8.1 | Every resource building has a storage maximum, and | E-RES.004, E-RES.005, E-RES.006, E-RES.008, E-RES.009, E-RES.014 |
 | §8.1 | Food \| Granary | E-RES.003, E-RES.006 |
-| §8.1 | Metal \| Mine, which also smelts | E-RES.003, E-RES.006 |
-| §8.1 | Stone \| Quarry, which also cuts and dresses | E-RES.003, E-RES.006 |
-| §8.1 | Timber \| Lumber mill, which also cuts and stores | E-RES.003, E-RES.006 |
-| §8.1 | City centers also store every resource, but only | E-RES.003, E-RES.006 |
+| §8.1 | Metal \| Mine, which also smelts | Other file: `E4-mining-recycling.md` states how the mine extracts ore and smelts it into metal (§8.6); E-RES.003 and E-RES.006 of this file state that a mine stores metal up to its storage maximum |
+| §8.1 | Stone \| Quarry, which also cuts and dresses | Other file: `E4-mining-recycling.md` states how the quarry extracts, cuts and dresses stone (§8.5); E-RES.003 and E-RES.006 of this file state that a quarry stores stone up to its storage maximum |
+| §8.1 | Timber \| Lumber mill, which also cuts and stores | Other file: `E3-forestry.md` states how the lumber mill cuts timber (§8.4); E-RES.003 and E-RES.006 of this file state that a lumber mill stores timber up to its storage maximum |
+| §8.1 | City centers also store every resource, but only | E-RES.003, E-RES.005, E-RES.006 |
 | §8.1 | The storage maximum of each resource building and | E-RES.006, E-RES.021 |
 | §8.1 | A worker carries what it gathers to the | E-RES.010, E-RES.011, E-RES.012 |
 | §8.1 | Time crystals go to the nearest of the | E-RES.010, E-RES.011 |
@@ -52,7 +52,7 @@ Resources pay for everything a player builds, recruits and researches. This file
 
 | Name | Type | Unit | Range | Start | Kind |
 |---|---|---|---|---|---|
-| `storage.stock` | ordered map (F-STATE.007) from an ordinary resource, held as its resource number (food 0, timber 1, stone 2, metal 3), to the amount of that resource, a fixed-point number (F-FIX.002); one for each storing building (E-RES.003) | resources | keys: the ordinary resources that the building stores (E-RES.003); each amount 0 to the storage maximum of the building for that resource (E-RES.006) | set by the rule that creates the building, as E-RES.005 states | reversible |
+| `storage.stock` | ordered map (F-STATE.007) from an ordinary resource, held as its resource number (food 0, timber 1, stone 2, metal 3), to the amount of that resource, a fixed-point number (F-FIX.002); one for each storing building (E-RES.003) | resources | keys: the ordinary resources that the building stores (E-RES.003); each amount 0 to the storage maximum of a resource building, or to the bare minimum of a city center, for that resource (E-RES.006) | set by the rule that creates the building, as E-RES.005 states | reversible |
 | `forage.food` | fixed-point number (F-FIX.002), one for each cell: the food of the foraging source on the cell | food | 0 or more | set by E-RES.015 | reversible |
 
 ## 5. Rules
@@ -90,20 +90,20 @@ Origin: GDD §8.1
 
 ### E-RES.006
 
-The storage maximum of a storing building for an ordinary resource that it stores is an amount of that resource (E-RES.002): for a granary and food, param:storage.granary.amount_max; for a lumber mill and timber, param:storage.lumber_mill.amount_max; for a quarry and stone, param:storage.quarry.amount_max; for a mine and metal, param:storage.mine.amount_max; for a city center and each of food, timber, stone and metal, the bare minimum param:storage.city_center.amount_min.
+The storage maximum of a resource building is an amount of the ordinary resource that it stores (E-RES.002, E-RES.003): for a granary, param:storage.granary.amount_max of food; for a lumber mill, param:storage.lumber_mill.amount_max of timber; for a quarry, param:storage.quarry.amount_max of stone; for a mine, param:storage.mine.amount_max of metal. The bare minimum of a city center is the amount param:storage.city_center.amount_min of each of food, timber, stone and metal (E-RES.002). A city center has no storage maximum, and a resource building no bare minimum.
 
 Origin: GDD §5.8, §8.1
 Question: Q-E1-001
 
 ### E-RES.007
 
-The room of a storing building for an ordinary resource that it stores is its storage maximum for that resource (E-RES.006) minus the amount of that resource in its `storage.stock`; a room below 0 is replaced by 0. The building is full for that resource when its room for it is 0. `T1-crystals-rewind.md` states when a time tower and a city center are full for time crystals.
+The room of a storing building for an ordinary resource that it stores is the storage maximum of the building if it is a resource building, or its bare minimum if it is a city center (E-RES.006), minus the amount of that resource in its `storage.stock`; a room below 0 is replaced by 0. The building is full for that resource when its room for it is 0. `T1-crystals-rewind.md` states when a time tower and a city center are full for time crystals.
 
 Origin: GDD §8.1
 
 ### E-RES.008
 
-For an ordinary resource, the stock of a player is the sum of the amounts of that resource in `storage.stock` of the usable storing buildings of the player (E-RES.004) that store it, and the storage of the player is the sum of the storage maxima of these buildings for it (E-RES.006). Each sum is formed in ascending order of the identifiers of the buildings, by F-FIX.003. A player with no such building has the stock 0 and the storage 0 of that resource. The stock and the storage are computed when a rule reads them, and they are no state values.
+For an ordinary resource, the stock of a player is the sum of the amounts of that resource in `storage.stock` of the usable storing buildings of the player (E-RES.004) that store it, and the storage of the player is the sum of the storage maxima of the resource buildings among these buildings and the bare minima of the city centers among them, for that resource (E-RES.006). Each sum is formed in ascending order of the identifiers of the buildings, by F-FIX.003. A player with no such building has the stock 0 and the storage 0 of that resource. The stock and the storage are computed when a rule reads them, and they are no state values.
 
 Origin: GDD §8.1, §9.4
 
@@ -129,14 +129,14 @@ Question: Q-E1-006
 
 ### E-RES.012
 
-A delivery of the amount a of an ordinary resource by a worker at a building stores the lesser of a and the room of the building for that resource (E-RES.007) if the building is a drop-off building of the worker for that resource (E-RES.010), and the amount 0 if it is not. The amount of that resource in `storage.stock` of the building rises by the stored amount, and the delivery gives a minus the stored amount, as the amount that the worker still carries, back to the rule that applies the delivery. A delivery is evaluated as a part of the rule that applies it, in the step of the tick of that rule; `U3-workers-unit-behaviour.md` states when a worker delivers, and `T1-crystals-rewind.md` states the delivery of time crystals.
+A delivery of the amount a of an ordinary resource by a worker at a building stores the lesser of a and the room of the building for that resource (E-RES.007) if the building is a drop-off building of the worker for that resource (E-RES.010), and the amount 0 if it is not. Where the rule that applies the delivery passes a number below 0 as a, a is 0 for the whole delivery. The amount of that resource in `storage.stock` of the building rises by the stored amount, and the delivery gives a minus the stored amount, as the amount that the worker still carries, back to the rule that applies the delivery. A delivery is evaluated as a part of the rule that applies it, in the step of the tick of that rule; `U3-workers-unit-behaviour.md` states when a worker delivers, and `T1-crystals-rewind.md` states the delivery of time crystals.
 
 Origin: GDD §8.1
 Question: Q-E1-007
 
 ### E-RES.013
 
-A payment of a player is a list of amounts of ordinary resources, with at most one amount for each ordinary resource. The payment is covered when, for each resource of the list, the stock of the player for that resource (E-RES.008) is at least its amount. A covered payment takes each amount of the list in the order food, timber, stone, metal: it lowers the amounts of that resource in `storage.stock` of the usable storing buildings of the player in ascending order of their identifiers, each by the lesser of its amount in the building and the part of the amount of the list that is not yet taken, until the whole amount of the list is taken. A payment that is not covered changes no state value. A payment is evaluated as a part of the rule that applies it, in the step of the tick of that rule, and that rule states what the payment pays for and what happens when the payment is not covered.
+A payment of a player is a list of amounts of ordinary resources, with at most one amount for each ordinary resource. Where the rule that applies the payment passes a number below 0 as an amount of the list, that amount is 0 for the whole payment. The payment is covered when, for each resource of the list, the stock of the player for that resource (E-RES.008) is at least its amount. A covered payment takes each amount of the list in the order food, timber, stone, metal: it lowers the amounts of that resource in `storage.stock` of the usable storing buildings of the player in ascending order of their identifiers, each by the lesser of its amount in the building and the part of the amount of the list that is not yet taken, until the whole amount of the list is taken. A payment that is not covered changes no state value. A payment is evaluated as a part of the rule that applies it, in the step of the tick of that rule, and that rule states what the payment pays for and what happens when the payment is not covered.
 
 Origin: GDD §8.1, §9.4
 Question: Q-E1-008
@@ -153,6 +153,7 @@ Question: Q-E1-009
 Match setup evaluates this rule in act (h) of F-SETUP.002, as a follower of W-TERRAIN.005 (F-TICK.023). For each cell that W-TERRAIN.005 creates, in the order of F-STATE.009, it adds the state entry of `forage.food` of that cell (F-SNAP.001) to the reversible state, with the value 0.
 
 Origin: GDD §8.1
+Question: Q-E1-002
 
 ### E-RES.016
 
@@ -170,7 +171,7 @@ Question: Q-E1-002
 
 ### E-RES.018
 
-The gathering time of one load of food at a foraging source is param:wild_source.foraging.load_time. A rule that starts a timer from it divides it by the speed factor of the match (F-SETUP.014) and converts it to ticks by part (a) of F-SETUP.019, as for a scaled duration. `U3-workers-unit-behaviour.md` states the timer of a worker that gathers.
+The gathering time of one load of food at a foraging source is param:wild_source.foraging.load_time. A rule that starts a timer from it divides it by the speed factor of the match (F-SETUP.014) and converts it to ticks by part (a) of F-SETUP.019, as for a scaled duration. It is the time of a gathering of food (E-RES.017) that takes a load; E-RES.022 states the time of a gathering of food that takes less than a load. `U3-workers-unit-behaviour.md` states the timer of a worker that gathers.
 
 Origin: GDD §5.8, §8.1
 Question: Q-E1-004
@@ -178,7 +179,7 @@ Question: Q-E1-005
 
 ### E-RES.019
 
-The gathering time of one load of timber at a cell of wild forest is param:wild_source.wild_forest.load_time. A rule that starts a timer from it divides it by the speed factor of the match (F-SETUP.014) and converts it to ticks by part (a) of F-SETUP.019, as for a scaled duration. `U3-workers-unit-behaviour.md` states the timer of a worker that gathers, and `E3-forestry.md` states the cells of wild forest from which a worker gathers timber and how a gathering changes their timber stock.
+The gathering time of one load of timber at a cell of wild forest is param:wild_source.wild_forest.load_time. A rule that starts a timer from it divides it by the speed factor of the match (F-SETUP.014) and converts it to ticks by part (a) of F-SETUP.019, as for a scaled duration. It is the time of a gathering of timber that takes a load; E-RES.022 states the time of a gathering of timber that takes less than a load. `U3-workers-unit-behaviour.md` states the timer of a worker that gathers, and `E3-forestry.md` states the cells of wild forest from which a worker gathers timber and how a gathering changes their timber stock.
 
 Origin: GDD §5.8, §8.1
 Question: Q-E1-004
@@ -196,6 +197,14 @@ Question: Q-E1-002
 The build fails and produces no program if one of these holds. (a) param:worker.load.resource_amount, read as an amount (E-RES.002), is 0 or below 0. (b) One of param:storage.granary.amount_max, param:storage.lumber_mill.amount_max, param:storage.quarry.amount_max, param:storage.mine.amount_max, param:storage.city_center.amount_min and param:wild_source.foraging.amount, read as an amount (E-RES.002), is below 0. (c) The exact value of the decimal text of param:wild_source.foraging.load_time or of param:wild_source.wild_forest.load_time is below 0.
 
 Origin: GDD §8.1
+
+### E-RES.022
+
+The gathering time of a gathering that takes an amount t less than a load (E-RES.002) is formed from the gathering time g of one load of the same resource: g of E-RES.018 for a gathering of food (E-RES.017), and g of E-RES.019 for a gathering of timber at a cell of wild forest. The exact value of the decimal text of g is multiplied by the value of t and divided by the value of a load, and the exact result, in seconds, is rounded to a fixed-point number by F-FIX.019. A rule that starts a timer from it divides it by the speed factor of the match (F-SETUP.014) and converts it to ticks by part (b) of F-SETUP.019, as for a scaled duration that a rule computed. `U3-workers-unit-behaviour.md` states the timer of a worker that gathers and the moment at which that rule reads t.
+
+Origin: GDD §5.8, §8.1
+Question: Q-E1-005
+Question: Q-E1-011
 
 ## 6. Parameters
 
@@ -227,9 +236,9 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 
 **The resource match.** It is the terrain match in a resource build: the base setup with the players 0 and 1, `map_width` 3 and `map_height` 2, unless the case states other setup values. Its server is started without clients (F-SETUP.036). No thing exists before the first probe of a case, so the things that the probes create receive the identifiers 1, 2, 3 and onward in the order of creation (F-STATE.010).
 
-**The probes of this file.** The rules of other rule files that create buildings and state their building type, the player to whom they belong, their construction and their destruction, the routes of a worker, when a building is full for time crystals, and when a worker delivers, gathers or starts a timer do not exist yet (`S1-buildings.md`, `S4-structure-damage.md`, `U2-movement.md`, `U3-workers-unit-behaviour.md`, `T1-crystals-rewind.md`). The cases use probes in their place, and the test in code of a case that uses one of these probes is written when those files exist. (a) The building probe is evaluated in `step_work` of the tick 1. It creates the buildings that the case lists, one after another in the order of the case, each as a thing with the building type, the player and the state of construction that the case states: a building for which the case states no player belongs to the player 0, a building of "no player" belongs to no player, and a building for which the case states no state of construction is complete. For each storing building it applies E-RES.005, and it then sets the amounts of `storage.stock` that the case states. (b) The worker probe is evaluated in `step_work` of the tick 1 after the building probe. It creates the workers that the case lists, each as the creating probe (a) of section 9 of `U1-units.md` creates a worker, with the `unit.owner` that the case states, 0 where it states none, and with the maximum hit points of part (f) of that section. (c) The route probe gives, for each worker and each building that the case names together, the drop-off distance in cells that the case states, or no route, in place of the rules of `U2-movement.md`; a worker has no route to a building that the case does not name for it. (d) The crystal probe makes full for time crystals each time tower and each city center that the case states as full for time crystals, in place of `T1-crystals-rewind.md`; every other building is not full for time crystals. (e) The resource operation probe is evaluated in `step_work` of the tick 1 after the worker probe. It applies the deliveries (E-RES.012), the payments (E-RES.013), the gatherings of food (E-RES.017), the destructions and the readings of a drop-off target that the case lists, one after another in the order of the case. A destruction destroys the building as a rule of `S4-structure-damage.md` does, and the building stays a thing. A reading of a drop-off target reads the drop-off target (E-RES.011) of the worker for the resource that the case names, at that point of the list. (f) The reading probe is evaluated in `step_work` of the tick 1 after every other probe of the case and reads the values that the case names. (g) The foraging probe is evaluated in act (h) of F-SETUP.002 as a follower of E-RES.015 (F-TICK.023). It places a foraging source (E-RES.016) on each cell that the case names for it, and it then sets `forage.food` of each cell for which the case states an amount to that amount. (h) The timer probe is evaluated in `step_work` of the tick 1. It starts a timer from the gathering time that the case names (E-RES.018, E-RES.019), as a rule of `U3-workers-unit-behaviour.md` does, and reads the count of ticks of the timer.
+**The probes of this file.** The rules of other rule files that create buildings and state their building type, the player to whom they belong, their construction and their destruction, the routes of a worker, when a building is full for time crystals, and when a worker delivers, gathers or starts a timer do not exist yet (`S1-buildings.md`, `S4-structure-damage.md`, `U2-movement.md`, `U3-workers-unit-behaviour.md`, `T1-crystals-rewind.md`). The cases use probes in their place, and the test in code of a case that uses one of these probes is written when those files exist. (a) The building probe is evaluated in `step_work` of the tick 1. It creates the buildings that the case lists, one after another in the order of the case, each as a thing with the building type, the player and the state of construction that the case states: a building for which the case states no player belongs to the player 0, a building of "no player" belongs to no player, and a building for which the case states no state of construction is complete. For each storing building it applies E-RES.005, and it then sets the amounts of `storage.stock` that the case states. (b) The worker probe is evaluated in `step_work` of the tick 1 after the building probe. It creates the workers that the case lists, each as the creating probe (a) of section 9 of `U1-units.md` creates a worker, with the `unit.owner` that the case states, 0 where it states none, and with the maximum hit points of part (f) of that section. (c) The route probe gives, for each worker and each building that the case names together, the drop-off distance in cells that the case states, or no route, in place of the rules of `U2-movement.md`; a worker has no route to a building that the case does not name for it. (d) The crystal probe makes full for time crystals each time tower and each city center that the case states as full for time crystals, in place of `T1-crystals-rewind.md`; every other building is not full for time crystals. (e) The resource operation probe is evaluated in `step_work` of the tick 1 after the worker probe. It applies the deliveries (E-RES.012), the payments (E-RES.013), the gatherings of food (E-RES.017), the destructions and the readings of a drop-off target that the case lists, one after another in the order of the case. A destruction destroys the building as a rule of `S4-structure-damage.md` does, and the building stays a thing. A reading of a drop-off target reads the drop-off target (E-RES.011) of the worker for the resource that the case names, at that point of the list. (f) The reading probe is evaluated in `step_work` of the tick 1 after every other probe of the case and reads the values that the case names. (g) The foraging probe is evaluated in act (h) of F-SETUP.002 as a follower of E-RES.015 (F-TICK.023). It places a foraging source (E-RES.016) on each cell that the case names for it, and it then sets `forage.food` of each cell for which the case states an amount to that amount. (h) The timer probe is evaluated in `step_work` of the tick 1. It starts a timer from the gathering time of one load that the case names (E-RES.018, E-RES.019), or from the gathering time of a gathering that takes the amount that the case states (E-RES.022), as a rule of `U3-workers-unit-behaviour.md` does, and reads the count of ticks of the timer.
 
-**What a test reads.** A resource in a name is `food`, `timber`, `stone`, `metal` or `crystals`, and a number in a name is the identifier of a building or of a worker, or the number of a player, of a cell or of an operation of the case. `stock_r_n` is the amount of the resource r in `storage.stock` of the building n, and `stock_entries_n` is the count of entries of `storage.stock` of the building n, 0 for a building without it; `stores_r_n` is 1 if `storage.stock` of the building n has an entry for the resource r, and 0 otherwise. `max_r_n`, `room_r_n` and `full_r_n` are the storage maximum (E-RES.006), the room (E-RES.007) and the fullness (E-RES.007) of the building n for the resource r, the last 1 for full and 0 for not full. `stock_r_player_p`, `storage_r_player_p` and `storage_full_r_player_p` are the stock and the storage of the player p (E-RES.008) and the fullness of its storage (E-RES.009), the last 1 for full and 0 for not full. A name that starts with `target` holds the identifier of a drop-off target (E-RES.011), and 0 for no drop-off target: `target_r_worker_w` is read by the reading probe, and `target_r_reading_k` by the k-th reading of a drop-off target of the resource operation probe. `stored_k` and `given_back_k` are the stored amount and the amount given back of the k-th delivery of the case, `covered_k` is 1 if the k-th payment of the case is covered and 0 otherwise, and `taken_k` is the amount that the k-th gathering of the case takes. `forage_food_x_y` is `forage.food` of the cell (x, y), and `foraging_sources` the count of cells of the map whose `forage.food` is above 0. A name that starts with `ticks` is the count of ticks of the timer probe. A name that starts with `build_failures` is 1 if the build fails and produces no program, and 0 if it produces a program.
+**What a test reads.** A resource in a name is `food`, `timber`, `stone`, `metal` or `crystals`, and a number in a name is the identifier of a building or of a worker, or the number of a player, of a cell or of an operation of the case. `stock_r_n` is the amount of the resource r in `storage.stock` of the building n, and `stock_entries_n` is the count of entries of `storage.stock` of the building n, 0 for a building without it; `has_stock_n` is 1 if the reversible state holds a state entry of `storage.stock` whose owner is the building n (F-SNAP.001), also one without entries, and 0 otherwise; `stores_r_n` is 1 if `storage.stock` of the building n has an entry for the resource r, and 0 otherwise. `max_r_n` is the storage maximum of the resource building n, or the bare minimum of the city center n, for the resource r (E-RES.006). `room_r_n` and `full_r_n` are the room (E-RES.007) and the fullness (E-RES.007) of the building n for the resource r, the last 1 for full and 0 for not full. `stock_r_player_p`, `storage_r_player_p` and `storage_full_r_player_p` are the stock and the storage of the player p (E-RES.008) and the fullness of its storage (E-RES.009), the last 1 for full and 0 for not full. A name that starts with `target` holds the identifier of a drop-off target (E-RES.011), and 0 for no drop-off target: `target_r_worker_w` is read by the reading probe, and `target_r_reading_k` by the k-th reading of a drop-off target of the resource operation probe. `stored_k` and `given_back_k` are the stored amount and the amount given back of the k-th delivery of the case, `covered_k` is 1 if the k-th payment of the case is covered and 0 otherwise, and `taken_k` is the amount that the k-th gathering of the case takes. `forage_food_x_y` is `forage.food` of the cell (x, y), and `foraging_sources` the count of cells of the map whose `forage.food` is above 0. A name that starts with `ticks` is the count of ticks of the timer probe. A name that starts with `build_failures` is 1 if the build fails and produces no program, and 0 if it produces a program.
 
 ### Case 1: the stock of a new building
 
@@ -242,6 +251,8 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 - Expected: stock_entries_4 = 1; computed E1.py
 - Expected: stock_entries_5 = 1; computed E1.py
 - Expected: stock_entries_6 = 0; computed E1.py
+- Expected: has_stock_1 = 1; computed E1.py
+- Expected: has_stock_6 = 0; computed E1.py
 - Expected: stores_food_2 = 1; computed E1.py
 - Expected: stores_timber_3 = 1; computed E1.py
 - Expected: stores_stone_4 = 1; computed E1.py
@@ -250,11 +261,11 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 - Expected: stock_food_1 = 0 food; computed E1.py
 - Expected: stock_metal_1 = 0 metal; computed E1.py
 
-### Case 2: the storage maximum of each storing building
+### Case 2: the storage maximum of each resource building and the bare minimum of a city center
 
 - Rules: E-RES.006
 - Start: the state of case 1
-- Action: the tick 1 is computed, and the reading probe reads the storage maxima
+- Action: the tick 1 is computed, and the reading probe reads the bare minima of the city center 1 and the storage maxima of the resource buildings 2 to 5
 - Expected: max_food_1 = 20 food; computed E1.py
 - Expected: max_timber_1 = 20 timber; computed E1.py
 - Expected: max_stone_1 = 20 stone; computed E1.py
@@ -473,33 +484,35 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 
 ### Case 21: a gathering at the limit of a load
 
-- Rules: E-RES.017
+- Rules: E-RES.016, E-RES.017
 - Start: the resource match. The foraging probe sets `forage.food` of the cell (0, 0) to 10 food, of the cell (1, 0) to the raw value 42949672961, which is 10 food plus one smallest unit, and of the cell (2, 0) to the raw value 42949672959, which is 10 food minus one smallest unit. The worker probe creates the worker 1
-- Action: the tick 1 is computed. The resource operation probe applies three gatherings of food by the worker 1, at the cells (0, 0), (1, 0) and (2, 0) in this order, and the reading probe reads the cells
+- Action: the tick 1 is computed. The resource operation probe applies three gatherings of food by the worker 1, at the cells (0, 0), (1, 0) and (2, 0) in this order, and the reading probe reads the cells and counts the foraging sources of the map, when only the cell (1, 0) holds food, one smallest unit
 - Expected: taken_1 = 10 food; computed E1.py
 - Expected: forage_food_0_0 = 0 food; computed E1.py
 - Expected: taken_2 = 10 food; computed E1.py
 - Expected: forage_food_1_0_raw = 1; computed E1.py
 - Expected: taken_3_raw = 42949672959; computed E1.py
 - Expected: forage_food_2_0 = 0 food; computed E1.py
+- Expected: foraging_sources = 1; computed E1.py
 
 ### Case 22: the gathering times at three match speeds
 
 - Rules: E-RES.018, E-RES.019
-- Start: three resource matches, with the setup values `match_speed` first, second and fourth
-- Action: in each match, the tick 1 is computed, and the timer probe starts one timer from the gathering time of food and one from the gathering time of timber
+- Start: three resource matches, with the setup values `match_speed` first, second and fourth; and a fourth resource match with `match_speed` first, in a resource build whose parameter file holds `wild_source.foraging.load_time` 10.01. In that build the exact count is 200.2 ticks, which part (a) of F-SETUP.019 rounds up; the fixed-point number of 10.01 (F-FIX.009), times 20 ticks per second, lies between 200.2 and 200.3, which the default rounding of F-FIX.004 makes 200, as does the rounding of 200.2 to the nearest whole number
+- Action: in each of the first three matches, the tick 1 is computed, and the timer probe starts one timer from the gathering time of food and one from the gathering time of timber; in the fourth match, the tick 1 is computed, and the timer probe starts one timer from the gathering time of food
 - Expected: ticks_food_first = 400 ticks; computed E1.py
 - Expected: ticks_timber_first = 600 ticks; computed E1.py
 - Expected: ticks_food_second = 267 ticks; computed E1.py
 - Expected: ticks_timber_second = 400 ticks; computed E1.py
 - Expected: ticks_food_fourth = 160 ticks; computed E1.py
 - Expected: ticks_timber_fourth = 240 ticks; computed E1.py
+- Expected: ticks_food_first_with_load_time_with_point = 201 ticks; computed E1.py
 
 ### Case 23: foraging sources whose ground changes
 
 - Rules: E-RES.020
 - Start: the resource match. The foraging probe sets `forage.food` of each of the six cells of the map to 25 food. Every cell holds the column of W-TERRAIN.006, whose surface cube lies at level 0
-- Action: the operation probe of W1 applies in `step_terrain` of the tick 1, in this order: a removal of the cube of the cell (0, 0) at level 0; a removal of the cube of the cell (1, 0) at level −3; an addition of soil to the cube of the cell (2, 0) at level +1; a move of the cube of the cell (0, 1) at level 0 to the cube of the cell (1, 1) at level +1. The test reads the cells after the tick 1
+- Action: the operation probe of W1 applies in `step_terrain` of the tick 1, in this order: a removal of the cube of the cell (0, 0) at level 0; a removal of the cube of the cell (1, 0) at level −3; an addition of soil to the cube of the cell (2, 0) at level +1; a move of the cube of the cell (0, 1) at level 0 to the cube of the cell (1, 1) at level +1; an addition of soil to the open cube of the cell (1, 0) at level −3, which leaves its terrain elevation 0; a move of the cube of the cell (2, 1) at level −2 to the open cube of the cell (0, 0) at level 0, which changes the terrain elevation of the cell (0, 0) from −1 to 0 and leaves that of the cell (2, 1) 0. The test reads the cells after the tick 1
 - Expected: forage_food_0_0 = 0 food; computed E1.py
 - Expected: forage_food_1_0 = 25 food; computed E1.py
 - Expected: forage_food_2_0 = 0 food; computed E1.py
@@ -541,6 +554,50 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 - Expected: build_failures_with_wild_forest_load_time_0 = 0; computed E1.py
 - Expected: build_failures_with_wild_forest_load_time_above_0 = 0; computed E1.py
 
+### Case 25: a delivery at the limit of 0
+
+- Rules: E-RES.012
+- Start: the resource match. The building probe creates 1 a granary of the player 0 with 100 food. The worker probe creates the worker 2
+- Action: the tick 1 is computed. The resource operation probe applies three deliveries of food by the worker 2 at the granary 1, in this order: of the raw value −1, which is 0 food minus one smallest unit; of 0 food; of the raw value 1, which is one smallest unit. The reading probe reads the stock
+- Expected: stored_1 = 0 food; computed E1.py
+- Expected: given_back_1 = 0 food; computed E1.py
+- Expected: stored_2 = 0 food; computed E1.py
+- Expected: given_back_2 = 0 food; computed E1.py
+- Expected: stored_3_raw = 1; computed E1.py
+- Expected: given_back_3 = 0 food; computed E1.py
+- Expected: stock_food_1_raw = 429496729601; computed E1.py
+
+### Case 26: a payment at the limit of 0
+
+- Rules: E-RES.013
+- Start: the resource match. The building probe creates 1 a city center of the player 0 with 15 food
+- Action: the tick 1 is computed. The resource operation probe applies three payments of food of the player 0, in this order: of the raw value −1, which is 0 food minus one smallest unit; of 0 food; of the raw value 1, which is one smallest unit. The reading probe reads the stock
+- Expected: covered_1 = 1; computed E1.py
+- Expected: covered_2 = 1; computed E1.py
+- Expected: covered_3 = 1; computed E1.py
+- Expected: stock_food_1_raw = 64424509439; computed E1.py
+
+### Case 27: a payment takes from a resource building before a city center with a larger identifier
+
+- Rules: E-RES.013
+- Start: the resource match. The building probe creates 1 a granary with 30 food, 2 a city center with 20 food and 3 a granary with 50 food, all of the player 0
+- Action: the tick 1 is computed. The resource operation probe applies one payment of 40 food of the player 0, and the reading probe reads the stocks
+- Expected: covered_1 = 1; computed E1.py
+- Expected: stock_food_1 = 0 food; computed E1.py
+- Expected: stock_food_2 = 10 food; computed E1.py
+- Expected: stock_food_3 = 50 food; computed E1.py
+
+### Case 28: the time of a gathering that takes less than a load
+
+- Rules: E-RES.022
+- Start: two resource matches, with the setup values `match_speed` first and second
+- Action: in each match, the tick 1 is computed. In the first match the timer probe starts four timers from the gathering time of E-RES.022: of a gathering of food that takes 5 food ("food_part"), of a gathering of timber that takes 5 timber ("timber_part"), of a gathering of food that takes 0 food ("food_none"), and of a gathering of food that takes the raw value 42949672959, which is a load of 10 food minus one smallest unit ("food_below_load"). In the second match it starts one timer, of a gathering of food that takes 5 food. In the second match the count of ticks before its rounding lies between 133.3 and 133.4, which the default rounding of part (b) of F-TICK.003 makes 133 and a rounding up would make 134
+- Expected: ticks_food_part_first = 200 ticks; computed E1.py
+- Expected: ticks_timber_part_first = 300 ticks; computed E1.py
+- Expected: ticks_food_none_first = 0 ticks; computed E1.py
+- Expected: ticks_food_below_load_first = 400 ticks; computed E1.py
+- Expected: ticks_food_part_second = 133 ticks; computed E1.py
+
 ## 10. Questions for the owner
 
 - Q-E1-001 (written for the recommended option)
@@ -553,6 +610,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 - Q-E1-008 (written for the recommended option)
 - Q-E1-009 (written for the recommended option)
 - Q-E1-010 (written for the recommended option)
+- Q-E1-011 (written for the recommended option)
 
 ## 11. Choices of the specification
 
@@ -561,7 +619,9 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 | Of several drop-off buildings with the same drop-off distance, the one with the smallest identifier is the drop-off target | E-RES.011 | The two buildings are equally far from the worker, so its trip takes the same time and the load enters the stock of the same player either way; a player cannot order which of two equal buildings a worker prefers |
 | A payment takes the resources of its list in the order food, timber, stone, metal | E-RES.013 | Each resource is taken from the entries of that resource only, and the payment is covered before any amount is taken, so the order changes no amount |
 | The stock and the storage of a player, the fullness of its storage and the drop-off target are computed each time a rule reads them and are not stored | E-RES.008, E-RES.009, E-RES.011 | A stored value would hold the same number as the computed one, because each follows from `storage.stock`, the buildings and the routes alone |
-| A room below 0 is replaced by 0 | E-RES.007 | A delivery never raises an amount above the storage maximum (E-RES.012), so no rule of a match makes a room below 0; such a stock exists only in a state that a probe of a test or a restored byte sequence (N-FFI.009) sets, and the rule keeps two programs equal there |
+| A room below 0 is replaced by 0 | E-RES.007 | A delivery never raises an amount above the storage maximum or the bare minimum (E-RES.012), so no rule of a match makes a room below 0; such a stock exists only in a state that a probe of a test or a restored byte sequence (N-FFI.009) sets, and the rule keeps two programs equal there |
+| A number below 0 that a rule passes as the amount of a delivery or as an amount of a payment counts as 0 | E-RES.012, E-RES.013 | An amount is 0 or more (E-RES.002): a worker carries no amount below 0, and the rules that apply a payment pass its costs as amounts. The rule only keeps two programs equal when a rule passes a number below 0; a rule file whose formula can give a number below 0, such as the cost of §4.2 for a height below the initial height, states the amount that it passes |
+| The time of a gathering of less than a load is rounded to a fixed-point number before the division by the speed factor | E-RES.022 | The rounding changes the time by less than one smallest unit of F-FIX.002, and it moves the end of the timer by at most one tick, 0.05 s, as the conversion of every computed duration does (F-TICK.003) |
 | A gathering at a cell without food or outside the map takes the amount 0 and changes nothing | E-RES.017 | The rules of `U3-workers-unit-behaviour.md` send a worker to gather at a foraging source, a cell of the map whose food is above 0; the rule only keeps two programs equal when a rule names another cell |
 | Match setup gives every cell the food 0 before the rules of map generation place the foraging sources | E-RES.015 | In every match the rules of `W7-map-generation.md` follow in act (h) of F-SETUP.002 and place the foraging sources; a player sees only the generated map |
 | The build stops for a load of 0 or below 0, for a storage maximum, a bare minimum or an amount of a foraging source below 0, and for a gathering time below 0 | E-RES.021 | A failed build never reaches a player. A value of a changed set reaches only a match without a human player (F-PARAM.008), and match setup rejects such a setup (F-PARAM.007) |
@@ -569,3 +629,4 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ## 12. Change history
 
 - Version 1, 2026-12-11: first version, task `PP3-05a`.
+- Version 2, 2026-12-11: corrected after the review `docs/tasks/PP3-05b-review.md`, task `PP3-05d`: six rows of the coverage table; E-RES.006 to E-RES.008 name the bare minimum of a city center beside the storage maximum of a resource building; E-RES.012 and E-RES.013 for a number below 0; the line `Question: Q-E1-002` of E-RES.015; E-RES.022 for a gathering of less than a load (`Q-E1-011`), with a sentence in E-RES.018 and E-RES.019; cases 1, 21, 22 and 23 extended and cases 25 to 28 added; status "reviewed".

@@ -1888,7 +1888,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## E1-resources.md
 
-`Q-E1-001` to `Q-E1-010` were recorded by task `PP3-05a`. The file `E1-resources.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). No form has shown them; they are open.
+`Q-E1-001` to `Q-E1-010` were recorded by task `PP3-05a`, and `Q-E1-011` by task `PP3-05d`. The file `E1-resources.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). No form has shown them; they are open.
 
 ### Q-E1-001: How much does each resource building store, and how much does a city center store of each ordinary resource?
 
@@ -1908,7 +1908,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-11, task PP3-05a
-- Rules: E-RES.016, E-RES.017, E-RES.020
+- Rules: E-RES.015, E-RES.016, E-RES.017, E-RES.020
 - Parameters: `wild_source.foraging.amount`, `wild_source.wild_forest.amount`, `wild_source.stone_outcropping.amount`, `wild_source.metal_outcropping.amount`, `wild_source.crystal_outcropping.amount`
 - GDD says: §8.1 names five wild sources: foraging (food), wild forest (timber), stone outcroppings, metal outcroppings and time crystal outcroppings, and says: "How much each wild source holds is open (§21)". §8.4: wild forest follows the growth curve with \(G=1\), "so old wild forest holds close to \(B_{\max}\)" on each cell, and \(B_{\max}\) is open. §6.2: "A mined cube yields one load." §15.5: every outcropping sits on top of a lode of its material, which grows by the deposit rule of §8.5 (10 cubes at the surface). §3.2: each cell holds its timber stock. The GDD says nothing more about foraging: not what a foraging source is, where it lies, how many loads it holds, or what happens to it when the ground under it is dug away or covered.
 - Options:
@@ -1949,7 +1949,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-11, task PP3-05a
-- Rules: E-RES.018, E-RES.019
+- Rules: E-RES.018, E-RES.019, E-RES.022
 - Parameters: `wild_source.foraging.load_time`, `wild_source.wild_forest.load_time`
 - GDD says: §5.8: "Match setup offers a match speed that scales every economic and construction timer together: farm fertility rates and farm yield, tree growth, digging, mining, building, [...]". The same paragraph names the timers that are the same at every speed, among them movement and "the waiting times of a worker". The list names digging and mining and no gathering from foraging sources or wild forest; the GDD states no gathering time (`Q-E1-004`). F-SETUP.018 of `F3-parameters-match-setup.md` lists the scaled durations from the list of §5.8 and holds the gathering times as no scaled duration.
 - Options:
@@ -2020,4 +2020,16 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   1. No: a storing building stores, receives loads and pays costs only once its construction is complete, and a time tower receives time crystals only then. Effect: workers carry to the existing buildings until a new granary is complete; placing a building adds no storage; while the first time tower of a player is being built, its workers carry time crystals to its city centers.
   2. Yes, from the moment the building is placed. Effect: a player gains storage by placing a building that is not built; workers carry loads to a place where nothing stands yet, and from the moment a time tower is placed no time crystal goes to a city center.
 - Recommendation: Option 1. A building that is not complete does not yet do what it is built for. E-RES.004 and E-RES.010 are written for it.
+- Decision:
+
+### Q-E1-011: How long does a worker take for a gathering that takes less than a load?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-05d
+- Rules: E-RES.018, E-RES.019, E-RES.022
+- GDD says: §6.2: "A worker carries one load at a time", and "food and timber are carried in loads of the same size". The GDD states no time for gathering a load of food or timber (`Q-E1-004` proposes 20 s for food and 30 s for timber). A gathering takes a load, or less where the source holds less: the last food of a foraging source (E-RES.017), and the last timber of a cell of wild forest, whose timber follows the curve of §8.4 and is no whole count of loads. §15.7 states the time of a part for the one other case: mining the crystals out of the ruins of a time tower, "a part of the crystals takes the same part of that time". The GDD does not say how long a gathering of food or timber lasts that takes less than a load.
+- Options:
+  1. The whole gathering time of one load. Effect: a worker that cuts a cell of wild forest holding 2.5 loads of timber stands there 90 s (three gatherings of 30 s) and carries the last half load as long as a whole one; the last gathering at every source yields less per second than the others.
+  2. The same part of the gathering time as the part of a load that the gathering takes. Effect: the same cell takes 75 s (two gatherings of 30 s and one of 15 s); a worker gathers at the same rate until the source is empty and returns sooner with a part of a load. It is the rule of §15.7 for the crystals of ruins.
+- Recommendation: Option 2. It is the rule that the GDD states for the one other gathering of a part (§15.7), and a worker's rate at a source then does not depend on what the source still holds. E-RES.022 is written for it; E-RES.018 and E-RES.019 state the time of a whole load.
 - Decision:

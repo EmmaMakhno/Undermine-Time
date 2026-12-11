@@ -576,7 +576,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **gathering (of food)** — A worker taking food from a foraging source: it takes one load of food, or the food left on the cell where that is less. (§8.1; `E1-resources.md`)
 
-**gathering time** — The time a worker takes to gather one load of food at a foraging source, or one load of timber at a cell of wild forest. A rule divides it by the speed factor of the match before it converts it to ticks. (§5.8, §8.1; `E1-resources.md`)
+**gathering time** — The time a worker takes to gather one load of food at a foraging source, or one load of timber at a cell of wild forest. A gathering that takes a part of a load takes the same part of that time. A rule divides it by the speed factor of the match before it converts it to ticks. (§5.8, §8.1; `E1-resources.md`)
 
 **GDScript** — Godot's own scripting language, used for scene logic. Godot scripts hold no rules. (§19.3)
 
@@ -1192,7 +1192,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **roof** — In each column of a structure's support zone, the top H cubes of ground below the surface the structure stands on, where H is the structure's height in levels (provisional). (§6.5)
 
-**room (of a storing building)** — The storage maximum of a storing building for an ordinary resource minus the amount of that resource that it holds, and 0 where this difference is below 0. (§8.1; `E1-resources.md`)
+**room (of a storing building)** — The storage maximum of a resource building, or the bare minimum of a city center, for an ordinary resource that it stores, minus the amount of that resource that it holds, and 0 where this difference is below 0. (§8.1; `E1-resources.md`)
 
 **rounding** — The second step of the symbol shape: the leftover Magic share moves the outline toward a circle. (§18.2)
 
@@ -1400,7 +1400,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **storage maximum** — The most of its resource that a resource building stores. A player's storage for a resource is the sum of the maxima of the buildings that hold it. (§8.1)
 
-**storage (of a player)** — The sum of the storage maxima for an ordinary resource of the usable storing buildings of a player that store it. (§8.1; `E1-resources.md`)
+**storage (of a player)** — For an ordinary resource, the sum of the storage maxima of the usable resource buildings of a player that store it and the bare minima of the usable city centers of the player. (§8.1; `E1-resources.md`)
 
 **storing building** — A building that holds amounts of ordinary resources: a city center holds food, timber, stone and metal, a granary food, a lumber mill timber, a quarry stone and a mine metal. (§8.1; `E1-resources.md`)
 

@@ -85,6 +85,32 @@ def ticks_of_scaled_duration(seconds, speed_factor):
     return ceil(Fraction(seconds) / Fraction(speed_factor) * TICK_RATE)
 
 
+def default_rounding(value):
+    """F-FIX.004: the nearest whole number; of two at the same distance, the
+    one farther from 0."""
+    value = Fraction(value)
+    below = value.numerator // value.denominator
+    rest = value - below
+    if rest > Fraction(1, 2) or (rest == Fraction(1, 2) and value > 0):
+        return below + 1
+    return below
+
+
+def to_fixed(value):
+    """F-FIX.019: an exact value rounded to a fixed-point number. The values
+    of the cases lie far inside the limits of F-FIX.018."""
+    return from_raw(default_rounding(Fraction(value) / SMALLEST_UNIT))
+
+
+def ticks_of_computed_scaled_duration(seconds, speed_factor):
+    """F-SETUP.019 (b) and F-TICK.003 (b): the fixed-point duration is divided
+    by the number of the speed factor (F-FIX.006), and the quotient times the
+    tick rate is rounded by the default rounding."""
+    factor = to_fixed(speed_factor)  # F-FIX.009 or F-FIX.020: exact for the four factors
+    quotient = to_fixed(Fraction(seconds) / factor)
+    return max(default_rounding(quotient * TICK_RATE), 0)
+
+
 # ----------------------------------------------------------------------
 # Rules of E1-resources.md
 # ----------------------------------------------------------------------
@@ -111,7 +137,8 @@ def load():
 
 
 def storage_maximum(kind, resource):
-    """E-RES.006."""
+    """E-RES.006: the storage maximum of a resource building, or the bare
+    minimum of a city center."""
     if kind == CITY_CENTER:
         return param("storage.city_center.amount_min")
     return {
@@ -132,7 +159,9 @@ class Building:
         self.complete = complete
         self.destroyed = False
         self.crystals_full = crystals_full  # probe (d)
-        # E-RES.005: one entry of 0 for each ordinary resource it stores.
+        # E-RES.005: a storing building has `storage.stock`, with one entry of
+        # 0 for each ordinary resource it stores; another building has none.
+        self.has_stock = kind in STORES
         self.stock = {resource: Fraction(0) for resource in STORES.get(kind, [])}
         for resource, amount in (stock or {}).items():
             self.stock[resource] = Fraction(amount)
@@ -200,7 +229,7 @@ def drop_off_target(buildings, worker_player, resource, routes):
 
 def delivery(buildings, worker_player, building, resource, amount):
     """E-RES.012: returns the stored amount and the amount given back."""
-    amount = Fraction(amount)
+    amount = max(Fraction(amount), Fraction(0))  # a number below 0 is 0
     if building in drop_off_buildings(buildings, worker_player, resource):
         stored = min(amount, building.room(resource))
     else:
@@ -212,6 +241,8 @@ def delivery(buildings, worker_player, building, resource, amount):
 
 def payment(buildings, player, amounts):
     """E-RES.013: returns 1 if the payment is covered, 0 otherwise."""
+    # A number below 0 counts as 0 for the whole payment.
+    amounts = {resource: max(Fraction(amount), Fraction(0)) for resource, amount in amounts.items()}
     for resource, amount in amounts.items():
         if player_stock(buildings, player, resource) < Fraction(amount):
             return 0
@@ -253,6 +284,14 @@ def gathering(food, cell):
     taken = min(load(), food[cell])
     food[cell] -= taken
     return taken
+
+
+def ticks_of_partial_gathering(load_time, taken, speed_factor):
+    """E-RES.022: the gathering time of one load times the amount taken,
+    divided by a load, rounded to a fixed-point number (F-FIX.019), then
+    converted by F-SETUP.019 (b)."""
+    seconds = to_fixed(Fraction(load_time) * Fraction(taken) / load())
+    return ticks_of_computed_scaled_duration(seconds, speed_factor)
 
 
 def as_amount(value):
@@ -336,6 +375,8 @@ def case_1_and_2():
     by_id = {b.identifier: b for b in buildings}
     for identifier in range(1, 7):
         show(1, f"stock_entries_{identifier}", len(by_id[identifier].stock))
+    show(1, "has_stock_1", int(by_id[1].has_stock))
+    show(1, "has_stock_6", int(by_id[6].has_stock))
     show(1, "stores_food_2", int(by_id[2].stores(FOOD)))
     show(1, "stores_timber_3", int(by_id[3].stores(TIMBER)))
     show(1, "stores_stone_4", int(by_id[4].stores(STONE)))
@@ -590,6 +631,7 @@ def case_21():
     show(21, "forage_food_1_0_raw", raw(food[(1, 0)]))
     show(21, "taken_3_raw", raw(gathering(food, (2, 0))))
     show(21, "forage_food_2_0", food[(2, 0)])
+    show(21, "foraging_sources", sum(1 for amount in food.values() if amount > 0))
 
 
 def case_22():
@@ -601,6 +643,8 @@ def case_22():
     for speed, factor in speeds.items():
         show(22, f"ticks_food_{speed}", ticks_of_scaled_duration(param("wild_source.foraging.load_time"), factor))
         show(22, f"ticks_timber_{speed}", ticks_of_scaled_duration(param("wild_source.wild_forest.load_time"), factor))
+    changed = param("wild_source.foraging.load_time", {"wild_source.foraging.load_time": "10.01"})
+    show(22, "ticks_food_first_with_load_time_with_point", ticks_of_scaled_duration(changed, speeds["first"]))
 
 
 def case_23():
@@ -610,6 +654,8 @@ def case_23():
     terrain_operation(columns, food, [((1, 0), -3, False)])  # removal below the surface
     terrain_operation(columns, food, [((2, 0), 1, True)])  # addition of soil
     terrain_operation(columns, food, [((1, 1), 1, True), ((0, 1), 0, False)])  # move
+    terrain_operation(columns, food, [((1, 0), -3, True)])  # addition of soil below the surface
+    terrain_operation(columns, food, [((0, 0), 0, True), ((2, 1), -2, False)])  # move that changes one cell
     for cell in [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1)]:
         show(23, f"forage_food_{cell[0]}_{cell[1]}", food[cell])
 
@@ -632,6 +678,52 @@ def case_24():
     for short, identifier in entries.items():
         for suffix, text in values.items():
             show(24, f"build_failures_with_{short}_{suffix}", build_fails({identifier: text}))
+
+
+def case_25():
+    buildings = [Building(1, GRANARY, stock={FOOD: 100})]
+    amounts = [-SMALLEST_UNIT, Fraction(0), SMALLEST_UNIT]
+    assert raw(amounts[0]) == -1 and raw(amounts[2]) == 1
+    for number, amount in enumerate(amounts, start=1):
+        stored, back = delivery(buildings, 0, buildings[0], FOOD, amount)
+        if number == 3:
+            show(25, f"stored_{number}_raw", raw(stored))
+        else:
+            show(25, f"stored_{number}", stored)
+        show(25, f"given_back_{number}", back)
+    show(25, "stock_food_1_raw", raw(buildings[0].stock[FOOD]))
+
+
+def case_26():
+    buildings = [Building(1, CITY_CENTER, stock={FOOD: 15})]
+    for number, amount in enumerate([-SMALLEST_UNIT, Fraction(0), SMALLEST_UNIT], start=1):
+        show(26, f"covered_{number}", payment(buildings, 0, {FOOD: amount}))
+    show(26, "stock_food_1_raw", raw(buildings[0].stock[FOOD]))
+
+
+def case_27():
+    buildings = [
+        Building(1, GRANARY, stock={FOOD: 30}),
+        Building(2, CITY_CENTER, stock={FOOD: 20}),
+        Building(3, GRANARY, stock={FOOD: 50}),
+    ]
+    show(27, "covered_1", payment(buildings, 0, {FOOD: 40}))
+    for identifier in range(1, 4):
+        show(27, f"stock_food_{identifier}", buildings[identifier - 1].stock[FOOD])
+
+
+def case_28():
+    first = param("match.speed.first_factor")
+    second = param("match.speed.second_factor")
+    food_time = param("wild_source.foraging.load_time")
+    timber_time = param("wild_source.wild_forest.load_time")
+    below_load = load() - SMALLEST_UNIT
+    assert raw(below_load) == 42949672959
+    show(28, "ticks_food_part_first", ticks_of_partial_gathering(food_time, 5, first))
+    show(28, "ticks_timber_part_first", ticks_of_partial_gathering(timber_time, 5, first))
+    show(28, "ticks_food_none_first", ticks_of_partial_gathering(food_time, 0, first))
+    show(28, "ticks_food_below_load_first", ticks_of_partial_gathering(food_time, below_load, first))
+    show(28, "ticks_food_part_second", ticks_of_partial_gathering(food_time, 5, second))
 
 
 case_1_and_2()
@@ -657,3 +749,7 @@ case_21()
 case_22()
 case_23()
 case_24()
+case_25()
+case_26()
+case_27()
+case_28()
