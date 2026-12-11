@@ -7,11 +7,15 @@
 //! commands of the players in the order of F-TICK.008 and F-TICK.010. The rules that a tick
 //! evaluates form a [`Schedule`]; a rule receives a [`Pass`], through which it reads the tick
 //! and draws random numbers from the one generator of the match (F-TICK.024 to F-TICK.026,
-//! F-TICK.036).
+//! F-TICK.036). A program declares its rules with [`rules_of_program!`](crate::rules_of_program),
+//! whose check runs while the program is built: a rule that is a follower of itself stops the
+//! build (F-TICK.023, F-TICK.010).
 //!
 //! The server stores every command with its stamp, its player number and its arrival number
-//! (F-TICK.005 to F-TICK.007, F-TICK.033); a command that reaches the server while a tick is
-//! computed waits until the tick has ended (F-TICK.034).
+//! (F-TICK.005 to F-TICK.007, F-TICK.033). The tick loop receives a command only through
+//! [`TickLoop::receive`], which cannot run while [`TickLoop::compute_tick`] holds the tick loop;
+//! a command that reaches the server while a tick is computed waits in the server program,
+//! outside this library (F-TICK.034, N-SERVER.012).
 //!
 //! [`time`] converts durations to counts of ticks and rates to amounts per tick or per update
 //! (F-TICK.003, F-TICK.004, F-TICK.028), and holds the timers (F-TICK.032), the update ticks
@@ -28,10 +32,13 @@ mod command;
 mod random;
 mod rule;
 mod tick_loop;
+mod wide;
 
 pub use command::{Arrival, Rejection, StoredCommand};
 pub use exact::{Exact, ExactFailure};
 pub use parameters::{ParameterFailure, RandomParameters, TickParameterTexts, TickParameters};
 pub use random::RandomState;
-pub use rule::{Evaluation, Rule, RuleId, Schedule, ScheduleFailure, Step, Ticks, check_rules};
+pub use rule::{
+    Evaluation, Rule, RuleId, Schedule, ScheduleFailure, Step, Ticks, check_rules, stop_build,
+};
 pub use tick_loop::{Pass, TickLoop, TickValues};

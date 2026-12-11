@@ -337,6 +337,67 @@ pub enum ScheduleFailure {
     WrongEvaluation(RuleId),
 }
 
+impl ScheduleFailure {
+    /// The statement of the failure, with the rule that states it, as the build reports it.
+    pub const fn statement(self) -> &'static str {
+        match self {
+            ScheduleFailure::FollowerOfItself(_) => {
+                "F-TICK.023: a rule is a follower of itself through one or more rules, so the \
+                 build fails and produces no program"
+            }
+            ScheduleFailure::SameIdentifier(_) => {
+                "F-TICK.023: two rules have the same identifier, so their order cannot be \
+                 formed and the build produces no program"
+            }
+            ScheduleFailure::RuleInStepCount(_) => {
+                "F-TICK.020: a rule other than F-TICK.001 stands in step_count, so the build \
+                 produces no program"
+            }
+            ScheduleFailure::WrongEvaluation(_) => {
+                "F-TICK.010: a rule of step_commands is no rule of a command, or a rule of a \
+                 command stands in another step, so the build produces no program"
+            }
+        }
+    }
+}
+
+/// Stops the build with the statement of the failure if `result` is a failure. The compiler
+/// evaluates it for the constant item that [`rules_of_program!`](crate::rules_of_program)
+/// declares, so that a program whose rules [`check_rules`] rejects fails its build and produces
+/// no program.
+/// Rule: F-TICK.010, F-TICK.020, F-TICK.023
+pub const fn stop_build(result: Result<(), ScheduleFailure>) {
+    if let Err(failure) = result {
+        panic!("{}", failure.statement());
+    }
+}
+
+/// Declares the rules of a program as a constant table, and a constant item that the compiler
+/// evaluates while it builds the program: the item runs [`check_rules`] on the table, and a
+/// failure stops the build, which then produces no program (F-TICK.023, F-TICK.010,
+/// F-TICK.020). The program gives the table to [`Schedule::new`] with `NAME.to_vec()`.
+///
+/// ```ignore
+/// sim::rules_of_program! {
+///     pub const RULES: [Rule<World, Content>] = [
+///         Rule::in_step(RuleId::of_text("W-WATER.014"), Step::Water, flow),
+///     ];
+/// }
+/// ```
+#[macro_export]
+macro_rules! rules_of_program {
+    (
+        $(#[$attribute:meta])*
+        $visibility:vis const $name:ident: [Rule<$world:ty, $content:ty>] = [
+            $($rule:expr),* $(,)?
+        ];
+    ) => {
+        $(#[$attribute])*
+        $visibility const $name: &[$crate::tick::Rule<$world, $content>] = &[$($rule),*];
+        const _: () = $crate::tick::stop_build($crate::tick::check_rules($name));
+    };
+}
+
 /// The index of the rule of the same step as `rules[index]` whose identifier the rule names as
 /// the rule that it follows; `None` if it follows no rule of its step.
 /// Rule: F-TICK.010, F-TICK.023
@@ -363,8 +424,9 @@ const fn leader_of<W, C>(rules: &[Rule<W, C>], index: usize) -> Option<usize> {
 /// a rule is a follower of itself through one or more rules (F-TICK.023), if two rules have the
 /// same identifier, if a rule other than a probe stands in `step_count` (F-TICK.020), if a rule
 /// of `step_commands` other than a probe is no rule of a command (F-TICK.010), or if a rule of a
-/// command stands in another step. The function can be evaluated by the compiler, so that a
-/// program whose rules form a constant fails its build.
+/// command stands in another step. The compiler evaluates it for the rules of a program that
+/// [`rules_of_program!`](crate::rules_of_program) declares, and [`stop_build`] turns a failure
+/// into a failure of the build.
 /// Rule: F-TICK.010, F-TICK.020, F-TICK.023
 pub const fn check_rules<W, C>(rules: &[Rule<W, C>]) -> Result<(), ScheduleFailure> {
     let mut index = 0;
@@ -421,7 +483,10 @@ impl<W, C> Schedule<W, C> {
     /// followers in ascending order of their identifiers, each together with its own followers
     /// before the next (F-TICK.023). The rules of `step_commands` of every kind of command have
     /// this one order too (F-TICK.010). The order does not depend on the order in which the
-    /// rules are given. Returns the failure of the build if [`check_rules`] finds one.
+    /// rules are given. A program gives the table that
+    /// [`rules_of_program!`](crate::rules_of_program) declares, whose check has passed while the
+    /// program was built; for rules that are formed while a test runs, the function returns the
+    /// failure that [`check_rules`] finds.
     /// Rule: F-TICK.010, F-TICK.023
     pub fn new(rules: Vec<Rule<W, C>>) -> Result<Schedule<W, C>, ScheduleFailure> {
         check_rules(&rules)?;

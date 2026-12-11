@@ -5,19 +5,19 @@
 //! `sim.job.region_size` cells and numbers them row by row (F-JOBS.001, F-JOBS.002).
 //!
 //! A [`ParallelRule`] holds the work of one cell: a function that reads the world as it is when
-//! the first job of the rule starts and, for the cell that the job is going through, writes
-//! values of that cell and makes reports (F-JOBS.003, F-JOBS.007). A job goes through the cells
-//! of its region row by row. It receives the world for reading and a [`CellWork`] for the cell,
-//! and nothing else: no `Pass` of the tick loop and no `random.state`, so it can make no draw
-//! (F-JOBS.006).
+//! the first job of the rule starts and the parameters of the rule and, for the cell that the
+//! job is going through, writes values of that cell and makes reports (F-JOBS.003, F-JOBS.007).
+//! A job goes through the cells of its region row by row. It receives the world for reading and
+//! a [`CellWork`] for the cell, which gives the parameters for reading, and nothing else: no
+//! `Pass` of the tick loop and no `random.state`, so it can make no draw (F-JOBS.006).
 //!
 //! The embedding program runs the jobs through a [`JobRunner`] on the thread count that it
 //! chooses and in the order that it chooses (F-JOBS.005). When all jobs have ended, the values
 //! written become state values region by region in ascending region number, and the reports of
 //! all jobs form one list in the order of their cells (F-JOBS.004). The parallel rule then applies
-//! the reports one after another in that order, in the same step, and keeps none ([`Reports`],
-//! F-JOBS.007). The state after the merge and the merged list are the same for every thread
-//! count and every order of the jobs.
+//! the reports one after another in that order, in the same call and so in the same step, and
+//! keeps none: no public function returns the list (F-JOBS.007). The state after the merge and
+//! the merged list are the same for every thread count and every order of the jobs.
 //!
 //! Task PP1-11.
 
@@ -25,6 +25,6 @@ mod parallel;
 mod regions;
 mod runner;
 
-pub use parallel::{CellWork, ParallelRule, Report, Reports};
+pub use parallel::{CellWork, ParallelRule, Report};
 pub use regions::{MapCell, Region, Regions};
 pub use runner::{Job, JobRunner, OneThread};
