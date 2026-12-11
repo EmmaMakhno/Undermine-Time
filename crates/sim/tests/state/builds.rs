@@ -81,6 +81,9 @@ fn test_build(probes: &[&str], rows: &[(&str, &str)]) -> TestBuild {
     let output = Command::new(cargo())
         .args(["build", "--quiet", "--package", "sim", "--manifest-path"])
         .arg(repository_directory().join("Cargo.toml"))
+        // The automated build sets CARGO_TERM_COLOR=always; colour codes inside a type name
+        // would hide the text that assert_failed_by looks for.
+        .args(["--color", "never"])
         .env("CARGO_TARGET_DIR", &target)
         .env(PROBES_VARIABLE, probes.join(","))
         .env(ROWS_VARIABLE, rows.join(","))
