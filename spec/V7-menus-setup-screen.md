@@ -4,9 +4,9 @@
 
 - Systems: `V-MENU`
 - GDD sections: §3.2, §5.8, §18.5, §19.6
-- Needs: F1-numbers-time-jobs.md, F3-parameters-match-setup.md, N1-protocol-server-bridge.md, A1-automated-build.md, A6-statistics-crash-reports.md
-- Status: draft
-- Version: 1
+- Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, N1-protocol-server-bridge.md, A1-automated-build.md, A6-statistics-crash-reports.md
+- Status: reviewed
+- Version: 2
 
 ## 2. Function
 
@@ -24,8 +24,8 @@ The menus are what a person sees of the game outside a match. The game starts on
 | §3.2 | The simulation counts whole cells and whole levels; the ratio | Other file: `W1-terrain.md` states that the simulation counts whole cells and whole levels |
 | §3.2 | The map's width and height in cells are set independently, | V-MENU.019, V-MENU.027 |
 | §3.2 | A unit crosses a map at 2 cells/s (§10.5), so | Other file: `U2-movement.md` states the time that a unit needs to cross a map and holds the case with the source `GDD §3.2` for the 100 s |
-| §3.2 | The smallest map is 128 cells on each side (provisional). | V-MENU.019, V-MENU.026 |
-| §3.2 | The largest map is 512 cells on each side | V-MENU.019 |
+| §3.2 | The smallest map is 128 cells on each side (provisional). | V-MENU.008, V-MENU.019, V-MENU.026 |
+| §3.2 | The largest map is 512 cells on each side | V-MENU.008, V-MENU.019 |
 | §3.2 | The map generator offers two kinds of map. | V-MENU.018 |
 | §3.2 | On a symmetric map, every player's share of the map | Other file: `W7-map-generation.md` states the symmetric map |
 | §3.2 | On a balanced map, the shares differ in shape, but | Other file: `W7-map-generation.md` states the balanced map |
@@ -94,7 +94,7 @@ The menus are what a person sees of the game outside a match. The game starts on
 | §5.8 | The countdown runs on game time and is part of | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | A player who is captured (Capture, above) has neither, so | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
 | §5.8 | Consequence: a player cannot avoid elimination by hiding a few | Other file: `S5-zone-victory.md` states the zone of control and the elimination of a player |
-| §5.8 | A match has 2 to 8 players. | V-MENU.011, V-MENU.012, V-MENU.013 |
+| §5.8 | A match has 2 to 8 players. | V-MENU.008, V-MENU.011, V-MENU.012, V-MENU.013 |
 | §5.8 | Each player holds a cooperation level toward each other | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009, F-SETUP.043) |
 | §5.8 | War is the lowest level and shared ground the | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009) |
 | §5.8 | The level in force between two players is the | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.009) |
@@ -126,19 +126,19 @@ The menus are what a person sees of the game outside a match. The game starts on
 | §5.8 | Each player's first city center costs nothing. | Other file: `S5-zone-victory.md` states the cost of the first city center |
 | §5.8 | The cost of a city center after the first and | Other file: `S5-zone-victory.md` states the cost of every later city center |
 | §5.8 | The glider stays where it landed as an ordinary glider | Other file: `G1-gliders-anti-air.md` states what the starting glider is after it has landed |
-| §5.8 | A player may surrender. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023) |
+| §5.8 | A player may surrender. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023), and `V5-orders-drawing-tools.md` states the order surrender by which a person gives it in every match (§18.10) |
 | §5.8 | Match setup chooses what a surrender does (`Q-F3-019`). | V-MENU.025 |
 | §5.8 | With the choice "neutral", which holds unless it is | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023) |
 | §5.8 | With the choice "computer", a computer player takes over | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023, F-SETUP.044) |
 | §5.8 | A rewind to a moment before a surrender restores | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.023, F-SETUP.044) |
 | §5.8 | If the person has left the server by then, | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.045) |
-| §5.8 | In a match with more than one human player, each | Other file: `F3-parameters-match-setup.md` states the pauses of a match and the direct request `resume` (F-SETUP.007, F-SETUP.024, F-SETUP.025, F-SETUP.026, F-SETUP.027, F-SETUP.028, F-SETUP.029, F-SETUP.030, F-SETUP.033, F-SETUP.036) |
+| §5.8 | In a match with more than one human player, each | Other file: `F3-parameters-match-setup.md` states the pauses of a match and the direct request `resume` (F-SETUP.007, F-SETUP.024, F-SETUP.025, F-SETUP.026, F-SETUP.027, F-SETUP.028, F-SETUP.029, F-SETUP.030, F-SETUP.033, F-SETUP.036), and `V5-orders-drawing-tools.md` states the orders pause, resume and agree to end a pause by which a person gives them in every match (§18.10) |
 | §5.8 | An eliminated player cannot pause. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.024) |
 | §5.8 | A pause ends at the first of these moments: | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.033) |
 | §5.8 | When no such other player exists, the pause ends | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.033) |
 | §5.8 | No other player ends a pause. | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.033) |
 | §5.8 | A surrender that a player orders during a pause | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.029, F-SETUP.030, F-SETUP.049) |
-| §5.8 | In a match with exactly one human player, that | V-MENU.034, V-MENU.035, V-MENU.036 |
+| §5.8 | In a match with exactly one human player, that | V-MENU.034, V-MENU.035, V-MENU.036, V-MENU.068 |
 | §5.8 | A pause that is ordered while the match is | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.046) |
 | §5.8 | One player can queue several of its pauses (`Q-F3-021`). | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.046) |
 | §5.8 | When the running pause ends, the first queued pause | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.049) |
@@ -159,7 +159,7 @@ The menus are what a person sees of the game outside a match. The game starts on
 | §5.8 | Match setup offers a match speed that scales every economic | V-MENU.022 |
 | §5.8 | The default speed uses the timings in this document, which | V-MENU.026 |
 | §5.8 | Faster speeds divide those timers by a fixed factor. | Other file: `F3-parameters-match-setup.md` states the division of a timer by the factor of the match speed (F-SETUP.019, F-SETUP.021) |
-| §5.8 | Match setup offers four speeds, with factors 1×, 1.5×, 2× | V-MENU.022 |
+| §5.8 | Match setup offers four speeds, with factors 1×, 1.5×, 2× | V-MENU.008, V-MENU.022 |
 | §5.8 | Combat, the strike time and the time between hits | Other file: `F3-parameters-match-setup.md` states this sentence as a rule (F-SETUP.022) |
 | §5.8 | When a player is eliminated, that player's units stay on | Other file: `S5-zone-victory.md` states what happens to the units of an eliminated player |
 | §5.8 | Spies convert them faster than other units; the factor is | Other file: `Y3-conversion.md` states the conversion of the units of an eliminated player |
@@ -188,11 +188,11 @@ The menus are what a person sees of the game outside a match. The game starts on
 | §18.5 | The cut level is drawn sharp, with the | Other file: `V1-camera-views.md` states how the cut level is drawn |
 | §18.5 | The player picks the cut with the number keys: | Other file: `V1-camera-views.md` states the input actions of the level views and their default key combinations |
 | §18.5 | 1 to 7 cut at level −1 to −7. | Other file: `V1-camera-views.md` states the input actions of the level views below ground |
-| §18.5 | Holding U with 1 to 7 cuts at level | Other file: `V1-camera-views.md` states the input actions of the level views above ground |
+| §18.5 | Holding U with 1 to 7 cuts at level | Other file: `V1-camera-views.md` states the input actions of the level views above ground, among them an input action that is held (V-MENU.058) with the default key U |
 | §18.5 | 0 returns to the surface view. | Other file: `V1-camera-views.md` states the input action that returns to the surface view |
-| §18.5 | Holding two or more number keys together for | Other file: `V1-camera-views.md` states several levels at once |
+| §18.5 | Holding two or more number keys together for | Other file: `V1-camera-views.md` states several levels at once, from the input actions of the level views that are held (V-MENU.058) |
 | §18.5 | Every other level is hidden entirely; the levels | Other file: `V1-camera-views.md` states several levels at once |
-| §18.5 | With U held, the same works for levels | Other file: `V1-camera-views.md` states several levels at once above ground |
+| §18.5 | With U held, the same works for levels | Other file: `V1-camera-views.md` states several levels at once above ground, from the input actions that are held (V-MENU.058) |
 | §18.5 | A single key pressed alone acts at once, | Other file: `V1-camera-views.md` states the single key |
 | §18.5 | The player switches between three styles of level view: | Other file: `V1-camera-views.md` states the three styles of level view |
 | §18.5 | Cut with faded depth (default) The cut level sharp; | Other file: `V1-camera-views.md` states the style "cut with faded depth" |
@@ -223,7 +223,7 @@ The menus are what a person sees of the game outside a match. The game starts on
 | §18.5 | Flooded passages. | Other file: `V1-camera-views.md` states what the level view shows |
 | §18.5 | Foundations. | Other file: `V1-camera-views.md` states what the level view shows |
 | §18.5 | Excavated support areas. | Other file: `V1-camera-views.md` states what the level view shows |
-| §18.5 | Every key is rebindable. | V-MENU.042, V-MENU.043, V-MENU.044, V-MENU.045, V-MENU.046, V-MENU.047, V-MENU.048, V-MENU.049 |
+| §18.5 | Every key is rebindable. | V-MENU.041, V-MENU.042, V-MENU.043, V-MENU.044, V-MENU.045, V-MENU.046, V-MENU.047, V-MENU.048, V-MENU.049, V-MENU.058, V-MENU.063, V-MENU.070 |
 | §18.5 | The number keys are taken by level views, | Other file: `V5-orders-drawing-tools.md` states the input actions of the control groups and their default key combinations |
 | §19.6 | The server is the only authority (§19.1). | Other file: `N1-protocol-server-bridge.md` states the server as the only authority (N-SERVER.001) |
 | §19.6 | Each client sends commands and receives a view: the part | Other file: `N1-protocol-server-bridge.md` states the commands and the views (N-PROTO.008, N-SERVER.014) |
