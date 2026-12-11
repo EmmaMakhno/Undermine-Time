@@ -140,6 +140,14 @@ SOLDIER_UNIT = "soldier unit"
 WORKER = "worker"
 SPY = "spy"
 
+# The start of a case (section 9 of F2-state-snapshots.md): 2 players, and
+# state.next_identifier is 1.
+PLAYER_COUNT = 2
+FIRST_IDENTIFIER = 1
+# The probe (f) of section 9 of U1-units.md: the maximum hit points of a worker
+# and of a spy, in hit points, in place of the rules of U3 and Y1.
+PROBE_MAXIMUM_OF_WORKER_AND_SPY = 100
+
 
 class Unit:
     def __init__(self, kind, owner, melee, ranged, magic, hit_points_raw):
@@ -149,6 +157,15 @@ class Unit:
         self.ranged = ranged
         self.magic = magic
         self.hit_points_raw = hit_points_raw
+        self.identifier = None  # F-STATE.010
+
+
+class Match:
+    """The units of one case and state.next_identifier (F-STATE.010)."""
+
+    def __init__(self):
+        self.units = []
+        self.next_identifier = FIRST_IDENTIFIER
 
 
 def size(unit):
@@ -156,8 +173,8 @@ def size(unit):
     return unit.melee + unit.ranged + unit.magic
 
 
-def allowed(unit, values):
-    """U-UNIT.005: whether a unit with these values can exist after a creating or a changing rule."""
+def counts_allowed(unit, values):
+    """U-UNIT.005 (a) to (c) and U-UNIT.019 (a) to (c)."""
     if min(unit.melee, unit.ranged, unit.magic) < 0:
         return False
     n = size(unit)
@@ -166,35 +183,54 @@ def allowed(unit, values):
     return n == 0
 
 
-def create(units, unit, values):
-    """U-UNIT.005 for a creating rule (F-STATE.010)."""
-    if allowed(unit, values):
-        units.append(unit)
+def creation_allowed(unit, values):
+    """U-UNIT.005: whether a creating rule creates the unit."""
+    if not counts_allowed(unit, values):
+        return False
+    if unit.owner < 0 or unit.owner >= PLAYER_COUNT:
+        return False
+    return 0 <= unit.hit_points_raw <= maximum_hit_points_raw(unit, values)
+
+
+def create(match, unit, values):
+    """U-UNIT.005 for a creating rule, and F-STATE.010: a unit that is not created takes no identifier."""
+    if creation_allowed(unit, values):
+        unit.identifier = match.next_identifier
+        match.next_identifier += 1
+        match.units.append(unit)
         return 1
     return 0
 
 
 def change(unit, melee, ranged, magic, values):
-    """U-UNIT.005 for a rule that changes soldier counts."""
+    """U-UNIT.019 for a rule that changes soldier counts, then U-UNIT.020."""
     changed = Unit(unit.kind, unit.owner, melee, ranged, magic, unit.hit_points_raw)
-    if allowed(changed, values):
-        unit.melee, unit.ranged, unit.magic = melee, ranged, magic
-        return 1
-    return 0
+    if not counts_allowed(changed, values):
+        return 0
+    unit.melee, unit.ranged, unit.magic = melee, ranged, magic
+    if unit.kind == SOLDIER_UNIT:
+        unit.hit_points_raw = min(unit.hit_points_raw, maximum_hit_points_raw(unit, values))
+    return 1
 
 
 def maximum_hit_points_raw(unit, values):
-    """U-UNIT.007"""
+    """U-UNIT.007; for a worker and a spy the probe (f) of section 9."""
+    if unit.kind != SOLDIER_UNIT:
+        return raw_of_whole(PROBE_MAXIMUM_OF_WORKER_AND_SPY)
     return raw_of(size(unit) * value(values, "soldier.base.hit_points"))
 
 
 def raise_hit_points(unit, amount_raw, values):
-    """U-UNIT.008"""
+    """U-UNIT.008, and U-UNIT.021 for a unit whose hit points are 0."""
+    if unit.hit_points_raw == 0:
+        return
+    amount_raw = max(0, amount_raw)
     unit.hit_points_raw = min(limited(unit.hit_points_raw + amount_raw), maximum_hit_points_raw(unit, values))
 
 
 def lower_hit_points(unit, amount_raw):
     """U-UNIT.009, and U-UNIT.006: no soldier count changes."""
+    amount_raw = max(0, amount_raw)
     unit.hit_points_raw = max(0, limited(unit.hit_points_raw - amount_raw))
 
 
@@ -213,16 +249,25 @@ def resisting_soldiers(unit, damage_type):
     return {"melee": unit.ranged, "magic": unit.melee, "ranged": unit.magic}[damage_type]
 
 
-def damage_taken_raw(unit, damage_type, d_raw, values):
-    """U-UNIT.013"""
+NO_DAMAGE_TYPE = None
+
+
+def damage_taken_raw(unit, damage_type, d_raw, values, factors=()):
+    """U-UNIT.013: d, (1 - r)^k and every damage factor multiplied exactly, rounded once."""
     r = value(values, "unit.resistance.soldier_fraction")
-    k = resisting_soldiers(unit, damage_type)
-    return raw_of(d_raw * UNIT * (1 - r) ** k)
+    if unit.kind != SOLDIER_UNIT or damage_type is NO_DAMAGE_TYPE:
+        k = 0
+    else:
+        k = resisting_soldiers(unit, damage_type)
+    exact = max(0, d_raw) * UNIT * (1 - r) ** k
+    for factor in factors:
+        exact *= Fraction(factor)
+    return raw_of(exact)
 
 
-def deal(unit, damage_type, d_raw, values):
+def deal(unit, damage_type, d_raw, values, factors=()):
     """U-UNIT.013 with U-UNIT.009."""
-    taken = damage_taken_raw(unit, damage_type, d_raw, values)
+    taken = damage_taken_raw(unit, damage_type, d_raw, values, factors)
     lower_hit_points(unit, taken)
     return taken
 
@@ -293,11 +338,11 @@ def kind_flag(unit, kind):
 # ----------------------------------------------------------------------
 
 # Case 1: the kind, the player and the soldier counts of a new unit
-units = []
-created = create(units, Unit(SOLDIER_UNIT, 1, 1, 2, 0, hit_points(300)), BASE)
-created += create(units, Unit(WORKER, 0, 0, 0, 0, hit_points(100)), BASE)
-created += create(units, Unit(SPY, 1, 0, 0, 0, hit_points(100)), BASE)
-a, b, c = units
+match = Match()
+created = create(match, Unit(SOLDIER_UNIT, 1, 1, 2, 0, hit_points(300)), BASE)
+created += create(match, Unit(WORKER, 0, 0, 0, 0, hit_points(100)), BASE)
+created += create(match, Unit(SPY, 1, 0, 0, 0, hit_points(100)), BASE)
+a, b, c = match.units
 show(1, "created", created)
 show(1, "kind_is_soldier_unit_of_a", kind_flag(a, SOLDIER_UNIT))
 show(1, "kind_is_worker_of_a", kind_flag(a, WORKER))
@@ -321,19 +366,19 @@ show(2, "size_of_b", size(b))
 show(2, "size_of_c", size(c))
 
 # Case 3: a soldier unit at the upper limit of the size
-units = []
-created_a = create(units, Unit(SOLDIER_UNIT, 0, 3, 0, 2, hit_points(100)), BASE)
-created_b = create(units, Unit(SOLDIER_UNIT, 0, 0, 6, 0, hit_points(100)), BASE)
-created_c = create(units, Unit(SOLDIER_UNIT, 0, 4, 0, 3, hit_points(100)), BASE)
+match = Match()
+created_a = create(match, Unit(SOLDIER_UNIT, 0, 3, 0, 2, hit_points(100)), BASE)
+created_b = create(match, Unit(SOLDIER_UNIT, 0, 0, 6, 0, hit_points(100)), BASE)
+created_c = create(match, Unit(SOLDIER_UNIT, 0, 4, 0, 3, hit_points(100)), BASE)
 show(3, "created", created_a + created_b + created_c)
 show(3, "created_a", created_a)
 show(3, "created_b", created_b)
 show(3, "created_c", created_c)
 
 # Case 4: a unit at the lower limit of the size, and the soldier counts of a worker and a spy
-units = []
+match = Match()
 tries = [
-    Unit(SOLDIER_UNIT, 0, 0, 0, 0, hit_points(100)),
+    Unit(SOLDIER_UNIT, 0, 0, 0, 0, hit_points(0)),
     Unit(SOLDIER_UNIT, 0, 0, 1, 0, hit_points(100)),
     Unit(SOLDIER_UNIT, 0, 1, 0, 1, hit_points(100)),
     Unit(WORKER, 0, 0, 0, 0, hit_points(100)),
@@ -341,10 +386,14 @@ tries = [
     Unit(SPY, 0, 0, 1, 0, hit_points(100)),
     Unit(SOLDIER_UNIT, 0, -1, 2, 0, hit_points(100)),
 ]
-flags = [create(units, unit, BASE) for unit in tries]
+flags = [create(match, unit, BASE) for unit in tries]
 show(4, "created", sum(flags))
 for letter, flag in zip("abcdefg", flags):
     show(4, f"created_{letter}", flag)
+show(4, "identifier_of_b", tries[1].identifier)
+show(4, "identifier_of_c", tries[2].identifier)
+show(4, "identifier_of_d", tries[3].identifier)
+show(4, "state.next_identifier", match.next_identifier)
 
 # Case 5: a rule changes the soldier counts of a unit
 a = soldier_unit(2, 2, 1)
@@ -352,6 +401,7 @@ b = soldier_unit(0, 0, 6)
 c = soldier_unit(0, 1, 0)
 d = soldier_unit(1, 0, 1)
 e = Unit(WORKER, 0, 0, 0, 0, hit_points(100))
+f = soldier_unit(1, 1, 0)
 show(5, "changed_a", change(a, 2, 2, 2, BASE))
 show(5, "magic_soldiers_of_a", a.magic)
 show(5, "changed_b", change(b, 0, 0, 7, BASE))
@@ -362,13 +412,17 @@ show(5, "changed_d", change(d, 1, 0, 0, BASE))
 show(5, "magic_soldiers_of_d", d.magic)
 show(5, "changed_e", change(e, 1, 0, 0, BASE))
 show(5, "melee_soldiers_of_e", e.melee)
+show(5, "changed_f", change(f, -1, 2, 0, BASE))
+show(5, "ranged_soldiers_of_f", f.ranged)
+show(5, "melee_soldiers_of_f", f.melee)
 
 # Case 6: the mixes of soldiers that a soldier unit can have
-units = []
+match = Match()
 for melee in range(8):
     for ranged in range(8):
         for magic in range(8):
-            create(units, Unit(SOLDIER_UNIT, 0, melee, ranged, magic, hit_points(100)), BASE)
+            create(match, Unit(SOLDIER_UNIT, 0, melee, ranged, magic, hit_points(100)), BASE)
+units = match.units
 by_size = {n: [unit for unit in units if size(unit) == n] for n in range(1, 7)}
 
 
@@ -594,12 +648,12 @@ show(22, "height_of_6_soldiers", unit_height(HEIGHT_UNITS[5][1], BASE))
 
 # Case 23: the unit height above 6 soldiers
 file_23 = file_with(unit__size__soldiers_max="9")
-units = []
-created = create(units, soldier_unit(3, 2, 2, values=file_23), file_23)
-created += create(units, soldier_unit(0, 8, 0, values=file_23), file_23)
-created += create(units, soldier_unit(3, 3, 3, values=file_23), file_23)
+match = Match()
+created = create(match, soldier_unit(3, 2, 2, values=file_23), file_23)
+created += create(match, soldier_unit(0, 8, 0, values=file_23), file_23)
+created += create(match, soldier_unit(3, 3, 3, values=file_23), file_23)
 show(23, "created", created)
-for letter, unit in zip("abc", units):
+for letter, unit in zip("abc", match.units):
     show(23, f"height_of_{letter}", unit_height(unit, file_23))
     show(23, f"full_size_of_{letter}", full_size(unit, file_23))
 
@@ -659,3 +713,95 @@ BUILDS = [
 ]
 for name, values in BUILDS:
     show(26, name, build_fails(values))
+
+# Case 27: the owner and the hit points of a new unit at their limits
+SINGLE_MAXIMUM = maximum_hit_points_raw(soldier_unit(0, 0, 1), BASE)
+WORKER_MAXIMUM = maximum_hit_points_raw(Unit(WORKER, 0, 0, 0, 0, 0), BASE)
+SPY_MAXIMUM = maximum_hit_points_raw(Unit(SPY, 0, 0, 0, 0, 0), BASE)
+match = Match()
+tries_27 = [
+    Unit(SOLDIER_UNIT, -1, 0, 0, 1, SINGLE_MAXIMUM),
+    Unit(SOLDIER_UNIT, 0, 0, 0, 1, SINGLE_MAXIMUM),
+    Unit(SOLDIER_UNIT, 1, 0, 0, 1, SINGLE_MAXIMUM),
+    Unit(SOLDIER_UNIT, 2, 0, 0, 1, SINGLE_MAXIMUM),
+    Unit(SOLDIER_UNIT, 0, 0, 0, 1, -1),
+    Unit(SOLDIER_UNIT, 0, 0, 0, 1, 0),
+    Unit(SOLDIER_UNIT, 0, 0, 0, 1, 1),
+    Unit(SOLDIER_UNIT, 0, 0, 0, 1, SINGLE_MAXIMUM - 1),
+    Unit(SOLDIER_UNIT, 0, 0, 0, 1, SINGLE_MAXIMUM),
+    Unit(SOLDIER_UNIT, 0, 0, 0, 1, SINGLE_MAXIMUM + 1),
+    Unit(WORKER, 0, 0, 0, 0, WORKER_MAXIMUM),
+    Unit(WORKER, 0, 0, 0, 0, WORKER_MAXIMUM + 1),
+    Unit(SPY, 0, 0, 0, 0, SPY_MAXIMUM + 1),
+]
+flags_27 = [create(match, unit, BASE) for unit in tries_27]
+show(27, "created", sum(flags_27))
+for letter, flag in zip("abcdefghijklm", flags_27):
+    show(27, f"created_{letter}", flag)
+
+# Case 28: the hit points after a change of the soldier counts
+a = soldier_unit(1, 0, 1, hit_points=SINGLE_MAXIMUM - 1)
+b = soldier_unit(1, 0, 1, hit_points=SINGLE_MAXIMUM)
+c = soldier_unit(1, 0, 1, hit_points=SINGLE_MAXIMUM + 1)
+d = soldier_unit(1, 0, 1)
+e = soldier_unit(1, 0, 0)
+for unit in (a, b, c, d):
+    change(unit, 1, 0, 0, BASE)
+change(e, 1, 0, 1, BASE)
+for letter, unit in zip("abcde", (a, b, c, d, e)):
+    show(28, f"hit_points_raw_of_{letter}", unit.hit_points_raw)
+show(28, "maximum_hit_points_raw_of_e", maximum_hit_points_raw(e, BASE))
+
+# Case 29: a raise of the hit points of a unit whose hit points are 0
+a = soldier_unit(1, 1, 0, hit_points=hit_points(10))
+b = soldier_unit(1, 1, 0, hit_points=hit_points(10))
+c = soldier_unit(1, 1, 0, hit_points=1)
+lower_hit_points(a, hit_points(10))
+for unit in (a, b, c):
+    raise_hit_points(unit, hit_points(5), BASE)
+for letter, unit in zip("abc", (a, b, c)):
+    show(29, f"hit_points_raw_of_{letter}", unit.hit_points_raw)
+
+# Case 30: an amount below 0
+raised = [soldier_unit(1, 1, 0, hit_points=hit_points(100)) for _ in range(3)]
+lowered = [soldier_unit(1, 1, 0, hit_points=hit_points(100)) for _ in range(3)]
+damaged = [soldier_unit(1, 0, 0) for _ in range(3)]
+for unit, amount in zip(raised, (-1, 0, 1)):
+    raise_hit_points(unit, amount, BASE)
+for unit, amount in zip(lowered, (-1, 0, 1)):
+    lower_hit_points(unit, amount)
+taken_30 = [deal(unit, "ranged", amount, BASE) for unit, amount in zip(damaged, (-1, 0, 1))]
+for letter, unit in zip("abcdef", raised + lowered):
+    show(30, f"hit_points_raw_of_{letter}", unit.hit_points_raw)
+for letter, taken in zip("ghi", taken_30):
+    show(30, f"damage_taken_raw_of_{letter}", taken)
+
+# Case 31: a raise of the hit points of a worker and of a spy
+a = Unit(WORKER, 0, 0, 0, 0, hit_points(98))
+b = Unit(SPY, 0, 0, 0, 0, hit_points(98))
+c = Unit(WORKER, 0, 0, 0, 0, hit_points(90))
+for unit in (a, b, c):
+    raise_hit_points(unit, hit_points(5), BASE)
+for letter, unit in zip("abc", (a, b, c)):
+    show(31, f"hit_points_raw_of_{letter}", unit.hit_points_raw)
+
+# Case 32: damage factors and damage without a damage type
+a = soldier_unit(1, 0, 0)
+b = Unit(SPY, 0, 0, 0, 0, hit_points(100))
+c = soldier_unit(1, 3, 2)
+d = soldier_unit(1, 1, 1)
+show(32, "damage_taken_raw_of_a", deal(a, "magic", 7, BASE, ("0.1",)))
+show(32, "damage_taken_raw_of_b", deal(b, "ranged", TEN, BASE, ("0.5",)))
+show(32, "damage_taken_raw_of_c", deal(c, NO_DAMAGE_TYPE, TEN, BASE))
+show(32, "damage_taken_raw_of_d", deal(d, "ranged", TEN, BASE, ("0.1", "0.5")))
+
+# Case 33: the unit height of a single, a worker and a spy with one soldier per level
+file_33 = file_with(unit__height__soldiers_per_level="1")
+case_33 = [
+    ("a", soldier_unit(0, 1, 0, values=file_33)),
+    ("b", Unit(WORKER, 0, 0, 0, 0, hit_points(100))),
+    ("c", Unit(SPY, 1, 0, 0, 0, hit_points(100))),
+]
+for letter, unit in case_33:
+    show(33, f"height_of_{letter}", unit_height(unit, file_33))
+    show(33, f"full_size_of_{letter}", full_size(unit, file_33))
