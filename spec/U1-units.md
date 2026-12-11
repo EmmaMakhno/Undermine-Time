@@ -5,8 +5,8 @@
 - Systems: `U-UNIT`
 - GDD sections: §5.5, §10.1, §10.2, §10.3
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md
-- Status: draft
-- Version: 1
+- Status: reviewed
+- Version: 2
 
 ## 2. Function
 
@@ -47,9 +47,9 @@ Every unit of a match is a soldier unit, a worker or a spy, and it belongs to on
 | §5.5 | Under attack, units default to retreating inside, so a player who | Explanation: consequence of how units leave a closing gate, which `S6-gates-attack-alert.md` states |
 | §5.5 | A gate of height \(G\) costs the same as a tower of | Other file: `S6-gates-attack-alert.md` states the cost of a gate |
 | §5.5 | Each additional level of opening height therefore costs more than the | Explanation: consequence of the cost of a gate, which `S6-gates-attack-alert.md` states |
-| §5.5 | A unit made of \(n\) merged soldiers (§10.3) has height: | U-UNIT.004, U-UNIT.015, U-UNIT.018 |
+| §5.5 | A unit made of \(n\) merged soldiers (§10.3) has height: | U-UNIT.004, U-UNIT.015, U-UNIT.017, U-UNIT.018 |
 | §5.5 | Height rises by 1 for every 3 soldiers merged. | U-UNIT.015 |
-| §5.5 | A size of 1, or a size that is a multiple of 3, is a full size. | U-UNIT.016 |
+| §5.5 | A size of 1, or a size that is a multiple of 3, is a full size. | U-UNIT.016, U-UNIT.017 |
 | §5.5 | Every other size is an interim size. | U-UNIT.016 |
 | §5.5 | A unit of size \(n\) at a gate of height \(G\): | Other file: `S6-gates-attack-alert.md` states the passing rule at a gate |
 | §5.5 | \(G<S(n)\): the unit cannot pass. | Other file: `S6-gates-attack-alert.md` states the passing rule at a gate |
@@ -76,8 +76,8 @@ Every unit of a match is a soldier unit, a worker or a spy, and it belongs to on
 | §5.5 | A player who merges must build gates at least as tall | Explanation: consequence of U-UNIT.015, the passing rule at a gate and the cost of a gate |
 | §5.5 | Interim-sized units clog narrow gates and slow every unit queued behind | Explanation: consequence of U-UNIT.016 and the passing rule at a gate |
 | §10.1 | A **soldier** is one Melee, Ranged or Magic fighter. | U-UNIT.003 |
-| §10.1 | A **unit** is anything a player selects and orders as one | U-UNIT.001, U-UNIT.002, U-UNIT.005, U-UNIT.017 |
-| §10.1 | **Hit points** are the damage a unit or structure can take | U-UNIT.008, U-UNIT.009 |
+| §10.1 | A **unit** is anything a player selects and orders as one | U-UNIT.001, U-UNIT.002, U-UNIT.005, U-UNIT.019 |
+| §10.1 | **Hit points** are the damage a unit or structure can take | U-UNIT.007, U-UNIT.008, U-UNIT.009, U-UNIT.020, U-UNIT.021 |
 | §10.1 | The military has three base unit types: Melee, Ranged, and Magic. | U-UNIT.003 |
 | §10.1 | Each type defeats one other type and loses to the third, | Other file: `U4-combat.md` states the fights and their results |
 | §10.1 | Ranged defeats Melee. | Other file: `U4-combat.md` states the fights and their results |
@@ -130,7 +130,7 @@ Every unit of a match is a soldier unit, a worker or a spy, and it belongs to on
 | §10.2 | Every rule treats the three types the same way. | Explanation: the rules of this file state each base unit type alike, U-UNIT.010 and U-UNIT.012 |
 | §10.2 | Rotating the type names through the cycle (Ranged to Melee, Melee | Explanation: consequence of the symmetry of the rules |
 | §10.2 | Any new rule must keep this property. | Explanation: a condition on later rules, no rule of the game |
-| §10.2 | Resistance must stay below \(\frac13\) for every unit of 2 or | Explanation: reason for the value of the resistance |
+| §10.2 | Resistance must stay below \(\frac13\) for every unit of 2 or | Explanation: reason for the decided value of the resistance and a condition on a later change of it; no match can use another value (F-PARAM.005), and U-UNIT.018 does not check the limit, as section 11 states |
 | §10.2 | At \(r=\frac13\) each same-type triple ties with the same-type dual of | Explanation: reason for the value of the resistance |
 | §10.3 | Friendly units can merge into one stronger combined unit. | Other file: `P1-production-combining.md` states merging |
 | §10.3 | Merging exchanges unit count for individual power. | Explanation: consequence of merging and of U-UNIT.007 and U-UNIT.010 |
@@ -209,15 +209,15 @@ Every unit of a match is a soldier unit, a worker or a spy, and it belongs to on
 | §10.3 | Consequence: apart from Melee-magic-ranged, the choice of triple is a | Explanation: consequence of the results of the fights |
 | §10.3 | Melee-magic-ranged is the strongest unit of three soldiers or fewer | Explanation: consequence of the results of the fights, and the reason for them |
 | §10.3 | Its limits are its cost of three soldiers in one body, | Explanation: consequence of the cost of merging and of U-UNIT.015 |
-| §10.3 | A controllable unit holds at most 6 soldiers. | U-UNIT.005, U-UNIT.018 |
+| §10.3 | A controllable unit holds at most 6 soldiers. | U-UNIT.005, U-UNIT.018, U-UNIT.019 |
 | §10.3 | A merge of more than 6 soldiers makes a mutant (§10.10). | Other file: `P1-production-combining.md` states the mutant that a merge of too many soldiers makes |
-| §10.3 | Every mix of the three types is allowed: 15 mixes of | U-UNIT.005 |
-| §10.3 | The same rules apply at every size: hit points and attacks | U-UNIT.007, U-UNIT.010, U-UNIT.013 |
+| §10.3 | Every mix of the three types is allowed: 15 mixes of | U-UNIT.005, U-UNIT.019 |
+| §10.3 | The same rules apply at every size: hit points and attacks | U-UNIT.007, U-UNIT.010, U-UNIT.013, U-UNIT.020 |
 | §10.3 | A unit of 4 or 5 soldiers has height 2, and | U-UNIT.015 |
 | §10.3 | Large units are written by soldier count, for example 2 Melee | Explanation: a way of writing the name of a unit, no rule of the game |
 | §10.3 | Up to 3 soldiers, every larger unit beats every smaller unit. | Other file: `U4-combat.md` states the fights and their results |
 | §10.3 | From 4 soldiers up, a smaller unit of the right counter | Other file: `U4-combat.md` states the fights and their results |
-| §10.3 | Each extra resisting soldier multiplies the damage let through by 0.67, | U-UNIT.013 |
+| §10.3 | Each extra resisting soldier multiplies the damage let through by 0.67, | U-UNIT.010, U-UNIT.011, U-UNIT.013 |
 | §10.3 | Example: 6 Magic against Melee units of each size: | Explanation: introduces the table that follows |
 | §10.3 | 3 Melee \| 30% | U-UNIT.013 |
 | §10.3 | 4 Melee \| 20% | U-UNIT.013 |
@@ -254,11 +254,11 @@ Every unit of a match is a soldier unit, a worker or a spy, and it belongs to on
 | Name | Type | Unit | Range | Start | Kind |
 |---|---|---|---|---|---|
 | `unit.kind` | one of: soldier unit, worker, spy; one for each unit | none | soldier unit, worker or spy | set by the rule that creates the unit (F-STATE.010) | reversible |
-| `unit.owner` | whole number (F-FIX.001), one for each unit: the player number of the player to whom the unit belongs | none | 0 to `setup.player_count` minus 1 | set by the rule that creates the unit (F-STATE.010) | reversible |
-| `unit.melee_soldiers` | whole number (F-FIX.001), one for each unit: the count of its Melee soldiers | soldiers | 0 to param:unit.size.soldiers_max (U-UNIT.005) | set by the rule that creates the unit (F-STATE.010) | reversible |
-| `unit.ranged_soldiers` | whole number (F-FIX.001), one for each unit: the count of its Ranged soldiers | soldiers | 0 to param:unit.size.soldiers_max (U-UNIT.005) | set by the rule that creates the unit (F-STATE.010) | reversible |
-| `unit.magic_soldiers` | whole number (F-FIX.001), one for each unit: the count of its Magic soldiers | soldiers | 0 to param:unit.size.soldiers_max (U-UNIT.005) | set by the rule that creates the unit (F-STATE.010) | reversible |
-| `unit.hit_points` | fixed-point number (F-FIX.002), one for each unit | hit points | 0 or more (U-UNIT.009); for a soldier unit 0 to its maximum hit points (U-UNIT.007, U-UNIT.008) | set by the rule that creates the unit (F-STATE.010) | reversible |
+| `unit.owner` | whole number (F-FIX.001), one for each unit: the player number of the player to whom the unit belongs | none | 0 to `setup.player_count` minus 1 (U-UNIT.005) | set by the rule that creates the unit (F-STATE.010) | reversible |
+| `unit.melee_soldiers` | whole number (F-FIX.001), one for each unit: the count of its Melee soldiers | soldiers | 0 to param:unit.size.soldiers_max (U-UNIT.005, U-UNIT.019) | set by the rule that creates the unit (F-STATE.010) | reversible |
+| `unit.ranged_soldiers` | whole number (F-FIX.001), one for each unit: the count of its Ranged soldiers | soldiers | 0 to param:unit.size.soldiers_max (U-UNIT.005, U-UNIT.019) | set by the rule that creates the unit (F-STATE.010) | reversible |
+| `unit.magic_soldiers` | whole number (F-FIX.001), one for each unit: the count of its Magic soldiers | soldiers | 0 to param:unit.size.soldiers_max (U-UNIT.005, U-UNIT.019) | set by the rule that creates the unit (F-STATE.010) | reversible |
+| `unit.hit_points` | fixed-point number (F-FIX.002), one for each unit | hit points | 0 to the maximum hit points of the unit (U-UNIT.005, U-UNIT.007, U-UNIT.008, U-UNIT.009, U-UNIT.020) | set by the rule that creates the unit (F-STATE.010) | reversible |
 
 ## 5. Rules
 
@@ -288,9 +288,9 @@ Origin: GDD §5.5
 
 ### U-UNIT.005
 
-A rule that creates a unit (F-STATE.010) does not create it, and a rule that changes soldier counts of a unit changes none of them, if one of these would hold for the unit afterwards: (a) a soldier count is below 0; (b) the unit is a soldier unit, and its size is 0 or above param:unit.size.soldiers_max; (c) the unit is a worker or a spy, and its size is above 0. Every other part of the rule is evaluated.
+A rule that creates a unit (F-STATE.010) does not create it if one of these would hold for the new unit: (a) a soldier count is below 0; (b) the unit is a soldier unit, and its size is 0 or above param:unit.size.soldiers_max; (c) the unit is a worker or a spy, and its size is above 0; (d) `unit.owner` is below 0, or is not below `setup.player_count` (F-SETUP.006); (e) `unit.hit_points` is below 0 or above the maximum hit points of the unit (U-UNIT.007). A unit that is not created adds no state entry and changes no state value, `state.next_identifier` included, as F-STATE.010 states for a thing that is not created; every other part of the rule that creates is evaluated.
 
-Origin: GDD §10.3
+Origin: GDD §10.1, §10.3
 
 ### U-UNIT.006
 
@@ -300,19 +300,19 @@ Origin: GDD §10.3
 
 ### U-UNIT.007
 
-The maximum hit points of a soldier unit, at the moment at which a rule reads them, are the exact product of its size and the exact value of the decimal text of param:soldier.base.hit_points, rounded once to a fixed-point number by F-FIX.019.
+The maximum hit points of a soldier unit, at the moment at which a rule reads them, are the exact product of its size and the exact value of the decimal text of param:soldier.base.hit_points, rounded once to a fixed-point number by F-FIX.019. The maximum hit points of a worker are those that `U3-workers-unit-behaviour.md` states for a worker, and the maximum hit points of a spy are those that `Y1-spies-detection.md` states for a spy.
 
-Origin: GDD §10.3
+Origin: GDD §10.1, §10.3
 
 ### U-UNIT.008
 
-When a rule raises `unit.hit_points` of a soldier unit by an amount, in the step in which that rule is evaluated, `unit.hit_points` becomes the sum of `unit.hit_points` and the amount (F-FIX.003). A sum above the maximum hit points of the unit (U-UNIT.007) is replaced by the maximum hit points.
+When a rule raises `unit.hit_points` of a unit by an amount, and `unit.hit_points` of the unit is above 0 at that moment, then in the step in which that rule is evaluated `unit.hit_points` becomes the sum of `unit.hit_points` and the amount (F-FIX.003). An amount below 0 is first replaced by 0. A sum above the maximum hit points of the unit (U-UNIT.007) is replaced by the maximum hit points. U-UNIT.021 holds for a unit whose `unit.hit_points` is 0.
 
 Origin: GDD §10.1
 
 ### U-UNIT.009
 
-When a rule lowers `unit.hit_points` of a unit by an amount, in the step in which that rule is evaluated, `unit.hit_points` becomes `unit.hit_points` minus the amount (F-FIX.003). A difference below 0 is replaced by 0.
+When a rule lowers `unit.hit_points` of a unit by an amount, in the step in which that rule is evaluated, `unit.hit_points` becomes `unit.hit_points` minus the amount (F-FIX.003). An amount below 0 is first replaced by 0. A difference below 0 is replaced by 0.
 
 Origin: GDD §10.1
 
@@ -336,9 +336,9 @@ Origin: GDD §10.2
 
 ### U-UNIT.013
 
-When a rule deals damage of one of the three damage types to a soldier unit or to a worker, that rule lowers `unit.hit_points` of the unit by U-UNIT.009, as part of its own evaluation, by the damage taken. The damage taken is the exact value of the damage d that the rule deals, which is a fixed-point number, multiplied exactly by (1 minus r) to the power k, and then rounded once to a fixed-point number by F-FIX.019. Here r is the exact value of the decimal text of param:unit.resistance.soldier_fraction, and k is the count of the resisting soldiers of the unit for the damage type of the damage (U-UNIT.012); k is 0 for a worker.
+When a rule deals damage to a unit, damage of one of the three damage types or damage without a damage type, that rule lowers `unit.hit_points` of the unit by U-UNIT.009, as part of its own evaluation, by the damage taken. The damage taken is the exact value of the damage d that the rule deals, which is a fixed-point number, multiplied exactly by (1 minus r) to the power k and by the exact value of every damage factor that a rule states for that damage to that unit, and then rounded once to a fixed-point number by F-FIX.019. Here r is the exact value of the decimal text of param:unit.resistance.soldier_fraction, and k is the count of the resisting soldiers of the unit for the damage type of the damage (U-UNIT.012); k is 0 for a worker, for a spy and for damage without a damage type. A damage d below 0 is first replaced by 0.
 
-Origin: GDD §10.2
+Origin: GDD §10.2, §5.7, §9.1, §10.10, §12.1
 
 ### U-UNIT.014
 
@@ -368,7 +368,25 @@ Origin: GDD §5.5
 
 The build fails and produces no program if one of these holds: (a) param:unit.size.soldiers_max is below 1; (b) param:unit.height.soldiers_per_level is below 1; (c) the decimal text of param:unit.height.base holds a decimal point, so that the build does not read it as a whole number (F-FIX.021), or param:unit.height.base is below 1; (d) the exact value of the decimal text of param:unit.resistance.soldier_fraction is below 0 or above 1; (e) the exact value of the decimal text of param:soldier.base.hit_points is 0 or below; (f) the exact value of the decimal text of param:soldier.base.damage_rate is below 0; (g) the exact value of the decimal text of param:unit.range.base or of param:unit.range.per_soldier is below 0.
 
-Origin: GDD §5.5
+Origin: GDD §5.5, §10.2, §10.3
+
+### U-UNIT.019
+
+A rule that changes soldier counts of a unit changes none of them if one of these would hold for the unit afterwards: (a) a soldier count is below 0; (b) the unit is a soldier unit, and its size is 0 or above param:unit.size.soldiers_max; (c) the unit is a worker or a spy, and its size is above 0. Every other part of the rule that changes is evaluated.
+
+Origin: GDD §10.1, §10.3
+
+### U-UNIT.020
+
+When a rule has changed soldier counts of a soldier unit (U-UNIT.019), and `unit.hit_points` of the unit is above its maximum hit points (U-UNIT.007) at the end of the evaluation of that rule, `unit.hit_points` is replaced by the maximum hit points, as the last part of the evaluation of that rule.
+
+Origin: GDD §10.1, §10.3
+
+### U-UNIT.021
+
+When a rule raises `unit.hit_points` of a unit whose `unit.hit_points` is 0, `unit.hit_points` stays 0, whatever the amount.
+
+Origin: GDD §10.1, §10.2
 
 ## 6. Parameters
 
@@ -393,9 +411,9 @@ This file has no interaction.
 
 A probe, a test parameter file and "raw" in a name are those that section 9 of `F1-numbers-time-jobs.md` defines. A test build and the start of a case are those that section 9 of `F2-state-snapshots.md` defines: the match has 2 players, with the player numbers 0 and 1, and no thing exists before the first probe of a case. A case that names no parameter file builds the program with the test parameter file in which the case names no entry; the entries that this file cites have the same values in it as in `params.toml`.
 
-**The probes of this file.** The rules of other files that create units, change soldier counts, deal damage and raise hit points do not exist yet (`P1-production-combining.md`, `U4-combat.md`, `U8-mutants-healing.md`). The cases use probes in their place, each in the step that this paragraph names. (a) The creating probe is evaluated in `step_work` of the tick 1. It creates the units that the case lists, one after another in the order of the case, each with the next letter of the alphabet as its name, from A, and each with the `unit.kind`, the `unit.owner`, the three soldier counts and the `unit.hit_points` that the case states. A case writes a soldier unit by its soldier counts, as "3 Ranged, 1 Melee, 2 Magic"; a count that it does not write is 0. Where a case states no value, `unit.owner` is 0, `unit.hit_points` of a soldier unit is its maximum hit points (U-UNIT.007), and `unit.hit_points` of a worker and of a spy is 100 hit points. (b) The changing probe is evaluated in `step_work` of the tick 2 and sets the soldier counts of a unit to the counts that the case states, as one change. (c) The damage probe is evaluated in `step_combat` of the tick 2. It deals the damage that the case lists, one damage after another in the order of the case, each with its damage type and its amount d, a fixed-point number that the case gives as a count of hit points or as a raw value. (d) The lowering probe and the raising probe are evaluated in `step_combat` of the tick 2 and lower or raise `unit.hit_points` of a unit by the amount that the case states. (e) The reading probe is evaluated in `step_combat` of the tick 2, after every other probe of its case, and reads the values that the case names. It reads before `step_removal` of the tick 2, so it also reads a unit whose `unit.hit_points` is 0.
+**The probes of this file.** The rules of other files that create units, change soldier counts, deal damage, state damage factors, raise hit points and state the maximum hit points of a worker and of a spy do not exist yet (`P1-production-combining.md`, `U3-workers-unit-behaviour.md`, `U4-combat.md`, `U6-intelligence-field-merging.md`, `U7-siege-brutes.md`, `U8-mutants-healing.md`, `Y1-spies-detection.md`). The cases use probes in their place, each in the step that this paragraph names. (a) The creating probe is evaluated in `step_work` of the tick 1. It creates the units that the case lists, one after another in the order of the case, each with the next letter of the alphabet as its name, from A, and each with the `unit.kind`, the `unit.owner`, the three soldier counts and the `unit.hit_points` that the case states. A case writes a soldier unit by its soldier counts, as "3 Ranged, 1 Melee, 2 Magic"; a count that it does not write is 0. Where a case states no value, `unit.owner` is 0, `unit.hit_points` of a soldier unit is its maximum hit points (U-UNIT.007), and `unit.hit_points` of a worker and of a spy is 100 hit points. (b) The changing probe is evaluated in `step_work` of the tick 2 and sets the soldier counts of a unit to the counts that the case states, as one change. (c) The damage probe is evaluated in `step_combat` of the tick 2. It deals the damage that the case lists, one damage after another in the order of the case, each with its damage type or without a damage type, with its amount d, a fixed-point number that the case gives as a count of hit points or as a raw value, and with the damage factors that the case states for it, each as a decimal text whose exact value is the factor (U-UNIT.013); a damage for which the case states no factor has none. (d) The lowering probe and the raising probe are evaluated in `step_combat` of the tick 2 and lower or raise `unit.hit_points` of a unit by the amount that the case states, one after another in the order of the case. (e) The reading probe is evaluated in `step_combat` of the tick 2, after every other probe of its case, and reads the values that the case names. It reads before `step_removal` of the tick 2, so it also reads a unit whose `unit.hit_points` is 0. (f) In every case the maximum hit points of a worker and of a spy (U-UNIT.007) are 100 hit points: a probe gives them in place of the rules of `U3-workers-unit-behaviour.md` and `Y1-spies-detection.md`.
 
-**What a test reads.** created is the count of units that the creating probe created, and created_a is 1 if it created the unit A and 0 if not. changed_a is 1 if the changing probe changed the soldier counts of the unit A and 0 if it changed none of them. kind_is_soldier_unit_of_a, kind_is_worker_of_a and kind_is_spy_of_a are 1 if `unit.kind` of the unit A is that kind and 0 if not. owner_of_a is `unit.owner`; melee_soldiers_of_a, ranged_soldiers_of_a and magic_soldiers_of_a are the three soldier counts; and hit_points_raw_of_a is the raw value of `unit.hit_points` of the unit A. damage_taken_raw_of_a is the raw value of `unit.hit_points` of the unit A before the damage probe minus its raw value after the damage probe. size_of_a is the size (U-UNIT.004); maximum_hit_points_raw_of_a the raw value of the maximum hit points (U-UNIT.007); melee_attacks_of_a, ranged_attacks_of_a and magic_attacks_of_a the counts of attacks of each damage type (U-UNIT.010), and attacks_of_a their sum; damage_per_second_of_melee_attacks_of_a, damage_per_second_of_ranged_attacks_of_a and damage_per_second_of_magic_attacks_of_a the damage per second of the attacks of that damage type (U-UNIT.011); resisting_for_melee_damage_of_a, resisting_for_magic_damage_of_a and resisting_for_ranged_damage_of_a the counts of resisting soldiers for that damage type (U-UNIT.012); range_raw_of_a the raw value of the range (U-UNIT.014); height_of_a the unit height in levels (U-UNIT.015, U-UNIT.017); and full_size_of_a is 1 for full size and 0 for interim size (U-UNIT.016, U-UNIT.017), each as the reading probe reads it for the unit A. A name that ends with another letter names the unit of that letter. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program. A number that the GDD states is compared with the result of the rules after that result is rounded by the default rounding (F-FIX.004) to the count of decimal places that the GDD writes; a percentage is the ratio times 100.
+**What a test reads.** created is the count of units that the creating probe created, and created_a is 1 if it created the unit A and 0 if not. changed_a is 1 if the changing probe changed the soldier counts of the unit A and 0 if it changed none of them. kind_is_soldier_unit_of_a, kind_is_worker_of_a and kind_is_spy_of_a are 1 if `unit.kind` of the unit A is that kind and 0 if not. identifier_of_a is the identifier that the unit A received (F-STATE.010), and state.next_identifier is the value of `state.next_identifier` when the reading probe reads. owner_of_a is `unit.owner`; melee_soldiers_of_a, ranged_soldiers_of_a and magic_soldiers_of_a are the three soldier counts; and hit_points_raw_of_a is the raw value of `unit.hit_points` of the unit A. damage_taken_raw_of_a is the raw value of `unit.hit_points` of the unit A before the damage probe minus its raw value after the damage probe. size_of_a is the size (U-UNIT.004); maximum_hit_points_raw_of_a the raw value of the maximum hit points (U-UNIT.007); melee_attacks_of_a, ranged_attacks_of_a and magic_attacks_of_a the counts of attacks of each damage type (U-UNIT.010), and attacks_of_a their sum; damage_per_second_of_melee_attacks_of_a, damage_per_second_of_ranged_attacks_of_a and damage_per_second_of_magic_attacks_of_a the damage per second of the attacks of that damage type (U-UNIT.011); resisting_for_melee_damage_of_a, resisting_for_magic_damage_of_a and resisting_for_ranged_damage_of_a the counts of resisting soldiers for that damage type (U-UNIT.012); range_raw_of_a the raw value of the range (U-UNIT.014); height_of_a the unit height in levels (U-UNIT.015, U-UNIT.017); and full_size_of_a is 1 for full size and 0 for interim size (U-UNIT.016, U-UNIT.017), each as the reading probe reads it for the unit A. A name that ends with another letter names the unit of that letter. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program. A number that the GDD states is compared with the result of the rules after that result is rounded by the default rounding (F-FIX.004) to the count of decimal places that the GDD writes; a percentage is the ratio times 100.
 
 ### Case 1: the kind, the owner and the soldier counts of a new unit
 
@@ -438,8 +456,8 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 4: a unit at the lower limit of the size, and the soldier counts of a worker and of a spy
 
 - Rules: U-UNIT.005
-- Start: the creating probe tries to create seven units, each with the hit points 100: A, a soldier unit with no soldier; B, a soldier unit with 1 Ranged; C, a soldier unit with 1 Magic, 1 Melee; D, a worker with no soldier; E, a worker with 1 Melee; F, a spy with 1 Ranged; G, a soldier unit with 2 Ranged and the Melee count −1
-- Action: the ticks 1 and 2 are computed; the reading probe counts the units
+- Start: the creating probe tries to create seven units, each with the hit points 100 except A, which has the hit points 0: A, a soldier unit with no soldier; B, a soldier unit with 1 Ranged; C, a soldier unit with 1 Magic, 1 Melee; D, a worker with no soldier; E, a worker with 1 Melee; F, a spy with 1 Ranged; G, a soldier unit with 2 Ranged and the Melee count −1. `state.next_identifier` is 1 at the start of the case (section 9 of `F2-state-snapshots.md`)
+- Action: the ticks 1 and 2 are computed; the reading probe counts the units and reads the identifiers of B, C and D and `state.next_identifier`. A program that gives a unit that it does not create an identifier gives D the identifier 4 and `state.next_identifier` the value 8
 - Expected: created = 3; computed U1.py
 - Expected: created_a = 0; computed U1.py
 - Expected: created_b = 1; computed U1.py
@@ -448,12 +466,16 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 - Expected: created_e = 0; computed U1.py
 - Expected: created_f = 0; computed U1.py
 - Expected: created_g = 0; computed U1.py
+- Expected: identifier_of_b = 1; computed U1.py
+- Expected: identifier_of_c = 2; computed U1.py
+- Expected: identifier_of_d = 3; computed U1.py
+- Expected: state.next_identifier = 4; computed U1.py
 
 ### Case 5: a rule changes the soldier counts of a unit
 
-- Rules: U-UNIT.005
-- Start: the creating probe creates A, a soldier unit with 2 Ranged, 1 Magic, 2 Melee; B, a soldier unit with 6 Magic; C, a soldier unit with 1 Ranged; D, a soldier unit with 1 Magic, 1 Melee; E, a worker
-- Action: in the tick 2 the changing probe sets the counts of A to 2 Ranged, 2 Magic, 2 Melee (size 6); of B to 7 Magic (size 7); of C to no soldier (size 0); of D to 1 Melee (size 1); of E to 1 Melee; the reading probe reads the units
+- Rules: U-UNIT.019
+- Start: the creating probe creates A, a soldier unit with 2 Ranged, 1 Magic, 2 Melee; B, a soldier unit with 6 Magic; C, a soldier unit with 1 Ranged; D, a soldier unit with 1 Magic, 1 Melee; E, a worker; F, a soldier unit with 1 Ranged, 1 Melee
+- Action: in the tick 2 the changing probe sets the counts of A to 2 Ranged, 2 Magic, 2 Melee (size 6); of B to 7 Magic (size 7); of C to no soldier (size 0); of D to 1 Melee (size 1); of E to 1 Melee; of F to 2 Ranged and the Melee count −1 (size 1); the reading probe reads the units
 - Expected: changed_a = 1; computed U1.py
 - Expected: magic_soldiers_of_a = 2 soldiers; computed U1.py
 - Expected: changed_b = 0; computed U1.py
@@ -464,6 +486,9 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 - Expected: magic_soldiers_of_d = 0 soldiers; computed U1.py
 - Expected: changed_e = 0; computed U1.py
 - Expected: melee_soldiers_of_e = 0 soldiers; computed U1.py
+- Expected: changed_f = 0; computed U1.py
+- Expected: ranged_soldiers_of_f = 1 soldiers; computed U1.py
+- Expected: melee_soldiers_of_f = 1 soldiers; computed U1.py
 
 ### Case 6: the mixes of soldiers that a soldier unit can have
 
@@ -792,6 +817,93 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 - Expected: build_failures_with_range_per_soldier_0 = 0; computed U1.py
 - Expected: build_failures_with_range_per_soldier_above_0 = 0; computed U1.py
 
+### Case 27: the owner and the hit points of a new unit at their limits
+
+- Rules: U-UNIT.005
+- Start: the match has 2 players, so `setup.player_count` is 2. The creating probe tries to create thirteen units: A, B, C and D, each a soldier unit with 1 Magic, with `unit.owner` −1, 0, 1 and 2; E, F and G, each a soldier unit with 1 Magic, with `unit.hit_points` of the raw values −1, 0 and 1; H, I and J, each a soldier unit with 1 Magic, with its maximum hit points (U-UNIT.007) minus one smallest unit, with its maximum hit points, and with its maximum hit points plus one smallest unit; K and L, two workers, with the maximum hit points of a worker and with these plus one smallest unit; M, a spy, with the maximum hit points of a spy plus one smallest unit
+- Action: the ticks 1 and 2 are computed; the reading probe counts the units
+- Expected: created = 7; computed U1.py
+- Expected: created_a = 0; computed U1.py
+- Expected: created_b = 1; computed U1.py
+- Expected: created_c = 1; computed U1.py
+- Expected: created_d = 0; computed U1.py
+- Expected: created_e = 0; computed U1.py
+- Expected: created_f = 1; computed U1.py
+- Expected: created_g = 1; computed U1.py
+- Expected: created_h = 1; computed U1.py
+- Expected: created_i = 1; computed U1.py
+- Expected: created_j = 0; computed U1.py
+- Expected: created_k = 1; computed U1.py
+- Expected: created_l = 0; computed U1.py
+- Expected: created_m = 0; computed U1.py
+
+### Case 28: the hit points after a change of the soldier counts
+
+- Rules: U-UNIT.020
+- Start: the creating probe creates A, B, C and D, each a soldier unit with 1 Magic, 1 Melee: A with `unit.hit_points` one smallest unit below the maximum hit points of a single (U-UNIT.007), B with the maximum hit points of a single, C with one smallest unit above them, and D with its own maximum hit points, twice those of a single. It then creates E, a soldier unit with 1 Melee and its maximum hit points
+- Action: in the tick 2 the changing probe sets the counts of A, B, C and D to 1 Melee, and the counts of E to 1 Magic, 1 Melee; the reading probe reads the units. A program without U-UNIT.020 gives C the raw value 429496729601 and D the raw value 858993459200
+- Expected: hit_points_raw_of_a = 429496729599; computed U1.py
+- Expected: hit_points_raw_of_b = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_c = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_d = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_e = 429496729600; computed U1.py
+- Expected: maximum_hit_points_raw_of_e = 858993459200; computed U1.py
+
+### Case 29: a raise of the hit points of a unit whose hit points are 0
+
+- Rules: U-UNIT.021, U-UNIT.008
+- Start: the creating probe creates A and B, each a soldier unit with 1 Ranged, 1 Melee and the hit points 10, and C, a soldier unit with 1 Ranged, 1 Melee and `unit.hit_points` of the raw value 1
+- Action: in the tick 2 the lowering probe lowers `unit.hit_points` of A by 10 hit points, and then the raising probe raises `unit.hit_points` of A, of B and of C by 5 hit points each; the reading probe reads the units. A program without U-UNIT.021 gives A the raw value 21474836480
+- Expected: hit_points_raw_of_a = 0; computed U1.py
+- Expected: hit_points_raw_of_b = 64424509440; computed U1.py
+- Expected: hit_points_raw_of_c = 21474836481; computed U1.py
+
+### Case 30: an amount below 0
+
+- Rules: U-UNIT.008, U-UNIT.009, U-UNIT.013
+- Start: the creating probe creates A, B, C, D, E and F, each a soldier unit with 1 Ranged, 1 Melee and the hit points 100, and G, H and I, each a soldier unit with 1 Melee
+- Action: in the tick 2 the raising probe raises `unit.hit_points` of A, B and C by the raw values −1, 0 and 1; the lowering probe lowers `unit.hit_points` of D, E and F by the raw values −1, 0 and 1; the damage probe deals ranged damage of the raw values −1, 0 and 1 to G, H and I; the reading probe reads the units. A program that applies an amount below 0 as it stands gives A the raw value 429496729599, D the raw value 429496729601 and G the damage taken −1
+- Expected: hit_points_raw_of_a = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_b = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_c = 429496729601; computed U1.py
+- Expected: hit_points_raw_of_d = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_e = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_f = 429496729599; computed U1.py
+- Expected: damage_taken_raw_of_g = 0; computed U1.py
+- Expected: damage_taken_raw_of_h = 0; computed U1.py
+- Expected: damage_taken_raw_of_i = 1; computed U1.py
+
+### Case 31: a raise of the hit points of a worker and of a spy
+
+- Rules: U-UNIT.007, U-UNIT.008
+- Start: the creating probe creates A, a worker with the hit points 98; B, a spy with the hit points 98; C, a worker with the hit points 90
+- Action: in the tick 2 the raising probe raises `unit.hit_points` of A, B and C by 5 hit points each; the reading probe reads the units. A program that raises the hit points of a worker and of a spy without their maximum hit points gives A and B the raw value 442381631488
+- Expected: hit_points_raw_of_a = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_b = 429496729600; computed U1.py
+- Expected: hit_points_raw_of_c = 408021893120; computed U1.py
+
+### Case 32: damage factors and damage without a damage type
+
+- Rules: U-UNIT.013
+- Start: the creating probe creates A, a soldier unit with 1 Melee; B, a spy; C, a soldier unit with 3 Ranged, 1 Melee, 2 Magic; D, a soldier unit with 1 Ranged, 1 Magic, 1 Melee
+- Action: in the tick 2 the damage probe deals magic damage of the raw value 7 to A with the damage factor 0.1; ranged damage of 10 hit points to B with the damage factor 0.5; damage without a damage type of 10 hit points to C; ranged damage of 10 hit points to D with the damage factors 0.1 and 0.5; the reading probe reads the units. The exact damage taken by A is the raw value 0.469. A program that rounds after the resistance and again after the factor gives A the damage taken 1; a program that gives damage without a damage type the resistance of a damage type gives C less than 10 hit points
+- Expected: damage_taken_raw_of_a = 0; computed U1.py
+- Expected: damage_taken_raw_of_b = 21474836480; computed U1.py
+- Expected: damage_taken_raw_of_c = 42949672960; computed U1.py
+- Expected: damage_taken_raw_of_d = 1438814044; computed U1.py
+
+### Case 33: the unit height of a single, a worker and a spy with one soldier per level
+
+- Rules: U-UNIT.015, U-UNIT.017
+- Start: the test parameter file in which `unit.height.soldiers_per_level` is 1. The creating probe creates A, a soldier unit with 1 Ranged; B, a worker; C, a spy
+- Action: the ticks 1 and 2 are computed; the reading probe reads the unit height and the size class of A, B and C. A program that gives a worker and a spy the unit height of a unit of 0 soldiers gives B and C the height 1
+- Expected: height_of_a = 2 levels; computed U1.py
+- Expected: full_size_of_a = 1; computed U1.py
+- Expected: height_of_b = 2 levels; computed U1.py
+- Expected: full_size_of_b = 1; computed U1.py
+- Expected: height_of_c = 2 levels; computed U1.py
+- Expected: full_size_of_c = 1; computed U1.py
+
 ## 10. Questions for the owner
 
 - Q-GEN-007
@@ -800,16 +912,21 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 
 | Choice | Rule | Why a player cannot see or use the difference |
 |---|---|---|
-| The damage taken is the exact product of the damage and (1 − r) to the power k, with r taken from its decimal text, and it is rounded once. It is not rounded after each factor, and r is not first converted to a fixed-point number | U-UNIT.013 | The three ways differ by a few smallest units of a hit point (case 16: the raw values 12917672488, 12917672489 and 12917672484), which is less than one billionth of a hit point. A player sees whole hit points |
+| The damage taken is the exact product of the damage, (1 − r) to the power k and every damage factor, with r taken from its decimal text, and it is rounded once. It is not rounded after each factor, and neither r nor a damage factor is first converted to a fixed-point number | U-UNIT.013 | The ways differ by a few smallest units of a hit point (case 16: the raw values 12917672488, 12917672489 and 12917672484; case 32: the raw values 0 and 1), which is less than one billionth of a hit point. A player sees whole hit points. The order of the factors does not change an exact product, so a damage factor applies after the resistances, as §5.7 and §10.10 state for a siege brute and a mutant |
+| An amount below 0 by which a rule raises or lowers the hit points, and a damage below 0, is replaced by 0, so that a raise never lowers the hit points and a lowering or a damage never raises them | U-UNIT.008, U-UNIT.009, U-UNIT.013 | No rule of the GDD raises or lowers hit points by an amount below 0 or deals a damage below 0. The case arises only from an error of another rule, and the replacing keeps the hit points between 0 and the maximum hit points |
+| When a rule has changed the soldier counts of a soldier unit and leaves the unit more hit points than its maximum hit points with the new counts, the hit points are replaced by that maximum at the end of the evaluation of the rule | U-UNIT.020 | §10.3 gives a unit the hit points of its soldiers added up, and no sentence of the GDD gives a unit more. How merging and splitting share the hit points of the units they change is a rule of `U6-intelligence-field-merging.md` (§10.8); the replacing changes nothing where that rule gives each unit at most its maximum hit points |
 | The maximum hit points are the exact product of the size and the decimal text of the hit points of a soldier, rounded once | U-UNIT.007 | The result differs from the product of the converted number by at most a few smallest units of a hit point (case 9), and with the value of `params.toml` both are exact |
 | The range is the exact sum of the decimal text of the base range and the exact product of the size and the decimal text of the step, rounded once | U-UNIT.014 | The result differs from the sum of the converted numbers by at most a few smallest units of a cell (case 21: the raw value 24910810317 against 24910810316 for 3 soldiers), which is less than one billionth of a cell |
 | Hit points are fixed-point numbers with the smallest unit of F-FIX.002, not whole numbers | U-UNIT.009, U-UNIT.013 | The GDD states hit points as whole numbers and damage that is not whole: a Melee soldier takes 6.7 of a hit of 10 magic damage. The fixed-point number keeps such damage to within one smallest unit, so the fights come out as the GDD computes them. A player sees whole hit points |
 | A worker and a spy have the unit height and the size class of a single | U-UNIT.017 | No sentence of the GDD states the height of a worker or of a spy. A worker and a spy hold no soldier, and with the values of `params.toml` the formula of §5.5 gives 0 soldiers the same height as 1 soldier, the height 1, and both sizes are full sizes. A worker and a spy therefore pass the same gates at the same speed whether a rule reads them as a single or as a unit of 0 soldiers |
 | A fall of the hit points below 0 leaves 0 | U-UNIT.009 | A unit whose hit points are 0 leaves the world in `step_removal` of the same tick (F-TICK.017), so no player sees a count below 0, and damage beyond 0 changes no outcome |
-| A rule that would create a soldier unit of size 0 or above the largest size, a worker or a spy with a soldier, or a unit with a soldier count below 0, creates no unit; a rule that would change the soldier counts to such a unit changes none of them; every other part of the rule is evaluated | U-UNIT.005 | The GDD allows no such unit, and no order of a player asks for one: a merge of more soldiers than the largest size makes a mutant (§10.3), which is no unit. The case arises only from an error of another rule |
+| A rule that would create a soldier unit of size 0 or above the largest size, a worker or a spy with a soldier, a unit with a soldier count below 0, a unit whose owner is no player of the match, or a unit whose hit points lie below 0 or above its maximum hit points, creates no unit, and the unit takes no identifier; a rule that would change the soldier counts to such counts changes none of them; every other part of the rule is evaluated | U-UNIT.005, U-UNIT.019 | The GDD allows no such unit, and no order of a player asks for one: a merge of more soldiers than the largest size makes a mutant (§10.3), which is no unit, and every unit belongs to a player (§10.1). The case arises only from an error of another rule |
 | The size, the maximum hit points, the attacks, the resisting soldiers, the range, the unit height and the size class are computed from the soldier counts at the moment at which a rule reads them, and no state value holds them | U-UNIT.004, U-UNIT.007, U-UNIT.010, U-UNIT.012, U-UNIT.014, U-UNIT.015, U-UNIT.016 | A stored value and a value that is computed when it is read are the same number whenever the soldier counts have not changed since; the order of the steps of a tick (F-TICK.009) is the same either way |
 | The build fails for a value of a parameter of this file for which a formula of the file has no meaning: a largest size, a count of soldiers per level or a base height below 1, a base height that is not a whole number, a resistance below 0 or above 1, hit points of a soldier of 0 or below, a damage per second, a base range or a range step below 0. Match setup checks a changed value of the provisional parameters in the same way (F-PARAM.007) | U-UNIT.018 | A failed build never reaches a player, and the values of `params.toml` pass (case 26) |
+| The build accepts a resistance from one third up to 1, although §10.2 keeps it below one third; it fails only for a resistance below 0 or above 1 | U-UNIT.018 | The resistance is decided, so match setup cannot change it (F-PARAM.005), and every match uses the value of `params.toml`, 0.33. A value of one third or more enters the parameter file only by an owner decision that changes §10.2 by the change procedure of `CLAUDE.md`. One third has no exact decimal text, so a check of it would need an entry of its own |
+| The size class uses param:unit.height.soldiers_per_level: a single, and every size that is a whole multiple of the count of soldiers per level, has full size. §5.5 writes the 3 of the full size apart from the 3 of the unit height | U-UNIT.016 | A size that is a whole multiple of the count is the smallest size of its unit height, which is the largest size that passes a gate of that height at normal speed (§5.5: \(n_G=3(G-1)\)), so the two 3s state the same count. The parameter is decided, so no match uses another value than 3 (F-PARAM.005) |
 
 ## 12. Change history
 
 - Version 1, 2026-12-10: first version, task `PP3-02a`.
+- Version 2, 2026-12-10: corrected after the review `docs/tasks/PP3-02b-review.md`, task `PP3-02d`: U-UNIT.005 split into U-UNIT.005 for a creation and U-UNIT.019 for a change, and U-UNIT.005 extended to the owner, the hit points and the identifier of a unit that is not created; new rules U-UNIT.020 (the hit points after a change of the soldier counts) and U-UNIT.021 (no raise at 0 hit points); U-UNIT.007 names the maximum hit points of a worker and of a spy; U-UNIT.008 for every unit; U-UNIT.008, U-UNIT.009 and U-UNIT.013 for an amount below 0; U-UNIT.013 for every unit, for damage without a damage type and with damage factors; the origin of U-UNIT.018; nine coverage rows changed; four new choices and two changed choices; cases 4 and 5 changed, cases 27 to 33 new; status "reviewed".
