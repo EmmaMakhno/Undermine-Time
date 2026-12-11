@@ -109,7 +109,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP2-03` | Memory, snapshot size, and time to restore and replay, in a scripted 3-hour match with digging and water, with snapshots every 10 s kept for 10 minutes and rewinds of up to 600 s (`RT-03`) | in work (review round 2, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-03-review2, 2026-12-10T22:40Z) | this commit | 3 |
 | `PP2-04` | Terrain and views in Godot on a generated 512-cell map with continuous digging: smoothed ground, see-through ground, level views, water (`RT-05`) | in work (review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-04-review1, 2026-12-10T22:41Z) | this commit | 2 |
 | `PP2-05` | Size of one player's view stream during a large fight beside flowing water (`RT-06`) | in work (review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-05-review1, 2026-12-10T22:40Z) | this commit | 2 |
-| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | waiting for review (Godot prototype prototypes/PP2-06: digging, shoring, piles, level views with several levels, drawing tools, undermining by §6.5; 52 test checks pass; scripted hint collapses the west tower after 139 s of game time; Windows zip in exports/PP2-06 for the owner's RD-09 test; 4 questions in the task file) | | |
+| `PP2-06` | Digging, level views with several levels at once, drawing tools with shoring and pile sites, and undermining by the rule of §6.5: support zone, roof, last supporting column, sinking towers (`RD-09`) | in work (review round 1, session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-06-review1, 2026-12-11T00:13Z) | | |
 | `PP2-07` | Art test: one soldier of each type, a 6-soldier unit, a worker, a tower, a wall with a gate, terrain, by the cheapest method (`RP-01`) | in work (session session_01BsZbzTqYej41s3Mzi2kNMk/pp2-07, 2026-12-10T16:44Z) | | |
 | `PP2-08` | Summary: each measured value beside its threshold; the list of decisions the owner must make | open | | |
 | `PP2-09` | Delete `prototypes/`. Record the decisions in `params.toml` and `docs/decisions/` | open | | |
@@ -128,7 +128,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-02c` | read `U1-units.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-02d` | correct `U1-units.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-02d, 2026-12-11 00:14 UTC) | | |
 | `PP3-02e` | closing review of `U1-units.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
-| `PP3-03a` | write `W2-water.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-03a, 2026-12-10 23:18 UTC) | | |
+| `PP3-03a` | write `W2-water.md` | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-03a, 2026-12-11 00:13 UTC) | | |
 | `PP3-03b` | review `W2-water.md` against the GDD | open | | |
 | `PP3-03c` | read `W2-water.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-03d` | correct `W2-water.md` | open | | |
