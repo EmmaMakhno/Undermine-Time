@@ -4,9 +4,7 @@
 use sim::num::Whole;
 use sim::snapshot::EntryName;
 use sim::state::values::{NextIdentifier, SimTick};
-use sim::state::{
-    Access, Owner, RegistryEntry, StateValue, StepRule, World, step_rule,
-};
+use sim::state::{Access, Owner, RegistryEntry, StateValue, StepRule, World, step_rule};
 use sim::tick::{Rule, Step};
 
 use crate::game::{Game, ProbeCommand, Start};

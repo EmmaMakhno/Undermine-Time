@@ -91,7 +91,9 @@ impl RewindReading {
     }
 }
 
-/// `snapshot.rewind_target` of `world`; 0 if the world state does not hold it.
+/// `snapshot.rewind_target` of `world`, the tick number t of the rewind; 0 if the world state
+/// does not hold it.
+/// Rule: F-SNAP.009
 fn rewind_target(world: &World) -> Whole {
     world
         .get::<RewindTarget>(Owner::Match)
@@ -224,7 +226,9 @@ impl<C> Snapshots<C> {
     }
 }
 
-/// The count of pairs of `snapshot.rewinds` as a whole number.
+/// The count of pairs of `snapshot.rewinds` as a whole number: after the adding, the rewind
+/// number of the rewind.
+/// Rule: F-SNAP.018
 fn count_of(rewinds: &List<RecordedRewind>) -> Whole {
     Whole::limited(rewinds.len() as i128)
 }

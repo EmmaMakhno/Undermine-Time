@@ -175,13 +175,11 @@ impl SnapshotParameters {
     /// (the constant item after this block), so a failed check of F-SNAP.008 stops the build and
     /// produces no program.
     /// Rule: F-SNAP.008
-    pub const BASE: SnapshotParameters = match SnapshotParameters::read(
-        &SnapshotParameterTexts::BASE,
-        &TickParameters::BASE,
-    ) {
-        Ok(parameters) => parameters,
-        Err(failure) => panic!("{}", failure.message()),
-    };
+    pub const BASE: SnapshotParameters =
+        match SnapshotParameters::read(&SnapshotParameterTexts::BASE, &TickParameters::BASE) {
+            Ok(parameters) => parameters,
+            Err(failure) => panic!("{}", failure.message()),
+        };
 
     /// The snapshot interval in ticks, at least 1.
     /// Rule: F-SNAP.004

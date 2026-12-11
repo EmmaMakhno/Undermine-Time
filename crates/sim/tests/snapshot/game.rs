@@ -11,8 +11,10 @@ use sim::snapshot::{
     DiscardedCommand, RecordedRewind, RecordedRewinds, Replaying, RewindPending, RewindReading,
     RewindTarget, SnapshotParameterTexts, SnapshotParameters, Snapshots, State, WaitingRejection,
 };
-use sim::state::values::{CommandStored, NextIdentifier};
-use sim::state::{Access, CommandRule, Owner, RegistryEntry, StepRule, World, command_rule, step_rule};
+use sim::state::values::{CommandStored, NextIdentifier, RandomStateValue};
+use sim::state::{
+    Access, CommandRule, Owner, RegistryEntry, StepRule, World, command_rule, step_rule,
+};
 use sim::tick::{
     Arrival, RandomState, Rejection, Rule, Schedule, Step, StoredCommand, TickLoop, TickParameters,
 };
@@ -205,8 +207,8 @@ impl StepRule<ProbeCommand> for ArrivalProbe {
 
 sim::declaration! {
     pub struct DrawDeclaration {
-        reads: [ProbeValue],
-        changes: [ProbeValue],
+        reads: [RandomStateValue, ProbeValue],
+        changes: [RandomStateValue, ProbeValue],
     }
 }
 
@@ -448,9 +450,9 @@ impl Game {
     /// Computes the next tick, which is not a replayed tick, with `step_snapshot`, and makes the
     /// saved copy of that tick. Returns true if a snapshot was saved in it.
     pub fn compute(&mut self) -> bool {
-        let saved = self
-            .snapshots
-            .compute_tick(&mut self.world, &mut self.tick_loop, &self.schedule);
+        let saved =
+            self.snapshots
+                .compute_tick(&mut self.world, &mut self.tick_loop, &self.schedule);
         self.copies.insert(
             self.tick_loop.tick().get(),
             State::of_match(&self.world, &self.tick_loop),
@@ -499,13 +501,6 @@ impl Game {
     /// Computes `count` ticks, each with the acts of the server after it.
     pub fn run(&mut self, count: usize) {
         for _ in 0..count {
-            self.tick();
-        }
-    }
-
-    /// Computes ticks until `sim.tick` equals `tick`.
-    pub fn run_to(&mut self, tick: i64) {
-        while self.tick_loop.tick().get() < tick {
             self.tick();
         }
     }

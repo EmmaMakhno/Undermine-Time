@@ -79,8 +79,10 @@ impl<C> Snapshots<C> {
     /// The snapshots at the end of match setup: `snapshot.stored` holds one full snapshot with
     /// the tick number 0, which holds every state entry of the reversible state of `world` and
     /// `tick_loop` (F-SNAP.001); `snapshot.discarded_commands` is the empty list. The server
-    /// makes this as the last act of match setup, before the first tick is computed.
-    /// Rule: F-SNAP.005, F-SNAP.001
+    /// makes this as the last act of match setup, before the first tick is computed. The empty
+    /// list is the cell "Start" of the row of `snapshot.discarded_commands`, which match setup
+    /// gives (F-SETUP.035).
+    /// Rule: F-SNAP.005, F-SNAP.001, F-SETUP.035
     pub fn at_match_setup(
         parameters: SnapshotParameters,
         world: &World,
@@ -137,13 +139,21 @@ impl<C> Snapshots<C> {
         state
     }
 
-    /// The position of the last snapshot whose tick number is not above `tick`, if one exists.
+    /// The position of the last snapshot whose tick number is not above `tick`, if one exists:
+    /// condition (d) of F-SNAP.010, and the snapshot that F-SNAP.011 restores.
+    /// Rule: F-SNAP.010, F-SNAP.011
     pub(super) fn last_not_above(&self, tick: Whole) -> Option<usize> {
-        self.stored.iter().rposition(|snapshot| snapshot.tick <= tick)
+        self.stored
+            .iter()
+            .rposition(|snapshot| snapshot.tick <= tick)
     }
 
-    /// Removes every snapshot after the position `index`; the state of the snapshot at `index`,
-    /// `state`, becomes the state of the last snapshot.
+    /// Removes every snapshot after the position `index`, which is the position of the last
+    /// snapshot whose tick number is not above the target of a rewind, so that every snapshot
+    /// whose tick number is above the target is removed and a snapshot whose tick number equals
+    /// it stays. The state of the snapshot at `index`, `state`, becomes the state of the last
+    /// snapshot, with which the next difference snapshot is compared (F-SNAP.002).
+    /// Rule: F-SNAP.012
     pub(super) fn keep_up_to(&mut self, index: usize, state: State) {
         self.stored.truncate(index + 1);
         self.last_state = state;

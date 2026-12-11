@@ -6,19 +6,15 @@ use std::cell::Cell;
 
 use sim::num::Whole;
 use sim::snapshot::{
-    DiscardedCommands, Replaying, RewindPending, RewindTarget, SnapshotParameters,
-    SnapshotsStored, WaitingRejection,
+    DiscardedCommands, Replaying, RewindPending, RewindTarget, SnapshotParameters, SnapshotsStored,
+    WaitingRejection,
 };
 use sim::state::values::{ArrivalCount, CommandStored};
 use sim::state::{Access, Event, Owner, Part, StateValue, StepRule, World, registry, step_rule};
 use sim::tick::{Arrival, Rejection, Rule, Step};
 
-use crate::game::{
-    DRAW_PROBE, Game, LEDGER_PROBE, ProbeCommand, Start, THINGS_PROBE, base_match,
-};
-use crate::state_probes::{
-    ProbeLedgerValue, ProbeSystemEvent, ProbeThingValue, ProbeValue, whole,
-};
+use crate::game::{DRAW_PROBE, Game, LEDGER_PROBE, ProbeCommand, Start, THINGS_PROBE, base_match};
+use crate::state_probes::{ProbeLedgerValue, ProbeSystemEvent, ProbeThingValue, ProbeValue, whole};
 use crate::support::{count, expected, expected_exact, minutes_of, seconds_of};
 
 /// A command of the kind `order` with the content `target` from a match recording.
@@ -78,10 +74,7 @@ fn a_rewind_leaves_the_ledger_as_it_was() {
     assert_eq!(game.rewinds_carried_out(), 1);
     let ledger_differences = usize::from(game.ledger_value() != ledger_before)
         + usize::from([game.arrival_count(0), game.arrival_count(1)] != counts_before);
-    assert_eq!(
-        count(ledger_differences),
-        expected(4, "ledger_differences")
-    );
+    assert_eq!(count(ledger_differences), expected(4, "ledger_differences"));
 
     let program = registry();
     let named_values_in_ledger = [
@@ -121,7 +114,10 @@ fn a_rewind_leaves_the_ledger_as_it_was() {
 fn step_save_a_copy_step_rewind_compare() {
     let mut game = base_match(Some(17));
     game.run(17);
-    assert_eq!(game.probe_value(), expected(30, "probe_value_after_tick_17"));
+    assert_eq!(
+        game.probe_value(),
+        expected(30, "probe_value_after_tick_17")
+    );
     game.run(9);
     assert_eq!(game.sim_tick(), 26);
     assert_eq!(
@@ -132,7 +128,10 @@ fn step_save_a_copy_step_rewind_compare() {
         count(game.snapshots.stored().len()),
         expected(30, "snapshots_before")
     );
-    assert_eq!(game.probe_value(), expected(30, "probe_value_after_tick_26"));
+    assert_eq!(
+        game.probe_value(),
+        expected(30, "probe_value_after_tick_26")
+    );
 
     game.run(1);
     assert_eq!(game.sim_tick(), expected(30, "sim.tick"));
@@ -145,7 +144,10 @@ fn step_save_a_copy_step_rewind_compare() {
         i128::from(game.tick_loop.random_state().value()),
         expected(30, "random.state")
     );
-    assert_eq!(game.next_identifier(), expected(30, "state.next_identifier"));
+    assert_eq!(
+        game.next_identifier(),
+        expected(30, "state.next_identifier")
+    );
     assert_eq!(count(game.things().len()), expected(30, "things"));
     assert_eq!(
         game.exists(1),
@@ -172,7 +174,10 @@ fn step_save_a_copy_step_rewind_compare() {
         expected(30, "tick_number_of_last_snapshot")
     );
     assert_eq!(game.replayed_ticks, expected(30, "replayed_ticks"));
-    assert_eq!(game.rewind_pending(), expected(30, "snapshot.rewind_pending"));
+    assert_eq!(
+        game.rewind_pending(),
+        expected(30, "snapshot.rewind_pending")
+    );
     assert_eq!(game.replaying(), expected(30, "snapshot.replaying"));
     let rewinds = game.rewinds();
     assert_eq!(count(rewinds.len()), expected(30, "rewinds_recorded"));
@@ -351,7 +356,10 @@ fn assert_rewind_numbers(case: u32, game: &Game, target: i64) {
         game.rewind_pending(),
         expected(case, "snapshot.rewind_pending")
     );
-    assert_eq!(count(game.stored().len()), expected(case, "commands_stored"));
+    assert_eq!(
+        count(game.stored().len()),
+        expected(case, "commands_stored")
+    );
 }
 
 // Rule: F-SNAP.010
@@ -520,10 +528,7 @@ fn the_longest_replay() {
     );
     let replayed = Whole::new(i64::try_from(game.replayed_ticks).unwrap());
     let replayed_game_time = seconds_of(replayed);
-    assert_eq!(
-        replayed_game_time,
-        expected_exact(43, "replayed_game_time")
-    );
+    assert_eq!(replayed_game_time, expected_exact(43, "replayed_game_time"));
     let interval = seconds_of(game.snapshots.parameters().interval());
     assert_eq!(
         interval,
@@ -554,7 +559,10 @@ fn a_replayed_tick_applies_a_command_that_orders_a_rewind() {
         expected(44, "rewinds_carried_out")
     );
     assert_eq!(game.replayed_ticks, expected(44, "replayed_ticks"));
-    assert_eq!(game.rewind_pending(), expected(44, "snapshot.rewind_pending"));
+    assert_eq!(
+        game.rewind_pending(),
+        expected(44, "snapshot.rewind_pending")
+    );
     assert_eq!(game.ledger_value(), expected(44, "probe.ledger_value"));
     assert_eq!(count(game.stored().len()), expected(44, "commands_stored"));
     assert_eq!(
@@ -757,10 +765,7 @@ fn targets_one_tick_below_a_snapshot_tick_at_it_and_one_tick_above_it() {
         game.run(26);
         assert_eq!(game.snapshot_ticks(), vec![0, 10, 20]);
         game.run(1);
-        assert_eq!(
-            i128::from(target),
-            expected(49, &format!("target_{name}"))
-        );
+        assert_eq!(i128::from(target), expected(49, &format!("target_{name}")));
         assert_eq!(
             game.sim_tick(),
             expected(49, &format!("sim_tick_for_target_{name}"))
@@ -771,13 +776,16 @@ fn targets_one_tick_below_a_snapshot_tick_at_it_and_one_tick_above_it() {
         );
         assert_eq!(
             game.last_snapshot(),
-            expected(49, &format!("tick_number_of_last_snapshot_for_target_{name}"))
+            expected(
+                49,
+                &format!("tick_number_of_last_snapshot_for_target_{name}")
+            )
         );
         assert_eq!(
             game.replayed_ticks,
             expected(49, &format!("replayed_ticks_for_target_{name}"))
         );
-        assert_eq!(game.differences_to_copy(i64::from(target)), 0);
+        assert_eq!(game.differences_to_copy(target), 0);
     }
 }
 
@@ -840,7 +848,11 @@ fn commands_that_reach_the_server_during_a_rewind() {
     game.before_replay
         .push(from_recording(15, 0, 5, ProbeCommand::Add(whole(50))));
     // Third: while the replayed tick 12 is computed.
-    game.plan(12, true, from_recording(18, 1, 5, ProbeCommand::Add(whole(3))));
+    game.plan(
+        12,
+        true,
+        from_recording(18, 1, 5, ProbeCommand::Add(whole(3))),
+    );
     // Fourth: while the replayed tick 14 is computed.
     game.plan(14, true, from_client(1, ProbeCommand::Add(whole(9))));
     game.run(1);

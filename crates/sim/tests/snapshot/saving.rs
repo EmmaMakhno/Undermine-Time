@@ -4,7 +4,7 @@
 use sim::num::Whole;
 use sim::snapshot::{EntryName, SnapshotParameterTexts, SnapshotParameters, State};
 use sim::state::values::{NextIdentifier, SimTick};
-use sim::state::{Access, Owner, Part, StepRule, World, registry, step_rule};
+use sim::state::{Access, Owner, Part, StateValue, StepRule, World, registry, step_rule};
 use sim::tick::{Rule, Step, TickLoop, TickParameters};
 
 use crate::game::{DRAW_PROBE, Game, ProbeCommand, SMALL, Start, parameters_of};
@@ -117,7 +117,10 @@ fn a_difference_snapshot_holds_what_differs() {
     let snapshot_10 = &stored[game.snapshot_index(10)];
     assert!(!snapshot_10.is_full());
     let held_10 = snapshot_10.held();
-    assert_eq!(count(held_10.len()), expected(15, "entries_held_by_snapshot_10"));
+    assert_eq!(
+        count(held_10.len()),
+        expected(15, "entries_held_by_snapshot_10")
+    );
     assert_eq!(
         count(snapshot_10.named_as_removed().len()),
         expected(15, "entries_named_as_removed_by_snapshot_10")
@@ -145,7 +148,10 @@ fn a_difference_snapshot_holds_what_differs() {
 
     let snapshot_20 = &stored[game.snapshot_index(20)];
     let held_20 = snapshot_20.held();
-    assert_eq!(count(held_20.len()), expected(15, "entries_held_by_snapshot_20"));
+    assert_eq!(
+        count(held_20.len()),
+        expected(15, "entries_held_by_snapshot_20")
+    );
     assert!(held_20.contains(&of_match(SimTick::NAME)));
     assert!(held_20.contains(&of_match(ProbeValue::NAME)));
     assert_eq!(
@@ -363,7 +369,10 @@ fn the_second_snapshot_lies_at_the_limit_of_removal() {
     assert_eq!(game.sim_tick(), 79);
     assert_eq!(
         game.oldest_snapshot(),
-        expected(21, "tick_number_of_oldest_snapshot_before_next_snapshot_tick")
+        expected(
+            21,
+            "tick_number_of_oldest_snapshot_before_next_snapshot_tick"
+        )
     );
 }
 

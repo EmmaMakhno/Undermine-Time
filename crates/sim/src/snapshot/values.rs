@@ -30,7 +30,8 @@ impl StateValue for RewindPending {
     const OWNER: OwnerKind = OwnerKind::Match;
     type Data = bool;
 
-    /// Rule: F-SNAP.009
+    /// The cell "Start" of the row, which match setup gives (F-SETUP.035).
+    /// Rule: F-SETUP.035
     fn start() -> Option<bool> {
         Some(false)
     }
@@ -46,7 +47,8 @@ impl StateValue for RewindTarget {
     const OWNER: OwnerKind = OwnerKind::Match;
     type Data = Whole;
 
-    /// Rule: F-SNAP.009
+    /// The cell "Start" of the row, which match setup gives (F-SETUP.035).
+    /// Rule: F-SETUP.035
     fn start() -> Option<Whole> {
         Some(Whole::ZERO)
     }
@@ -62,7 +64,8 @@ impl StateValue for Replaying {
     const OWNER: OwnerKind = OwnerKind::Match;
     type Data = bool;
 
-    /// Rule: F-SNAP.014
+    /// The cell "Start" of the row, which match setup gives (F-SETUP.035).
+    /// Rule: F-SETUP.035
     fn start() -> Option<bool> {
         Some(false)
     }
@@ -86,7 +89,8 @@ impl StateValue for RecordedRewinds {
     const OWNER: OwnerKind = OwnerKind::Match;
     type Data = List<RecordedRewind>;
 
-    /// Rule: F-SNAP.018
+    /// The cell "Start" of the row, which match setup gives (F-SETUP.035).
+    /// Rule: F-SETUP.035
     fn start() -> Option<List<RecordedRewind>> {
         Some(List::new())
     }
