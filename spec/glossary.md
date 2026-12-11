@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Corrected on 2026-12-10 by task `PP1-21a` for the changes that `docs/decisions/2026-12-10-gdd-changes-applied.md` records: 5 entries removed, 32 added, and the entries that restate a changed rule corrected. The review `docs/tasks/PP1-21b-review.md` read these changes, and task `PP1-21d` corrected what it found: the entries "breach", "charge shape", "closed ring", "direct request", "idle time after construction", "loss (of a raided player)", "pause", "pause queue", "ruins (of a time tower)", "setup", "soil slide", "test parameter file", "trade embargo" and "warp explosion", the entry "slides per tick", renamed "slides per update", three rows of the section "Symbols", and the place of the entry "foundation build", and added the entry "recorded act" for F-SETUP.050. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list". Task `PP4-02a` added 11 entries for terms that `A6-statistics-crash-reports.md` defines ("crash notice", "crash report", "date stamp", "end screen", "panic", "panic hook", "statistics build", "statistics file", "statistics value", "user data folder", "worker tick"). Task `PP3-02a` added 8 entries for terms that `U1-units.md` defines or uses ("damage per second", "damage taken", "kind (of a unit)", "maximum hit points", "owner (of a unit)", "resisting soldiers", "soldier count", "soldier unit"), each of which names that file as its source, and the entry "whole quotient" for the term of F-FIX.008 that `U1-units.md` uses. Task `PP3-02d` added the entry "damage factor" and corrected the entries "damage taken" and "maximum hit points" for the corrections of `U1-units.md`. Task `PP4-01a` added 24 entries for terms that `V7-menus-setup-screen.md` defines ("action list", "capture (of a key)", "computer row", "default key combination", "host mode", "host row", "in-match menu", "input action", "join screen", "joined person", "key combination", "key screen", "lobby screen", "local match", "local mode", "main menu", "match scene", "modifier key", "network match", "person row", "player row", "settings file", "settings screen", "setup screen"); each of them names that file as its source. Task `PP3-01d` added the entry "cell outside the map" for W-TERRAIN.019 of `W1-terrain.md`. Task `PP4-02d` added the entry "dig face" for `A6-statistics-crash-reports.md` and corrected the entries "crash report", "end screen", "panic", "panic hook", "statistics file" and "statistics value" of that file.
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Corrected on 2026-12-10 by task `PP1-21a` for the changes that `docs/decisions/2026-12-10-gdd-changes-applied.md` records: 5 entries removed, 32 added, and the entries that restate a changed rule corrected. The review `docs/tasks/PP1-21b-review.md` read these changes, and task `PP1-21d` corrected what it found: the entries "breach", "charge shape", "closed ring", "direct request", "idle time after construction", "loss (of a raided player)", "pause", "pause queue", "ruins (of a time tower)", "setup", "soil slide", "test parameter file", "trade embargo" and "warp explosion", the entry "slides per tick", renamed "slides per update", three rows of the section "Symbols", and the place of the entry "foundation build", and added the entry "recorded act" for F-SETUP.050. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list". Task `PP4-02a` added 11 entries for terms that `A6-statistics-crash-reports.md` defines ("crash notice", "crash report", "date stamp", "end screen", "panic", "panic hook", "statistics build", "statistics file", "statistics value", "user data folder", "worker tick"). Task `PP3-02a` added 8 entries for terms that `U1-units.md` defines or uses ("damage per second", "damage taken", "kind (of a unit)", "maximum hit points", "owner (of a unit)", "resisting soldiers", "soldier count", "soldier unit"), each of which names that file as its source, and the entry "whole quotient" for the term of F-FIX.008 that `U1-units.md` uses. Task `PP3-02d` added the entry "damage factor" and corrected the entries "damage taken" and "maximum hit points" for the corrections of `U1-units.md`. Task `PP4-01a` added 24 entries for terms that `V7-menus-setup-screen.md` defines ("action list", "capture (of a key)", "computer row", "default key combination", "host mode", "host row", "in-match menu", "input action", "join screen", "joined person", "key combination", "key screen", "lobby screen", "local match", "local mode", "main menu", "match scene", "modifier key", "network match", "person row", "player row", "settings file", "settings screen", "setup screen"); each of them names that file as its source. Task `PP3-01d` added the entry "cell outside the map" for W-TERRAIN.019 of `W1-terrain.md`. Task `PP4-02d` added the entry "dig face" for `A6-statistics-crash-reports.md` and corrected the entries "crash report", "end screen", "panic", "panic hook", "statistics file" and "statistics value" of that file. Task `PP3-04a` added 31 entries for terms that `U2-movement.md` defines or uses ("amount per tick", "centre (of a unit)", "diagonal step", "ducking count", "ducking factor", "estimate (of a place)", "flat amount", "ground place", "half (of a step)", "hill factor", "hold (a place)", "join place", "join search", "lead unit", "move order", "movement factor", "mud factor", "neighbouring cell", "next place", "node limit", "octile distance", "opening", "opening height", "place", "room search", "route", "route search", "stand (of a unit)", "step (of a unit)", "step limit", "step time"); each of them names that file as its source.
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 779 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 810 entries.
 
 ## Entries
 
@@ -39,6 +39,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **altitude function** — Z(t) = Z_launch + 1 − ⌊t/T⌋, where Z(t) is the glider altitude, Z_launch is the elevation of the launch tower's top, and T is the duration of each altitude segment. The glider descends one level at each segment boundary. (§13.4)
 
 **altitude segment** — One period T of flight at one altitude. The number of segments N_H is one for each level from one above the launch tower's top down to one above the ground beneath the glider. Short form: "segment". (§13.2)
+
+**amount per tick** — A rate per second converted to the amount that it adds in one tick: the rate divided by the tick rate and rounded once to a fixed-point number. The amount per tick of a half of a step is the distance that a unit walks in one tick. (§19.4, §10.5; `F1-numbers-time-jobs.md`, `U2-movement.md`)
 
 **arrival number** — A whole number that the server gives a command when it receives it from the client of a player: the count of commands that the server received earlier from the client of the same player. A command of a match recording keeps the arrival number that it carries. Of two commands of one player in one tick, the one with the lower arrival number is applied first. (§19.4; `F1-numbers-time-jobs.md`)
 
@@ -155,6 +157,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **cell-to-cell flow rule** — The rule by which water moves between neighbouring cells toward lower hydraulic head, collects in depressions, and fills connected underground spaces. The exact rule is open and is chosen by measured speed in Phase 4. (§7.1, §21)
 
 **cell with air** — An unflooded underground cell or the surface. (§7.6)
+
+**centre (of a unit)** — The point at which a unit is between two cells: the middle of the cell of its place, moved toward the middle of the cell of its next place by the share of its step that it has walked. Rules of other files read it as the position of the unit. (§10.5; `U2-movement.md`)
 
 **change (to the repository)** — A commit that becomes the newest commit of the branch `main` of the repository. The automated build makes one run for every change. It is not a change of a rule, which `spec/changes.md` records. (§19.7; `A1-automated-build.md`)
 
@@ -344,6 +348,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **determinism test** — The test, run on every change, in which the same recorded match runs on Windows, macOS and Linux, and the state at every tick compares equal across all three. (§19.7)
 
+**diagonal step** — A step of a unit to a cell that touches its cell only at a corner. It is the square root of 2 cells long, and a unit takes it only if it could step into both cells beside it. (§10.5; `U2-movement.md`)
+
 **difference snapshot** — A snapshot that holds only the state entries that differ from the state of the snapshot before it, and the names and owners of the state entries that no longer exist. Every snapshot that the server keeps, except the oldest, is a difference snapshot. (§19.5; `F2-state-snapshots.md`)
 
 **dig face** — The places from which the workers of one digging job dig at the same time. A worker of that job that finds every place taken waits for a free one. The GDD uses the term in §21 and gives no defining sentence; `X1-digging-tunnels.md` states the places and the wait. The statistics value `statistics.dig_wait_ticks` counts the wait. (§21; `A6-statistics-crash-reports.md`)
@@ -378,6 +384,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **dual** — A unit of two soldiers, mixed or same-type. (§10.3)
 
+**ducking count** — The count k of soldiers by which the size of a unit exceeds n_G of an opening, and 0 if the size does not exceed it. A unit whose ducking count in an opening is above 0 ducks there and walks at the ducking speed. (§5.5; `U2-movement.md`)
+
+**ducking factor** — e^(−k) for the ducking count k of a unit in an opening: the factor by which the amount per tick of a unit in the cell of the opening is multiplied. (§5.5; `U2-movement.md`)
+
 **ducking speed** — The speed of a unit with k soldiers more than the largest unit that passes the gate at normal speed: v = v_0 e^(−k). The formula is the rule; its results are 36.79% for one soldier over and 13.53% for two, written rounded as 37% and 14%. (§5.5)
 
 **due time** — The reading of the real-time clock at which a server that is started with clients starts its next tick. It rises by one tick duration with each tick. It is no state value. (§19.6; `N1-protocol-server-bridge.md`)
@@ -407,6 +417,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **equal (of two values of a state entry)** — Two values that are no collections are equal if they are the same in every bit. Two lists are equal if they hold the same entries in the same order, and two ordered maps if they hold the same keys with the same entries. A difference snapshot holds a state entry only if its value is not equal to its value in the state of the snapshot before it. (§19.5; `F2-state-snapshots.md`)
 
 **escalade** — Going over a wall by ladder. The GDD uses the word for real armies. (§5.7)
+
+**estimate (of a place)** — The time that a route search adds for the rest of the way from a place to the goal: the octile distance walked at flat speed, weighted by the estimate weight. (§10.5; `U2-movement.md`)
 
 **even flow** — Damage dealt continuously at the damage per second, which is what hits approach as t_hit becomes short. Every fight result that the GDD states is computed for it. (§10.2)
 
@@ -459,6 +471,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **finite volume** — Water must have finite volume: diverting water into one channel reduces the amount available elsewhere, and water held by a closed sluice remains part of it. (§7.1, §7.8)
 
 **fixed-point number** — An integer that counts fixed fractions of a unit, for example 1/65,536 of a cell. The simulation uses fixed-point numbers and no floating-point numbers. (§19.4)
+
+**flat amount** — The amount per tick of a unit on flat ground with no other factor: the movement speed of 2 cells per second divided by the tick rate. (§10.5; `U2-movement.md`)
 
 **flat terrain** — Terrain where every cell beneath a building footprint has the same elevation: max(Z_i) − min(Z_i) = 0. Ordinary buildings can only be constructed on flat terrain. (§3.3)
 
@@ -550,9 +564,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **ground cube** — A cube whose material is soil, stone, metal ore or time crystal: every cube that is not open space. §6.2 writes "cube of ground", and §6.5 calls such a cube solid. (§6.2, §6.5; `W1-terrain.md`)
 
+**ground place** — The place of a cell at its terrain elevation. Units walk from ground place to ground place; a building, a tower, a wall segment or a closed gate closes the ground place of its cell to units. (§10.5; `U2-movement.md`)
+
 **grouping** — One way to regroup the soldiers of a selected group into new units. The merge interface lists every allowed grouping, ranked by intelligence. (§10.8)
 
 **growth multiplier** — The player's multiplier on tree growth from forestry research, 1 with none. Symbol G. (§8.4)
+
+**half (of a step)** — One of the two parts of a step of a unit: the first half lies in the cell that the unit leaves, the second half in the cell that it enters. Each half has the speed of its own cell. (§10.5, §17.1; `U2-movement.md`)
 
 **harvest age** — The age from which a cell can be cut: t_h = 30/(G F) minutes. (§8.4)
 
@@ -574,6 +592,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **hidden position** — A place where a unit is not visible to the enemy. Units inside a structure are not visible, except a tower's garrison; a spy inside an enemy structure is the exception. Units underground are not visible from the surface. (§10.6)
 
+**hill factor** — The factor of the speed of a step 1 level up (1/φ, about 61.8%) or 1 level down (φ, about 161.8%); 1 on a flat step and in water. (§10.5; `U2-movement.md`)
+
 **hill speed** — The speed of a unit on a slope: 1/φ of its flat speed, about 61.8%, going uphill, and φ times, about 161.8%, going downhill (provisional). Units walk up ramps at hill speed. Ladders have their own speed; see **ladder climbing speed**. (§10.5, §6.4)
 
 **hit** — One delivery of damage, of damage per second times t_hit, before resistance. A hit lands in the tick in which its strike ends. With t_strike = 0.5 s and t_hit = 1 s (both provisional), the first hit of an attack lands 0.5 s after the target came into range, and each attack then deals one hit of 10 damage every second. A strike that has started cannot miss. Hits that land in the same tick all land. (§10.2)
@@ -581,6 +601,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **hit points** — The damage a unit or structure can take before it dies or falls. (§10.1)
 
 **hitting a wall** — A glider that flies into a wall falls to the ground at the wall's foot. Its unit takes fall damage for each level it falls, and the glider is ruined, good only as scrap. (§13.5)
+
+**hold (a place)** — A unit holds its place and its next place. No unit steps into a place that an enemy unit holds, and no unit steps into an opening while a unit that ducks there holds it. (§10.5, §5.5; `U2-movement.md`)
 
 **hold position** — An order. A unit given it attacks enemies in range and never moves. (§10.11, §18.10)
 
@@ -646,6 +668,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **job (of a worker)** — A piece of work that the player queued with a drawing tool or a build order and gave to no worker: building, repairing, digging, filling or recycling. Open jobs are given out in the order in which they were queued. A job that lacks a resource or that no worker can reach is a blocked job: it is set aside and tried again every 10 s (provisional). (§9.4, §18.9)
 
+**join place** — The place of the route of the lead unit at which another unit of the same command `move` joins that route. (§10.5; `U2-movement.md`)
+
+**join search** — The route search of a unit of a command `move`, other than the lead unit, to the join place, with a node limit of its own. (§10.5; `U2-movement.md`)
+
 **join screen** — The screen on which a person enters the address of a host and connects the game to the server at that address. When the server welcomes the game, the lobby screen is shown. (§19.6; `V7-menus-setup-screen.md`)
 
 **joined person** — In host mode, a person whose game the server has welcomed on the network transport and whose connection lasts. A joined person holds a person row or waits for a free one. (§19.6; `V7-menus-setup-screen.md`)
@@ -691,6 +717,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **launch tower** — The tower from which a glider is launched. The GDD gives no sentence that defines the term; it first occurs in §13.2. Only a tower with a launchpad top builds and launches gliders. (§13.2, §13.6)
 
 **launchpad top** — A top built onto a tower that lets the tower build, store, and launch gliders. (§13.6)
+
+**lead unit** — The unit with the lowest identifier among the units of one command `move`. It searches its route to the goal alone; the other units of the command that are not taller than it join its route. (§10.5; `U2-movement.md`)
 
 **ledger** — The part of the world state that a rewind must not undo: the crystal expenditure ledger, each player's rewind seconds used, the pauses each player has used, the running pause with its player, the pause queue, the match clock, and the time-worm window. It is stored apart from the reversible state and only moves forward. `F2-state-snapshots.md` also places in the ledger the values with which the server carries out a rewind: the stored commands, the arrival counts and the stored snapshots with their bookkeeping. No snapshot holds these values and no rewind restores them from a snapshot; a rewind removes the commands and the snapshots that lie after its target. (§15.3, §19.5; `F2-state-snapshots.md`)
 
@@ -808,9 +836,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **move (of a cube)** — The change that puts the material of a ground cube into an open cube and leaves open space where the ground cube was. A slide by the pile rule and the drop of a collapse are moves. A rubble cube keeps its record in a move (`Q-W1-003`). (§6.3, §6.5; `W1-terrain.md`)
 
+**move order** — What a unit does with its route: none; move, to walk to the goal cell that its player named; or room, to walk to the nearest place that no other unit holds. (§10.5; `U2-movement.md`)
+
+**movement factor** — A parameter by which a rule of another rule file multiplies the speed of a unit in a half of a step, such as the water speed in a cell full of water. It differs from the speed factor of a match. (§7.3, §10.5; `U2-movement.md`)
+
 **movement speed** — Every unit moves 2 cells per second on flat ground, whatever its size, and at hill speed on a slope. (§10.5)
 
 **mud** — The condition of a surface cell that was full of water and has drained, in which movement speed is half the land speed. Mud dries from the banks inward over 90 s. (§7.5)
+
+**mud factor** — The factor 0.5 of the speed of a unit in a half of a step whose cell is mud. (§7.5, §17.1; `U2-movement.md`)
 
 **mutant** — What a merge of more than 6 soldiers makes instead of a unit. The maker loses all control of it, and it turns against its maker. (§10.10)
 
@@ -826,6 +860,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **natural recovery** — Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn restores it. (§8.2)
 
+**neighbouring cell** — For the movement of units, each cell of the map that touches a cell at a side or at a corner. A cell at the edge of the map has fewer neighbouring cells. (§10.5; `U2-movement.md`)
+
 **network match** — A match that the game shows after host mode or after the lobby screen; its server runs on the network transport. (§19.6; `V7-menus-setup-screen.md`)
 
 **network transport** — The transport that carries the byte sequences between a server and the clients of other processes or machines. `N3-network-online-services.md` states it. (§19.6; `N1-protocol-server-bridge.md`)
@@ -836,11 +872,15 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **neutral unit** — A unit of an eliminated player. It stays on the map and defends itself when attacked. Spies convert it faster than other units. (§5.8)
 
+**next place** — The place into which a unit steps. A unit that stands has its place as its next place. (§10.5; `U2-movement.md`)
+
 **n_G** — The number of soldiers in the largest unit that passes a gate of height G at normal speed: n_1 = 1 and n_G = 3(G − 1) for G ≥ 2. (§5.5)
 
 **no standard library test** — The test, run on every change, in which `crates/sim` and `crates/protocol` compile for `aarch64-unknown-none`. Any code that needs the standard library fails this build. (§19.7)
 
 **node** — A tower or a gate. Walls connect two nodes. (§5.1)
+
+**node limit** — The largest count of places that one route search closes. A search that reaches it without reaching the goal is cut, and the unit walks to the closed place nearest the goal and searches again there. (§10.5; `U2-movement.md`)
 
 **nominal ground surface** — Level zero of the terrain. Positive levels are above it and negative levels are below it. (§3.1)
 
@@ -854,6 +894,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **occupancy** — What a cell holds for each level about what is built or made there: occupancy by a building, wall, or tunnel. (§3.2)
 
+**octile distance** — The length of the shortest way between two cells on open ground with diagonal steps: the larger difference of the column and row numbers minus the smaller, plus the smaller times the square root of 2. (§10.5; `U2-movement.md`)
+
 **open** — The mark for something not yet decided. §21 lists every open item. (How to read this document, §23)
 
 **open cube** — A cube whose material is open space. (§3.2, §6.5; `W1-terrain.md`)
@@ -862,7 +904,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **open zone** — The ground that a zone covered, after its player has no city center and no time tower. Enemies can build there, and so can the player. (§5.8)
 
+**opening** — A cell of a gate, a tunnel or a breach through which units pass under the passing rule. It has an opening height. (§5.5, §5.7, §6.1; `U2-movement.md`)
+
 **opening (drawn)** — The drawn height of a gate or tunnel opening of rated height G: D(G) = 0.6 + 0.8 G levels. (§18.2)
+
+**opening height** — The height G, in levels, of a cell that a gate, a tunnel or a breach makes an opening. The passing rule compares it with the unit height. The drawn height is the entry "opening (drawn)". (§5.5, §6.1; `U2-movement.md`)
 
 **opening time** — The time a gate takes to open: T_open = T_close/3, which is 1 s for a closing time of 3 s. (§5.5)
 
@@ -921,6 +967,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **pile site** — The place where workers deposit dug soil. By default the workers choose the nearest place where the pile, at its full size for the job, can never cover one of the player's own buildings; the player can instead click a site. (§6.3)
 
 **pinned versions** — The one Godot version, one godot-rust version, and one Rust compiler version that the project fixes together: at the start Godot 4.7, godot-rust 0.5, and the Rust stable release current at that time. Upgrades happen together. (§19.2)
+
+**place** — A cell together with a level: where a unit is. (§10.5; `U2-movement.md`)
 
 **planting** — Workers assigned to a lumber mill plant trees on the empty cells nearest the mill and work outward from it. (§8.4)
 
@@ -1084,7 +1132,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **roof** — In each column of a structure's support zone, the top H cubes of ground below the surface the structure stands on, where H is the structure's height in levels (provisional). (§6.5)
 
+**room search** — The search of a unit that stands on a place where another unit stands for the nearest place, in walking time, that no other unit holds. (§10.5; `U2-movement.md`)
+
 **rounding** — The second step of the symbol shape: the leftover Magic share moves the outline toward a circle. (§18.2)
+
+**route** — The list of places through which a unit walks to its goal, each one step from the place before it. (§10.5; `U2-movement.md`)
+
+**route search** — The search that finds the route of a unit: it adds up the step times of the steps it tries and an estimate of the time to the goal, closes at most a limit of places, and leads to the place nearest the goal when it cannot reach the goal. (§10.5; `U2-movement.md`)
 
 **rubble** — A cube at the surface that is drawn as rubble and records the stone and metal of a destroyed structure that stood there. It keeps its material: soil, stone, metal ore or time crystal. It adds no volume. A recycle order recovers the fraction q of the record, and the cube turns back into a plain cube of its material. A dig order moves a rubble cube of soil as plain soil, and its record is lost; a rubble cube of another material cannot be dug, and mining it gives its resource and loses the record (`Q-GEN-042`). (§6.3, §8.7)
 
@@ -1248,6 +1302,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **stamp** — The tick number that a command carries: the tick at whose start the command is applied. (§19.4; `F1-numbers-time-jobs.md`)
 
+**stand (of a unit)** — A unit stands while it is in no step, so that its next place equals its place. A cell holds at most one standing unit. (§10.5; `U2-movement.md`)
+
 **standard (farming method)** — The farming method with yield factor 1. Fertility falls 1% per minute. (§8.2)
 
 **standard library** — The part of Rust that calls the operating system for files, threads, clocks and networking. `crates/sim` is written without it. (§19.3)
@@ -1277,6 +1333,12 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **stay inside** — The converting player's choice, after a conversion, that the spies stay inside the building. They block it from being converted back, unless a conversion by more spies than those inside succeeds; those spies then die inside. Destroying the building also kills them. The other choice is that the spies leave, still disguised and free. (§12.5)
 
 **step (of a tick)** — One of the parts of a tick, which are evaluated in a fixed order from applying the commands to saving a snapshot. Every rule that is evaluated in a tick belongs to one step. (§19.4; `F1-numbers-time-jobs.md`)
+
+**step (of a unit)** — The walk of a unit from its place to a place of a neighbouring cell, at most 1 level up or down; a larger difference is a cliff. (§10.5; `U2-movement.md`)
+
+**step limit** — The largest difference of levels that a step of a unit crosses, 1 level. A larger difference is a cliff. (§10.5; `U2-movement.md`)
+
+**step time** — The time in ticks that a unit needs for one step: the times of the two halves of the step, each at the speed of that half, added. (§10.5; `U2-movement.md`)
 
 **stone** — An ordinary resource obtained from finite deposits. Towers, walls, and gates are built of it, and the quarry extracts, cuts, dresses, and stores it. (§8.5, §4.2)
 

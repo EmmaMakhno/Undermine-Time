@@ -1717,3 +1717,123 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. A printed letter. Effect: the key screen shows the letters of the GDD on every keyboard; on a French keyboard, the level views need Shift with the row of digits, and "Holding U with 1 to 7" needs three keys at once.
 - Recommendation: Option 1. Strategy games bind keys by place, so that groups of keys stay together on every keyboard.
 - Decision:
+
+## U2-movement.md
+
+`Q-U2-001` to `Q-U2-009` were recorded by task `PP3-04a`. Five of them carry questions of the prototype of task `PP2-02` (`docs/tasks/PP2-02.md`, `PP2-02-Q1`, `PP2-02-Q3`, `PP2-02-Q8`, `PP2-02-Q9`) and the gap `GD-03` of `PLAN.md` Part 1.2. The file `U2-movement.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+
+### Q-U2-001: Do units step diagonally, and which diagonal steps can they walk?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.003, U-MOVE.004, U-MOVE.006
+- GDD says: §10.5: "A step to a neighbouring cell 1 level higher or lower can be walked; a difference of 2 levels or more is a cliff, which no path crosses." §6.3 lets a soil pile stand 2 levels above a diagonal neighbour. §5.1 draws a diagonal wall as every cell its line touches, "so a diagonal wall has no gaps at its corners". The GDD does not say whether the neighbouring cells of a cell include the 4 cells that touch it at a corner. This is `PP2-02-Q1`.
+- Options:
+  1. Four neighbouring cells, along the rows and the columns only. Effect: a route across open ground is a staircase; a unit needs 2 steps for each diagonal cell it crosses, so it is 41% slower on a diagonal than with option 2.
+  2. Eight neighbouring cells. A diagonal step is the square root of 2 cells long, its level limit is 1 level as for any step, and a unit steps diagonally only if it could step into both cells that touch the two cells at their sides (no cutting of corners). Effect: units walk straight lines across open ground; a unit cannot slip between two wall cells that touch at a corner, nor past the corner of a cliff.
+  3. Eight neighbouring cells, with a level limit of 2 levels for a diagonal step, to match the slope of a pile of §6.3. Effect: a unit climbs a pile diagonally where it cannot climb it along a row, and a cliff of 2 levels can be crossed diagonally, against "no path crosses" of §10.5.
+- Recommendation: Option 2. It keeps the cliff rule of §10.5 in every direction and the closed corners of §5.1. The prototype of `PP2-02` used it. U-MOVE.003, U-MOVE.004 and U-MOVE.006 are written for it.
+- Decision:
+
+### Q-U2-002: Do units larger than a given size take more than one cell?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.001
+- GDD says: §10.5: "Each unit stands on one cell, whatever its size, and a cell holds at most one standing unit." and "Whether units larger than a given size take more than one cell and block by size is open (§21)." §21 lists the same point. `PLAN.md` Part 1.2 records it as gap `GD-03`. The prototype of `PP2-02` gave every unit one cell and did not measure larger units.
+- Options:
+  1. Every unit takes one cell, whatever its size, as §10.5 states. Effect: a unit of 6 soldiers walks every route that a single walks, except through openings that are too low for it (§5.5); a gate, a breach or a tunnel one cell wide passes every unit that is not too tall.
+  2. A unit of more than a given count of soldiers takes a square of 2 by 2 cells and blocks the cells it covers. Effect: large units need passages 2 cells wide, so a gate, a breach or a tunnel one cell wide stops them however tall it is; the route search runs once more for each size of square; the speed of this search was not measured.
+- Recommendation: Option 1. It is the rule that §10.5 states, the speed of the route search was measured for it, and the passing rule of §5.5 already limits large units by height. U-MOVE.001 is written for it.
+- Decision:
+
+### Q-U2-003: Do the hill speed factors stay at 61.8% uphill and 161.8% downhill?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.011
+- Parameters: `unit.move.uphill_percent`, `unit.move.downhill_percent`
+- GDD says: §10.5: "Going uphill a unit moves at \(1/\varphi\approx61.8\%\) of its flat speed, 1.236 cells per second, and going downhill at \(\varphi\approx161.8\%\), 3.236 cells per second (provisional; \(\varphi\) as in §3.2). The two factors multiply to 1." §21 lists "the hill speed factors (§3.2, §10.5)" as open, together with the level height as a fraction of the cell width.
+- Options:
+  1. 61.8% uphill and 161.8% downhill, as §10.5 states, for every step of 1 level. Effect: a unit walks 1.236 cells per second uphill and 3.236 downhill; 10 cells up and 10 cells down take the time of 22.36 cells on flat ground, 11.8% more than 20 flat cells; a defender on a hill reaches the plain faster than an attacker climbs the hill.
+  2. One factor below 100% for both directions, from the length of the slope: a step 1 level up or down is longer than a flat step by the level height. Effect: a hill slows a unit the same in both directions, and no unit runs faster than on flat ground; the value depends on the level height, which §21 also lists as open.
+  3. 61.8% uphill and 100% downhill. Effect: a hill only slows; 10 cells up and 10 cells down take the time of 26.18 cells on flat ground, 30.9% more than 20 flat cells.
+- Recommendation: Option 1. It keeps every number that §10.5 states (1.236, 3.236, the product 1, 89.4% and 1.789 cells per second) and needs no value of the level height. U-MOVE.011 is written for it. The two values stay provisional, so a balance change can tune them.
+- Decision:
+
+### Q-U2-004: Does a unit always take the fastest route, and do the units of one command search their routes alone?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.018, U-MOVE.026, U-MOVE.027
+- Parameters: `unit.route.estimate_weight_percent`, `unit.route.node_max`, `unit.route.join_step_count`, `unit.route.join_node_max`
+- GDD says: nothing on the choice of a route. §10.5 gives the speeds and says "Movement must account for terrain state." `PLAN.md` risk `RT-04` limits movement and route search at 2,400 units to 0.75 ms per tick. Task `PP2-02` measured route searches on a prototype (`docs/measurements/PP2-02.md`) and recorded the question `PP2-02-Q3`.
+- Options:
+  1. Every unit searches the fastest route alone. Effect: at 2,400 units the prototype needed 7.292 ms per tick, 10 times the limit of `RT-04`; with large armies the game cannot keep its tick rate on the machine of the measurement.
+  2. A route close to the fastest: the search weights its estimate of the remaining time by 110% and closes at most 20,000 places; the first unit of a command searches to the goal, and every other unit of the command that is not taller than it searches only to the 8th place of that route and follows it from there. Effect: the prototype needed 0.440 ms per tick at 2,400 units and handled up to 3,600 units within the limit; a route takes on average 6.6% longer than the fastest and at most 51.7% longer (a route that misses a faster channel); a player sometimes sees a unit walk past a faster channel; units of one command walk one behind another along one route.
+  3. The fastest route through a precomputed division of the map into regions. Effect: not built and not measured; every terrain change, of which a match has up to 100 per second, changes the regions.
+- Recommendation: Option 2. It is the one option measured within the limit of `RT-04`. U-MOVE.018, U-MOVE.026 and U-MOVE.027 are written for it, with the four provisional parameters above. A balance search can lower the weight toward 100% where the measured time allows it.
+- Decision:
+
+### Q-U2-005: What does a unit do when its route closes?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.019, U-MOVE.022, U-MOVE.024, U-MOVE.028
+- GDD says: §5.5: "A closed gate blocks every unit." §10.5: a difference of 2 levels or more "is a cliff, which no path crosses", and "Movement must account for terrain state." Digging and soil slides change the terrain while units walk. The GDD does not say whether a unit whose route closes waits or gives up, or what a unit does that cannot reach its goal. This is `PP2-02-Q9`.
+- Options:
+  1. The unit searches a new route in the next tick. If no route reaches the goal, it walks to the place nearest the goal that it can reach, and its order ends there. A unit that is in a step into a cell that closes (a new cliff, a new structure, an opening that became too low) goes back to the cell it left and searches again. Effect: the player sees the unit stop at the wall or at the cliff, as near the goal as it gets; in the prototype 0.26% of the ordered units did not arrive.
+  2. The unit waits where its route is closed, as long as its order stands, and walks on when the route opens. Effect: the units of an attacker gather in front of a closed enemy gate and wait there under tower fire until the player gives a new order; a unit in front of a new cliff waits for ever.
+- Recommendation: Option 1. A unit that waits without end in front of an enemy gate is worse for the player than one that stops where the player sees it. The prototype of `PP2-02` used it. U-MOVE.019, U-MOVE.022, U-MOVE.024 and U-MOVE.028 are written for it. A unit whose cell became a pit with cliffs on all sides cannot leave it until the terrain changes, which follows from §10.5 (`PP2-02-Q7`).
+- Decision:
+
+### Q-U2-006: Does the slope change the speed of a unit in water?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.011
+- GDD says: §7.3: every cell full of water "doubles movement speed". §10.5 gives the hill factors for a step 1 level up or down. A stream can step down 1 level between two cells of water. This is `PP2-02-Q8`.
+- Options:
+  1. In water the hill factor does not apply: a unit moves at 2 times its flat speed on every step in water, up or down. Effect: a channel is equally fast in both directions; a unit swims up a stream as fast as down it.
+  2. The hill factor applies in water too. Effect: a step down a stream is 2 × 161.8% = 3.236 times flat speed, a step up it 1.236 times flat speed; a channel that runs downhill is a fast one-way road.
+- Recommendation: Option 1, because a unit that floats does not climb. The prototype of `PP2-02` used it. U-MOVE.011 is written for it.
+- Decision:
+
+### Q-U2-007: What happens to a unit when the ground under it rises?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.021
+- GDD says: §10.5: "A unit whose ground is dug away, slides or caves in falls to the ground below it." Workers lay soil (§6.2), soil slides onto lower cells (§6.3) and cubes drop in a collapse (§6.5), so the ground of a cell on which a unit stands can rise. The GDD does not say what happens to that unit.
+- Options:
+  1. The unit rises with the ground to the new surface and takes no damage. Effect: soil that a worker lays or that slides onto a cell lifts the unit that stands there; no unit is buried; an enemy cannot kill units by dropping soil on them.
+  2. A unit whose ground rises by 2 levels or more is buried and loses its hit points. Effect: a soil slide or a collapse on enemy units kills them; players can dig above an enemy army to bury it.
+  3. A unit whose ground rises loses hit points as for a fall of the same count of levels. Effect: soil that slides onto units hurts them as much as a fall; burying becomes a weapon that is as strong as dropping units.
+- Recommendation: Option 1. The GDD names damage only for falls and jumps (§10.5), and options 2 and 3 add a weapon that no section of the GDD states. U-MOVE.021 is written for it.
+- Decision:
+
+### Q-U2-008: Where does a unit stop when another unit already stands on the cell where its route ends?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.015, U-MOVE.020
+- GDD says: §10.5: "Each unit stands on one cell, whatever its size, and a cell holds at most one standing unit. A player's own units and its teammates' units pass through each other's cells but do not stop there". The GDD does not say where a unit stops whose goal cell already holds a standing unit, for example when a player orders ten units to one cell.
+- Options:
+  1. The unit walks on to the nearest free place: the place that it reaches in the shortest walking time and that no other unit stands on or walks into. Effect: units ordered to one cell spread around it in the order of their arrival, the nearest cells first; the player does not choose the shape of the group.
+  2. The unit stops on the last place of its route on which no unit stands. Effect: the units of a group line up one behind another along the route they came by; a group ordered to one cell forms a column, not a cluster.
+  3. When the command is given, every unit of the command receives its own goal cell, in a fixed pattern around the goal. Effect: a group keeps a fixed formation; a unit of the pattern whose cell is a cliff or a wall needs another rule.
+- Recommendation: Option 1. It needs no pattern and no second goal, and every unit stops as near the goal as the walking time allows. U-MOVE.015 and U-MOVE.020 are written for it.
+- Decision:
+
+### Q-U2-009: Which units wait at an opening while another unit is in it?
+
+- Status: open
+- Asked: 2026-12-11, task PP3-04a
+- Rules: U-MOVE.024
+- GDD says: §5.5: "\(G=S(n)\) and interim size: the unit ducks and passes at reduced speed. Units queued behind it wait, so the flow of units through the gate drops." and "Interim-sized units clog narrow gates and slow every unit queued behind them." §5.7: "A player's own units and its teammates' units pass each other in a breach (§5.8)", and a unit too large for a breach "follows the gate ducking rule". §6.1 applies the passing rule to tunnels and says that workers pass each other in a tunnel of any width. §10.5: own and teammates' units pass through each other's cells. The GDD does not say whether units that pass an opening at normal speed also wait for each other.
+- Options:
+  1. Only a unit that ducks makes others wait: no unit starts a step into the cell of an opening while another unit that ducks in that opening is in that cell or steps into it; units at normal speed pass each other in an opening as on open ground. Effect: a gate built for the largest unit lets an army through at full speed; a unit of 2 soldiers that ducks in a gate of height 1 holds the units behind it for about 1.9 s, a unit of 5 soldiers in a gate of height 2 for about 4.2 s, against no wait for units that do not duck.
+  2. One unit at a time: no unit starts a step into the cell of an opening while any other unit is in that cell or steps into it. Effect: every gate, breach and tunnel lets about one unit per second through, whatever the sizes, so an army of 40 units needs at least 40 s to pass one gate; this contradicts §5.7 for breaches and §6.1 for workers in tunnels.
+  3. No unit waits: units of a player and its teammates pass each other in an opening always, and a unit that ducks slows only itself. Effect: "Units queued behind it wait" of §5.5 does not hold, and an interim-sized unit does not clog a gate.
+- Recommendation: Option 1. It is the one option that agrees with §5.5, §5.7, §6.1 and §10.5 together. U-MOVE.024 is written for it.
+- Decision:

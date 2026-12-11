@@ -2448,3 +2448,47 @@ gdd = "§3.2"
 origin = "PLAN.md Part 1.2, gap GW-01: the largest map number that the setup screen draws and accepts"
 question = "Q-V7-003"
 note = "The setup screen draws a map number from 0 to this value and accepts a typed map number from 0 to this value (V-MENU.020, V-MENU.021). Match setup accepts every map number that is not below 0 (F-SETUP.005), so the value changes which numbers a person sees and types, not which maps exist. The value is the recommended option of Q-V7-003."
+
+# ----------------------------------------------------------------------
+# Numbers of the route search that no row of GDD §23 states (file U2)
+# ----------------------------------------------------------------------
+
+[unit.route.estimate_weight_percent]
+value = "110"
+unit = "percent"
+status = "provisional"
+gdd = "§10.5"
+origin = "PLAN.md Part 1.1, system U-MOVE: the weight of the estimate of the remaining walking time in the route search"
+question = "Q-U2-004"
+range = ["100", "150"]
+note = "Percent of the time to walk the octile distance to the goal at flat speed (U-MOVE.026). At 100 the search finds the fastest route; above 100 it finds a route that can be slower and searches fewer places. Task PP2-02 measured 110: routes 6.6 percent slower on average than the fastest, 1.1 percent of the places searched."
+
+[unit.route.node_max]
+value = "20000"
+unit = "none"
+status = "provisional"
+gdd = "§10.5"
+origin = "PLAN.md Part 1.1, system U-MOVE: the largest count of places that one route search closes"
+question = "Q-U2-004"
+range = ["1000", "100000"]
+note = "A search that has closed this many places without reaching the goal ends, and the unit walks to the closed place nearest the goal and searches again there (U-MOVE.027, U-MOVE.028, U-MOVE.015). The value of the prototype of task PP2-02."
+
+[unit.route.join_step_count]
+value = "8"
+unit = "none"
+status = "provisional"
+gdd = "§10.5"
+origin = "PLAN.md Part 1.1, system U-MOVE: the count of places of the route of the lead unit after which another unit of the same command joins that route"
+question = "Q-U2-004"
+range = ["1", "32"]
+note = "A unit of a command other than the lead unit searches a route to this place of the route of the lead unit, counted from its first place, and follows the route of the lead unit from there (U-MOVE.018). The value of the prototype of task PP2-02."
+
+[unit.route.join_node_max]
+value = "2000"
+unit = "none"
+status = "provisional"
+gdd = "§10.5"
+origin = "PLAN.md Part 1.1, system U-MOVE: the largest count of places that the search of a unit for the join place closes"
+question = "Q-U2-004"
+range = ["100", "20000"]
+note = "If this search does not reach the join place, the unit searches its own route to the goal (U-MOVE.018). The value of the prototype of task PP2-02."
