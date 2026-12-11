@@ -1823,7 +1823,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Rules: E-RES.013
 - GDD says: §8.1: a player's storage for a resource is the sum of the maxima of the buildings that hold it. §9.4: "Stock is the amount of the resource in the player's storage", and demand is "the cost in that resource of everything that the player has queued and not yet paid". §5.8: "Stored resources and gliders stay inside a building and pass to the player who converts it." The GDD does not say from which of several buildings that hold a resource a cost is taken.
 - Options:
-  1. From the buildings in the order in which they were built, the oldest first, each until it is empty. Effect: the first city center empties first and has room again for the loads that arrive there; the stock of a player lies in its newer buildings.
+  1. From the buildings in the order in which they were placed, the oldest first, each until it is empty. Effect: the first city center empties first and has room again for the loads that arrive there; the stock of a player lies in its newer buildings.
   2. From city centers first, then from resource buildings. Effect: city centers, which hold little, empty first; the large stocks of the resource buildings stay.
   3. From every building in proportion to its stock. Effect: every building keeps the same share of its stock; a destroyed or converted building takes its share of each resource with it.
 - Recommendation: Option 1. It is the simplest order that a player can follow, and it frees room at the first city center, where the first loads arrive. E-RES.013 is written for it.
@@ -1842,14 +1842,14 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Recommendation: Option 1. It needs no new kind of ruins and no new work for workers, and it gives the protection of storing buildings a purpose. E-RES.014 is written for it.
 - Decision:
 
-### Q-E1-010: Does a storing building store before its construction is complete?
+### Q-E1-010: Does a building store resources before its construction is complete?
 
 - Status: open
 - Asked: 2026-12-11, task PP3-05a
-- Rules: E-RES.004
-- GDD says: §8.1 gives a storage maximum to "every resource building" and a bare minimum to city centers. §9.1: workers construct buildings; §9.4: building is a job of workers. The GDD does not say whether a building that is not yet complete stores resources, receives loads and counts toward the storage of its player.
+- Rules: E-RES.004, E-RES.010
+- GDD says: §8.1 gives a storage maximum to "every resource building" and a bare minimum to city centers. §15.7: "A player with no time tower stores crystals in city centers until there are enough to build one." §9.1: workers construct buildings; §9.4: building is a job of workers. The GDD does not say whether a building that is not yet complete stores resources, receives loads and counts toward the storage of its player, or whether a player whose only time tower is not complete "has" a time tower.
 - Options:
-  1. No: a storing building stores, receives loads and pays costs only once its construction is complete. Effect: workers carry to the existing buildings until a new granary is complete; placing a building adds no storage.
-  2. Yes, from the moment the building is placed. Effect: a player gains storage by placing a building that is not built; workers carry loads to a place where nothing stands yet.
-- Recommendation: Option 1. A building that is not complete does not yet do what it is built for. E-RES.004 is written for it.
+  1. No: a storing building stores, receives loads and pays costs only once its construction is complete, and a time tower receives time crystals only then. Effect: workers carry to the existing buildings until a new granary is complete; placing a building adds no storage; while the first time tower of a player is being built, its workers carry time crystals to its city centers.
+  2. Yes, from the moment the building is placed. Effect: a player gains storage by placing a building that is not built; workers carry loads to a place where nothing stands yet, and from the moment a time tower is placed no time crystal goes to a city center.
+- Recommendation: Option 1. A building that is not complete does not yet do what it is built for. E-RES.004 and E-RES.010 are written for it.
 - Decision:

@@ -255,9 +255,17 @@ def gathering(food, cell):
     return taken
 
 
+def as_amount(value):
+    """E-RES.002: a parameter read as an amount. A whole number is converted
+    by F-FIX.020 and a decimal text by F-FIX.009; the values of the cases are
+    whole multiples of the smallest unit, so both conversions are exact."""
+    raw(value)  # fails if the value is no fixed-point number
+    return Fraction(value)
+
+
 def build_fails(changes):
     """E-RES.021."""
-    if param("worker.load.resource_amount", changes) <= 0:
+    if as_amount(param("worker.load.resource_amount", changes)) <= 0:
         return 1
     for identifier in (
         "storage.granary.amount_max",
@@ -267,9 +275,10 @@ def build_fails(changes):
         "storage.city_center.amount_min",
         "wild_source.foraging.amount",
     ):
-        if param(identifier, changes) < 0:
+        if as_amount(param(identifier, changes)) < 0:
             return 1
     for identifier in ("wild_source.foraging.load_time", "wild_source.wild_forest.load_time"):
+        # the exact value of the decimal text
         if param(identifier, changes) < 0:
             return 1
     return 0
@@ -606,25 +615,23 @@ def case_23():
 
 
 def case_24():
-    builds = {
-        "load_0": {"worker.load.resource_amount": "0"},
-        "load_minus_1": {"worker.load.resource_amount": "-1"},
-        "load_1": {"worker.load.resource_amount": "1"},
-        "granary_max_0": {"storage.granary.amount_max": "0"},
-        "granary_max_minus_1": {"storage.granary.amount_max": "-1"},
-        "granary_max_1": {"storage.granary.amount_max": "1"},
-        "lumber_mill_max_minus_1": {"storage.lumber_mill.amount_max": "-1"},
-        "quarry_max_minus_1": {"storage.quarry.amount_max": "-1"},
-        "mine_max_minus_1": {"storage.mine.amount_max": "-1"},
-        "city_center_min_minus_1": {"storage.city_center.amount_min": "-1"},
-        "foraging_amount_0": {"wild_source.foraging.amount": "0"},
-        "foraging_amount_minus_1": {"wild_source.foraging.amount": "-1"},
-        "foraging_load_time_0": {"wild_source.foraging.load_time": "0"},
-        "foraging_load_time_minus_1": {"wild_source.foraging.load_time": "-1"},
-        "wild_forest_load_time_minus_1": {"wild_source.wild_forest.load_time": "-1"},
+    show(24, "build_failures", build_fails({}))
+    unit_text = decimal_text(SMALLEST_UNIT)
+    values = {"below_0": "-" + unit_text, "0": "0", "above_0": unit_text}
+    entries = {
+        "load": "worker.load.resource_amount",
+        "granary_max": "storage.granary.amount_max",
+        "lumber_mill_max": "storage.lumber_mill.amount_max",
+        "quarry_max": "storage.quarry.amount_max",
+        "mine_max": "storage.mine.amount_max",
+        "city_center_min": "storage.city_center.amount_min",
+        "foraging_amount": "wild_source.foraging.amount",
+        "foraging_load_time": "wild_source.foraging.load_time",
+        "wild_forest_load_time": "wild_source.wild_forest.load_time",
     }
-    for name, changes in builds.items():
-        show(24, f"build_failures_with_{name}", build_fails(changes))
+    for short, identifier in entries.items():
+        for suffix, text in values.items():
+            show(24, f"build_failures_with_{short}_{suffix}", build_fails({identifier: text}))
 
 
 case_1_and_2()

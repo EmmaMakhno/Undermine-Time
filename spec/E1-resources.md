@@ -59,7 +59,7 @@ Resources pay for everything a player builds, recruits and researches. This file
 
 ### E-RES.001
 
-The resources are food, timber, stone, metal and time crystals. Food, timber, stone and metal are the ordinary resources. Time crystals are the special resource that a player stores; `T1-crystals-rewind.md` states their storage, and no `storage.stock` holds them. The explosives of a spy are no resource: no `storage.stock` holds them and no payment of this file (E-RES.013) takes them.
+The ordinary resources are food, timber, stone and metal. The special resources are time crystals and explosives. No `storage.stock` holds a special resource, and no payment (E-RES.013) takes one: `T1-crystals-rewind.md` states the storage of time crystals, and `Y2-crystal-powers-explosives.md` states the explosives that each spy receives when it is recruited.
 
 Origin: GDD §8.1
 
@@ -77,7 +77,7 @@ Origin: GDD §8.1
 
 ### E-RES.004
 
-A building is a usable building of a player when it belongs to that player, its construction is complete and it is not destroyed. The usable storing buildings of a player are the storing buildings (E-RES.003) that are usable buildings of that player. A storing building that is a usable building of no player keeps the amounts of its `storage.stock`, receives nothing by a delivery (E-RES.012) and gives nothing to a payment (E-RES.013). `S1-buildings.md` states to which player a building belongs and when its construction is complete, and `S4-structure-damage.md` states when a building is destroyed.
+A building is a usable building of a player when it belongs to that player, its construction is complete and it is not destroyed. The usable storing buildings of a player are the storing buildings (E-RES.003) that are usable buildings of that player. No delivery (E-RES.012) and no payment (E-RES.013) changes `storage.stock` of a storing building that is a usable building of no player; E-RES.014 states the change of its `storage.stock` when it is destroyed. `S1-buildings.md` states to which player a building belongs and when its construction is complete, and `S4-structure-damage.md` states when a building is destroyed.
 
 Origin: GDD §5.8, §8.1
 Question: Q-E1-010
@@ -118,6 +118,7 @@ Origin: GDD §8.1, §9.4
 The drop-off buildings of a worker for a resource are buildings of the player to whom the worker belongs (U-UNIT.002), and they are these. (a) For an ordinary resource: the usable storing buildings of that player (E-RES.004) that store the resource and are not full for it (E-RES.007). (b) For time crystals, while at least one time tower is a usable building of that player: those of its usable time towers that are not full for time crystals. (c) For time crystals, while no time tower is a usable building of that player: those of its usable city centers that are not full for time crystals.
 
 Origin: GDD §8.1, §15.7
+Question: Q-E1-010
 
 ### E-RES.011
 
@@ -149,7 +150,7 @@ Question: Q-E1-009
 
 ### E-RES.015
 
-Match setup evaluates this rule in act (h) of F-SETUP.002, as a follower of W-TERRAIN.005 (F-TICK.023). It gives `forage.food` the value 0 for each cell that W-TERRAIN.005 creates.
+Match setup evaluates this rule in act (h) of F-SETUP.002, as a follower of W-TERRAIN.005 (F-TICK.023). For each cell that W-TERRAIN.005 creates, in the order of F-STATE.009, it adds the state entry of `forage.food` of that cell (F-SNAP.001) to the reversible state, with the value 0.
 
 Origin: GDD §8.1
 
@@ -192,7 +193,7 @@ Question: Q-E1-002
 
 ### E-RES.021
 
-The build fails and produces no program if one of these holds. (a) param:worker.load.resource_amount is 0 or below 0. (b) One of param:storage.granary.amount_max, param:storage.lumber_mill.amount_max, param:storage.quarry.amount_max, param:storage.mine.amount_max, param:storage.city_center.amount_min and param:wild_source.foraging.amount is below 0. (c) param:wild_source.foraging.load_time or param:wild_source.wild_forest.load_time is below 0.
+The build fails and produces no program if one of these holds. (a) param:worker.load.resource_amount, read as an amount (E-RES.002), is 0 or below 0. (b) One of param:storage.granary.amount_max, param:storage.lumber_mill.amount_max, param:storage.quarry.amount_max, param:storage.mine.amount_max, param:storage.city_center.amount_min and param:wild_source.foraging.amount, read as an amount (E-RES.002), is below 0. (c) The exact value of the decimal text of param:wild_source.foraging.load_time or of param:wild_source.wild_forest.load_time is below 0.
 
 Origin: GDD §8.1
 
@@ -509,23 +510,36 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 24: the values that stop the build
 
 - Rules: E-RES.021
-- Start: resource builds whose parameter files differ from the resource test parameter file in one entry each: `worker.load.resource_amount` 0, −1 and 1; `storage.granary.amount_max` 0, −1 and 1; `storage.lumber_mill.amount_max` −1; `storage.quarry.amount_max` −1; `storage.mine.amount_max` −1; `storage.city_center.amount_min` −1; `wild_source.foraging.amount` 0 and −1; `wild_source.foraging.load_time` 0 and −1; `wild_source.wild_forest.load_time` −1
+- Start: one resource build with the resource test parameter file, and one resource build for each line below whose parameter file differs from the resource test parameter file in the one entry that the name of the line names, which has one of three values: -0.00000000023283064365386962890625 (one smallest unit below 0, "below_0" in the name), 0 ("0") and 0.00000000023283064365386962890625 (one smallest unit above 0, "above_0"). The entries are `worker.load.resource_amount` ("load"), `storage.granary.amount_max` ("granary_max"), `storage.lumber_mill.amount_max` ("lumber_mill_max"), `storage.quarry.amount_max` ("quarry_max"), `storage.mine.amount_max` ("mine_max"), `storage.city_center.amount_min` ("city_center_min"), `wild_source.foraging.amount` ("foraging_amount"), `wild_source.foraging.load_time` ("foraging_load_time") and `wild_source.wild_forest.load_time` ("wild_forest_load_time")
 - Action: each build is made
+- Expected: build_failures = 0; computed E1.py
+- Expected: build_failures_with_load_below_0 = 1; computed E1.py
 - Expected: build_failures_with_load_0 = 1; computed E1.py
-- Expected: build_failures_with_load_minus_1 = 1; computed E1.py
-- Expected: build_failures_with_load_1 = 0; computed E1.py
+- Expected: build_failures_with_load_above_0 = 0; computed E1.py
+- Expected: build_failures_with_granary_max_below_0 = 1; computed E1.py
 - Expected: build_failures_with_granary_max_0 = 0; computed E1.py
-- Expected: build_failures_with_granary_max_minus_1 = 1; computed E1.py
-- Expected: build_failures_with_granary_max_1 = 0; computed E1.py
-- Expected: build_failures_with_lumber_mill_max_minus_1 = 1; computed E1.py
-- Expected: build_failures_with_quarry_max_minus_1 = 1; computed E1.py
-- Expected: build_failures_with_mine_max_minus_1 = 1; computed E1.py
-- Expected: build_failures_with_city_center_min_minus_1 = 1; computed E1.py
+- Expected: build_failures_with_granary_max_above_0 = 0; computed E1.py
+- Expected: build_failures_with_lumber_mill_max_below_0 = 1; computed E1.py
+- Expected: build_failures_with_lumber_mill_max_0 = 0; computed E1.py
+- Expected: build_failures_with_lumber_mill_max_above_0 = 0; computed E1.py
+- Expected: build_failures_with_quarry_max_below_0 = 1; computed E1.py
+- Expected: build_failures_with_quarry_max_0 = 0; computed E1.py
+- Expected: build_failures_with_quarry_max_above_0 = 0; computed E1.py
+- Expected: build_failures_with_mine_max_below_0 = 1; computed E1.py
+- Expected: build_failures_with_mine_max_0 = 0; computed E1.py
+- Expected: build_failures_with_mine_max_above_0 = 0; computed E1.py
+- Expected: build_failures_with_city_center_min_below_0 = 1; computed E1.py
+- Expected: build_failures_with_city_center_min_0 = 0; computed E1.py
+- Expected: build_failures_with_city_center_min_above_0 = 0; computed E1.py
+- Expected: build_failures_with_foraging_amount_below_0 = 1; computed E1.py
 - Expected: build_failures_with_foraging_amount_0 = 0; computed E1.py
-- Expected: build_failures_with_foraging_amount_minus_1 = 1; computed E1.py
+- Expected: build_failures_with_foraging_amount_above_0 = 0; computed E1.py
+- Expected: build_failures_with_foraging_load_time_below_0 = 1; computed E1.py
 - Expected: build_failures_with_foraging_load_time_0 = 0; computed E1.py
-- Expected: build_failures_with_foraging_load_time_minus_1 = 1; computed E1.py
-- Expected: build_failures_with_wild_forest_load_time_minus_1 = 1; computed E1.py
+- Expected: build_failures_with_foraging_load_time_above_0 = 0; computed E1.py
+- Expected: build_failures_with_wild_forest_load_time_below_0 = 1; computed E1.py
+- Expected: build_failures_with_wild_forest_load_time_0 = 0; computed E1.py
+- Expected: build_failures_with_wild_forest_load_time_above_0 = 0; computed E1.py
 
 ## 10. Questions for the owner
 
