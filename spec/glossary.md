@@ -104,6 +104,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **B_max** — The most timber one cell can hold. Its value is open. (§8.4)
 
+**body of water** — A set of full cubes joined through their faces, each to the next. One update of the flow forms each body once and moves water from its highest cubes to the lowest dry open cubes that touch it, so that water flows toward lower hydraulic head, collects in depressions and fills connected underground spaces. (§7.1; `W2-water.md`)
+
 **breach** — The opening that a destroyed cell of a wall leaves, one unit wide: the cell whose hit points reached 0. Its size m is the number of soldiers in the largest siege brute that damaged the destroyed cell, and it limits which units pass and at what speed. Wall cells that were destroyed side by side are one breach. Until it is repaired, a breach puts the cells of its open triangles outside the zone of control, except the cells within 5 cells of a city center or time tower of the ring. A breach does not end the enclosure of its ring. (§5.7, §5.8)
 
 **breach mode** — The mode in which a balanced siege brute attacks an enemy wall segment instead of converting into a ladder. See **ladder mode**. (§5.6)
@@ -256,6 +258,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **countdown** — The 5 minutes (provisional) that start when a player has no city center and no time tower. At the start of a match the countdown starts only when the player's starting glider has landed. If the player has not completed a new city center when it ends, the player is eliminated; completing a city center or a time tower stops it. It runs on game time, is part of the reversible state, and is scaled by the match speed. (§5.8)
 
+**counted inflow** — The water that a spring or a stream has counted up from its inflow and that has not yet moved as a whole cube. At most one cube of it is kept from one update to the next. (§7.1; `W2-water.md`)
+
 **counter-conversion** — The owner converting a converted building back. (§12.5)
 
 **counter-excavation** — Excavation to intercept the enemy's tunnel. (§6.5)
@@ -356,9 +360,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **disguise** — The enemy sees a spy as one of the enemy's own workers. (§12.2)
 
+**displaced cube of water** — A ground cube that was a full cube until soil or another material came to fill it. In the same tick its water goes to a dry open cube of its body that lies no higher than the cube, or, where there is none, leaves the map (`Q-W2-003`). (§7.1, §7.7; `W2-water.md`)
+
 **D_map** — The larger of the map's width and height. (§13.3)
 
 **`docs/unit-symbols.html`** — The file that draws every type symbol by size. (§18.2)
+
+**donor (of a body of water)** — What gives one cube of water in one move of the flow: a donor cube, which is any cube of the body, or a donor place, which is one whole cube of the counted inflow of a spring or a stream whose cube belongs to the body. A donor cube becomes dry; a donor place lowers the counted inflow by one cube. (§7.1; `W2-water.md`)
 
 **drainage channel** — A channel dug to lower ground as a countermeasure against flooding. (§7.6)
 
@@ -371,6 +379,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **drawing tool** — An interface tool with which long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by cell. (§18.9)
 
 **drop-off** — A worker carries what it gathers to the nearest building that stores that resource: a city center or one of the resource's own buildings. Time crystals go to the nearest of the player's time towers; only a player with no time tower drops crystals at a city center. If that building is full, the worker goes on to the next nearest, and so on. (§8.1, §15.7)
+
+**dry open cube** — An open cube that holds no water. (§7.1; `W2-water.md`)
 
 **drying** — The change of mud cells to dry ground over 90 s, the cells beside the banks first and the centre line last. A worker dries a mud cell at once by laying soil on it. (§7.5)
 
@@ -427,6 +437,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **F_0** — The fertility of a farm cell when a farming method starts. All three methods change fertility by a fixed percentage per minute, so fertility follows an exponential curve from F_0. (§8.2)
 
 **face** — One of the six sides of the combining center. Each face connects by a tube to one barracks, and any face takes any type. (§11.2)
+
+**face neighbour (of a cube)** — One of the cubes that share a face with a cube: the cube directly above it, the cube directly below it, and the cubes at its level in the four cells beside its cell along the grid. Cubes of two cells that touch only at a corner are no face neighbours, and a cell outside the map holds none. (§7.1; `W2-water.md`)
 
 **failure value** — The value that a function of the C interface returns when it does not do what its rule states: 1 for a function that returns a status, and the value that the rule of the function states for each other function. (§19.3; `N1-protocol-server-bridge.md`)
 
@@ -495,6 +507,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **free worker** — A worker that is not an assigned worker: a newly recruited worker without a rally point on a source, a worker whose assigned work is complete, and a worker that the player released with the release order. The automatic assignment gives free workers work. (§9.4)
 
 **fresh land** — Land with fertility 1. (§8.2)
+
+**full cube** — An open cube full of water. Every other cube is dry. (§3.2, §7.1; `W2-water.md`)
 
 **full size** — A unit size of 1 soldier, or a size that is a multiple of 3. (§5.5)
 
@@ -619,6 +633,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **in-process server** — The same server run inside the game process, through `godot-bridge`, for single-player and local matches. (§19.3, §19.6)
 
 **in-process transport** — The transport that is part of `crates/godot-bridge`. It has one connection, between the in-process server and the bridge of the same game process. (§19.6; `N1-protocol-server-bridge.md`)
+
+**inflow source** — A spring or a stream: a cube of the map, its source cube, to which water is added at a fixed inflow per second that the map sets. It fills the cubes connected to it only up to the level of its source cube, and while its source cube is a ground cube it adds no water (`Q-W2-004`). Ponds and reservoirs are not inflow sources. (§7.1; `W2-water.md`)
 
 **initial height** — The constant H_0 of the tower cost function. Its value is open. Symbol H_0. (§4.2)
 
@@ -1001,6 +1017,10 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **Real basis** — A paragraph that records where a number came from. (How to read this document)
 
 **rebalancing** — The change of one free worker from the resource with the highest supply to the resource with the lowest, at a count of the automatic assignment at which the two supplies differ by more than 20 loads (provisional). At most one worker changes at each count (`Q-GEN-050`). (§9.4)
+
+**receiving level** — The level of a receiver cube, or that level minus 1 where the cube directly below it is a dry open cube. A cube of water moves only to a receiver cube whose receiving level lies below the level of the cube, so water runs over an edge into a lower open space beside it. (§7.1; `W2-water.md`)
+
+**receiver cube** — A dry open cube that is a face neighbour of a cube of a body of water. One update of the flow fills the receiver cubes of a body one cube each, the lowest receiving level first. (§7.1; `W2-water.md`)
 
 **recommendation** — For each counted enemy unit, the unit with the fewest soldiers that beats it in the fight model of §10.2, with ties broken by the most hit points kept. (§10.7)
 
