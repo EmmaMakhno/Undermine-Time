@@ -431,15 +431,42 @@ def level_grey(z, lowest=None, step=None):
     return lowest + step * (z - LEVEL_MIN)
 
 
-def build_fails(lowest, step, amplitude, black):
-    """V-TERRAIN.011, (a) to (c)."""
-    if level_grey(LEVEL_MAX, lowest, step) + amplitude >= 1:
+def build_fails(changes):
+    """V-TERRAIN.011, (a) to (g), for a test parameter file that changes the
+    entries of `changes` (identifier -> decimal text) and keeps every other entry."""
+    def value(identifier):
+        if identifier in changes:
+            return Fraction(changes[identifier])
+        return param(identifier)
+    lowest = value("terrain.grey.lowest_fraction")
+    step = value("terrain.grey.step_fraction")
+    amplitude = value("terrain.pattern.amplitude_fraction")
+    black = value("terrain.black.grey_fraction")
+    shade = value("terrain.light.shade_factor")
+    side = value("terrain.chunk.side")
+    height = value("terrain.level.height_fraction")
+    opacity = value("terrain.water.opacity_fraction")
+    overlay = value("terrain.water.overlay_fraction")
+    if level_grey(LEVEL_MAX, lowest, step) + amplitude >= 1:  # (a)
         return True
-    if black < 0:
+    if black < 0:  # (b)
         return True
-    if black >= lowest - amplitude:
+    if black >= shade * (lowest - amplitude):  # (c)
+        return True
+    if side.denominator != 1 or side < 1:  # (d)
+        return True
+    if height <= 0:  # (e)
+        return True
+    if shade > 1:  # (f)
+        return True
+    if not (0 <= opacity <= 1) or not (0 <= overlay <= 1):  # (g)
         return True
     return False
+
+
+def text_name(text):
+    """The part of a name of a case that stands for a decimal text."""
+    return text.replace("-", "minus_").replace(".", "_")
 
 
 # ----------------------------------------------------------------------
@@ -467,6 +494,7 @@ FLOW_VECTORS = {
     "lower column": (-1, 0, 0),
     "higher row": (0, 0, 1),
     "lower row": (0, 0, -1),
+    "upward": (0, 1, 0),
     "downward": (0, -1, 0),
 }
 
@@ -644,8 +672,11 @@ show(9, "quads_with_ground_cube_in_cell_1_1", sum(1 for q in qs if q.ground[:2] 
 
 # Case 10: black cubes under a seen surface
 t = Terrain(3, 3)
+t.set_material(1, 1, 1, SOIL)
+t.set_material(1, 1, 2, SOIL)
+t.set_material(1, 1, -2, OPEN)
+assert t.elevation[(1, 1)] == 2
 t.cube[(1, 1, -1)]["black"] = True
-t.cube[(1, 1, -2)]["material"] = OPEN
 t.cube[(1, 1, 1)]["black"] = True
 qs = t.quads()
 dark = [q for q in qs if q.is_dark()]
@@ -665,18 +696,22 @@ show(11, "pixel_grey_of_top_quad_of_cell_1_1", ground_grey(top, Fraction(1, 2)))
 
 # Case 12: the build check of the highest grey
 for text in ("0.1", "0.09", "0.11"):
-    show(12, "build_fails_with_amplitude_" + text.replace(".", "_"),
-         build_fails(Fraction("0.2"), GREY_STEP, Fraction(text), BLACK_GREY))
+    show(12, "build_fails_with_amplitude_" + text_name(text),
+         build_fails({"terrain.grey.lowest_fraction": "0.2",
+                      "terrain.pattern.amplitude_fraction": text}))
 
-# Case 13: the build check of the dark fill against the darkest ground
-for text in ("0.09", "0.08", "0.1"):
-    show(13, "build_fails_with_dark_fill_" + text.replace(".", "_"),
-         build_fails(GREY_LOWEST, GREY_STEP, AMPLITUDE, Fraction(text)))
+# Case 13: the build check of the dark fill against the darkest ground in shade
+for text in ("0.08", "0.079", "0.081"):
+    show(13, "build_fails_with_dark_fill_" + text_name(text),
+         build_fails({"terrain.grey.lowest_fraction": "0.15",
+                      "terrain.pattern.amplitude_fraction": "0.05",
+                      "terrain.light.shade_factor": "0.8",
+                      "terrain.black.grey_fraction": text}))
 
 # Case 14: the build check of a dark fill below 0
 for text in ("0", "-0.01", "0.01"):
-    show(14, "build_fails_with_dark_fill_" + text.replace("-", "minus_").replace(".", "_"),
-         build_fails(GREY_LOWEST, GREY_STEP, AMPLITUDE, Fraction(text)))
+    show(14, "build_fails_with_dark_fill_" + text_name(text),
+         build_fails({"terrain.black.grey_fraction": text}))
 
 # Case 15: the pattern images
 show(15, "pattern_files", len(PATTERN_FILES))
@@ -794,6 +829,10 @@ show(26, "v_side_face_no_flow", w)
 u, w = flowing_coordinates(centre_of_side, 0, "downward", 1)
 show(26, "u_side_face_downward", u)
 show(26, "v_side_face_downward", w)
+u, w = flowing_coordinates(centre_of_side, 0, "downward", Fraction(1, 2))
+show(26, "v_side_face_downward_after_half_s", w)
+u, w = flowing_coordinates(centre_of_side, 0, "upward", Fraction(1, 2))
+show(26, "v_side_face_upward_after_half_s", w)
 
 # Case 27: a flooded tunnel
 t = Terrain(4, 3)
@@ -827,3 +866,30 @@ for height in (1, 2, 3, 4):
     if height == 1:
         show(31, "vertex_y_of_group_1_1_0_for_height_1", t.vertex(1, 1, 0)[1])
         show(31, "vertex_y_of_group_1_1_minus_2_for_height_1", t.vertex(1, 1, -2)[1])
+
+# Case 32: the build check of the chunk side and of the drawn level height
+for text in ("1", "0", "2", "1.5"):
+    show(32, "build_fails_with_chunk_side_" + text_name(text),
+         build_fails({"terrain.chunk.side": text}))
+for text in ("0", "-0.001", "0.001"):
+    show(32, "build_fails_with_level_height_" + text_name(text),
+         build_fails({"terrain.level.height_fraction": text}))
+
+# Case 33: the build check of the shade factor and of the shares of water
+for text in ("1", "0.99", "1.01"):
+    show(33, "build_fails_with_shade_" + text_name(text),
+         build_fails({"terrain.light.shade_factor": text}))
+for name, identifier in (("opacity", "terrain.water.opacity_fraction"),
+                         ("overlay", "terrain.water.overlay_fraction")):
+    for text in ("1", "0.99", "1.01", "0", "-0.01", "0.01"):
+        show(33, f"build_fails_with_{name}_" + text_name(text),
+             build_fails({identifier: text}))
+
+# Case 34: water at the edge of the map
+t = Terrain(1, 1)
+t.set_material(0, 0, 0, OPEN)
+t.cube[(0, 0, 0)]["full"] = True
+faces = water_faces(t)
+show(34, "water_faces", len(faces))
+show(34, "water_faces_toward_cells_outside_map",
+     sum(1 for (cube, d) in faces if not t.in_map(cube[0] + d[0], cube[1] + d[1])))

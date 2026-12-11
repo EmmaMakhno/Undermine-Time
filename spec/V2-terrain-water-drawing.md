@@ -44,13 +44,13 @@ Godot draws the ground of the map as a smoothed surface built from the cubes tha
 | §3.2 | A surface cell full of water is a channel cell | Other file: `W3-channels.md` states the channel cell |
 | §3.2 | Structural support is not stored either: it follows from the | Other file: `W6-structural-support.md` states that support is computed from the cubes of each column |
 | §3.2 | Movement speed follows from slope (§10.5), mud, and water (§7.3), | Other file: `U2-movement.md` states the movement speed on a cell |
-| §3.2 | Godot draws the terrain smoothed. | V-TERRAIN.004, V-TERRAIN.005, V-TERRAIN.006, V-TERRAIN.007, V-TERRAIN.008, V-TERRAIN.009, V-TERRAIN.018, V-TERRAIN.025 |
+| §3.2 | Godot draws the terrain smoothed. | V-TERRAIN.004, V-TERRAIN.005, V-TERRAIN.006, V-TERRAIN.007, V-TERRAIN.008, V-TERRAIN.009, V-TERRAIN.018, V-TERRAIN.025, V-TERRAIN.026 |
 | §3.2 | The simulation stays discrete and deterministic (§19.4). | Other file: `F1-numbers-time-jobs.md` states that the simulation holds whole numbers and fixed-point numbers only, F-FIX.001, and that two runs agree in every bit, F-TICK.031 |
 | §18.4 | Ground is greyscale by elevation. | V-TERRAIN.010 |
 | §18.4 | The ground's lightness states its elevation: darkest grey at | V-TERRAIN.010, V-TERRAIN.016, V-TERRAIN.017 |
 | §18.4 | Neither end is pure black or white. | V-TERRAIN.011 |
 | §18.4 | Hue is left to the unit symbols, so coloured | V-TERRAIN.023 |
-| §18.4 | Water is crystal clear, like spring water over limestone | V-TERRAIN.019, V-TERRAIN.020 |
+| §18.4 | Water is crystal clear, like spring water over limestone | V-TERRAIN.012, V-TERRAIN.019, V-TERRAIN.020, V-TERRAIN.021 |
 | §18.4 | Within that grey, terrain uses a stylized material system | V-TERRAIN.012, V-TERRAIN.013, V-TERRAIN.014, V-TERRAIN.016 |
 | §18.4 | Soil. | V-TERRAIN.014 |
 | §18.4 | Stone. | V-TERRAIN.014 |
@@ -97,7 +97,7 @@ Origin: GDD §3.2
 
 ### V-TERRAIN.004
 
-While the match scene is shown, the game process keeps the drawn terrain, and the scripts of this file read the terrain of the match from the drawn terrain and from nothing else. The drawn terrain holds: (a) the map width and the map height; (b) for each cell of the map, the map state of its surface cell, one of black, fog and visible, and, for a surface cell that is not black, the terrain elevation of the cell, its surface condition, one of ordinary, farmland and mud, and its fertility; (c) for each cube of each cell of the map, its map state, one of black, fog and visible, and, for a cube that is not black, its material (W-TERRAIN.008), whether it is a rubble cube (W-TERRAIN.010), whether it is full of water and, for a cube full of water, its flow direction, one of: none, toward the higher column number, toward the lower column number, toward the higher row number, toward the lower row number, and downward. `N2-player-views.md` states the view entries from which the game process sets these values, in the frame (N-BRIDGE.005) in which a view arrives; a cell or a cube in fog holds the values that the player saw last.
+While the match scene is shown, the game process keeps the drawn terrain, and the scripts of this file read the terrain of the match from the drawn terrain and from nothing else. The drawn terrain holds: (a) the map width and the map height; (b) for each cell of the map, the map state of its surface cell, one of black, fog and visible, and, for a surface cell that is not black, the terrain elevation of the cell, its surface condition, one of ordinary, farmland and mud, and its fertility; (c) for each cube of each cell of the map, its map state, one of black, fog and visible, and, for a cube that is not black, its material (W-TERRAIN.008), whether it is a rubble cube (W-TERRAIN.010), whether it is full of water and, for a cube full of water, its flow direction, one of: none, toward the higher column number, toward the lower column number, toward the higher row number, toward the lower row number, upward and downward. `N2-player-views.md` states the view entries from which the game process sets these values, in the frame (N-BRIDGE.005) in which a view arrives; a cell or a cube in fog holds the values that the player saw last.
 
 Origin: GDD §3.2
 
@@ -132,7 +132,7 @@ Question: Q-V2-001
 
 ### V-TERRAIN.009
 
-The drawn ground and the water faces (V-TERRAIN.019) are divided into chunks. The chunk (i, j) holds each quad whose ground cube lies in a cell whose column number divided by param:terrain.chunk.side and rounded down is i and whose row number divided by param:terrain.chunk.side and rounded down is j, and each water face of a cube of such a cell. When a value of the drawn terrain changes in a frame (V-TERRAIN.004), the game process builds again every chunk that holds a cell whose column number differs from that of the changed cell by at most 1 and whose row number differs from that of the changed cell by at most 1. It builds a chunk on a thread other than the thread on which Godot draws. The chunk as it was built before stays drawn until the new build is complete, and the new build replaces it in the first frame after its completion.
+The drawn ground and the water faces (V-TERRAIN.019) are divided into chunks. The cells of the chunk (i, j) are the cells of the map whose column number divided by param:terrain.chunk.side and rounded down is i and whose row number divided by param:terrain.chunk.side and rounded down is j. The chunk holds each quad whose ground cube has the column number and the row number of one of its cells, and each water face of a cube of one of its cells. When a value of the drawn terrain (V-TERRAIN.004) of a cell or of one of its cubes changes in a frame, the game process builds again every chunk that has a cell whose column number differs from that of the changed cell by at most 1 and whose row number differs from that of the changed cell by at most 1.
 
 Origin: GDD §3.2
 Question: Q-V2-001
@@ -146,10 +146,12 @@ Question: Q-V2-002
 
 ### V-TERRAIN.011
 
-The build of the library `crates/godot-bridge` (V-TERRAIN.003) fails and produces no program if one of these holds. (a) The level grey (V-TERRAIN.010) of the level param:terrain.level.max plus param:terrain.pattern.amplitude_fraction is at least 1. (b) param:terrain.black.grey_fraction is below 0. (c) param:terrain.black.grey_fraction is at least param:terrain.grey.lowest_fraction minus param:terrain.pattern.amplitude_fraction.
+The build of the library `crates/godot-bridge` (V-TERRAIN.003) fails and produces no program if one of these holds. (a) The sum of the level grey (V-TERRAIN.010) of the level param:terrain.level.max and param:terrain.pattern.amplitude_fraction is at least 1. (b) param:terrain.black.grey_fraction is below 0. (c) param:terrain.black.grey_fraction is at least the product of param:terrain.light.shade_factor and the difference param:terrain.grey.lowest_fraction minus param:terrain.pattern.amplitude_fraction. (d) The value of the decimal text of param:terrain.chunk.side is no whole number, or is below 1. (e) param:terrain.level.height_fraction is at most 0. (f) param:terrain.light.shade_factor is above 1. (g) param:terrain.water.opacity_fraction or param:terrain.water.overlay_fraction is below 0 or above 1.
 
-Origin: GDD §18.4
+Origin: GDD §3.2, §18.4
 Question: Q-V2-002
+Question: Q-V2-005
+Question: Q-V2-006
 
 ### V-TERRAIN.012
 
@@ -202,7 +204,7 @@ Question: Q-V2-006
 
 ### V-TERRAIN.019
 
-A cube of the map that the drawn terrain holds as full of water has one water face toward each of its six neighbours in the shape grid that is open (V-TERRAIN.005) and is not full of water: the square side of its box (V-TERRAIN.001) that it shares with that neighbour, with its front face toward the neighbour. A cube full of water has no water face toward a solid cube and none toward a cube full of water, a cube of a cell outside the map counts as open and not full of water, and no other cube has a water face.
+A cube of the map that the drawn terrain holds as full of water has one water face toward each of its six neighbours in the shape grid that is open (V-TERRAIN.005) and is not full of water: the square side of its box (V-TERRAIN.001) that it shares with that neighbour, with its front face toward the neighbour; Godot draws the front face of a water face only. A cube full of water has no water face toward a solid cube and none toward a cube full of water, a cube of a cell outside the map counts as open and not full of water, and no other cube has a water face.
 
 Origin: GDD §18.4
 Question: Q-V2-005
@@ -216,7 +218,7 @@ Question: Q-V2-005
 
 ### V-TERRAIN.021
 
-The flowing pattern coordinates of a point of a water face, or of a quad whose open cube is full of water, are the pattern coordinates (V-TERRAIN.013) of the point P minus D, for the axis of its face. D is the vector of the flow direction of the cube full of water, the cube of the water face or the open cube of the quad, multiplied by the flow distance; the vector of a flow direction is, in the coordinates X, Y and Z, (1, 0, 0) toward the higher column number, (0 minus 1, 0, 0) toward the lower column number, (0, 0, 1) toward the higher row number, (0, 0, 0 minus 1) toward the lower row number, (0, 0 minus 1, 0) downward, and (0, 0, 0) for none. The flow distance is param:terrain.water.flow_speed multiplied by the time in seconds since the match scene was first shown: the reading of the clock of N-BRIDGE.006 in the present frame minus its reading in the frame in which the match scene was first shown.
+The flowing pattern coordinates of a point of a water face, or of a quad whose open cube is full of water, are the pattern coordinates (V-TERRAIN.013) of the point P minus D, for the axis of its face. D is the vector of the flow direction of the cube full of water, the cube of the water face or the open cube of the quad, multiplied by the flow distance; the vector of a flow direction is, in the coordinates X, Y and Z, (1, 0, 0) toward the higher column number, (0 minus 1, 0, 0) toward the lower column number, (0, 0, 1) toward the higher row number, (0, 0, 0 minus 1) toward the lower row number, (0, 1, 0) upward, (0, 0 minus 1, 0) downward, and (0, 0, 0) for none. The flow distance is param:terrain.water.flow_speed multiplied by the time in seconds since the match scene was first shown: the reading of the clock of N-BRIDGE.006 in the present frame minus its reading in the frame in which the match scene was first shown, a count of nanoseconds, divided by one thousand million.
 
 Origin: GDD §18.6
 Question: Q-V2-005
@@ -245,6 +247,13 @@ Origin: GDD §18.4
 The game process keeps these values outside the library `crates/sim`, and no other value of this file: the drawn terrain (V-TERRAIN.004), the chunks as they were built (V-TERRAIN.009), and the reading of the clock in the frame in which the match scene was first shown (V-TERRAIN.021). None of these values is a state value: no section "State" lists it, the state registry (F-STATE.002) has no entry for it, no snapshot holds it, no rule of the simulation reads it, and a rewind changes the drawn terrain only through the views that follow the rewind.
 
 Origin: GDD §3.2
+
+### V-TERRAIN.026
+
+The game process builds a chunk (V-TERRAIN.009) on a thread other than the thread on which Godot draws. While a build of a chunk runs, Godot draws the chunk as it was built before, and the new build replaces it in the first frame (N-BRIDGE.005) after the build is complete.
+
+Origin: GDD §3.2
+Question: Q-V2-001
 
 ## 6. Parameters
 
@@ -278,7 +287,7 @@ This file has no interaction.
 
 A probe and a test parameter file are those that section 9 of `F1-numbers-time-jobs.md` defines. A test build of this file is a build of the Godot project and of the bridge with the parameter file `spec/params.toml`, unless the case names a test parameter file; the build writes the file of V-TERRAIN.003 from it.
 
-**Terrain cases.** Every case except case 4 runs in Godot with no window, in a scene of the test that holds the scripts and shaders of this file and no node `MatchBridge`. The probe terrain stands in for the drawn terrain (V-TERRAIN.004): the test sets its values directly, and no view sets them. The tests in code are written when the Godot project exists. Case 4 starts a local match and needs the view entries of `N2-player-views.md`; its test in code is written when that file exists. Whether the ten patterns are clearly distinguishable, and whether the owner accepts the look of the ground and of the water, is no case of this file: the owner judges it in the art test of gap `GP-01` (`PLAN.md` Part 1.2).
+**Terrain cases.** Every case except case 4 runs in Godot, in a scene of the test that holds the scripts and shaders of this file and no node `MatchBridge`. A case that reads no pixel runs Godot without a window. A case that reads a pixel draws its picture as the tool `tools/picture/render.sh` draws a scene (`docs/measurements/PP0-06.md`): under a virtual screen, with the renderer `gl_compatibility`, because Godot without a window draws no picture. The probe terrain stands in for the drawn terrain (V-TERRAIN.004): the test sets its values directly, and no view sets them. The tests in code are written when the Godot project exists. Case 4 starts a local match and needs the view entries of `N2-player-views.md`; its test in code is written when that file exists. Whether the ten patterns are clearly distinguishable, and whether the owner accepts the look of the ground and of the water, is no case of this file: the owner judges it in the art test of gap `GP-01` (`PLAN.md` Part 1.2).
 
 **The base probe terrain** of a map of w by h cells has the map width w and the map height h; every surface cell and every cube is visible; each cell holds the values that W-TERRAIN.006 gives a new cell: soil at every level from param:terrain.level.min to 0 and open space above 0, no rubble cube, the terrain elevation 0, the surface condition ordinary and the fertility 1; no cube is full of water. A case states its probe terrain as the base probe terrain and the cubes and cells that differ from it. "The cube (c, r, z) dug" means that the material of the cube is open space and that the terrain elevation of the cell is the level of its highest ground cube (W-TERRAIN.009). A black cube or a black surface cell holds no other value.
 
@@ -390,11 +399,11 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 10: black cubes under a surface that the player has seen
 
 - Rules: V-TERRAIN.005, V-TERRAIN.018
-- Start: the base probe terrain of 3 by 3 cells with the cube (1, 1, -2) dug; the cubes (1, 1, -1) and (1, 1, 1) are black, and the surface cell of the cell (1, 1) is visible with the terrain elevation 0; the probe pattern of soil has the value 1
+- Start: the base probe terrain of 3 by 3 cells, in which the cell (1, 1) holds soil also at the levels 1 and 2 and the cube (1, 1, -2) is dug, so that the cell has the terrain elevation 2; the cubes (1, 1, -1) and (1, 1, 1) are black, and the surface cell of the cell (1, 1) is visible; the probe pattern of soil has the value 1
 - Action: the chunks are built. dark_quads is the count of quads that have the dark fill; grey_of_dark_quad the grey of the centre of such a quad; quads_of_open_cube_1_1_minus_2 the count of quads whose open cube is the cube (1, 1, -2)
-- Expected: dark_quads = 1; computed V2.py
+- Expected: dark_quads = 5; computed V2.py
 - Expected: grey_of_dark_quad = 0.04; computed V2.py
-- Expected: quads_with_ground_cube_in_cell_1_1 = 3; computed V2.py
+- Expected: quads_with_ground_cube_in_cell_1_1 = 11; computed V2.py
 - Expected: quads_of_open_cube_1_1_minus_2 = 6; computed V2.py
 
 ### Case 11: the greys of the levels
@@ -420,11 +429,11 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 13: the build check of the dark fill against the darkest ground
 
 - Rules: V-TERRAIN.011
-- Start: three test parameter files with terrain.black.grey_fraction 0.09, 0.08 and 0.1
+- Start: three test parameter files with terrain.grey.lowest_fraction 0.15, terrain.pattern.amplitude_fraction 0.05, terrain.light.shade_factor 0.8, and terrain.black.grey_fraction 0.08, 0.079 and 0.081
 - Action: the library `crates/godot-bridge` is built with each; build_fails_with_dark_fill_x is 1 if the build with the dark fill x fails and 0 otherwise
-- Expected: build_fails_with_dark_fill_0_09 = 1; computed V2.py
-- Expected: build_fails_with_dark_fill_0_08 = 0; computed V2.py
-- Expected: build_fails_with_dark_fill_0_1 = 1; computed V2.py
+- Expected: build_fails_with_dark_fill_0_08 = 1; computed V2.py
+- Expected: build_fails_with_dark_fill_0_079 = 0; computed V2.py
+- Expected: build_fails_with_dark_fill_0_081 = 1; computed V2.py
 
 ### Case 14: the build check of a dark fill below 0
 
@@ -546,7 +555,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 - Rules: V-TERRAIN.021, V-TERRAIN.013
 - Start: the probe terrain of case 24; the flow direction of the cube (1, 1, 0) is set to the value that each line names
-- Action: a script of the test forms the flowing pattern coordinates of the centre of the water face of the cube (1, 1, 0) toward the cube (1, 1, 1), with X 1.5, Y 0 and Z 1.5: with no flow direction at the clock reading 1 s; toward the higher column number at 1 s and at 0.5 s; downward at 1 s. It forms those of the centre of the water face toward the cube (2, 1, 0), with X 2, Y -0.309 and Z 1.5: with no flow direction and downward, each at 1 s
+- Action: a script of the test forms the flowing pattern coordinates of the centre of the water face of the cube (1, 1, 0) toward the cube (1, 1, 1), with X 1.5, Y 0 and Z 1.5: with no flow direction at the clock reading 1 s; toward the higher column number at 1 s and at 0.5 s; downward at 1 s. It forms those of the centre of the water face toward the cube (2, 1, 0), with X 2, Y -0.309 and Z 1.5: with no flow direction and downward, each at 1 s; downward and upward, each at 0.5 s
 - Expected: u_no_flow = 0.5; computed V2.py
 - Expected: v_no_flow = 0.5; computed V2.py
 - Expected: u_higher_column_after_1_s = 0; computed V2.py
@@ -558,6 +567,8 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: v_side_face_no_flow = 0.691; computed V2.py
 - Expected: u_side_face_downward = 0.5; computed V2.py
 - Expected: v_side_face_downward = 0.191; computed V2.py
+- Expected: v_side_face_downward_after_half_s = 0.941; computed V2.py
+- Expected: v_side_face_upward_after_half_s = 0.441; computed V2.py
 
 ### Case 27: a flooded tunnel
 
@@ -570,7 +581,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 ### Case 28: the chunks built after a change
 
-- Rules: V-TERRAIN.009
+- Rules: V-TERRAIN.009, V-TERRAIN.026
 - Start: the base probe terrain of 70 by 3 cells with every chunk built; four runs, in which the cube of the row 1 and the level 0 in the column 30, 31, 32 or 33 is dug in one frame
 - Action: the test counts the chunks that are built after the change in each run, and the frames in which the scene shows no drawn ground for a cell of a chunk that is being built
 - Expected: chunks_built_for_column_30 = 1; computed V2.py
@@ -605,6 +616,48 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: vertex_y_of_group_1_1_minus_1_for_height_3 = -0.7725; computed V2.py
 - Expected: vertex_y_of_group_1_1_minus_1_for_height_4 = -0.7725; computed V2.py
 
+### Case 32: the build check of the chunk side and of the drawn level height
+
+- Rules: V-TERRAIN.011
+- Start: seven test parameter files, each with one value changed: terrain.chunk.side 1, 0, 2 and 1.5; terrain.level.height_fraction 0, -0.001 and 0.001
+- Action: the library `crates/godot-bridge` is built with each; build_fails_with_chunk_side_x and build_fails_with_level_height_x are 1 if the build with the value x fails and 0 otherwise
+- Expected: build_fails_with_chunk_side_1 = 0; computed V2.py
+- Expected: build_fails_with_chunk_side_0 = 1; computed V2.py
+- Expected: build_fails_with_chunk_side_2 = 0; computed V2.py
+- Expected: build_fails_with_chunk_side_1_5 = 1; computed V2.py
+- Expected: build_fails_with_level_height_0 = 1; computed V2.py
+- Expected: build_fails_with_level_height_minus_0_001 = 1; computed V2.py
+- Expected: build_fails_with_level_height_0_001 = 0; computed V2.py
+
+### Case 33: the build check of the shade factor and of the shares of water
+
+- Rules: V-TERRAIN.011
+- Start: fifteen test parameter files, each with one value changed: terrain.light.shade_factor 1, 0.99 and 1.01; terrain.water.opacity_fraction 1, 0.99, 1.01, 0, -0.01 and 0.01; terrain.water.overlay_fraction 1, 0.99, 1.01, 0, -0.01 and 0.01
+- Action: the library `crates/godot-bridge` is built with each; build_fails_with_shade_x, build_fails_with_opacity_x and build_fails_with_overlay_x are 1 if the build with the value x fails and 0 otherwise
+- Expected: build_fails_with_shade_1 = 0; computed V2.py
+- Expected: build_fails_with_shade_0_99 = 0; computed V2.py
+- Expected: build_fails_with_shade_1_01 = 1; computed V2.py
+- Expected: build_fails_with_opacity_1 = 0; computed V2.py
+- Expected: build_fails_with_opacity_0_99 = 0; computed V2.py
+- Expected: build_fails_with_opacity_1_01 = 1; computed V2.py
+- Expected: build_fails_with_opacity_0 = 0; computed V2.py
+- Expected: build_fails_with_opacity_minus_0_01 = 1; computed V2.py
+- Expected: build_fails_with_opacity_0_01 = 0; computed V2.py
+- Expected: build_fails_with_overlay_1 = 0; computed V2.py
+- Expected: build_fails_with_overlay_0_99 = 0; computed V2.py
+- Expected: build_fails_with_overlay_1_01 = 1; computed V2.py
+- Expected: build_fails_with_overlay_0 = 0; computed V2.py
+- Expected: build_fails_with_overlay_minus_0_01 = 1; computed V2.py
+- Expected: build_fails_with_overlay_0_01 = 0; computed V2.py
+
+### Case 34: water at the edge of the map
+
+- Rules: V-TERRAIN.019
+- Start: the base probe terrain of 1 by 1 cell with the cube (0, 0, 0) dug and full of water, with no flow direction
+- Action: the chunks are built. water_faces_toward_cells_outside_map is the count of water faces whose neighbour is a cube of a cell outside the map
+- Expected: water_faces = 5; computed V2.py
+- Expected: water_faces_toward_cells_outside_map = 4; computed V2.py
+
 ## 10. Questions for the owner
 
 - Q-V2-001 (written for the recommended option)
@@ -622,6 +675,8 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 | The cell (c, r) is drawn from c to c plus 1 along the axis X and from r to r plus 1 along the axis Z, and the cube at the level z from the product of z minus 1 and the drawn level height to the product of z and the drawn level height, so that the nominal ground surface lies at the coordinate Y equal to 0 | V-TERRAIN.001 | Every cube is placed the same way, so each cube keeps its place beside its neighbours; the camera (`V1-camera-views.md`) shows the same picture wherever the origin of the coordinates lies |
 | The base values of the parameters of section 6 reach the scripts through a file that the build of the bridge writes, and not through the bridge at run time | V-TERRAIN.002, V-TERRAIN.003 | The scripts draw with the same numbers either way, and no rule of the simulation reads them |
 | The drawn terrain, the built chunks and one clock reading are kept by the game process outside `crates/sim` | V-TERRAIN.004, V-TERRAIN.025 | No rule of the simulation reads them, so the course of a match is the same |
+| The build of the bridge stops for greys that would make the lightest ground white, put the dark fill below black, or make the dark fill not darker than the lowest level with its darkest pattern in shade; for a chunk side that is no whole number of at least 1; for a drawn level height of at most 0; for a shade factor above 1; and for a share of water outside 0 to 1 | V-TERRAIN.011 | A failed build never reaches a player, and the values of `spec/params.toml` pass the checks. The drawing parameters have the key `origin`, so no changed set of a setup can change them (F-PARAM.005) |
+| The ten patterns are image files with fixed names in the folder `godot/terrain/patterns/` | V-TERRAIN.012 | No player sees a file name or a folder; what a player sees is the image, whose look the owner judges in the art test of gap `GP-01` |
 | The level below the lowest level counts as solid and the level above the highest level as open | V-TERRAIN.005 | No cube exists at these levels (W-TERRAIN.007); a dug cube at the lowest level shows a floor, below which nothing can be dug or built |
 | A quad is split along its shorter diagonal, and a tie is broken by the order of the groups | V-TERRAIN.008 | Both splits join the same four vertices of the same two cubes; the split changes neither the level, nor the pattern, nor the cubes that a player reads from the quad |
 | A quad and a water face belong to the chunk of the cell of their ground cube or water cube, and a change builds again the chunks of the cells beside the changed cell | V-TERRAIN.009 | The drawn ground is the same for every division into chunks; the division decides only how much is built again |
