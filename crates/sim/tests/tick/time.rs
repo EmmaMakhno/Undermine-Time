@@ -185,16 +185,60 @@ fn a_duration_one_step_above_zero() {
 #[test]
 fn a_duration_in_minutes_that_a_rule_computed_and_a_count_above_the_limit() {
     let parameters = test_parameters();
-    // Half a minute, computed: 30 s.
-    let half = Fixed::round_quotient(1 << sim::num::parameters::FRACTION_BIT_COUNT, 2);
+    // Half a minute, computed: the fixed-point number 1 divided by 2.
+    let halves = 2;
+    let half = Fixed::round_quotient(1 << sim::num::parameters::FRACTION_BIT_COUNT, halves);
     let half_minute = ticks_of_computed_duration(half, TimeUnit::Minute, &parameters);
+    // A minute has sixty seconds (F-TICK.003), so half a minute has sixty divided by 2 seconds.
+    let seconds_of_a_minute = 60;
+    let seconds = seconds_of_a_minute / halves as i64;
     let tick_rate = parameters.tick_rate().get();
-    assert_eq!(half_minute.get(), 30 * tick_rate);
+    assert_eq!(half_minute.get(), seconds * tick_rate);
     // A duration of parameters whose count of ticks lies far above the largest whole number,
     // and above what 128 bits hold, is limited to the largest whole number.
     let huge = exact("170141183460469231731687303715884105727");
     let limited = ticks_of_parameter_duration(huge, TimeUnit::Minute, &parameters);
     assert_eq!(limited, Whole::LARGEST);
+}
+
+// A duration and a rate of parameters whose exact values have parts of up to 128 bits, so that
+// their products with the tick rate, the interval and two to the power of the fraction bits do
+// not fit 128 bits; the result is still the one rounding of the rule. Each conversion rounds up
+// or by the default rounding, and its result does not fall when the value rises. So where a
+// value of fewer digits below the value and one above it give the same result, the value gives
+// that result too, and it is the expected number. An amount beyond the limits is limited.
+// Rule: F-TICK.003, F-TICK.004, F-TICK.028, F-FIX.019, F-FIX.018
+#[test]
+fn a_duration_and_a_rate_whose_exact_values_have_large_parts() {
+    let parameters = test_parameters();
+    let duration_ticks =
+        |text: &str| ticks_of_parameter_duration(exact(text), TimeUnit::Second, &parameters);
+    let long_duration = "1.23456789012345678901234567890123456789";
+    let (below, above) = ("1.2345678901", "1.2345678902");
+    assert_eq!(duration_ticks(below), duration_ticks(above));
+    assert_eq!(duration_ticks(long_duration), duration_ticks(below));
+
+    let per_tick =
+        |text: &str| amount_per_tick_of_parameter_rate(exact(text), TimeUnit::Second, &parameters);
+    let per_update = |text: &str| {
+        amount_per_update_of_parameter_rate(exact(text), TimeUnit::Second, &parameters)
+    };
+    let long_rate = "1.2345678901234567890123456789012";
+    let (below, above) = ("1.23456789012345678901", "1.23456789012345678902");
+    assert_eq!(per_tick(below), per_tick(above));
+    assert_eq!(per_tick(long_rate), per_tick(below));
+    assert_eq!(per_update(below), per_update(above));
+    assert_eq!(per_update(long_rate), per_update(below));
+    // The default rounding of F-FIX.004 gives a value below 0 the negative of the result of its
+    // magnitude.
+    assert_eq!(
+        per_tick(&format!("-{long_rate}")),
+        per_tick(long_rate).negated()
+    );
+    // A rate whose amount lies beyond the largest fixed-point number is limited (F-FIX.019).
+    let huge = "99999999999999999999999999999999999999";
+    assert_eq!(per_tick(huge), Fixed::LARGEST);
+    assert_eq!(per_tick(&format!("-{huge}")), Fixed::SMALLEST);
 }
 
 /// The fixed-point number of the decimal text of a parameter in percent (F-FIX.010).
@@ -220,11 +264,11 @@ fn rates_as_amounts_per_tick() {
         decimal_text(quotient.numerator(), quotient.denominator()),
         expected(42, "amount_per_tick")
     );
-    let amount = amount_per_tick_of_parameter_rate(speed, TimeUnit::Second, &parameters).unwrap();
+    let amount = amount_per_tick_of_parameter_rate(speed, TimeUnit::Second, &parameters);
     assert_eq!(raw(amount), expected_number(42, "amount_per_tick_raw"));
 
     let per_minute =
-        amount_per_tick_of_parameter_rate(exact("0.01"), TimeUnit::Minute, &parameters).unwrap();
+        amount_per_tick_of_parameter_rate(exact("0.01"), TimeUnit::Minute, &parameters);
     assert_eq!(raw(per_minute), expected_number(42, "per_minute_raw"));
 
     let computed = amount_per_tick_of_computed_rate(fixed("0.3"), TimeUnit::Second, &parameters);
@@ -248,8 +292,7 @@ fn rates_as_amounts_per_tick() {
 
     // A rate of 10 percent per second as a parameter whose identifier ends with `_percent`.
     let rate = Exact::of_parameter("probe.rate_percent", b"10").unwrap();
-    let percent_rate =
-        amount_per_tick_of_parameter_rate(rate, TimeUnit::Second, &parameters).unwrap();
+    let percent_rate = amount_per_tick_of_parameter_rate(rate, TimeUnit::Second, &parameters);
     assert_eq!(raw(percent_rate), expected_number(42, "percent_rate_raw"));
     // A program that first converts the parameter by F-FIX.010 and then divides rounds twice.
     let two_roundings =
@@ -271,21 +314,18 @@ fn a_rate_as_an_amount_per_update() {
         parameter_text("unit.move.speed").as_bytes(),
     )
     .unwrap();
-    let per_update =
-        amount_per_update_of_parameter_rate(speed, TimeUnit::Second, &parameters).unwrap();
+    let per_update = amount_per_update_of_parameter_rate(speed, TimeUnit::Second, &parameters);
     assert_eq!(
         raw(per_update),
         expected_number(58, "amount_per_update_raw")
     );
-    let tenth =
-        amount_per_update_of_parameter_rate(exact("0.1"), TimeUnit::Second, &parameters).unwrap();
+    let tenth = amount_per_update_of_parameter_rate(exact("0.1"), TimeUnit::Second, &parameters);
     assert_eq!(
         raw(tenth),
         expected_number(58, "amount_per_update_of_tenth_raw")
     );
     let rate = Exact::of_parameter("probe.rate_percent", b"3").unwrap();
-    let of_percent =
-        amount_per_update_of_parameter_rate(rate, TimeUnit::Second, &parameters).unwrap();
+    let of_percent = amount_per_update_of_parameter_rate(rate, TimeUnit::Second, &parameters);
     assert_eq!(
         raw(of_percent),
         expected_number(58, "amount_per_update_of_percent_raw")
@@ -307,7 +347,7 @@ fn a_rate_per_minute_as_an_amount_per_update_is_divided_by_sixty_before_the_one_
     // 0.01 per minute: exactly 1/100 times the interval, divided by sixty and the tick rate.
     let expected_raw = sim::num::Rounding::DEFAULT.quotient(one * interval, 100 * 60 * rate);
     let per_update =
-        amount_per_update_of_parameter_rate(exact("0.01"), TimeUnit::Minute, &parameters).unwrap();
+        amount_per_update_of_parameter_rate(exact("0.01"), TimeUnit::Minute, &parameters);
     assert_eq!(raw(per_update), expected_raw);
     let computed = amount_per_update_of_computed_rate(fixed("0.6"), TimeUnit::Minute, &parameters);
     let computed_raw =
@@ -412,14 +452,20 @@ fn timers_of_zero_ticks_and_of_one_tick() {
     );
 }
 
-// The text of a fixed-point number that the tests read is converted by F-FIX.009.
-// Rule: F-TICK.004
+// The first two assertions prove part (a) of F-TICK.004. The third proves that the text of a
+// fixed-point number that the tests read is converted by F-FIX.009, and the last five that a text
+// outside the form of a decimal text of part (d) of F-PARAM.005 is refused.
+// Rule: F-TICK.004, F-PARAM.005, F-FIX.009
 #[test]
 fn a_parameter_in_percent_enters_divided_by_one_hundred_and_another_parameter_as_its_text() {
-    let percent = Exact::of_parameter("probe.rate_percent", b"10").unwrap();
-    assert_eq!((percent.numerator(), percent.denominator()), (1, 10));
-    let plain = Exact::of_parameter("probe.rate", b"10").unwrap();
-    assert_eq!((plain.numerator(), plain.denominator()), (10, 1));
+    let text = b"10";
+    let value = Exact::of_text(text).unwrap();
+    // A parameter in percent is divided exactly by one hundred (F-TICK.004).
+    let one_hundred = Exact::of_text(b"100").unwrap();
+    let percent = Exact::of_parameter("probe.rate_percent", text).unwrap();
+    assert_eq!(percent, value.divided_by(one_hundred).unwrap());
+    let plain = Exact::of_parameter("probe.rate", text).unwrap();
+    assert_eq!(plain, value);
     assert!(fixed_of_decimal_text(b"0.1").is_ok());
     assert!(Exact::of_text(b"1.").is_err());
     assert!(Exact::of_text(b".5").is_err());
