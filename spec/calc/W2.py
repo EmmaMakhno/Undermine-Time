@@ -41,7 +41,9 @@ BITS = int(param("sim.number.bit_count"))
 LARGEST = 2 ** (BITS - 1) - 1
 # F-FIX.002 and F-FIX.020: the raw value of the fixed-point number 1.
 ONE = 2 ** int(param("sim.fixed.fraction_bit_count"))
-INTERVAL = int(param("sim.slow_update.interval"))
+# Section 9 of F1-numbers-time-jobs.md: every test parameter file holds the
+# interval 4 ticks; it is a starting value of the cases, as the cases state it.
+INTERVAL = 4
 TICK_RATE = param("sim.tick.rate")
 
 
@@ -151,6 +153,7 @@ class Match:
         return self.is_open(cube) and self.entry(cube)
 
     def dry_open(self, cube):
+        """W-WATER.001: an open cube whose entry is false."""
         return self.is_open(cube) and not self.entry(cube)
 
     def neighbours(self, cube):
@@ -163,18 +166,21 @@ class Match:
         return result
 
     def cubes_in_walk_order(self):
+        """Ascending row number, then column number, then level (W-WATER.005, W-WATER.009)."""
         for y in range(self.height):
             for x in range(self.width):
                 for z in LEVELS:
                     yield (x, y, z)
 
-    # W-WATER.005
     def place_displaced_water(self):
+        """W-WATER.005, in step_water of every tick."""
         displaced = [c for c in self.cubes_in_walk_order() if self.entry(c) and not self.is_open(c)]
         for cube in displaced:
             if not (self.entry(cube) and not self.is_open(cube)):
                 continue
+            # (a)
             self.set_water(cube, False)
+            # (b) the joined cubes.
             joined = set()
             queue = deque(n for n in self.neighbours(cube) if self.full(n))
             for n in queue:
@@ -185,24 +191,27 @@ class Match:
                     if self.full(n) and n not in joined:
                         joined.add(n)
                         queue.append(n)
+            # (c) the candidates.
             candidates = set()
             for owner in [cube] + list(joined):
                 for n in self.neighbours(owner):
                     if self.dry_open(n) and n[2] <= cube[2]:
                         candidates.add(n)
+            # (d) the lowest level, then the row number, then the column number;
+            # without a candidate the water leaves the map.
             if candidates:
                 best = min(candidates, key=lambda c: (c[2], c[1], c[0]))
                 self.set_water(best, True)
 
-    # W-WATER.006
     def count_inflow(self):
+        """W-WATER.007: the key (row, column, level) of W-WATER.006, ascending."""
         for key in sorted(self.sources):
             inflow, counted = self.sources[key]
             per_update = amount_per_update(max(inflow, 0))
             self.sources[key][1] = limit(min(counted, ONE) + per_update)
 
-    # W-WATER.007
     def fill_source_cubes(self):
+        """W-WATER.008"""
         for key in sorted(self.sources):
             y, x, z = key
             cube = (x, y, z)
@@ -210,13 +219,14 @@ class Match:
                 self.set_water(cube, True)
                 self.sources[key][1] -= ONE
 
-    # W-WATER.008
     def flow(self):
+        """W-WATER.009: one body after another; `examined` holds the cubes of the
+        bodies formed earlier in this update and the cubes that a move filled."""
         examined = set()
         for start in self.cubes_in_walk_order():
             if not self.full(start) or start in examined:
                 continue
-            # (a) the body.
+            # W-WATER.010: the body.
             body = {start}
             queue = deque([start])
             while queue:
@@ -226,7 +236,7 @@ class Match:
                         body.add(n)
                         queue.append(n)
             examined |= body
-            # (b) the receiver cubes and their receiving levels.
+            # W-WATER.011: the receiver cubes and their receiving levels.
             receivers = set()
             for cube in body:
                 for n in self.neighbours(cube):
@@ -241,7 +251,7 @@ class Match:
 
             levels = {r: receiving_level(r) for r in receivers}
             ordered_receivers = sorted(receivers, key=lambda r: (levels[r], r[2], r[1], r[0]))
-            # (c) the distances from the first receiver cube.
+            # W-WATER.012: the distances from the first receiver cube.
             first = ordered_receivers[0]
             distance = {}
             queue = deque()
@@ -255,7 +265,7 @@ class Match:
                     if n in body and n not in distance:
                         distance[n] = distance[current] + 1
                         queue.append(n)
-            # (d) and (e): the donors.
+            # W-WATER.013: the donors; the counted inflow rounded down (F-FIX.007).
             places = {}
             for key in sorted(self.sources):
                 y, x, z = key
@@ -272,7 +282,7 @@ class Match:
                 for key in sorted(places):
                     if key[2] + 1 == level:
                         donors.extend(("place", key) for _ in range(places[key]))
-            # (f) the pairs.
+            # W-WATER.014: the pairs and the moves.
             for i in range(min(len(donors), len(ordered_receivers))):
                 kind, donor = donors[i]
                 receiver = ordered_receivers[i]
@@ -380,14 +390,18 @@ show(4, "full_0_0_at_1_after_tick_16", m.full_at(0, 0, 1))
 show(4, "full_cubes_after_tick_16", m.full_cubes())
 
 # Case 5: the edges of the map and of the levels.
-m = Match(2, 1)
+m = Match(3, 1)
 m.set_column(0, 0, open_all())
+m.set_column(2, 0, open_all())
 m.set_entry(0, 0, LOWEST)
 m.set_entry(0, 0, HIGHEST)
+m.set_entry(2, 0, LOWEST + 1)
 m.run_to(8)
 show(5, f"full_0_0_at_{level_name(LOWEST)}", m.full_at(0, 0, LOWEST))
 show(5, f"full_0_0_at_{level_name(HIGHEST)}", m.full_at(0, 0, HIGHEST))
 show(5, f"full_0_0_at_{level_name(HIGHEST - 2)}", m.full_at(0, 0, HIGHEST - 2))
+show(5, f"full_2_0_at_{level_name(LOWEST)}", m.full_at(2, 0, LOWEST))
+show(5, f"full_2_0_at_{level_name(LOWEST + 1)}", m.full_at(2, 0, LOWEST + 1))
 show(5, "full_cubes", m.full_cubes())
 
 # Case 6: flat ground and a pit at a corner.
@@ -555,3 +569,109 @@ m.add_source(0, 0, 0, 10)
 m.run_to(8)
 show(16, "full_cubes", m.full_cubes())
 show(16, "counted_raw_0_0_at_0", m.counted_raw(0, 0, 0))
+
+# Case 17: two displaced cubes in one tick.
+m = Match(4, 1)
+m.set_column(0, 0, soil_to(-2))
+m.set_column(1, 0, soil_to(-3))
+m.set_column(2, 0, soil_to(-3))
+m.set_column(3, 0, soil_to(-3))
+for cube in ((1, 0, -2), (1, 0, -1), (3, 0, -2)):
+    m.set_entry(*cube)
+m.terrain_steps[1] = [(1, 0, -1), (3, 0, -2)]
+m.run_to(1)
+show(17, "entry_1_0_at_minus_1", m.entry_at(1, 0, -1))
+show(17, "entry_3_0_at_minus_2", m.entry_at(3, 0, -2))
+show(17, "full_1_0_at_minus_2", m.full_at(1, 0, -2))
+show(17, "full_2_0_at_minus_2", m.full_at(2, 0, -2))
+show(17, "full_0_0_at_minus_1", m.full_at(0, 0, -1))
+show(17, "full_2_0_at_minus_1", m.full_at(2, 0, -1))
+show(17, "full_3_0_at_minus_1", m.full_at(3, 0, -1))
+show(17, "full_cubes", m.full_cubes())
+
+# Case 18: two receiver cubes at one receiving level.
+m = Match(3, 3)
+m.set_column(1, 0, soil_to(-1))
+m.set_column(0, 1, soil_to(-1))
+m.set_entry(1, 1, 1)
+m.run_to(4)
+show(18, "full_1_1_at_1", m.full_at(1, 1, 1))
+show(18, "full_1_0_at_1", m.full_at(1, 0, 1))
+show(18, "full_0_1_at_1", m.full_at(0, 1, 1))
+show(18, "full_cubes", m.full_cubes())
+
+# Case 19: two donor cubes at one distance.
+m = Match(3, 1)
+m.set_column(1, 0, soil_to(-2))
+for x in (0, 1, 2):
+    m.set_entry(x, 0, 1)
+m.run_to(4)
+show(19, "full_0_0_at_1", m.full_at(0, 0, 1))
+show(19, "full_1_0_at_1", m.full_at(1, 0, 1))
+show(19, "full_2_0_at_1", m.full_at(2, 0, 1))
+show(19, "full_1_0_at_0", m.full_at(1, 0, 0))
+show(19, "full_cubes", m.full_cubes())
+
+# Case 20: two inflow sources in one body.
+m = Match(3, 1)
+m.set_column(2, 0, soil_to(-1))
+for x in (0, 1):
+    m.set_entry(x, 0, 1)
+    m.add_source(x, 0, 1, 0, ONE)
+m.run_to(4)
+show(20, "counted_raw_0_0_at_1", m.counted_raw(0, 0, 1))
+show(20, "counted_raw_1_0_at_1", m.counted_raw(1, 0, 1))
+show(20, "full_2_0_at_1", m.full_at(2, 0, 1))
+show(20, "full_0_0_at_2", m.full_at(0, 0, 2))
+show(20, "full_cubes", m.full_cubes())
+
+# Case 21: an inflow of exactly one cube per update.
+m = Match(1, 1)
+m.add_source(0, 0, 1, 5)
+m.run_to(4)
+show(21, "full_0_0_at_1_after_tick_4", m.full_at(0, 0, 1))
+show(21, "counted_raw_0_0_at_1_after_tick_4", m.counted_raw(0, 0, 1))
+m.run_to(8)
+show(21, "counted_raw_0_0_at_1_after_tick_8", m.counted_raw(0, 0, 1))
+m.run_to(12)
+show(21, "counted_raw_0_0_at_1_after_tick_12", m.counted_raw(0, 0, 1))
+m.run_to(16)
+show(21, "counted_raw_0_0_at_1_after_tick_16", m.counted_raw(0, 0, 1))
+show(21, "full_cubes_after_tick_16", m.full_cubes())
+
+# Case 22: inflow sources outside the map and outside the levels.
+m = Match(1, 1)
+m.add_source(1, 0, 0, 10)
+m.add_source(0, 0, HIGHEST + 1, 10)
+m.run_to(8)
+show(22, "counted_raw_1_0_at_0", m.counted_raw(1, 0, 0))
+show(22, f"counted_raw_0_0_at_{level_name(HIGHEST + 1)}", m.counted_raw(0, 0, HIGHEST + 1))
+show(22, "full_cubes", m.full_cubes())
+
+# Case 23: receiving levels stay as they were when the body was formed.
+m = Match(2, 1)
+m.set_column(0, 0, soil_to(-3))
+m.set_column(1, 0, soil_to(-4))
+for z in (-2, -1, 0):
+    m.set_entry(0, 0, z)
+m.run_to(4)
+show(23, "full_0_0_at_0", m.full_at(0, 0, 0))
+show(23, "full_0_0_at_minus_1", m.full_at(0, 0, -1))
+show(23, "full_0_0_at_minus_2", m.full_at(0, 0, -2))
+show(23, "full_1_0_at_minus_2", m.full_at(1, 0, -2))
+show(23, "full_1_0_at_minus_1", m.full_at(1, 0, -1))
+show(23, "full_cubes", m.full_cubes())
+
+# Case 24: a donor cube and a donor place at one donor level.
+m = Match(2, 1)
+m.set_column(0, 0, soil_to(-3))
+m.set_column(1, 0, soil_to(-4))
+for z in (-2, -1):
+    m.set_entry(0, 0, z)
+m.add_source(0, 0, -2, 0, ONE)
+m.run_to(4)
+show(24, "counted_raw_0_0_at_minus_2", m.counted_raw(0, 0, -2))
+show(24, "full_0_0_at_minus_1", m.full_at(0, 0, -1))
+show(24, "full_1_0_at_minus_2", m.full_at(1, 0, -2))
+show(24, "full_1_0_at_minus_1", m.full_at(1, 0, -1))
+show(24, "full_cubes", m.full_cubes())
