@@ -134,7 +134,7 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | `PP3-03d` | correct `W2-water.md` | open | | |
 | `PP3-03e` | closing review of `W2-water.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-04a` | write `U2-movement.md` | done (status "draft", 30 rules, 29 test cases, 9 questions) | this commit | 1 |
-| `PP3-04b` | review `U2-movement.md` against the GDD | open | | |
+| `PP3-04b` | review `U2-movement.md` against the GDD | in work (session session_01BsZbzUeWQeGbYzqHWib8AK, agent PP3-04b, 2026-12-11 06:24 UTC) | | |
 | `PP3-04c` | read `U2-movement.md` as the programmer | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
 | `PP3-04d` | correct `U2-movement.md` | open | | |
 | `PP3-04e` | closing review of `U2-movement.md` | not performed (`docs/decisions/2026-12-10-faster-procedure.md`) | | |
