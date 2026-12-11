@@ -192,3 +192,13 @@ No pass or fail changed. Every count, size and volume of run 6 equals runs 3 to 
 This was the last review round allowed. Differences 3 to 5 need no new run and no change of the program; differences 1 and 2 are sentences of the report.
 
 Differences: 5
+
+## Dispositions of round 2
+
+The correction session (`pp2-03-fix2`, 2026-12-11) applied the proposed disposition of every difference of round 2. No measured number of runs 1 to 5 was changed and no run was made. There is no round 3: the owner limits a task to two review rounds.
+
+1. Corrected. The report (summary and section "Timings on the processor of 2.30 GHz"), the Result section of the task file and the line of `STATUS.md` no longer say "every time is 35% to 50% lower". They state the range of each value group from the report's table: mean times 34% to 50% lower (mean save 34% and 35%, the other means 36% to 50%); largest single values 8% to 49% lower (largest tick 8% and 24%, largest restore of a probe 23% and 37%, largest restore of a scripted rewind 49%).
+2. Corrected. The sentence of the section "Size of one snapshot and of the store" says that 0 entries per snapshot of `last_ore` and `last_crystal` is the whole-number quotient of all entries and the 480 kept snapshots and means fewer than one changed entry per snapshot on average, not none, and that `last_structure` has no `diff_part` line because it did not change in the 480 kept snapshots of these runs (the last 80 minutes), not because it never changes.
+3. Corrected in the report. The new section "Run 6: one more single run on the processor of 2.30 GHz" gives every value of run 6 beside review round 1, including the largest tick of keep-old 27.268 ms against 35.023 ms (−22%), and the table "Spread of single runs" gives the range 27.3 to 59.2 ms over runs 1 and 2, review round 1 and run 6.
+4. Corrected in the report as in 3: largest restore of a scripted rewind 62.8 ms in run 6 against 85.4 ms (−26%); range 62.8 to 85.4 ms; pass in every run.
+5. Corrected in the report as in 3: step `water_and_soil` of keep-old 0.516 ms in run 6 against 0.434 ms (+19%); range 0.434 to 0.595 ms, the largest 37% above the smallest; no pass or fail depends on it.
