@@ -4,7 +4,7 @@
 // 6 fertile farmland, 7 depleted farmland, 8 mud.
 // Lighting in hard bands (restrained cel shading, §18.1).
 shader_type spatial;
-render_mode diffuse_toon, specular_toon;
+render_mode diffuse_toon, specular_disabled;
 
 uniform float pattern_strength = 0.12;
 uniform float grid_strength = 0.0;

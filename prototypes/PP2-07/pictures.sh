@@ -9,12 +9,13 @@ OUT="$ROOT/docs/measurements"
 "$HERE/prepare.sh"
 # name | stop | animation time (s) | movement ("" = each figure's own)
 LIST="lineup|line-up|0.3|
-unit6|six|1.1|
+sizes|sizes|0.3|
+unit6|six|1.6|
 worker|worker|0.62|
 wall|wall|1.1|
 terrain|terrain|0.5|
 closeup|close-up|0.3|
-fight|fight|0.86|fight
+fight|fight|0.4|fight
 movements|movements|0.45|
 mutant|mutant|0.3|"
 want=" $* "

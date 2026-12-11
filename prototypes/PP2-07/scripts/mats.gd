@@ -14,7 +14,7 @@ static func cel(c: Color, outline: bool = true, emission: float = 0.0, rough: fl
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	m.specular_mode = BaseMaterial3D.SPECULAR_TOON
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.roughness = Params.lf("shading", "roughness") if rough < 0.0 else rough
 	if emission > 0.0:
 		m.emission_enabled = true
