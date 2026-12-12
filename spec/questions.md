@@ -1003,7 +1003,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 ### Q-GEN-075: May a route be longer than the shortest route?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-12, task HX-04 (`docs/measurements/hex-vs-square.md`, second measurement)
 - Rules: U-MOVE.016 to U-MOVE.020
 - Parameters: `unit.route.node_max`, new `unit.route.block_size`
@@ -1013,7 +1013,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. The search runs over single cells and always finds the shortest route. Effect: units always take the shortest way; with many commands in one tick, routes arrive several ticks late.
   3. The search runs over blocks as in option 1, and a refinement step then shortens each route. Effect: routes come closer to the shortest route; the cost of the step is not measured, so it is measured before the rule is written, and the speed of §19.4 may not hold.
 - Recommendation: Option 1. Option 2 does not fit the speed of §19.4 when many units receive orders at once, and the cost of option 3 is not known.
-- Decision:
+- Decision: 2026-12-12, `docs/decisions/2026-12-12-hex-switch.md` section 6: the owner rejects routes longer than the fastest route ("unacceptable, make better pathfinding"). Routes are the fastest routes; task `HX-22` measures an exact method.
 
 ### Q-GEN-076: What is the volume of one cell at one level called?
 

@@ -29,7 +29,7 @@ The owner is asked these questions in `spec/questions.md` and the work continues
 | `Q-GEN-072` Breach balance | Wall hit points per level set against the breach table for two brutes |
 | `Q-GEN-073` Meaning of a radius | Distance between cell centres in cell widths; every radius keeps its number |
 | `Q-GEN-074` Sight method | One comparison per cell, with the horizon taken from the predecessor on the line |
-| `Q-GEN-075` Route search | Hierarchical search over blocks of 16 × 16 cells |
+| `Q-GEN-075` Route search | Answered by the owner, section 6 |
 | `Q-GEN-076` Name of the volume of one cell at one level | prism |
 | `Q-GEN-077` Map height that the chosen symmetry does not allow (added by the correction of review `HX-03`) | Match setup offers only the heights that the chosen kind of map and number of players allow |
 
@@ -46,3 +46,9 @@ The review `docs/tasks/HX-03-review.md` (14 differences) found that the measured
 3. With 2,400 units the sight term is 340 of 2,000 observers per tick, not 300; the per-tick total on hexagonal cells is then 2.42 ms (recorded set) or 2.58 ms (review run), and rebuilding route blocks adds at least 0.36 ms more. Square cells measured more in every set (2.56 ms recorded).
 
 The owner's order of section 1 was given before these facts were known. The work continues by that order, because the switch is reversible to the rollback point `3a014ab` and because hexagonal cells measured cheaper than square cells in the per-tick total; the facts are reported to the owner with the result of this work. The speed rules measured by `HX-19` (sight computed again only on change, and the others of section 1, item 4) are the planned answer to item 3.
+
+## 6. Routes are the fastest routes
+
+The owner's words of 2026-12-12, on the effect of option 1 of `Q-GEN-075` (routes up to a third longer than the fastest route): "unacceptable, make better pathfinding".
+
+Decision: a route is a fastest route, as an exact search over single cells finds it. A faster method is allowed only if it returns routes of the same time. Task `HX-22` measures such a method (an overlay of blocks with exact times between all boundary cells, as in customizable route planning for road maps). Task `HX-10` writes `U2-movement.md` for the method that `HX-22` finds; until then `U2` keeps its exact search over single cells.
