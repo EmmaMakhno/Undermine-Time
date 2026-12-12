@@ -1094,7 +1094,19 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Recommendation: Option 1. No row of a map is longer than the width that match setup shows, and the largest map stays at 512 cells along a row.
 - Decision:
 
-### Q-GEN-082: When does a soldier unit choose its target again?
+### Q-GEN-082: Should soil piles be round rather than six-sided?
+
+- Status: open
+- Asked: 2026-12-12, by the session of the hex switch (difference D7 of `docs/tasks/HX-06-review.md`)
+- Rules: none yet
+- Parameters: `soil.pile.slope_max`
+- GDD says: §6.3: soil stands at most 1 level higher than each of its 6 neighbouring cells. A pile therefore falls by 1 level per cell along the 6 directions (31.7°) and has 6 flat faces between them, which rise at about 35.5°. The drawn ground smooths the edges of prisms (§18, `V2-terrain-water-drawing.md`).
+- Options:
+  1. Keep the limit against the 6 neighbours. Effect: a pile is a six-sided pyramid; one check of 6 cells per prism of soil; the drawing rounds its edges.
+  2. Also limit the height against every cell within 3 cell widths by the straight distance (at most 1 level per cell width, rounded down). Effect: the outline has 12 faces and is closer to a circle; slopes between the 6 directions fall to about 28° to 32°; each check reads 36 cells instead of 6, and a pile spreads over about 10 % more ground.
+- Recommendation: Option 1. Levels are whole numbers, so no limit makes a pile round; option 2 costs 6 times the checks for a shape the drawing already softens.
+
+### Q-GEN-083: When does a soldier unit choose its target again?
 
 - Status: open
 - Asked: 2026-12-12, task HX-24 (`docs/measurements/hex-targets.md`)
