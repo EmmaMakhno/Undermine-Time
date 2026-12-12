@@ -787,7 +787,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-06` | Review of `HX-05` (`docs/tasks/HX-06.md`) | done, 9 differences (`docs/tasks/HX-06-review.md`) | this commit | 1 |
 | `HX-07` | Glossary entries for hex cells and "prism"; correction of the differences of `HX-06` in `GDD.md` (`docs/tasks/HX-07.md`) | done (9 differences of `HX-06` disposed; questions `Q-GEN-078` to `Q-GEN-081`; glossary for hexagonal cells and "prism"; check R and T) | this commit | 1 |
 | `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | in work (step b, session HX-08b agent, 2026-12-12T07:11Z) | this commit | 1 |
-| `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | in work (step b, session HX-09b agent, 2026-12-12T07:17Z) | this commit | 1 |
+| `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | step b done (7 differences), waiting for step d | this commit | 1 |
 | `HX-10` | `U2-movement.md` and `U2.py` for hex cells, with hierarchical route search and area numbers: steps a, b, d (`docs/tasks/HX-10.md`) | open | | |
 | `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | in work (step a, session HX-11a agent, 2026-12-12T06:57Z) | | |
 | `HX-12` | `F1-numbers-time-jobs.md` and `F1.py`: regions and reach with 6 neighbours: steps a, b, d (`docs/tasks/HX-12.md`) | in work (step d, session HX-12d agent, 2026-12-12T07:14Z) | this commit | 2 |
