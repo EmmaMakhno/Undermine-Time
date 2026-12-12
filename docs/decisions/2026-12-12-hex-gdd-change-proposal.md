@@ -1,12 +1,12 @@
 # Proposal: GDD wording for hexagonal cells
 
-This file drafts the new wording of every GDD sentence that the switch to hexagonal cells changes (`docs/hex-switch-plan.md`, section 4). It is a proposal: task `HX-05` applies it only after task `HX-04` records the owner's decision and the answers to the questions of the plan. Section numbers stay as they are. Each entry gives the present sentence and the proposed sentence; sentences not listed stay as they are.
+This file drafts the new wording of every GDD sentence that the switch to hexagonal cells changes (`docs/hex-switch-plan.md`, section 4). It is a proposal: task `HX-05` applies it only after task `HX-04` records the owner's decision and the answers to the questions of the plan. Section numbers stay as they are. By the owner's order of 2026-12-12 (`docs/decisions/2026-12-12-hex-switch.md`, section 2) every use of "cube" for the volume of one cell at one level becomes "prism" in every section, including the sentences not listed here; "cube" stays only where it means the third power of a number. Each entry gives the present sentence and the proposed sentence; sentences not listed stay as they are.
 
 ## §3.2 Terrain representation
 
 Present: "The simulation divides the world into cells: square columns of the map, each split into the 15 levels of §3.1."
 
-Proposed: "The simulation divides the world into cells: hexagonal columns of the map, each split into the 15 levels of §3.1. The hexagons stand with a corner up and a corner down, so the cells form straight rows from left to right; every second row is shifted half a cell to the right. Each cell shares a side with 6 neighbouring cells, and all 6 lie at the same distance. A cell's width is the distance between the centres of two neighbouring cells."
+Proposed: "The simulation divides the world into cells: hexagonal columns of the map, each split into the 15 levels of §3.1. The hexagons stand with a corner up and a corner down, so the cells form straight rows from left to right; every second row is shifted half a cell to the right. Each cell shares a side with 6 neighbouring cells, and all 6 lie at the same distance. A cell's width is the distance between the centres of two neighbouring cells. The volume of one cell at one level is a prism: a solid with a hexagonal top, a hexagonal bottom and six rectangular sides. A prism touches 8 others across a face: the prisms of the 6 neighbouring cells at the same level, the prism above it and the prism below it."
 
 Present: "A level is not as tall as a cell is wide: a level's height is 1/φ ≈ 0.618 of a cell's width (provisional) … so a cell is about 2.27 m wide."
 
@@ -72,15 +72,15 @@ Added: "A sight radius is measured between the centres of cells, in cell widths.
 
 ## §12.4 Charge shapes
 
-Present: "a box of whole cubes, a cells wide, b cells deep and c levels high".
+Present: "a box of whole prisms, a cells wide, b cells deep and c levels high".
 
-Proposed: "a box of whole cubes, a cells along a row, b rows deep and c levels high".
+Proposed: "a box of whole prisms, a cells along a row, b rows deep and c levels high".
 
 ## §18.5 and §18.9
 
 §18.5, present: "The cut level is drawn sharp, with the cell grid shown." Proposed: "The cut level is drawn sharp, with the hexagonal cell grid shown in lines thinner than and coloured apart from the unit symbols (§18.2)."
 
-§18.9, present: "the player drags a rectangle on the cut level to set the x and y size". Proposed: "the player drags a rectangle on the cut level; the volume holds every cell whose centre lies in it, x cells along each row and y rows". The label example "8 × 5 × 3 = 120 cubes" stays.
+§18.9, present: "the player drags a rectangle on the cut level to set the x and y size". Proposed: "the player drags a rectangle on the cut level; the volume holds every cell whose centre lies in it, x cells along each row and y rows". The label example becomes "8 × 5 × 3 = 120 prisms".
 
 ## §23 rows
 
@@ -90,4 +90,4 @@ Proposed: "a box of whole cubes, a cells along a row, b rows deep and c levels h
 | Tower footprint | 2 cells on each side | 4 cells in a rhombus |
 | Undermining support zone | the footprint and a ring 1 cell wide | unchanged (14 cells for a tower) |
 | Farm | a square 3 cells on each side, worked by 1 worker | a rhombus of 9 cells, worked by 1 worker |
-| Charge shape | a box of whole cubes, at most 7 cells wide and deep and at most 7 levels high | at most 7 cells along a row, 7 rows deep and 7 levels high |
+| Charge shape | a box of whole prisms, at most 7 cells wide and deep and at most 7 levels high | at most 7 cells along a row, 7 rows deep and 7 levels high |
