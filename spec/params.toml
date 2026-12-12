@@ -2485,9 +2485,45 @@ value = "32"
 unit = "cells"
 status = "provisional"
 gdd = "§3.2"
-origin = "PLAN.md Part 1.3, risk RT-05: the side of the square of cells whose drawn ground Godot builds again as one piece"
+origin = "PLAN.md Part 1.3, risk RT-05: the count of columns and the count of rows of cells whose drawn ground Godot builds as one piece"
 question = "Q-V2-001"
-note = "A change of one prism makes Godot build again at most four chunks (V-TERRAIN.009). The prototype PP2-04 measured chunks of this side: 1.15 chunks and 6.05 ms on one thread per dug prism, the mean of 6 runs. The value is the recommended option of Q-V2-001."
+note = "A chunk is a range of this many columns and a range of this many rows of cells (V-TERRAIN.009). A change of one cell makes Godot build again the chunks of that cell and of its 6 neighbouring cells, at most four chunks. The prototype PP2-04 measured chunks of this side: 1.15 chunks and 6.05 ms on one thread per dug prism, the mean of 6 runs. The value is the recommended option of Q-V2-001."
+
+[terrain.row.spacing_fraction]
+value = "0.866"
+unit = "none"
+status = "decided"
+gdd = "§3.2"
+origin = "PLAN.md Part 5.4: the distance between the centres of two neighbouring rows of cells, in cell widths, with which Godot places the rows of the drawn world"
+formula = 'row spacing = sqrt(3) / 2'
+note = "Rows lie the square root of 3, divided by 2, cell widths apart (§3.2), written with 3 decimal places as the level height. Used only in drawing (V-TERRAIN.001, V-TERRAIN.002); the simulation counts rows."
+
+[terrain.grid.line_width]
+value = "0.03"
+unit = "cells"
+status = "provisional"
+gdd = "§18.5"
+origin = "PLAN.md Part 1.2, gap GP-01: the width of a line of the cell grid of a level view, in cell widths"
+question = "Q-V2-008"
+note = "A point of the cut plane is a point of a grid line if its distance from a side of the hexagon of a cell of the map is at most half this width (V-TERRAIN.029). §18.5 requires the lines to be thinner than the outlines of the unit symbols, whose width V3-units-buildings-look.md states. The value is the recommended option of Q-V2-008."
+
+[terrain.grid.grey_fraction]
+value = "1"
+unit = "none"
+status = "provisional"
+gdd = "§18.5"
+origin = "PLAN.md Part 1.2, gap GP-01: the grey of the lines of the cell grid of a level view, as a ratio of white"
+question = "Q-V2-008"
+note = "Lighter than the lightest ground (V-TERRAIN.011), so a grid line is lighter than the ground behind it and differs from every colour of a unit symbol, each of which has one colour channel at 0 (§18.2). The value is the recommended option of Q-V2-008."
+
+[terrain.grid.opacity_fraction]
+value = "0.5"
+unit = "none"
+status = "provisional"
+gdd = "§18.5"
+origin = "PLAN.md Part 1.2, gap GP-01: the share of the grid grey in the colour of a point of a grid line; the rest is the colour behind it"
+question = "Q-V2-008"
+note = "With 0.5, a grid line shows the ground behind it at half its grey (V-TERRAIN.030). The value is the recommended option of Q-V2-008."
 
 [terrain.grey.lowest_fraction]
 value = "0.15"

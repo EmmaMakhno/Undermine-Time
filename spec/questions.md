@@ -1948,20 +1948,20 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## V2-terrain-water-drawing.md
 
-`Q-V2-001` to `Q-V2-007` were recorded by task `PP4-03a`. The file `V2-terrain-water-drawing.md` is written for the recommended option of each (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
+`Q-V2-001` to `Q-V2-007` were recorded by task `PP4-03a`, and `Q-V2-008` by task `HX-11a`, which rewrote `Q-V2-001` for hexagonal cells and wrote "prism" for "cube" in the others. The file `V2-terrain-water-drawing.md` is written for the recommended option of each (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
 
-### Q-V2-001: How does Godot smooth the ground that it draws from the cubes?
+### Q-V2-001: How does Godot smooth the ground that it draws from the prisms?
 
 - Status: open
-- Asked: 2026-12-11, task PP4-03a
+- Asked: 2026-12-11, task PP4-03a; rewritten for hexagonal cells on 2026-12-12, task HX-11a (`docs/decisions/2026-12-12-hex-switch.md`)
 - Rules: V-TERRAIN.005, V-TERRAIN.006, V-TERRAIN.008, V-TERRAIN.009, V-TERRAIN.026
 - Parameters: `terrain.chunk.side`
-- GDD says: §3.2: "Godot draws the terrain smoothed. The simulation stays discrete and deterministic (§19.4)." The GDD does not say how the smoothing works, how the ground ends at the edge of the map, or how much of the drawn ground is built again when a cube changes. The prototype of task `PP2-04` (`docs/measurements/PP2-04.md`) drew the ground smoothed from the cubes in pieces of 32 by 32 cells and built a piece again in a fraction of a frame.
+- GDD says: §3.2: "Godot draws the terrain smoothed. The simulation stays discrete and deterministic (§19.4)." §3.2 also: the cells are hexagonal columns, "A prism touches 8 others across a face", and "A slope of 1 level per cell, which piles and ramps have (§6.3), therefore rises at \(\arctan(1/\varphi)\approx31.7°\) along a row or a slanted direction". The GDD does not say how the smoothing works, how the ground ends at the edge of the map, or how much of the drawn ground is built again when a prism changes. The prototype of task `PP2-04` (`docs/measurements/PP2-04.md`) drew square cells smoothed in pieces of 32 by 32 cells and built a piece again in a fraction of a frame; no prototype has drawn hexagonal cells.
 - Options:
-  1. One point of the drawn surface for each place where eight cubes meet, at the mean of the midpoints between their solid and their open cubes; four such points form each face between a solid cube and an open cube. Outside the map is open air, so the map ends in a visible cliff down to the level below the lowest level. The ground is built in pieces of 32 by 32 cells, and a change builds again only the pieces at the changed cell. Effect: a slope of 1 level per cell is drawn as a straight slope at 31.7 degrees; a single dug cube is a rounded hole; a tunnel one cube high is a rounded tube; a step of 2 or more levels between two neighbouring cells, such as the edge of a deep pond, is drawn as a steep face with a row of points along it, as in the pictures of `PP2-04` (`docs/measurements/PP2-04-smooth-close.png`); the edge of the map reads as a cliff; a change shows in the next frames without a pause.
-  2. As option 1, with the points placed by the method "marching cubes", which cuts each group of eight cubes by a fixed table of shapes. Effect: steps and slopes look nearly the same as in option 1; corners are sharper, and some single cubes are drawn with narrow gaps or spikes.
-  3. No smoothing: each cube is drawn as a box. Effect: every level is a step of one cube; slopes read as stairs; this contradicts "Godot draws the terrain smoothed" of §3.2.
-- Recommendation: Option 1. It is what the prototype of `PP2-04` drew and measured, it gives every cube one place in the drawn ground, and it gives the slope of 31.7 degrees that §3.2 names.
+  1. One point of the drawn surface for each corner of a hexagon at each level, where six prisms meet (three cells, two levels), at the mean of the midpoints between their solid and their open prisms. Between a solid prism and an open prism of one cell, the face joins the six points of the corners of the cell; between two neighbouring cells, it joins the four points of the two corners that the cells share, at two levels. Outside the map is open air, so the map ends in a visible cliff down to the level below the lowest level. The ground is built in pieces of 32 columns by 32 rows, and a change builds again only the pieces of the changed cell and of its six neighbouring cells. Effect: a slope of 1 level per cell is drawn as a straight slope at 31.7 degrees along a row and along a slanted line alike; a single dug prism is a rounded hexagonal hole; a tunnel one prism high is a rounded tube; a step of 2 or more levels between two neighbouring cells is drawn as a steep face; the edge of the map reads as a cliff; a change shows in the next frames without a pause, and builds again at most four pieces.
+  2. Each cell is drawn as a hexagonal column whose top is tilted toward the tops of its neighbouring cells, as a height field. Effect: open ground looks smoother than in option 1; a tunnel, a chamber and an overhang cannot be drawn in a height field, so underground space needs a second method.
+  3. No smoothing: each prism is drawn as a hexagonal box. Effect: every level is a step of one prism; slopes read as stairs; this contradicts "Godot draws the terrain smoothed" of §3.2.
+- Recommendation: Option 1. It is the method that `PP2-04` measured, carried over to hexagonal prisms; it gives every prism one place in the drawn ground, draws tunnels and the surface with one method, and gives the slope of 31.7 degrees that §3.2 names. The art test of gap `GP-01` measures the time of a build of a piece of hexagonal cells.
 - Decision:
 
 ### Q-V2-002: Which greys does the ground have, and how does light fall on it?
@@ -1983,11 +1983,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-11, task PP4-03a
 - Rules: V-TERRAIN.014, V-TERRAIN.015, V-TERRAIN.016
-- GDD says: §18.4 lists "Excavated ground" as one of ten states shown by surface pattern, beside soil, stone, metal ore and time crystal, rubble, the two farmland states and mud. §3.2 stores no record of which cube was dug: a dug cube is open space (W-TERRAIN.008), and its neighbours are soil, stone, metal ore or time crystal. The GDD does not say which faces show excavated ground, nor which of two states a face shows when both apply, such as a rubble cube under farmland.
+- GDD says: §18.4 lists "Excavated ground" as one of ten states shown by surface pattern, beside soil, stone, metal ore and time crystal, rubble, the two farmland states and mud. §3.2 stores no record of which prism was dug: a dug prism is open space (W-TERRAIN.008), and its neighbours are soil, stone, metal ore or time crystal. The GDD does not say which faces show excavated ground, nor which of two states a face shows when both apply, such as a rubble prism under farmland.
 - Options:
-  1. Every face of the ground that borders an underground open cube (a tunnel, a chamber, a shaft under the surface) carries a hatch of excavated ground over the pattern of its material, so a tunnel wall of stone shows stone and the hatch. On the surface, farmland and mud show their own pattern; else a rubble cube shows rubble; else a face shows its material. Effect: a player tells dug spaces from the surface at a glance and still reads the material of every tunnel wall; a pit open to the sky shows its material without the hatch.
-  2. As option 1, and the simulation stores for each cube whether a worker dug it, so that only faces of dug cubes show the hatch. Effect: the same look in nearly every case; `W1-terrain.md` and the state registry hold one more value for each cube, and the state grows by one bit for each cube of the map.
-  3. Faces that border an underground open cube show excavated ground in place of their material. Effect: dug spaces read at once; a player cannot tell a tunnel in stone from one in soil until a level view (§18.5) shows the material.
+  1. Every face of the ground that borders an underground open prism (a tunnel, a chamber, a shaft under the surface) carries a hatch of excavated ground over the pattern of its material, so a tunnel wall of stone shows stone and the hatch. On the surface, farmland and mud show their own pattern; else a rubble prism shows rubble; else a face shows its material. Effect: a player tells dug spaces from the surface at a glance and still reads the material of every tunnel wall; a pit open to the sky shows its material without the hatch.
+  2. As option 1, and the simulation stores for each prism whether a worker dug it, so that only faces of dug prisms show the hatch. Effect: the same look in nearly every case; `W1-terrain.md` and the state registry hold one more value for each prism, and the state grows by one bit for each prism of the map.
+  3. Faces that border an underground open prism show excavated ground in place of their material. Effect: dug spaces read at once; a player cannot tell a tunnel in stone from one in soil until a level view (§18.5) shows the material.
 - Recommendation: Option 1. It needs no new state value, and it keeps the material of tunnel walls readable, which a player needs to plan digging (§18.5, "Geology is discovered by digging").
 - Decision:
 
@@ -2011,9 +2011,9 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Parameters: `terrain.water.opacity_fraction`, `terrain.water.overlay_fraction`, `terrain.water.flow_speed`
 - GDD says: §18.4: "Water is crystal clear, like spring water over limestone or sea over a white sand beach: the grey ground beneath shows through, and the water itself shows by surface shine, ripples, and flow (§18.6)." §18.6: "Water flow direction is visible." "Flooding is clearly visible, in tunnels and underground buildings as well as on the surface." The GDD gives no strength of the water look and no speed of the visible flow.
 - Options:
-  1. The surface of water is drawn as flat squares on the sides of each full cube that face an open dry cube; each square adds a grey water pattern at 0.25 strength, through which the ground shows at 0.75. The light streaks of the water pattern are the shine and the ripples of §18.4. Every face of the ground under or beside water shows the water pattern at 0.3 strength over its own grey, also in a flooded tunnel, where the water fills the whole tube. The water pattern moves at 0.5 cells per second in the flow direction of its cube. Effect: a pond shows its floor and its level; a flooded tunnel reads by the water pattern on its walls, even in the surface view through see-through ground; the direction of every stream and of every flood front is visible.
+  1. The surface of water is drawn as flat faces on the sides of each full prism that face an open dry prism; each face adds a grey water pattern at 0.25 strength, through which the ground shows at 0.75. The light streaks of the water pattern are the shine and the ripples of §18.4. Every face of the ground under or beside water shows the water pattern at 0.3 strength over its own grey, also in a flooded tunnel, where the water fills the whole tube. The water pattern moves at 0.5 cells per second in the flow direction of its prism. Effect: a pond shows its floor and its level; a flooded tunnel reads by the water pattern on its walls, even in the surface view through see-through ground; the direction of every stream and of every flood front is visible.
   2. As option 1, with the water surface smoothed like the ground. Effect: shores look rounder; the level of the water between two cells is drawn at a slant that the simulation does not have.
-  3. As option 1, with no water pattern on the ground under water. Effect: a flooded tunnel without a water surface (every cube of it full) shows nothing of its water; flooding underground is not visible, which contradicts §18.6.
+  3. As option 1, with no water pattern on the ground under water. Effect: a flooded tunnel without a water surface (every prism of it full) shows nothing of its water; flooding underground is not visible, which contradicts §18.6.
 - Recommendation: Option 1. It shows the ground through the water as §18.4 asks, it makes flooding visible in tunnels as §18.6 asks, and the water surface stands at the level where the simulation holds it.
 - Decision:
 
@@ -2023,24 +2023,38 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Asked: 2026-12-11, task PP4-03a
 - Rules: V-TERRAIN.005, V-TERRAIN.011, V-TERRAIN.018
 - Parameters: `terrain.black.grey_fraction`
-- GDD says: §10.6: a black cell shows "Nothing, not even terrain". §18.5, for the cut level: "Black: a plain dark fill, the same for every material." §18.4: the darkest ground is not "pure black". The GDD does not say at which height the surface view draws a black surface cell, nor how cubes that the player has never seen are drawn under a surface that the player has seen.
+- GDD says: §10.6: a black cell shows "Nothing, not even terrain". §18.5, for the cut level: "Black: a plain dark fill, the same for every material." §18.4: the darkest ground is not "pure black". The GDD does not say at which height the surface view draws a black surface cell, nor how prisms that the player has never seen are drawn under a surface that the player has seen.
 - Options:
-  1. A black surface cell is drawn as flat ground at the level 0 with the plain dark fill, the grey 0.04, darker than the darkest ground (0.072: the lowest level with its darkest pattern, on a face in shade). A black cube under a surface that the player has seen counts as solid ground, so an unknown tunnel leaves no hole; where a known open cube borders a black cube, the face between them has the dark fill. Effect: unexplored land reads as one dark plain that tells nothing of its shape; the shape of the known ground is not broken by the unknown below it; the edge of what the player knows is a dark face.
+  1. A black surface cell is drawn as flat ground at the level 0 with the plain dark fill, the grey 0.04, darker than the darkest ground (0.072: the lowest level with its darkest pattern, on a face in shade). A black prism under a surface that the player has seen counts as solid ground, so an unknown tunnel leaves no hole; where a known open prism borders a black prism, the face between them has the dark fill. Effect: unexplored land reads as one dark plain that tells nothing of its shape; the shape of the known ground is not broken by the unknown below it; the edge of what the player knows is a dark face.
   2. A black surface cell is not drawn at all. Effect: the unexplored map is a hole through which the background shows; the player sees the outline of the explored area sharply, and no ground is drawn where units could later appear.
   3. A black surface cell is drawn at the height of the nearest cell that the player has seen. Effect: the map looks continuous; the drawn height suggests a shape of land that the player does not know, and two players see different shapes at the same place.
 - Recommendation: Option 1. It follows "a plain dark fill, the same for every material" of §18.5 and "Nothing, not even terrain" of §10.6, and it keeps the fill apart from every grey of the ground.
 - Decision:
 
-### Q-V2-007: How are tunnels drawn taller than their cubes?
+### Q-V2-007: How are tunnels drawn taller than their prisms?
 
 - Status: open
 - Asked: 2026-12-11, task PP4-03a
 - Rules: V-TERRAIN.007
 - GDD says: §18.2: an opening of rated height \(G\) is drawn \(D(G)=0.6+0.8\,G\) levels tall, and "The rule applies to tunnels too, with tunnel height in place of \(G\)." §3.2: "Godot draws the terrain smoothed." The question `PP2-04-Q1` of task `PP2-04` (`docs/tasks/PP2-04.md`) asked the same point and recommended raising the ceiling.
 - Options:
-  1. A vertical run of open underground cubes in one cell with ground below and above it is a tunnel of the height G, its count of cubes. Where the drawn height D(G) is above G, the points of the drawn ceiling above the run move up by D(G) minus G levels. Effect: a tunnel of height 1 is drawn 1.4 levels tall and one of height 2 is drawn 2.2 levels tall, so every unit that passes at normal speed fits under the ceiling, as §18.2 requires; a tunnel of height 3 or more is drawn at its cube height, since D(G) is not above G; the ground above a low tunnel is drawn thinner than it is.
-  2. Tunnels are drawn at their cube height. Effect: a 1-soldier figure (1.28 levels) reaches through the ceiling of a tunnel of height 1, which §18.2 names as a failure.
-- Recommendation: Option 1. It applies §18.2 to tunnels as the GDD states, and it changes only the drawn ceiling, not the cubes of the simulation.
+  1. A vertical run of open underground prisms in one cell with ground below and above it is a tunnel of the height G, its count of prisms. Where the drawn height D(G) is above G, the points of the drawn ceiling above the run move up by D(G) minus G levels. Effect: a tunnel of height 1 is drawn 1.4 levels tall and one of height 2 is drawn 2.2 levels tall, so every unit that passes at normal speed fits under the ceiling, as §18.2 requires; a tunnel of height 3 or more is drawn at its prism height, since D(G) is not above G; the ground above a low tunnel is drawn thinner than it is.
+  2. Tunnels are drawn at their prism height. Effect: a 1-soldier figure (1.28 levels) reaches through the ceiling of a tunnel of height 1, which §18.2 names as a failure.
+- Recommendation: Option 1. It applies §18.2 to tunnels as the GDD states, and it changes only the drawn ceiling, not the prisms of the simulation.
+- Decision:
+
+### Q-V2-008: How are the grid lines of a level view drawn?
+
+- Status: open
+- Asked: 2026-12-12, task HX-11a
+- Rules: V-TERRAIN.011, V-TERRAIN.029, V-TERRAIN.030
+- Parameters: `terrain.grid.line_width`, `terrain.grid.grey_fraction`, `terrain.grid.opacity_fraction`
+- GDD says: §18.5: "The cut level is drawn sharp, with the grid of hexagonal cells shown in lines thinner than the outlines of the unit symbols (§18.2) and in a colour that differs from theirs." §18.4: the ground is greyscale by elevation, from a dark grey at the lowest level to a light grey at the highest, and "Hue is left to the unit symbols". The GDD gives no width, no grey and no strength of the grid lines; the width of the outlines of the unit symbols is set by `V3-units-buildings-look.md`, which is not written yet.
+- Options:
+  1. Thin light lines along the sides of the hexagons, 0.03 cell widths wide, drawn white at half strength over the ground: a line over the ground of the level 0 (grey 0.5) shows the grey 0.75, and over the dark fill (grey 0.04) the grey 0.52. The lines are lighter than any ground (at most 0.91) and carry no hue. Effect: every hexagon of the cut level reads at once on every level and on unknown ground; the grey of a level still reads between the lines, which cover about 6 of each 100 parts of a hexagon; the lines carry no hue, so their colour differs from every player colour of the unit symbols, and their width stays below that of the symbol outlines if `V3-units-buildings-look.md` makes those wider than 0.03 cell widths.
+  2. Thin dark lines, the grey 0 at half strength. Effect: the lines read well on high, light levels and poorly on low, dark levels and on the dark fill, where the cells of unknown ground cannot be told apart.
+  3. Lines in one hue, for example a pale blue. Effect: the lines read on every level; a hue on the ground contradicts "Hue is left to the unit symbols" of §18.4, and a player can confuse the lines with a player colour.
+- Recommendation: Option 1. It shows the grid on every level and on unknown ground, keeps the ground free of hue as §18.4 requires, and leaves the grey of each level readable. The values are provisional; the owner judges the look in the art test of gap `GP-01`.
 - Decision:
 
 ## E1-resources.md

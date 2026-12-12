@@ -3,46 +3,62 @@
 ## 1. Header
 
 - Systems: `V-TERRAIN`
-- GDD sections: §3.2, §18.4, §18.6
+- GDD sections: §3.2, §18.4, §18.5, §18.6, §18.9
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, N1-protocol-server-bridge.md, W1-terrain.md
 - Status: draft
-- Version: 1
+- Version: 2
 
 ## 2. Function
 
-Godot draws the ground of the map as a smoothed surface built from the cubes that the player knows, so that slopes, pits, piles and tunnels read as shapes and not as blocks. The grey of the ground tells its level, dark at the lowest level and light at the highest, and a pattern on it tells its material and its state: soil, stone, metal ore, time crystal, rubble, farmland, depleted farmland, mud, and ground dug out under the surface. Water is drawn clear, so that the ground shows through it; its shine and a pattern that moves in the direction of its flow show where water stands and where it runs, and ground under water shows the water pattern, so that a flooded tunnel is plain to see. Ground that the player has never seen is a plain dark fill that shows no shape. Tunnels are drawn taller than their cubes, so that the figures that pass through them fit.
+Godot draws the ground of the map as a smoothed surface built from the hexagonal prisms that the player knows, so that slopes, pits, piles and tunnels read as shapes and not as blocks. The grey of the ground tells its level, dark at the lowest level and light at the highest, and a pattern on it tells its material and its state: soil, stone, metal ore, time crystal, rubble, farmland, depleted farmland, mud, and ground dug out under the surface. Water is drawn clear, so that the ground shows through it; its shine and a pattern that moves in the direction of its flow show where water stands and where it runs, and ground under water shows the water pattern, so that a flooded tunnel is plain to see. Ground that the player has never seen is a plain dark fill that shows no shape. Tunnels are drawn taller than their prisms, so that the figures that pass through them fit. In a level view the hexagons of the cut level carry thin light lines, and the game finds the cell under any point of the drawn world.
 
 ## 3. Coverage of the GDD
 
 | GDD section | Sentence | Stated by |
 |---|---|---|
-| §3.2 | The simulation divides the world into cells: square columns of | Other file: `W1-terrain.md` states the cells and their levels, W-TERRAIN.005 and W-TERRAIN.007; V-TERRAIN.001 draws each cell as a square one cell width wide |
-| §3.2 | A cube is the volume of one cell at one | Other file: `W1-terrain.md` states the cube, W-TERRAIN.007 |
+| §3.2 | The simulation divides the world into cells: hexagonal columns | Other file: `W1-terrain.md` states the cells and their levels, W-TERRAIN.005 and W-TERRAIN.007; V-TERRAIN.001 draws each cell as a hexagon one cell width wide |
+| §3.2 | The hexagons stand with a corner up and a corner down | V-TERRAIN.001 |
+| §3.2 | The rows are numbered from 0, and every odd row is shifted | V-TERRAIN.001, V-TERRAIN.027 |
+| §3.2 | Each cell shares a side with 6 neighbouring cells, and all 6 | V-TERRAIN.001, V-TERRAIN.027 |
+| §3.2 | In this document a cell next to another cell, or touching it | Explanation: says how the GDD uses two words; V-TERRAIN.027 names the neighbouring cells |
+| §3.2 | The cells form straight lines in 3 directions: along the rows | V-TERRAIN.008, V-TERRAIN.027 |
+| §3.2 | A cell's width is the distance between the centres of two | V-TERRAIN.001, V-TERRAIN.002 |
+| §3.2 | A radius or a range in cells is the straight distance | Other file: `U5-sight-fog.md` states the sight radius; no rule of this file measures a radius |
+| §3.2 | The volume of one cell at one level is a prism | Other file: `W1-terrain.md` states the prism, W-TERRAIN.007; V-TERRAIN.001 states its drawn shape |
+| §3.2 | A prism touches 8 others across a face: the prisms | V-TERRAIN.008, V-TERRAIN.019 |
 | §3.2 | A level is not as tall as a cell is | V-TERRAIN.001, V-TERRAIN.002 |
 | §3.2 | A level is about 1.4 m tall, the height of | Explanation: gives sizes in metres as an example; no rule reads a metre |
-| §3.2 | A slope of 1 level per cell, which piles and | Explanation: a consequence of V-TERRAIN.002, V-TERRAIN.006 and V-TERRAIN.008 for the angle of a drawn slope; case 6 checks the angle |
+| §3.2 | A slope of 1 level per cell, which piles and | Explanation: a consequence of V-TERRAIN.002, V-TERRAIN.006 and V-TERRAIN.008 for the angle of a drawn slope; case 6 checks the angle along a row and along a slanted line |
 | §3.2 | The simulation counts whole cells and whole levels; the ratio | V-TERRAIN.002, V-TERRAIN.003 |
-| §3.2 | The map's width and height in cells are set independently, | Other file: `W1-terrain.md` states the width and the height of the map, W-TERRAIN.004 |
+| §3.2 | The map's width in cells along a row and its height | Other file: `W1-terrain.md` states the width and the height of the map, W-TERRAIN.004 |
 | §3.2 | A unit crosses a map at 2 cells/s (§10.5), so | Other file: `U2-movement.md` states the time that a unit needs to cross a map |
-| §3.2 | The smallest map is 128 cells on each side (provisional). | Other file: `F3-parameters-match-setup.md` states the smallest side of a map, F-SETUP.005 |
-| §3.2 | The largest map is 512 cells on each side | Other file: `F3-parameters-match-setup.md` states the largest side of a map, F-SETUP.005 |
+| §3.2 | A map of 200 rows also takes 100 s to cross | Other file: `U2-movement.md` states the steps of a unit across rows |
+| §3.2 | The smallest map is 128 cells along a row and as many rows | Other file: `F3-parameters-match-setup.md` states the smallest side of a map, F-SETUP.005 |
+| §3.2 | The largest map is 512 cells along a row and as many rows | Other file: `F3-parameters-match-setup.md` states the largest side of a map, F-SETUP.005 |
 | §3.2 | The map generator offers two kinds of map. | Other file: `F3-parameters-match-setup.md` states the kind of map as a setup value, F-SETUP.001 |
 | §3.2 | On a symmetric map, every player's share of the map | Other file: `W7-map-generation.md` states the symmetric map |
+| §3.2 | The shares are made equal by a half turn | Other file: `W7-map-generation.md` states the half turn and the mirrors |
+| §3.2 | For the mirror across the middle column, every odd row | Other file: `W1-terrain.md` states the cells of the map, W-TERRAIN.005; V-TERRAIN.005 draws a missing cell of a short row as a cell outside the map |
+| §3.2 | The mirror across the middle column allows every height. | Other file: `W7-map-generation.md` states the heights of a symmetric map |
+| §3.2 | The half turn and the mirror across the middle row allow | Other file: `F3-parameters-match-setup.md` states the heights that match setup offers |
+| §3.2 | With full rows, a half turn needs an even number | Other file: `W7-map-generation.md` states the heights of a symmetric map |
+| §3.2 | With the shorter odd rows, a half turn and a mirror | Other file: `W7-map-generation.md` states the heights of a symmetric map |
+| §3.2 | A map for 4 players needs both mirrors and therefore | Other file: `W7-map-generation.md` states the map for 4 players |
 | §3.2 | On a balanced map, the shares differ in shape, but | Other file: `W7-map-generation.md` states the balanced map |
-| §3.2 | A player's share is the cells closer to its entry | Other file: `W7-map-generation.md` states the share of a player |
+| §3.2 | A player's share is the cells whose centres lie closer | Other file: `W7-map-generation.md` states the share of a player |
 | §3.2 | The generator places the stone that sets the population target | Other file: `W7-map-generation.md` states where the generator places stone |
 | §3.2 | Every generated map has a number. | Other file: `F3-parameters-match-setup.md` states the map number, F-SETUP.001 |
 | §3.2 | The players see it and can enter it at | Other file: `F3-parameters-match-setup.md` states the map number as a setup value, F-SETUP.001 |
 | §3.2 | The generator makes the same map again from that | Other file: `F3-parameters-match-setup.md` states the setup values from which the map is made, F-SETUP.010 |
-| §3.2 | Each cell holds, for each level: | Other file: `W1-terrain.md` states the cubes of a cell, W-TERRAIN.007 |
+| §3.2 | Each cell holds, for each level: | Other file: `W1-terrain.md` states the prisms of a cell, W-TERRAIN.007 |
 | §3.2 | Material: soil, stone, metal ore, time crystal, or open space | Other file: `W1-terrain.md` states the five materials, W-TERRAIN.008 |
-| §3.2 | For a cube that is rubble: the stone and | Other file: `W1-terrain.md` states the record of a rubble cube, W-TERRAIN.010 |
-| §3.2 | Water: full or dry (§7.1). | Other file: `W2-water.md` states the water of a cube |
-| §3.2 | Occupancy by a building, wall, or tunnel. | Other file: `S1-buildings.md` states the occupancy of a cube |
+| §3.2 | For a prism that is rubble: the stone and | Other file: `W1-terrain.md` states the record of a rubble prism, W-TERRAIN.010 |
+| §3.2 | Water: full or dry (§7.1). | Other file: `W2-water.md` states the water of a prism |
+| §3.2 | Occupancy by a building, wall, or tunnel. | Other file: `S1-buildings.md` states the occupancy of a prism |
 | §3.2 | Each player's map state: black, fog, or visible (§10.6). | Other file: `U5-sight-fog.md` states the map state of each player |
 | §3.2 | Each surface cell also holds its fertility (§8.2), timber stock | Other file: `W1-terrain.md` states the fertility, the timber stock and the surface condition of a cell, W-TERRAIN.006 and W-TERRAIN.016 |
 | §3.2 | A surface cell full of water is a channel cell | Other file: `W3-channels.md` states the channel cell |
-| §3.2 | Structural support is not stored either: it follows from the | Other file: `W6-structural-support.md` states that support is computed from the cubes of each column |
+| §3.2 | Structural support is not stored either: it follows from the | Other file: `W6-structural-support.md` states that support is computed from the prisms of each column |
 | §3.2 | Movement speed follows from slope (§10.5), mud, and water (§7.3), | Other file: `U2-movement.md` states the movement speed on a cell |
 | §3.2 | Godot draws the terrain smoothed. | V-TERRAIN.004, V-TERRAIN.005, V-TERRAIN.006, V-TERRAIN.007, V-TERRAIN.008, V-TERRAIN.009, V-TERRAIN.018, V-TERRAIN.025, V-TERRAIN.026 |
 | §3.2 | The simulation stays discrete and deterministic (§19.4). | Other file: `F1-numbers-time-jobs.md` states that the simulation holds whole numbers and fixed-point numbers only, F-FIX.001, and that two runs agree in every bit, F-TICK.031 |
@@ -57,12 +73,64 @@ Godot draws the ground of the map as a smoothed surface built from the cubes tha
 | §18.4 | Metal ore. | V-TERRAIN.014 |
 | §18.4 | Time crystal. | V-TERRAIN.014 |
 | §18.4 | Excavated ground. | V-TERRAIN.015, V-TERRAIN.016 |
-| §18.4 | Rubble: a surface cube of any material that records | V-TERRAIN.014 |
+| §18.4 | Rubble: a surface prism of any material that records | V-TERRAIN.014 |
 | §18.4 | Fertile farmland. | V-TERRAIN.014 |
 | §18.4 | Depleted farmland. | V-TERRAIN.014 |
 | §18.4 | Water. | V-TERRAIN.019, V-TERRAIN.020, V-TERRAIN.022 |
 | §18.4 | Mud. | V-TERRAIN.014 |
 | §18.4 | A player recognizes terrain changes without interface labels. | V-TERRAIN.009, V-TERRAIN.024 |
+| §18.5 | The views let a player watch and command the underground | Other file: `V1-camera-views.md` states the views |
+| §18.5 | Every view obeys sight (§10.6): it never shows a cell | Other file: `V1-camera-views.md` states the views; the drawn ground shows nothing that the map state hides by V-TERRAIN.005 and V-TERRAIN.018 |
+| §18.5 | The default view shows the world from above, with ground | Other file: `V1-camera-views.md` states the surface view |
+| §18.5 | Ground above underground cells that the player has seen is | Other file: `V1-camera-views.md` states the see-through ground |
+| §18.5 | The player switches between three settings: | Other file: `V1-camera-views.md` states the settings of the see-through ground |
+| §18.5 | Graded (default) \| Above every underground cell the player has seen | Other file: `V1-camera-views.md` states the setting "Graded" |
+| §18.5 | In sight only \| Only above underground cells that are visible now. | Other file: `V1-camera-views.md` states the setting "In sight only" |
+| §18.5 | Off \| Nowhere. | Other file: `V1-camera-views.md` states the setting "Off" |
+| §18.5 | Black cells never show through in any setting. | Other file: `V1-camera-views.md` states the see-through ground |
+| §18.5 | Consequence: a player can follow a tunnel raid and | Explanation: a consequence of the see-through ground |
+| §18.5 | An enemy tunnel shows through only once the player has | Explanation: a consequence of the see-through ground and of the map state |
+| §18.5 | A level view cuts the world horizontally at one elevation | Other file: `V1-camera-views.md` states the level views |
+| §18.5 | The cut level is drawn sharp, with the grid of hexagonal | V-TERRAIN.029, V-TERRAIN.030 |
+| §18.5 | The player picks the cut with the number keys: | Other file: `V1-camera-views.md` states the keys of the level views |
+| §18.5 | 1 to 7 cut at level −1 to −7. | Other file: `V1-camera-views.md` states the keys of the level views |
+| §18.5 | Holding U with 1 to 7 cuts at level +1 to +7. | Other file: `V1-camera-views.md` states the keys of the level views |
+| §18.5 | 0 returns to the surface view. | Other file: `V1-camera-views.md` states the keys of the level views |
+| §18.5 | Holding two or more number keys together for 1 s | Other file: `V1-camera-views.md` states several levels at once |
+| §18.5 | Every other level is hidden entirely; the levels shown keep | Other file: `V1-camera-views.md` states several levels at once; their greys are those of V-TERRAIN.010 |
+| §18.5 | With U held, the same works for levels above ground. | Other file: `V1-camera-views.md` states several levels at once |
+| §18.5 | A single key pressed alone acts at once, as above. | Other file: `V1-camera-views.md` states several levels at once |
+| §18.5 | The player switches between three styles of level view: | Other file: `V1-camera-views.md` states the styles of level view |
+| §18.5 | Cut with faded depth (default) \| The cut level sharp | Other file: `V1-camera-views.md` states the style "Cut with faded depth" |
+| §18.5 | Cut level only \| The cut level and nothing else. | Other file: `V1-camera-views.md` states the style "Cut level only" |
+| §18.5 | All levels \| Every open underground cell at once, with no cut. | Other file: `V1-camera-views.md` states the style "All levels" |
+| §18.5 | A level view above ground cuts through towers and other | Other file: `V1-camera-views.md` states the level views above ground |
+| §18.5 | Inside its own structures the player sees the units on | Other file: `V1-camera-views.md` states what a level view shows inside structures |
+| §18.5 | An enemy structure shows only its outside, because units inside | Other file: `V1-camera-views.md` states what a level view shows inside structures |
+| §18.5 | Selection and orders work in every view. | Other file: `V5-orders-drawing-tools.md` states the orders in every view |
+| §18.5 | Digging orders and underground wall placement apply to cells of | V-TERRAIN.028 |
+| §18.5 | A unit ordered to a cell on another level finds | Other file: `U2-movement.md` states the route of a unit |
+| §18.5 | The view never changes by itself when the player selects | Other file: `V1-camera-views.md` states the view of a selected unit |
+| §18.5 | One key switches to a level view cut at the | Other file: `V1-camera-views.md` states the view of a selected unit |
+| §18.5 | Each underground cell is drawn by its map state: | Other file: `V1-camera-views.md` states the cut level; the drawn ground follows the map state by V-TERRAIN.004 and V-TERRAIN.005 |
+| §18.5 | Visible: its material, any deposit, open space, water, walls | Other file: `V3-units-buildings-look.md` states how walls, foundations and units are drawn; the material, the open space and the water of a seen prism are drawn by V-TERRAIN.005, V-TERRAIN.014 and V-TERRAIN.019 |
+| §18.5 | Fog: its material, deposit, open space and structures as | Other file: `V3-units-buildings-look.md` states how structures are drawn; the drawn terrain keeps what the player saw last by V-TERRAIN.004 |
+| §18.5 | Black: a plain dark fill, the same for every material. | V-TERRAIN.018 |
+| §18.5 | An underground cell's material and any deposit in it become | Other file: `U5-sight-fog.md` states when a prism becomes known |
+| §18.5 | With prospecting (§8.6), cells up to 2 cells from | Other file: `U5-sight-fog.md` states what prospecting makes known |
+| §18.5 | Before that, the cell is black, even directly under | Other file: `U5-sight-fog.md` states the black map state |
+| §18.5 | Consequence: where to dig is a guess until scouting tunnels | Explanation: a consequence of the discovery of geology |
+| §18.5 | A player cannot see in advance whether stone or ore | Explanation: a consequence of the discovery of geology |
+| §18.5 | All views share one camera position and one cell grid | Other file: `V1-camera-views.md` states the camera of the views; every view draws a cell at the place of V-TERRAIN.001 |
+| §18.5 | The level view shows: | Other file: `V1-camera-views.md` states what a level view shows |
+| §18.5 | Tunnel connections. | Other file: `V1-camera-views.md` states what a level view shows; the drawn ground shows open prisms by V-TERRAIN.008 |
+| §18.5 | Underground walls. | Other file: `V3-units-buildings-look.md` states how walls are drawn |
+| §18.5 | Water levels. | V-TERRAIN.019 |
+| §18.5 | Flooded passages. | V-TERRAIN.022 |
+| §18.5 | Foundations. | Other file: `V3-units-buildings-look.md` states how foundations are drawn |
+| §18.5 | Excavated support areas. | V-TERRAIN.015 |
+| §18.5 | Every key is rebindable. | Other file: `V7-menus-setup-screen.md` states the rebinding of keys |
+| §18.5 | The number keys are taken by level views, so F1 | Other file: `V5-orders-drawing-tools.md` states the control groups |
 | §18.6 | Water flow direction is visible. | V-TERRAIN.021 |
 | §18.6 | Each channel state has its own look: | V-TERRAIN.014, V-TERRAIN.019 |
 | §18.6 | Filled with water. | V-TERRAIN.019, V-TERRAIN.020, V-TERRAIN.022 |
@@ -70,6 +138,32 @@ Godot draws the ground of the map as a smoothed surface built from the cubes tha
 | §18.6 | Muddy. | V-TERRAIN.014 |
 | §18.6 | Recovered. | V-TERRAIN.014 |
 | §18.6 | Flooding is clearly visible, in tunnels and underground buildings | V-TERRAIN.019, V-TERRAIN.022 |
+| §18.9 | Long walls, tunnels, and dug volumes are drawn as | Other file: `V5-orders-drawing-tools.md` states the drawing tools |
+| §18.9 | Every drawing tool shows a ghost of the result before | Other file: `V5-orders-drawing-tools.md` states the ghost of a drawing tool |
+| §18.9 | Cells the order cannot use show red. | Other file: `V5-orders-drawing-tools.md` states the ghost of a drawing tool |
+| §18.9 | Cells whose geology is still unknown (§18.5) show as unknown | Other file: `V5-orders-drawing-tools.md` states the ghost of a drawing tool |
+| §18.9 | Holding Shift adds the shape to the end of | Other file: `V5-orders-drawing-tools.md` states the worker queue of a shape |
+| §18.9 | Escape cancels; Backspace removes the last point placed. | Other file: `V5-orders-drawing-tools.md` states the keys of a drawing tool |
+| §18.9 | The player clicks points along the line the wall | Other file: `V5-orders-drawing-tools.md` states the wall tool |
+| §18.9 | Each click places a node (§5.1): a tower, or | Other file: `V5-orders-drawing-tools.md` states the wall tool |
+| §18.9 | Clicking an existing node connects to it instead of placing | Other file: `V5-orders-drawing-tools.md` states the wall tool |
+| §18.9 | Walls join the nodes in order. | Other file: `V5-orders-drawing-tools.md` states the wall tool |
+| §18.9 | Clicking the first node closes the loop; Enter or a | Other file: `V5-orders-drawing-tools.md` states the wall tool |
+| §18.9 | While drawing, the mouse wheel sets the height of the | Other file: `V5-orders-drawing-tools.md` states the wall tool |
+| §18.9 | Each segment keeps its own height (§5.2), which the player | Other file: `V5-orders-drawing-tools.md` states the wall tool |
+| §18.9 | The player first sets the tunnel's width and height with | Other file: `V5-orders-drawing-tools.md` states the tunnel tool |
+| §18.9 | The player then clicks the start, on the surface for | Other file: `V5-orders-drawing-tools.md` states the tunnel tool |
+| §18.9 | The number keys (§18.5) set the level of the next | Other file: `V5-orders-drawing-tools.md` states the tunnel tool |
+| §18.9 | Enter ends the tunnel. | Other file: `V5-orders-drawing-tools.md` states the tunnel tool |
+| §18.9 | In a level view, the player drags a rectangle on | Other file: `V5-orders-drawing-tools.md` states the excavation tool |
+| §18.9 | The rectangle snaps as the player drags it: its top | Other file: `V5-orders-drawing-tools.md` states the excavation tool |
+| §18.9 | The volume holds every cell whose centre lies inside the | Other file: `V5-orders-drawing-tools.md` states the excavation volume; the centre of a cell is that of V-TERRAIN.001 |
+| §18.9 | The ghost is labelled with its size and volume, for | Other file: `V5-orders-drawing-tools.md` states the label of the ghost |
+| §18.9 | Workers dig every soil cell in the volume. | Other file: `X1-digging-tunnels.md` states the digging of a volume |
+| §18.9 | Stone, ore, and crystal cells are left in place unless | Other file: `X1-digging-tunnels.md` states the mining of a volume |
+| §18.9 | The same tool, with F held, fills a volume with | Other file: `V5-orders-drawing-tools.md` states the fill tool |
+| §18.9 | A trench dug to water fills and becomes a channel | Other file: `W3-channels.md` states the channel |
+| §18.9 | Consequence: a player can lay out a ring of walls | Explanation: a consequence of the drawing tools |
 
 ## 4. State
 
@@ -79,13 +173,13 @@ This file stores no value.
 
 ### V-TERRAIN.001
 
-Drawing coordinates are the coordinates of the three-dimensional scene in which Godot draws a match: the Godot axis Y points up, and one unit of length of Godot is one cell width. The cube of the cell with the column number c and the row number r (W-TERRAIN.005) at the level z occupies the box whose coordinate X runs from c to c plus 1, whose coordinate Z runs from r to r plus 1, and whose coordinate Y runs from the product of z minus 1 and the drawn level height (V-TERRAIN.002) to the product of z and the drawn level height. The same holds for the cubes of the shape grid that are no cubes of the map (V-TERRAIN.005). The centre of a cube is the centre of its box. The top of a ground cube at the level 0, the nominal ground surface, thus lies at the coordinate Y equal to 0.
+Drawing coordinates are the coordinates of the three-dimensional scene in which Godot draws a match: the Godot axis Y points up, and one unit of length of Godot is one cell width. The centre of the cell with the column number c and the row number r (W-TERRAIN.005) is the point of the plane of the axes X and Z whose coordinate X is c, plus one half if r is odd, and whose coordinate Z is r multiplied by the row spacing (V-TERRAIN.002); this holds for every pair of a column number and a row number, a cell outside the map (W-TERRAIN.019) included. A corner of a cell is the mean of the centres of the cell and of two of its side cells (V-TERRAIN.027) that are side cells of each other, so a cell has six corners; the hexagon of the cell is the figure in the plane of the axes X and Z that joins its six corners in the order in which they follow each other around its centre. The prism of the cell at the level z occupies the solid whose section at each coordinate Y from the product of z minus 1 and the drawn level height (V-TERRAIN.002) to the product of z and the drawn level height is the hexagon of the cell; the centre of the prism is the point above the centre of the cell at the coordinate Y equal to the product of z minus one half and the drawn level height. The same holds for the prisms of the shape grid that are no prisms of the map (V-TERRAIN.005). The top of a ground prism at the level 0, the nominal ground surface, thus lies at the coordinate Y equal to 0.
 
 Origin: GDD §3.2
 
 ### V-TERRAIN.002
 
-The drawn level height is the Godot floating-point number with the smallest distance from the base value of param:terrain.level.height_fraction (F-PARAM.001), in cell widths. The scripts of the Godot project convert the column number, the row number and the level of a cube to Godot floating-point numbers only to form drawing coordinates (V-TERRAIN.001), and they apply the drawn level height only there. No rule of the simulation reads the drawn level height or a drawing coordinate.
+The drawn level height is the Godot floating-point number with the smallest distance from the base value of param:terrain.level.height_fraction (F-PARAM.001), in cell widths. The row spacing is the Godot floating-point number with the smallest distance from the base value of param:terrain.row.spacing_fraction, in cell widths. The scripts of the Godot project convert the column number, the row number and the level of a prism to Godot floating-point numbers only to form drawing coordinates (V-TERRAIN.001) and to find the cell of a point (V-TERRAIN.028), and they apply the drawn level height and the row spacing only there. No rule of the simulation reads the drawn level height, the row spacing or a drawing coordinate.
 
 Origin: GDD §3.2
 
@@ -97,13 +191,13 @@ Origin: GDD §3.2
 
 ### V-TERRAIN.004
 
-While the match scene is shown, the game process keeps the drawn terrain, and the scripts of this file read the terrain of the match from the drawn terrain and from nothing else. The drawn terrain holds: (a) the map width and the map height; (b) for each cell of the map, the map state of its surface cell, one of black, fog and visible, and, for a surface cell that is not black, the terrain elevation of the cell, its surface condition, one of ordinary, farmland and mud, and its fertility; (c) for each cube of each cell of the map, its map state, one of black, fog and visible, and, for a cube that is not black, its material (W-TERRAIN.008), whether it is a rubble cube (W-TERRAIN.010), whether it is full of water and, for a cube full of water, its flow direction, one of: none, toward the higher column number, toward the lower column number, toward the higher row number, toward the lower row number, upward and downward. `N2-player-views.md` states the view entries from which the game process sets these values, in the frame (N-BRIDGE.005) in which a view arrives; a cell or a cube in fog holds the values that the player saw last.
+While the match scene is shown, the game process keeps the drawn terrain, and the scripts of this file read the terrain of the match from the drawn terrain and from nothing else. The drawn terrain holds: (a) the map width and the map height; (b) for each cell of the map, the map state of its surface cell, one of black, fog and visible, and, for a surface cell that is not black, the terrain elevation of the cell, its surface condition, one of ordinary, farmland and mud, and its fertility; (c) for each prism of each cell of the map, its map state, one of black, fog and visible, and, for a prism that is not black, its material (W-TERRAIN.008), whether it is a rubble prism (W-TERRAIN.010), whether it is full of water and, for a prism full of water, its flow direction, one of: none, toward the east, the west, the upper right, the upper left, the lower right and the lower left neighbouring cell (V-TERRAIN.027), upward and downward. `N2-player-views.md` states the view entries from which the game process sets these values, in the frame (N-BRIDGE.005) in which a view arrives; a cell or a prism in fog holds the values that the player saw last.
 
 Origin: GDD §3.2
 
 ### V-TERRAIN.005
 
-The shape grid is the set of cubes whose column number is from 0 minus 1 to the map width, whose row number is from 0 minus 1 to the map height, and whose level is from param:terrain.level.min minus 1 to param:terrain.level.max plus 1. Each cube of the shape grid is solid or open, by the first of these that holds. (a) A cube of a cell outside the map (W-TERRAIN.019) is open. (b) A cube at the level param:terrain.level.max plus 1 is open. (c) A cube at the level param:terrain.level.min minus 1 is solid. (d) A cube whose map state is fog or visible is solid if its material is soil, stone, metal ore or time crystal, and open if its material is open space. (e) A black cube of a cell whose surface cell is black is solid if its level is at most 0, and open otherwise. (f) A black cube of a cell whose surface cell is not black is solid if its level is at most the terrain elevation that the drawn terrain holds for the cell, and open otherwise.
+The shape grid is the set of prisms whose column number is from 0 minus 1 to the map width, whose row number is from 0 minus 1 to the map height, and whose level is from param:terrain.level.min minus 1 to param:terrain.level.max plus 1. Each prism of the shape grid is solid or open, by the first of these that holds. (a) A prism of a cell outside the map (W-TERRAIN.019) is open. (b) A prism at the level param:terrain.level.max plus 1 is open. (c) A prism at the level param:terrain.level.min minus 1 is solid. (d) A prism whose map state is fog or visible is solid if its material is soil, stone, metal ore or time crystal, and open if its material is open space. (e) A black prism of a cell whose surface cell is black is solid if its level is at most 0, and open otherwise. (f) A black prism of a cell whose surface cell is not black is solid if its level is at most the terrain elevation that the drawn terrain holds for the cell, and open otherwise.
 
 Origin: GDD §3.2
 Question: Q-V2-001
@@ -111,47 +205,48 @@ Question: Q-V2-006
 
 ### V-TERRAIN.006
 
-A group is a set of eight cubes of the shape grid: the cubes whose column number is c or c plus 1, whose row number is r or r plus 1 and whose level is z or z plus 1, for whole numbers c, r and z, which name the group. An edge of a group joins the centres (V-TERRAIN.001) of two of its cubes that differ in exactly one of column number, row number and level, so a group has twelve edges. A crossing edge joins the centre of a solid cube to the centre of an open cube (V-TERRAIN.005). A group with at least one crossing edge has one vertex. Its coordinate X is the sum of the coordinates X of the midpoints of the crossing edges of the group, divided by their count, and its coordinates Y and Z are formed in the same way; V-TERRAIN.007 then moves some vertices. The scripts compute the vertex in Godot floating-point numbers. A group without a crossing edge has no vertex.
+A group is a set of six prisms of the shape grid: the prisms of three cells that are side cells of each other (V-TERRAIN.027), at the level z and at the level z plus 1. The three cells share one corner (V-TERRAIN.001); that corner and z name the group, and z is the level of the group. An edge of a group joins the centres (V-TERRAIN.001) of two of its prisms that lie in one cell or at one level, so a group has nine edges. A crossing edge joins the centre of a solid prism to the centre of an open prism (V-TERRAIN.005). A group with at least one crossing edge has one vertex. Its coordinate X is the sum of the coordinates X of the midpoints of the crossing edges of the group, divided by their count, and its coordinates Y and Z are formed in the same way; V-TERRAIN.007 then moves some vertices. The scripts compute the vertex in Godot floating-point numbers. A group without a crossing edge has no vertex.
 
 Origin: GDD §3.2
 Question: Q-V2-001
 
 ### V-TERRAIN.007
 
-An underground run is a set of open cubes of one cell of the map at consecutive levels, each of them underground (V-TERRAIN.014), whose lowest cube has a solid cube directly below it and whose highest cube has a solid cube directly above it; its height is the count G of its cubes, and its ceiling pair is its highest cube together with the solid cube directly above it. The drawn height of the run is param:opening.draw.height_base plus param:opening.draw.height_per_level multiplied by G, in levels. If the drawn height is above G, the vertex of every group that holds both cubes of the ceiling pair is moved up along the axis Y by the drawn height minus G, multiplied by the drawn level height (V-TERRAIN.002). A vertex whose group holds the ceiling pairs of several runs is moved by the largest of these distances, and a vertex whose group holds no such ceiling pair is not moved.
+An underground run is a set of open prisms of one cell of the map at consecutive levels, each of them underground (V-TERRAIN.014), whose lowest prism has a solid prism directly below it and whose highest prism has a solid prism directly above it; its height is the count G of its prisms, and its ceiling pair is its highest prism together with the solid prism directly above it. The drawn height of the run is param:opening.draw.height_base plus param:opening.draw.height_per_level multiplied by G, in levels. If the drawn height is above G, the vertex of every group that holds both prisms of the ceiling pair is moved up along the axis Y by the drawn height minus G, multiplied by the drawn level height (V-TERRAIN.002). A vertex whose group holds the ceiling pairs of several runs is moved by the largest of these distances, and a vertex whose group holds no such ceiling pair is not moved.
 
 Origin: GDD §18.2
 Question: Q-V2-007
 
 ### V-TERRAIN.008
 
-The drawn ground has one quad for each two cubes of the shape grid that differ by 1 in exactly one of column number, row number and level and agree in the other two, of which one is solid and the other open, and for which each of the four groups that hold both cubes lies wholly in the shape grid. The solid cube is the ground cube of the quad, the open cube is the open cube of the quad, and the one of column number, row number and level in which the two differ is the axis of the quad. The quad joins the vertices (V-TERRAIN.006, V-TERRAIN.007) of these four groups in the order in which the groups follow each other around the edge that joins the two centres. It is drawn as the two triangles that its shorter diagonal makes; of two diagonals of equal length, the diagonal that ends at the vertex of the group with the smallest c, then the smallest r, then the smallest z. The front face of each triangle is its side toward the open cube, and Godot draws the front face only. The drawn ground has no other face.
+The drawn ground has one ground face for each two prisms of the shape grid that are face neighbours, of which one is solid and the other open (V-TERRAIN.005), and for which each group that holds both prisms lies wholly in the shape grid. The solid prism is the ground prism of the ground face, and the open prism is its open prism. Two prisms of one cell at the levels z and z plus 1 are held by six groups, those of the six corners of the cell at the level z, and the axis of their ground face is the level. Two prisms at the level z of two cells, of which one is a side cell of the other, are held by four groups, those of the two corners that the two cells share at the levels z minus 1 and z, and the axis of their ground face is the line of the two cells (V-TERRAIN.027): the row if one cell is the east side cell of the other, the rising line if one is the upper right side cell of the other, and the falling line if one is the lower right side cell of the other. The vertices (V-TERRAIN.006, V-TERRAIN.007) of these groups, taken in the order in which the groups follow each other around the line that joins the centres of the two prisms, are the vertices of the ground face, and their mean is its centre point. The ground face is drawn as the triangles that join its centre point to each two of its vertices that follow each other in that order, the last and the first vertex included; a triangle whose three points lie on one line is not drawn. The front face of each triangle is its side toward the open prism, and Godot draws the front face only. The drawn ground has no other face.
 
 Origin: GDD §3.2
 Question: Q-V2-001
 
 ### V-TERRAIN.009
 
-The drawn ground and the water faces (V-TERRAIN.019) are divided into chunks. The cells of the chunk (i, j) are the cells of the map whose column number divided by param:terrain.chunk.side and rounded down is i and whose row number divided by param:terrain.chunk.side and rounded down is j. The chunk holds each quad whose ground cube has the column number and the row number of one of its cells, and each water face of a cube of one of its cells. When a value of the drawn terrain (V-TERRAIN.004) of a cell or of one of its cubes changes in a frame, the game process builds again every chunk that has a cell whose column number differs from that of the changed cell by at most 1 and whose row number differs from that of the changed cell by at most 1.
+The drawn ground and the water faces (V-TERRAIN.019) are divided into chunks. The cells of the chunk (i, j) are the cells of the map whose column number divided by param:terrain.chunk.side and rounded down is i and whose row number divided by param:terrain.chunk.side and rounded down is j, so that a chunk is a range of columns and a range of rows. The chunk holds each ground face whose ground prism is a prism of one of its cells, and each water face of a prism of one of its cells. When a value of the drawn terrain (V-TERRAIN.004) of a cell or of one of its prisms changes in a frame, the game process builds again every chunk that holds that cell or one of its neighbouring cells (V-TERRAIN.027).
 
 Origin: GDD §3.2
 Question: Q-V2-001
 
 ### V-TERRAIN.010
 
-A grey is a ratio from 0, black, to 1, white. The colour of the grey g has the red, the green and the blue g in the colour space sRGB, and a pixel of the picture that shows it holds in each of its three colour channels g multiplied by the largest value of the channel, rounded to the nearest whole number. The level grey of the level z is param:terrain.grey.lowest_fraction plus the product of param:terrain.grey.step_fraction and the difference z minus param:terrain.level.min. The level of a quad is the level of its ground cube.
+A grey is a ratio from 0, black, to 1, white. The colour of the grey g has the red, the green and the blue g in the colour space sRGB, and a pixel of the picture that shows it holds in each of its three colour channels g multiplied by the largest value of the channel, rounded to the nearest whole number. The level grey of the level z is param:terrain.grey.lowest_fraction plus the product of param:terrain.grey.step_fraction and the difference z minus param:terrain.level.min. The level of a ground face is the level of its ground prism.
 
 Origin: GDD §18.4
 Question: Q-V2-002
 
 ### V-TERRAIN.011
 
-The build of the library `crates/godot-bridge` (V-TERRAIN.003) fails and produces no program if one of these holds. (a) The sum of the level grey (V-TERRAIN.010) of the level param:terrain.level.max and param:terrain.pattern.amplitude_fraction is at least 1. (b) param:terrain.black.grey_fraction is below 0. (c) param:terrain.black.grey_fraction is at least the product of param:terrain.light.shade_factor and the difference param:terrain.grey.lowest_fraction minus param:terrain.pattern.amplitude_fraction. (d) The value of the decimal text of param:terrain.chunk.side is no whole number, or is below 1. (e) param:terrain.level.height_fraction is at most 0. (f) param:terrain.light.shade_factor is above 1. (g) param:terrain.water.opacity_fraction or param:terrain.water.overlay_fraction is below 0 or above 1.
+The build of the library `crates/godot-bridge` (V-TERRAIN.003) fails and produces no program if one of these holds. (a) The sum of the level grey (V-TERRAIN.010) of the level param:terrain.level.max and param:terrain.pattern.amplitude_fraction, the lightest ground grey, is at least 1. (b) param:terrain.black.grey_fraction is below 0. (c) param:terrain.black.grey_fraction is at least the product of param:terrain.light.shade_factor and the difference param:terrain.grey.lowest_fraction minus param:terrain.pattern.amplitude_fraction. (d) The value of the decimal text of param:terrain.chunk.side is no whole number, or is below 1. (e) param:terrain.level.height_fraction or param:terrain.row.spacing_fraction is at most 0. (f) param:terrain.light.shade_factor is above 1. (g) param:terrain.water.opacity_fraction or param:terrain.water.overlay_fraction is below 0 or above 1. (h) param:terrain.grid.line_width is at most 0. (i) param:terrain.grid.grey_fraction is at most the lightest ground grey of (a), or above 1. (j) param:terrain.grid.opacity_fraction is at most 0 or above 1.
 
-Origin: GDD §3.2, §18.4
+Origin: GDD §3.2, §18.4, §18.5
 Question: Q-V2-002
 Question: Q-V2-005
 Question: Q-V2-006
+Question: Q-V2-008
 
 ### V-TERRAIN.012
 
@@ -161,13 +256,13 @@ Origin: GDD §18.4
 
 ### V-TERRAIN.013
 
-The pattern coordinates of a point of a quad or of a water face are two ratios u and v, each from 0 to 1, formed from the drawing coordinates X, Y and Z of the point by the axis of the face: for the axis of the level, u from X and v from Z; for the axis of the column number, u from Z and v from Y; for the axis of the row number, u from X and v from Y. Each is the coordinate minus the largest whole number that is not above it. The axis of a water face is the one of column number, row number and level in which its cube and the neighbour toward which it faces (V-TERRAIN.019) differ. The pattern value of a pattern at a point is read at the pattern coordinates of the point, where u counts along the width of the image from its left edge and v along its height from its top edge, with linear filtering between pixels and with repetition across the edges of the image, so that a pattern covers one cell width in each direction and repeats.
+The pattern coordinates of a point of a ground face or of a water face are two ratios u and v, each from 0 to 1, formed from the drawing coordinates X, Y and Z of the point by the axis of the face (V-TERRAIN.008). For the level, u is formed from X and v from Z. For the row, the rising line and the falling line, u is formed from the sum of X multiplied by 0 minus Dz and Z multiplied by Dx, and v from Y, where Dx and Dz are the coordinates X and Z of the vector from the centre of a cell to the centre of its east, its upper right or its lower right side cell (V-TERRAIN.001, V-TERRAIN.027), in this order of the three axes. Each of u and v is the value it is formed from minus the largest whole number that is not above that value. The axis of a water face is formed from its prism and the neighbour toward which it faces (V-TERRAIN.019) as V-TERRAIN.008 forms the axis of a ground face from its two prisms. The pattern value of a pattern at a point is read at the pattern coordinates of the point, where u counts along the width of the image from its left edge and v along its height from its top edge, with linear filtering between pixels and with repetition across the edges of the image, so that a pattern covers one cell width in each direction and repeats.
 
 Origin: GDD §18.4
 
 ### V-TERRAIN.014
 
-The drawn elevation of a cell of the map is the terrain elevation that the drawn terrain holds for it if its surface cell is not black, and 0 if its surface cell is black; the drawn elevation of a cell outside the map is param:terrain.level.min minus 1. An open cube of the shape grid is in the open air if its level is above the drawn elevation of its cell, and underground otherwise. Each quad has one pattern, by the first of these that holds. (a) The quad has the dark fill (V-TERRAIN.018): it has no pattern. (b) The surface cell of the cell of the ground cube is not black, the level of the ground cube is the drawn elevation of that cell, the open cube of the quad is in the open air, and the surface condition of that cell is farmland: the pattern of fertile farmland if the fertility of the cell is at least 1, and the pattern of depleted farmland if it is below 1. (c) The same holds as in (b), with the surface condition mud in place of farmland: the pattern of mud. (d) The ground cube is a rubble cube: the pattern of rubble. (e) Otherwise the pattern of the material of the ground cube: soil, stone, metal ore or time crystal.
+The drawn elevation of a cell of the map is the terrain elevation that the drawn terrain holds for it if its surface cell is not black, and 0 if its surface cell is black; the drawn elevation of a cell outside the map is param:terrain.level.min minus 1. An open prism of the shape grid is in the open air if its level is above the drawn elevation of its cell, and underground otherwise. Each ground face has one pattern, by the first of these that holds. (a) The ground face has the dark fill (V-TERRAIN.018): it has no pattern. (b) The surface cell of the cell of the ground prism is not black, the level of the ground prism is the drawn elevation of that cell, the open prism of the ground face is in the open air, and the surface condition of that cell is farmland: the pattern of fertile farmland if the fertility of the cell is at least 1, and the pattern of depleted farmland if it is below 1. (c) The same holds as in (b), with the surface condition mud in place of farmland: the pattern of mud. (d) The ground prism is a rubble prism: the pattern of rubble. (e) Otherwise the pattern of the material of the ground prism: soil, stone, metal ore or time crystal.
 
 Origin: GDD §18.4
 Question: Q-V2-003
@@ -175,14 +270,14 @@ Question: Q-V2-004
 
 ### V-TERRAIN.015
 
-A quad whose open cube is underground (V-TERRAIN.014) carries the excavated mark, and no other quad carries it.
+A ground face whose open prism is underground (V-TERRAIN.014) carries the excavated mark, and no other ground face carries it.
 
 Origin: GDD §18.4
 Question: Q-V2-003
 
 ### V-TERRAIN.016
 
-The ground grey of a point of a quad that has no dark fill (V-TERRAIN.018) is formed in this order. (a) p is the pattern value of the pattern of the quad (V-TERRAIN.014) at the point (V-TERRAIN.013); if the quad carries the excavated mark (V-TERRAIN.015) and the pattern value of the pattern of excavated ground at the point is 1, p is 0 instead. (b) The base grey is the level grey of the level of the quad (V-TERRAIN.010), plus param:terrain.pattern.amplitude_fraction multiplied by p, minus param:terrain.pattern.amplitude_fraction multiplied by the difference 1 minus p. (c) The ground grey is the base grey multiplied by the light factor (V-TERRAIN.017) of the triangle that holds the point. The scripts and shaders compute it in Godot floating-point numbers. The point is drawn with the colour of its ground grey (V-TERRAIN.010) if its open cube is not full of water; V-TERRAIN.022 holds otherwise.
+The ground grey of a point of a ground face that has no dark fill (V-TERRAIN.018) is formed in this order. (a) p is the pattern value of the pattern of the ground face (V-TERRAIN.014) at the point (V-TERRAIN.013); if the ground face carries the excavated mark (V-TERRAIN.015) and the pattern value of the pattern of excavated ground at the point is 1, p is 0 instead. (b) The base grey is the level grey of the level of the ground face (V-TERRAIN.010), plus param:terrain.pattern.amplitude_fraction multiplied by p, minus param:terrain.pattern.amplitude_fraction multiplied by the difference 1 minus p. (c) The ground grey is the base grey multiplied by the light factor (V-TERRAIN.017) of the triangle that holds the point. The scripts and shaders compute it in Godot floating-point numbers. The point is drawn with the colour of its ground grey (V-TERRAIN.010) if its open prism is not full of water; V-TERRAIN.022 holds otherwise.
 
 Origin: GDD §18.4
 Question: Q-V2-002
@@ -197,42 +292,42 @@ Question: Q-V2-002
 
 ### V-TERRAIN.018
 
-A quad has the dark fill if its ground cube is black, or if its ground cube lies at the level param:terrain.level.min minus 1. Each point of a quad with the dark fill is drawn with the colour of the grey param:terrain.black.grey_fraction (V-TERRAIN.010); no pattern, no light factor and no water changes it.
+A ground face has the dark fill if its ground prism is black, or if its ground prism lies at the level param:terrain.level.min minus 1. Each point of a ground face with the dark fill is drawn with the colour of the grey param:terrain.black.grey_fraction (V-TERRAIN.010); no pattern, no light factor and no water changes it.
 
 Origin: GDD §18.5
 Question: Q-V2-006
 
 ### V-TERRAIN.019
 
-A cube of the map that the drawn terrain holds as full of water has one water face toward each of its six neighbours in the shape grid that is open (V-TERRAIN.005) and is not full of water: the square side of its box (V-TERRAIN.001) that it shares with that neighbour, with its front face toward the neighbour; Godot draws the front face of a water face only. A cube full of water has no water face toward a solid cube and none toward a cube full of water, a cube of a cell outside the map counts as open and not full of water, and no other cube has a water face.
+A prism of the map that the drawn terrain holds as full of water has one water face toward each of its eight face neighbours in the shape grid that is open (V-TERRAIN.005) and is not full of water. The water face is the face of its prism (V-TERRAIN.001) that it shares with that neighbour: for a prism of a side cell at the same level, the rectangle above the side of its hexagon between the two corners that the two cells share; for the prism directly above or directly below, the hexagon of its cell at the top or at the bottom of its prism. The front face of a water face is its side toward the neighbour, and Godot draws the front face of a water face only. A prism full of water has no water face toward a solid prism and none toward a prism full of water, a prism of a cell outside the map counts as open and not full of water, and no other prism has a water face.
 
 Origin: GDD §18.4
 Question: Q-V2-005
 
 ### V-TERRAIN.020
 
-The water grey at a point of a water face, or of a quad whose open cube is full of water, is the pattern value of the pattern of water at the flowing pattern coordinates of the point (V-TERRAIN.021), multiplied by the light factor (V-TERRAIN.017) of the water face or of the triangle that holds the point. A point of a water face is drawn with the colour of the grey: its water grey multiplied by param:terrain.water.opacity_fraction, plus the grey behind it multiplied by the difference 1 minus param:terrain.water.opacity_fraction, where the grey behind it is the grey with which the picture shows the nearest point behind the water face along the line of sight.
+The water grey at a point of a water face, or of a ground face whose open prism is full of water, is the pattern value of the pattern of water at the flowing pattern coordinates of the point (V-TERRAIN.021), multiplied by the light factor (V-TERRAIN.017) of the water face or of the triangle that holds the point. A point of a water face is drawn with the colour of the grey: its water grey multiplied by param:terrain.water.opacity_fraction, plus the grey behind it multiplied by the difference 1 minus param:terrain.water.opacity_fraction, where the grey behind it is the grey with which the picture shows the nearest point behind the water face along the line of sight.
 
 Origin: GDD §18.4
 Question: Q-V2-005
 
 ### V-TERRAIN.021
 
-The flowing pattern coordinates of a point of a water face, or of a quad whose open cube is full of water, are the pattern coordinates (V-TERRAIN.013) of the point P minus D, for the axis of its face. D is the vector of the flow direction of the cube full of water, the cube of the water face or the open cube of the quad, multiplied by the flow distance; the vector of a flow direction is, in the coordinates X, Y and Z, (1, 0, 0) toward the higher column number, (0 minus 1, 0, 0) toward the lower column number, (0, 0, 1) toward the higher row number, (0, 0, 0 minus 1) toward the lower row number, (0, 1, 0) upward, (0, 0 minus 1, 0) downward, and (0, 0, 0) for none. The flow distance is param:terrain.water.flow_speed multiplied by the time in seconds since the match scene was first shown: the reading of the clock of N-BRIDGE.006 in the present frame minus its reading in the frame in which the match scene was first shown, a count of nanoseconds, divided by one thousand million.
+The flowing pattern coordinates of a point of a water face, or of a ground face whose open prism is full of water, are the pattern coordinates (V-TERRAIN.013) of the point P minus D, for the axis of its face. D is the vector of the flow direction of the prism full of water, the prism of the water face or the open prism of the ground face, multiplied by the flow distance. The vector of a flow direction toward a neighbouring cell is the vector from the centre of a cell to the centre of its side cell of that name (V-TERRAIN.001, V-TERRAIN.027), with the coordinate Y equal to 0; the vector of upward is (0, 1, 0), that of downward (0, 0 minus 1, 0), and that of none (0, 0, 0). The flow distance is param:terrain.water.flow_speed multiplied by the time in seconds since the match scene was first shown: the reading of the clock of N-BRIDGE.006 in the present frame minus its reading in the frame in which the match scene was first shown, a count of nanoseconds, divided by one thousand million.
 
 Origin: GDD §18.6
 Question: Q-V2-005
 
 ### V-TERRAIN.022
 
-A point of a quad that has no dark fill (V-TERRAIN.018) and whose open cube is full of water is drawn with the colour of the grey: its ground grey (V-TERRAIN.016) multiplied by the difference 1 minus param:terrain.water.overlay_fraction, plus its water grey (V-TERRAIN.020) multiplied by param:terrain.water.overlay_fraction. This holds for an open cube in the open air and for an underground open cube alike, in a tunnel, a chamber or the space of an underground building.
+A point of a ground face that has no dark fill (V-TERRAIN.018) and whose open prism is full of water is drawn with the colour of the grey: its ground grey (V-TERRAIN.016) multiplied by the difference 1 minus param:terrain.water.overlay_fraction, plus its water grey (V-TERRAIN.020) multiplied by param:terrain.water.overlay_fraction. This holds for an open prism in the open air and for an underground open prism alike, in a tunnel, a chamber or the space of an underground building.
 
 Origin: GDD §18.6
 Question: Q-V2-005
 
 ### V-TERRAIN.023
 
-Every colour that the scripts and shaders of this file draw has equal red, green and blue: the drawn ground, the dark fill and the water carry no hue.
+Every colour that the scripts and shaders of this file draw has equal red, green and blue: the drawn ground, the dark fill, the water and the grid lines carry no hue.
 
 Origin: GDD §18.4
 
@@ -255,9 +350,36 @@ The game process builds a chunk (V-TERRAIN.009) on a thread other than the threa
 Origin: GDD §3.2
 Question: Q-V2-001
 
+### V-TERRAIN.027
+
+The axial coordinates of the cell with the column number c and the row number r are (q, r), where q is c minus r halved and rounded down. The side cells of the cell with the axial coordinates (q, r) are the six cells, cells outside the map (W-TERRAIN.019) included, whose axial coordinates differ from (q, r) by: (1, 0) for the east side cell, (0 minus 1, 0) for the west side cell, (1, 0 minus 1) for the upper right side cell, (0, 0 minus 1) for the upper left side cell, (0, 1) for the lower right side cell and (0 minus 1, 1) for the lower left side cell. A side cell that is a cell of the map is a neighbouring cell, and it keeps the name of its side cell: the east neighbour, the west neighbour, the upper right neighbour, the upper left neighbour, the lower right neighbour and the lower left neighbour. Around a cell, its side cells follow each other in the order east, lower right, lower left, west, upper left, upper right.
+
+Origin: GDD §3.2
+
+### V-TERRAIN.028
+
+The cell of a point with the drawing coordinates X and Z is formed in this order. (a) rf is Z divided by the row spacing (V-TERRAIN.002), and qf is X minus one half of rf. (b) a is qf, b is rf, and d is 0 minus qf minus rf. (c) Each of a, b and d is rounded to the nearest whole number, and of two nearest to the higher, which gives A, B and D. (d) If the sum of A, B and D is not 0, the one of A, B and D that differs most from the value it was rounded from is replaced by 0 minus the sum of the other two; of several that differ by the same amount, the first in the order A, B, D is replaced. (e) The cell of the point is the cell with the axial coordinates (A, B) (V-TERRAIN.027): its row number is B, and its column number is A plus B halved and rounded down. The scripts compute (a) to (d) in Godot floating-point numbers. The cell of a point can be a cell outside the map (W-TERRAIN.019).
+
+Origin: GDD §18.5
+
+### V-TERRAIN.029
+
+While a level view that cuts at the level z is shown, Godot draws the grid lines of its cut level: the points of the plane in which the coordinate Y is the product of z and the drawn level height (V-TERRAIN.002) whose distance in that plane from the nearest side of the hexagon (V-TERRAIN.001) of a cell of the map is at most one half of param:terrain.grid.line_width. A side of a hexagon is the line between two of its corners that follow each other. Godot draws the grid lines in front of everything that the level view shows below the cut, so that no ground face and no water face hides them. While the surface view is shown, Godot draws no grid line.
+
+Origin: GDD §18.5
+Question: Q-V2-008
+
+### V-TERRAIN.030
+
+A point of a grid line (V-TERRAIN.029) is drawn with the colour (V-TERRAIN.010) of the grey: param:terrain.grid.grey_fraction multiplied by param:terrain.grid.opacity_fraction, plus the grey behind it multiplied by the difference 1 minus param:terrain.grid.opacity_fraction, where the grey behind it is the grey with which the picture shows that point without the grid lines.
+
+Origin: GDD §18.5
+Question: Q-V2-008
+
 ## 6. Parameters
 
 - param:terrain.level.height_fraction
+- param:terrain.row.spacing_fraction
 - param:terrain.level.min
 - param:terrain.level.max
 - param:terrain.chunk.side
@@ -272,6 +394,9 @@ Question: Q-V2-001
 - param:terrain.water.opacity_fraction
 - param:terrain.water.overlay_fraction
 - param:terrain.water.flow_speed
+- param:terrain.grid.line_width
+- param:terrain.grid.grey_fraction
+- param:terrain.grid.opacity_fraction
 - param:opening.draw.height_base
 - param:opening.draw.height_per_level
 
@@ -287,57 +412,73 @@ This file has no interaction.
 
 A probe and a test parameter file are those that section 9 of `F1-numbers-time-jobs.md` defines. A test build of this file is a build of the Godot project and of the bridge with the parameter file `spec/params.toml`, unless the case names a test parameter file; the build writes the file of V-TERRAIN.003 from it.
 
-**Terrain cases.** Every case except case 4 runs in Godot, in a scene of the test that holds the scripts and shaders of this file and no node `MatchBridge`. A case that reads no pixel runs Godot without a window. A case that reads a pixel draws its picture as the tool `tools/picture/render.sh` draws a scene (`docs/measurements/PP0-06.md`): under a virtual screen, with the renderer `gl_compatibility`, because Godot without a window draws no picture. The probe terrain stands in for the drawn terrain (V-TERRAIN.004): the test sets its values directly, and no view sets them. The tests in code are written when the Godot project exists. Case 4 starts the local match of the bridge cases of `N1-protocol-server-bridge.md` and needs the view entries of `N2-player-views.md`; its test in code is written when that file exists. Whether the ten patterns are clearly distinguishable, and whether the owner accepts the look of the ground and of the water, is no case of this file: the owner judges it in the art test of gap `GP-01` (`PLAN.md` Part 1.2).
+**Terrain cases.** Every case except case 4 runs in Godot, in a scene of the test that holds the scripts and shaders of this file and no node `MatchBridge`. A case that reads no pixel runs Godot without a window. A case that reads a pixel draws its picture as the tool `tools/picture/render.sh` draws a scene (`docs/measurements/PP0-06.md`): under a virtual screen, with the renderer `gl_compatibility`, because Godot without a window draws no picture. The probe terrain stands in for the drawn terrain (V-TERRAIN.004): the test sets its values directly, and no view sets them. The tests in code are written when the Godot project exists. Case 4 starts the local match of the bridge cases of `N1-protocol-server-bridge.md` and needs the view entries of `N2-player-views.md`; its test in code is written when that file exists. Whether the ten patterns are clearly distinguishable, whether the grid lines are thinner than the outlines of the unit symbols of `V3-units-buildings-look.md`, and whether the owner accepts the look of the ground, of the water and of the grid lines, is no case of this file: the owner judges it in the art test of gap `GP-01` (`PLAN.md` Part 1.2).
 
-**The base probe terrain** of a map of w by h cells has the map width w and the map height h; every surface cell and every cube is visible; each cell holds the values that W-TERRAIN.006 gives a new cell: soil at every level from param:terrain.level.min to 0 and open space above 0, no rubble cube, the terrain elevation 0, the surface condition ordinary and the fertility 1; no cube is full of water. A case states its probe terrain as the base probe terrain and the cubes and cells that differ from it. "The cube (c, r, z) dug" means that the material of the cube is open space and that the terrain elevation of the cell is the level of its highest ground cube (W-TERRAIN.009). A black cube or a black surface cell holds no other value.
+**The base probe terrain** of a map of w by h cells has the map width w and the map height h, so that every row holds w cells; every surface cell and every prism is visible; each cell holds the values that W-TERRAIN.006 gives a new cell: soil at every level from param:terrain.level.min to 0 and open space above 0, no rubble prism, the terrain elevation 0, the surface condition ordinary and the fertility 1; no prism is full of water. A case states its probe terrain as the base probe terrain and the prisms and cells that differ from it. A prism is named (c, r, z) by the column number, the row number and the level. "The prism (c, r, z) dug" means that the material of the prism is open space and that the terrain elevation of the cell is the level of its highest ground prism (W-TERRAIN.009). A black prism or a black surface cell holds no other value.
 
 **Probe patterns.** In a test build each pattern of V-TERRAIN.012 is replaced by a probe pattern: an image of one pixel in a format of one floating-point channel, whose pattern value is the value that the case states for that pattern; where the case states none, the value is 0.5, and 0 for the pattern of excavated ground.
 
 **The test clock.** In a test build the clock of N-BRIDGE.006 is a probe clock that the test sets. The match scene is first shown at the reading 0.
 
-**What a test reads.** The test reads the drawn ground after every chunk is built: each quad with its ground cube, its open cube, its four vertices, its pattern, its excavated mark and whether it has the dark fill, and each water face. A group is named by its c, r and z (V-TERRAIN.006): vertex_x_of_group_1_1_0 is the coordinate X of the vertex of the group (1, 1, 0), and minus_1 in a name stands for 0 minus 1. A pattern is named by a number: 0 no pattern (the dark fill), 1 soil, 2 stone, 3 metal ore, 4 time crystal, 5 rubble, 6 fertile farmland, 7 depleted farmland, 8 mud. A material is named by the number of section 9 of `W1-terrain.md`: soil 0, stone 1, metal ore 2, time crystal 3, open space 4. A mark is 1 if the quad carries it and 0 otherwise. The top quad of the cell (c, r) is the quad whose ground cube is the cube of that cell at its drawn elevation (V-TERRAIN.014) and whose open cube is the cube directly above it; the ceiling quad and the floor quad of an open cube are the quads whose open cube it is and whose ground cube lies directly above it or directly below it. A count of quads counts each quad once.
+**What a test reads.** The test reads the drawn ground after every chunk is built: each ground face with its ground prism, its open prism, its axis, its vertices in their order, its pattern, its excavated mark and whether it has the dark fill, and each water face. Two groups (V-TERRAIN.006) are named in the cases: the group b(c, r, z) is the group of the level z whose three cells are the cell (c, r), its lower left and its lower right side cell, the corner below the centre of the cell; the group e(c, r, z) is the group of the level z whose three cells are the cell (c, r), its east and its lower right side cell. vertex_x_of_group_b_1_1_0 is the coordinate X of the vertex of the group b(1, 1, 0), and minus_1 in a name stands for 0 minus 1. A name that holds z_thirds is the coordinate Z divided by one third of the row spacing, so that the coordinate Z of the centre of the row r reads 3 r. A pattern is named by a number: 0 no pattern (the dark fill), 1 soil, 2 stone, 3 metal ore, 4 time crystal, 5 rubble, 6 fertile farmland, 7 depleted farmland, 8 mud. A material is named by the number of section 9 of `W1-terrain.md`: soil 0, stone 1, metal ore 2, time crystal 3, open space 4. A mark is 1 if the ground face carries it and 0 otherwise. The top face of the cell (c, r) is the ground face whose ground prism is the prism of that cell at its drawn elevation (V-TERRAIN.014) and whose open prism is the prism directly above it; the ceiling face and the floor face of an open prism are the ground faces whose open prism it is and whose ground prism lies directly above it or directly below it. A count of ground faces counts each ground face once.
 
-**Tolerances.** The scripts and shaders compute in floating-point numbers, and the expected numbers are exact. A coordinate, a ratio or a grey that a test reads from the program passes if it differs from the expected number by at most 1/1000. A grey that a test reads from a pixel of the picture is the value of the red channel divided by its largest value, and passes if it differs from the expected number by at most one step of the channel. A count, a pattern number, a mark, a material number and the result of a build pass only if they equal the expected number.
+**Tolerances.** The scripts and shaders compute in floating-point numbers, and the expected numbers are exact. A coordinate, a ratio or a grey that a test reads from the program passes if it differs from the expected number by at most 1/1000. A grey that a test reads from a pixel of the picture is the value of the red channel divided by its largest value, and passes if it differs from the expected number by at most one step of the channel. A count, a pattern number, a mark, a material number, a column number, a row number and the result of a build pass only if they equal the expected number.
 
-**Pictures.** A case that reads a pixel draws the probe terrain with a camera of the test that looks straight down along the axis Y with an orthographic projection, onto a picture of 300 by 300 pixels that shows the square of the cells (0, 0) to (2, 2), with nothing else in the scene.
+**Pictures.** A case that reads a pixel draws the probe terrain with a camera of the test that looks straight down along the axis Y with an orthographic projection, onto a picture of 300 by 300 pixels that shows the square of the plane of the axes X and Z from X = -0.5 and Z = -0.5 to X = 2.5 and Z = 2.5, with nothing else in the scene and with the background grey 0.
 
-### Case 1: the drawn level height
+### Case 1: the drawn level height and the row spacing
 
 - Rules: V-TERRAIN.002
 - Start: a test build
-- Action: a script of the test reads the drawn level height
+- Action: a script of the test reads the drawn level height and the row spacing
 - Expected: drawn_level_height = 0.618 cell widths; computed V2.py
 - Expected: level_height_of_the_gdd = 0.618 cell widths; GDD §3.2
+- Expected: row_spacing = 0.866 cell widths; computed V2.py
+- Expected: row_spacing_of_the_gdd = 0.866 cell widths; GDD §3.2
 
-### Case 2: the box of a cube
+### Case 2: the prism of a cell
 
-- Rules: V-TERRAIN.001, V-TERRAIN.002
+- Rules: V-TERRAIN.001, V-TERRAIN.002, V-TERRAIN.027
 - Start: the base probe terrain of 4 by 4 cells
-- Action: a script of the test forms the box of the cube (2, 1, -3) and the coordinate Y of the top of the cube (0, 0, 3)
-- Expected: box_x_low = 2; computed V2.py
-- Expected: box_x_high = 3; computed V2.py
-- Expected: box_y_low = -2.472; computed V2.py
-- Expected: box_y_high = -1.854; computed V2.py
-- Expected: box_z_low = 1; computed V2.py
-- Expected: box_z_high = 2; computed V2.py
-- Expected: top_of_surface_cube_at_elevation_3 = 1.854; computed V2.py
+- Action: a script of the test forms the centres of the cells (2, 1), (2, 2) and (0, -1), the six corners of the cell (2, 1), the coordinates Y of the bottom and of the top of a prism at the level -3, and the coordinate Y of the top of the prism (0, 0, 3). The corners are named by their place around the centre: lower right, bottom, lower left, upper left, top and upper right
+- Expected: centre_x_of_cell_2_1 = 2.5; computed V2.py
+- Expected: centre_z_thirds_of_cell_2_1 = 3; computed V2.py
+- Expected: centre_x_of_cell_2_2 = 2; computed V2.py
+- Expected: centre_z_thirds_of_cell_2_2 = 6; computed V2.py
+- Expected: centre_x_of_cell_0_minus_1 = 0.5; computed V2.py
+- Expected: corner_lower_right_x_of_cell_2_1 = 3; computed V2.py
+- Expected: corner_lower_right_z_thirds_of_cell_2_1 = 4; computed V2.py
+- Expected: corner_bottom_x_of_cell_2_1 = 2.5; computed V2.py
+- Expected: corner_bottom_z_thirds_of_cell_2_1 = 5; computed V2.py
+- Expected: corner_lower_left_x_of_cell_2_1 = 2; computed V2.py
+- Expected: corner_lower_left_z_thirds_of_cell_2_1 = 4; computed V2.py
+- Expected: corner_upper_left_x_of_cell_2_1 = 2; computed V2.py
+- Expected: corner_upper_left_z_thirds_of_cell_2_1 = 2; computed V2.py
+- Expected: corner_top_x_of_cell_2_1 = 2.5; computed V2.py
+- Expected: corner_top_z_thirds_of_cell_2_1 = 1; computed V2.py
+- Expected: corner_upper_right_x_of_cell_2_1 = 3; computed V2.py
+- Expected: corner_upper_right_z_thirds_of_cell_2_1 = 2; computed V2.py
+- Expected: prism_y_low_of_level_minus_3 = -2.472; computed V2.py
+- Expected: prism_y_high_of_level_minus_3 = -1.854; computed V2.py
+- Expected: top_of_surface_prism_at_elevation_3 = 1.854; computed V2.py
 
 ### Case 3: the parameter file of the Godot project
 
 - Rules: V-TERRAIN.003
 - Start: a test build
 - Action: the test reads `godot/generated/terrain_parameters.gd` and lists the files of `godot/`. generated_constants is the count of constants of the file; constants_of_entries_not_in_section_6 the count of its constants whose name is not formed from a parameter of section 6 of this file
-- Expected: generated_constants = 17; computed V2.py
+- Expected: generated_constants = 21; computed V2.py
 - Expected: constant_terrain_level_height_fraction = 0.618; computed V2.py
+- Expected: constant_terrain_row_spacing_fraction = 0.866; computed V2.py
 - Expected: parameter_files_named_params_toml_in_godot = 0; computed V2.py
 - Expected: constants_of_entries_not_in_section_6 = 0; computed V2.py
 
 ### Case 4: the drawn terrain follows the views and is no state value
 
 - Rules: V-TERRAIN.004, V-TERRAIN.025
-- Start: the local match of the bridge cases of `N1-protocol-server-bridge.md` (section 9 of that file, N-BRIDGE.002), in which the cube (5, 5, 0) is visible to the player and holds soil; a probe of the simulation sets its material to open space in the tick 2
+- Start: the local match of the bridge cases of `N1-protocol-server-bridge.md` (section 9 of that file, N-BRIDGE.002), in which the prism (5, 5, 0) is visible to the player and holds soil; a probe of the simulation sets its material to open space in the tick 2
 - Action: the server computes the ticks 1 to 3, and the bridge hands their views to the scripts in three frames. state_values_changed_by_drawing is the count of state values that differ after the tick 3 between this run and a run of the same match without the scripts of this file; snapshot_entries_of_drawn_terrain is the count of state entries (F-STATE.002) that hold a value of the drawn terrain
-- Expected: drawn_material_of_cube_5_5_0 = 4; computed V2.py
+- Expected: drawn_material_of_prism_5_5_0 = 4; computed V2.py
 - Expected: state_values_changed_by_drawing = 0; computed V2.py
 - Expected: snapshot_entries_of_drawn_terrain = 0; computed V2.py
 
@@ -345,66 +486,75 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 - Rules: V-TERRAIN.005, V-TERRAIN.006, V-TERRAIN.008
 - Start: the base probe terrain of 3 by 3 cells
-- Action: the chunks are built. quads is the count of quads; quads_between_levels_0_and_1 the count of quads whose ground cube is at the level 0 and whose open cube is at the level 1
-- Expected: vertex_x_of_group_1_1_0 = 2; computed V2.py
-- Expected: vertex_y_of_group_1_1_0 = 0; computed V2.py
-- Expected: vertex_z_of_group_1_1_0 = 2; computed V2.py
-- Expected: vertex_x_of_group_minus_1_0_0 = 0.25; computed V2.py
-- Expected: vertex_y_of_group_minus_1_0_0 = -0.1545; computed V2.py
-- Expected: vertex_z_of_group_minus_1_0_0 = 1; computed V2.py
-- Expected: quads = 105; computed V2.py
-- Expected: quads_between_levels_0_and_1 = 9; computed V2.py
+- Action: the chunks are built. ground_faces is the count of ground faces; ground_faces_between_levels_0_and_1 the count of ground faces whose ground prism is at the level 0 and whose open prism is at the level 1; vertices_of_x the count of vertices of the ground face x
+- Expected: vertex_x_of_group_b_1_1_0 = 1.5; computed V2.py
+- Expected: vertex_y_of_group_b_1_1_0 = 0; computed V2.py
+- Expected: vertex_z_thirds_of_group_b_1_1_0 = 5; computed V2.py
+- Expected: vertex_x_of_group_e_1_1_0 = 2; computed V2.py
+- Expected: vertex_y_of_group_e_1_1_0 = 0; computed V2.py
+- Expected: vertex_z_thirds_of_group_e_1_1_0 = 4; computed V2.py
+- Expected: vertex_x_of_group_b_0_minus_1_0 = 0.5; computed V2.py
+- Expected: vertex_y_of_group_b_0_minus_1_0 = -0.1545; computed V2.py
+- Expected: vertex_z_thirds_of_group_b_0_minus_1_0 = -0.75; computed V2.py
+- Expected: ground_faces = 185; computed V2.py
+- Expected: ground_faces_between_levels_0_and_1 = 9; computed V2.py
+- Expected: vertices_of_top_face_of_cell_1_1 = 6; computed V2.py
+- Expected: vertices_of_face_between_cells_2_1_and_3_1_at_level_0 = 4; computed V2.py
 
 ### Case 6: the slope of a ramp of one level per cell
 
 - Rules: V-TERRAIN.006, V-TERRAIN.008
-- Start: the base probe terrain of 6 by 3 cells, in which each cell of the column number c holds soil at every level from param:terrain.level.min to c minus 2 and open space above it, and has the terrain elevation c minus 2
-- Action: the chunks are built. rise_per_cell is the coordinate Y of the vertex of the group (3, 1, 1) minus that of the group (2, 1, 0), divided by the coordinate X of the first minus that of the second; the slope angle is the arc tangent of rise_per_cell in degrees, rounded to the nearest multiple of 0.1 or of 0.01, of two nearest to the higher
-- Expected: vertex_x_of_group_2_1_0 = 2.75; computed V2.py
-- Expected: vertex_y_of_group_2_1_0 = 0.1545; computed V2.py
-- Expected: vertex_x_of_group_3_1_1 = 3.75; computed V2.py
-- Expected: vertex_y_of_group_3_1_1 = 0.7725; computed V2.py
+- Start: first, the base probe terrain of 6 by 3 cells, in which each cell of the column number c holds soil at every level from param:terrain.level.min to c minus 2 and open space above it, and has the terrain elevation c minus 2; second, the base probe terrain of 3 by 6 cells, in which each cell of the row number r holds soil at every level from param:terrain.level.min to r minus 2 and open space above it, and has the terrain elevation r minus 2
+- Action: the chunks are built. On the first terrain, rise_per_cell is the coordinate Y of the vertex of the group b(3, 1, 1) minus that of the group b(2, 1, 0), divided by the coordinate X of the first minus that of the second, and the slope angle is its arc tangent in degrees. On the second terrain, the slanted slope angle is the arc tangent, in degrees, of the coordinate Y of the vertex of the group e(1, 3, 1) minus that of the group e(1, 2, 0), divided by the distance between the two vertices in the plane of the axes X and Z. Each angle is rounded to the nearest multiple of 0.1 or of 0.01, of two nearest to the higher
+- Expected: vertex_x_of_group_b_2_1_0 = 2.4375; computed V2.py
+- Expected: vertex_y_of_group_b_2_1_0 = 0.1545; computed V2.py
+- Expected: vertex_x_of_group_b_3_1_1 = 3.4375; computed V2.py
+- Expected: vertex_y_of_group_b_3_1_1 = 0.7725; computed V2.py
 - Expected: rise_per_cell = 0.618; computed V2.py
 - Expected: slope_angle_rounded_to_tenths = 31.7 degrees; GDD §3.2
 - Expected: slope_angle_rounded_to_hundredths = 31.72 degrees; computed V2.py
+- Expected: vertex_y_of_group_e_1_2_0 = 0.1545; computed V2.py
+- Expected: vertex_y_of_group_e_1_3_1 = 0.7725; computed V2.py
+- Expected: slanted_slope_angle_rounded_to_tenths = 31.7 degrees; GDD §3.2
+- Expected: slanted_slope_angle_rounded_to_hundredths = 31.72 degrees; computed V2.py
 
-### Case 7: the front faces point to the open cube
+### Case 7: the front faces point to the open prism
 
 - Rules: V-TERRAIN.008
-- Start: the base probe terrain of 3 by 3 cells with the cube (1, 1, -1) dug
-- Action: the chunks are built. quads_with_front_toward_open_cube is the count of quads whose two triangles each have a normal (V-TERRAIN.017) whose angle with the line from the centre of the ground cube to the centre of the open cube is below 90 degrees
-- Expected: quads = 111; computed V2.py
-- Expected: quads_with_front_toward_open_cube = 111; computed V2.py
+- Start: the base probe terrain of 3 by 3 cells with the prism (1, 1, -1) dug
+- Action: the chunks are built. ground_faces_with_front_toward_open_prism is the count of ground faces each of whose triangles has a normal (V-TERRAIN.017) whose angle with the line from the centre of the ground prism to the centre of the open prism is below 90 degrees
+- Expected: ground_faces = 193; computed V2.py
+- Expected: ground_faces_with_front_toward_open_prism = 193; computed V2.py
 
 ### Case 8: the edge of the map and the level below the lowest level
 
 - Rules: V-TERRAIN.005, V-TERRAIN.008, V-TERRAIN.018
-- Start: the base probe terrain of 1 by 1 cell with the cube of the cell (0, 0) at the level param:terrain.level.min dug
-- Action: the chunks are built. quads_with_ground_cube_below_lowest_level is the count of quads whose ground cube lies at the level param:terrain.level.min minus 1; quads_with_open_cube_outside_map the count of quads whose open cube is a cube of a cell outside the map
-- Expected: quads = 31; computed V2.py
-- Expected: quads_with_ground_cube_below_lowest_level = 1; computed V2.py
-- Expected: quads_with_open_cube_outside_map = 28; computed V2.py
-- Expected: pattern_of_quad_below_lowest_level = 0; computed V2.py
+- Start: the base probe terrain of 1 by 1 cell with the prism of the cell (0, 0) at the level param:terrain.level.min dug
+- Action: the chunks are built. ground_faces_with_ground_prism_below_lowest_level is the count of ground faces whose ground prism lies at the level param:terrain.level.min minus 1; ground_faces_with_open_prism_outside_map the count of ground faces whose open prism is a prism of a cell outside the map
+- Expected: ground_faces = 45; computed V2.py
+- Expected: ground_faces_with_ground_prism_below_lowest_level = 1; computed V2.py
+- Expected: ground_faces_with_open_prism_outside_map = 42; computed V2.py
+- Expected: pattern_of_face_below_lowest_level = 0; computed V2.py
 
 ### Case 9: a cell that the player has never seen
 
 - Rules: V-TERRAIN.005, V-TERRAIN.014, V-TERRAIN.018
-- Start: the base probe terrain of 3 by 3 cells, in which the surface cell of the cell (1, 1) and each cube of that cell are black
-- Action: the chunks are built. grey_of_top_quad_of_cell_1_1 is the grey of the centre of that quad; quads_with_ground_cube_in_cell_1_1 is the count of quads whose ground cube is a cube of the cell (1, 1)
-- Expected: vertex_y_of_group_1_1_0 = 0; computed V2.py
-- Expected: pattern_of_top_quad_of_cell_1_1 = 0; computed V2.py
-- Expected: grey_of_top_quad_of_cell_1_1 = 0.04; computed V2.py
-- Expected: quads_with_ground_cube_in_cell_1_1 = 1; computed V2.py
+- Start: the base probe terrain of 3 by 3 cells, in which the surface cell of the cell (1, 1) and each prism of that cell are black
+- Action: the chunks are built. grey_of_top_face_of_cell_1_1 is the grey of the centre point of that ground face; ground_faces_with_ground_prism_in_cell_1_1 is the count of ground faces whose ground prism is a prism of the cell (1, 1)
+- Expected: vertex_y_of_group_b_1_1_0 = 0; computed V2.py
+- Expected: pattern_of_top_face_of_cell_1_1 = 0; computed V2.py
+- Expected: grey_of_top_face_of_cell_1_1 = 0.04; computed V2.py
+- Expected: ground_faces_with_ground_prism_in_cell_1_1 = 1; computed V2.py
 
-### Case 10: black cubes under a surface that the player has seen
+### Case 10: black prisms under a surface that the player has seen
 
 - Rules: V-TERRAIN.005, V-TERRAIN.018
-- Start: the base probe terrain of 3 by 3 cells, in which the cell (1, 1) holds soil also at the levels 1 and 2 and the cube (1, 1, -2) is dug, so that the cell has the terrain elevation 2; the cubes (1, 1, -1) and (1, 1, 1) are black, and the surface cell of the cell (1, 1) is visible; the probe pattern of soil has the value 1
-- Action: the chunks are built. dark_quads is the count of quads that have the dark fill; grey_of_dark_quad the grey of the centre of such a quad; quads_of_open_cube_1_1_minus_2 the count of quads whose open cube is the cube (1, 1, -2)
-- Expected: dark_quads = 5; computed V2.py
-- Expected: grey_of_dark_quad = 0.04; computed V2.py
-- Expected: quads_with_ground_cube_in_cell_1_1 = 11; computed V2.py
-- Expected: quads_of_open_cube_1_1_minus_2 = 6; computed V2.py
+- Start: the base probe terrain of 3 by 3 cells, in which the cell (1, 1) holds soil also at the levels 1 and 2 and the prism (1, 1, -2) is dug, so that the cell has the terrain elevation 2; the prisms (1, 1, -1) and (1, 1, 1) are black, and the surface cell of the cell (1, 1) is visible; the probe pattern of soil has the value 1
+- Action: the chunks are built. dark_ground_faces is the count of ground faces that have the dark fill; grey_of_dark_ground_face the grey of the centre point of such a ground face; ground_faces_of_open_prism_1_1_minus_2 the count of ground faces whose open prism is the prism (1, 1, -2)
+- Expected: dark_ground_faces = 7; computed V2.py
+- Expected: grey_of_dark_ground_face = 0.04; computed V2.py
+- Expected: ground_faces_with_ground_prism_in_cell_1_1 = 15; computed V2.py
+- Expected: ground_faces_of_open_prism_1_1_minus_2 = 8; computed V2.py
 
 ### Case 11: the greys of the levels
 
@@ -415,7 +565,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: grey_of_level_0 = 0.5; computed V2.py
 - Expected: grey_of_level_7 = 0.85; computed V2.py
 - Expected: count_of_level_greys = 15; computed V2.py
-- Expected: pixel_grey_of_top_quad_of_cell_1_1 = 0.5; computed V2.py
+- Expected: pixel_grey_of_top_face_of_cell_1_1 = 0.5; computed V2.py
 
 ### Case 12: the build check of the lightest ground
 
@@ -457,89 +607,91 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 - Rules: V-TERRAIN.013
 - Start: a test build
-- Action: a script of the test forms the pattern coordinates of the point with X 2.25, Y -0.309 and Z 1.75, once for each of the three axes
-- Expected: u_for_cubes_differing_in_level = 0.25; computed V2.py
-- Expected: v_for_cubes_differing_in_level = 0.75; computed V2.py
-- Expected: u_for_cubes_differing_in_column = 0.75; computed V2.py
-- Expected: v_for_cubes_differing_in_column = 0.691; computed V2.py
-- Expected: u_for_cubes_differing_in_row = 0.25; computed V2.py
-- Expected: v_for_cubes_differing_in_row = 0.691; computed V2.py
+- Action: a script of the test forms the pattern coordinates of the point with X 2.25, Y -0.309 and Z 1.75, once for each of the four axes: the level, the row, the rising line and the falling line
+- Expected: u_for_axis_level = 0.25; computed V2.py
+- Expected: v_for_axis_level = 0.75; computed V2.py
+- Expected: u_for_axis_row = 0.75; computed V2.py
+- Expected: v_for_axis_row = 0.691; computed V2.py
+- Expected: u_for_axis_rising = 0.8235; computed V2.py
+- Expected: v_for_axis_rising = 0.691; computed V2.py
+- Expected: u_for_axis_falling = 0.9265; computed V2.py
+- Expected: v_for_axis_falling = 0.691; computed V2.py
 
 ### Case 17: the patterns of the materials
 
 - Rules: V-TERRAIN.014
-- Start: the base probe terrain of 4 by 1 cells, in which the cubes (0, 0, 0), (1, 0, 0), (2, 0, 0) and (3, 0, 0) hold soil, stone, metal ore and time crystal
+- Start: the base probe terrain of 4 by 1 cells, in which the prisms (0, 0, 0), (1, 0, 0), (2, 0, 0) and (3, 0, 0) hold soil, stone, metal ore and time crystal
 - Action: the chunks are built
-- Expected: pattern_of_top_quad_of_cell_0_0 = 1; computed V2.py
-- Expected: pattern_of_top_quad_of_cell_1_0 = 2; computed V2.py
-- Expected: pattern_of_top_quad_of_cell_2_0 = 3; computed V2.py
-- Expected: pattern_of_top_quad_of_cell_3_0 = 4; computed V2.py
+- Expected: pattern_of_top_face_of_cell_0_0 = 1; computed V2.py
+- Expected: pattern_of_top_face_of_cell_1_0 = 2; computed V2.py
+- Expected: pattern_of_top_face_of_cell_2_0 = 3; computed V2.py
+- Expected: pattern_of_top_face_of_cell_3_0 = 4; computed V2.py
 
 ### Case 18: rubble, farmland and mud
 
 - Rules: V-TERRAIN.014
-- Start: the base probe terrain of 5 by 1 cells; the cube (0, 0, 0) is a rubble cube; the cells (1, 0), (2, 0) and (3, 0) have the surface condition farmland and the fertility 1, 0.99 and 1.01; the cell (4, 0) has the surface condition mud, and its cube (4, 0, 0) is a rubble cube
+- Start: the base probe terrain of 5 by 1 cells; the prism (0, 0, 0) is a rubble prism; the cells (1, 0), (2, 0) and (3, 0) have the surface condition farmland and the fertility 1, 0.99 and 1.01; the cell (4, 0) has the surface condition mud, and its prism (4, 0, 0) is a rubble prism
 - Action: the chunks are built
-- Expected: pattern_of_top_quad_of_cell_0_0 = 5; computed V2.py
-- Expected: pattern_of_top_quad_of_cell_1_0 = 6; computed V2.py
-- Expected: pattern_of_top_quad_of_cell_2_0 = 7; computed V2.py
-- Expected: pattern_of_top_quad_of_cell_3_0 = 6; computed V2.py
-- Expected: pattern_of_top_quad_of_cell_4_0 = 8; computed V2.py
+- Expected: pattern_of_top_face_of_cell_0_0 = 5; computed V2.py
+- Expected: pattern_of_top_face_of_cell_1_0 = 6; computed V2.py
+- Expected: pattern_of_top_face_of_cell_2_0 = 7; computed V2.py
+- Expected: pattern_of_top_face_of_cell_3_0 = 6; computed V2.py
+- Expected: pattern_of_top_face_of_cell_4_0 = 8; computed V2.py
 
 ### Case 19: a tunnel under farmland
 
 - Rules: V-TERRAIN.014, V-TERRAIN.015
-- Start: the base probe terrain of 3 by 3 cells with the cube (1, 1, -1) dug; the cell (1, 1) has the surface condition farmland
-- Action: the chunks are built. The top quad is that of the cell (1, 1); the ceiling quad and the floor quad are those of the cube (1, 1, -1)
-- Expected: pattern_of_top_quad = 6; computed V2.py
-- Expected: excavated_mark_of_top_quad = 0; computed V2.py
-- Expected: pattern_of_ceiling_quad = 1; computed V2.py
-- Expected: excavated_mark_of_ceiling_quad = 1; computed V2.py
-- Expected: pattern_of_floor_quad = 1; computed V2.py
-- Expected: excavated_mark_of_floor_quad = 1; computed V2.py
+- Start: the base probe terrain of 3 by 3 cells with the prism (1, 1, -1) dug; the cell (1, 1) has the surface condition farmland
+- Action: the chunks are built. The top face is that of the cell (1, 1); the ceiling face and the floor face are those of the prism (1, 1, -1)
+- Expected: pattern_of_top_face = 6; computed V2.py
+- Expected: excavated_mark_of_top_face = 0; computed V2.py
+- Expected: pattern_of_ceiling_face = 1; computed V2.py
+- Expected: excavated_mark_of_ceiling_face = 1; computed V2.py
+- Expected: pattern_of_floor_face = 1; computed V2.py
+- Expected: excavated_mark_of_floor_face = 1; computed V2.py
 
 ### Case 20: a pit open to the sky
 
 - Rules: V-TERRAIN.014, V-TERRAIN.015
-- Start: the base probe terrain of 3 by 3 cells with the cube (1, 1, 0) dug, so that the cell (1, 1) has the terrain elevation -1
-- Action: the chunks are built. quads_of_open_cube_1_1_0 is the count of quads whose open cube is the cube (1, 1, 0), and excavated_marks_of_quads_of_open_cube_1_1_0 the count of those that carry the excavated mark; the floor quad is that of the cube (1, 1, 0)
-- Expected: quads_of_open_cube_1_1_0 = 5; computed V2.py
-- Expected: excavated_marks_of_quads_of_open_cube_1_1_0 = 0; computed V2.py
-- Expected: pattern_of_floor_quad = 1; computed V2.py
+- Start: the base probe terrain of 3 by 3 cells with the prism (1, 1, 0) dug, so that the cell (1, 1) has the terrain elevation -1
+- Action: the chunks are built. ground_faces_of_open_prism_1_1_0 is the count of ground faces whose open prism is the prism (1, 1, 0), and excavated_marks_of_ground_faces_of_open_prism_1_1_0 the count of those that carry the excavated mark; the floor face is that of the prism (1, 1, 0)
+- Expected: ground_faces_of_open_prism_1_1_0 = 7; computed V2.py
+- Expected: excavated_marks_of_ground_faces_of_open_prism_1_1_0 = 0; computed V2.py
+- Expected: pattern_of_floor_face = 1; computed V2.py
 
 ### Case 21: the ground grey of a point
 
 - Rules: V-TERRAIN.016
-- Start: the base probe terrain of 3 by 3 cells with the cube (1, 1, -1) dug. First the probe pattern of soil has the value 1, then 0. For the ceiling quad of the cube (1, 1, -1) the probe patterns of soil and of excavated ground have the value 1
-- Action: a script of the test reads the ground grey of the centre of the top quad of the cell (1, 1) with each value, and of the centre of the ceiling quad
-- Expected: ground_grey_of_top_quad_with_pattern_value_1 = 0.56; computed V2.py
-- Expected: ground_grey_of_top_quad_with_pattern_value_0 = 0.44; computed V2.py
-- Expected: ground_grey_of_ceiling_quad = 0.352; computed V2.py
+- Start: the base probe terrain of 3 by 3 cells with the prism (1, 1, -1) dug. First the probe pattern of soil has the value 1, then 0. For the ceiling face of the prism (1, 1, -1) the probe patterns of soil and of excavated ground have the value 1
+- Action: a script of the test reads the ground grey of the centre point of the top face of the cell (1, 1) with each value, and of the centre point of the ceiling face
+- Expected: ground_grey_of_top_face_with_pattern_value_1 = 0.56; computed V2.py
+- Expected: ground_grey_of_top_face_with_pattern_value_0 = 0.44; computed V2.py
+- Expected: ground_grey_of_ceiling_face = 0.352; computed V2.py
 
 ### Case 22: the light factor
 
 - Rules: V-TERRAIN.017
 - Start: the probe terrain of case 21; three probe triangles whose normals make the angles 44, 45 and 46 degrees with the direction toward the sun, each formed by turning the direction toward the sun by that angle; a probe triangle whose normal is the vector (1, 0, 0)
-- Action: a script of the test reads the light factor of each probe triangle and of the triangles of the top quad of the cell (1, 1) and of the ceiling quad of the cube (1, 1, -1)
+- Action: a script of the test reads the light factor of each probe triangle and of each triangle of the top face of the cell (1, 1) and of the ceiling face of the prism (1, 1, -1); the triangles of each of these two ground faces have one light factor
 - Expected: light_factor_at_44_degrees = 1; computed V2.py
 - Expected: light_factor_at_45_degrees = 1; computed V2.py
 - Expected: light_factor_at_46_degrees = 0.8; computed V2.py
-- Expected: light_factor_of_top_quad = 1; computed V2.py
-- Expected: light_factor_of_ceiling_quad = 0.8; computed V2.py
-- Expected: light_factor_of_face_toward_higher_column = 0.8; computed V2.py
+- Expected: light_factor_of_top_face = 1; computed V2.py
+- Expected: light_factor_of_ceiling_face = 0.8; computed V2.py
+- Expected: light_factor_of_face_toward_east = 0.8; computed V2.py
 
 ### Case 23: a pond
 
 - Rules: V-TERRAIN.019
-- Start: the base probe terrain of 3 by 3 cells with the cube (1, 1, 0) dug and full of water, with no flow direction
-- Action: the chunks are built. water_face_y is the coordinate Y of the water face of the cube (1, 1, 0) toward the cube (1, 1, 1)
+- Start: the base probe terrain of 3 by 3 cells with the prism (1, 1, 0) dug and full of water, with no flow direction
+- Action: the chunks are built. water_face_y is the coordinate Y of the water face of the prism (1, 1, 0) toward the prism (1, 1, 1)
 - Expected: water_faces = 1; computed V2.py
 - Expected: water_face_y = 0; computed V2.py
 
-### Case 24: water beside a dry open cube
+### Case 24: water beside a dry open prism
 
 - Rules: V-TERRAIN.019
-- Start: the base probe terrain of 4 by 3 cells with the cubes (1, 1, 0) and (2, 1, 0) dug; the cube (1, 1, 0) is full of water, with no flow direction
+- Start: the base probe terrain of 4 by 3 cells with the prisms (1, 1, 0) and (2, 1, 0) dug; the prism (1, 1, 0) is full of water, with no flow direction
 - Action: the chunks are built
 - Expected: water_faces = 2; computed V2.py
 
@@ -547,25 +699,30 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 - Rules: V-TERRAIN.020, V-TERRAIN.022
 - Start: the probe terrain of case 23; the probe pattern of water has the value 1, and that of soil the value 0.5
-- Action: a script of the test reads the grey of the centre of the floor quad of the cube (1, 1, 0) (V-TERRAIN.022); the test draws the picture and reads the pixel at the centre of the cell (1, 1)
+- Action: a script of the test reads the grey of the centre point of the floor face of the prism (1, 1, 0) (V-TERRAIN.022); the test draws the picture and reads the pixel at the centre of the cell (1, 1)
 - Expected: floor_grey_under_water = 0.615; computed V2.py
 - Expected: pixel_grey_of_pond_centre = 0.71125; computed V2.py
 
 ### Case 26: the water pattern moves in the flow direction
 
 - Rules: V-TERRAIN.021, V-TERRAIN.013
-- Start: the probe terrain of case 24; the flow direction of the cube (1, 1, 0) is set to the value that each line names
-- Action: a script of the test forms the flowing pattern coordinates of the centre of the water face of the cube (1, 1, 0) toward the cube (1, 1, 1), with X 1.5, Y 0 and Z 1.5: with no flow direction at the clock reading 1 s; toward the higher column number at 1 s and at 0.5 s; downward at 1 s. It forms those of the centre of the water face toward the cube (2, 1, 0), with X 2, Y -0.309 and Z 1.5: with no flow direction and downward, each at 1 s; downward and upward, each at 0.5 s
+- Start: the probe terrain of case 24; the flow direction of the prism (1, 1, 0) is set to the value that each line names
+- Action: a script of the test forms the flowing pattern coordinates of the centre of the water face of the prism (1, 1, 0) toward the prism (1, 1, 1), at Y 0 above the centre of the cell (1, 1): with no flow direction at the clock reading 1 s; toward the east neighbour at 1 s and at 0.5 s; toward the lower right neighbour at 1 s; downward at 1 s. It forms those of the centre of the water face toward the prism (2, 1, 0), the midpoint of the centres of the two prisms: with no flow direction and downward, each at 1 s; downward and upward, each at 0.5 s
+- Expected: x_of_centre_of_top_water_face = 1.5; computed V2.py
 - Expected: u_no_flow = 0.5; computed V2.py
-- Expected: v_no_flow = 0.5; computed V2.py
-- Expected: u_higher_column_after_1_s = 0; computed V2.py
-- Expected: v_higher_column_after_1_s = 0.5; computed V2.py
-- Expected: u_higher_column_after_half_s = 0.25; computed V2.py
-- Expected: v_higher_column_after_half_s = 0.5; computed V2.py
+- Expected: v_no_flow = 0.866; computed V2.py
+- Expected: u_east_after_1_s = 0; computed V2.py
+- Expected: v_east_after_1_s = 0.866; computed V2.py
+- Expected: u_east_after_half_s = 0.25; computed V2.py
+- Expected: v_east_after_half_s = 0.866; computed V2.py
+- Expected: u_lower_right_after_1_s = 0.25; computed V2.py
+- Expected: v_lower_right_after_1_s = 0.433; computed V2.py
 - Expected: u_downward_top_face = 0.5; computed V2.py
-- Expected: v_downward_top_face = 0.5; computed V2.py
+- Expected: v_downward_top_face = 0.866; computed V2.py
+- Expected: x_of_centre_of_side_water_face = 2; computed V2.py
+- Expected: u_side_face_no_flow = 0.866; computed V2.py
 - Expected: v_side_face_no_flow = 0.691; computed V2.py
-- Expected: u_side_face_downward = 0.5; computed V2.py
+- Expected: u_side_face_downward = 0.866; computed V2.py
 - Expected: v_side_face_downward = 0.191; computed V2.py
 - Expected: v_side_face_downward_after_half_s = 0.941; computed V2.py
 - Expected: v_side_face_upward_after_half_s = 0.441; computed V2.py
@@ -573,28 +730,29 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 27: a flooded tunnel
 
 - Rules: V-TERRAIN.019, V-TERRAIN.022
-- Start: the base probe terrain of 4 by 3 cells with the cubes (1, 1, -2) and (2, 1, -2) dug and full of water, with no flow direction
-- Action: the chunks are built. quads_of_tunnel is the count of quads whose open cube is one of the two cubes; quads_with_water_overlay the count of quads to whose points V-TERRAIN.022 applies
+- Start: the base probe terrain of 4 by 3 cells with the prisms (1, 1, -2) and (2, 1, -2) dug and full of water, with no flow direction
+- Action: the chunks are built. ground_faces_of_tunnel is the count of ground faces whose open prism is one of the two prisms; ground_faces_with_water_overlay the count of ground faces to whose points V-TERRAIN.022 applies
 - Expected: water_faces = 0; computed V2.py
-- Expected: quads_of_tunnel = 10; computed V2.py
-- Expected: quads_with_water_overlay = 10; computed V2.py
+- Expected: ground_faces_of_tunnel = 14; computed V2.py
+- Expected: ground_faces_with_water_overlay = 14; computed V2.py
 
 ### Case 28: the chunks built after a change
 
 - Rules: V-TERRAIN.009, V-TERRAIN.026
-- Start: the base probe terrain of 70 by 3 cells with every chunk built; four runs, in which the cube of the row 1 and the level 0 in the column 30, 31, 32 or 33 is dug in one frame
+- Start: the base probe terrain of 70 by 70 cells with every chunk built; five runs, in which the prism at the level 0 of the cell (30, 1), (31, 1), (32, 1), (33, 1) or (32, 31) is dug in one frame
 - Action: the test counts the chunks that are built after the change in each run, and the frames in which the scene shows no drawn ground for a cell of a chunk that is being built
-- Expected: chunks_built_for_column_30 = 1; computed V2.py
-- Expected: chunks_built_for_column_31 = 2; computed V2.py
-- Expected: chunks_built_for_column_32 = 2; computed V2.py
-- Expected: chunks_built_for_column_33 = 1; computed V2.py
+- Expected: chunks_built_for_cell_30_1 = 1; computed V2.py
+- Expected: chunks_built_for_cell_31_1 = 2; computed V2.py
+- Expected: chunks_built_for_cell_32_1 = 2; computed V2.py
+- Expected: chunks_built_for_cell_33_1 = 1; computed V2.py
+- Expected: chunks_built_for_cell_32_31 = 3; computed V2.py
 - Expected: frames_without_drawn_chunk = 0; computed V2.py
 
 ### Case 29: no hue in the picture
 
 - Rules: V-TERRAIN.023
-- Start: a test build with the pattern images of the Godot project in place of the probe patterns; the probe terrain of case 23, in which the cells (0, 0), (1, 0) and (2, 0) have the materials and the states of the cells (0, 0) to (2, 0) of case 18, and the cube (1, 1, 0) flows toward the higher column number
-- Action: the test draws the picture at the clock readings 0 s and 1 s and counts the pixels of both pictures whose red, green and blue are not equal
+- Start: a test build with the pattern images of the Godot project in place of the probe patterns; the probe terrain of case 23, in which the cells (0, 0), (1, 0) and (2, 0) have the materials and the states of the cells (0, 0) to (2, 0) of case 18, and the prism (1, 1, 0) flows toward the east neighbour; a level view that cuts at the level 0 minus 1
+- Action: the test draws the picture at the clock readings 0 s and 1 s in the surface view and once in the level view, and counts the pixels of the three pictures whose red, green and blue are not equal
 - Expected: pixels_with_unequal_channels = 0; computed V2.py
 
 ### Case 30: no labels
@@ -607,20 +765,20 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 31: the drawn height of a tunnel
 
 - Rules: V-TERRAIN.007
-- Start: four probe terrains, each the base probe terrain of 5 by 3 cells in which the cubes of the cells (1, 1), (2, 1) and (3, 1) at the levels -1 to 0 minus G are dug, for the tunnel heights G of 1, 2, 3 and 4
+- Start: four probe terrains, each the base probe terrain of 5 by 3 cells in which the prisms of the cells (1, 1), (2, 1) and (3, 1) at the levels -1 to 0 minus G are dug, for the tunnel heights G of 1, 2, 3 and 4
 - Action: the chunks are built
-- Expected: vertex_y_of_group_1_1_minus_1_for_height_1 = -0.5253; computed V2.py
-- Expected: vertex_y_of_group_1_1_0_for_height_1 = 0; computed V2.py
-- Expected: vertex_y_of_group_1_1_minus_2_for_height_1 = -1.0815; computed V2.py
-- Expected: vertex_y_of_group_1_1_minus_1_for_height_2 = -0.6489; computed V2.py
-- Expected: vertex_y_of_group_1_1_minus_1_for_height_3 = -0.7725; computed V2.py
-- Expected: vertex_y_of_group_1_1_minus_1_for_height_4 = -0.7725; computed V2.py
+- Expected: vertex_y_of_group_e_1_1_minus_1_for_height_1 = -0.5253; computed V2.py
+- Expected: vertex_y_of_group_e_1_1_0_for_height_1 = 0; computed V2.py
+- Expected: vertex_y_of_group_e_1_1_minus_2_for_height_1 = -1.0815; computed V2.py
+- Expected: vertex_y_of_group_e_1_1_minus_1_for_height_2 = -0.6489; computed V2.py
+- Expected: vertex_y_of_group_e_1_1_minus_1_for_height_3 = -0.7725; computed V2.py
+- Expected: vertex_y_of_group_e_1_1_minus_1_for_height_4 = -0.7725; computed V2.py
 
-### Case 32: the build check of the chunk side and of the drawn level height
+### Case 32: the build check of the chunk side, of the drawn level height and of the row spacing
 
 - Rules: V-TERRAIN.011
-- Start: seven test parameter files, each with one value changed: terrain.chunk.side 1, 0, 2 and 1.5; terrain.level.height_fraction 0, -0.001 and 0.001
-- Action: the library `crates/godot-bridge` is built with each; build_fails_with_chunk_side_x and build_fails_with_level_height_x are 1 if the build with the value x fails and 0 otherwise
+- Start: ten test parameter files, each with one value changed: terrain.chunk.side 1, 0, 2 and 1.5; terrain.level.height_fraction 0, -0.001 and 0.001; terrain.row.spacing_fraction 0, -0.001 and 0.001
+- Action: the library `crates/godot-bridge` is built with each; build_fails_with_chunk_side_x, build_fails_with_level_height_x and build_fails_with_row_spacing_x are 1 if the build with the value x fails and 0 otherwise
 - Expected: build_fails_with_chunk_side_1 = 0; computed V2.py
 - Expected: build_fails_with_chunk_side_0 = 1; computed V2.py
 - Expected: build_fails_with_chunk_side_2 = 0; computed V2.py
@@ -628,6 +786,9 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: build_fails_with_level_height_0 = 1; computed V2.py
 - Expected: build_fails_with_level_height_minus_0_001 = 1; computed V2.py
 - Expected: build_fails_with_level_height_0_001 = 0; computed V2.py
+- Expected: build_fails_with_row_spacing_0 = 1; computed V2.py
+- Expected: build_fails_with_row_spacing_minus_0_001 = 1; computed V2.py
+- Expected: build_fails_with_row_spacing_0_001 = 0; computed V2.py
 
 ### Case 33: the build check of the shade factor and of the shares of water
 
@@ -653,13 +814,95 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 34: water at the edge of the map
 
 - Rules: V-TERRAIN.019
-- Start: the base probe terrain of 1 by 1 cell with the cube (0, 0, 0) dug and full of water, with no flow direction
-- Action: the chunks are built. water_faces_toward_cells_outside_map is the count of water faces whose neighbour is a cube of a cell outside the map
-- Expected: water_faces = 5; computed V2.py
-- Expected: water_faces_toward_cells_outside_map = 4; computed V2.py
+- Start: the base probe terrain of 1 by 1 cell with the prism (0, 0, 0) dug and full of water, with no flow direction
+- Action: the chunks are built. water_faces_toward_cells_outside_map is the count of water faces whose neighbour is a prism of a cell outside the map
+- Expected: water_faces = 7; computed V2.py
+- Expected: water_faces_toward_cells_outside_map = 6; computed V2.py
+
+### Case 35: the six side cells
+
+- Rules: V-TERRAIN.027
+- Start: a test build
+- Action: a script of the test forms the column number and the row number of each of the six side cells of the cell (1, 1), in an odd row, and of the cell (1, 2), in an even row; a name such as column_of_east_neighbour_of_1_1 reads the east side cell
+- Expected: column_of_east_neighbour_of_1_1 = 2; computed V2.py
+- Expected: row_of_east_neighbour_of_1_1 = 1; computed V2.py
+- Expected: column_of_lower_right_neighbour_of_1_1 = 2; computed V2.py
+- Expected: row_of_lower_right_neighbour_of_1_1 = 2; computed V2.py
+- Expected: column_of_lower_left_neighbour_of_1_1 = 1; computed V2.py
+- Expected: row_of_lower_left_neighbour_of_1_1 = 2; computed V2.py
+- Expected: column_of_west_neighbour_of_1_1 = 0; computed V2.py
+- Expected: row_of_west_neighbour_of_1_1 = 1; computed V2.py
+- Expected: column_of_upper_left_neighbour_of_1_1 = 1; computed V2.py
+- Expected: row_of_upper_left_neighbour_of_1_1 = 0; computed V2.py
+- Expected: column_of_upper_right_neighbour_of_1_1 = 2; computed V2.py
+- Expected: row_of_upper_right_neighbour_of_1_1 = 0; computed V2.py
+- Expected: column_of_east_neighbour_of_1_2 = 2; computed V2.py
+- Expected: row_of_east_neighbour_of_1_2 = 2; computed V2.py
+- Expected: column_of_lower_right_neighbour_of_1_2 = 1; computed V2.py
+- Expected: row_of_lower_right_neighbour_of_1_2 = 3; computed V2.py
+- Expected: column_of_lower_left_neighbour_of_1_2 = 0; computed V2.py
+- Expected: row_of_lower_left_neighbour_of_1_2 = 3; computed V2.py
+- Expected: column_of_west_neighbour_of_1_2 = 0; computed V2.py
+- Expected: row_of_west_neighbour_of_1_2 = 2; computed V2.py
+- Expected: column_of_upper_left_neighbour_of_1_2 = 0; computed V2.py
+- Expected: row_of_upper_left_neighbour_of_1_2 = 1; computed V2.py
+- Expected: column_of_upper_right_neighbour_of_1_2 = 1; computed V2.py
+- Expected: row_of_upper_right_neighbour_of_1_2 = 1; computed V2.py
+
+### Case 36: the cell of a point
+
+- Rules: V-TERRAIN.028
+- Start: a test build
+- Action: a script of the test forms the cell of each of five points, given by X and Z: (2.5, 0.866), the centre of the cell (2, 1); (0.45, 0.2165); (0.05, 0.6495); (0.5, 0), where A and D of V-TERRAIN.028 differ from their values by the same amount; and (-0.6, 0), outside the map
+- Expected: column_of_point_2_5_0_866 = 2; computed V2.py
+- Expected: row_of_point_2_5_0_866 = 1; computed V2.py
+- Expected: column_of_point_0_45_0_2165 = 0; computed V2.py
+- Expected: row_of_point_0_45_0_2165 = 0; computed V2.py
+- Expected: column_of_point_0_05_0_6495 = 0; computed V2.py
+- Expected: row_of_point_0_05_0_6495 = 1; computed V2.py
+- Expected: column_of_point_0_5_0 = 0; computed V2.py
+- Expected: row_of_point_0_5_0 = 0; computed V2.py
+- Expected: column_of_point_minus_0_6_0 = -1; computed V2.py
+- Expected: row_of_point_minus_0_6_0 = 0; computed V2.py
+
+### Case 37: the grid lines of a level view
+
+- Rules: V-TERRAIN.029, V-TERRAIN.030
+- Start: the base probe terrain of 3 by 3 cells; a level view that cuts at the level 0 minus 1
+- Action: a script of the test counts the sides of the hexagons of the cells of the map, each side once (grid_sides), and tests whether each of four points of the plane of the cut lies on a grid line: Z 0 and X 0.514 and 0.516, at one half of the line width minus and plus 0.001 from the side between the cells (0, 0) and (1, 0); X 0.5 and Z 0, on that side; and the centre of the cell (1, 1). on_grid_line_x is 1 if the point lies on a grid line and 0 otherwise. It reads the grey of a point of a grid line drawn in front of the level grey of the level 0 and in front of the dark fill
+- Expected: grid_sides = 38; computed V2.py
+- Expected: x_of_point_below_half_width = 0.514; computed V2.py
+- Expected: x_of_point_above_half_width = 0.516; computed V2.py
+- Expected: on_grid_line_below_half_width = 1; computed V2.py
+- Expected: on_grid_line_above_half_width = 0; computed V2.py
+- Expected: on_grid_line_at_side_between_cells_0_0_and_1_0 = 1; computed V2.py
+- Expected: on_grid_line_at_centre_of_cell_1_1 = 0; computed V2.py
+- Expected: grey_of_grid_line_over_level_grey_0 = 0.75; computed V2.py
+- Expected: grey_of_grid_line_over_dark_fill = 0.52; computed V2.py
+
+### Case 38: the build check of the grid lines
+
+- Rules: V-TERRAIN.011
+- Start: thirteen test parameter files, each with one value changed: terrain.grid.line_width 0, -0.001 and 0.001; terrain.grid.grey_fraction equal to the lightest ground grey of V-TERRAIN.011 (a), 0.001 below it, 0.001 above it, 1 and 1.001; terrain.grid.opacity_fraction 0, -0.01, 0.01, 1 and 1.01
+- Action: the library `crates/godot-bridge` is built with each; build_fails_with_grid_width_x, build_fails_with_grid_grey_x and build_fails_with_grid_opacity_x are 1 if the build with the value x fails and 0 otherwise
+- Expected: lightest_ground_grey = 0.91; computed V2.py
+- Expected: build_fails_with_grid_width_0 = 1; computed V2.py
+- Expected: build_fails_with_grid_width_minus_0_001 = 1; computed V2.py
+- Expected: build_fails_with_grid_width_0_001 = 0; computed V2.py
+- Expected: build_fails_with_grid_grey_lightest_ground = 1; computed V2.py
+- Expected: build_fails_with_grid_grey_below_lightest_ground = 1; computed V2.py
+- Expected: build_fails_with_grid_grey_above_lightest_ground = 0; computed V2.py
+- Expected: build_fails_with_grid_grey_1 = 0; computed V2.py
+- Expected: build_fails_with_grid_grey_above_1 = 1; computed V2.py
+- Expected: build_fails_with_grid_opacity_0 = 1; computed V2.py
+- Expected: build_fails_with_grid_opacity_minus_0_01 = 1; computed V2.py
+- Expected: build_fails_with_grid_opacity_0_01 = 0; computed V2.py
+- Expected: build_fails_with_grid_opacity_1 = 0; computed V2.py
+- Expected: build_fails_with_grid_opacity_1_01 = 1; computed V2.py
 
 ## 10. Questions for the owner
 
+- Q-GEN-076 (written for the recommended option)
 - Q-V2-001 (written for the recommended option)
 - Q-V2-002 (written for the recommended option)
 - Q-V2-003 (written for the recommended option)
@@ -667,24 +910,30 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Q-V2-005 (written for the recommended option)
 - Q-V2-006 (written for the recommended option)
 - Q-V2-007 (written for the recommended option)
+- Q-V2-008 (written for the recommended option)
 
 ## 11. Choices of the specification
 
 | Choice | Rule | Why a player cannot see or use the difference |
 |---|---|---|
-| The cell (c, r) is drawn from c to c plus 1 along the axis X and from r to r plus 1 along the axis Z, and the cube at the level z from the product of z minus 1 and the drawn level height to the product of z and the drawn level height, so that the nominal ground surface lies at the coordinate Y equal to 0 | V-TERRAIN.001 | Every cube is placed the same way, so each cube keeps its place beside its neighbours; the camera (`V1-camera-views.md`) shows the same picture wherever the origin of the coordinates lies |
+| The centre of the cell (c, r) lies at X equal to c, plus one half in an odd row, and at Z equal to r times the row spacing; a corner is the mean of the centres of three cells, and the prism at the level z runs from the product of z minus 1 and the drawn level height to the product of z and the drawn level height, so that the nominal ground surface lies at the coordinate Y equal to 0 | V-TERRAIN.001 | Every prism is placed the same way, so each prism keeps its place beside its neighbours; the camera (`V1-camera-views.md`) shows the same picture wherever the origin of the coordinates lies |
+| The row spacing is the decimal text 0.866 of `spec/params.toml`, written with three decimal places as the drawn level height, and not the square root of 3 divided by 2 | V-TERRAIN.002 | The two differ by less than 0.00003 cell widths per row, less than 0.02 cell widths across 512 rows, far below one pixel at any distance of the camera |
 | The base values of the parameters of section 6 reach the scripts through a file that the build of the bridge writes, and not through the bridge at run time | V-TERRAIN.002, V-TERRAIN.003 | The scripts draw with the same numbers either way, and no rule of the simulation reads them |
 | The drawn terrain, the built chunks and one clock reading are kept by the game process outside `crates/sim` | V-TERRAIN.004, V-TERRAIN.025 | No rule of the simulation reads them, so the course of a match is the same |
-| The build of the bridge stops for greys that would make the lightest ground white, put the dark fill below black, or make the dark fill not darker than the lowest level with its darkest pattern in shade; for a chunk side that is no whole number of at least 1; for a drawn level height of at most 0; for a shade factor above 1; and for a share of water outside 0 to 1 | V-TERRAIN.011 | A failed build never reaches a player, and the values of `spec/params.toml` pass the checks. The drawing parameters have the key `origin`, so no changed set of a setup can change them (F-PARAM.005) |
+| The build of the bridge stops for greys that would make the lightest ground white, put the dark fill below black, or make the dark fill not darker than the lowest level with its darkest pattern in shade; for a chunk side that is no whole number of at least 1; for a drawn level height or a row spacing of at most 0; for a shade factor above 1; for a share of water outside 0 to 1; and for grid lines of no width, not lighter than the lightest ground, or with a share outside 0 to 1 | V-TERRAIN.011 | A failed build never reaches a player, and the values of `spec/params.toml` pass the checks. The drawing parameters have the key `origin`, so no changed set of a setup can change them (F-PARAM.005) |
 | The ten patterns are image files with fixed names in the folder `godot/terrain/patterns/` | V-TERRAIN.012 | No player sees a file name or a folder; what a player sees is the image, whose look the owner judges in the art test of gap `GP-01` |
-| The level below the lowest level counts as solid and the level above the highest level as open | V-TERRAIN.005 | No cube exists at these levels (W-TERRAIN.007); a dug cube at the lowest level shows a floor, below which nothing can be dug or built |
-| A quad is split along its shorter diagonal, and a tie is broken by the order of the groups | V-TERRAIN.008 | Both splits join the same four vertices of the same two cubes; the split changes neither the level, nor the pattern, nor the cubes that a player reads from the quad |
-| A quad and a water face belong to the chunk of the cell of their ground cube or water cube, and a change builds again the chunks of the cells beside the changed cell | V-TERRAIN.009 | The drawn ground is the same for every division into chunks; the division decides only how much is built again |
-| The pattern coordinates come from the two drawing coordinates across the axis of the face, with linear filtering and one repetition per cell width | V-TERRAIN.013 | Each pattern keeps its own look on every face; on a slope it is stretched, and the state that it shows does not change |
+| The level below the lowest level counts as solid and the level above the highest level as open | V-TERRAIN.005 | No prism exists at these levels (W-TERRAIN.007); a dug prism at the lowest level shows a floor, below which nothing can be dug or built |
+| A ground face is drawn as triangles from the mean of its vertices, four for a face between two cells and six for a face between two levels, and not split along a diagonal | V-TERRAIN.008 | Every split joins the same vertices of the same two prisms; the split changes neither the level, nor the pattern, nor the prisms that a player reads from the face |
+| A ground face belongs to the chunk of the cell of its ground prism, a water face to that of the cell of its prism, and a change builds again the chunks of the changed cell and of its neighbouring cells | V-TERRAIN.009 | The drawn ground is the same for every division into chunks; the division decides only how much is built again |
+| The pattern coordinates come from the coordinate along the face and the height, or from X and Z for a face between two levels, with linear filtering and one repetition per cell width | V-TERRAIN.013 | Each pattern keeps its own look on every face; on a slope it is stretched, and the state that it shows does not change |
 | The angle between a normal and the direction toward the sun is rounded to whole degrees before it is compared | V-TERRAIN.017 | The rounding moves the edge between light and shade by at most half a degree of the slope of a face; a player reads no state from that edge |
 | The water pattern starts at the moment at which the match scene is first shown | V-TERRAIN.021 | The pattern shows the direction of the flow by its movement; where it stands at a moment tells nothing about the match |
 | The greys of the ground and of the water are computed in floating-point numbers | V-TERRAIN.016, V-TERRAIN.020, V-TERRAIN.022 | The difference from the exact grey is far below one step of a colour channel of the picture |
+| The side cells are named east, west, upper right, upper left, lower right and lower left by their axial coordinates, and follow each other around a cell in a fixed order | V-TERRAIN.027 | The names and the order decide only how the drawing finds corners and faces; every order finds the same corners and draws the same faces |
+| A point that lies on the side between two hexagons, where A and D of the rounding differ from their values by the same amount, belongs to the cell that the order A, B, D gives | V-TERRAIN.028 | Such a point is a line without width; a pointer that a player moves never rests on it for more than one frame, and a move of a fraction of a pixel picks the cell on either side |
+| A point at exactly one half of the line width from a side is part of the grid line, and Godot decides it in floating-point numbers | V-TERRAIN.029 | The edge of a line moves by far less than one pixel; a player sees the line, not the floating-point rounding of its edge |
 
 ## 12. Change history
 
 - Version 1, 2026-12-11: first version, task `PP4-03a`.
+- Version 2, 2026-12-12: rewritten for hexagonal cells and the term "prism", task `HX-11a` (`docs/decisions/2026-12-12-hex-switch.md`): V-TERRAIN.001, V-TERRAIN.002, V-TERRAIN.004 to V-TERRAIN.009, V-TERRAIN.011, V-TERRAIN.013, V-TERRAIN.014, V-TERRAIN.019 and V-TERRAIN.021 changed for hexagonal prisms, a smoothing over groups of six prisms in place of the surface nets of eight cubes, ground faces of four and six vertices in place of quads, eight face neighbours and six flow directions toward neighbouring cells; the other rules write "prism" and "ground face"; V-TERRAIN.027 (side cells and neighbouring cells), V-TERRAIN.028 (the cell of a point), V-TERRAIN.029 and V-TERRAIN.030 (the grid lines of a level view) added; §18.5 and §18.9 added to the header; cases 1 to 34 rewritten and cases 35 to 38 added; question `Q-V2-008`.
