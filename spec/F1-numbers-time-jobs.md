@@ -6,7 +6,7 @@
 - GDD sections: §19.3, §19.4
 - Needs: F3-parameters-match-setup.md, W1-terrain.md
 - Status: reviewed
-- Version: 19
+- Version: 20
 
 ## 2. Function
 
@@ -536,6 +536,9 @@ This file has no command and no event.
 | F-TICK.001 | is changed by | N-FFI.009 | `sim.tick` |
 | F-TICK.024 | is changed by | N-FFI.009 | `random.state` |
 | F-TICK.005 | is changed by | N-FFI.009 | `command.stored` |
+| F-JOBS.001 | reads | W-TERRAIN.004 | `terrain.map_width` |
+| F-JOBS.001 | reads | W-TERRAIN.004 | `terrain.map_height` |
+| F-JOBS.001 | reads | W-TERRAIN.024 | `terrain.short_odd_rows` |
 
 ## 9. Tests
 
@@ -1627,3 +1630,4 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 17, 2026-12-10: section 10 lists the questions `Q-F1-006` and `Q-F1-007`, which task `PP1-08` recorded while it built the tick loop (`spec/README.md`, section 10.7). No rule, no case and no number changed; the rules F-TICK.024 and F-TICK.008 do not yet state the recommended options and carry no line `Question:`, and a line at the end of the defects table of `STATUS.md` hands them to the specification lane.
 - Version 18, 2026-12-12: rewritten for hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`, `docs/hex-switch-plan.md` section 2), task `HX-12` step a, by the change procedure; status "draft" until step d. F-JOBS.001 names a cell by its offset coordinates and states a region as a range of columns and a range of rows, the width of the map as the count of cells of an even row, and the cells of a row that is one cell shorter (`Q-GEN-081`). F-JOBS.002 holds for even and odd rows. F-JOBS.003 lets a job read every cell, its neighbouring cells across a bound included, and write only the cell that it is going through, and F-JOBS.007 makes every change of another cell a report (`Q-F1-008`, from the defect line of `PP1-11`). F-JOBS.004 states the order of the values that one job writes. F-TICK.024 fails the build for a shift below 0 (`Q-F1-006`), and F-TICK.008 orders two commands of one player with the same arrival number by `command.stored` (`Q-F1-007`). Section 9 defines the offset coordinates and the neighbouring cells of the cases and the neighbour probe; cases 33, 63 to 69 and 95 changed; cases 99 to 103 are new. Case 33 counts prisms (`Q-GEN-076`). Two rows of section 11 changed and one is new.
 - Version 19, 2026-12-12: corrected after the review `docs/tasks/HX-12-review.md`, task `HX-12` step d, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). F-JOBS.001 no longer restates §3.2: it cites W-TERRAIN.005, W-TERRAIN.019 and W-TERRAIN.024 for the cells of the map and reads `terrain.map_width`, `terrain.map_height` and `terrain.short_odd_rows`, which `W1-terrain.md` lists; its origin is §19.4 (differences 1 to 3). F-JOBS.002 again states that column numbers and row numbers are whole numbers that start at 0, which F-STATE.009 cites, and its origin is §19.4 (difference 4). F-TICK.024 states that a shift not below the bit count is accepted and gives the quotient 0 (difference 7). The header names the files whose state values the rules read. Section 9 states the three state values of a map of the cases and cites W-TERRAIN.021 for the neighbouring cells; case 63 names `terrain.short_odd_rows` and has three maps for the count of region rows (differences 3 and 6); case 67 names F-JOBS.002 and counts the cells written other than the cell gone through (difference 9); cases 104 to 106 are new (difference 7). Two rows of section 11 changed (differences 7 and 8).
+- Version 20, 2026-12-12: task `HX-14` (exclusive): section 8 lists the three interactions of F-JOBS.001 with `W1-terrain.md` (`terrain.map_width` and `terrain.map_height`, set by W-TERRAIN.004, and `terrain.short_odd_rows`, set by W-TERRAIN.024), which `W1-terrain.md` version 5 mirrors (difference 2 of `docs/tasks/HX-12-review.md`). No rule and no case changed; the status stays "reviewed".

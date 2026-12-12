@@ -6,7 +6,7 @@
 - GDD sections: §7.1, §7.7
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, W1-terrain.md
 - Status: reviewed
-- Version: 3
+- Version: 4
 
 ## 2. Function
 
@@ -201,7 +201,11 @@ This file has no command and no event.
 
 ## 8. Interactions
 
-This file has no interaction.
+| Rule | Kind | Other rule | State value |
+|---|---|---|---|
+| W-WATER.017 | is changed by | W-TERRAIN.012 | `water.changed` |
+| W-WATER.017 | is changed by | W-TERRAIN.013 | `water.changed` |
+| W-WATER.017 | is changed by | W-TERRAIN.014 | `water.changed` |
 
 ## 9. Tests
 
@@ -668,3 +672,4 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Version 1, 2026-12-11: first version, task `PP3-03a`.
 - Version 2, 2026-12-12: rewritten for hexagonal cells, task `HX-09` step a: "cube" becomes "prism"; W-WATER.004 states the neighbouring cells in offset coordinates; W-WATER.009 and W-WATER.010 form the bodies from the full prisms at the start of the flow; ties in prism order (W-WATER.015, new); only due bodies are taken (W-WATER.016 to W-WATER.019, new; state value `water.changed`); cases 25 to 29 added, case 1 extended.
 - Version 3, 2026-12-12: corrected after the review `docs/tasks/HX-09-review.md`, task `HX-09` step d; status reviewed. W-WATER.009, W-WATER.010 and W-WATER.016 form only due bodies, each from the full prisms at the start of the flow, and take them in prism order of their first prisms; W-WATER.012 and W-WATER.013 name the distance of a prism of a body; W-WATER.018 also obliges rules of other rule files that add or remove an inflow source or move a counted inflow across 1; the row of `water.changed` and the proof of section 11 corrected; the timed operation probe also applies moves; cases 30 and 31 added.
+- Version 4, 2026-12-12: task `HX-14` (exclusive): section 8 lists the three interactions of W-WATER.017 with `W1-terrain.md`: a removal (W-TERRAIN.012), an addition of soil (W-TERRAIN.013) and a move (W-TERRAIN.014) that change the material of a prism set `water.changed` of its cell; `W1-terrain.md` version 5 mirrors them. No rule and no case changed; the status stays "reviewed".
