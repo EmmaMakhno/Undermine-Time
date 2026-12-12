@@ -95,3 +95,21 @@ What the two failures say, so that a later decision can use them:
 - The owner's PC and the machine of the automated build were not measured.
 - No run on `aarch64`; only the build.
 - Soil slides with one neighbour type (§6.3) were not measured. The pile rule on hex checks 6 neighbours against 8 on square, so it does fewer checks per slide.
+
+# Second measurement (owner's order of 2026-12-12)
+
+After the first result the owner asked for the code to be reworked with the methods that strategy games already use for sight and route search on large maps, and for the measurement to be repeated. This section was written and committed before any code of the second measurement ran. The first measurement and its no-go stay above, unchanged.
+
+## What changes in the prototype, for both grids alike
+
+1. **Sight: one comparison per cell.** In place of walking the whole line from the observer to every cell, the cells around an observer are visited in order of their distance in steps from it. Each cell keeps the steepest slope toward any ground between it and the observer (its horizon), which it takes from its predecessor: the cell before it on the straight line from the observer. A cell is visible if its own slope is not below its predecessor's horizon. The order and the predecessors are computed once per grid, and per row parity on the hex grid, as tables of offsets. This is the method of viewshed algorithms such as XDraw (Franklin and Ray, 1994; unverified until the research of this task reads it). A cell's result can differ from the exact walk of measurement 1 where the line to its predecessor differs from the line to the cell; the report states the share of cells that differ.
+2. **Routes: no search toward an unreachable goal, and cheaper steps.** Every cell gets the number of its connected area of walkable cells, computed once per map; a search between two areas is refused at once. Neighbour index offsets are precomputed, the map has a border of closed cells so that no step checks the edge, and the open list holds one 64-bit key per entry.
+
+## Thresholds of the second measurement
+
+1. **Ratio per scenario:** as in the first measurement, hex divided by square at most 1.5 in each of the five scenarios.
+2. **Speed at the largest map:** hex per-tick cost of water, routes and sight together at most 2.5 ms on 512 × 512 cells (§19.4). The counting is taken from rates the GDD and task `PP2-02` state, and still overstates them:
+   - water: mean per tick, as before;
+   - routes: 8 full route searches per tick. Task `PP2-02` gives each of 2,400 units (8 players at the population target of 300, §9.2) a new order every 15 s on average: 160 orders per second, 8 per tick. Each order is counted as a full search between two random cells anywhere on the map, although `PP2-02` sends 70 % of orders less than 40 cells and lets units of a group share one route;
+   - sight: the time of a full computation for 2,000 observers multiplied by 300/2,000. A unit moves at most 0.1 cell per tick (§10.5, §19.4), so a moving observer changes cell at most once in 10 ticks: at most 200 of 2,000 observers per tick. Up to 100 more are counted for the 5 terrain changes per tick of `PP2-02`.
+3. **Result:** go only if every ratio passes and point 2 passes.
