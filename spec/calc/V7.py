@@ -124,8 +124,8 @@ class SetupScreen:
         self.map_kind = 1
         self.width = limits["side_min"]
         self.height = limits["side_min"]
-        if self.odd_heights():  # V-MENU.026, V-MENU.077
-            self.receive_odd_height(self.height)
+        if self.parity_heights():  # V-MENU.026, V-MENU.077
+            self.receive_parity_height(self.height)
         self.map_number = random.draw(0, limits["number_max"])
         self.speed = 1
         self.pause_orders = False
@@ -158,7 +158,7 @@ class SetupScreen:
         self.set_count(self.clamp(value, self.limits["count_min"], self.limits["count_max"]))
 
     def set_count(self, new):
-        before = self.odd_heights()
+        before = self.parity_heights()
         old = self.count
         if new > old:  # V-MENU.012
             for row in range(old, new):
@@ -181,19 +181,26 @@ class SetupScreen:
         self.fill_rows()
         self.rejected_notice = False
 
-    # V-MENU.077: the mirror across the middle row and the mirror across the middle column each halve
-    # the map, so together they make four shares. A count of the geometry, no number of the game.
-    SHARES_OF_BOTH_MIRRORS = 2 * 2
+    # V-MENU.077: the half turn about the centre of the map makes two shares. A symmetric map for that
+    # count of players needs an even height, every other symmetric map an odd height (F-SETUP.005,
+    # parts (e) and (f); W-TERRAIN.024). A count of the geometry, no number of the game.
+    SHARES_OF_HALF_TURN = 2
 
-    def odd_heights(self):
-        return self.map_kind == 1 and self.count == self.SHARES_OF_BOTH_MIRRORS
+    def parity_heights(self):
+        """V-MENU.077 applies while the map kind selector shows "Symmetric"."""
+        return self.map_kind == 1
 
-    def odd_limits(self):
+    def parity(self):
+        """0: the height field holds even numbers; 1: odd numbers."""
+        return 0 if self.count == self.SHARES_OF_HALF_TURN else 1
+
+    def parity_limits(self):
         low, high = self.limits["side_min"], self.limits["side_max"]
-        return (low + 1 if low % 2 == 0 else low), (high - 1 if high % 2 == 0 else high)
+        want = self.parity()
+        return (low if low % 2 == want else low + 1), (high if high % 2 == want else high - 1)
 
-    def receive_odd_height(self, value):
-        low, high = self.odd_limits()
+    def receive_parity_height(self, value):
+        low, high = self.parity_limits()
         if low > high:
             self.height = low
         elif value < low:
@@ -201,18 +208,19 @@ class SetupScreen:
         elif value > high:
             self.height = high
         else:
-            self.height = value if value % 2 == 1 else value + 1
+            self.height = value if value % 2 == self.parity() else value + 1
 
     def height_step(self):
-        return 2 if self.odd_heights() else 1
+        return 2 if self.parity_heights() else 1
 
     def after_choice(self, before):
-        """V-MENU.077: the height field receives its number when the condition starts to hold."""
-        if self.odd_heights() and not before:
-            self.receive_odd_height(self.height)
+        """V-MENU.077: the height field receives its number when the person chooses "Symmetric" or
+        changes the count of players while the selector shows "Symmetric"."""
+        if self.parity_heights():
+            self.receive_parity_height(self.height)
 
     def choose_map_kind(self, entry):
-        before = self.odd_heights()
+        before = self.parity_heights()
         self.map_kind = entry
         self.after_choice(before)
         self.rejected_notice = False
@@ -226,8 +234,8 @@ class SetupScreen:
     def type_height(self, text):
         value = whole_number_text(text)
         if value is not None:
-            if self.odd_heights():
-                self.receive_odd_height(value)
+            if self.parity_heights():
+                self.receive_parity_height(value)
             else:
                 self.height = self.clamp(value, self.limits["side_min"], self.limits["side_max"])
             self.rejected_notice = False
@@ -300,8 +308,8 @@ class SetupScreen:
 
     def start_enabled(self):
         limits_ok = self.limits["count_min"] <= self.limits["count_max"] and self.limits["side_min"] <= self.limits["side_max"]
-        if self.odd_heights():
-            low, high = self.odd_limits()
+        if self.parity_heights():
+            low, high = self.parity_limits()
             limits_ok = limits_ok and low <= high
         persons_ok = self.mode == "computer" or not self.free_rows()
         return limits_ok and not self.one_team() and not self.waiting and persons_ok
@@ -579,6 +587,7 @@ show(17, "map_width_after_typing_one_more", screen.width)
 show(17, "map_height", screen.height)
 
 screen, bridge, random = base_screen()
+screen.choose_map_kind(2)  # "Balanced": V-MENU.077 does not apply
 screen.type_height(str(LIMITS["side_max"]))
 screen.type_height(str(LIMITS["side_max"] + 1))
 show(18, "map_height_after_typing_one_more", screen.height)
@@ -1382,7 +1391,7 @@ show(64, "started_without_you_notice", lobby.notice() == "The match started with
 show(64, "waiting_notice", lobby.notice() == "You wait for a free row.")
 show(64, "shown_lobby_screen", lobby.screen == "lobby screen")
 
-# Case 67: V-MENU.077, the height field of a symmetric map for four players
+# Case 67: V-MENU.077, the height field of a symmetric map
 LOW, HIGH = LIMITS["side_min"], LIMITS["side_max"]
 screen, bridge, random = base_screen()
 screen.type_count("3")
@@ -1422,8 +1431,8 @@ show(67, "map_height_after_symmetric_again", screen.height)
 screen.type_count("2")
 show(67, "height_step_with_two_players", screen.height_step())
 show(67, "map_height_after_two_players", screen.height)
-screen.type_height(str(HIGH))
-show(67, "map_height_after_typing_side_max_with_two_players", screen.height)
+screen.type_height(str(LOW + 1))
+show(67, "map_height_after_typing_an_odd_number_with_two_players", screen.height)
 screen, bridge, random = base_screen(overrides={"side_max": LOW})
 screen.type_count("4")
 show(67, "map_height_with_no_odd_height", screen.height)

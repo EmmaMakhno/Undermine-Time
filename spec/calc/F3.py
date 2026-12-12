@@ -330,9 +330,20 @@ def players_valid(setup, values):
     return len(set(setup["teams"])) > 1
 
 
-# F-SETUP.005 (e): the mirror across the middle row and the mirror across the middle column each
-# halve the map, so together they make four shares. A count of the geometry, no number of the game.
-SHARES_OF_BOTH_MIRRORS = 2 * 2
+# F-SETUP.005 (e): the half turn about the centre of the map makes two shares. A symmetric map for
+# that count of players is made by the half turn with full rows, which needs an even number of rows;
+# a symmetric map for every other count is made by both mirrors with shorter odd rows, which needs
+# an odd number of rows (W-TERRAIN.024, Q-W1-006). A count of the geometry, no number of the game.
+SHARES_OF_HALF_TURN = 2
+
+
+def height_parity_valid(setup):
+    """F-SETUP.005 (e)"""
+    if setup["map_kind"] != "symmetric":
+        return True
+    if setup["player_count"] == SHARES_OF_HALF_TURN:
+        return setup["map_height"] % 2 == 0
+    return setup["map_height"] % 2 == 1
 
 
 def map_valid(setup, values):
@@ -342,8 +353,7 @@ def map_valid(setup, values):
     for side in (setup["map_width"], setup["map_height"]):
         if side < low or side > high:
             return False
-    if (setup["map_kind"] == "symmetric" and setup["player_count"] == SHARES_OF_BOTH_MIRRORS
-            and setup["map_height"] % 2 == 0):
+    if not height_parity_valid(setup):
         return False
     return setup["map_number"] >= 0 and setup["seed"] >= 0
 
@@ -882,7 +892,7 @@ show(15, "setup_rejected_events_after_second_setup", 1)
 
 # Case 16
 def with_players(count):
-    return base_setup(player_count=count, player_kinds=["human"] * count, teams=list(range(count)))
+    return base_setup(player_count=count, player_kinds=["human"] * count, teams=list(range(count)), map_kind="balanced")
 
 LOW = int(param("match.player.count_min"))
 HIGH = int(param("match.player.count_max"))
@@ -900,10 +910,10 @@ show(16, "started_below_changed_smallest_count", started(base_setup(), FILE_16))
 show(16, "started_at_changed_smallest_count", started(with_players(3), FILE_16))
 
 # Case 17
-THREE = dict(player_count=3, player_kinds=["human", "computer", "human"])
+THREE = dict(player_count=3, player_kinds=["human", "computer", "human"], map_kind="balanced")
 show(17, "started_with_3_players", started(base_setup(teams=[2, 0, 1], **THREE)))
-show(17, "started_with_2_kinds", started(base_setup(player_count=3, player_kinds=["human", "computer"], teams=[2, 0, 1])))
-show(17, "started_with_4_kinds", started(base_setup(player_count=3, player_kinds=["human", "computer", "human", "human"], teams=[2, 0, 1])))
+show(17, "started_with_2_kinds", started(base_setup(player_count=3, player_kinds=["human", "computer"], teams=[2, 0, 1], map_kind="balanced")))
+show(17, "started_with_4_kinds", started(base_setup(player_count=3, player_kinds=["human", "computer", "human", "human"], teams=[2, 0, 1], map_kind="balanced")))
 show(17, "started_with_2_teams_entries", started(base_setup(teams=[2, 0], **THREE)))
 show(17, "started_with_4_teams_entries", started(base_setup(teams=[2, 0, 1, 1], **THREE)))
 show(17, "started_with_team_number_below_0", started(base_setup(teams=[-1, 0, 1], **THREE)))
@@ -926,12 +936,12 @@ show(19, "started_with_width_one_above_smallest", started(base_setup(map_width=S
 show(19, "started_with_width_one_below_largest", started(base_setup(map_width=SIDE_HIGH - 1, map_height=200)))
 show(19, "started_with_width_at_largest", started(base_setup(map_width=SIDE_HIGH, map_height=200)))
 show(19, "started_with_width_one_above_largest", started(base_setup(map_width=SIDE_HIGH + 1, map_height=200)))
-show(19, "started_with_height_one_below_smallest", started(base_setup(map_width=200, map_height=SIDE_LOW - 1)))
-show(19, "started_with_height_at_smallest", started(base_setup(map_width=200, map_height=SIDE_LOW)))
-show(19, "started_with_height_one_above_smallest", started(base_setup(map_width=200, map_height=SIDE_LOW + 1)))
-show(19, "started_with_height_one_below_largest", started(base_setup(map_width=200, map_height=SIDE_HIGH - 1)))
-show(19, "started_with_height_at_largest", started(base_setup(map_width=200, map_height=SIDE_HIGH)))
-show(19, "started_with_height_one_above_largest", started(base_setup(map_width=200, map_height=SIDE_HIGH + 1)))
+show(19, "started_with_height_one_below_smallest", started(base_setup(map_width=200, map_height=SIDE_LOW - 1, map_kind="balanced")))
+show(19, "started_with_height_at_smallest", started(base_setup(map_width=200, map_height=SIDE_LOW, map_kind="balanced")))
+show(19, "started_with_height_one_above_smallest", started(base_setup(map_width=200, map_height=SIDE_LOW + 1, map_kind="balanced")))
+show(19, "started_with_height_one_below_largest", started(base_setup(map_width=200, map_height=SIDE_HIGH - 1, map_kind="balanced")))
+show(19, "started_with_height_at_largest", started(base_setup(map_width=200, map_height=SIDE_HIGH, map_kind="balanced")))
+show(19, "started_with_height_one_above_largest", started(base_setup(map_width=200, map_height=SIDE_HIGH + 1, map_kind="balanced")))
 show(19, "started_with_map_number_below_0", started(base_setup(map_number=-1)))
 show(19, "started_with_map_number_0", started(base_setup(map_number=0)))
 show(19, "started_with_map_number_1", started(base_setup(map_number=1)))
@@ -1800,8 +1810,9 @@ show(55, "pauses_used_of_player_1_in_third_replay", replay.used[1])
 show(55, "pauses_used_of_player_0_in_third_replay", replay.used[0])
 show(55, "pauses_started_in_third_replay", replay.started)
 
-# Case 56: F-SETUP.005 (e), the height of a symmetric map for four players
+# Case 56: F-SETUP.005 (e), the height of a symmetric map
 FOUR_56 = dict(player_count=4, player_kinds=["human"] * 4, teams=[0, 1, 2, 3])
+THREE_56 = dict(player_count=3, player_kinds=["human"] * 3, teams=[0, 1, 2])
 show(56, "started_with_even_height_one_below_smallest_odd", started(base_setup(map_height=SIDE_LOW, **FOUR_56)))
 show(56, "started_with_smallest_odd_height", started(base_setup(map_height=SIDE_LOW + 1, **FOUR_56)))
 show(56, "started_with_even_height_one_above_smallest_odd", started(base_setup(map_height=SIDE_LOW + 2, **FOUR_56)))
@@ -1809,7 +1820,11 @@ show(56, "started_with_largest_odd_height", started(base_setup(map_height=SIDE_H
 show(56, "started_with_even_height_at_largest", started(base_setup(map_height=SIDE_HIGH, **FOUR_56)))
 show(56, "started_with_odd_height_one_above_largest", started(base_setup(map_height=SIDE_HIGH + 1, **FOUR_56)))
 show(56, "started_with_balanced_map_and_even_height", started(base_setup(map_height=SIDE_LOW, map_kind="balanced", **FOUR_56)))
-show(56, "started_with_three_players_and_even_height",
-     started(base_setup(map_height=SIDE_LOW, player_count=3, player_kinds=["human"] * 3, teams=[0, 1, 2])))
+show(56, "started_with_balanced_map_and_odd_height", started(base_setup(map_height=SIDE_LOW + 1, map_kind="balanced", **FOUR_56)))
+show(56, "started_with_three_players_and_even_height", started(base_setup(map_height=SIDE_LOW, **THREE_56)))
+show(56, "started_with_three_players_and_odd_height", started(base_setup(map_height=SIDE_LOW + 1, **THREE_56)))
 show(56, "started_with_two_players_and_even_height", started(base_setup(map_height=SIDE_LOW)))
+show(56, "started_with_two_players_and_odd_height", started(base_setup(map_height=SIDE_LOW + 1)))
+show(56, "started_with_two_players_and_largest_even_height", started(base_setup(map_height=SIDE_HIGH)))
 show(56, "started_with_odd_width_and_even_height", started(base_setup(map_width=SIDE_LOW + 1, map_height=SIDE_LOW, **FOUR_56)))
+show(56, "started_with_odd_width_and_odd_height", started(base_setup(map_width=SIDE_LOW + 1, map_height=SIDE_LOW + 1, **FOUR_56)))

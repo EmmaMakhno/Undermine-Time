@@ -37,12 +37,12 @@ Every number of the game rules stands in one parameter file, and the program rea
 | §3.2 | The largest map is 512 cells along a row and | F-SETUP.005 |
 | §3.2 | The map generator offers two kinds of map. | F-SETUP.001, F-SETUP.010 |
 | §3.2 | On a symmetric map, every player's share of the map | Other file: `W7-map-generation.md` states the symmetric map |
-| §3.2 | The shares are made equal by a half turn about | Other file: `W7-map-generation.md` states how the shares of a symmetric map are made equal |
+| §3.2 | The shares are made equal by a half turn about | Question: Q-W1-006 (which symmetry a symmetric map of each count of players takes; F-SETUP.005 is written for the recommended option, and `W1-terrain.md` (W-TERRAIN.024) gives the rows); `W7-map-generation.md` states how the shares are made equal |
 | §3.2 | For the mirror across the middle column, every odd row | F-SETUP.001 |
 | §3.2 | The mirror across the middle column allows every height. | F-SETUP.005 |
 | §3.2 | The half turn and the mirror across the middle row | F-SETUP.005 |
-| §3.2 | With full rows, a half turn needs an even number | Other file: `W7-map-generation.md` states which symmetry a symmetric map of each count of players has, and the heights that it needs |
-| §3.2 | With the shorter odd rows, a half turn and a | Other file: `W7-map-generation.md` states which symmetry a symmetric map of each count of players has, and the heights that it needs |
+| §3.2 | With full rows, a half turn needs an even number | F-SETUP.005 |
+| §3.2 | With the shorter odd rows, a half turn and a | F-SETUP.005 |
 | §3.2 | A map for 4 players needs both mirrors and therefore | F-SETUP.005 |
 | §3.2 | On a balanced map, the shares differ in shape, but | Other file: `W7-map-generation.md` states the balanced map |
 | §3.2 | A player's share is the cells whose centres lie closer | Other file: `W7-map-generation.md` states the share of a player |
@@ -524,10 +524,11 @@ Origin: GDD §5.8
 
 ### F-SETUP.005
 
-Match setup rejects a setup (F-SETUP.003) if one of these holds. (a) `map_width` is below param:map.size.side_min or above param:map.size.side_max. (b) `map_height` is below param:map.size.side_min or above param:map.size.side_max. (c) `map_number` is below 0. (d) `seed` is below 0. (e) `map_kind` is `symmetric`, `player_count` equals the count of shares that the mirror across the middle row and the mirror across the middle column make together, which is four, and `map_height` is an even number. The width and the height are checked apart from each other, and part (e) reads the height and no width: every pair of a width and a height within the limits of the parts (a) and (b) is accepted unless part (e) rejects the setup. A balanced map, and a symmetric map of any other count of players, accepts every height within these limits. The rule needs param:map.size.side_min and param:map.size.side_max as whole numbers (F-FIX.021): in part (a) each is a count of cells along a row, and in part (b) a count of rows. If param:map.size.side_min is above param:map.size.side_max, the parts (a) and (b) reject every setup.
+Match setup rejects a setup (F-SETUP.003) if one of these holds. (a) `map_width` is below param:map.size.side_min or above param:map.size.side_max. (b) `map_height` is below param:map.size.side_min or above param:map.size.side_max. (c) `map_number` is below 0. (d) `seed` is below 0. (e) `map_kind` is `symmetric`, `player_count` equals the count of shares that a half turn around the centre of the map makes, which is two, and `map_height` is an odd number. (f) `map_kind` is `symmetric`, `player_count` is another count, and `map_height` is an even number. A symmetric map for two players has full rows and is made equal by the half turn, which needs an even number of rows; a symmetric map for every other count of players has odd rows that are one cell shorter (W-TERRAIN.024) and is made equal by the mirror across the middle row, which then needs an odd number of rows (§3.2). The width and the height are checked apart from each other, and the parts (e) and (f) read the height and no width: every pair of a width and a height within the limits of the parts (a) and (b) is accepted unless part (e) or part (f) rejects the setup. A balanced map accepts every height within these limits. The rule needs param:map.size.side_min and param:map.size.side_max as whole numbers (F-FIX.021): in part (a) each is a count of cells along a row, and in part (b) a count of rows. If param:map.size.side_min is above param:map.size.side_max, the parts (a) and (b) reject every setup.
 
 Origin: GDD §3.2
 Question: Q-GEN-077
+Question: Q-W1-006
 
 ### F-SETUP.006
 
@@ -1108,7 +1109,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 ### Case 16: the limits of the count of players
 
 - Rules: F-SETUP.004
-- Start: six setups with all players human and each player in a team of its own: `player_count` 1, 2, 3, 7, 8 and 9, with as many entries of `player_kinds` and with the `teams` 0, 1, 2 and so on up to the count minus 1. A second build, whose test parameter file states `match.player.count_min` as 3: the base setup, with 2 players in 2 teams, which only part (a) of F-SETUP.004 rejects, and the setup of 3 players of the first build
+- Start: six setups on a balanced map (`map_kind` balanced), with all players human and each player in a team of its own: `player_count` 1, 2, 3, 7, 8 and 9, with as many entries of `player_kinds` and with the `teams` 0, 1, 2 and so on up to the count minus 1. A second build, whose test parameter file states `match.player.count_min` as 3: the base setup, with 2 players in 2 teams, which only part (a) of F-SETUP.004 rejects, and the setup of 3 players of the first build
 - Action: match setup is evaluated for each setup. The test reads the two limits from the parameter set
 - Expected: started_one_below_smallest_count = 0; computed F3.py
 - Expected: started_at_smallest_count = 1; computed F3.py
@@ -1124,7 +1125,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 ### Case 17: the lists of a setup and the team numbers
 
 - Rules: F-SETUP.004
-- Start: setups with `player_count` 3. First: `player_kinds` human, computer, human and `teams` 2, 0, 1. Then the first setup with 2 entries of `player_kinds`; with 4 entries of `player_kinds`; with the `teams` 2, 0; with the `teams` 2, 0, 1, 1; with the `teams` -1, 0, 1; with the `teams` 0, 0, 1; with the `teams` 2, 2, 1; with the `teams` 3, 0, 1
+- Start: setups with `player_count` 3 and `map_kind` balanced. First: `player_kinds` human, computer, human and `teams` 2, 0, 1. Then the first setup with 2 entries of `player_kinds`; with 4 entries of `player_kinds`; with the `teams` 2, 0; with the `teams` 2, 0, 1, 1; with the `teams` -1, 0, 1; with the `teams` 0, 0, 1; with the `teams` 2, 2, 1; with the `teams` 3, 0, 1
 - Action: match setup is evaluated for each setup
 - Expected: started_with_3_players = 1; computed F3.py
 - Expected: started_with_2_kinds = 0; computed F3.py
@@ -1139,7 +1140,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 ### Case 18: all players in one team
 
 - Rules: F-SETUP.004
-- Start: four setups: the base setup with the `teams` 0, 0; a setup of 3 players with the `teams` 1, 1, 1; with the `teams` 1, 0, 1; with the `teams` 1, 2, 0
+- Start: four setups: the base setup with the `teams` 0, 0; a setup of 3 players with `map_kind` balanced and the `teams` 1, 1, 1; with the `teams` 1, 0, 1; with the `teams` 1, 2, 0
 - Action: match setup is evaluated for each setup
 - Expected: started_with_2_players_of_one_team = 0; computed F3.py
 - Expected: started_with_3_players_of_one_team = 0; computed F3.py
@@ -1149,7 +1150,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 ### Case 19: the limits of the map, of the map number and of the seed
 
 - Rules: F-SETUP.001, F-SETUP.005
-- Start: the base setup with these values, one setup for each. `map_width` 127, 128, 129, 255, 256 and 257 with `map_height` 200. `map_height` 127, 128, 129, 255, 256 and 257 with `map_width` 200. `map_number` -1, 0, 1, 9223372036854775806, 9223372036854775807 and 9223372036854775808. `seed` -1, 0, 1, 9223372036854775806, 9223372036854775807 and 9223372036854775808. The number 9223372036854775808 is above the largest whole number, so F-SETUP.001 rejects the setup; no check of act (e) rejects it
+- Start: the base setup with these values, one setup for each. `map_width` 127, 128, 129, 255, 256 and 257 with `map_height` 200. `map_height` 127, 128, 129, 255, 256 and 257 with `map_width` 200 and `map_kind` balanced, whose height parts (e) and (f) of F-SETUP.005 do not read. `map_number` -1, 0, 1, 9223372036854775806, 9223372036854775807 and 9223372036854775808. `seed` -1, 0, 1, 9223372036854775806, 9223372036854775807 and 9223372036854775808. The number 9223372036854775808 is above the largest whole number, so F-SETUP.001 rejects the setup; no check of act (e) rejects it
 - Action: match setup is evaluated for each setup. The test reads the smallest side from the parameter set
 - Expected: started_with_width_one_below_smallest = 0; computed F3.py
 - Expected: started_with_width_at_smallest = 1; computed F3.py
@@ -1180,7 +1181,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 ### Case 20: the players of a match
 
 - Rules: F-SETUP.006, F-SETUP.007, F-SETUP.008
-- Start: the base setup with `player_count` 4, `player_kinds` computer, human, human, computer, `teams` 2, 0, 2, 1 and `map_height` 129, an odd number of rows (F-SETUP.005, part (e))
+- Start: the base setup with `player_count` 4, `player_kinds` computer, human, human, computer, `teams` 2, 0, 2, 1 and `map_height` 129, an odd number of rows (F-SETUP.005, part (f))
 - Action: match setup is evaluated and 100 ticks are computed. The test reads `setup.player_count`, `setup.player_kind` of each player, written as 1 for human, `setup.team` of each player and the count of human players
 - Expected: matches_started = 1; computed F3.py
 - Expected: player_count = 4; computed F3.py
@@ -1645,7 +1646,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 ### Case 45: the starting values of a match
 
 - Rules: F-SETUP.035
-- Start: the base setup with `player_count` 3, the `player_kinds` human, computer, human and the `teams` 0, 1, 2
+- Start: the base setup with `player_count` 3, the `player_kinds` human, computer, human, the `teams` 0, 1, 2 and `map_kind` balanced
 - Action: match setup is evaluated. The test reads, before the first tick, the values that act (f) of F-SETUP.002 has set, the count of state entries of each value whose owner is a player, the count of state entries whose owner is a cell or a thing, `random.state`, which F-SETUP.012 sets and act (f) does not, and the count of snapshots
 - Expected: sim_tick_after_setup = 0; computed F3.py
 - Expected: next_identifier_after_setup = 1; computed F3.py
@@ -1834,7 +1835,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 ### Case 53: the messages that the server keeps
 
 - Rules: F-SETUP.038
-- Start: three matches of the base setup with `player_count` 3, the `player_kinds` human, human, human and the `teams` 0, 0, 1, on a server that is started with clients: with `recorded_messages` none, all and public. In each match the clients send, each with a text: after the tick 3 a `message` of the player 0 with the recipients all and a `message` of the player 1 with the recipients team; after the tick 5 a `message` of the player 2 with the recipients all and a `message` of the player 2 with the name enemies, which F-SETUP.037 rejects. In the match with all, 14 ticks are computed and a rewind to the tick 3 is carried out
+- Start: three matches of the base setup with `player_count` 3, the `player_kinds` human, human, human, the `teams` 0, 0, 1 and `map_kind` balanced, on a server that is started with clients: with `recorded_messages` none, all and public. In each match the clients send, each with a text: after the tick 3 a `message` of the player 0 with the recipients all and a `message` of the player 1 with the recipients team; after the tick 5 a `message` of the player 2 with the recipients all and a `message` of the player 2 with the name enemies, which F-SETUP.037 rejects. In the match with all, 14 ticks are computed and a rewind to the tick 3 is carried out
 - Action: the server handles each request. The test reads the count of kept messages of each match, and the tick and the sender of the kept messages that the lines name, in the order in which the server kept them. The rewind removes no kept message. state_differences compares the moment before the first request with the moment after the last, in the match with all
 - Expected: messages_kept_with_none = 0; computed F3.py
 - Expected: messages_kept_with_all = 3; computed F3.py
@@ -1885,11 +1886,11 @@ A probe, a test parameter file and a raw value in a name are those that section 
 - Expected: pauses_used_of_player_0_in_third_replay = 1; computed F3.py
 - Expected: pauses_started_in_third_replay = 2; computed F3.py
 
-### Case 56: the height of a symmetric map for four players
+### Case 56: the height of a symmetric map
 
 - Rules: F-SETUP.005
-- Start: the base setup with `player_count` 4, `player_kinds` human, human, human, human and `teams` 0, 1, 2, 3, and with these values, one setup for each. `map_height` 128, 129, 130, 255, 256 and 257; `map_kind` balanced with `map_height` 128; `map_width` 129 with `map_height` 128. Two more setups: the base setup with `player_count` 3, `player_kinds` human, human, human, `teams` 0, 1, 2 and `map_height` 128; and the base setup. The setup test parameter file holds 256 cells for `map.size.side_max`, so 255 is the largest odd height and 257 is above the largest height
-- Action: match setup is evaluated for each setup
+- Start: the base setup with `player_count` 4, `player_kinds` human, human, human, human and `teams` 0, 1, 2, 3, and with these values, one setup for each. `map_height` 128, 129, 130, 255, 256 and 257; `map_kind` balanced with `map_height` 128 and with `map_height` 129. Then the base setup with `player_count` 3, `player_kinds` human, human, human and `teams` 0, 1, 2, with `map_height` 128 and with `map_height` 129. Then the base setup, of two players, with `map_height` 128, 129 and 256. Last, the first setup of this case with `map_width` 129 and `map_height` 128, and with `map_width` 129 and `map_height` 129. The setup test parameter file holds 256 for `map.size.side_max`, so 255 is the largest odd height and 257 is above the largest height
+- Action: match setup is evaluated for each setup. The expected numbers follow the order of the setups
 - Expected: started_with_even_height_one_below_smallest_odd = 0; computed F3.py
 - Expected: started_with_smallest_odd_height = 1; computed F3.py
 - Expected: started_with_even_height_one_above_smallest_odd = 0; computed F3.py
@@ -1897,9 +1898,14 @@ A probe, a test parameter file and a raw value in a name are those that section 
 - Expected: started_with_even_height_at_largest = 0; computed F3.py
 - Expected: started_with_odd_height_one_above_largest = 0; computed F3.py
 - Expected: started_with_balanced_map_and_even_height = 1; computed F3.py
-- Expected: started_with_odd_width_and_even_height = 0; computed F3.py
-- Expected: started_with_three_players_and_even_height = 1; computed F3.py
+- Expected: started_with_balanced_map_and_odd_height = 1; computed F3.py
+- Expected: started_with_three_players_and_even_height = 0; computed F3.py
+- Expected: started_with_three_players_and_odd_height = 1; computed F3.py
 - Expected: started_with_two_players_and_even_height = 1; computed F3.py
+- Expected: started_with_two_players_and_odd_height = 0; computed F3.py
+- Expected: started_with_two_players_and_largest_even_height = 1; computed F3.py
+- Expected: started_with_odd_width_and_even_height = 0; computed F3.py
+- Expected: started_with_odd_width_and_odd_height = 1; computed F3.py
 
 ## 10. Questions for the owner
 
@@ -1931,6 +1937,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 - Q-F3-021 (written for the recommended option)
 - Q-F3-022 (written for the recommended option)
 - Q-F3-023 (written for the recommended option)
+- Q-W1-006 (written for the recommended option)
 
 ## 11. Choices of the specification
 
@@ -1975,4 +1982,4 @@ A probe, a test parameter file and a raw value in a name are those that section 
 - Version 4, 2026-12-10: status "reviewed" after the second closing review `docs/tasks/PP1-04g-review.md`, task `PP1-04g`. No rule and no case changed.
 - Version 5, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. Status "draft" until the closing review. Rule F-SETUP.016 withdrawn. Rules F-SETUP.001, F-SETUP.002, F-SETUP.008, F-SETUP.009, F-SETUP.018, F-SETUP.022 to F-SETUP.026, F-SETUP.028 to F-SETUP.030, F-SETUP.032 to F-SETUP.034 and F-SETUP.036 to F-SETUP.038 changed. Rules F-SETUP.042 to F-SETUP.049 added: three further choices of a match, the cooperation levels, the surrender with the choice computer, the player whose connection has ended, the pause queue, the pause during the shown replay of a rewind, and the block. Cases 13, 21, 26, 29, 31, 33 and 36 to 40 changed; cases 49 to 54 added. The coverage table follows the sentences of the changed GDD. Question `Q-F3-022` added.
 - Version 6, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). New rules F-SETUP.050 and F-SETUP.051: a match recording holds the end of a connection of F-SETUP.045 and each `pause` of F-SETUP.046 and F-SETUP.047 with its place, and a server without clients makes them at that place (difference 5 of `PP1-21c`), with case 55, a row of section 11 and rows of the coverage table. F-SETUP.036 names the end of a pause of F-SETUP.051. F-SETUP.029 carries the mark of the new question `Q-F3-023`, whether the limit of 60 s holds in a match with exactly one human player (difference 12 of `PP1-21b`). The coverage table follows the sentences of §5.8 that `PP1-21d` changed or added: the enclosure of a ring from its first closing, the pause with no other waiting player (`Q-F3-022`), the surrender during a pause, the blocking and unblocking of messages during a pause, and the mining of the ruins (differences 3, 4, 12, 13, 14 and 20 of `PP1-21b`); the row of the charge shape in §23 follows its new text (difference 21 of `PP1-21b`). Case 49 is separated from case 48 by an empty line (difference 6 of `PP1-21c`).
-- Version 7, 2026-12-12: hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`), step a of task `HX-13`; status "draft" until the review of step b and the correction of step d. The coverage table follows the sentences of §3.2 and the rows of §23 as tasks `HX-05` and `HX-07` rewrote them: 46 rows of §3.2 in place of 30 (hexagonal cells, rows, prism, map size along a row and in rows, the symmetries of a symmetric map), and the rows of §23 "Prism", "Smallest map", "Largest map", "Soil pile slope", "Tower footprint", "Wall hit points" (930 per level in place of 1,400), "Attackers on one cell of a straight wall", "Time to dig a prism", "Load a worker carries", "Shoring", "Farm", "Deposit size", "Spy explosive", "Charge shape" and the new row "Route of a unit". Changed rules: F-SETUP.001 (the width counts cells along a row, on a map with shorter odd rows those of an even row, `Q-GEN-081`; the height counts rows), F-SETUP.005 (new part (e): a symmetric map for four players has an odd height, `Q-GEN-077`; the limits count cells along a row and rows), F-SETUP.010 (width and height in those units) and F-SETUP.018 (prism). Case 20 starts with `map_height` 129; new case 56. `Q-GEN-076`, `Q-GEN-077` and `Q-GEN-081` in section 10; F-SETUP.018 carries `Q-GEN-076`.
+- Version 7, 2026-12-12: hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`), step a of task `HX-13`; status "draft" until the review of step b and the correction of step d. The coverage table follows the sentences of §3.2 and the rows of §23 as tasks `HX-05` and `HX-07` rewrote them: 46 rows of §3.2 in place of 30 (hexagonal cells, rows, prism, map size along a row and in rows, the symmetries of a symmetric map), and the rows of §23 "Prism", "Smallest map", "Largest map", "Soil pile slope", "Tower footprint", "Wall hit points" (930 per level in place of 1,400), "Attackers on one cell of a straight wall", "Time to dig a prism", "Load a worker carries", "Shoring", "Farm", "Deposit size", "Spy explosive", "Charge shape" and the new row "Route of a unit". Changed rules: F-SETUP.001 (the width counts cells along a row, on a map with shorter odd rows those of an even row, `Q-GEN-081`; the height counts rows), F-SETUP.005 (new parts (e) and (f): a symmetric map for two players has an even height and a symmetric map for every other count of players an odd height, `Q-GEN-077`, `Q-W1-006`; the limits count cells along a row and rows), F-SETUP.010 (width and height in those units) and F-SETUP.018 (prism). Case 20 starts with `map_height` 129; the setups of more than two players in the cases 16, 17, 18, 45 and 53, and the heights of case 19, are on a balanced map, so that each case still tests its own rule; no expected number of these cases changed; new case 56. `Q-GEN-076`, `Q-GEN-077`, `Q-GEN-081` and `Q-W1-006` in section 10; F-SETUP.018 carries `Q-GEN-076`.
