@@ -150,3 +150,103 @@ What the numbers say:
 ## Commands
 
 From `prototypes/HX-01`: `cargo build --release`, then `sh measure-tick.sh > results-tick.txt` and `python3 summarize-tick.py results-tick.txt`. One run: `flock /tmp/hx-measure.lock target/release/tick <entities> <threads>`. Tests: `cargo test --release --test tick_exact`; build for the server target: `cargo build --release --lib --target aarch64-unknown-none`.
+
+## Second run (task `HX-28`, 2026-12-12)
+
+This section measures the six cases again after the water and the upkeep of the route overlay were changed to methods that do less work and give the same state (task `HX-28`). The cases, the workload, the parts of a tick, the pass condition and the quiet-machine rule are those of the sections above, unchanged. Everything above this section is unchanged.
+
+Terms used here, in addition to those above:
+
+- A **body** is a body of water of W-WATER.010: a set of full prisms joined through faces.
+- A **receiver** of a body is a dry open prism that is a face neighbour of a prism of the body (W-WATER.011).
+- A **witness** is a full prism of a body that is a face neighbour of a prism that left the body since the last water update.
+- An **area number** is the number that the overlay gives each component of its upper graph (`alt_par.rs`, "Area numbers in two levels").
+- A **seed** is a slot from which the landmark propagation starts (`alt_par.rs`, "Terrain change").
+
+### Profile before the change
+
+Measured on the code of `HX-27` with 2,400 entities on 1 thread, before any change: instruction counts of `valgrind --tool=callgrind` over 100 warm-up and 100 measured ticks, and clock times of the upkeep steps from a temporary timer (load 0.58 at the start; the timer was removed afterwards).
+
+| Part | Finding |
+|---|---|
+| Water | 42.5 million instructions per water update. Forming the due bodies takes 63 % of them (searching the changed cells and their neighbouring cells, then the flood fill), and receivers, distances and donors the rest. The two lakes with springs, about 7,250 and 7,330 prisms, are due and formed again in every update, although most updates move no prism of them or only whole levels of prisms. |
+| Upkeep, area numbers | 0.49 ms per tick. The whole upper graph is numbered again in every tick (201 times in 200 ticks), with an array of 1 MB cleared each time. |
+| Upkeep, block rebuilds | 0.29 ms per tick on 1 thread, 0.10 ms on 4 (about 5 blocks per tick, one job per block). |
+| Upkeep, landmark propagation | 0.34 ms per tick on 1 thread, 0.17 ms on 4. About two thirds of its instructions go to the seeds: every slot of every rebuilt block and of every changed cross step is a seed, and its edges are tested for every one of the 16 landmarks, although few of these edges changed. |
+
+### What was built
+
+Code commit `3857829`. Code added to `prototypes/HX-01`; the results of the existing modules are unchanged (their tests pass):
+
+- `src/water_keep.rs`: the flow of `W2-water.md` version 4 with the bodies kept between updates (method 1 of the task). Its module comment holds the proofs that the following give the bodies, receivers and moves of the rule.
+  - **Bodies.** For each full prism, the body it belongs to; for each body, its prisms level by level and its first prism (W-WATER.015). At the start of a flow, the full prisms of each changed cell are compared with those at the start of the last flow: a prism that became full joins the body of its full face neighbours and joins their bodies into one; a prism that became dry leaves its body. A body can split only where prisms left it. The prisms that left one body fall into groups joined through faces; if the witnesses of every group are still joined, the body did not split, because every path inside the old body between two prisms that stay full passes each group only between two of its witnesses. Small searches (64 prisms from each witness) check this. Otherwise every cut-off part of the old body holds a witness, and the witnesses are sorted into bodies with searches of at most 512 prisms; a part whose search ends becomes a body of its own, and where no search decides, the body is formed again in full by W-WATER.010.
+  - **Receivers.** Each body keeps the sorted set of its receivers with the key (receiving level, level, prism) of W-WATER.011. Whether a prism is a receiver of a body depends only on the prism, the prism below it and the bodies of its face neighbours, so after changes only the prisms of the changed cells and their neighbouring cells are computed again, also after the moves of each body within a flow; a prism whose face neighbour changes body is computed again too.
+  - **Moves.** A pair with a donor prism makes a move if the donor's level lies above the receiving level of the receiver (W-WATER.014). The receivers come by ascending receiving level and the donors by descending level, so the number of moves at each donor level follows from the count of prisms at that level and the receiving levels alone, without the distances of W-WATER.012. If all prisms of a level move, all of them become dry in any order. The distances are computed (breadth-first from the first receiver) only for the last level that moves when some but not all of its prisms move; the prisms with the largest distances, then the first in prism order, give. The order of the moves of one body changes no entry, no counted inflow and no changed cell.
+- `src/alt_par/keep.rs`, a child module of `alt_par.rs` (one line added there), for the upkeep (method 3):
+  - **Area numbers kept.** `relabel_upper` numbers the areas in ascending order of their smallest upper node. After a change, only the upper nodes and edges of the listed blocks (the blocks whose upper edges are computed again) changed. If the upper nodes next to the listed blocks fall into the same groups when joined through the old nodes as through the new ones, the areas that lie wholly inside the listed blocks keep their smallest nodes, and every other area keeps its smallest node, then every number stays and only the new nodes of the listed blocks take the numbers of their areas. Otherwise the whole upper graph is numbered again as before.
+  - **Fewer seeds.** The landmark propagation lowers a value only to make an edge feasible and stops when every edge is feasible; its result is the largest set of values that is feasible on every edge and nowhere above the values before the change, whatever the order of the seeds. So only the slots that have a new edge or an edge with a shorter time than before need to be seeds. The propagation stays one job per landmark, with all changes of the tick in one propagation per landmark, as in `HX-27`.
+- `src/tick_exact.rs`: `Config::fast` selects the new water and upkeep; `src/bin/tick.rs` takes `fast` as a further argument and prints the new counts. `measure-tick.sh` takes `MODE=fast`; `summarize-tick.py` prints the new counts.
+- `tests/tick_fast.rs`:
+  - the kept bodies give, after every one of 200 water updates on the map of 256 × 256 cells with lakes, springs, lowered rims and ground raised and lowered next to the water, the same water and counted inflows as `water3.rs` with due bodies only and with every body due (the every-body probe); every tenth update the kept bodies and receiver sets equal those formed from scratch; bodies split and were formed again in full, and distances were computed;
+  - the tick loop on 256 × 256 cells with 1,000 entities, fast against the methods of `HX-27`, for 120 ticks: after every tick the water, counted inflows, walk graph, area numbers, landmark values, cross steps and every block are equal, the water equals that of the every-body probe, and every 4th tick the kept bodies equal those formed from scratch; area numbers were kept in some ticks and numbered again in others; after the run the blocks, cross steps and area numbers equal a full rebuild of the overlay (`Alt::new`) on the changed map; 1, 2 and 4 threads give the state hash of `HX-27`;
+  - the workload of this report on 512 × 512 cells, 700 ticks: for 2,400 entities the water, area numbers and landmark values equal those of `HX-27` after every tick; the state hash is `b4d31709411fba1b` for 2,400 entities and `f1d853b9269ced18` for 1,000, the hashes of `HX-27`.
+
+`cargo test --release` passes (all tests of the prototype, 3 of them new) and `cargo build --release --lib --target aarch64-unknown-none` passes.
+
+**Deviation: water not divided into jobs.** Method 2 of the task (bodies as parallel jobs) was not built. W-WATER.009 states that the work of the flow is not divided into jobs, and with method 1 the water takes about 0.09 ms per tick (see the results), so jobs could save at most that. A change of W-WATER.009 would need a question to the owner; none was recorded, because the measurement does not need it.
+
+**Deviation: block rebuilds not divided further.** The block rebuilds stay one job per block, as in `HX-27`; dividing a block into one job per boundary position was not built. With about 5 blocks per tick it would shorten the rebuild on 2 and 4 threads by at most the time of one block (estimate from the profile, not measured).
+
+**Fault found and corrected before the timed runs.** The first version checked the witnesses of each group only within that group. On the map of 512 × 512 cells with 2,400 entities its water differed from that of `HX-27` from tick 436 on, while the tests on 256 × 256 cells passed: after one part of a body was split off, two parts of the rest that were witnesses of different groups kept one body. The check now sorts the witnesses of all groups of the old body together (section "What was built"), and the test on 512 × 512 cells compares every tick.
+
+**Runs before the measurement.** While the code was written, the binary ran under the lock without the load rule, to profile and to compare (loads 0.4 to 1.7). Their numbers are not used here.
+
+### Results of the second run
+
+The 30 runs (5 rounds of the 6 cases, in the order of the first run) took place from 09:15:30 to about 09:18:30 UTC on 2026-12-12, each under the lock, with `MODE=fast sh measure-tick.sh` (code commit `3857829`). Before every run the 1-minute load average was below 0.5 (0.18 to 0.46; list per case below), so no run waited past the 3-hour limit. Raw output: `prototypes/HX-01/results-tick-fast.txt`.
+
+Times in ms per tick, as in the first run. Mean tick: median of the 5 run means (lowest – highest run). 99th-percentile and slowest tick: median over the runs (highest run). Parts: medians of the part means.
+
+| Entities | Threads | Mean tick | 99th percentile | Slowest tick | Upkeep | Routes | Walking | Water | Sight | Targets | Same state hash | Verdict | Load before the 5 runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2,400 | 1 | 2.212 (2.165 – 2.480) | 6.208 (7.795) | 16.770 (17.664) | 0.586 | 0.233 | 0.029 | 0.088 | 1.117 | 0.159 | yes | pass | 0.26, 0.18, 0.46, 0.25, 0.37 |
+| 2,400 | 2 | 1.802 (1.702 – 1.925) | 5.261 (5.737) | 11.448 (14.069) | 0.431 | 0.201 | 0.031 | 0.092 | 0.897 | 0.150 | yes | pass | 0.32, 0.18, 0.46, 0.31, 0.42 |
+| 2,400 | 4 | 1.536 (1.526 – 1.795) | 4.691 (4.995) | 8.510 (9.442) | 0.343 | 0.185 | 0.031 | 0.096 | 0.765 | 0.139 | yes | pass | 0.32, 0.33, 0.18, 0.31, 0.42 |
+| 1,000 | 1 | 1.558 (1.463 – 1.630) | 6.766 (7.605) | 15.104 (22.044) | 0.614 | 0.127 | 0.014 | 0.088 | 0.633 | 0.078 | yes | pass | 0.45, 0.33, 0.18, 0.31, 0.42 |
+| 1,000 | 2 | 1.245 (1.205 – 1.293) | 5.001 (5.373) | 9.491 (9.727) | 0.436 | 0.117 | 0.015 | 0.091 | 0.504 | 0.074 | yes | pass | 0.45, 0.33, 0.25, 0.37, 0.46 |
+| 1,000 | 4 | 1.063 (0.999 – 1.312) | 4.461 (5.607) | 9.328 (11.815) | 0.348 | 0.111 | 0.014 | 0.091 | 0.427 | 0.073 | yes | pass | 0.45, 0.46, 0.25, 0.37, 0.46 |
+
+**Determinism (point 5): pass.** All 15 runs of 2,400 entities give the state hash `b4d31709411fba1b`, all 15 runs of 1,000 entities `f1d853b9269ced18`: the hashes of the first run, so the new methods leave the state of every run unchanged. **Exactness (point 6): pass** (`tests/tick_exact.rs` and `tests/tick_fast.rs`).
+
+Work per measured tick that the new methods count (the other counts equal those of the first run):
+
+| Entities | Bodies taken | Prisms of bodies formed again in full | Distance searches | Upkeeps that numbered every area again | Seeds |
+|---|---|---|---|---|---|
+| 2,400 | 2.107 | 0.0 | 0.240 | 0.047 | 18.49 |
+| 1,000 | 2.062 | 0.0 | 0.243 | 0.030 | 18.15 |
+
+The first run formed 2.11 bodies with 4,306 prisms per tick; now 2.11 bodies per tick are taken from the kept ones and none was formed again in full in these runs. The first run's seeds were every slot of the rebuilt blocks and of the changed cross steps (not counted then); now 18.2 – 18.5 slots per tick are seeds.
+
+**Largest passing entity count per thread count** (point 7): 1, 2 and 4 threads: 2,400.
+
+### Result of the second run
+
+**6 of 6 cases pass**, against 2 of 6 in the first run. With the water kept between updates and the upkeep changed as above, the worst case (2,400 entities) fits the 2.5 ms of §19.4 on 1 thread (2.212 ms), 2 threads (1.802 ms) and 4 threads (1.536 ms), with the same state as before in every run.
+
+| Part | First run (6 cases) | Second run (6 cases) |
+|---|---|---|
+| Water, ms per tick | 0.614 – 0.656 | 0.088 – 0.096 |
+| Upkeep, ms per tick | 0.735 – 1.001 | 0.343 – 0.614 |
+
+What the numbers say:
+
+1. **Water fell by a factor of about 7** (0.61 – 0.66 ms to 0.09 ms per tick, about 0.36 ms per water update). It no longer depends on the size of the lakes, only on the prisms that changed.
+2. **Upkeep fell by 0.37 – 0.42 ms per tick** on every thread count. What remains is the block rebuilds and the landmark propagation, about 0.29 and 0.20 ms per tick on 1 thread (temporary timer during development, load above 0.5, not part of the timed runs).
+3. **Sight is now the largest part** in every case: 1.117 ms with 2,400 entities on 1 thread, 0.765 ms on 4.
+4. **The 99th-percentile tick still lies above 2.5 ms in every case** (4.5 – 6.8 ms; slowest ticks 8.5 – 22 ms). Water can no longer be the cause: a water update now takes about 0.36 ms (arithmetic from the mean). The slowest ticks were not attributed to a part, as in the first run.
+
+**Part to change next**, if a margin or the 99th-percentile tick matters: sight (finding the observers to compute, the counts and the fog memory as jobs over map regions), then the block rebuilds (one job per boundary position) and the landmark propagation, and an attribution of the slowest ticks to parts.
+
+### Commands of the second run
+
+From `prototypes/HX-01`: `cargo build --release`, then `MODE=fast sh measure-tick.sh > results-tick-fast.txt` and `python3 summarize-tick.py results-tick-fast.txt`. One run: `flock /tmp/hx-measure.lock target/release/tick <entities> <threads> fast`. Tests: `cargo test --release --test tick_fast`.
