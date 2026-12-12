@@ -5,8 +5,8 @@
 - Systems: `F-PARAM`, `F-SETUP`
 - GDD sections: §3.2, §5.8, §15.8, §19.3, §23
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md
-- Status: reviewed
-- Version: 6
+- Status: draft
+- Version: 7
 
 ## 2. Function
 
@@ -16,29 +16,45 @@ Every number of the game rules stands in one parameter file, and the program rea
 
 | GDD section | Sentence | Stated by |
 |---|---|---|
-| §3.2 | The simulation divides the world into cells: square columns of | Other file: `W1-terrain.md` states the cells, the levels and the columns of the map |
-| §3.2 | A cube is the volume of one cell at one | Other file: `W1-terrain.md` states the cube |
+| §3.2 | The simulation divides the world into cells: hexagonal columns of | Other file: `W1-terrain.md` states the cells, the levels and the columns of the map |
+| §3.2 | The hexagons stand with a corner up and a corner down, | Other file: `W1-terrain.md` states the rows in which the cells stand |
+| §3.2 | The rows are numbered from 0, and every odd row | Other file: `W1-terrain.md` states the row numbers and the shift of the odd rows |
+| §3.2 | Each cell shares a side with 6 neighbouring cells, | Other file: `W1-terrain.md` states the neighbouring cells of a cell |
+| §3.2 | In this document a cell next to another cell, | Explanation: states how the GDD uses the words "next to" and "touching"; no rule of this file reads a neighbouring cell |
+| §3.2 | The cells form straight lines in 3 directions: | Other file: `W1-terrain.md` states the three directions of the straight lines of cells |
+| §3.2 | A cell's width is the distance between the centres | Other file: `W1-terrain.md` states the width of a cell and the distance between rows |
+| §3.2 | A radius or a range in cells is the straight | Other file: `W1-terrain.md` states the straight distance between the centres of two cells |
+| §3.2 | The volume of one cell at one level is a prism: | Other file: `W1-terrain.md` states the prism |
+| §3.2 | A prism touches 8 others across a face: | Other file: `W2-water.md` states the face neighbours of a prism |
 | §3.2 | A level is not as tall as a cell is | Other file: `V2-terrain-water-drawing.md` states the height at which a level is drawn; the simulation counts whole levels |
 | §3.2 | A level is about 1.4 m tall, the height of | Explanation: gives sizes in metres as an example; no rule reads a metre |
 | §3.2 | A slope of 1 level per cell, which piles and | Explanation: a consequence of the height of a level for the angle at which a slope is drawn |
 | §3.2 | The simulation counts whole cells and whole levels; the ratio | Other file: `W1-terrain.md` states that the simulation counts whole cells and whole levels |
-| §3.2 | The map's width and height in cells are set independently, | F-SETUP.001, F-SETUP.005 |
+| §3.2 | The map's width in cells along a row and its height | F-SETUP.001, F-SETUP.005 |
 | §3.2 | A unit crosses a map at 2 cells/s (§10.5), so | Other file: `U2-movement.md` states the time that a unit needs to cross a map and holds the case with the source `GDD §3.2` for the 100 s |
-| §3.2 | The smallest map is 128 cells on each side (provisional). | F-SETUP.005 |
-| §3.2 | The largest map is 512 cells on each side | F-SETUP.005 |
+| §3.2 | A map of 200 rows also takes 100 s to cross: | Other file: `U2-movement.md` states the time that a unit needs to cross the rows of a map |
+| §3.2 | The smallest map is 128 cells along a row and as many rows (provisional). | F-SETUP.005 |
+| §3.2 | The largest map is 512 cells along a row and | F-SETUP.005 |
 | §3.2 | The map generator offers two kinds of map. | F-SETUP.001, F-SETUP.010 |
 | §3.2 | On a symmetric map, every player's share of the map | Other file: `W7-map-generation.md` states the symmetric map |
+| §3.2 | The shares are made equal by a half turn about | Other file: `W7-map-generation.md` states how the shares of a symmetric map are made equal |
+| §3.2 | For the mirror across the middle column, every odd row | F-SETUP.001 |
+| §3.2 | The mirror across the middle column allows every height. | F-SETUP.005 |
+| §3.2 | The half turn and the mirror across the middle row | F-SETUP.005 |
+| §3.2 | With full rows, a half turn needs an even number | Other file: `W7-map-generation.md` states which symmetry a symmetric map of each count of players has, and the heights that it needs |
+| §3.2 | With the shorter odd rows, a half turn and a | Other file: `W7-map-generation.md` states which symmetry a symmetric map of each count of players has, and the heights that it needs |
+| §3.2 | A map for 4 players needs both mirrors and therefore | F-SETUP.005 |
 | §3.2 | On a balanced map, the shares differ in shape, but | Other file: `W7-map-generation.md` states the balanced map |
-| §3.2 | A player's share is the cells closer to its entry | Other file: `W7-map-generation.md` states the share of a player |
+| §3.2 | A player's share is the cells whose centres lie closer | Other file: `W7-map-generation.md` states the share of a player |
 | §3.2 | The generator places the stone that sets the population target | Other file: `W7-map-generation.md` states where the generator places stone |
 | §3.2 | Every generated map has a number. | F-SETUP.001, F-SETUP.010 |
 | §3.2 | The players see it and can enter it at | F-SETUP.001, F-SETUP.010 |
 | §3.2 | The generator makes the same map again from that | F-SETUP.001, F-SETUP.005, F-SETUP.010 |
 | §3.2 | Each cell holds, for each level: | Other file: `W1-terrain.md` states what a cell holds for each level |
-| §3.2 | Material: soil, stone, metal ore, time crystal, or open space | Other file: `W1-terrain.md` states the material of a cube |
-| §3.2 | For a cube that is rubble: the stone and | Other file: `W1-terrain.md` states the record of a rubble cube |
-| §3.2 | Water: full or dry (§7.1). | Other file: `W2-water.md` states the water of a cube |
-| §3.2 | Occupancy by a building, wall, or tunnel. | Other file: `S1-buildings.md` states the occupancy of a cube |
+| §3.2 | Material: soil, stone, metal ore, time crystal, or open space | Other file: `W1-terrain.md` states the material of a prism |
+| §3.2 | For a prism that is rubble: the stone and | Other file: `W1-terrain.md` states the record of a rubble prism |
+| §3.2 | Water: full or dry (§7.1). | Other file: `W2-water.md` states the water of a prism |
+| §3.2 | Occupancy by a building, wall, or tunnel. | Other file: `S1-buildings.md` states the occupancy of a prism |
 | §3.2 | Each player's map state: black, fog, or visible (§10.6). | Other file: `U5-sight-fog.md` states the map state of each player |
 | §3.2 | Each surface cell also holds its fertility (§8.2), timber stock | Other file: `W1-terrain.md` states what a surface cell holds |
 | §3.2 | A surface cell full of water is a channel cell | Other file: `W3-channels.md` states the channel cell |
@@ -214,12 +230,12 @@ Every number of the game rules stands in one parameter file, and the program rea
 | §23 | The defining section governs; this table must match it. | Other file: `A1-automated-build.md` states that every run of the automated build runs the tests of the tool, the comparison of the parameter file with this table among them (A-CI.025) |
 | §23 | A match with at least one human player uses | F-PARAM.008 |
 | §23 | Levels \| 15, from −7 to +7 | F-PARAM.001, F-PARAM.002, F-PARAM.003 |
-| §23 | Cube \| volume of one cell at one | F-PARAM.002, F-PARAM.003 |
+| §23 | Prism \| volume of one cell at one | F-PARAM.002, F-PARAM.003 |
 | §23 | Level height \| \(1/\varphi\) of a cell's width, about | F-PARAM.001 |
-| §23 | Smallest map \| 128 cells on each side | F-PARAM.001, F-SETUP.005 |
-| §23 | Largest map \| 512 cells on each side | F-PARAM.001, F-SETUP.005 |
+| §23 | Smallest map \| 128 cells along a row and as many rows | F-PARAM.001, F-SETUP.005 |
+| §23 | Largest map \| 512 cells along a row and as many rows | F-PARAM.001, F-SETUP.005 |
 | §23 | Players in a match \| 2 to 8 | F-PARAM.001, F-SETUP.004 |
-| §23 | Soil pile slope \| at most 1 level above a | F-PARAM.001 |
+| §23 | Soil pile slope \| at most 1 level above each neighbouring cell | F-PARAM.001 |
 | §23 | Soil slides per update of terrain settling \| 500 | F-PARAM.001 |
 | §23 | Simulation ticks \| 20 per second | F-PARAM.001 |
 | §23 | Server speed requirement \| 20 times real time, with no | F-PARAM.001 |
@@ -230,7 +246,7 @@ Every number of the game rules stands in one parameter file, and the program rea
 | §23 | Tower housing \| levels not below water + 1, | F-PARAM.001 |
 | §23 | Wall cost \| \(\beta\) × tower cost at the | F-PARAM.002 |
 | §23 | Wall thickness \| 1 cell | F-PARAM.001 |
-| §23 | Tower footprint \| 2 cells on each side | F-PARAM.001 |
+| §23 | Tower footprint \| 4 cells in a rhombus | F-PARAM.001 |
 | §23 | Gate depth \| 1 cell | F-PARAM.001 |
 | §23 | Underground wall depth cost \| \(\beta\,C\left(e^{D/a}-1\right)\) on top of the surface | F-PARAM.002, F-PARAM.003 |
 | §23 | Gate cost \| tower cost at the same height | F-PARAM.002, F-PARAM.003 |
@@ -245,18 +261,18 @@ Every number of the game rules stands in one parameter file, and the program rea
 | §23 | Damage by ordinary units to structures \| 25% | F-PARAM.001 |
 | §23 | Siege brute damage to structures \| full damage per complete Melee-Magic-Ranged set, | F-PARAM.002, F-PARAM.003 |
 | §23 | Tower damage to siege brutes \| 10% | F-PARAM.001 |
-| §23 | Wall hit points \| 1,400 per level | F-PARAM.001 |
+| §23 | Wall hit points \| 930 per level | F-PARAM.001 |
 | §23 | Wall repair time \| 2× the time to breach it, | F-PARAM.001 |
-| §23 | Attackers on one cell of a straight wall \| 3 units from each side | F-PARAM.002, F-PARAM.003 |
+| §23 | Attackers on one cell of a straight wall \| 2 units from each side | F-PARAM.002, F-PARAM.003 |
 | §23 | Unwalled zone radius \| 5 cells | F-PARAM.001 |
 | §23 | Undermining support zone \| the footprint and a ring 1 | F-PARAM.001 |
 | §23 | Roof thickness \| the structure's height in levels | F-PARAM.002, F-PARAM.003 |
 | §23 | Tower sinking damage \| maximum hit points divided by 7, | F-PARAM.001 |
 | §23 | Structural states \| 3 equal bands of hit points: | F-PARAM.001 |
-| §23 | Time to dig a cube of soil; to mine a cube of stone, ore, crystal \| — | F-PARAM.002 |
-| §23 | Load a worker carries \| 1 cube of soil or one | F-PARAM.001 |
+| §23 | Time to dig a prism of soil; to mine a prism of stone, ore, crystal \| — | F-PARAM.002 |
+| §23 | Load a worker carries \| 1 prism of soil or one | F-PARAM.001 |
 | §23 | Size of a load \| — | F-PARAM.002 |
-| §23 | Shoring \| 1 timber per cube removed under | F-PARAM.001 |
+| §23 | Shoring \| 1 timber per prism removed under | F-PARAM.001 |
 | §23 | Flooded building \| an ordinary building loses 50% of | F-PARAM.001 |
 | §23 | Water depth \| steps of 1 level; never above | F-PARAM.001 |
 | §23 | Movement in water \| 2× land speed | F-PARAM.001 |
@@ -269,7 +285,7 @@ Every number of the game rules stands in one parameter file, and the program rea
 | §23 | Farm yield factor \| standard 1, intensive 2, permaculture 0.6 | F-PARAM.001 |
 | §23 | Fertility change \| standard −1%, intensive −2%, permaculture +2% | F-PARAM.001 |
 | §23 | Barren fertility \| 0.1 | F-PARAM.001 |
-| §23 | Farm \| a square 3 cells on each | F-PARAM.001 |
+| §23 | Farm \| a rhombus of 9 cells, worked by 1 worker | F-PARAM.001 |
 | §23 | Yield of a standard farm on fresh land \(Y_{\max}\) \| — | F-PARAM.002 |
 | §23 | Permaculture timber interval \| every 15 minutes | F-PARAM.001 |
 | §23 | Permaculture timber amount \| — | F-PARAM.002 |
@@ -279,7 +295,7 @@ Every number of the game rules stands in one parameter file, and the program rea
 | §23 | Most timber per cell \(B_{\max}\) \| — | F-PARAM.002 |
 | §23 | Burned fertility \| \(B/B_h\), \(B_h\approx0.25\,B_{\max}\) | F-PARAM.002, F-PARAM.003 |
 | §23 | Forestry research multipliers \| fertilization 1.39, irrigation 1.3, orchard seed | F-PARAM.001 |
-| §23 | Deposit size at level \(-d\) \| \(S_0\,2^d\) cubes; \(S_0\) = 10 | F-PARAM.001 |
+| §23 | Deposit size at level \(-d\) \| \(S_0\,2^d\) prisms; \(S_0\) = 10 | F-PARAM.001 |
 | §23 | Mining research effects \| faster mining −30% time, prospecting 2 | F-PARAM.001 |
 | §23 | Market price movement \(\lambda\) \| — | F-PARAM.002 |
 | §23 | Price factors of a trade embargo \| 1.5× for the destroyer, multiplied for | F-PARAM.001 |
@@ -304,6 +320,7 @@ Every number of the game rules stands in one parameter file, and the program rea
 | §23 | Range \| \(4.6+0.4n\) cells for \(n\) soldiers | F-PARAM.001 |
 | §23 | Movement \| 2 cells/s | F-PARAM.001 |
 | §23 | Largest step a unit walks \| 1 level up or down | F-PARAM.001 |
+| §23 | Route of a unit \| a fastest route: no other route between | F-PARAM.002, F-PARAM.003 |
 | §23 | Hill speed \| uphill \(1/\varphi\) of flat speed, about | F-PARAM.001 |
 | §23 | Fall damage \| 5% of maximum hit points per | F-PARAM.001 |
 | §23 | Fall without damage \| 1 level | F-PARAM.001 |
@@ -329,8 +346,8 @@ Every number of the game rules stands in one parameter file, and the program rea
 | §23 | Cloaking \| 1 crystal per second | F-PARAM.001 |
 | §23 | Phasing \| \(t(t+1)/2\) crystals for \(t\) seconds inside | F-PARAM.002, F-PARAM.003 |
 | §23 | Spy conversion time, units and buildings \| — | F-PARAM.002 |
-| §23 | Spy explosive \| 343 blast cubes per spy | F-PARAM.001 |
-| §23 | Charge shape \| a box of whole cubes, at most | F-PARAM.001 |
+| §23 | Spy explosive \| 343 blast prisms per spy | F-PARAM.001 |
+| §23 | Charge shape \| a box of whole prisms, at most | F-PARAM.001 |
 | §23 | Warp explosion \| 1 crystal for each warp charge | F-PARAM.001 |
 | §23 | Glider cost \| 25 timber, 25 food, 25 metal | F-PARAM.001 |
 | §23 | Glider speed \(v_g\) \| 4 cells per second | F-PARAM.001 |
@@ -482,9 +499,10 @@ Origin: GDD §23
 
 ### F-SETUP.001
 
-A setup is the set of values from which match setup makes the start of one match. It holds exactly these setup values, each under its name. `player_count` is a whole number. `player_kinds` is a list of names, each of which is `human` or `computer`. `teams` is a list of whole numbers. `map_kind` is the name `symmetric` or the name `balanced`. `map_width` and `map_height` are whole numbers of cells. `map_number` is a whole number. `seed` is a whole number. `match_speed` is one of the names `first`, `second`, `third` and `fourth`. `pause_orders` is the name `refused` or the name `allowed`. `recorded_messages` is one of the names `none`, `all` and `public`. `surrendered_player` is the name `neutral` or the name `computer`. `parameter_changes` is a list of pairs, each of two texts (F-PARAM.005). A whole number is a whole number of F-FIX.001. Match setup rejects a setup (F-SETUP.003) that lacks one of these setup values, that holds a value under another name, or that holds under one of these names a value that this rule does not allow. `N1-protocol-server-bridge.md` states who sends a setup to the server and in which form; a match file holds a setup under its key `setup`. `refused`, `none` and `neutral` are the values that a setup holds where no person has chosen another. In every form, these are values that this rule does not allow: a name that stands more than once in the setup; and, in a place where this rule names a whole number, a number above the largest whole number, a number below the smallest whole number, a number with a decimal point, and a text.
+A setup is the set of values from which match setup makes the start of one match. It holds exactly these setup values, each under its name. `player_count` is a whole number. `player_kinds` is a list of names, each of which is `human` or `computer`. `teams` is a list of whole numbers. `map_kind` is the name `symmetric` or the name `balanced`. `map_width` is a whole number of cells along a row; on a map whose odd rows are one cell shorter than its even rows, it is the number of cells of an even row, and `W7-map-generation.md` states which maps have such rows. `map_height` is a whole number of rows. `map_number` is a whole number. `seed` is a whole number. `match_speed` is one of the names `first`, `second`, `third` and `fourth`. `pause_orders` is the name `refused` or the name `allowed`. `recorded_messages` is one of the names `none`, `all` and `public`. `surrendered_player` is the name `neutral` or the name `computer`. `parameter_changes` is a list of pairs, each of two texts (F-PARAM.005). A whole number is a whole number of F-FIX.001. Match setup rejects a setup (F-SETUP.003) that lacks one of these setup values, that holds a value under another name, or that holds under one of these names a value that this rule does not allow. `N1-protocol-server-bridge.md` states who sends a setup to the server and in which form; a match file holds a setup under its key `setup`. `refused`, `none` and `neutral` are the values that a setup holds where no person has chosen another. In every form, these are values that this rule does not allow: a name that stands more than once in the setup; and, in a place where this rule names a whole number, a number above the largest whole number, a number below the smallest whole number, a number with a decimal point, and a text.
 
 Origin: GDD §5.8
+Question: Q-GEN-081
 
 ### F-SETUP.002
 
@@ -506,9 +524,10 @@ Origin: GDD §5.8
 
 ### F-SETUP.005
 
-Match setup rejects a setup (F-SETUP.003) if one of these holds. (a) `map_width` is below param:map.size.side_min or above param:map.size.side_max. (b) `map_height` is below param:map.size.side_min or above param:map.size.side_max. (c) `map_number` is below 0. (d) `seed` is below 0. The width and the height are checked apart from each other: every pair of a width and a height within these limits is accepted. The rule needs param:map.size.side_min and param:map.size.side_max as whole numbers, each a count of cells (F-FIX.021). If param:map.size.side_min is above param:map.size.side_max, the parts (a) and (b) reject every setup.
+Match setup rejects a setup (F-SETUP.003) if one of these holds. (a) `map_width` is below param:map.size.side_min or above param:map.size.side_max. (b) `map_height` is below param:map.size.side_min or above param:map.size.side_max. (c) `map_number` is below 0. (d) `seed` is below 0. (e) `map_kind` is `symmetric`, `player_count` equals the count of shares that the mirror across the middle row and the mirror across the middle column make together, which is four, and `map_height` is an even number. The width and the height are checked apart from each other, and part (e) reads the height and no width: every pair of a width and a height within the limits of the parts (a) and (b) is accepted unless part (e) rejects the setup. A balanced map, and a symmetric map of any other count of players, accepts every height within these limits. The rule needs param:map.size.side_min and param:map.size.side_max as whole numbers (F-FIX.021): in part (a) each is a count of cells along a row, and in part (b) a count of rows. If param:map.size.side_min is above param:map.size.side_max, the parts (a) and (b) reject every setup.
 
 Origin: GDD §3.2
+Question: Q-GEN-077
 
 ### F-SETUP.006
 
@@ -537,7 +556,7 @@ Question: Q-GEN-060
 
 ### F-SETUP.010
 
-In act (g) of F-SETUP.002, match setup sets `setup.map_kind` to the setup value `map_kind` and `setup.map_number` to the setup value `map_number`. The setup values `map_width` and `map_height` become the width and the height of the map, which are state values that `W1-terrain.md` lists (F-JOBS.001); the rules that set them and that make the cells of the map are rules of `W1-terrain.md` and of `W7-map-generation.md`, and they are evaluated in act (h) of F-SETUP.002. These rules make the map from five setup values and from the parameter set of the match, and from nothing else: `map_kind`, `map_width`, `map_height`, `map_number` and `player_count`. They read neither the setup value `seed` nor `random.state`, and they make no draw that changes `random.state` (F-TICK.024), so that two matches whose five setup values are equal and whose parameter sets are equal have the same map, whatever their seeds. No rule changes `setup.map_kind` or `setup.map_number` during the match.
+In act (g) of F-SETUP.002, match setup sets `setup.map_kind` to the setup value `map_kind` and `setup.map_number` to the setup value `map_number`. The setup values `map_width` and `map_height` become the width of the map in cells along a row and its height in rows, which are state values that `W1-terrain.md` lists (F-JOBS.001); the rules that set them and that make the cells of the map are rules of `W1-terrain.md` and of `W7-map-generation.md`, and they are evaluated in act (h) of F-SETUP.002. These rules make the map from five setup values and from the parameter set of the match, and from nothing else: `map_kind`, `map_width`, `map_height`, `map_number` and `player_count`. They read neither the setup value `seed` nor `random.state`, and they make no draw that changes `random.state` (F-TICK.024), so that two matches whose five setup values are equal and whose parameter sets are equal have the same map, whatever their seeds. No rule changes `setup.map_kind` or `setup.map_number` during the match.
 
 Origin: GDD §3.2
 
@@ -587,10 +606,11 @@ Origin: GDD §23
 
 ### F-SETUP.018
 
-A scaled duration is the duration of one of these activities, and of no other. This rule names the entries of the parameter file that state such a duration or from which a rule forms one; it reads no value of them. (a) The digging of a cube of soil and the mining of a cube of stone, of metal ore or of time crystal: `excavation.soil.prism_time`, `excavation.stone.prism_time`, `excavation.ore.prism_time`, `excavation.crystal.prism_time`. (b) The building and the raising of a structure by workers; the parameter file has no entry for these durations yet. (c) The recruiting of a worker or of a spy and the producing of a soldier: `worker.production.time`, `soldier.melee.production_time`, `soldier.ranged.production_time`, `soldier.magic.production_time`, `spy.production.time`. (d) Forging: `unit.forge.soldier_time`. (e) The research of one item: `research.item.time`. (f) The building of a glider: `glider.build.time`. (g) The growth of a tree to its harvest age: `forest.growth.harvest_time`. (h) The time between two timber bonuses of a permaculture farm: `farm.permaculture.timber_interval`. (i) The merging of units in the field and the splitting of a unit, whose durations a rule forms from the forging time with `unit.merge.field_time_factor` and `unit.split.merge_time_divisor`. (j) The repairing of a structure by workers, whose duration a rule forms with `structure.wall.repair_time_factor`. (k) The recycling of a structure; the parameter file has no entry for this duration yet. (l) The elimination countdown: `match.elimination.countdown_time`. (m) The drying of mud: `water.mud.drying_time`. (n) The times of the market: the time after which a trade offer ends, `trade.offer.time`; the time for which the price factors of a trade embargo hold, `trade.broken_deal.price_time`; the time within which a trade embargo is declared, `trade.embargo.right_time`; and the time of the lock of a trade embargo, `trade.embargo.lock_time`. A duration of one of these activities is a scaled duration also where a rule forms it by multiplying or dividing another duration by a quantity that is no duration, whether or not that other duration is a scaled duration. The duration of every other activity is no scaled duration, also where a rule forms it from a scaled duration: the rule then takes the scaled duration as the parameter set of the match states it, with no division by the speed factor. The healing time, which a rule forms with `unit.heal.time_percent` from the time to recruit or to produce a unit, is such a duration.
+A scaled duration is the duration of one of these activities, and of no other. This rule names the entries of the parameter file that state such a duration or from which a rule forms one; it reads no value of them. (a) The digging of a prism of soil and the mining of a prism of stone, of metal ore or of time crystal: `excavation.soil.prism_time`, `excavation.stone.prism_time`, `excavation.ore.prism_time`, `excavation.crystal.prism_time`. (b) The building and the raising of a structure by workers; the parameter file has no entry for these durations yet. (c) The recruiting of a worker or of a spy and the producing of a soldier: `worker.production.time`, `soldier.melee.production_time`, `soldier.ranged.production_time`, `soldier.magic.production_time`, `spy.production.time`. (d) Forging: `unit.forge.soldier_time`. (e) The research of one item: `research.item.time`. (f) The building of a glider: `glider.build.time`. (g) The growth of a tree to its harvest age: `forest.growth.harvest_time`. (h) The time between two timber bonuses of a permaculture farm: `farm.permaculture.timber_interval`. (i) The merging of units in the field and the splitting of a unit, whose durations a rule forms from the forging time with `unit.merge.field_time_factor` and `unit.split.merge_time_divisor`. (j) The repairing of a structure by workers, whose duration a rule forms with `structure.wall.repair_time_factor`. (k) The recycling of a structure; the parameter file has no entry for this duration yet. (l) The elimination countdown: `match.elimination.countdown_time`. (m) The drying of mud: `water.mud.drying_time`. (n) The times of the market: the time after which a trade offer ends, `trade.offer.time`; the time for which the price factors of a trade embargo hold, `trade.broken_deal.price_time`; the time within which a trade embargo is declared, `trade.embargo.right_time`; and the time of the lock of a trade embargo, `trade.embargo.lock_time`. A duration of one of these activities is a scaled duration also where a rule forms it by multiplying or dividing another duration by a quantity that is no duration, whether or not that other duration is a scaled duration. The duration of every other activity is no scaled duration, also where a rule forms it from a scaled duration: the rule then takes the scaled duration as the parameter set of the match states it, with no division by the speed factor. The healing time, which a rule forms with `unit.heal.time_percent` from the time to recruit or to produce a unit, is such a duration.
 
 Origin: GDD §5.8
 Question: Q-F3-020
+Question: Q-GEN-076
 
 ### F-SETUP.019
 
@@ -1160,7 +1180,7 @@ A probe, a test parameter file and a raw value in a name are those that section 
 ### Case 20: the players of a match
 
 - Rules: F-SETUP.006, F-SETUP.007, F-SETUP.008
-- Start: the base setup with `player_count` 4, `player_kinds` computer, human, human, computer and `teams` 2, 0, 2, 1
+- Start: the base setup with `player_count` 4, `player_kinds` computer, human, human, computer, `teams` 2, 0, 2, 1 and `map_height` 129, an odd number of rows (F-SETUP.005, part (e))
 - Action: match setup is evaluated and 100 ticks are computed. The test reads `setup.player_count`, `setup.player_kind` of each player, written as 1 for human, `setup.team` of each player and the count of human players
 - Expected: matches_started = 1; computed F3.py
 - Expected: player_count = 4; computed F3.py
@@ -1865,10 +1885,29 @@ A probe, a test parameter file and a raw value in a name are those that section 
 - Expected: pauses_used_of_player_0_in_third_replay = 1; computed F3.py
 - Expected: pauses_started_in_third_replay = 2; computed F3.py
 
+### Case 56: the height of a symmetric map for four players
+
+- Rules: F-SETUP.005
+- Start: the base setup with `player_count` 4, `player_kinds` human, human, human, human and `teams` 0, 1, 2, 3, and with these values, one setup for each. `map_height` 128, 129, 130, 255, 256 and 257; `map_kind` balanced with `map_height` 128; `map_width` 129 with `map_height` 128. Two more setups: the base setup with `player_count` 3, `player_kinds` human, human, human, `teams` 0, 1, 2 and `map_height` 128; and the base setup. The setup test parameter file holds 256 cells for `map.size.side_max`, so 255 is the largest odd height and 257 is above the largest height
+- Action: match setup is evaluated for each setup
+- Expected: started_with_even_height_one_below_smallest_odd = 0; computed F3.py
+- Expected: started_with_smallest_odd_height = 1; computed F3.py
+- Expected: started_with_even_height_one_above_smallest_odd = 0; computed F3.py
+- Expected: started_with_largest_odd_height = 1; computed F3.py
+- Expected: started_with_even_height_at_largest = 0; computed F3.py
+- Expected: started_with_odd_height_one_above_largest = 0; computed F3.py
+- Expected: started_with_balanced_map_and_even_height = 1; computed F3.py
+- Expected: started_with_odd_width_and_even_height = 0; computed F3.py
+- Expected: started_with_three_players_and_even_height = 1; computed F3.py
+- Expected: started_with_two_players_and_even_height = 1; computed F3.py
+
 ## 10. Questions for the owner
 
 - Q-GEN-037
 - Q-GEN-060 (written for the recommended option)
+- Q-GEN-076 (written for the recommended option)
+- Q-GEN-077 (written for the recommended option)
+- Q-GEN-081 (written for the recommended option)
 - Q-F3-001
 - Q-F3-002
 - Q-F3-003
@@ -1936,3 +1975,4 @@ A probe, a test parameter file and a raw value in a name are those that section 
 - Version 4, 2026-12-10: status "reviewed" after the second closing review `docs/tasks/PP1-04g-review.md`, task `PP1-04g`. No rule and no case changed.
 - Version 5, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. Status "draft" until the closing review. Rule F-SETUP.016 withdrawn. Rules F-SETUP.001, F-SETUP.002, F-SETUP.008, F-SETUP.009, F-SETUP.018, F-SETUP.022 to F-SETUP.026, F-SETUP.028 to F-SETUP.030, F-SETUP.032 to F-SETUP.034 and F-SETUP.036 to F-SETUP.038 changed. Rules F-SETUP.042 to F-SETUP.049 added: three further choices of a match, the cooperation levels, the surrender with the choice computer, the player whose connection has ended, the pause queue, the pause during the shown replay of a rewind, and the block. Cases 13, 21, 26, 29, 31, 33 and 36 to 40 changed; cases 49 to 54 added. The coverage table follows the sentences of the changed GDD. Question `Q-F3-022` added.
 - Version 6, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). New rules F-SETUP.050 and F-SETUP.051: a match recording holds the end of a connection of F-SETUP.045 and each `pause` of F-SETUP.046 and F-SETUP.047 with its place, and a server without clients makes them at that place (difference 5 of `PP1-21c`), with case 55, a row of section 11 and rows of the coverage table. F-SETUP.036 names the end of a pause of F-SETUP.051. F-SETUP.029 carries the mark of the new question `Q-F3-023`, whether the limit of 60 s holds in a match with exactly one human player (difference 12 of `PP1-21b`). The coverage table follows the sentences of §5.8 that `PP1-21d` changed or added: the enclosure of a ring from its first closing, the pause with no other waiting player (`Q-F3-022`), the surrender during a pause, the blocking and unblocking of messages during a pause, and the mining of the ruins (differences 3, 4, 12, 13, 14 and 20 of `PP1-21b`); the row of the charge shape in §23 follows its new text (difference 21 of `PP1-21b`). Case 49 is separated from case 48 by an empty line (difference 6 of `PP1-21c`).
+- Version 7, 2026-12-12: hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`), step a of task `HX-13`; status "draft" until the review of step b and the correction of step d. The coverage table follows the sentences of §3.2 and the rows of §23 as tasks `HX-05` and `HX-07` rewrote them: 46 rows of §3.2 in place of 30 (hexagonal cells, rows, prism, map size along a row and in rows, the symmetries of a symmetric map), and the rows of §23 "Prism", "Smallest map", "Largest map", "Soil pile slope", "Tower footprint", "Wall hit points" (930 per level in place of 1,400), "Attackers on one cell of a straight wall", "Time to dig a prism", "Load a worker carries", "Shoring", "Farm", "Deposit size", "Spy explosive", "Charge shape" and the new row "Route of a unit". Changed rules: F-SETUP.001 (the width counts cells along a row, on a map with shorter odd rows those of an even row, `Q-GEN-081`; the height counts rows), F-SETUP.005 (new part (e): a symmetric map for four players has an odd height, `Q-GEN-077`; the limits count cells along a row and rows), F-SETUP.010 (width and height in those units) and F-SETUP.018 (prism). Case 20 starts with `map_height` 129; new case 56. `Q-GEN-076`, `Q-GEN-077` and `Q-GEN-081` in section 10; F-SETUP.018 carries `Q-GEN-076`.

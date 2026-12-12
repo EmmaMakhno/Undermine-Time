@@ -190,8 +190,8 @@ def drop_off_buildings(buildings, worker_player, resource):
 
 
 def drop_off_target(buildings, worker_player, resource, routes):
-    """E-RES.011: `routes` maps a building identifier to its drop-off
-    distance; a building that it does not hold has no route. 0 is no target."""
+    """E-RES.011: `routes` maps a building identifier to its drop-off time
+    in ticks; a building that it does not hold has no route. 0 is no target."""
     reachable = [b for b in drop_off_buildings(buildings, worker_player, resource) if b.identifier in routes]
     if not reachable:
         return 0
@@ -303,7 +303,7 @@ def flat_columns():
 
 
 def elevation(column):
-    """W-TERRAIN.009: the level of the highest ground cube."""
+    """W-TERRAIN.009: the level of the highest ground prism."""
     ground = [level for level, solid in column.items() if solid]
     return max(ground) if ground else LEVEL_MIN - 1
 

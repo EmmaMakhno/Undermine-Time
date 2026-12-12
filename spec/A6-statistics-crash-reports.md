@@ -5,12 +5,12 @@
 - Systems: `A-TELEM`
 - GDD sections: none
 - Needs: `F1-numbers-time-jobs.md`, `F2-state-snapshots.md`, `F3-parameters-match-setup.md`, `A1-automated-build.md`, `N1-protocol-server-bridge.md`
-- Status: reviewed
-- Version: 2
+- Status: draft
+- Version: 3
 
 ## 2. Function
 
-The system counts, for each player, six numbers of a match: the cubes of soil that the player's workers dug, the enemy structures that the player brought down by undermining, and the time that the workers waited for a free place at the dig face, carried dug soil, stood idle while a job was open, and worked in all. A rewind sets the counts back with the world. When a match ends, every player sees the counts of all players and the length of the match on an end screen, and the game writes them into a statistics file on the player's computer for balance work; the headless server program writes one for each match file that it computes. When the Rust code of the game or of the headless server program fails, the program writes a short crash report and ends, and the game shows a notice at its next start. Nothing is sent over a network: a player who wants to help sends the files by hand.
+The system counts, for each player, six numbers of a match: the prisms of soil that the player's workers dug, the enemy structures that the player brought down by undermining, and the time that the workers waited for a free place at the dig face, carried dug soil, stood idle while a job was open, and worked in all. A rewind sets the counts back with the world. When a match ends, every player sees the counts of all players and the length of the match on an end screen, and the game writes them into a statistics file on the player's computer for balance work; the headless server program writes one for each match file that it computes. When the Rust code of the game or of the headless server program fails, the program writes a short crash report and ends, and the game shows a notice at its next start. Nothing is sent over a network: a player who wants to help sends the files by hand.
 
 ## 3. Coverage of the GDD
 
@@ -20,7 +20,7 @@ This file covers no sentence of the GDD.
 
 | Name | Type | Unit | Range | Start | Kind |
 |---|---|---|---|---|---|
-| `statistics.cubes_dug` | whole number (F-FIX.001), one for each player: the count of cubes of soil that workers of the player dug, as the rules of `X1-digging-tunnels.md` report them (A-TELEM.002) | cubes | 0 to the largest whole number | 0, set by A-TELEM.001 | reversible |
+| `statistics.prisms_dug` | whole number (F-FIX.001), one for each player: the count of prisms of soil that workers of the player dug, as the rules of `X1-digging-tunnels.md` report them (A-TELEM.002) | prisms | 0 to the largest whole number | 0, set by A-TELEM.001 | reversible |
 | `statistics.structures_collapsed` | whole number (F-FIX.001), one for each player: the count of structures that collapsed by undermining when the excavation of a worker of the player broke their last support column, and whose owner was an enemy of the player at that moment, as the rules of `W6-structural-support.md` report them (A-TELEM.002; Q-A6-003) | none | 0 to the largest whole number | 0, set by A-TELEM.001 | reversible |
 | `statistics.dig_wait_ticks` | whole number (F-FIX.001), one for each player: the count of worker ticks in which a worker of the player waited for a free place at the dig face of its digging job, as the rules of `X1-digging-tunnels.md` report them (A-TELEM.002) | ticks | 0 to the largest whole number | 0, set by A-TELEM.001 | reversible |
 | `statistics.soil_carry_ticks` | whole number (F-FIX.001), one for each player: the count of worker ticks in which a worker of the player carried dug soil, as the rules of `X2-spoil-underground-buildings.md` report them (A-TELEM.002) | ticks | 0 to the largest whole number | 0, set by A-TELEM.001 | reversible |
@@ -31,9 +31,10 @@ This file covers no sentence of the GDD.
 
 ### A-TELEM.001
 
-A-TELEM.001 is evaluated in match setup, in act (h) of F-SETUP.002. It gives each of the six statistics values `statistics.cubes_dug`, `statistics.structures_collapsed`, `statistics.dig_wait_ticks`, `statistics.soil_carry_ticks`, `statistics.idle_ticks` and `statistics.worker_ticks` the value 0, once for each player number from 0 to the setup value `player_count` that it receives minus 1, with the player of that player number as the owner of the state entry (F-SNAP.001).
+A-TELEM.001 is evaluated in match setup, in act (h) of F-SETUP.002. It gives each of the six statistics values `statistics.prisms_dug`, `statistics.structures_collapsed`, `statistics.dig_wait_ticks`, `statistics.soil_carry_ticks`, `statistics.idle_ticks` and `statistics.worker_ticks` the value 0, once for each player number from 0 to the setup value `player_count` that it receives minus 1, with the player of that player number as the owner of the state entry (F-SNAP.001).
 
 Origin: docs/decisions/2026-12-10-statistics-crash-reports.md
+Question: Q-GEN-076
 
 ### A-TELEM.002
 
@@ -43,9 +44,10 @@ Origin: docs/decisions/2026-12-10-statistics-crash-reports.md
 
 ### A-TELEM.003
 
-A-TELEM.002 leaves out an event `statistic_counted`, and changes no state value for it, if one of three conditions holds: (a) its statistic is none of the six names `cubes_dug`, `structures_collapsed`, `dig_wait_ticks`, `soil_carry_ticks`, `idle_ticks` and `worker_ticks`; (b) its player is a player number to which A-TELEM.001 gave no statistics value, which holds for every player number below 0 and for every player number from the count of players of the match upward; (c) its amount is below 0. A-TELEM.002 handles the events of the list before and after a left-out event as it states.
+A-TELEM.002 leaves out an event `statistic_counted`, and changes no state value for it, if one of three conditions holds: (a) its statistic is none of the six names `prisms_dug`, `structures_collapsed`, `dig_wait_ticks`, `soil_carry_ticks`, `idle_ticks` and `worker_ticks`; (b) its player is a player number to which A-TELEM.001 gave no statistics value, which holds for every player number below 0 and for every player number from the count of players of the match upward; (c) its amount is below 0. A-TELEM.002 handles the events of the list before and after a left-out event as it states.
 
 Origin: docs/decisions/2026-12-10-statistics-crash-reports.md
+Question: Q-GEN-076
 
 ### A-TELEM.004
 
@@ -81,11 +83,12 @@ Question: Q-A6-001
 
 ### A-TELEM.009
 
-The end screen shows the match length and one row for each entry of the lists of the first event `match_statistics` of the latest view (A-TELEM.008), in the order of the entries, which is the ascending order of the player numbers. A row shows six numbers: the entry of `cubes_dug`, the entry of `structures_collapsed`, and the entries of `dig_wait_ticks`, `soil_carry_ticks`, `idle_ticks` and `worker_ticks`, each converted to whole seconds. The match length is the value `tick_number` of the latest view converted to whole seconds, and it is shown as whole minutes and the whole seconds that remain. A count of ticks is converted to whole seconds as the whole quotient (F-FIX.008) of the count and the value `tick_rate` of the event. Below the rows, the end screen shows what a rule of another rule file adds to it by naming A-TELEM.009, in ascending order of the identifiers of those rules, compared as F-TICK.023 compares them; no rule adds anything yet. A-TELEM.017 states the texts of the end screen.
+The end screen shows the match length and one row for each entry of the lists of the first event `match_statistics` of the latest view (A-TELEM.008), in the order of the entries, which is the ascending order of the player numbers. A row shows six numbers: the entry of `prisms_dug`, the entry of `structures_collapsed`, and the entries of `dig_wait_ticks`, `soil_carry_ticks`, `idle_ticks` and `worker_ticks`, each converted to whole seconds. The match length is the value `tick_number` of the latest view converted to whole seconds, and it is shown as whole minutes and the whole seconds that remain. A count of ticks is converted to whole seconds as the whole quotient (F-FIX.008) of the count and the value `tick_rate` of the event. Below the rows, the end screen shows what a rule of another rule file adds to it by naming A-TELEM.009, in ascending order of the identifiers of those rules, compared as F-TICK.023 compares them; no rule adds anything yet. A-TELEM.017 states the texts of the end screen.
 
 Origin: docs/decisions/2026-12-10-statistics-crash-reports.md
 Question: Q-A6-001
 Question: Q-A6-004
+Question: Q-GEN-076
 
 ### A-TELEM.010
 
@@ -133,10 +136,11 @@ Origin: docs/decisions/2026-12-10-statistics-crash-reports.md
 
 ### A-TELEM.017
 
-The end screen shows, from the top down: the text `Match length`, one space and the match length of A-TELEM.009, written as the whole minutes in decimal digits, a colon and the whole seconds that remain in two decimal digits; a line of seven headings, `Player`, `Cubes dug`, `Structures collapsed`, `Waiting to dig (s)`, `Carrying soil (s)`, `Idle (s)` and `Worker time (s)`, in this order, each above its column; the rows of A-TELEM.009, each with its label in the column `Player` and its six numbers in decimal digits in the other columns, in the order of the headings, and below them what A-TELEM.009 adds; and the one button, with the text `Continue`. The label of the row of the player number p is the text `You` if p is the value `player_number` of the latest view, and otherwise the text `Player`, one space and p plus 1 in decimal digits.
+The end screen shows, from the top down: the text `Match length`, one space and the match length of A-TELEM.009, written as the whole minutes in decimal digits, a colon and the whole seconds that remain in two decimal digits; a line of seven headings, `Player`, `Prisms dug`, `Structures collapsed`, `Waiting to dig (s)`, `Carrying soil (s)`, `Idle (s)` and `Worker time (s)`, in this order, each above its column; the rows of A-TELEM.009, each with its label in the column `Player` and its six numbers in decimal digits in the other columns, in the order of the headings, and below them what A-TELEM.009 adds; and the one button, with the text `Continue`. The label of the row of the player number p is the text `You` if p is the value `player_number` of the latest view, and otherwise the text `Player`, one space and p plus 1 in decimal digits.
 
 Origin: docs/decisions/2026-12-10-statistics-crash-reports.md
 Question: Q-A6-001
+Question: Q-GEN-076
 
 ### A-TELEM.018
 
@@ -160,7 +164,7 @@ Origin: docs/decisions/2026-12-10-statistics-crash-reports.md
 ### Event: `match_statistics`
 
 - Reported to: the view
-- Content: tick_rate (whole number: ticks per second of the match), cubes_dug (list of whole number entries, one for each player in ascending order of the player numbers), structures_collapsed (list of whole number entries, in the same order), dig_wait_ticks (list of whole number entries, in the same order), soil_carry_ticks (list of whole number entries, in the same order), idle_ticks (list of whole number entries, in the same order), worker_ticks (list of whole number entries, in the same order)
+- Content: tick_rate (whole number: ticks per second of the match), prisms_dug (list of whole number entries, one for each player in ascending order of the player numbers), structures_collapsed (list of whole number entries, in the same order), dig_wait_ticks (list of whole number entries, in the same order), soil_carry_ticks (list of whole number entries, in the same order), idle_ticks (list of whole number entries, in the same order), worker_ticks (list of whole number entries, in the same order)
 - Reported by: A-TELEM.004
 
 ## 8. Interactions
@@ -175,7 +179,7 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 
 **Probe events of this file.** No rule of a rule file reports the events `statistic_counted` and `statistics_requested` yet: the rules of `X1-digging-tunnels.md`, `W6-structural-support.md`, `X2-spoil-underground-buildings.md`, `U3-workers-unit-behaviour.md` and `S5-zone-victory.md` will. In a statistics build a counting probe reports `statistic_counted`, and the event registry holds it with the content of its heading in section 7 (N-PROTO.012). `statistics_requested` is a probe event (N-PROTO.012) with no content, which the event registry of a statistics build holds. A counting probe reports `statistic_counted` to A-TELEM in `step_work` of the ticks that the case names, unless the case names another step; a case writes the content of one event as (statistic, player, amount), and a probe reports the events of one tick in the order of the case. A request probe reports `statistics_requested` to A-TELEM in `step_work` of the ticks that the case names, unless the case names another step. In a case that names several probes of one step, the probes are evaluated in the order that the case states, and a probe that the case places after A-TELEM.002 is evaluated after that rule.
 
-**Godot cases.** The cases 8 to 11, 13, 15, 16, 18 and 20 run in Godot with no window, as the bridge cases of `N1-protocol-server-bridge.md`, with the scripts of the Godot project that A-TELEM.005, A-TELEM.007 to A-TELEM.009, A-TELEM.013 to A-TELEM.015 and A-TELEM.017 name. The user data folder of Godot, which the path `user://` names, is an empty folder that the test makes for the case, unless the case states files in it. The script reads the date and the time of A-TELEM.006 through one function, which the test replaces by a function that returns the date and the time that the case states, and it writes the text of a statistics file into the file through one function, which a case can replace. To end the local match, the script of the test calls `end_match` (N-BRIDGE.008). The second local match is the match that a bridge without a server starts when a script calls `start_local` with the local setup in which the `player_kinds` are computer, human; the script is then the client of the player 1 (N-SERVER.008). The counted match is the local match in which the date and the time are 2027-01-05 14:03:09 and a counting probe reports in the tick 1 the events (cubes_dug, 0, 12), (cubes_dug, 1, 7), (dig_wait_ticks, 0, 39), (soil_carry_ticks, 1, 130), (idle_ticks, 0, 61), (worker_ticks, 0, 900) and (worker_ticks, 1, 880), in this order. The tests in code of these cases are written when the Godot project holds the scripts of this file.
+**Godot cases.** The cases 8 to 11, 13, 15, 16, 18 and 20 run in Godot with no window, as the bridge cases of `N1-protocol-server-bridge.md`, with the scripts of the Godot project that A-TELEM.005, A-TELEM.007 to A-TELEM.009, A-TELEM.013 to A-TELEM.015 and A-TELEM.017 name. The user data folder of Godot, which the path `user://` names, is an empty folder that the test makes for the case, unless the case states files in it. The script reads the date and the time of A-TELEM.006 through one function, which the test replaces by a function that returns the date and the time that the case states, and it writes the text of a statistics file into the file through one function, which a case can replace. To end the local match, the script of the test calls `end_match` (N-BRIDGE.008). The second local match is the match that a bridge without a server starts when a script calls `start_local` with the local setup in which the `player_kinds` are computer, human; the script is then the client of the player 1 (N-SERVER.008). The counted match is the local match in which the date and the time are 2027-01-05 14:03:09 and a counting probe reports in the tick 1 the events (prisms_dug, 0, 12), (prisms_dug, 1, 7), (dig_wait_ticks, 0, 39), (soil_carry_ticks, 1, 130), (idle_ticks, 0, 61), (worker_ticks, 0, 900) and (worker_ticks, 1, 880), in this order. The tests in code of these cases are written when the Godot project holds the scripts of this file.
 
 **Headless cases.** In the cases 12, 14 and 19 the headless server program is built as a statistics build with the probes that the case states, and it is started with the path of a match file (A-CI.041) that holds the base setup, the `tick_count` 5 and no command. Its current folder is an empty folder that the test makes for the case, unless the case states a file in it. A panic probe is a probe that panics with the text `probe panic` in `step_work` of the tick that the case names; in case 13 the bridge is built with one.
 
@@ -187,7 +191,7 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 - Start: a statistics build. First match: the base setup. Second match, of a second program: the base setup with `player_count` 3, the `player_kinds` human, human, human and the `teams` 0, 1, 2
 - Action: match setup of each setup; no tick is computed
 - Expected: statistics_entries = 12; computed A6.py
-- Expected: cubes_dug_of_player_1 = 0; computed A6.py
+- Expected: prisms_dug_of_player_1 = 0; computed A6.py
 - Expected: worker_ticks_of_player_0 = 0; computed A6.py
 - Expected: statistics_entries_in_snapshot_of_tick_0 = 12; computed A6.py
 - Expected: statistics_entries_with_three_players = 18; computed A6.py
@@ -196,12 +200,12 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 ### Case 2: each of the six statistics values counts its events
 
 - Rules: A-TELEM.002
-- Start: a statistics build of the base setup on a server started without clients. A counting probe reports in the tick 1: (cubes_dug, 0, 12), (structures_collapsed, 1, 2), (dig_wait_ticks, 0, 39), (soil_carry_ticks, 1, 130), (idle_ticks, 0, 61), (worker_ticks, 1, 880), (cubes_dug, 0, 5); and in the tick 2: (cubes_dug, 1, 7), (worker_ticks, 0, 900)
+- Start: a statistics build of the base setup on a server started without clients. A counting probe reports in the tick 1: (prisms_dug, 0, 12), (structures_collapsed, 1, 2), (dig_wait_ticks, 0, 39), (soil_carry_ticks, 1, 130), (idle_ticks, 0, 61), (worker_ticks, 1, 880), (prisms_dug, 0, 5); and in the tick 2: (prisms_dug, 1, 7), (worker_ticks, 0, 900)
 - Action: the server computes the ticks 1 and 2
-- Expected: cubes_dug_of_player_0_after_tick_1 = 17; computed A6.py
-- Expected: cubes_dug_of_player_1_after_tick_1 = 0; computed A6.py
-- Expected: cubes_dug_of_player_0 = 17; computed A6.py
-- Expected: cubes_dug_of_player_1 = 7; computed A6.py
+- Expected: prisms_dug_of_player_0_after_tick_1 = 17; computed A6.py
+- Expected: prisms_dug_of_player_1_after_tick_1 = 0; computed A6.py
+- Expected: prisms_dug_of_player_0 = 17; computed A6.py
+- Expected: prisms_dug_of_player_1 = 7; computed A6.py
 - Expected: structures_collapsed_of_player_0 = 0; computed A6.py
 - Expected: structures_collapsed_of_player_1 = 2; computed A6.py
 - Expected: dig_wait_ticks_of_player_0 = 39; computed A6.py
@@ -214,20 +218,20 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 ### Case 3: events that are reported after A-TELEM.002
 
 - Rules: A-TELEM.002
-- Start: the start of case 2 without its counting probe. In the tick 1, four counting probes report, each one event: (cubes_dug, 0, 3) in `step_combat`; (cubes_dug, 1, 6) in `step_control` before A-TELEM.002; (cubes_dug, 0, 9) in `step_control` after A-TELEM.002; and (cubes_dug, 0, 4) in `step_sight`
+- Start: the start of case 2 without its counting probe. In the tick 1, four counting probes report, each one event: (prisms_dug, 0, 3) in `step_combat`; (prisms_dug, 1, 6) in `step_control` before A-TELEM.002; (prisms_dug, 0, 9) in `step_control` after A-TELEM.002; and (prisms_dug, 0, 4) in `step_sight`
 - Action: the server computes the ticks 1 and 2
-- Expected: cubes_dug_of_player_0_after_tick_1 = 3; computed A6.py
-- Expected: cubes_dug_of_player_1_after_tick_1 = 6; computed A6.py
-- Expected: cubes_dug_of_player_0_after_tick_2 = 3; computed A6.py
-- Expected: cubes_dug_of_player_1_after_tick_2 = 6; computed A6.py
+- Expected: prisms_dug_of_player_0_after_tick_1 = 3; computed A6.py
+- Expected: prisms_dug_of_player_1_after_tick_1 = 6; computed A6.py
+- Expected: prisms_dug_of_player_0_after_tick_2 = 3; computed A6.py
+- Expected: prisms_dug_of_player_1_after_tick_2 = 6; computed A6.py
 
 ### Case 4: events that A-TELEM.003 leaves out
 
 - Rules: A-TELEM.003, A-TELEM.002
-- Start: the start of case 2 without its counting probe. A counting probe reports in the tick 1: (cubes_dug, 0, 10), (cubes_dug, 2, 5), (cubes_dug, -1, 5), (cubes_dug, 1, 1), (cubes_dug, 0, -1), (cubes_dug, 1, 0), (cubes_excavated, 0, 5), (statistics.cubes_dug, 0, 5), (worker_ticks, 0, 2)
+- Start: the start of case 2 without its counting probe. A counting probe reports in the tick 1: (prisms_dug, 0, 10), (prisms_dug, 2, 5), (prisms_dug, -1, 5), (prisms_dug, 1, 1), (prisms_dug, 0, -1), (prisms_dug, 1, 0), (prisms_excavated, 0, 5), (statistics.prisms_dug, 0, 5), (worker_ticks, 0, 2)
 - Action: the server computes the tick 1
-- Expected: cubes_dug_of_player_0 = 10; computed A6.py
-- Expected: cubes_dug_of_player_1 = 1; computed A6.py
+- Expected: prisms_dug_of_player_0 = 10; computed A6.py
+- Expected: prisms_dug_of_player_1 = 1; computed A6.py
 - Expected: worker_ticks_of_player_0 = 2; computed A6.py
 - Expected: statistics_entries = 12; computed A6.py
 
@@ -243,18 +247,18 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 ### Case 6: a rewind sets the statistics values back
 
 - Rules: A-TELEM.002, A-TELEM.001
-- Start: a statistics build of the base setup on a server started without clients. A counting probe reports (cubes_dug, 0, 1) in every tick. Before the first tick the server receives one probe command of a match recording: stamp 27, player 0, arrival number 0, kind `order`, content 17
+- Start: a statistics build of the base setup on a server started without clients. A counting probe reports (prisms_dug, 0, 1) in every tick. Before the first tick the server receives one probe command of a match recording: stamp 27, player 0, arrival number 0, kind `order`, content 17
 - Action: the server computes the ticks 1 to 27 and carries out the rewind that the command orders (F-SNAP.009), which restores the snapshot of the tick 10 and replays the ticks 11 to 17
-- Expected: cubes_dug_of_player_0_after_tick_26 = 26; computed A6.py
-- Expected: cubes_dug_of_player_0_after_tick_27 = 27; computed A6.py
+- Expected: prisms_dug_of_player_0_after_tick_26 = 26; computed A6.py
+- Expected: prisms_dug_of_player_0_after_tick_27 = 27; computed A6.py
 - Expected: rewinds_carried_out = 1; computed A6.py
 - Expected: replayed_ticks = 7; computed A6.py
-- Expected: cubes_dug_of_player_0 = 17; computed A6.py
+- Expected: prisms_dug_of_player_0 = 17; computed A6.py
 
 ### Case 7: the event `match_statistics` reaches the view of every player once
 
 - Rules: A-TELEM.004
-- Start: a statistics build; the two-client match. A counting probe reports in the tick 1: (cubes_dug, 0, 12), (cubes_dug, 1, 7), (soil_carry_ticks, 1, 130). A request probe reports `statistics_requested` twice in the tick 2
+- Start: a statistics build; the two-client match. A counting probe reports in the tick 1: (prisms_dug, 0, 12), (prisms_dug, 1, 7), (soil_carry_ticks, 1, 130). A request probe reports `statistics_requested` twice in the tick 2
 - Action: the server computes the ticks 1 to 3 and sends their views
 - Expected: statistics_events_in_view_of_tick_1_of_client_0 = 0; computed A6.py
 - Expected: statistics_events_in_view_of_tick_2_of_client_0 = 1; computed A6.py
@@ -262,10 +266,10 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 - Expected: statistics_events_in_view_of_tick_3_of_client_1 = 0; computed A6.py
 - Expected: content_values = 7; computed A6.py
 - Expected: tick_rate = 20; computed A6.py
-- Expected: position_of_cubes_dug = 2; computed A6.py
+- Expected: position_of_prisms_dug = 2; computed A6.py
 - Expected: position_of_worker_ticks = 7; computed A6.py
-- Expected: first_entry_of_cubes_dug = 12; computed A6.py
-- Expected: second_entry_of_cubes_dug = 7; computed A6.py
+- Expected: first_entry_of_prisms_dug = 12; computed A6.py
+- Expected: second_entry_of_prisms_dug = 7; computed A6.py
 - Expected: second_entry_of_soil_carry_ticks = 130; computed A6.py
 - Expected: first_entry_of_structures_collapsed = 0; computed A6.py
 
@@ -287,10 +291,10 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 - Expected: file_line_of_rewind_count = 3; computed A6.py
 - Expected: file_line_of_statistics_received = 4; computed A6.py
 - Expected: file_line_of_tick_rate = 5; computed A6.py
-- Expected: file_line_of_cubes_dug = 6; computed A6.py
+- Expected: file_line_of_prisms_dug = 6; computed A6.py
 - Expected: file_line_of_worker_ticks = 11; computed A6.py
 - Expected: file_first_entry_of_dig_wait_ticks = 39; computed A6.py
-- Expected: file_second_entry_of_cubes_dug = 7; computed A6.py
+- Expected: file_second_entry_of_prisms_dug = 7; computed A6.py
 - Expected: file_second_entry_of_worker_ticks = 880; computed A6.py
 
 ### Case 9: the statistics file of a match whose latest view holds no statistics
@@ -322,7 +326,7 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 - Expected: shown_rows = 2; computed A6.py
 - Expected: shown_match_minutes = 1; computed A6.py
 - Expected: shown_match_seconds = 2; computed A6.py
-- Expected: shown_cubes_dug_of_player_0 = 12; computed A6.py
+- Expected: shown_prisms_dug_of_player_0 = 12; computed A6.py
 - Expected: shown_structures_collapsed_of_player_1 = 0; computed A6.py
 - Expected: shown_dig_wait_seconds_of_player_0 = 1; computed A6.py
 - Expected: shown_soil_carry_seconds_of_player_1 = 6; computed A6.py
@@ -405,13 +409,13 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 ### Case 17: a request that is reported after `step_sight`
 
 - Rules: A-TELEM.004
-- Start: a statistics build; the two-client match. A counting probe reports (cubes_dug, 1, 4) in the tick 1 and (cubes_dug, 0, 9) in `step_combat` of the tick 2. A request probe reports `statistics_requested` once, in `step_count` of the tick 2
+- Start: a statistics build; the two-client match. A counting probe reports (prisms_dug, 1, 4) in the tick 1 and (prisms_dug, 0, 9) in `step_combat` of the tick 2. A request probe reports `statistics_requested` once, in `step_count` of the tick 2
 - Action: the server computes the ticks 1 to 3 and sends their views
 - Expected: statistics_events_in_view_of_tick_2_of_client_0 = 1; computed A6.py
 - Expected: statistics_events_in_view_of_tick_2_of_client_1 = 1; computed A6.py
 - Expected: statistics_events_in_view_of_tick_3_of_client_0 = 0; computed A6.py
-- Expected: first_entry_of_cubes_dug = 9; computed A6.py
-- Expected: second_entry_of_cubes_dug = 4; computed A6.py
+- Expected: first_entry_of_prisms_dug = 9; computed A6.py
+- Expected: second_entry_of_prisms_dug = 4; computed A6.py
 
 ### Case 18: a statistics file that cannot be written completely
 
@@ -424,17 +428,17 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 ### Case 19: the statistics file of the headless server program
 
 - Rules: A-TELEM.016, A-TELEM.006, A-TELEM.015
-- Start: the headless server program of the headless cases, with a counting probe that reports in the tick 1: (cubes_dug, 0, 12), (cubes_dug, 1, 7), (worker_ticks, 1, 880). Second start: the same, with a file named `statistics` in the current folder, so that the folder `statistics` cannot be created
+- Start: the headless server program of the headless cases, with a counting probe that reports in the tick 1: (prisms_dug, 0, 12), (prisms_dug, 1, 7), (worker_ticks, 1, 880). Second start: the same, with a file named `statistics` in the current folder, so that the folder `statistics` cannot be created
 - Action: the test starts the program with the path of the match file and waits until the program has ended. Second action: the same
 - Expected: server_statistics_files = 1; computed A6.py
 - Expected: server_file_name_is_stamp_of_run = 1; computed A6.py
 - Expected: file_lines = 7; computed A6.py
 - Expected: file_line_of_tick_rate = 1; computed A6.py
 - Expected: file_tick_rate = 20; computed A6.py
-- Expected: file_line_of_cubes_dug = 2; computed A6.py
+- Expected: file_line_of_prisms_dug = 2; computed A6.py
 - Expected: file_line_of_worker_ticks = 7; computed A6.py
-- Expected: file_first_entry_of_cubes_dug = 12; computed A6.py
-- Expected: file_second_entry_of_cubes_dug = 7; computed A6.py
+- Expected: file_first_entry_of_prisms_dug = 12; computed A6.py
+- Expected: file_second_entry_of_prisms_dug = 7; computed A6.py
 - Expected: file_first_entry_of_structures_collapsed = 0; computed A6.py
 - Expected: file_second_entry_of_worker_ticks = 880; computed A6.py
 - Expected: output_lines = 1; computed A6.py
@@ -464,6 +468,7 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 - Q-A6-002 (written for the recommended option)
 - Q-A6-003 (written for the recommended option)
 - Q-A6-004 (written for the recommended option)
+- Q-GEN-076 (written for the recommended option)
 
 ## 11. Choices of the specification
 
@@ -484,3 +489,4 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 
 - Version 1, 2026-12-10: first version, task `PP4-02a`.
 - Version 2, 2026-12-11: corrected after the review `docs/tasks/PP4-02b-review.md`, task `PP4-02d`: the statistics `cubes_dug` and `dig_wait_ticks` in place of the counts of excavation; the player of a collapse (Q-A6-003); the heading of `statistic_counted`; the rules A-TELEM.015 to A-TELEM.018 for a file that cannot be written, the statistics file of the headless server program, the texts of the end screen and the end of the process after a panic; the key `commit` of a crash report; lines and parts that later files add; the length of the match (Q-A6-004); the cases 17 to 20 and stronger cases 8, 12 and 15. Status "reviewed".
+- Version 3, 2026-12-12: hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`, section 2), step a of task `HX-13`; status "draft" until the review of step b and the correction of step d. The statistic `cubes_dug` is named `prisms_dug`, the state value `statistics.cubes_dug` is named `statistics.prisms_dug`, the heading `Cubes dug` of the end screen reads `Prisms dug`, and the unit of the state value is prisms. Changed rules: A-TELEM.001, A-TELEM.003, A-TELEM.009 and A-TELEM.017; the content of the event `match_statistics`; the cases 1 to 4, 6 to 8, 11, 17 and 19 with the new name, whose numbers stay as they were. The four changed rules carry `Q-GEN-076`, which section 10 lists.

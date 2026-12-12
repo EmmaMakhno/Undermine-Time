@@ -414,9 +414,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **drop-off building** — A building to which a worker can deliver a resource. For an ordinary resource it is a usable storing building of the worker's player that stores the resource and is not full for it. For time crystals it is a usable time tower of that player that is not full for them, or, while the player has no usable time tower, a usable city center that is not full for them. (§8.1, §15.7; `E1-resources.md`)
 
-**drop-off distance** — The length of the shortest route on which a worker can walk from its position to a building. A building to which the worker has no route has no drop-off distance. (§8.1; `E1-resources.md`)
+**drop-off target** — The drop-off building with the smallest drop-off time from a worker, and of several with the same drop-off time the one with the smallest identifier. A worker that has a route to none of its drop-off buildings has no drop-off target. (§8.1; `E1-resources.md`)
 
-**drop-off target** — The drop-off building with the smallest drop-off distance from a worker, and of several at the same drop-off distance the one with the smallest identifier. A worker that has a route to none of its drop-off buildings has no drop-off target. (§8.1; `E1-resources.md`)
+**drop-off time** — The time of the fastest route on which a worker can walk from its position to a building (§10.5). A building to which the worker has no route has no drop-off time. (§8.1; `E1-resources.md`)
 
 **dry open prism** — An open prism that holds no water. (§7.1; `W2-water.md`)
 
@@ -1450,7 +1450,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **statistics file** — A text file in the form of TOML with the numbers of one match. A script of the Godot project writes one into the folder `user://statistics/` each time a match of the bridge is removed: the player number, the tick number and the rewind count of the latest view and, if that view holds the event `match_statistics`, the content of that event. The headless server program writes one into its folder `statistics` for each match file that it computes: the tick rate and the six statistics values of each player at the stop. These files hold the numbers of the playtests and of balance work; no part of the game sends them over a network. (`A6-statistics-crash-reports.md`)
 
-**statistics value** — One of the six state values of the system `A-TELEM`, each a whole number of the reversible state that exists once for each player: `statistics.cubes_dug`, `statistics.structures_collapsed`, `statistics.dig_wait_ticks`, `statistics.soil_carry_ticks`, `statistics.idle_ticks` and `statistics.worker_ticks`. A rule of a later file raises one by reporting the event `statistic_counted`. (`A6-statistics-crash-reports.md`)
+**statistics value** — One of the six state values of the system `A-TELEM`, each a whole number of the reversible state that exists once for each player: `statistics.prisms_dug`, `statistics.structures_collapsed`, `statistics.dig_wait_ticks`, `statistics.soil_carry_ticks`, `statistics.idle_ticks` and `statistics.worker_ticks`. A rule of a later file raises one by reporting the event `statistic_counted`. (`A6-statistics-crash-reports.md`)
 
 **status (of a function of the C interface)** — The value that `ut_command_apply` and `ut_snapshot_restore` return: 0 if the function did what its rule states, and 1, the failure value, if it changed nothing. (§19.3; `N1-protocol-server-bridge.md`)
 

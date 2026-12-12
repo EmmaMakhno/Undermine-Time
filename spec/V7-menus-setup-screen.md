@@ -5,8 +5,8 @@
 - Systems: `V-MENU`
 - GDD sections: §3.2, §5.8, §18.5, §19.6
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, N1-protocol-server-bridge.md, A1-automated-build.md, A6-statistics-crash-reports.md
-- Status: reviewed
-- Version: 2
+- Status: draft
+- Version: 3
 
 ## 2. Function
 
@@ -16,29 +16,45 @@ The menus are what a person sees of the game outside a match. The game starts on
 
 | GDD section | Sentence | Stated by |
 |---|---|---|
-| §3.2 | The simulation divides the world into cells: square columns of | Other file: `W1-terrain.md` states the cells, the levels and the columns of the map |
-| §3.2 | A cube is the volume of one cell at one | Other file: `W1-terrain.md` states the cube |
+| §3.2 | The simulation divides the world into cells: hexagonal columns of | Other file: `W1-terrain.md` states the cells, the levels and the columns of the map |
+| §3.2 | The hexagons stand with a corner up and a corner down, | Other file: `W1-terrain.md` states the rows in which the cells stand |
+| §3.2 | The rows are numbered from 0, and every odd row | Other file: `W1-terrain.md` states the row numbers and the shift of the odd rows |
+| §3.2 | Each cell shares a side with 6 neighbouring cells, | Other file: `W1-terrain.md` states the neighbouring cells of a cell |
+| §3.2 | In this document a cell next to another cell, | Explanation: states how the GDD uses the words "next to" and "touching"; no rule of this file reads a neighbouring cell |
+| §3.2 | The cells form straight lines in 3 directions: | Other file: `W1-terrain.md` states the three directions of the straight lines of cells |
+| §3.2 | A cell's width is the distance between the centres | Other file: `W1-terrain.md` states the width of a cell and the distance between rows |
+| §3.2 | A radius or a range in cells is the straight | Other file: `W1-terrain.md` states the straight distance between the centres of two cells |
+| §3.2 | The volume of one cell at one level is a prism: | Other file: `W1-terrain.md` states the prism |
+| §3.2 | A prism touches 8 others across a face: | Other file: `W2-water.md` states the face neighbours of a prism |
 | §3.2 | A level is not as tall as a cell is | Other file: `V2-terrain-water-drawing.md` states the height at which a level is drawn; the simulation counts whole levels |
 | §3.2 | A level is about 1.4 m tall, the height of | Explanation: gives sizes in metres as an example; no rule reads a metre |
 | §3.2 | A slope of 1 level per cell, which piles and | Explanation: a consequence of the height of a level for the angle at which a slope is drawn |
 | §3.2 | The simulation counts whole cells and whole levels; the ratio | Other file: `W1-terrain.md` states that the simulation counts whole cells and whole levels |
-| §3.2 | The map's width and height in cells are set independently, | V-MENU.019, V-MENU.027 |
+| §3.2 | The map's width in cells along a row and its height | V-MENU.019, V-MENU.027 |
 | §3.2 | A unit crosses a map at 2 cells/s (§10.5), so | Other file: `U2-movement.md` states the time that a unit needs to cross a map and holds the case with the source `GDD §3.2` for the 100 s |
-| §3.2 | The smallest map is 128 cells on each side (provisional). | V-MENU.008, V-MENU.019, V-MENU.026 |
-| §3.2 | The largest map is 512 cells on each side | V-MENU.008, V-MENU.019 |
+| §3.2 | A map of 200 rows also takes 100 s to cross: | Other file: `U2-movement.md` states the time that a unit needs to cross the rows of a map |
+| §3.2 | The smallest map is 128 cells along a row and as many rows (provisional). | V-MENU.008, V-MENU.019, V-MENU.026 |
+| §3.2 | The largest map is 512 cells along a row and | V-MENU.008, V-MENU.019 |
 | §3.2 | The map generator offers two kinds of map. | V-MENU.018 |
 | §3.2 | On a symmetric map, every player's share of the map | Other file: `W7-map-generation.md` states the symmetric map |
+| §3.2 | The shares are made equal by a half turn about | Other file: `W7-map-generation.md` states how the shares of a symmetric map are made equal |
+| §3.2 | For the mirror across the middle column, every odd row | Other file: `F3-parameters-match-setup.md` states that the width of such a map is the number of cells of an even row (F-SETUP.001) |
+| §3.2 | The mirror across the middle column allows every height. | V-MENU.077 |
+| §3.2 | The half turn and the mirror across the middle row | V-MENU.016, V-MENU.077 |
+| §3.2 | With full rows, a half turn needs an even number | Other file: `W7-map-generation.md` states which symmetry a symmetric map of each count of players has, and the heights that it needs |
+| §3.2 | With the shorter odd rows, a half turn and a | Other file: `W7-map-generation.md` states which symmetry a symmetric map of each count of players has, and the heights that it needs |
+| §3.2 | A map for 4 players needs both mirrors and therefore | V-MENU.077 |
 | §3.2 | On a balanced map, the shares differ in shape, but | Other file: `W7-map-generation.md` states the balanced map |
-| §3.2 | A player's share is the cells closer to its entry | Other file: `W7-map-generation.md` states the share of a player |
+| §3.2 | A player's share is the cells whose centres lie closer | Other file: `W7-map-generation.md` states the share of a player |
 | §3.2 | The generator places the stone that sets the population target | Other file: `W7-map-generation.md` states where the generator places stone |
 | §3.2 | Every generated map has a number. | V-MENU.021 |
 | §3.2 | The players see it and can enter it at | V-MENU.020, V-MENU.021, V-MENU.056 |
 | §3.2 | The generator makes the same map again from that | Other file: `F3-parameters-match-setup.md` states that the map follows from the map number, the kind of map, the width, the height and the count of players (F-SETUP.010) |
 | §3.2 | Each cell holds, for each level: | Other file: `W1-terrain.md` states what a cell holds for each level |
-| §3.2 | Material: soil, stone, metal ore, time crystal, or open space | Other file: `W1-terrain.md` states the material of a cube |
-| §3.2 | For a cube that is rubble: the stone and | Other file: `W1-terrain.md` states the record of a rubble cube |
-| §3.2 | Water: full or dry (§7.1). | Other file: `W2-water.md` states the water of a cube |
-| §3.2 | Occupancy by a building, wall, or tunnel. | Other file: `S1-buildings.md` states the occupancy of a cube |
+| §3.2 | Material: soil, stone, metal ore, time crystal, or open space | Other file: `W1-terrain.md` states the material of a prism |
+| §3.2 | For a prism that is rubble: the stone and | Other file: `W1-terrain.md` states the record of a rubble prism |
+| §3.2 | Water: full or dry (§7.1). | Other file: `W2-water.md` states the water of a prism |
+| §3.2 | Occupancy by a building, wall, or tunnel. | Other file: `S1-buildings.md` states the occupancy of a prism |
 | §3.2 | Each player's map state: black, fog, or visible (§10.6). | Other file: `U5-sight-fog.md` states the map state of each player |
 | §3.2 | Each surface cell also holds its fertility (§8.2), timber stock | Other file: `W1-terrain.md` states what a surface cell holds |
 | §3.2 | A surface cell full of water is a channel cell | Other file: `W3-channels.md` states the channel cell |
@@ -346,7 +362,7 @@ Origin: GDD §5.8
 
 ### V-MENU.016
 
-The entry "Start" of the setup screen is enabled while all of these hold, and disabled at every other time. (a) `count_min` is not above `count_max`, and `side_min` is not above `side_max`. (b) At least two player rows have different team numbers. (c) No waiting start exists (V-MENU.029). (d) In host mode, every person row is held by a joined person (V-MENU.052). Every division of the players into teams for which (b) holds is accepted, whatever the count of players of each team.
+The entry "Start" of the setup screen is enabled while all of these hold, and disabled at every other time. (a) `count_min` is not above `count_max`, `side_min` is not above `side_max`, and, while V-MENU.077 applies, the lowest value of the height field is not above its highest value. (b) At least two player rows have different team numbers. (c) No waiting start exists (V-MENU.029). (d) In host mode, every person row is held by a joined person (V-MENU.052). Every division of the players into teams for which (b) holds is accepted, whatever the count of players of each team.
 
 Origin: GDD §5.8
 
@@ -365,7 +381,7 @@ Origin: GDD §3.2
 
 ### V-MENU.019
 
-The width field and the height field of the setup screen are two number fields of the kind of V-MENU.011, each with the lowest value `side_min`, the highest value `side_max` and a step of one cell, and the person chooses each apart from the other. A confirmed whole number text (V-MENU.011) gives its number if that number is from `side_min` to `side_max`, `side_min` if it is below `side_min`, and `side_max` if it is above `side_max`; a confirmed text that is no whole number text leaves the field unchanged. If `side_min` is above `side_max`, both fields hold `side_min`, and V-MENU.016 disables "Start".
+The width field and the height field of the setup screen are two number fields of the kind of V-MENU.011. The width field holds the width of the map in cells along a row, with a step of one cell, and the height field holds its height in rows, with a step of one row. Each has the lowest value `side_min` and the highest value `side_max`, and the person chooses each apart from the other. A confirmed whole number text (V-MENU.011) gives its number if that number is from `side_min` to `side_max`, `side_min` if it is below `side_min`, and `side_max` if it is above `side_max`; a confirmed text that is no whole number text leaves the field unchanged. If `side_min` is above `side_max`, both fields hold `side_min`, and V-MENU.016 disables "Start". While V-MENU.077 applies, that rule and not this one states the lowest value, the highest value, the step and the confirmed numbers of the height field.
 
 Origin: GDD §3.2
 Question: Q-V7-008
@@ -411,7 +427,7 @@ Origin: GDD §5.8
 
 ### V-MENU.026
 
-When the setup screen is shown from the main menu, it holds these choices. The count of players is `count_min`. The row 0 is the person row (computer mode) or the host row (host mode), and every other player row is a computer row. The team number of each player row is its player number. The map kind selector shows "Symmetric". The width and the height are `side_min`. The map number is drawn (V-MENU.021). The speed selector shows its first entry. The check box "Orders during a pause" is not checked. The selector of V-MENU.024 shows "None", and the selector of V-MENU.025 shows "Neutral".
+When the setup screen is shown from the main menu, it holds these choices. The count of players is `count_min`. The row 0 is the person row (computer mode) or the host row (host mode), and every other player row is a computer row. The team number of each player row is its player number. The map kind selector shows "Symmetric". The width and the height are `side_min`; if V-MENU.077 applies to these choices, the height field then receives `side_min` by that rule. The map number is drawn (V-MENU.021). The speed selector shows its first entry. The check box "Orders during a pause" is not checked. The selector of V-MENU.024 shows "None", and the selector of V-MENU.025 shows "Neutral".
 
 Origin: GDD §5.8
 Question: Q-V7-002
@@ -769,6 +785,14 @@ A rule that shows the main menu with a notice, or that gives the shown main menu
 Origin: docs/decisions/2026-12-10-specification-model.md
 Question: Q-V7-008
 
+### V-MENU.077
+
+While the map kind selector of the setup screen shows "Symmetric" and the chosen count of players equals the count of shares that the mirror across the middle row and the mirror across the middle column make together, which is four, the height field (V-MENU.019) holds odd numbers only. Its lowest value is then `side_min`, plus 1 if `side_min` is even; its highest value is `side_max`, minus 1 if `side_max` is even; and its step is two rows. A number n that the field receives gives the lowest value if n is below the lowest value, the highest value if n is above the highest value, n if n is odd, and n plus 1 if n is even. The field receives the number of a confirmed whole number text (V-MENU.011); a confirmed text that is no whole number text leaves the field unchanged. At each moment at which the condition of this rule starts to hold, because the person chooses "Symmetric" or changes the count of players, the field receives the number that it holds. While the condition does not hold, V-MENU.019 states the height field, and the field keeps the number that it held when the condition ended. If the lowest value is above the highest value, the field holds the lowest value, and V-MENU.016 disables "Start".
+
+Origin: GDD §3.2
+Question: Q-GEN-077
+Question: Q-V7-008
+
 ## 6. Parameters
 
 - param:match.player.count_min
@@ -865,7 +889,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: team_of_row_1 = 1; computed V7.py
 - Expected: map_kind_entry = 1; computed V7.py
 - Expected: map_width = 128 cells; computed V7.py
-- Expected: map_height = 128 cells; computed V7.py
+- Expected: map_height = 128 rows; computed V7.py
 - Expected: map_number = 4321; computed V7.py
 - Expected: draw_calls = 1; computed V7.py
 - Expected: draw_lower_limit = 0; computed V7.py
@@ -900,14 +924,14 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 ### Case 8: whole number texts
 
-- Rules: V-MENU.011, V-MENU.019
+- Rules: V-MENU.011, V-MENU.019, V-MENU.077
 - Start: the base setup screen
 - Action: the person types into the count field, one after another, "x", "3.7", "2+3" and " 4" (a space before the digit); then "+4"; then "-3". The person types "12a" into the width field and the empty text into the height field
 - Expected: rows_after_texts_that_are_no_whole_number_text = 2 players; computed V7.py
 - Expected: rows_after_plus_four = 4 players; computed V7.py
 - Expected: rows_after_minus_three = 2 players; computed V7.py
 - Expected: map_width = 128 cells; computed V7.py
-- Expected: map_height = 128 cells; computed V7.py
+- Expected: map_height = 129 rows; computed V7.py
 
 ### Case 9: the limits come from the bridge
 
@@ -1010,16 +1034,16 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: map_width_after_typing_the_limit = 128 cells; GDD §3.2
 - Expected: map_width_after_typing_one_less = 128 cells; computed V7.py
 - Expected: map_width_after_typing_one_more = 129 cells; computed V7.py
-- Expected: map_height = 128 cells; computed V7.py
+- Expected: map_height = 128 rows; computed V7.py
 
 ### Case 18: the height at its upper limit
 
 - Rules: V-MENU.019
 - Start: the base setup screen
 - Action: the person types 512 into the height field; then 513; then 511
-- Expected: map_height_after_typing_the_limit = 512 cells; GDD §3.2
-- Expected: map_height_after_typing_one_more = 512 cells; computed V7.py
-- Expected: map_height_after_typing_one_less = 511 cells; computed V7.py
+- Expected: map_height_after_typing_the_limit = 512 rows; GDD §3.2
+- Expected: map_height_after_typing_one_more = 512 rows; computed V7.py
+- Expected: map_height_after_typing_one_less = 511 rows; computed V7.py
 - Expected: map_width = 128 cells; computed V7.py
 
 ### Case 19: the map number at its upper limit
@@ -1070,7 +1094,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: position_of_human_entry = 1; computed V7.py
 - Expected: sent_team_of_player_1 = 1; computed V7.py
 - Expected: sent_map_width = 128 cells; computed V7.py
-- Expected: sent_map_height = 128 cells; computed V7.py
+- Expected: sent_map_height = 128 rows; computed V7.py
 - Expected: sent_map_number = 4321; computed V7.py
 - Expected: sent_parameter_changes_entries = 0; computed V7.py
 - Expected: sent_map_kind_is_symmetric = 1; computed V7.py
@@ -1588,6 +1612,34 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: connect_end_calls_in_the_joined_match = 1; computed V7.py
 - Expected: shown_main_menu_in_the_joined_match = 1; computed V7.py
 
+### Case 67: the height field of a symmetric map for four players
+
+- Rules: V-MENU.077, V-MENU.016, V-MENU.019, V-MENU.026
+- Start: first start: the base setup screen, whose map kind selector shows "Symmetric" and whose height field holds 128. Second start: a test parameter file in which `map.size.side_max` has the value 128; the base setup screen
+- Action: with the first start the person types 3 into the count field; then 4; then into the height field, one after another, 130, 128, 131, 129, 510, 131, 511, 131, 512, 131, 513, 131 and "x"; the person then types 512 into the height field, chooses "Balanced" and types 512 again; then chooses "Symmetric"; then types 2 into the count field and 512 into the height field. With the second start the person types 4 into the count field. height_step is the step of the height field, in rows. A name that starts with map_height_after_typing is read after the text that it names, and the readings follow the order of the texts; the first text 131 gives map_height_after_typing_an_odd_number, and the later texts 131 are typed so that each reading starts from 131 and are not read
+- Expected: map_height_with_three_players = 128 rows; computed V7.py
+- Expected: map_height_after_four_players = 129 rows; computed V7.py
+- Expected: height_step_with_four_players = 2 rows; computed V7.py
+- Expected: map_height_after_typing_an_even_number = 131 rows; computed V7.py
+- Expected: map_height_after_typing_side_min = 129 rows; computed V7.py
+- Expected: map_height_after_typing_an_odd_number = 131 rows; computed V7.py
+- Expected: map_height_after_typing_the_smallest_odd_number = 129 rows; computed V7.py
+- Expected: map_height_after_typing_the_even_number_below_the_largest_odd_number = 511 rows; computed V7.py
+- Expected: map_height_after_typing_the_largest_odd_number = 511 rows; computed V7.py
+- Expected: map_height_after_typing_side_max = 511 rows; computed V7.py
+- Expected: map_height_after_typing_one_above_side_max = 511 rows; computed V7.py
+- Expected: map_height_after_a_text_that_is_no_whole_number_text = 131 rows; computed V7.py
+- Expected: start_enabled = 1; computed V7.py
+- Expected: map_height_after_balanced = 511 rows; computed V7.py
+- Expected: height_step_with_balanced = 1 rows; computed V7.py
+- Expected: map_height_after_typing_side_max_on_balanced = 512 rows; computed V7.py
+- Expected: map_height_after_symmetric_again = 511 rows; computed V7.py
+- Expected: height_step_with_two_players = 1 rows; computed V7.py
+- Expected: map_height_after_two_players = 511 rows; computed V7.py
+- Expected: map_height_after_typing_side_max_with_two_players = 512 rows; computed V7.py
+- Expected: map_height_with_no_odd_height = 129 rows; computed V7.py
+- Expected: start_enabled_with_no_odd_height = 0; computed V7.py
+
 ## 10. Questions for the owner
 
 - Q-V7-001 (written for the recommended option)
@@ -1598,6 +1650,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Q-V7-006 (written for the recommended option)
 - Q-V7-007 (written for the recommended option)
 - Q-V7-008 (written for the recommended option)
+- Q-GEN-077 (written for the recommended option)
 - Q-N1-002 (written for the recommended option)
 - Q-N1-004 (written for the recommended option)
 - Q-F3-016 (written for the recommended option)
@@ -1624,3 +1677,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 
 - Version 1, 2026-12-10: first version, task `PP4-01a`.
 - Version 2, 2026-12-11: corrected after the review `docs/tasks/PP4-01b-review.md`, task `PP4-01d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). The orders surrender, pause, resume and agree to end a pause are given to `V5-orders-drawing-tools.md` in every match (V-MENU.034). New rules: V-MENU.058 (held input actions), V-MENU.059 to V-MENU.067 (parts split off from V-MENU.001, V-MENU.003, V-MENU.042 and V-MENU.052), V-MENU.068 (a rejected pause), V-MENU.069, V-MENU.071, V-MENU.072, V-MENU.073 and V-MENU.074 (the ends of connections and matches in network matches), V-MENU.070 (which input action an input event acts as), V-MENU.075 (the choices while a waiting start exists) and V-MENU.076 (the notices of the main menu). V-MENU.034 to V-MENU.036 state the menu pause. V-MENU.011 defines a whole number text, V-MENU.045 the mouse during a capture, V-MENU.046 the capture of the own key combination and of a key combination that several input actions have, V-MENU.052 the connection of the game of the host, and V-MENU.055 the refused connection. The terms "local match", "local mode", "team" (the number) and "a start waits" are replaced by "match against the computer", "computer mode", "team number" and "waiting start". Rules that state no sentence of the GDD name the decision `docs/decisions/2026-12-10-specification-model.md` as their origin. New question Q-V7-008; the two rows of section 11 on the number fields moved into it. Case 55 no longer counts the entries of the state registry. New cases 58 to 66.
+- Version 3, 2026-12-12: hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`), step a of task `HX-13`; status "draft" until the review of step b and the correction of step d. The coverage table follows the 46 sentences of §3.2 as tasks `HX-05` and `HX-07` rewrote them. Changed rules: V-MENU.016 (part (a) reads the limits of V-MENU.077), V-MENU.019 (the width field counts cells along a row and the height field rows) and V-MENU.026 (the starting height passes through V-MENU.077). New rule V-MENU.077: on a symmetric map for four players the height field holds odd numbers only (`Q-GEN-077`, `Q-V7-008`). Case 8 expects the height 129, because the count 4 typed in it makes the height odd; heights in the cases have the unit rows; new case 67. `Q-GEN-077` in section 10.
