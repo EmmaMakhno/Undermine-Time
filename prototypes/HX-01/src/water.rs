@@ -67,9 +67,10 @@ pub struct Water {
     recv: Vec<Vec<u32>>,
     pub moves: u64,
     pub body_cubes: u64,
-    /// Task HX-19, diagnosis only (false in every measured scenario): sort the donors and the
-    /// receivers of each level by prism index before they are paired, so that the pairing does
-    /// not depend on the prism from which the body was formed.
+    /// Task HX-19, diagnosis only (false in every measured scenario of HX-19): sort the donors
+    /// and the receivers of each level by prism index before they are paired, so that the
+    /// pairing does not depend on the prism from which the body was formed. Task HX-21 measures
+    /// water with this switch on (`docs/measurements/hex-tick-fit.md`).
     pub sort_lists: bool,
 }
 
