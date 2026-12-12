@@ -35,3 +35,13 @@ The owner is asked these questions in `spec/questions.md` and the work continues
 ## 4. Claims of other sessions
 
 `PP3-03b` (review of `W2-water.md`) and `PP3-04b` (review of `U2-movement.md`) carry claims of session `session_01BsZbzUeWQeGbYzqHWib8AK` from 2026-12-11 near 06:20 UTC, with no commit for those tasks since. By claim rule 3 only that session may take them over. `HX-09` and `HX-10` rewrite those files for hex cells; they are other tasks and do not take over the claims. A review of the square version found after the rewrite is applied to the hex version by the step d of `HX-09` or `HX-10` where it still applies. A defect line in `STATUS.md` records the overlap.
+
+## 5. Facts the review `HX-03` found after the order
+
+The review `docs/tasks/HX-03-review.md` (14 differences) found that the measured "go" holds only for the recorded set of runs and for a route method added after the thresholds:
+
+1. Water on hexagonal cells cost 1.23 to 1.65 times water on square cells across 9 sets of 5 runs; 3 of the 4 sets of the review exceeded the threshold 1.5. Water costs about 0.19 ms per tick on hexagonal cells at 512 cells, 8 % of the 2.5 ms limit.
+2. The thresholds of `ba0bbaf` fixed a flat route search (`prototypes/HX-01/src/path2.rs`); it fails the per-tick threshold on both grids (5.3 to 6.0 ms on hexagonal cells). The hierarchical search (`src/hpa.rs`) that passes was written after the times of `path2.rs` were seen. Its routes take on average 1.064 times, and at worst 1.327 times, the time of the fastest route.
+3. With 2,400 units the sight term is 340 of 2,000 observers per tick, not 300; the per-tick total on hexagonal cells is then 2.42 ms (recorded set) or 2.58 ms (review run), and rebuilding route blocks adds at least 0.36 ms more. Square cells measured more in every set (2.56 ms recorded).
+
+The owner's order of section 1 was given before these facts were known. The work continues by that order, because the switch is reversible to the rollback point `3a014ab` and because hexagonal cells measured cheaper than square cells in the per-tick total; the facts are reported to the owner with the result of this work. The speed rules measured by `HX-19` (sight computed again only on change, and the others of section 1, item 4) are the planned answer to item 3.
