@@ -786,12 +786,12 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-05` | Reword the GDD for hex cells and the term "prism"; §23 rows and `spec/params.toml` in the same commit (`docs/tasks/HX-05.md`) | waiting for review (GDD reworded for hexagonal cells and the term prism; §23 and `spec/params.toml` together; wall hit points 930 per level by `Q-GEN-072`; check R is `HX-06`) | ac19ed4 | 1 |
 | `HX-06` | Review of `HX-05` (`docs/tasks/HX-06.md`) | done, 9 differences (`docs/tasks/HX-06-review.md`) | this commit | 1 |
 | `HX-07` | Glossary entries for hex cells and "prism"; correction of the differences of `HX-06` in `GDD.md` (`docs/tasks/HX-07.md`) | done (9 differences of `HX-06` disposed; questions `Q-GEN-078` to `Q-GEN-081`; glossary for hexagonal cells and "prism"; check R and T) | this commit | 1 |
-| `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | open | | |
-| `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | open | | |
+| `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | in work (step a, session HX-08a agent, 2026-12-12T06:57Z) | | |
+| `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | in work (step a, session HX-09a agent, 2026-12-12T06:58Z) | | |
 | `HX-10` | `U2-movement.md` and `U2.py` for hex cells, with hierarchical route search and area numbers: steps a, b, d (`docs/tasks/HX-10.md`) | open | | |
-| `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | open | | |
-| `HX-12` | `F1-numbers-time-jobs.md` and `F1.py`: regions and reach with 6 neighbours: steps a, b, d (`docs/tasks/HX-12.md`) | open | | |
-| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | open | | |
+| `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | in work (step a, session HX-11a agent, 2026-12-12T06:57Z) | | |
+| `HX-12` | `F1-numbers-time-jobs.md` and `F1.py`: regions and reach with 6 neighbours: steps a, b, d (`docs/tasks/HX-12.md`) | in work (step a, session HX-12a agent, 2026-12-12T06:58Z) | | |
+| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | in work (step a, session HX-13a agent, 2026-12-12T06:57Z) | | |
 | `HX-14` | `spec/changes.md` lines, version raises, spec-index run and tests (`docs/tasks/HX-14.md`) | open | | |
 | `HX-15` | Tests first: `crates/sim/tests/` from the corrected F1 and the renamed parameters (`docs/tasks/HX-15.md`) | open | | |
 | `HX-16` | Code: `crates/sim/src/` regions, parallel jobs and map state for hex cells (`docs/tasks/HX-16.md`) | open | | |
