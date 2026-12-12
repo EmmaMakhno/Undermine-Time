@@ -1530,7 +1530,7 @@ map cells, measured between cell centres in cell widths (§3.2, `Q-GEN-073`), wh
 
 Towers follow only their own rule, not the three above: a tower with a unit in its top position sees its full \(6+h\), beyond the walls too (§4.3), and a tower with no unit there sees nothing, in the zone or not, whoever is housed inside. Walls never have sight (§5.1).
 
-**Blocking.** Sight is blocked by terrain and structures that rise above the straight line between observer and target, so a higher observer looks over walls that block a lower one. The simulation decides this with one comparison per cell: each cell on the line from the observer takes the highest slope seen so far from its predecessor, the cell before it on that line, and compares its own height with that slope once (`Q-GEN-074`). Its result can differ from the exact straight line where the line to the predecessor differs from the line to the cell: in the measurement on hexagonal cells, 5.0% of the cells marked as seen differed (`docs/measurements/hex-vs-square.md`).
+**Blocking.** Sight is blocked by terrain and structures that rise above the straight line between observer and target, so a higher observer looks over walls that block a lower one. The line from the observer to a cell passes through the cells of the straight hex line between their centres, and the cell is seen if no cell on that line rises above it (`Q-GEN-074`). A unit sees another unit if the line from its eye to the other unit's eye is clear; the ground of a cell is seen by the line from the eye to that ground (`Q-GEN-084`).
 
 **Hidden positions.**
 

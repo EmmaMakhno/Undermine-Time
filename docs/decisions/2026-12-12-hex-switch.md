@@ -28,8 +28,9 @@ The owner is asked these questions in `spec/questions.md` and the work continues
 | `Q-GEN-071` Tower footprint | 4 cells in a rhombus, in one of 3 directions |
 | `Q-GEN-072` Breach balance | Wall hit points per level set against the breach table for two brutes |
 | `Q-GEN-073` Meaning of a radius | Distance between cell centres in cell widths; every radius keeps its number |
-| `Q-GEN-074` Sight method | One comparison per cell, with the horizon taken from the predecessor on the line |
+| `Q-GEN-074` Sight method | Exact: every cell of the hex line checked, through a stored tree of lines (`docs/measurements/hex-sight-exact.md`) |
 | `Q-GEN-075` Route search | Answered by the owner, section 6 |
+| `Q-GEN-084` Units see each other | Line from eye to eye for units; line from eye to ground for the ground of a cell |
 | `Q-GEN-076` Name of the volume of one cell at one level | prism |
 | `Q-GEN-077` Map height that the chosen symmetry does not allow (added by the correction of review `HX-03`) | Match setup offers only the heights that the chosen kind of map and number of players allow |
 

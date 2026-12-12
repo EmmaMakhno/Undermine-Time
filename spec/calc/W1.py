@@ -93,9 +93,58 @@ def depth(z):
     return -z if z < 0 else 0
 
 
-def cell_coordinates(width, height):
-    """W-TERRAIN.005: one cell for each column number and row number."""
-    return [(x, y) for y in range(height) for x in range(width)]
+def short_odd_rows(map_kind, player_count):
+    """W-TERRAIN.024: shorter odd rows on a symmetric map whose player count is not two."""
+    return map_kind == "symmetric" and player_count != 2
+
+
+def cell_coordinates(width, height, short=False):
+    """W-TERRAIN.005: the cells row by row; an odd row holds one cell fewer if short is true."""
+    return [
+        (x, y)
+        for y in range(height)
+        for x in range(width)
+        if not (short and y % 2 == 1 and x == width - 1)
+    ]
+
+
+def axial(x, y):
+    """W-TERRAIN.020: q is x minus the whole quotient of y and two (rounded down); r is y."""
+    return x - (y // 2), y
+
+
+# W-TERRAIN.021: east, west, upper right, upper left, lower right, lower left, in (q, r).
+NEIGHBOUR_STEPS = ((1, 0), (-1, 0), (1, -1), (0, -1), (0, 1), (-1, 1))
+
+
+def neighbouring_positions(x, y):
+    """W-TERRAIN.021: the six neighbouring positions, in column and row numbers."""
+    if y % 2 == 0:
+        offsets = ((1, 0), (-1, 0), (0, -1), (-1, -1), (0, 1), (-1, 1))
+    else:
+        offsets = ((1, 0), (-1, 0), (1, -1), (0, -1), (1, 1), (0, 1))
+    positions = [(x + dx, y + dy) for dx, dy in offsets]
+    # The same positions follow from the axial differences.
+    q, r = axial(x, y)
+    for (px, py), (dq, dr) in zip(positions, NEIGHBOUR_STEPS):
+        assert axial(px, py) == (q + dq, r + dr)
+    return positions
+
+
+def squared_centre_distance(a, b):
+    """W-TERRAIN.022: dq*dq + dq*dr + dr*dr, exact."""
+    qa, ra = axial(*a)
+    qb, rb = axial(*b)
+    dq, dr = qb - qa, rb - ra
+    return dq * dq + dq * dr + dr * dr
+
+
+def within_radius(a, b, radius):
+    """W-TERRAIN.023: at most the exact square of the radius; no cell for a radius below 0."""
+    radius = Fraction(radius)
+    if radius < 0:
+        return 0
+    return 1 if squared_centre_distance(a, b) <= radius * radius else 0
 
 
 class Cell:
@@ -128,11 +177,11 @@ class Cell:
         return sum(1 for m in self.material if m == material)
 
     def ground_count(self):
-        """W-TERRAIN.008: every cube that is not open space is a ground cube."""
+        """W-TERRAIN.008: every prism that is not open space is a ground prism."""
         return sum(1 for m in self.material if m != OPEN)
 
     def elevation(self):
-        """W-TERRAIN.009: the level of the highest ground cube, or the lowest level minus 1."""
+        """W-TERRAIN.009: the level of the highest ground prism, or the lowest level minus 1."""
         for z in range(self.highest, self.lowest - 1, -1):
             if self.get(z) != OPEN:
                 return z
@@ -142,24 +191,29 @@ class Cell:
 class Terrain:
     """The cells of a map, created by W-TERRAIN.005."""
 
-    def __init__(self, width=3, height=2, lowest=None, highest=None):
+    def __init__(self, width=3, height=2, lowest=None, highest=None, map_kind="symmetric", player_count=2):
         self.lowest, self.highest = level_limits(lowest, highest)
         self.width = width
         self.height = height
-        self.cells = {xy: Cell(self.lowest, self.highest) for xy in cell_coordinates(width, height)}
+        self.short = short_odd_rows(map_kind, player_count)
+        self.cells = {xy: Cell(self.lowest, self.highest) for xy in cell_coordinates(width, height, self.short)}
+
+    def neighbouring_cells(self, x, y):
+        """W-TERRAIN.021: the neighbouring positions that are cells of the map, in order."""
+        return [xy for xy in neighbouring_positions(x, y) if xy in self.cells]
 
     def cell(self, x, y):
         return self.cells[(x, y)]
 
     def holds(self, x, y, z):
-        """W-TERRAIN.019: the cube of a cell of the map at one of the levels."""
+        """W-TERRAIN.019: the prism of a cell of the map at one of the levels."""
         return (x, y) in self.cells and self.lowest <= z <= self.highest
 
     def total(self, material):
         return sum(cell.count(material) for cell in self.cells.values())
 
     def give_record(self, x, y, z, stone, metal):
-        """W-TERRAIN.011; W-TERRAIN.019 for a cube that the terrain does not hold."""
+        """W-TERRAIN.011; W-TERRAIN.019 for a prism that the terrain does not hold."""
         if not self.holds(x, y, z):
             return
         cell = self.cell(x, y)
@@ -182,33 +236,33 @@ class Terrain:
                 cell.condition = ORDINARY
 
     def remove(self, x, y, z):
-        """W-TERRAIN.012; W-TERRAIN.019 for a cube that the terrain does not hold."""
+        """W-TERRAIN.012; W-TERRAIN.019 for a prism that the terrain does not hold."""
         if not self.holds(x, y, z):
             return
         cell = self.cell(x, y)
         if cell.get(z) == OPEN:
             return
         before = {(x, y): cell.elevation()}
-        # The entry of a rubble cube is removed before the material changes.
+        # The entry of a rubble prism is removed before the material changes.
         cell.rubble.pop(z, None)
         cell.set(z, OPEN)
         self.surface_change(before)
 
     def add_soil(self, x, y, z):
-        """W-TERRAIN.013; W-TERRAIN.019 for a cube that the terrain does not hold."""
+        """W-TERRAIN.013; W-TERRAIN.019 for a prism that the terrain does not hold."""
         if not self.holds(x, y, z):
             return
         cell = self.cell(x, y)
         if cell.get(z) != OPEN:
             return
         before = {(x, y): cell.elevation()}
-        # An entry at the level of the open cube is removed first.
+        # An entry at the level of the open prism is removed first.
         cell.rubble.pop(z, None)
         cell.set(z, SOIL)
         self.surface_change(before)
 
     def move(self, a, b):
-        """W-TERRAIN.014: a and b are (x, y, z); W-TERRAIN.019 for a cube that the terrain does not hold."""
+        """W-TERRAIN.014: a and b are (x, y, z); W-TERRAIN.019 for a prism that the terrain does not hold."""
         if not self.holds(*a) or not self.holds(*b):
             return
         source = self.cell(a[0], a[1])
@@ -216,9 +270,9 @@ class Terrain:
         if source.get(a[2]) == OPEN or target.get(b[2]) != OPEN:
             return
         before = {(a[0], a[1]): source.elevation(), (b[0], b[1]): target.elevation()}
-        # (a) An entry at the level of the open cube B is removed.
+        # (a) An entry at the level of the open prism B is removed.
         target.rubble.pop(b[2], None)
-        # (b) The record of a rubble cube A goes to B.
+        # (b) The record of a rubble prism A goes to B.
         if a[2] in source.rubble:
             target.rubble[b[2]] = source.rubble.pop(a[2])
         # (c) The material of A goes to B, and A becomes open space.
@@ -252,17 +306,17 @@ def level_name(z):
 terrain = Terrain()
 low, high = terrain.lowest, terrain.highest
 show(1, "material_entries", len(terrain.cell(2, 1).material))
-show(1, "lowest_cube_level", low)
-show(1, "highest_cube_level", high)
+show(1, "lowest_prism_level", low)
+show(1, "highest_prism_level", high)
 
 # Case 2: other limits of the levels
 terrain = Terrain(lowest="-3", highest="5")
 show(2, "level_count", level_count(terrain.lowest, terrain.highest))
 show(2, "material_entries", len(terrain.cell(2, 1).material))
-show(2, "lowest_cube_level", terrain.lowest)
-show(2, "highest_cube_level", terrain.highest)
-show(2, "soil_cubes_2_1", terrain.cell(2, 1).count(SOIL))
-show(2, "open_cubes_2_1", terrain.cell(2, 1).count(OPEN))
+show(2, "lowest_prism_level", terrain.lowest)
+show(2, "highest_prism_level", terrain.highest)
+show(2, "soil_prisms_2_1", terrain.cell(2, 1).count(SOIL))
+show(2, "open_prisms_2_1", terrain.cell(2, 1).count(OPEN))
 
 # Case 3: the lowest level at its limit
 show(3, "build_failures_with_lowest_0", build_fails_for_levels("0", "7"))
@@ -270,7 +324,7 @@ show(3, "build_failures_with_lowest_1", build_fails_for_levels("1", "7"))
 show(3, "build_failures_with_lowest_minus_1", build_fails_for_levels("-1", "7"))
 terrain = Terrain(lowest="0", highest="7")
 show(3, "level_count_with_lowest_0", level_count(terrain.lowest, terrain.highest))
-show(3, "soil_cubes_2_1_with_lowest_0", terrain.cell(2, 1).count(SOIL))
+show(3, "soil_prisms_2_1_with_lowest_0", terrain.cell(2, 1).count(SOIL))
 show(3, "elevation_2_1_with_lowest_0", terrain.cell(2, 1).elevation())
 
 # Case 4: the highest level at its limit
@@ -278,7 +332,7 @@ show(4, "build_failures_with_highest_0", build_fails_for_levels("-7", "0"))
 show(4, "build_failures_with_highest_minus_1", build_fails_for_levels("-7", "-1"))
 show(4, "build_failures_with_highest_1", build_fails_for_levels("-7", "1"))
 terrain = Terrain(lowest="-7", highest="0")
-show(4, "open_cubes_2_1_with_highest_0", terrain.cell(2, 1).count(OPEN))
+show(4, "open_prisms_2_1_with_highest_0", terrain.cell(2, 1).count(OPEN))
 show(4, "elevation_2_1_with_highest_0", terrain.cell(2, 1).elevation())
 
 # Case 5: levels with a decimal point
@@ -306,8 +360,8 @@ for suffix, (width, height) in (("", (130, 250)), ("_of_second_match", (250, 130
 terrain = Terrain()
 cell = terrain.cell(2, 1)
 show(8, "cells", len(terrain.cells))
-show(8, "soil_cubes_2_1", cell.count(SOIL))
-show(8, "open_cubes_2_1", cell.count(OPEN))
+show(8, "soil_prisms_2_1", cell.count(SOIL))
+show(8, "open_prisms_2_1", cell.count(OPEN))
 show(8, "material_2_1_at_minus_1", cell.get(-1))
 show(8, "material_2_1_at_0", cell.get(0))
 show(8, "material_2_1_at_1", cell.get(1))
@@ -316,10 +370,10 @@ show(8, "fertility_2_1", cell.fertility)
 show(8, "timber_2_1", cell.timber)
 show(8, "condition_2_1", cell.condition)
 show(8, "elevation_2_1", cell.elevation())
-show(8, "soil_cubes", terrain.total(SOIL))
-show(8, "stone_cubes", terrain.total(STONE))
+show(8, "soil_prisms", terrain.total(SOIL))
+show(8, "stone_prisms", terrain.total(STONE))
 
-# Case 9: materials of the cubes
+# Case 9: materials of the prisms
 terrain = Terrain()
 cell = terrain.cell(0, 0)
 cell.column(lambda z: {-7: STONE, -6: METAL_ORE, -5: TIME_CRYSTAL}.get(z, SOIL if z <= 0 else OPEN))
@@ -329,9 +383,9 @@ show(9, "first_material_entry_0_0", cell.material[0])
 show(9, "last_material_entry_0_0", cell.material[len(cell.material) - 1])
 for z in (-7, -6, -5, -4, 0, 1):
     show(9, f"material_0_0_at_{level_name(z)}", cell.get(z))
-show(9, "ground_cubes_0_0", cell.ground_count())
-show(9, "open_cubes_0_0", cell.count(OPEN))
-show(9, "soil_cubes_0_0", cell.count(SOIL))
+show(9, "ground_prisms_0_0", cell.ground_count())
+show(9, "open_prisms_0_0", cell.count(OPEN))
+show(9, "soil_prisms_0_0", cell.count(SOIL))
 
 # Case 10: the terrain elevation of a cell
 terrain = Terrain()
@@ -347,7 +401,7 @@ terrain.cell(2, 1).column(lambda z: SOIL if z <= -6 else (STONE if z == 4 else O
 for x, y in ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1)):
     show(10, f"elevation_{x}_{y}", terrain.cell(x, y).elevation())
 
-# Case 11: the record of a rubble cube
+# Case 11: the record of a rubble prism
 terrain = Terrain()
 terrain.give_record(0, 0, 0, Fraction(30), Fraction("4.5"))
 terrain.give_record(0, 0, 0, Fraction("12.25"), Fraction(0))
@@ -397,22 +451,22 @@ show(12, "elevation_1_0", second.elevation())
 show(12, "condition_1_0", second.condition)
 show(12, "timber_1_0", second.timber)
 show(12, "fertility_1_0", second.fertility)
-show(12, "open_cubes_2_0", terrain.cell(2, 0).count(OPEN))
+show(12, "open_prisms_2_0", terrain.cell(2, 0).count(OPEN))
 show(12, "elevation_2_0", terrain.cell(2, 0).elevation())
 
-# Case 13: removing the last ground cube
+# Case 13: removing the last ground prism
 terrain = Terrain()
 terrain.cell(0, 0).column(lambda z: SOIL if z == low else OPEN)
 terrain.cell(1, 0).column(lambda z: STONE if z == low else OPEN)
 terrain.remove(0, 0, low)
 terrain.remove(1, 0, low)
 terrain.remove(2, 0, low)
-show(13, "ground_cubes_0_0", terrain.cell(0, 0).ground_count())
+show(13, "ground_prisms_0_0", terrain.cell(0, 0).ground_count())
 show(13, "elevation_0_0", terrain.cell(0, 0).elevation())
 show(13, "material_1_0_at_minus_7", terrain.cell(1, 0).get(low))
 show(13, "elevation_1_0", terrain.cell(1, 0).elevation())
 show(13, "material_2_0_at_minus_7", terrain.cell(2, 0).get(low))
-show(13, "ground_cubes_2_0", terrain.cell(2, 0).ground_count())
+show(13, "ground_prisms_2_0", terrain.cell(2, 0).ground_count())
 show(13, "elevation_2_0", terrain.cell(2, 0).elevation())
 
 # Case 14: an addition of soil
@@ -438,10 +492,10 @@ show(14, "material_1_0_at_minus_2", second.get(-2))
 show(14, "elevation_1_0", second.elevation())
 show(14, "condition_1_0", second.condition)
 show(14, "timber_1_0", second.timber)
-show(14, "soil_cubes_2_0", terrain.cell(2, 0).count(SOIL))
+show(14, "soil_prisms_2_0", terrain.cell(2, 0).count(SOIL))
 show(14, "elevation_2_0", terrain.cell(2, 0).elevation())
 
-# Case 15: a move of a cube
+# Case 15: a move of a prism
 terrain = Terrain()
 first = terrain.cell(0, 0)
 first.column(lambda z: SOIL if z <= 2 else OPEN)
@@ -469,13 +523,13 @@ show(15, "condition_1_0", second.condition)
 show(15, "material_2_0_at_minus_1", third.get(-1))
 show(15, "material_2_0_at_0", third.get(0))
 show(15, "elevation_2_0", third.elevation())
-show(15, "stone_cubes", terrain.total(STONE))
+show(15, "stone_prisms", terrain.total(STONE))
 show(15, "material_1_1_at_1", terrain.cell(1, 1).get(1))
 show(15, "material_0_1_at_0", terrain.cell(0, 1).get(0))
 show(15, "elevation_0_1", terrain.cell(0, 1).elevation())
 show(15, "elevation_1_1", terrain.cell(1, 1).elevation())
 
-# Case 16: the counts of resource cubes
+# Case 16: the counts of resource prisms
 terrain = Terrain()
 terrain.cell(0, 0).column(
     lambda z: {-7: STONE, -6: STONE, -5: STONE, -4: METAL_ORE, -3: TIME_CRYSTAL}.get(z, SOIL if z <= 0 else OPEN)
@@ -484,11 +538,11 @@ terrain.remove(0, 0, -5)
 terrain.add_soil(0, 0, -5)
 terrain.move((0, 0, 0), (1, 0, 1))
 terrain.move((0, 0, -3), (2, 0, 1))
-show(16, "stone_cubes", terrain.total(STONE))
-show(16, "metal_ore_cubes", terrain.total(METAL_ORE))
-show(16, "time_crystal_cubes", terrain.total(TIME_CRYSTAL))
-show(16, "soil_cubes", terrain.total(SOIL))
-show(16, "open_cubes", terrain.total(OPEN))
+show(16, "stone_prisms", terrain.total(STONE))
+show(16, "metal_ore_prisms", terrain.total(METAL_ORE))
+show(16, "time_crystal_prisms", terrain.total(TIME_CRYSTAL))
+show(16, "soil_prisms", terrain.total(SOIL))
+show(16, "open_prisms", terrain.total(OPEN))
 show(16, "material_0_0_at_minus_5", terrain.cell(0, 0).get(-5))
 show(16, "material_2_0_at_1", terrain.cell(2, 0).get(1))
 
@@ -524,13 +578,13 @@ show(21, "build_failures_with_depth_factor_1", build_fails_for_deposits(10, 1))
 show(21, "started_with_surface_amount_minus_1", 1 - build_fails_for_deposits(-1, param("deposit.size.depth_factor")))
 show(21, "started_with_depth_factor_0", 1 - build_fails_for_deposits(param("deposit.size.surface_amount"), 0))
 
-# Case 22: the terrain elevation of a cell without a ground cube, with other limits of the levels
+# Case 22: the terrain elevation of a cell without a ground prism, with other limits of the levels
 terrain = Terrain(lowest="-3", highest="5")
 terrain.cell(0, 0).column(lambda z: OPEN)
 show(22, "elevation_0_0", terrain.cell(0, 0).elevation())
 show(22, "elevation_1_0", terrain.cell(1, 0).elevation())
 
-# Case 23: cubes that the terrain does not hold
+# Case 23: prisms that the terrain does not hold
 terrain = Terrain()
 terrain.remove(3, 0, 0)
 terrain.remove(0, 0, low - 1)
@@ -540,8 +594,8 @@ terrain.give_record(0, 2, 0, Fraction(5), Fraction(5))
 terrain.give_record(1, 0, low - 1, Fraction(5), Fraction(5))
 terrain.move((1, 0, 0), (-1, 0, 1))
 terrain.move((2, 0, low - 1), (2, 0, 1))
-show(23, "soil_cubes", terrain.total(SOIL))
-show(23, "open_cubes", terrain.total(OPEN))
+show(23, "soil_prisms", terrain.total(SOIL))
+show(23, "open_prisms", terrain.total(OPEN))
 show(23, "material_0_0_at_0", terrain.cell(0, 0).get(0))
 show(23, "material_0_0_at_1", terrain.cell(0, 0).get(1))
 show(23, f"material_0_0_at_{level_name(low)}", terrain.cell(0, 0).get(low))
@@ -555,7 +609,7 @@ show(23, "rubble_entries_0_0", len(terrain.cell(0, 0).rubble))
 show(23, "rubble_entries_0_1", len(terrain.cell(0, 1).rubble))
 show(23, "rubble_entries_1_0", len(terrain.cell(1, 0).rubble))
 
-# Case 24: entries of terrain.rubble at the level of an open cube, and covered rubble cubes
+# Case 24: entries of terrain.rubble at the level of an open prism, and covered rubble prisms
 terrain = Terrain()
 terrain.cell(0, 0).rubble[0] = (Fraction(2), Fraction(7))
 terrain.cell(1, 0).rubble[0] = (Fraction(8), Fraction(2))
@@ -613,3 +667,65 @@ show(25, "material_2_0_at_minus_5", third.get(-5))
 show(25, "elevation_2_1", fourth.elevation())
 show(25, "condition_2_1", fourth.condition)
 show(25, "timber_2_1", fourth.timber)
+
+
+def cell_name(x, y):
+    """A cell in a name: x_y, with minus_ for a number below 0."""
+    return f"{level_name(x)}_{level_name(y)}"
+
+
+# Case 26: the axial coordinates of a cell
+for x, y in ((0, 0), (3, 1), (3, 2), (0, 3), (4, 4), (-1, -1), (0, 511)):
+    q, r = axial(x, y)
+    show(26, f"axial_q_{cell_name(x, y)}", q)
+    show(26, f"axial_r_{cell_name(x, y)}", r)
+
+# Case 27: the neighbouring positions of a cell in an even row and of a cell in an odd row
+for x, y in ((2, 2), (2, 1)):
+    for k, (px, py) in enumerate(neighbouring_positions(x, y), start=1):
+        show(27, f"position_{k}_column_{x}_{y}", px)
+        show(27, f"position_{k}_row_{x}_{y}", py)
+
+# Case 28: the neighbouring cells at the edge of the map
+terrain = Terrain(5, 5, map_kind="balanced")
+for x, y in ((0, 0), (4, 1), (0, 1), (4, 4), (2, 2), (0, 2)):
+    show(28, f"neighbouring_cells_{x}_{y}", len(terrain.neighbouring_cells(x, y)))
+for x, y in ((0, 0), (4, 1)):
+    for k, (px, py) in enumerate(terrain.neighbouring_cells(x, y), start=1):
+        show(28, f"neighbouring_cell_{k}_column_{x}_{y}", px)
+        show(28, f"neighbouring_cell_{k}_row_{x}_{y}", py)
+
+# Case 29: the squared centre distance and the radius
+for b in neighbouring_positions(2, 1):
+    show(29, f"squared_distance_2_1_to_{cell_name(*b)}", squared_centre_distance((2, 1), b))
+for a, b in (((0, 0), (0, 2)), ((0, 0), (2, 0)), ((0, 0), (1, 1)), ((0, 0), (4, 4)), ((4, 0), (0, 4)), ((0, 0), (0, 511))):
+    show(29, f"squared_distance_{cell_name(*a)}_to_{cell_name(*b)}", squared_centre_distance(a, b))
+show(29, "within_0_0_to_2_0_radius_2", within_radius((0, 0), (2, 0), 2))
+show(29, "within_0_0_to_2_0_radius_2_minus_unit", within_radius((0, 0), (2, 0), 2 - SMALLEST_UNIT))
+show(29, "within_0_0_to_2_0_radius_2_plus_unit", within_radius((0, 0), (2, 0), 2 + SMALLEST_UNIT))
+show(29, "within_0_0_to_1_1_radius_1_75", within_radius((0, 0), (1, 1), Fraction("1.75")))
+show(29, "within_0_0_to_0_2_radius_1_75", within_radius((0, 0), (0, 2), Fraction("1.75")))
+show(29, "within_0_0_to_2_0_radius_1_75", within_radius((0, 0), (2, 0), Fraction("1.75")))
+show(29, "within_2_2_to_2_2_radius_0", within_radius((2, 2), (2, 2), 0))
+show(29, "within_2_2_to_2_2_radius_minus_unit", within_radius((2, 2), (2, 2), 0 - SMALLEST_UNIT))
+show(29, "within_2_2_to_2_2_radius_plus_unit", within_radius((2, 2), (2, 2), SMALLEST_UNIT))
+show(29, "within_2_2_to_3_2_radius_0", within_radius((2, 2), (3, 2), 0))
+
+# Case 30: shorter odd rows
+matches = (
+    ("", Terrain(5, 5, map_kind="symmetric", player_count=4)),
+    ("_of_second_match", Terrain(5, 5, map_kind="balanced", player_count=4)),
+    ("_of_third_match", Terrain(5, 4, map_kind="symmetric", player_count=2)),
+    ("_of_fourth_match", Terrain(5, 5, map_kind="symmetric", player_count=3)),
+)
+for suffix, terrain in matches:
+    show(30, f"short_odd_rows{suffix}", 1 if terrain.short else 0)
+    show(30, f"cells{suffix}", len(terrain.cells))
+    show(30, f"highest_column_in_row_1{suffix}", max(x for x, y in terrain.cells if y == 1))
+    show(30, f"neighbouring_cells_4_0{suffix}", len(terrain.neighbouring_cells(4, 0)))
+    show(30, f"neighbouring_cells_3_1{suffix}", len(terrain.neighbouring_cells(3, 1)))
+terrain = matches[0][1]
+terrain.remove(4, 1, 0)
+terrain.remove(3, 1, 0)
+show(30, "soil_prisms", terrain.total(SOIL))
+show(30, "elevation_3_1", terrain.cell(3, 1).elevation())
