@@ -6,7 +6,7 @@
 - GDD sections: §5.5, §10.5, §17.1
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, W1-terrain.md, U1-units.md
 - Status: reviewed
-- Version: 3
+- Version: 4
 
 ## 2. Function
 
@@ -359,7 +359,26 @@ Question: Q-GEN-085
 
 ## 8. Interactions
 
-This file has no interaction.
+| Rule | Kind | Other rule | State value |
+|---|---|---|---|
+| U-MOVE.002 | reads | W-TERRAIN.009 | `terrain.material` |
+| U-MOVE.002 | reads | W-TERRAIN.019 | `terrain.map_width` |
+| U-MOVE.002 | reads | W-TERRAIN.019 | `terrain.map_height` |
+| U-MOVE.002 | reads | W-TERRAIN.019 | `terrain.short_odd_rows` |
+| U-MOVE.007 | reads | U-UNIT.004 | `unit.melee_soldiers` |
+| U-MOVE.007 | reads | U-UNIT.004 | `unit.ranged_soldiers` |
+| U-MOVE.007 | reads | U-UNIT.004 | `unit.magic_soldiers` |
+| U-MOVE.008 | reads | U-UNIT.002 | `unit.owner` |
+| U-MOVE.012 | reads | W-TERRAIN.005 | `terrain.surface_condition` |
+| U-MOVE.014 | changes | U-UNIT.013 | `unit.hit_points` |
+| U-MOVE.016 | reads | W-TERRAIN.019 | `terrain.map_width` |
+| U-MOVE.016 | reads | W-TERRAIN.019 | `terrain.map_height` |
+| U-MOVE.016 | reads | W-TERRAIN.019 | `terrain.short_odd_rows` |
+| U-MOVE.017 | reads | U-UNIT.002 | `unit.owner` |
+| U-MOVE.021 | reads | W-TERRAIN.009 | `terrain.material` |
+| U-MOVE.027 | reads | U-UNIT.004 | `unit.melee_soldiers` |
+| U-MOVE.027 | reads | U-UNIT.004 | `unit.ranged_soldiers` |
+| U-MOVE.027 | reads | U-UNIT.004 | `unit.magic_soldiers` |
 
 ## 9. Tests
 
@@ -1154,3 +1173,4 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 - Version 1, 2026-12-11: first version, task `PP3-04a`.
 - Version 2, 2026-12-12: rewritten for hexagonal cells and fastest routes, task `HX-10` step a (`docs/decisions/2026-12-12-hex-switch.md`, sections 1 and 6). A step goes to one of the 6 neighbouring cells and has the length of one cell width; no step is diagonal. The route search finds a fastest route by the step times, with a stated order among routes of the same time, and the areas of U-MOVE.031 refuse a goal in another area at once. The estimate, the node limit, the join of the lead unit and `unit.route_cut` are removed; U-MOVE.026 states the hex distance, U-MOVE.028 the substitute place by hex distance and U-MOVE.031 the areas. Floors of tunnels are walkable places. Cases 6, 19 and 20 are deleted; cases 30 to 36 are new.
 - Version 3, 2026-12-12: corrected after the review `docs/tasks/HX-10-review.md` (16 differences), task `HX-10` step d; status reviewed. A route search counts no unit; a unit whose next place an enemy unit holds waits and then makes the detour search of the new rule U-MOVE.032 (`Q-GEN-085`). The goal of a command `move` carries a level, so a unit can be ordered into a tunnel (`Q-U2-011`). The substitute place is the first place of the start area in the rings of cells around the goal cell (`Q-U2-012`), and the new start area of U-MOVE.031 covers a start place that is not open. A unit counts the time walked in a step in ticks, so that the fastest route by step times also arrives first; the state values `unit.goal_level` and `unit.wait_ticks` are new, and `unit.step_progress` is a time. U-MOVE.027 states that a route depends on the unit only through its size. The sentences about programs that keep times are removed. Coverage rows of §10.5 corrected. Cases 13 and 24 are rewritten, cases 21, 23, 32, 33 and 34 extended, case 1 takes its speed from §10.5, and cases 37 to 40 are new.
+- Version 4, 2026-12-12: task `HX-14` (exclusive): section 8 lists the interactions with `W1-terrain.md` (U-MOVE.002 and U-MOVE.021 read `terrain.material` through the terrain elevation of W-TERRAIN.009; U-MOVE.002 and U-MOVE.016 read `terrain.map_width`, `terrain.map_height` and `terrain.short_odd_rows` through W-TERRAIN.019; U-MOVE.012 reads `terrain.surface_condition`) and with `U1-units.md` (U-MOVE.008 and U-MOVE.017 read `unit.owner`; U-MOVE.007 and U-MOVE.027 read the three soldier counts through the size of U-UNIT.004; U-MOVE.014 changes `unit.hit_points` by U-UNIT.013), each with its mirror in the other file (difference 15 of `docs/tasks/HX-10-review.md`). No rule and no case changed; the status stays "reviewed".

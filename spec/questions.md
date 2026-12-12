@@ -1764,7 +1764,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W1-terrain.md
 
-`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`, `Q-W1-006` by task `HX-08a` for hexagonal cells, and `Q-W1-007` by task `HX-08d` from difference 2 of `docs/tasks/HX-08-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a. Task `HX-08a` wrote "prism" for "cube" in this section (`docs/decisions/2026-12-12-hex-switch.md`, section 2).
+`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`, `Q-W1-006` by task `HX-08a` for hexagonal cells, and `Q-W1-007` by task `HX-08d` from difference 2 of `docs/tasks/HX-08-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). Task `HX-08a` wrote "prism" for "cube" in this section (`docs/decisions/2026-12-12-hex-switch.md`, section 2).
 
 ### Q-W1-001: What is the depth of a deposit at level 0 or above level 0?
 
@@ -1860,7 +1860,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W2-water.md
 
-`Q-W2-001` to `Q-W2-004` were recorded by task `PP3-03a`. The file `W2-water.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a. Task `HX-09` step a rewrote the file for hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`); the questions name the volume of one cell at one level a prism (`Q-GEN-076`) and hold for hexagonal cells as written, a prism touching the prisms of its 6 neighbouring cells, the prism above and the prism below. The measurement `docs/measurements/PP2-01.md` that they cite was made on square cells; `Q-W2-001` also gives the times measured for rule C on hexagonal cells (task `HX-09` step d).
+`Q-W2-001` to `Q-W2-004` were recorded by task `PP3-03a`. The file `W2-water.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). Task `HX-09` step a rewrote the file for hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`); the questions name the volume of one cell at one level a prism (`Q-GEN-076`) and hold for hexagonal cells as written, a prism touching the prisms of its 6 neighbouring cells, the prism above and the prism below. The measurement `docs/measurements/PP2-01.md` that they cite was made on square cells; `Q-W2-001` also gives the times measured for rule C on hexagonal cells (task `HX-09` step d).
 
 ### Q-W2-001: Which cell-to-cell rule moves water?
 

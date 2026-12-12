@@ -6,7 +6,7 @@
 - GDD sections: §3.1, §3.2, §3.4, §6.2, §8.5
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, W2-water.md
 - Status: reviewed
-- Version: 5
+- Version: 6
 
 ## 2. Function
 
@@ -311,6 +311,15 @@ This file has no command and no event.
 | W-TERRAIN.012 | changes | W-WATER.017 | `water.changed` |
 | W-TERRAIN.013 | changes | W-WATER.017 | `water.changed` |
 | W-TERRAIN.014 | changes | W-WATER.017 | `water.changed` |
+| W-TERRAIN.005 | is read by | U-MOVE.012 | `terrain.surface_condition` |
+| W-TERRAIN.009 | is read by | U-MOVE.002 | `terrain.material` |
+| W-TERRAIN.009 | is read by | U-MOVE.021 | `terrain.material` |
+| W-TERRAIN.019 | is read by | U-MOVE.002 | `terrain.map_width` |
+| W-TERRAIN.019 | is read by | U-MOVE.002 | `terrain.map_height` |
+| W-TERRAIN.019 | is read by | U-MOVE.002 | `terrain.short_odd_rows` |
+| W-TERRAIN.019 | is read by | U-MOVE.016 | `terrain.map_width` |
+| W-TERRAIN.019 | is read by | U-MOVE.016 | `terrain.map_height` |
+| W-TERRAIN.019 | is read by | U-MOVE.016 | `terrain.short_odd_rows` |
 
 ## 9. Tests
 
@@ -876,3 +885,4 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Version 3, 2026-12-12: rewritten for hexagonal cells and the term "prism" (`docs/decisions/2026-12-12-hex-switch.md`), task `HX-08a`; status "draft". "Prism" replaces "cube" in every rule, case and row. W-TERRAIN.004, W-TERRAIN.005 and W-TERRAIN.019 changed for the width of an even row, the shorter odd rows and the order in which the cells are created; W-TERRAIN.007 defines the prism. New rules W-TERRAIN.020 (axial coordinates), W-TERRAIN.021 (the six neighbouring positions and the neighbouring cells), W-TERRAIN.022 (squared centre distance), W-TERRAIN.023 (within a radius) and W-TERRAIN.024 (shorter odd rows) with the state value `terrain.short_odd_rows`; new question `Q-W1-006`; the rules carry the open questions `Q-GEN-073`, `Q-GEN-076`, `Q-GEN-077` and `Q-GEN-081`. The coverage table follows the sentences of §3.2, §6.2 and §8.5 as task `HX-05` rewrote them. Case 7 uses balanced maps; cases 26 to 30 added.
 - Version 4, 2026-12-12: corrected after the review `docs/tasks/HX-08-review.md`, task `HX-08d`: the decision of the hex switch added to the origins of W-TERRAIN.020, W-TERRAIN.021 and W-TERRAIN.023, and the choice of the order of the neighbouring positions narrowed to the direction of the row numbers; W-TERRAIN.024 states the counts of players of §3.2, with the new question `Q-W1-007`, and the fourth match of case 30 is a balanced map; the coordinate range of W-TERRAIN.020 bounds W-TERRAIN.020 to W-TERRAIN.023, whose values are exact, and W-TERRAIN.023 compares exact values without conversion; cases 26 and 29 read the ends of the coordinate range in place of the pair (0, 511); case 28 states the 6 neighbouring cells of §3.2; `terrain.map_height` counts rows with the unit `none`; status "reviewed".
 - Version 5, 2026-12-12: task `HX-14` (exclusive): section 8 lists the interactions with `F1-numbers-time-jobs.md` (F-JOBS.001 reads `terrain.map_width`, `terrain.map_height` and `terrain.short_odd_rows`), with `F3-parameters-match-setup.md` (W-TERRAIN.024 reads `setup.map_kind` and `setup.player_count`) and with `W2-water.md` (a removal, an addition of soil and a move set `water.changed` by W-WATER.017), each with its mirror in the other file; the header names `W2-water.md` among the files this file needs. No rule and no case changed; the status stays "reviewed".
+- Version 6, 2026-12-12: task `HX-14` (exclusive): section 8 lists the interactions with `U2-movement.md`: U-MOVE.002 and U-MOVE.021 read `terrain.material` through W-TERRAIN.009, U-MOVE.002 and U-MOVE.016 read `terrain.map_width`, `terrain.map_height` and `terrain.short_odd_rows` through W-TERRAIN.019, and U-MOVE.012 reads `terrain.surface_condition`, each with its mirror in `U2-movement.md`. No rule and no case changed; the status stays "reviewed".
