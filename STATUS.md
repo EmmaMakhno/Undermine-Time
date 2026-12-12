@@ -791,7 +791,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-10` | `U2-movement.md` and `U2.py` for hex cells, with hierarchical route search and area numbers: steps a, b, d (`docs/tasks/HX-10.md`) | open | | |
 | `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | in work (step b, session HX-11b agent, 2026-12-12T07:25Z) | this commit | 1 |
 | `HX-12` | `F1-numbers-time-jobs.md` and `F1.py`: regions and reach with 6 neighbours: steps a, b, d (`docs/tasks/HX-12.md`) | waiting for the owner (step d done: 9 of 9 differences disposed; status reviewed; check O) | this commit | 3 |
-| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | step b done (8 differences), waiting for step d | this commit | 1 |
+| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | in work (step d, session HX-13d agent, 2026-12-12T07:33Z) | this commit | 1 |
 | `HX-14` | `spec/changes.md` lines, version raises, spec-index run and tests (`docs/tasks/HX-14.md`) | open | | |
 | `HX-15` | Tests first: `crates/sim/tests/` from the corrected F1 and the renamed parameters (`docs/tasks/HX-15.md`) | in work (session HX-15 agent, 2026-12-12T07:22Z) | | |
 | `HX-16` | Code: `crates/sim/src/` regions, parallel jobs and map state for hex cells (`docs/tasks/HX-16.md`) | open | | |
