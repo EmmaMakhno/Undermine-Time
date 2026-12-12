@@ -58,6 +58,70 @@ Timed: in each tick, the upkeep of the method's structures for the steps of that
 
 The same machine and compiler as `docs/measurements/hex-speed-gaps.md`: a shared virtual machine with 4 cores; rustc pinned by `rust-toolchain.toml`; `cargo build --release` of `prototypes/HX-01` (optimisation level 3, abort on panic). The reference machine of the game is not known, so the speed-up of D holds only for this machine.
 
+## What was built
+
+Commands, from `prototypes/HX-01`: `cargo build --release`, then `flock /tmp/hx-measure.lock ./target/release/targets2 5`. Code added to the prototype:
+
+- `src/targets2.rs`: the methods of group 1 (B16 per unit range, the sets of players of A and AB, the 8-block lists of B, the lists of C).
+- `src/targets_keep.rs`: methods K and KA of group 2.
+- `src/bin/targets2.rs`: the timing binary, with the threads of method D. It computes the targets of the rule first, untimed, keeps those of every tick, and then replays the same walk for each method and compares in every tick.
+- `tests/targets2.rs`: on the whole scenario (512 × 512 cells, 200 ticks), B16, A, B, AB, C, and the searches of B16 and B split into 2 and 4 ranges on as many threads, give in every tick the same targets as `targets::direct`; KA gives the same targets as K; under K every target is an enemy within range and K has a target in exactly the unit-ticks in which the rule has one; the hash of the rule is the hash of `HX-19`. A second test shows that a variant of A that counts only steps into or out of a block, as the task words it, gives other targets than the rule in this scenario.
+
+`cargo test --release` passes and `cargo build --release --lib --target aarch64-unknown-none` passes.
+
 ## Results
 
-Not yet measured.
+Times are "median (lowest run – highest run)" of 5 runs, in ms per tick, on 512 × 512 hex cells. During the runs, the load average of the machine was 3.5 to 4.0 (processes waiting for or using one of the 4 cores, mean over one minute): other sessions were compiling at the same time. The lock serialises only the timed runs of the sessions, not their compilations.
+
+| Code | Per tick | Threshold | Same targets in every tick of every run | Searches in 200 ticks | Verdict |
+|---|---|---|---|---|---|
+| B16 (baseline) | 0.333 (0.322 – 0.373) | ≤ 0.15 | yes (hash `374cb498941a6e92`) | 480,000 | fail (time) |
+| A | 0.353 (0.352 – 0.446) | ≤ 0.15 | yes | 419,366 | **fail** (time) |
+| B | 0.454 (0.440 – 0.485) | ≤ 0.15 | yes | 480,000 | **fail** (time) |
+| AB | 0.412 (0.400 – 0.461) | ≤ 0.15 | yes | 338,240 | **fail** (time) |
+| C | 0.184 (0.177 – 0.205) | ≤ 0.15 | yes | 480,000 | **fail** (time) |
+| D-B16, 1 thread | 0.324 (0.321 – 0.478) | ≤ 0.15 | yes | 480,000 | fail (time) |
+| D-B16, 2 threads | 0.245 (0.183 – 0.265) | ≤ 0.15 | yes | 480,000 | **fail** (time) |
+| D-B16, 4 threads | 0.514 (0.427 – 0.822) | ≤ 0.15 | yes | 480,000 | **fail** (time) |
+| D-B, 1 thread | 0.445 (0.413 – 0.493) | ≤ 0.15 | yes | 480,000 | fail (time) |
+| D-B, 2 threads | 0.274 (0.264 – 0.316) | ≤ 0.15 | yes | 480,000 | **fail** (time) |
+| D-B, 4 threads | 0.535 (0.461 – 0.753) | ≤ 0.15 | yes | 480,000 | **fail** (time) |
+| K (changed rule) | 0.291 (0.280 – 0.318) | ≤ 0.15 | not required: differs from the rule in 199 of 200 ticks (hash `92265512d52bda6d`) | 328,744 | fail (time) |
+| KA (changed rule) | 0.237 (0.230 – 0.252) | ≤ 0.15 | yes, against K (hash `92265512d52bda6d`) | 189,441 | fail (time) |
+
+Every method gave the same hash in all 5 runs. Every method of group 1 gave the hash of the rule, which is also the hash that `HX-19` measured for the same scenario.
+
+**Speed-up of parallel jobs** (time of the method on one thread without parallel jobs divided by the time of D, medians): D-B16 1.36 on 2 threads and 0.65 on 4; D-B 1.66 on 2 threads and 0.85 on 4. Four threads were slower than one because the other sessions kept 3 to 4 cores busy during the runs; on 4 threads the main thread waited for workers that the system had not yet given a core. These speed-ups hold only for this shared machine under this load. The reference machine of the game is not known, and a server that runs other systems' jobs on the same cores in the same tick gives the target search fewer free cores than it has.
+
+**Repeat.** A second set of 5 runs, made at once after the first with the load average at 3.5 to 4.0, gave medians of B16 0.371, A 0.408, B 0.508, AB 0.449, C 0.233, K 0.325, KA 0.258, D-B16 0.332 / 0.285 / 0.750 and D-B 0.465 / 0.392 / 0.869 ms on 1 / 2 / 4 threads, with the same hashes. It changes no verdict. The first set is the measurement.
+
+**Counts**, the same in every run:
+
+| Value | Rule | K (keeping the target) |
+|---|---|---|
+| Unit-ticks with a target, of 480,000 | 156,139 | 156,139 |
+| Switches (target changes from one unit to another) | 21,818 | 1,830 |
+| Unit-ticks whose target differs from the rule's | — | 80,719 (51.7 % of the unit-ticks with a target) |
+| Searches per tick, mean | 2,400 | 1,644 (K), 947 (KA) |
+
+## Result
+
+**Does not fit**, by the thresholds committed in `58b5567`. Every method of group 1 gives the same targets as the rule in every tick of every run, but none costs at most 0.15 ms per tick: the fastest, C, costs 0.184 ms. Parallel jobs did not bring B16 or B below 0.15 ms on 2 or on 4 threads of this machine. The changed rule of group 2 costs 0.291 ms (K) and 0.237 ms (KA).
+
+What the numbers say:
+
+1. **C** is 1.8 times faster than B16 (0.184 against 0.333 ms): a search reads one list that holds only enemies of the unit's player near its block, instead of the up to 4 blocks of B16, which also hold the units of the unit's own player. Its time includes its upkeep; the upkeep was not timed apart.
+2. **A** saves only 12.6 % of the searches. In the battle areas of the scenario, almost every unit has an enemy that stepped in a block of its search rectangle in every tick: 80 units of 4 players stand in each area, and 8 of them step in every tick. The checks of the sets cost about as much as the searches saved. **AB** saves 29.5 % of the searches, but its searches are those of B.
+3. **B** is slower than B16. The 2,400 units stand on 4,096 8-blocks, 0.59 units per block on average, so the lists are short. The likely cause, not measured apart, is that ordering up to 12 blocks by their lower bound and finding the rows in each list costs more than the early end saves.
+4. **Keeping the target** halves the searches (KA: 947 per tick instead of 2,400) and switches targets 12 times less often (1,830 against 21,818 switches in 10 s of game time). Under the rule, a unit changes its target whenever another enemy becomes nearer, and a change during a strike breaks the strike off, so that its hit does not land (§10.2). The targets differ from the rule's in half of the unit-ticks with a target. K and KA search with B, the slowest search here; with the search of C they were not measured.
+5. The question of keeping the target is `Q-GEN-082` of `spec/questions.md`, with option 2 (keeping the target) recommended.
+6. Neither method of the target choice was measured with the order of §10.11 (the enemy that the unit beats one-on-one with the most hit points kept, then the closest), which ranks enemies by more than distance. By reasoning, not measured: that order cannot end a search early by distance, so it costs at least as much as reading every enemy within range, as C does.
+
+## Values not measured
+
+- K and KA with the search of C, and C split into parallel jobs.
+- The order of §10.11 instead of the nearest enemy.
+- Deaths and sight in the changed rule: no unit dies in the scenario, and sight is not computed.
+- Towers (§4.3) and teams (§5.8), as in `HX-19`.
+- Parallel jobs by map region, as `F-JOBS.001` of `spec/F1-numbers-time-jobs.md` divides parallel work (regions of param:sim.job.region_size cells), instead of by unit range. Each unit's target depends only on the state read, so the targets are the same for any division.
+- A machine without other load, the owner's PC, and a 64-bit ARM processor (only the build for `aarch64-unknown-none` was checked).
