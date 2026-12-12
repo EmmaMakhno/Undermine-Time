@@ -802,7 +802,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-21` | Make one tick fit 2.5 ms on hexagonal cells: entity count of units against soldiers, parallel jobs on 1, 2 and 4 cores, largest map 512, 384 and 256 cells (`docs/tasks/HX-21.md`) | in work (session HX-21 agent, 2026-12-12T06:35Z) | | |
 | `HX-22` | Shortest routes at the speed of the block search: overlay of blocks with exact times between all boundary cells (`docs/tasks/HX-22.md`); owner's decision on `Q-GEN-075` | in work (session HX-22 agent, 2026-12-12T06:43Z) | | |
 | `HX-23` | Exact sight at the speed of the approximate method: tree of exact lines, radial sweep, symmetry of seeing (`docs/tasks/HX-23.md`) | open | | |
-| `HX-24` | Target finding within 0.15 ms per tick with the same targets as the rule; question on keeping a target (`docs/tasks/HX-24.md`) | open | | |
+| `HX-24` | Target finding within 0.15 ms per tick with the same targets as the rule; question on keeping a target (`docs/tasks/HX-24.md`) | in work (session HX-24 agent, 2026-12-12T06:46Z) | | |
 
 ## Defects outside tasks
 
