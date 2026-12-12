@@ -144,6 +144,8 @@ class Match:
         self.tick = 0
         # The body count probe: tick number -> count of bodies taken in its flow.
         self.bodies_taken = {}
+        # Bodies formed in each flow (not a test value; a check of W-WATER.016).
+        self.bodies_formed = {}
 
     # The water probe and the column probe (match setup: no flag is set, the
     # flags are true from W-WATER.002).
@@ -265,29 +267,25 @@ class Match:
                 self.set_water(prism, True)
                 self.sources[key][1] -= ONE
 
-    def bodies_at_start(self):
-        """W-WATER.010: the bodies of the flow, each a set of full prisms joined
-        through faces, formed from the full prisms at the start of the flow."""
-        seen = set()
-        bodies = []
-        for start in self.prisms_in_order():
-            if not self.full(start) or start in seen:
-                continue
-            body = {start}
-            queue = deque([start])
-            while queue:
-                current = queue.popleft()
-                for n in self.neighbours(current):
-                    if self.full(n) and n not in body:
-                        body.add(n)
-                        queue.append(n)
-            seen |= body
-            # The first prism of the body is `start`: prisms_in_order is prism order.
-            bodies.append((start, body))
-        return bodies
+    def form_body(self, start, full_at_start):
+        """W-WATER.010: the body of water of the prism start in a flow, formed
+        from the full prisms at the start of the flow (full_at_start), so that a
+        prism that a move of the same flow filled is left out."""
+        body = {start}
+        queue = deque([start])
+        while queue:
+            current = queue.popleft()
+            for n in self.neighbours(current):
+                if n in full_at_start and n not in body:
+                    body.add(n)
+                    queue.append(n)
+        # The first prism of the body (W-WATER.009): first in prism order.
+        return min(body, key=order_key), body
 
     def flow(self):
-        """W-WATER.009, with W-WATER.016 and W-WATER.019."""
+        """W-WATER.009, with W-WATER.010, W-WATER.016 and W-WATER.019. The flow
+        forms only due bodies: it forms a body only from a full prism at the start
+        of the flow that lies in a changed cell or in a neighbouring cell of one."""
         if self.every_body:
             for c in self.cells:
                 self.changed[c] = True
@@ -295,19 +293,40 @@ class Match:
         changed_at_start = {c for c in self.cells if self.changed[c]}
         for c in self.cells:
             self.changed[c] = False
-        changed_by_moves = set()
+        full_at_start = {p for p in self.prisms_in_order() if self.full(p)}
+        # W-WATER.016: the changed cells of the moment, which moves of the flow add to.
+        hot = set(changed_at_start)
+        body_of = {}
+        last_first = None
         taken = 0
-        for first, body in self.bodies_at_start():
-            # W-WATER.016: due if a prism lies in a changed cell or in a
-            # neighbouring cell of a changed cell.
-            hot = changed_at_start | changed_by_moves
-            due = False
-            for (x, y, z) in body:
-                if (x, y) in hot or any(n in hot for n in neighbouring_cells(x, y)):
-                    due = True
-                    break
-            if not due:
-                continue
+        self.bodies_formed[self.tick] = 0
+        while True:
+            # W-WATER.016: the due bodies, found from the full prisms at the start
+            # of the flow in the changed cells and their neighbouring cells.
+            area = set(hot)
+            for (x, y) in hot:
+                area |= {n for n in neighbouring_cells(x, y) if self.cell_exists(n)}
+            candidates = {}
+            for (x, y) in area:
+                for z in LEVELS:
+                    prism = (x, y, z)
+                    if prism not in full_at_start:
+                        continue
+                    if prism not in body_of:
+                        first, members = self.form_body(prism, full_at_start)
+                        self.bodies_formed[self.tick] += 1
+                        for member in members:
+                            body_of[member] = (first, members)
+                    first, members = body_of[prism]
+                    candidates[first] = members
+            # W-WATER.009: the next body is the due body whose first prism comes
+            # first in prism order after the first prism of the body taken last.
+            later = [f for f in candidates if last_first is None or order_key(f) > order_key(last_first)]
+            if not later:
+                break
+            first = min(later, key=order_key)
+            body = candidates[first]
+            last_first = first
             taken += 1
             # W-WATER.011: the receiver prisms and their receiving levels.
             receivers = set()
@@ -366,10 +385,10 @@ class Match:
                 if not fits:
                     break
                 self.set_water(receiver, True)
-                changed_by_moves.add((receiver[0], receiver[1]))
+                hot.add((receiver[0], receiver[1]))
                 if kind == "prism":
                     self.set_water(donor, False)
-                    changed_by_moves.add((donor[0], donor[1]))
+                    hot.add((donor[0], donor[1]))
                 else:
                     self.sources[donor][1] -= ONE
         self.bodies_taken[self.tick] = taken
@@ -377,9 +396,18 @@ class Match:
     # One tick (F-TICK.009): step_terrain, then step_water.
     def run_tick(self):
         self.tick += 1
-        for kind, (x, y, z) in self.terrain_steps.get(self.tick, []):
-            prism = (x, y, z)
-            if kind == "add" and self.is_open(prism):
+        for step in self.terrain_steps.get(self.tick, []):
+            kind, prism = step[0], step[1]
+            if kind == "move":
+                # W-TERRAIN.014: a move of a ground prism to an open prism; the
+                # materials of both prisms change, W-WATER.017 sets both flags.
+                target = step[2]
+                if self.exists(prism) and not self.is_open(prism) and self.is_open(target):
+                    x, y, z = prism
+                    material = self.material[(x, y)][z - LOWEST]
+                    self.set_material(target, material)
+                    self.set_material(prism, OPEN)
+            elif kind == "add" and self.is_open(prism):
                 # W-TERRAIN.013: an addition of soil to an open prism.
                 self.set_material(prism, SOIL)
             elif kind == "remove" and self.exists(prism) and not self.is_open(prism):
@@ -915,3 +943,75 @@ show(29, "prisms_that_differ_after_tick_8", prisms_that_differ(fast, slow))
 fast.run_to(12)
 show(29, "full_4_0_at_0_after_tick_12", fast.full_at(4, 0, 0))
 show(29, "full_prisms_after_tick_12", fast.full_prisms())
+
+
+# Case 30: a body formed after a move of the same flow leaves out the prism that the move filled.
+def case_30_match(every_body):
+    m = Match(4, 1, every_body)
+    for x in (0, 2):
+        m.set_column(x, 0, soil_to(-1))
+        m.set_entry(x, 0, 0)
+        m.set_entry(x, 0, 1)
+    # A pit from -3 to -1 under a lid of soil at 0 and +1.
+    m.set_column(1, 0, [SOIL if level <= -4 or level in (0, 1) else OPEN for level in LEVELS])
+    m.set_column(3, 0, soil_to(1))
+    m.terrain_steps[5] = [("remove", (1, 0, 1)), ("remove", (1, 0, 0)),
+                          ("remove", (3, 0, 1)), ("remove", (3, 0, 0))]
+    return m
+
+
+fast = case_30_match(False)
+slow = case_30_match(True)
+fast.run_to(4)
+slow.run_to(4)
+show(30, "bodies_taken_in_tick_4", fast.bodies_taken[4])
+show(30, "full_prisms_after_tick_4", fast.full_prisms())
+fast.run_to(8)
+slow.run_to(8)
+show(30, "full_1_0_at_0_after_tick_8", fast.full_at(1, 0, 0))
+show(30, "full_0_0_at_1_after_tick_8", fast.full_at(0, 0, 1))
+show(30, "full_1_0_at_minus_1_after_tick_8", fast.full_at(1, 0, -1))
+show(30, "full_3_0_at_0_after_tick_8", fast.full_at(3, 0, 0))
+show(30, "full_2_0_at_1_after_tick_8", fast.full_at(2, 0, 1))
+show(30, "full_2_0_at_0_after_tick_8", fast.full_at(2, 0, 0))
+show(30, "bodies_taken_in_tick_8", fast.bodies_taken[8])
+show(30, "prisms_that_differ_after_tick_8", prisms_that_differ(fast, slow))
+fast.run_to(20)
+slow.run_to(20)
+show(30, "prisms_that_differ_after_tick_20", prisms_that_differ(fast, slow))
+show(30, "full_prisms_after_tick_20", fast.full_prisms())
+show(30, "full_prisms_with_every_body_after_tick_20", slow.full_prisms())
+
+
+# Case 31: a move of a ground prism sets the flags of both cells.
+def case_31_match(every_body):
+    m = Match(6, 1, every_body)
+    m.set_column(0, 0, soil_to(-1))
+    m.set_entry(0, 0, 0)
+    # Open space at -1 under a prism of soil at 0.
+    m.set_column(1, 0, [SOIL if level <= -2 or level == 0 else OPEN for level in LEVELS])
+    m.terrain_steps[5] = [("move", (1, 0, 0), (5, 0, 1))]
+    return m
+
+
+fast = case_31_match(False)
+slow = case_31_match(True)
+fast.run_to(4)
+slow.run_to(4)
+show(31, "full_0_0_at_0_after_tick_4", fast.full_at(0, 0, 0))
+fast.run_to(5)
+show(31, "changed_1_0_after_tick_5", fast.changed_at(1, 0))
+show(31, "changed_5_0_after_tick_5", fast.changed_at(5, 0))
+show(31, "changed_0_0_after_tick_5", fast.changed_at(0, 0))
+show(31, "changed_3_0_after_tick_5", fast.changed_at(3, 0))
+fast.run_to(8)
+slow.run_to(8)
+show(31, "full_0_0_at_0_after_tick_8", fast.full_at(0, 0, 0))
+show(31, "full_1_0_at_0_after_tick_8", fast.full_at(1, 0, 0))
+show(31, "bodies_taken_in_tick_8", fast.bodies_taken[8])
+show(31, "prisms_that_differ_after_tick_8", prisms_that_differ(fast, slow))
+fast.run_to(12)
+slow.run_to(12)
+show(31, "full_1_0_at_minus_1_after_tick_12", fast.full_at(1, 0, -1))
+show(31, "prisms_that_differ_after_tick_12", prisms_that_differ(fast, slow))
+show(31, "full_prisms_after_tick_12", fast.full_prisms())

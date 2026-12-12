@@ -5,8 +5,8 @@
 - Systems: `A-TELEM`
 - GDD sections: none
 - Needs: `F1-numbers-time-jobs.md`, `F2-state-snapshots.md`, `F3-parameters-match-setup.md`, `A1-automated-build.md`, `N1-protocol-server-bridge.md`
-- Status: draft
-- Version: 3
+- Status: reviewed
+- Version: 4
 
 ## 2. Function
 
@@ -188,7 +188,7 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 ### Case 1: the statistics values at the start of a match
 
 - Rules: A-TELEM.001
-- Start: a statistics build. First match: the base setup. Second match, of a second program: the base setup with `player_count` 3, the `player_kinds` human, human, human, the `teams` 0, 1, 2 and `map_kind` balanced, because part (f) of F-SETUP.005 rejects a symmetric map for three players with the even height of the base setup
+- Start: a statistics build. First match: the base setup. Second match, of a second program: the base setup with `player_count` 3, the `player_kinds` human, human, human, the `teams` 0, 1, 2 and `map_kind` balanced, because part (g) of F-SETUP.005 rejects a symmetric map for three players
 - Action: match setup of each setup; no tick is computed
 - Expected: statistics_entries = 12; computed A6.py
 - Expected: prisms_dug_of_player_1 = 0; computed A6.py
@@ -490,3 +490,4 @@ A probe, a test parameter file and a test build are those that section 9 of `F1-
 - Version 1, 2026-12-10: first version, task `PP4-02a`.
 - Version 2, 2026-12-11: corrected after the review `docs/tasks/PP4-02b-review.md`, task `PP4-02d`: the statistics `cubes_dug` and `dig_wait_ticks` in place of the counts of excavation; the player of a collapse (Q-A6-003); the heading of `statistic_counted`; the rules A-TELEM.015 to A-TELEM.018 for a file that cannot be written, the statistics file of the headless server program, the texts of the end screen and the end of the process after a panic; the key `commit` of a crash report; lines and parts that later files add; the length of the match (Q-A6-004); the cases 17 to 20 and stronger cases 8, 12 and 15. Status "reviewed".
 - Version 3, 2026-12-12: hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`, section 2), step a of task `HX-13`; status "draft" until the review of step b and the correction of step d. The statistic `cubes_dug` is named `prisms_dug`, the state value `statistics.cubes_dug` is named `statistics.prisms_dug`, the heading `Cubes dug` of the end screen reads `Prisms dug`, and the unit of the state value is prisms. Changed rules: A-TELEM.001, A-TELEM.003, A-TELEM.009 and A-TELEM.017; the content of the event `match_statistics`; the cases 1 to 4, 6 to 8, 11, 17 and 19 with the new name, whose numbers stay as they were. The four changed rules carry `Q-GEN-076`, which section 10 lists. The second match of case 1 has `map_kind` balanced, because part (f) of F-SETUP.005 (version 7 of `F3-parameters-match-setup.md`) rejects a symmetric map for three players with an even height.
+- Version 4, 2026-12-12: step d of task `HX-13`, after the review `docs/tasks/HX-13-review.md`, which found no difference in this file; set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). Case 1 names part (g) of F-SETUP.005, which rejects a symmetric map for three players at every height since version 8 of `F3-parameters-match-setup.md`; its numbers are unchanged.
