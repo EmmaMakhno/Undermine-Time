@@ -5,8 +5,8 @@
 - Systems: `V-MENU`
 - GDD sections: §3.2, §5.8, §18.5, §19.6
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, N1-protocol-server-bridge.md, A1-automated-build.md, A6-statistics-crash-reports.md
-- Status: draft
-- Version: 3
+- Status: reviewed
+- Version: 4
 
 ## 2. Function
 
@@ -35,11 +35,11 @@ The menus are what a person sees of the game outside a match. The game starts on
 | §3.2 | A map of 200 rows also takes 100 s to cross: | Other file: `U2-movement.md` states the time that a unit needs to cross the rows of a map |
 | §3.2 | The smallest map is 128 cells along a row and as many rows (provisional). | V-MENU.008, V-MENU.019, V-MENU.026 |
 | §3.2 | The largest map is 512 cells along a row and | V-MENU.008, V-MENU.019 |
-| §3.2 | The map generator offers two kinds of map. | V-MENU.018 |
+| §3.2 | The map generator offers two kinds of map. | V-MENU.018, V-MENU.078, V-MENU.079 |
 | §3.2 | On a symmetric map, every player's share of the map | Other file: `W7-map-generation.md` states the symmetric map |
-| §3.2 | The shares are made equal by a half turn about | Question: Q-W1-006 (which symmetry a symmetric map of each count of players takes; V-MENU.077 is written for the recommended option); `W7-map-generation.md` states how the shares are made equal |
+| §3.2 | The shares are made equal by a half turn about | Question: Q-W1-006 and `Q-W1-007` (which symmetry a symmetric map of each count of players takes, and whether match setup offers a symmetric map for a count of players other than 2 and 4; V-MENU.077, V-MENU.078 and V-MENU.079 are written for the recommended options); `W7-map-generation.md` states how the shares are made equal |
 | §3.2 | For the mirror across the middle column, every odd row | Other file: `F3-parameters-match-setup.md` states that the width of such a map is the number of cells of an even row (F-SETUP.001) |
-| §3.2 | The mirror across the middle column allows every height. | V-MENU.077 |
+| §3.2 | The mirror across the middle column allows every height. | Explanation: a consequence of the geometry of the rows; the mirror across the middle column sets no condition on the height, so V-MENU.077 holds the height field to the parity of the half turn or of the mirror across the middle row |
 | §3.2 | The half turn and the mirror across the middle row | V-MENU.016, V-MENU.077 |
 | §3.2 | With full rows, a half turn needs an even number | V-MENU.077 |
 | §3.2 | With the shorter odd rows, a half turn and a | V-MENU.077 |
@@ -427,7 +427,7 @@ Origin: GDD §5.8
 
 ### V-MENU.026
 
-When the setup screen is shown from the main menu, it holds these choices. The count of players is `count_min`. The row 0 is the person row (computer mode) or the host row (host mode), and every other player row is a computer row. The team number of each player row is its player number. The map kind selector shows "Symmetric". The width and the height are `side_min`; if V-MENU.077 applies to these choices, the height field then receives `side_min` by that rule. The map number is drawn (V-MENU.021). The speed selector shows its first entry. The check box "Orders during a pause" is not checked. The selector of V-MENU.024 shows "None", and the selector of V-MENU.025 shows "Neutral".
+When the setup screen is shown from the main menu, it holds these choices. The count of players is `count_min`. The row 0 is the person row (computer mode) or the host row (host mode), and every other player row is a computer row. The team number of each player row is its player number. The map kind selector shows "Symmetric" if V-MENU.078 enables that entry at the count `count_min`, and "Balanced" otherwise. The width and the height are `side_min`; if V-MENU.077 applies to these choices, the height field then receives `side_min` by that rule. The map number is drawn (V-MENU.021). The speed selector shows its first entry. The check box "Orders during a pause" is not checked. The selector of V-MENU.024 shows "None", and the selector of V-MENU.025 shows "Neutral".
 
 Origin: GDD §5.8
 Question: Q-V7-002
@@ -787,12 +787,29 @@ Question: Q-V7-008
 
 ### V-MENU.077
 
-While the map kind selector of the setup screen shows "Symmetric", the height field (V-MENU.019) holds numbers of one parity only, which part (e) or part (f) of F-SETUP.005 accepts. If the chosen count of players equals the count of shares that a half turn around the centre of the map makes, which is two, the field holds even numbers; at every other count of players it holds odd numbers. Its lowest value is then `side_min`, plus 1 if `side_min` has the other parity; its highest value is `side_max`, minus 1 if `side_max` has the other parity; and its step is two rows. A number n that the field receives gives the lowest value if n is below the lowest value, the highest value if n is above the highest value, n if n has the parity of the field, and n plus 1 otherwise. The field receives the number of a confirmed whole number text (V-MENU.011); a confirmed text that is no whole number text leaves the field unchanged. At each moment at which the person chooses "Symmetric", and at each moment at which the count of players changes while the selector shows "Symmetric", the field receives the number that it holds. While the selector shows "Balanced", V-MENU.019 states the height field, and the field keeps the number that it held when the person chose "Balanced". If the lowest value is above the highest value, the field holds the lowest value, and V-MENU.016 disables "Start".
+While the map kind selector of the setup screen shows "Symmetric", the height field (V-MENU.019) holds numbers of one parity only, which part (e) or part (f) of F-SETUP.005 accepts. If the chosen count of players equals the count of shares that a half turn around the centre of the map makes, which is two, the field holds even numbers; if it equals the count of shares that the mirror across the middle row and the mirror across the middle column make together, which is four, the field holds odd numbers. At every other count of players the selector does not show "Symmetric" (V-MENU.078, V-MENU.079). Its lowest value is then `side_min`, plus 1 if `side_min` has the other parity; its highest value is `side_max`, minus 1 if `side_max` has the other parity; and its step is two rows. A number n that the field receives gives the lowest value if n is below the lowest value, the highest value if n is above the highest value, n if n has the parity of the field, and n plus 1 otherwise. The field receives the number of a confirmed whole number text (V-MENU.011); a confirmed text that is no whole number text leaves the field unchanged. At each moment at which the person chooses "Symmetric", and at each moment at which the count of players changes while the selector shows "Symmetric", the field receives the number that it holds. While the selector shows "Balanced", V-MENU.019 states the height field, and the field keeps the number that it held when the person chose "Balanced". If the lowest value is above the highest value, the field holds the lowest value, and V-MENU.016 disables "Start".
 
 Origin: GDD §3.2
 Question: Q-GEN-077
 Question: Q-V7-008
 Question: Q-W1-006
+Question: Q-W1-007
+
+### V-MENU.078
+
+While the chosen count of players equals neither of the two counts of V-MENU.077, the count of shares of the half turn and the count of shares of both mirrors, the entry "Symmetric" of the map kind selector is disabled, because part (g) of F-SETUP.005 rejects a symmetric map for such a count of players. At every other time the entry is enabled, unless V-MENU.075 disables the selector.
+
+Origin: GDD §3.2
+Question: Q-V7-008
+Question: Q-W1-007
+
+### V-MENU.079
+
+While the map kind selector shows "Symmetric", at each moment at which the chosen count of players changes to a count at which V-MENU.078 disables the entry "Symmetric", the selector shows "Balanced", and the height field keeps the number that it holds (V-MENU.019). At each moment at which the count of players changes to a count at which the entry "Symmetric" is enabled, the selector keeps the entry that it shows.
+
+Origin: GDD §3.2
+Question: Q-V7-008
+Question: Q-W1-007
 
 ## 6. Parameters
 
@@ -1613,13 +1630,18 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: connect_end_calls_in_the_joined_match = 1; computed V7.py
 - Expected: shown_main_menu_in_the_joined_match = 1; computed V7.py
 
-### Case 67: the height field of a symmetric map
+### Case 67: the height field and the map kind of a symmetric map
 
-- Rules: V-MENU.077, V-MENU.016, V-MENU.019, V-MENU.026
-- Start: first start: the base setup screen, whose map kind selector shows "Symmetric", whose count of players is 2 and whose height field holds 128. Second start: a test parameter file in which `map.size.side_max` has the value 128; the base setup screen
-- Action: with the first start the person types 3 into the count field; then 4; then into the height field, one after another, 130, 128, 131, 129, 510, 131, 511, 131, 512, 131, 513, 131 and "x"; the person then types 512 into the height field, chooses "Balanced" and types 512 again; then chooses "Symmetric"; then types 2 into the count field and 129 into the height field. With the second start the person types 4 into the count field. height_step is the step of the height field, in rows. A name that starts with map_height_after_typing is read after the text that it names, and the readings follow the order of the texts; the first text 131 gives map_height_after_typing_an_odd_number, and the later texts 131 are typed so that each reading starts from 131 and are not read
-- Expected: map_height_with_three_players = 129 rows; computed V7.py
-- Expected: map_height_after_four_players = 129 rows; computed V7.py
+- Rules: V-MENU.077, V-MENU.078, V-MENU.079, V-MENU.016, V-MENU.019, V-MENU.026
+- Start: first start: the base setup screen, whose map kind selector shows "Symmetric", whose count of players is 2 and whose height field holds 128. Second start: a test parameter file in which `map.size.side_max` has the value 128; the base setup screen. Third start: a test parameter file in which `map.size.side_max` has the value 129; the base setup screen. Fourth start: a test parameter file in which `match.player.count_min` has the value 3; the base setup screen
+- Action: with the first start the person types 3 into the count field; then 4; then chooses "Symmetric"; then types into the height field, one after another, 130, 128, 131, 129, 510, 131, 511, 131, 512, 131, 513, 131 and "x"; the person then types 512 into the height field, chooses "Balanced" and types 512 again; then chooses "Symmetric"; then types 2 into the count field and 129 into the height field; then types 5 into the count field and chooses "Symmetric". With the second and with the third start the person types 4 into the count field. With the fourth start the person does nothing. balanced_shown is 1 while the map kind selector shows "Balanced", and 0 while it shows "Symmetric"; symmetric_enabled is 1 while the entry "Symmetric" is enabled, and 0 while it is disabled. height_step is the step of the height field, in rows. A name that starts with map_height_after_typing is read after the text that it names, and the readings follow the order of the texts; the first text 131 gives map_height_after_typing_an_odd_number, and the later texts 131 are typed so that each reading starts from 131 and are not read
+- Expected: balanced_shown_with_three_players = 1; computed V7.py
+- Expected: symmetric_enabled_with_three_players = 0; computed V7.py
+- Expected: map_height_with_three_players = 128 rows; computed V7.py
+- Expected: balanced_shown_after_four_players = 1; computed V7.py
+- Expected: symmetric_enabled_with_four_players = 1; computed V7.py
+- Expected: map_height_after_four_players = 128 rows; computed V7.py
+- Expected: map_height_after_symmetric_with_four_players = 129 rows; computed V7.py
 - Expected: height_step_with_four_players = 2 rows; computed V7.py
 - Expected: map_height_after_typing_an_even_number = 131 rows; computed V7.py
 - Expected: map_height_after_typing_side_min = 129 rows; computed V7.py
@@ -1635,11 +1657,22 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Expected: height_step_with_balanced = 1 rows; computed V7.py
 - Expected: map_height_after_typing_side_max_on_balanced = 512 rows; computed V7.py
 - Expected: map_height_after_symmetric_again = 511 rows; computed V7.py
+- Expected: balanced_shown_with_two_players = 0; computed V7.py
 - Expected: height_step_with_two_players = 2 rows; computed V7.py
 - Expected: map_height_after_two_players = 512 rows; computed V7.py
 - Expected: map_height_after_typing_an_odd_number_with_two_players = 130 rows; computed V7.py
+- Expected: balanced_shown_with_five_players = 1; computed V7.py
+- Expected: symmetric_enabled_with_five_players = 0; computed V7.py
+- Expected: map_height_with_five_players = 130 rows; computed V7.py
+- Expected: height_step_with_five_players = 1 rows; computed V7.py
+- Expected: balanced_shown_after_choosing_symmetric_with_five_players = 1; computed V7.py
 - Expected: map_height_with_no_odd_height = 129 rows; computed V7.py
 - Expected: start_enabled_with_no_odd_height = 0; computed V7.py
+- Expected: map_height_with_one_odd_height = 129 rows; computed V7.py
+- Expected: height_step_with_one_odd_height = 2 rows; computed V7.py
+- Expected: start_enabled_with_one_odd_height = 1; computed V7.py
+- Expected: balanced_shown_at_the_start_with_three_players = 1; computed V7.py
+- Expected: symmetric_enabled_at_the_start_with_three_players = 0; computed V7.py
 
 ## 10. Questions for the owner
 
@@ -1653,6 +1686,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Q-V7-008 (written for the recommended option)
 - Q-GEN-077 (written for the recommended option)
 - Q-W1-006 (written for the recommended option)
+- Q-W1-007 (written for the recommended option)
 - Q-N1-002 (written for the recommended option)
 - Q-N1-004 (written for the recommended option)
 - Q-F3-016 (written for the recommended option)
@@ -1680,3 +1714,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 1, 2026-12-10: first version, task `PP4-01a`.
 - Version 2, 2026-12-11: corrected after the review `docs/tasks/PP4-01b-review.md`, task `PP4-01d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). The orders surrender, pause, resume and agree to end a pause are given to `V5-orders-drawing-tools.md` in every match (V-MENU.034). New rules: V-MENU.058 (held input actions), V-MENU.059 to V-MENU.067 (parts split off from V-MENU.001, V-MENU.003, V-MENU.042 and V-MENU.052), V-MENU.068 (a rejected pause), V-MENU.069, V-MENU.071, V-MENU.072, V-MENU.073 and V-MENU.074 (the ends of connections and matches in network matches), V-MENU.070 (which input action an input event acts as), V-MENU.075 (the choices while a waiting start exists) and V-MENU.076 (the notices of the main menu). V-MENU.034 to V-MENU.036 state the menu pause. V-MENU.011 defines a whole number text, V-MENU.045 the mouse during a capture, V-MENU.046 the capture of the own key combination and of a key combination that several input actions have, V-MENU.052 the connection of the game of the host, and V-MENU.055 the refused connection. The terms "local match", "local mode", "team" (the number) and "a start waits" are replaced by "match against the computer", "computer mode", "team number" and "waiting start". Rules that state no sentence of the GDD name the decision `docs/decisions/2026-12-10-specification-model.md` as their origin. New question Q-V7-008; the two rows of section 11 on the number fields moved into it. Case 55 no longer counts the entries of the state registry. New cases 58 to 66.
 - Version 3, 2026-12-12: hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`), step a of task `HX-13`; status "draft" until the review of step b and the correction of step d. The coverage table follows the 46 sentences of §3.2 as tasks `HX-05` and `HX-07` rewrote them. Changed rules: V-MENU.016 (part (a) reads the limits of V-MENU.077), V-MENU.019 (the width field counts cells along a row and the height field rows) and V-MENU.026 (the starting height passes through V-MENU.077). New rule V-MENU.077: on a symmetric map the height field holds even numbers for two players and odd numbers for every other count of players, as parts (e) and (f) of F-SETUP.005 accept (`Q-GEN-077`, `Q-V7-008`, `Q-W1-006`). Case 8 expects the height 130: the count 4 typed in it makes the height odd (129), and the count 2 typed after it makes it even again (130). Case 18 chooses "Balanced", so that the height 511 stays a possible reading; heights in the cases have the unit rows; new case 67. `Q-GEN-077` and `Q-W1-006` in section 10.
+- Version 4, 2026-12-12: corrected after the review `docs/tasks/HX-13-review.md`, step d of task `HX-13`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). The setup screen offers "Symmetric" for two and for four players only, as part (g) of F-SETUP.005 accepts (difference 2, `Q-W1-007`): V-MENU.077 holds even heights for two and odd heights for four players; new rules V-MENU.078 (the entry "Symmetric" is disabled at every other count of players) and V-MENU.079 (a change of the count to such a count shows "Balanced" and keeps the height); V-MENU.026 opens the screen on "Balanced" if "Symmetric" is disabled at `count_min`. Case 67 reads the map kind at three, four and five players, chooses "Symmetric" after the count 4, and has a third start in which the lowest and the highest height are equal (difference 7) and a fourth start with `count_min` 3; `map_height_with_three_players` and `map_height_after_four_players` read 128, the height that "Balanced" keeps. The row of §3.2 on the mirror across the middle column is an explanation (difference 5); the row on the two kinds of map cites V-MENU.078 and V-MENU.079. `Q-W1-007` in section 10 and in the row of §3.2 on the half turn; `Q-V7-008` names the two new rules.

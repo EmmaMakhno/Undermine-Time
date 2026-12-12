@@ -8,7 +8,7 @@ use std::cell::Cell;
 use std::sync::Mutex;
 use std::thread;
 
-use sim::jobs::{CellWork, Job, JobRunner, MapCell, ParallelRule, Regions};
+use sim::jobs::{CellWork, Job, JobRunner, MapCell, MapShape, ParallelRule, Regions};
 use sim::num::Whole;
 use sim::tick::{RandomState, RuleId, TickLoop, TickParameterTexts, TickParameters, TickValues};
 
@@ -62,17 +62,14 @@ pub fn regions(width: i64, height: i64) -> Regions {
 }
 
 /// The regions of a map of `width` cells and `height` rows whose odd rows are one cell shorter
-/// (F-JOBS.001; `F1-numbers-time-jobs.md`, section 9: `terrain.short_odd_rows` = true).
-///
-/// The code before task `HX-16` has no way to name `terrain.short_odd_rows` (W-TERRAIN.024):
-/// `Regions::new` reads the width and the height of the map alone. This function is the one place
-/// at which the tests give the code a map whose odd rows are one cell shorter; until `HX-16` adds
-/// the value to the division of the map, it divides the map as if every row were full, and the
-/// tests that use it fail where a region would hold the pair (`width` − 1, y) of an odd row y,
-/// which is a cell outside the map (W-TERRAIN.019). `HX-16` makes this function hand the value to
-/// the code.
+/// (F-JOBS.001; `F1-numbers-time-jobs.md`, section 9: `terrain.short_odd_rows` = true). This
+/// function is the one place at which the tests give the code a map whose odd rows are one cell
+/// shorter (W-TERRAIN.024).
 pub fn regions_with_shorter_odd_rows(width: i64, height: i64) -> Regions {
-    Regions::new(whole(width), whole(height), &test_parameters())
+    Regions::of_map(
+        MapShape::new(whole(width), whole(height), true),
+        &test_parameters(),
+    )
 }
 
 /// True if the map of `width` cells and `height` rows has the cell (`column`, `row`): the cells
