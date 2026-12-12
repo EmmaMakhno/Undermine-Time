@@ -47,7 +47,7 @@ TICK_RATE = whole_param("sim.tick.rate")
 PROTOCOL_VERSION = whole_param("protocol.version.number")
 
 STATISTICS = [
-    "cubes_dug",
+    "prisms_dug",
     "structures_collapsed",
     "dig_wait_ticks",
     "soil_carry_ticks",
@@ -144,7 +144,7 @@ def seconds(ticks, tick_rate):
     return whole_quotient(ticks, tick_rate)
 
 
-HEADINGS = ["Player", "Cubes dug", "Structures collapsed", "Waiting to dig (s)", "Carrying soil (s)",
+HEADINGS = ["Player", "Prisms dug", "Structures collapsed", "Waiting to dig (s)", "Carrying soil (s)",
             "Idle (s)", "Worker time (s)"]
 
 
@@ -158,11 +158,11 @@ def end_screen(lines):
     minutes = length // 60  # whole minutes
     remaining = length % 60  # the whole seconds that remain
     rows = []
-    for player in range(len(values["cubes_dug"])):
+    for player in range(len(values["prisms_dug"])):
         rows.append({
             # A-TELEM.017: the label of the row of the player number p
             "label": "You" if player == values["player_number"] else f"Player {player + 1}",
-            "cubes_dug": values["cubes_dug"][player],
+            "prisms_dug": values["prisms_dug"][player],
             "structures_collapsed": values["structures_collapsed"][player],
             "dig_wait_seconds": seconds(values["dig_wait_ticks"][player], rate),
             "soil_carry_seconds": seconds(values["soil_carry_ticks"][player], rate),
@@ -222,7 +222,7 @@ def line_position(lines, key):
 # Case 1
 state = setup(2)
 show(1, "statistics_entries", len(state))
-show(1, "cubes_dug_of_player_1", state[("cubes_dug", 1)])
+show(1, "prisms_dug_of_player_1", state[("prisms_dug", 1)])
 show(1, "worker_ticks_of_player_0", state[("worker_ticks", 0)])
 snapshot_of_tick_0 = dict(state)  # F-SETUP.002 act (i) follows act (h)
 show(1, "statistics_entries_in_snapshot_of_tick_0", len(snapshot_of_tick_0))
@@ -233,16 +233,16 @@ show(1, "idle_ticks_of_player_2_with_three_players", three[("idle_ticks", 2)])
 # Case 2
 state = setup(2)
 events = {
-    1: [("cubes_dug", 0, 12), ("structures_collapsed", 1, 2), ("dig_wait_ticks", 0, 39),
-        ("soil_carry_ticks", 1, 130), ("idle_ticks", 0, 61), ("worker_ticks", 1, 880), ("cubes_dug", 0, 5)],
-    2: [("cubes_dug", 1, 7), ("worker_ticks", 0, 900)],
+    1: [("prisms_dug", 0, 12), ("structures_collapsed", 1, 2), ("dig_wait_ticks", 0, 39),
+        ("soil_carry_ticks", 1, 130), ("idle_ticks", 0, 61), ("worker_ticks", 1, 880), ("prisms_dug", 0, 5)],
+    2: [("prisms_dug", 1, 7), ("worker_ticks", 0, 900)],
 }
 run_ticks(state, events, 1, 1)
-show(2, "cubes_dug_of_player_0_after_tick_1", state[("cubes_dug", 0)])
-show(2, "cubes_dug_of_player_1_after_tick_1", state[("cubes_dug", 1)])
+show(2, "prisms_dug_of_player_0_after_tick_1", state[("prisms_dug", 0)])
+show(2, "prisms_dug_of_player_1_after_tick_1", state[("prisms_dug", 1)])
 run_ticks(state, events, 2, 2)
-show(2, "cubes_dug_of_player_0", state[("cubes_dug", 0)])
-show(2, "cubes_dug_of_player_1", state[("cubes_dug", 1)])
+show(2, "prisms_dug_of_player_0", state[("prisms_dug", 0)])
+show(2, "prisms_dug_of_player_1", state[("prisms_dug", 1)])
 show(2, "structures_collapsed_of_player_0", state[("structures_collapsed", 0)])
 show(2, "structures_collapsed_of_player_1", state[("structures_collapsed", 1)])
 show(2, "dig_wait_ticks_of_player_0", state[("dig_wait_ticks", 0)])
@@ -256,28 +256,28 @@ show(2, "worker_ticks_of_player_1", state[("worker_ticks", 1)])
 # the events that stand in the list when it is evaluated in step_control (F-STATE.018).
 state = setup(2)
 tick_1 = [
-    ("step_combat", ("cubes_dug", 0, 3)),
-    ("step_control before A-TELEM.002", ("cubes_dug", 1, 6)),
-    ("step_control after A-TELEM.002", ("cubes_dug", 0, 9)),
-    ("step_sight", ("cubes_dug", 0, 4)),
+    ("step_combat", ("prisms_dug", 0, 3)),
+    ("step_control before A-TELEM.002", ("prisms_dug", 1, 6)),
+    ("step_control after A-TELEM.002", ("prisms_dug", 0, 9)),
+    ("step_sight", ("prisms_dug", 0, 4)),
 ]
 received = [event for place, event in tick_1 if place in ("step_combat", "step_control before A-TELEM.002")]
 count(state, received)
-show(3, "cubes_dug_of_player_0_after_tick_1", state[("cubes_dug", 0)])
-show(3, "cubes_dug_of_player_1_after_tick_1", state[("cubes_dug", 1)])
+show(3, "prisms_dug_of_player_0_after_tick_1", state[("prisms_dug", 0)])
+show(3, "prisms_dug_of_player_1_after_tick_1", state[("prisms_dug", 1)])
 count(state, [])  # the tick 2 holds no event: the list was emptied at the end of the tick 1
-show(3, "cubes_dug_of_player_0_after_tick_2", state[("cubes_dug", 0)])
-show(3, "cubes_dug_of_player_1_after_tick_2", state[("cubes_dug", 1)])
+show(3, "prisms_dug_of_player_0_after_tick_2", state[("prisms_dug", 0)])
+show(3, "prisms_dug_of_player_1_after_tick_2", state[("prisms_dug", 1)])
 
 # Case 4
 state = setup(2)
 count(state, [
-    ("cubes_dug", 0, 10), ("cubes_dug", 2, 5), ("cubes_dug", -1, 5), ("cubes_dug", 1, 1),
-    ("cubes_dug", 0, -1), ("cubes_dug", 1, 0), ("cubes_excavated", 0, 5),
-    ("statistics.cubes_dug", 0, 5), ("worker_ticks", 0, 2),
+    ("prisms_dug", 0, 10), ("prisms_dug", 2, 5), ("prisms_dug", -1, 5), ("prisms_dug", 1, 1),
+    ("prisms_dug", 0, -1), ("prisms_dug", 1, 0), ("prisms_excavated", 0, 5),
+    ("statistics.prisms_dug", 0, 5), ("worker_ticks", 0, 2),
 ])
-show(4, "cubes_dug_of_player_0", state[("cubes_dug", 0)])
-show(4, "cubes_dug_of_player_1", state[("cubes_dug", 1)])
+show(4, "prisms_dug_of_player_0", state[("prisms_dug", 0)])
+show(4, "prisms_dug_of_player_1", state[("prisms_dug", 1)])
 show(4, "worker_ticks_of_player_0", state[("worker_ticks", 0)])
 show(4, "statistics_entries", len(state))
 
@@ -302,21 +302,21 @@ state = setup(2)
 saved = {0: dict(state)}
 values_after = {}
 for tick in range(1, ORDER_STAMP + 1):
-    count(state, [("cubes_dug", 0, 1)])
-    values_after[tick] = state[("cubes_dug", 0)]
+    count(state, [("prisms_dug", 0, 1)])
+    values_after[tick] = state[("prisms_dug", 0)]
     if tick % interval_ticks == 0:
         saved[tick] = dict(state)
-show(6, "cubes_dug_of_player_0_after_tick_26", values_after[26])
-show(6, "cubes_dug_of_player_0_after_tick_27", values_after[27])
+show(6, "prisms_dug_of_player_0_after_tick_26", values_after[26])
+show(6, "prisms_dug_of_player_0_after_tick_27", values_after[27])
 restored_tick = max(tick for tick in saved if tick <= REWIND_TARGET)
 state = dict(saved[restored_tick])
 replayed = 0
 for tick in range(restored_tick + 1, REWIND_TARGET + 1):
-    count(state, [("cubes_dug", 0, 1)])
+    count(state, [("prisms_dug", 0, 1)])
     replayed += 1
 show(6, "rewinds_carried_out", 1)
 show(6, "replayed_ticks", replayed)
-show(6, "cubes_dug_of_player_0", state[("cubes_dug", 0)])
+show(6, "prisms_dug_of_player_0", state[("prisms_dug", 0)])
 
 # Case 7
 state = setup(2)
@@ -324,7 +324,7 @@ requests_by_tick = {2: 2}
 reports = {}
 for tick in range(1, 4):
     if tick == 1:
-        count(state, [("cubes_dug", 0, 12), ("cubes_dug", 1, 7), ("soil_carry_ticks", 1, 130)])
+        count(state, [("prisms_dug", 0, 12), ("prisms_dug", 1, 7), ("soil_carry_ticks", 1, 130)])
     reports[tick] = end_report(state, requests_by_tick.get(tick, 0))
 
 
@@ -342,16 +342,16 @@ names = [name for name, _ in content]
 values = dict(content)
 show(7, "content_values", len(content))
 show(7, "tick_rate", values["tick_rate"])
-show(7, "position_of_cubes_dug", names.index("cubes_dug") + 1)
+show(7, "position_of_prisms_dug", names.index("prisms_dug") + 1)
 show(7, "position_of_worker_ticks", names.index("worker_ticks") + 1)
-show(7, "first_entry_of_cubes_dug", values["cubes_dug"][0])
-show(7, "second_entry_of_cubes_dug", values["cubes_dug"][1])
+show(7, "first_entry_of_prisms_dug", values["prisms_dug"][0])
+show(7, "second_entry_of_prisms_dug", values["prisms_dug"][1])
 show(7, "second_entry_of_soil_carry_ticks", values["soil_carry_ticks"][1])
 show(7, "first_entry_of_structures_collapsed", values["structures_collapsed"][0])
 
 # Cases 8 to 11, 18 and 20: the counted match of the Godot cases.
 STAMP = (2027, 1, 5, 14, 3, 9)
-COUNTED_EVENTS = [("cubes_dug", 0, 12), ("cubes_dug", 1, 7), ("dig_wait_ticks", 0, 39),
+COUNTED_EVENTS = [("prisms_dug", 0, 12), ("prisms_dug", 1, 7), ("dig_wait_ticks", 0, 39),
                   ("soil_carry_ticks", 1, 130), ("idle_ticks", 0, 61), ("worker_ticks", 0, 900),
                   ("worker_ticks", 1, 880)]
 
@@ -398,11 +398,11 @@ show(8, "file_tick_number", file_value(lines, "tick_number"))
 show(8, "file_rewind_count", file_value(lines, "rewind_count"))
 show(8, "file_statistics_received", file_value(lines, "statistics_received"))
 show(8, "file_tick_rate", file_value(lines, "tick_rate"))
-for key in ["player_number", "tick_number", "rewind_count", "statistics_received", "tick_rate", "cubes_dug",
+for key in ["player_number", "tick_number", "rewind_count", "statistics_received", "tick_rate", "prisms_dug",
             "worker_ticks"]:
     show(8, f"file_line_of_{key}", line_position(lines, key))
 show(8, "file_first_entry_of_dig_wait_ticks", file_value(lines, "dig_wait_ticks")[0])
-show(8, "file_second_entry_of_cubes_dug", file_value(lines, "cubes_dug")[1])
+show(8, "file_second_entry_of_prisms_dug", file_value(lines, "prisms_dug")[1])
 show(8, "file_second_entry_of_worker_ticks", file_value(lines, "worker_ticks")[1])
 
 # Case 9
@@ -432,7 +432,7 @@ show(11, "end_screens_shown", 0 if screen is None else 1)
 show(11, "shown_rows", len(screen["rows"]))
 show(11, "shown_match_minutes", screen["minutes"])
 show(11, "shown_match_seconds", screen["seconds"])
-show(11, "shown_cubes_dug_of_player_0", screen["rows"][0]["cubes_dug"])
+show(11, "shown_prisms_dug_of_player_0", screen["rows"][0]["prisms_dug"])
 show(11, "shown_structures_collapsed_of_player_1", screen["rows"][1]["structures_collapsed"])
 show(11, "shown_dig_wait_seconds_of_player_0", screen["rows"][0]["dig_wait_seconds"])
 show(11, "shown_soil_carry_seconds_of_player_1", screen["rows"][1]["soil_carry_seconds"])
@@ -507,15 +507,15 @@ state = setup(2)
 reports = {}
 for tick in range(1, 4):
     if tick == 1:
-        count(state, [("cubes_dug", 1, 4)])
+        count(state, [("prisms_dug", 1, 4)])
     if tick == 2:
-        count(state, [("cubes_dug", 0, 9)])  # step_combat, before A-TELEM.002
+        count(state, [("prisms_dug", 0, 9)])  # step_combat, before A-TELEM.002
     reports[tick] = end_report(state, 1 if tick == 2 else 0)
 show(17, "statistics_events_in_view_of_tick_2_of_client_0", events_in_view(2))
 show(17, "statistics_events_in_view_of_tick_2_of_client_1", events_in_view(2))
 show(17, "statistics_events_in_view_of_tick_3_of_client_0", events_in_view(3))
-show(17, "first_entry_of_cubes_dug", dict(reports[2])["cubes_dug"][0])
-show(17, "second_entry_of_cubes_dug", dict(reports[2])["cubes_dug"][1])
+show(17, "first_entry_of_prisms_dug", dict(reports[2])["prisms_dug"][0])
+show(17, "second_entry_of_prisms_dug", dict(reports[2])["prisms_dug"][1])
 
 # Case 18: the writing fails after the first line; A-TELEM.015 deletes the part, the end screen is shown.
 lines = counted_match(1, 1)
@@ -524,17 +524,17 @@ show(18, "end_screens_shown", 0 if end_screen(lines) is None else 1)
 
 # Case 19: the headless server program computes the match file of the headless cases (tick count 5).
 state = setup(2)
-run_ticks(state, {1: [("cubes_dug", 0, 12), ("cubes_dug", 1, 7), ("worker_ticks", 1, 880)]}, 1, 5)
+run_ticks(state, {1: [("prisms_dug", 0, 12), ("prisms_dug", 1, 7), ("worker_ticks", 1, 880)]}, 1, 5)
 lines = server_statistics_file(state)
 show(19, "server_statistics_files", 1)
 show(19, "server_file_name_is_stamp_of_run", 1)
 show(19, "file_lines", len(lines))
 show(19, "file_line_of_tick_rate", line_position(lines, "tick_rate"))
 show(19, "file_tick_rate", file_value(lines, "tick_rate"))
-show(19, "file_line_of_cubes_dug", line_position(lines, "cubes_dug"))
+show(19, "file_line_of_prisms_dug", line_position(lines, "prisms_dug"))
 show(19, "file_line_of_worker_ticks", line_position(lines, "worker_ticks"))
-show(19, "file_first_entry_of_cubes_dug", file_value(lines, "cubes_dug")[0])
-show(19, "file_second_entry_of_cubes_dug", file_value(lines, "cubes_dug")[1])
+show(19, "file_first_entry_of_prisms_dug", file_value(lines, "prisms_dug")[0])
+show(19, "file_second_entry_of_prisms_dug", file_value(lines, "prisms_dug")[1])
 show(19, "file_first_entry_of_structures_collapsed", file_value(lines, "structures_collapsed")[0])
 show(19, "file_second_entry_of_worker_ticks", file_value(lines, "worker_ticks")[1])
 show(19, "output_lines", 1)  # N-SERVER.023: one line after the stop
