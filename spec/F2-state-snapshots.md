@@ -6,7 +6,7 @@
 - GDD sections: §15.2, §15.3, §15.6, §19.4, §19.5
 - Needs: F1-numbers-time-jobs.md
 - Status: reviewed
-- Version: 11
+- Version: 12
 
 ## 2. Function
 
@@ -518,7 +518,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 8: the order of the cells
 
 - Rules: F-STATE.009
-- Start: a map 3 cells wide and 2 cells high. The test sets the width and the height of the map, the two values that `W1-terrain.md` lists (F-JOBS.001); the test in code is completed when that file exists. A probe acts on every cell of the map in one evaluation, states no order, and adds for each cell one row to `probe.list`: the column number and the row number of the cell
+- Start: a map of 3 cells and 2 rows, as section 9 of `F1-numbers-time-jobs.md` defines it: the test sets `terrain.map_width` to 3, `terrain.map_height` to 2 and `terrain.short_odd_rows` to false, the three values that `W1-terrain.md` lists (F-JOBS.001), so that each of the two rows holds 3 cells. A probe acts on every cell of the map in one evaluation, states no order, and adds for each cell one row to `probe.list`: the column number and the row number of the cell
 - Action: one tick is computed. Each position is the position of the row of the cell in `probe.list`, counted from 1
 - Expected: position_of_column_0_row_0 = 1; computed F2.py
 - Expected: position_of_column_1_row_0 = 2; computed F2.py
@@ -1184,3 +1184,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 9, 2026-12-10: section 8 receives two rows for version 2 of `N1-protocol-server-bridge.md` (`spec/README.md`, section 10.5), task `PP1-05d`: the function of the C interface that restores a snapshot changes `snapshot.stored` and `snapshot.rewind_pending` (N-FFI.009). No rule, no case and no number changed.
 - Version 10, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. F-SNAP.022 reports an event to the view in a replayed tick as in every other tick (`Q-F2-004`, option 2); F-SNAP.009 names the reading of the pause of F-SETUP.028 as the act before its own reading (`Q-F3-008`); F-SNAP.014 defines the shown replay and carries, with F-SNAP.022, the line `Question:` of `Q-F2-005`; F-SNAP.020 excepts the command `pause` during the shown replay (`Q-F3-015`). F-STATE.004 and F-STATE.005 name the kinds that §15.2 and §19.5 now list; the kinds (s) to (y) of F-STATE.004 have new letters. Case 52 expects the events of the replayed ticks in the view. The coverage table follows the sentences of §15.2, §19.4 and §19.5 as they stand; two rows of section 11 changed. The status is "draft" until the closing review `PP1-21e`.
 - Version 11, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). Case 23 holds the kept game time of a match of 2 players, 20 minutes, and of a match of 8 players, 80 minutes, with the source "GDD §19.5", and the kept ticks of both (difference 4 of `PP1-21c`). No rule changed.
+- Version 12, 2026-12-12: step d of task `HX-13`, after the review `docs/tasks/HX-13-review.md` (difference 8): case 8 starts on a map of 3 cells and 2 rows as section 9 of `F1-numbers-time-jobs.md` defines it, with full rows, since the height of a map counts rows (§3.2 as task `HX-05` wrote it). No rule and no expected number changed; the status stays "reviewed".

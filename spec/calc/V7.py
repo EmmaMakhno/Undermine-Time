@@ -121,7 +121,7 @@ class SetupScreen:
         self.teams = list(range(self.count))
         for row in range(self.count):
             self.kind[row] = "Computer"
-        self.map_kind = 1
+        self.map_kind = 1 if self.symmetric_enabled() else 2  # V-MENU.026, V-MENU.078
         self.width = limits["side_min"]
         self.height = limits["side_min"]
         if self.parity_heights():  # V-MENU.026, V-MENU.077
@@ -177,14 +177,22 @@ class SetupScreen:
                 self.kind[0] = "Computer"
             self.teams = [team if team < new else row for row, team in enumerate(self.teams)]
         self.count = new
+        if self.map_kind == 1 and not self.symmetric_enabled():  # V-MENU.079: the height is kept
+            self.map_kind = 2
         self.after_choice(before)
         self.fill_rows()
         self.rejected_notice = False
 
-    # V-MENU.077: the half turn about the centre of the map makes two shares. A symmetric map for that
-    # count of players needs an even height, every other symmetric map an odd height (F-SETUP.005,
-    # parts (e) and (f); W-TERRAIN.024). A count of the geometry, no number of the game.
+    # V-MENU.077: the half turn about the centre of the map makes two shares, and both mirrors make
+    # four shares. A symmetric map for two players needs an even height, one for four players an odd
+    # height (F-SETUP.005, parts (e) and (f); W-TERRAIN.024); F-SETUP.005, part (g), rejects a
+    # symmetric map for every other count (Q-W1-007). Counts of the geometry, no numbers of the game.
     SHARES_OF_HALF_TURN = 2
+    SHARES_OF_BOTH_MIRRORS = 4
+
+    def symmetric_enabled(self):
+        """V-MENU.078: the entry "Symmetric" is enabled at the two counts of V-MENU.077 only."""
+        return self.count in (self.SHARES_OF_HALF_TURN, self.SHARES_OF_BOTH_MIRRORS)
 
     def parity_heights(self):
         """V-MENU.077 applies while the map kind selector shows "Symmetric"."""
@@ -220,6 +228,8 @@ class SetupScreen:
             self.receive_parity_height(self.height)
 
     def choose_map_kind(self, entry):
+        if entry == 1 and not self.symmetric_enabled():
+            return  # V-MENU.002, V-MENU.078: a disabled entry emits no signal
         before = self.parity_heights()
         self.map_kind = entry
         self.after_choice(before)
@@ -1391,13 +1401,19 @@ show(64, "started_without_you_notice", lobby.notice() == "The match started with
 show(64, "waiting_notice", lobby.notice() == "You wait for a free row.")
 show(64, "shown_lobby_screen", lobby.screen == "lobby screen")
 
-# Case 67: V-MENU.077, the height field of a symmetric map
+# Case 67: V-MENU.077, V-MENU.078, V-MENU.079, the height field and the map kind of a symmetric map
 LOW, HIGH = LIMITS["side_min"], LIMITS["side_max"]
 screen, bridge, random = base_screen()
 screen.type_count("3")
+show(67, "balanced_shown_with_three_players", screen.map_kind == 2)
+show(67, "symmetric_enabled_with_three_players", screen.symmetric_enabled())
 show(67, "map_height_with_three_players", screen.height)
 screen.type_count("4")
+show(67, "balanced_shown_after_four_players", screen.map_kind == 2)
+show(67, "symmetric_enabled_with_four_players", screen.symmetric_enabled())
 show(67, "map_height_after_four_players", screen.height)
+screen.choose_map_kind(1)
+show(67, "map_height_after_symmetric_with_four_players", screen.height)
 show(67, "height_step_with_four_players", screen.height_step())
 ODD_INSIDE = str(LOW + 3)
 TYPED_67 = [
@@ -1429,11 +1445,27 @@ show(67, "map_height_after_typing_side_max_on_balanced", screen.height)
 screen.choose_map_kind(1)
 show(67, "map_height_after_symmetric_again", screen.height)
 screen.type_count("2")
+show(67, "balanced_shown_with_two_players", screen.map_kind == 2)
 show(67, "height_step_with_two_players", screen.height_step())
 show(67, "map_height_after_two_players", screen.height)
 screen.type_height(str(LOW + 1))
 show(67, "map_height_after_typing_an_odd_number_with_two_players", screen.height)
+screen.type_count("5")
+show(67, "balanced_shown_with_five_players", screen.map_kind == 2)
+show(67, "symmetric_enabled_with_five_players", screen.symmetric_enabled())
+show(67, "map_height_with_five_players", screen.height)
+show(67, "height_step_with_five_players", screen.height_step())
+screen.choose_map_kind(1)
+show(67, "balanced_shown_after_choosing_symmetric_with_five_players", screen.map_kind == 2)
 screen, bridge, random = base_screen(overrides={"side_max": LOW})
 screen.type_count("4")
 show(67, "map_height_with_no_odd_height", screen.height)
 show(67, "start_enabled_with_no_odd_height", screen.start_enabled())
+screen, bridge, random = base_screen(overrides={"side_max": LOW + 1})
+screen.type_count("4")
+show(67, "map_height_with_one_odd_height", screen.height)
+show(67, "height_step_with_one_odd_height", screen.height_step())
+show(67, "start_enabled_with_one_odd_height", screen.start_enabled())
+screen, bridge, random = base_screen(overrides={"count_min": 3})
+show(67, "balanced_shown_at_the_start_with_three_players", screen.map_kind == 2)
+show(67, "symmetric_enabled_at_the_start_with_three_players", screen.symmetric_enabled())
