@@ -779,8 +779,9 @@ The owner asked for a measured decision whether the world changes from square ce
 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
-| `HX-01` | Research and measurement: inventory of every dependence on square cells, design options for hexagonal cells, measurement prototype square against hex, rule-expressibility review (`docs/measurements/hex-switch-research.md`, `docs/measurements/hex-vs-square.md`) | in work (session session_01BsZbzUej3jQuZ7c3pg7a38, 2026-12-12T02:30Z) | | |
-| `HX-02` | Plan: go or no-go decision with the measured numbers, final design decisions, ordered task list (`docs/hex-switch-plan.md`) | open | | |
+| `HX-01` | Research and measurement: inventory of every dependence on square cells, design options for hexagonal cells, measurement prototype square against hex, rule-expressibility review (`docs/measurements/hex-switch-research.md`, `docs/measurements/hex-vs-square.md`) | waiting for review (no-go: hex/square water 1.23, routes 0.93, sight 2.24, memory 1.00; 104.0 ms per tick at 512 cells against 2.5 ms, square 86.3 ms; check R is `HX-03`; the push to `main` was refused by this session's permission settings, so the commits are on branch `claude/nifty-cray-9nvews`, which conflicts with `CLAUDE.md` "Git workflow") | this commit | 1 |
+| `HX-02` | Plan: go or no-go decision with the measured numbers, final design decisions, ordered task list (`docs/hex-switch-plan.md`) | waiting for review (decision no-go; no change to `GDD.md`, `spec/` or code; the tasks of the change are not written; one question for the owner in `docs/decisions/2026-12-12-hex-switch-measurement.md`) | this commit | 1 |
+| `HX-03` | Review of `HX-01` and `HX-02` by a session that reads no conversation of them (`docs/tasks/HX-03.md`) | open | | |
 
 ## Defects outside tasks
 

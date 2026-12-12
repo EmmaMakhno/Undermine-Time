@@ -1,0 +1,53 @@
+no_std build aarch64-unknown-none: ok
+water Square 512 run 0 ms 0.1003 count 25600 hash e1ac18ec50bd249c
+water Square 512 run 1 ms 0.1036 count 25600 hash e1ac18ec50bd249c
+water Square 512 run 2 ms 0.0989 count 25600 hash e1ac18ec50bd249c
+water Square 512 run 3 ms 0.1011 count 25600 hash e1ac18ec50bd249c
+water Square 512 run 4 ms 0.1029 count 25600 hash e1ac18ec50bd249c
+water Hex 512 run 0 ms 0.1246 count 25170 hash 435f7e7419923fc9
+water Hex 512 run 1 ms 0.1266 count 25170 hash 435f7e7419923fc9
+water Hex 512 run 2 ms 0.1235 count 25170 hash 435f7e7419923fc9
+water Hex 512 run 3 ms 0.1226 count 25170 hash 435f7e7419923fc9
+water Hex 512 run 4 ms 0.1267 count 25170 hash 435f7e7419923fc9
+  routes reached 851 of 1000, places closed 7092274
+routes Square 512 run 0 ms 1392.5477 count 851 hash 51f29ef69fe0767a
+  routes reached 851 of 1000, places closed 7092274
+routes Square 512 run 1 ms 1386.0815 count 851 hash 51f29ef69fe0767a
+  routes reached 851 of 1000, places closed 7092274
+routes Square 512 run 2 ms 1370.2432 count 851 hash 51f29ef69fe0767a
+  routes reached 851 of 1000, places closed 7092274
+routes Square 512 run 3 ms 1346.3458 count 851 hash 51f29ef69fe0767a
+  routes reached 851 of 1000, places closed 7092274
+routes Square 512 run 4 ms 1313.5963 count 851 hash 51f29ef69fe0767a
+  routes reached 824 of 1000, places closed 7448289
+routes Hex 512 run 0 ms 1314.7481 count 824 hash 21fadc85868a1062
+  routes reached 824 of 1000, places closed 7448289
+routes Hex 512 run 1 ms 1299.1990 count 824 hash 21fadc85868a1062
+  routes reached 824 of 1000, places closed 7448289
+routes Hex 512 run 2 ms 1243.3823 count 824 hash 21fadc85868a1062
+  routes reached 824 of 1000, places closed 7448289
+routes Hex 512 run 3 ms 1238.2545 count 824 hash 21fadc85868a1062
+  routes reached 824 of 1000, places closed 7448289
+routes Hex 512 run 4 ms 1222.4321 count 824 hash 21fadc85868a1062
+  sight tests 467115, visible cell marks 316202
+sight Square 512 run 0 ms 18.4398 count 467115 hash 9243bf8db853145f
+  sight tests 467115, visible cell marks 316202
+sight Square 512 run 1 ms 18.1784 count 467115 hash 9243bf8db853145f
+  sight tests 467115, visible cell marks 316202
+sight Square 512 run 2 ms 17.7209 count 467115 hash 9243bf8db853145f
+  sight tests 467115, visible cell marks 316202
+sight Square 512 run 3 ms 18.9097 count 467115 hash 9243bf8db853145f
+  sight tests 467115, visible cell marks 316202
+sight Square 512 run 4 ms 17.5115 count 467115 hash 9243bf8db853145f
+  sight tests 556752, visible cell marks 348202
+sight Hex 512 run 0 ms 41.5021 count 556752 hash 34e8733fbcd03e2f
+  sight tests 556752, visible cell marks 348202
+sight Hex 512 run 1 ms 42.6528 count 556752 hash 34e8733fbcd03e2f
+  sight tests 556752, visible cell marks 348202
+sight Hex 512 run 2 ms 39.5378 count 556752 hash 34e8733fbcd03e2f
+  sight tests 556752, visible cell marks 348202
+sight Hex 512 run 3 ms 40.1740 count 556752 hash 34e8733fbcd03e2f
+  sight tests 556752, visible cell marks 348202
+sight Hex 512 run 4 ms 39.5355 count 556752 hash 34e8733fbcd03e2f
+memory Square 512 bytes_per_cell 145 map_bytes 38010880 snapshot_bytes_per_changed_cell 9
+memory Hex 512 bytes_per_cell 145 map_bytes 38010880 snapshot_bytes_per_changed_cell 9

@@ -1,0 +1,24 @@
+[package]
+name = "hx-01-hex-vs-square"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Standalone crate: not part of the main workspace (task HX-01).
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hx-01"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+debug = false
+panic = "abort"
+
+[profile.dev]
+panic = "abort"

@@ -1,0 +1,14 @@
+//! Measurement prototype of task HX-01: the same scenarios on a square grid and on a hexagonal
+//! grid with the same number of cells. The library uses whole numbers only, ordered collections
+//! only and no standard library, as `crates/sim` must (GDD §19.4). Only the binary `src/main.rs`
+//! uses the standard library, to read the clock and print.
+#![no_std]
+extern crate alloc;
+
+pub mod grid;
+pub mod params;
+pub mod path;
+pub mod rng;
+pub mod sight;
+pub mod terrain;
+pub mod water;
