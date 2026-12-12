@@ -782,6 +782,23 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-01` | Research and measurement: inventory of every dependence on square cells, design options for hexagonal cells, measurement prototype square against hex, rule-expressibility review (`docs/measurements/hex-switch-research.md`, `docs/measurements/hex-vs-square.md`) | waiting for review (first measurement no-go; second measurement by the owner's order, thresholds `ba0bbaf`: go, hex/square water 1.46, routes 0.64, sight 1.04, memory 0.98, hex 2.241 ms per tick at 512 cells; block rebuilds after terrain changes not counted, about +0.36 ms; check R is `HX-03`) | this commit | 1 |
 | `HX-02` | Plan: go or no-go decision with the measured numbers, final design decisions, ordered task list (`docs/hex-switch-plan.md`) | waiting for the owner (decision go with limits; task list `HX-03` to `HX-18`; GDD wording drafted in `docs/decisions/2026-12-12-hex-gdd-change-proposal.md`; no change to `GDD.md`, `spec/` or code yet; question whether to start in `docs/decisions/2026-12-12-hex-switch-measurement.md`) | this commit | 1 |
 | `HX-03` | Review of `HX-01` and `HX-02` by a session that reads no conversation of them (`docs/tasks/HX-03.md`) | in work (session HX-03 agent, 2026-12-12 06:10 UTC) | | |
+| `HX-04` | Record the owner's order to perform the switch, the term "prism", and the questions `Q-GEN-071` to `Q-GEN-076` with recommended options (`docs/tasks/HX-04.md`) | in work (session session_01BsZbzUej3jQuZ7c3pg7a38, 2026-12-12T06:11Z) | | |
+| `HX-05` | Reword the GDD for hex cells and the term "prism"; §23 rows and `spec/params.toml` in the same commit (`docs/tasks/HX-05.md`) | open | | |
+| `HX-06` | Review of `HX-05` (`docs/tasks/HX-06.md`) | open | | |
+| `HX-07` | Glossary entries for hex cells and "prism"; correction of the differences of `HX-06` in `GDD.md` (`docs/tasks/HX-07.md`) | open | | |
+| `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | open | | |
+| `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | open | | |
+| `HX-10` | `U2-movement.md` and `U2.py` for hex cells, with hierarchical route search and area numbers: steps a, b, d (`docs/tasks/HX-10.md`) | open | | |
+| `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | open | | |
+| `HX-12` | `F1-numbers-time-jobs.md` and `F1.py`: regions and reach with 6 neighbours: steps a, b, d (`docs/tasks/HX-12.md`) | open | | |
+| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | open | | |
+| `HX-14` | `spec/changes.md` lines, version raises, spec-index run and tests (`docs/tasks/HX-14.md`) | open | | |
+| `HX-15` | Tests first: `crates/sim/tests/` from the corrected F1 and the renamed parameters (`docs/tasks/HX-15.md`) | open | | |
+| `HX-16` | Code: `crates/sim/src/` regions, parallel jobs and map state for hex cells (`docs/tasks/HX-16.md`) | open | | |
+| `HX-17` | Prototype upkeep: mark the square-grid prototypes in `PP2-08`'s task file (`docs/tasks/HX-17.md`) | open | | |
+| `HX-18` | Build checks on `main`: workspace build and tests, `aarch64-unknown-none` build, spec-index tests (`docs/tasks/HX-18.md`) | open | | |
+| `HX-19` | Measure on hex the speed rules missing from the specification: target finding by block lists, fog memory as changes, water on a still map, sight recomputed only on change (`docs/tasks/HX-19.md`) | open | | |
+| `HX-20` | Record the speed rules for the unwritten rule files (`U4`, `U5`, `W6`, `S5`, `T1`, `N2`) as lines in their task files or as defect lines (`docs/tasks/HX-20.md`) | open | | |
 
 ## Defects outside tasks
 
