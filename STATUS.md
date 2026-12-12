@@ -799,6 +799,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-18` | Build checks on `main`: workspace build and tests, `aarch64-unknown-none` build, spec-index tests (`docs/tasks/HX-18.md`) | open | | |
 | `HX-19` | Measure on hex the speed rules missing from the specification: target finding by block lists, fog memory as changes, water on a still map, sight recomputed only on change (`docs/tasks/HX-19.md`) | done (does not fit: targets 0.354 ms against 0.15, sight on change 2.012 ms against 1.332, fast still water not identical to direct; fog memory and blast query pass; total 3.285 ms per tick against 2.5; `docs/measurements/hex-speed-gaps.md`, thresholds `be1f559`) | this commit | 1 |
 | `HX-20` | Record the speed rules for the unwritten rule files (`U4`, `U5`, `W6`, `S5`, `T1`, `N2`) as lines in their task files or as defect lines (`docs/tasks/HX-20.md`) | waiting for review | this commit | 1 |
+| `HX-21` | Make one tick fit 2.5 ms on hexagonal cells: entity count of units against soldiers, parallel jobs on 1, 2 and 4 cores, largest map 512, 384 and 256 cells (`docs/tasks/HX-21.md`) | open | | |
 
 ## Defects outside tasks
 
