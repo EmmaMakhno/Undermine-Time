@@ -1750,7 +1750,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W1-terrain.md
 
-`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`, `Q-W1-006` by task `HX-08a` for hexagonal cells, and `Q-W1-007` by task `HX-08d` from difference 2 of `docs/tasks/HX-08-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open. Task `HX-08a` wrote "prism" for "cube" in this section (`docs/decisions/2026-12-12-hex-switch.md`, section 2).
+`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`, `Q-W1-006` by task `HX-08a` for hexagonal cells, and `Q-W1-007` by task `HX-08d` from difference 2 of `docs/tasks/HX-08-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a. Task `HX-08a` wrote "prism" for "cube" in this section (`docs/decisions/2026-12-12-hex-switch.md`, section 2).
 
 ### Q-W1-001: What is the depth of a deposit at level 0 or above level 0?
 
@@ -1846,7 +1846,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W2-water.md
 
-`Q-W2-001` to `Q-W2-004` were recorded by task `PP3-03a`. The file `W2-water.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open. Task `HX-09` step a rewrote the file for hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`); the questions name the volume of one cell at one level a prism (`Q-GEN-076`) and hold for hexagonal cells as written, a prism touching the prisms of its 6 neighbouring cells, the prism above and the prism below. The measurement `docs/measurements/PP2-01.md` that they cite was made on square cells; `Q-W2-001` also gives the times measured for rule C on hexagonal cells (task `HX-09` step d).
+`Q-W2-001` to `Q-W2-004` were recorded by task `PP3-03a`. The file `W2-water.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a. Task `HX-09` step a rewrote the file for hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`); the questions name the volume of one cell at one level a prism (`Q-GEN-076`) and hold for hexagonal cells as written, a prism touching the prisms of its 6 neighbouring cells, the prism above and the prism below. The measurement `docs/measurements/PP2-01.md` that they cite was made on square cells; `Q-W2-001` also gives the times measured for rule C on hexagonal cells (task `HX-09` step d).
 
 ### Q-W2-001: Which cell-to-cell rule moves water?
 
@@ -2283,11 +2283,11 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## U2-movement.md
 
-`Q-U2-001` to `Q-U2-009` were recorded by task `PP3-04a`. Five of them carry questions of the prototype of task `PP2-02` (`docs/tasks/PP2-02.md`, `PP2-02-Q1`, `PP2-02-Q3`, `PP2-02-Q8`, `PP2-02-Q9`) and the gap `GD-03` of `PLAN.md` Part 1.2. The file `U2-movement.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+`Q-U2-001` to `Q-U2-009` were recorded by task `PP3-04a`. Five of them carry questions of the prototype of task `PP2-02` (`docs/tasks/PP2-02.md`, `PP2-02-Q1`, `PP2-02-Q3`, `PP2-02-Q8`, `PP2-02-Q9`) and the gap `GD-03` of `PLAN.md` Part 1.2. The file `U2-movement.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a.
 
 ### Q-U2-001: Do units step diagonally, and which diagonal steps can they walk?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-11, task PP3-04a
 - Rules: U-MOVE.003, U-MOVE.004, U-MOVE.006
 - GDD says: §10.5: "A step to a neighbouring cell 1 level higher or lower can be walked; a difference of 2 levels or more is a cliff, which no path crosses." §6.3 lets a soil pile stand 2 levels above a diagonal neighbour. §5.1 draws a diagonal wall as every cell its line touches, "so a diagonal wall has no gaps at its corners". The GDD does not say whether the neighbouring cells of a cell include the 4 cells that touch it at a corner. This is `PP2-02-Q1`.
@@ -2296,7 +2296,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. Eight neighbouring cells. A diagonal step is the square root of 2 cells long, its level limit is 1 level as for any step, and a unit steps diagonally only if it could step into both cells that touch the two cells at their sides (no cutting of corners). Effect: units walk straight lines across open ground; a unit cannot slip between two wall cells that touch at a corner, nor past the corner of a cliff.
   3. Eight neighbouring cells, with a level limit of 2 levels for a diagonal step, to match the slope of a pile of §6.3. Effect: a unit climbs a pile diagonally where it cannot climb it along a row, and a cliff of 2 levels can be crossed diagonally, against "no path crosses" of §10.5.
 - Recommendation: Option 2. It keeps the cliff rule of §10.5 in every direction and the closed corners of §5.1. The prototype of `PP2-02` used it. U-MOVE.003, U-MOVE.004 and U-MOVE.006 are written for it.
-- Decision:
+- Decision: 2026-12-12, `docs/decisions/2026-12-12-hex-switch.md`, section 1, item 2: the world has hexagonal cells; the approved wording of §10.5 says "Every step goes to one of the 6 neighbouring cells and is one cell width long." No step is diagonal, so the options of this question no longer apply. U-MOVE.003, U-MOVE.004 and U-MOVE.006 are written for it (version 2 of `U2-movement.md`).
 
 ### Q-U2-002: Do units larger than a given size take more than one cell?
 
@@ -2326,7 +2326,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ### Q-U2-004: Does a unit always take the fastest route, and do the units of one command search their routes alone?
 
-- Status: open
+- Status: answered
 - Asked: 2026-12-11, task PP3-04a
 - Rules: U-MOVE.018, U-MOVE.026, U-MOVE.027
 - Parameters: `unit.route.estimate_weight_percent`, `unit.route.node_max`, `unit.route.join_step_count`, `unit.route.join_node_max`
@@ -2336,7 +2336,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. A route close to the fastest: the search weights its estimate of the remaining time by 110% and closes at most 20,000 places; the first unit of a command searches to the goal, and every other unit of the command that is not taller than it searches only to the 8th place of that route and follows it from there. Effect: the prototype needed 0.440 ms per tick at 2,400 units and handled up to 3,600 units within the limit; a route takes on average 6.6% longer than the fastest and at most 51.7% longer (a route that misses a faster channel); a player sometimes sees a unit walk past a faster channel; units of one command walk one behind another along one route.
   3. The fastest route through a precomputed division of the map into regions. Effect: not built and not measured; every terrain change, of which a match has up to 100 per second, changes the regions.
 - Recommendation: Option 2. It is the one option measured within the limit of `RT-04`. U-MOVE.018, U-MOVE.026 and U-MOVE.027 are written for it, with the four provisional parameters above. A balance search can lower the weight toward 100% where the measured time allows it.
-- Decision:
+- Decision: 2026-12-12, `docs/decisions/2026-12-12-hex-switch.md`, section 6: a route is a fastest route; a faster method is allowed only if it returns routes of the same time. U-MOVE.027 is written for it, and the estimate, the node limit and their parameters are withdrawn (version 2 of `U2-movement.md`). The decision does not name the units of one command; `Q-U2-010` asks that part again.
 
 ### Q-U2-005: What does a unit do when its route closes?
 
@@ -2367,7 +2367,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-11, task PP3-04a
 - Rules: U-MOVE.021
-- GDD says: §10.5: "A unit whose ground is dug away, slides or caves in falls to the ground below it." Workers lay soil (§6.2), soil slides onto lower cells (§6.3) and cubes drop in a collapse (§6.5), so the ground of a cell on which a unit stands can rise. The GDD does not say what happens to that unit.
+- GDD says: §10.5: "A unit whose ground is dug away, slides or caves in falls to the ground below it." Workers lay soil (§6.2), soil slides onto lower cells (§6.3) and prisms drop in a collapse (§6.5), so the ground of a cell on which a unit stands can rise. The GDD does not say what happens to that unit.
 - Options:
   1. The unit rises with the ground to the new surface and takes no damage. Effect: soil that a worker lays or that slides onto a cell lifts the unit that stands there; no unit is buried; an enemy cannot kill units by dropping soil on them.
   2. A unit whose ground rises by 2 levels or more is buried and loses its hit points. Effect: a soil slide or a collapse on enemy units kills them; players can dig above an enemy army to bury it.
@@ -2399,4 +2399,17 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. One unit at a time: no unit starts a step into the cell of an opening while any other unit is in that cell or steps into it. Effect: every gate, breach and tunnel lets about one unit per second through, whatever the sizes, so an army of 40 units needs at least 40 s to pass one gate; this contradicts §5.7 for breaches and §6.1 for workers in tunnels.
   3. No unit waits: units of a player and its teammates pass each other in an opening always, and a unit that ducks slows only itself. Effect: "Units queued behind it wait" of §5.5 does not hold, and an interim-sized unit does not clog a gate.
 - Recommendation: Option 1. It is the one option that agrees with §5.5, §5.7, §6.1 and §10.5 together. U-MOVE.024 is written for it.
+- Decision:
+
+### Q-U2-010: Do the units of one command each take their own fastest route, or do they follow the route of the first unit?
+
+- Status: open
+- Asked: 2026-12-12, task HX-10
+- Rules: U-MOVE.018, U-MOVE.027
+- GDD says: §10.5: "A unit's route is a fastest route: no other route between the same two cells takes less time". The owner's decision of 2026-12-12 (`docs/decisions/2026-12-12-hex-switch.md`, section 6) answers `Q-U2-004` for the route of a unit. Version 1 of `U2-movement.md` let every unit of a command that is not taller than the first unit search only to the 8th place of the route of the first unit and follow that route from there (the join). Such a unit takes a route that can be slower than its own fastest route. The measurement of task `HX-22` (`docs/measurements/hex-routes-exact.md`, point 4) found that one search backward from the goal serves the 50 units of a command in 3.4 to 4.8 ms, the time of about 3 to 11 single searches.
+- Options:
+  1. Each unit of the command searches its own fastest route to the goal. Effect: every unit arrives as early as the terrain allows, as §10.5 states; units that start side by side walk side by side, and their routes meet near the goal (case 35 of `U2-movement.md`). A program can serve all units of one command with one search backward from the goal.
+  2. Each unit follows the route of the first unit where that costs it no time, and takes its own fastest route otherwise. Effect: units of one command walk one behind another where routes of the same time allow it; every unit still arrives as early as with option 1.
+  3. The join of version 1 stays. Effect: units of one command walk one behind another along one route; a unit that starts away from the first unit can arrive later than on its own fastest route, against the sentence of §10.5 quoted above, so the GDD would have to change.
+- Recommendation: Option 1. It is the one option stated by §10.5 without a new rule, and the measured method of `HX-22` serves it. U-MOVE.018 and U-MOVE.027 are written for it.
 - Decision:
