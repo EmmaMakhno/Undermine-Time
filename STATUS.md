@@ -789,7 +789,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | waiting for the owner (step d done: 8 of 8 differences disposed; status reviewed; check O) | this commit | 3 |
 | `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | in work (step d, session HX-09d agent, 2026-12-12T07:31Z) | this commit | 1 |
 | `HX-10` | `U2-movement.md` and `U2.py` for hex cells, with hierarchical route search and area numbers: steps a, b, d (`docs/tasks/HX-10.md`) | open | | |
-| `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | in work (step b, session HX-11b agent, 2026-12-12T07:25Z) | this commit | 1 |
+| `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | step b done (10 differences), waiting for step d | this commit | 1 |
 | `HX-12` | `F1-numbers-time-jobs.md` and `F1.py`: regions and reach with 6 neighbours: steps a, b, d (`docs/tasks/HX-12.md`) | waiting for the owner (step d done: 9 of 9 differences disposed; status reviewed; check O) | this commit | 3 |
 | `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | in work (step d, session HX-13d agent, 2026-12-12T07:33Z) | this commit | 1 |
 | `HX-14` | `spec/changes.md` lines, version raises, spec-index run and tests (`docs/tasks/HX-14.md`) | open | | |
