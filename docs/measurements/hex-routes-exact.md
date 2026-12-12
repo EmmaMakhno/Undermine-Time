@@ -4,7 +4,7 @@ This report measures whether a route search that always returns the fastest rout
 
 Terms used here:
 
-- **Exact search**: the search over single cells of `prototypes/HX-01/src/path2.rs` with the estimate weight 100 % (the estimate never exceeds the remaining time) and no node limit. Its route time is the time of the fastest route.
+- **Exact search**: the search over single cells of `prototypes/HX-01/src/path2.rs` with the estimate weight 0 % and no node limit, that is Dijkstra's search, which closes cells in order of their time from the start. Its route time is the time of the fastest route. (Correction made before any code of this task ran, in a separate commit: the first version named the estimate weight 100 %. With weight 100 % the estimate of `path2.rs` is the hex distance times the time of a flat step, but a step down one level costs 618/1000 of a flat step, so that estimate can exceed the remaining time and the search can return a route slower than the fastest. The thresholds below are unchanged.)
 - **Block**: a square of cells in (column, row) of the map; the map is divided into blocks of equal size.
 - **Boundary cell**: a passable cell of a block with a step to a passable cell of another block.
 - **Overlay**: for each block, the exact time between every two of its boundary cells over steps that stay in the block, together with the steps between boundary cells of neighbouring blocks.
