@@ -981,7 +981,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 - Status: open
 - Asked: 2026-12-12, task HX-04 (`docs/hex-switch-plan.md`, section 2)
-- Rules: none yet
+- Rules: W-TERRAIN.022, W-TERRAIN.023
 - GDD says: §10.6 gives sight radii in cells; §4, §12.4 and §10 give ranges and radii in cells. A cell's width is the distance between the centres of two neighbouring cells, the same 2.27 m as today (`docs/decisions/2026-12-12-hex-gdd-change-proposal.md`, §3.2). A hexagonal cell of that width covers 0.866 of the ground of today's square cell, so a map of the same number of cells covers 13.4 % less ground. Rows lie 0.866 cell widths apart.
 - Options:
   1. A radius is the straight distance between cell centres, in cell widths; every radius keeps its number. Effect: a radius of R cell widths covers the same ground in metres as today and about 1.155 times as many cells, because each cell is smaller. On a map of the same number of cells it covers 1.155 times the share of the map. Along a row it reaches R cells; across rows it reaches 1.155 R rows, and a unit crosses one row per step, so it reaches 1.155 R steps that way.
@@ -1031,7 +1031,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 - Status: open
 - Asked: 2026-12-12, task HX-04 (`docs/decisions/2026-12-12-hex-switch.md`, section 2)
-- Rules: every rule that uses the term
+- Rules: every rule that uses the term; the rules W-TERRAIN.007, W-WATER.001, F-SETUP.018, A-TELEM.001, A-TELEM.003, A-TELEM.009 and A-TELEM.017 carry the line `Question:`
 - Parameters: `terrain.prism.volume`, `excavation.soil.prism_time`, `excavation.stone.prism_time`, `excavation.ore.prism_time`, `excavation.crystal.prism_time`, `worker.carry.prisms_max`
 - GDD says: §3.2 calls it a cube. With hexagonal cells it is a hexagonal prism. The interface shows it in labels such as "8 × 5 × 3 = 120 cubes" (§18.9).
 - Options:
@@ -1045,7 +1045,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 - Status: open
 - Asked: 2026-12-12, task HX-03 (correction of `docs/tasks/HX-03-review.md`, difference D9)
-- Rules: F-SETUP.001, F-SETUP.005, F-SETUP.010
+- Rules: F-SETUP.001, F-SETUP.005, F-SETUP.010, W-TERRAIN.004, V-MENU.077
 - Parameters: `map.size.side_min`, `map.size.side_max`
 - GDD says: §3.2: the map's width and height are set independently, in steps of one cell, at match setup; on a symmetric map every player's share has the same terrain, wild sources and water. With hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`) every second row is shifted half a cell. A half turn about the map's centre (2 players) maps the map onto itself only if the number of rows is even. A mirror across the middle row (2 players) needs an odd number of rows. A mirror across the middle column needs every odd row to be one cell shorter, and then the half turn and the row mirror also need an odd number of rows. A 4-player map with both mirrors therefore needs an odd number of rows: 511 rows, not 512.
 - Options:
@@ -1098,7 +1098,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 
 - Status: open
 - Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D6)
-- Rules: F-SETUP.001, F-SETUP.005
+- Rules: F-SETUP.001, F-SETUP.005, F-JOBS.001, W-TERRAIN.004, W-TERRAIN.005, W-TERRAIN.019, W-TERRAIN.024
 - GDD says: §3.2: the map's width is counted "in cells along a row"; for the mirror across the middle column every odd row has one cell fewer than the even rows. The width of such a map can then mean the number of cells of an even row or of an odd row. §13.3, the smallest map (128) and the largest map (512) use the width.
 - Options:
   1. The width is the number of cells of an even row; each odd row has one cell fewer. Effect: a map set to 512 has even rows of 512 cells and odd rows of 511, so no row exceeds the largest map; the smallest map has rows of 128 and 127 cells.
@@ -1821,7 +1821,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-12, task HX-08a; options 2 to 4 and the effects for counts of players other than 2 and 4 corrected by task HX-08d (difference 3 of `docs/tasks/HX-08-review.md`)
-- Rules: W-TERRAIN.005, W-TERRAIN.024
+- Rules: W-TERRAIN.005, W-TERRAIN.024, F-SETUP.005, V-MENU.077
 - GDD says: §3.2: "The shares are made equal by a half turn about the map's centre (2 players), or by mirroring across the middle row and the middle column (2 or 4 players). For the mirror across the middle column, every odd row has one cell fewer than the even rows". "A map for 4 players needs both mirrors and therefore has an odd number of rows, for example 511." The section does not say which of its ways a symmetric map for 2 players takes: the half turn, one mirror (across the middle row or across the middle column), or both mirrors. The terrain makes its cells in match setup (`W1-terrain.md`, W-TERRAIN.005) before the map generator places anything, so it must know from the setup values alone whether the odd rows are one cell shorter. Match setup offers only the heights that the symmetry allows (`Q-GEN-077`): with full rows a half turn needs an even number of rows and a mirror across the middle row an odd number; the mirror across the middle column allows every number; with shorter odd rows the half turn and the mirror across the middle row need an odd number. The smallest map has 128 rows and the largest 512 (§3.2). Symmetric maps for 3 and for 5 to 8 players are the subject of `Q-W1-007`.
 - Options:
   1. A symmetric map for 2 players is made by the half turn and keeps full rows; a symmetric map for 4 players is made by both mirrors and has shorter odd rows; a balanced map keeps full rows. Effect: a symmetric 2-player map has 128 to 512 rows in steps of 2, every row holds the full width, and the two players' shares are copies of each other turned by half a turn, so a 2-player map can be 512 by 512 cells. A symmetric map for 4 players has 129 to 511 rows and odd rows of 1 cell fewer. The map shape follows from the kind of map and the count of players, which the setup screen shows.
@@ -1836,7 +1836,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 - Status: open
 - Asked: 2026-12-12, task HX-08d (difference 2 of `docs/tasks/HX-08-review.md`)
-- Rules: W-TERRAIN.024
+- Rules: W-TERRAIN.024, F-SETUP.005, V-MENU.077, V-MENU.078, V-MENU.079
 - GDD says: §5.8: "A match has 2 to 8 players." §3.2: "On a symmetric map, every player's share of the map has the same terrain, wild sources and water. The shares are made equal by a half turn about the map's centre (2 players), or by mirroring across the middle row and the middle column (2 or 4 players)." A half turn or one mirror divides a rectangular map into 2 equal shares and both mirrors into 4; a rectangle has no symmetry that makes 3, 5, 6, 7 or 8 equal shares (`docs/hex-switch-plan.md`, section 2, row "Map symmetry": turns by a third or a sixth do not keep a rectangle). The section names no symmetric map for these counts. `F3-parameters-match-setup.md` as it stands (F-SETUP.001, F-SETUP.004) accepts a symmetric map for every count of players from 2 to 8.
 - Options:
   1. Match setup offers and accepts a symmetric map for 2 and for 4 players only; with 3 or with 5 to 8 players it offers only the balanced map. Effect: every symmetric map gives each player a share with the same terrain, as §3.2 states; a match of 3 or of 5 to 8 players is always played on a balanced map, whose shares differ in shape but hold identical amounts of every resource and identical water; the setup screen does not offer the symmetric kind for these counts.

@@ -16,6 +16,7 @@ use alloc::vec::Vec;
 use core::marker::PhantomData;
 use core::ops::{Deref, DerefMut};
 
+use crate::jobs::MapShape;
 use crate::num::{Fixed, Whole};
 use crate::tick::{Pass, Rule, RuleId, Step, StoredCommand, TickParameters};
 
@@ -23,7 +24,9 @@ use super::declaration::{Changes, Declaration, Reads, require_declaration};
 use super::store::{Column, Event, World, WorldInTick};
 use super::thing::{ChangesAll, ThingKind, ThingValues};
 use super::value::{Cell, Owner, StateData, StateValue};
-use super::values::{MapHeight, MapWidth, NextIdentifier, PlayerCount, RandomStateValue, SimTick};
+use super::values::{
+    MapHeight, MapWidth, NextIdentifier, PlayerCount, RandomStateValue, ShortOddRows, SimTick,
+};
 
 /// What a rule receives when it is evaluated: the state values that its declaration `D` names,
 /// and nothing else that outlives its evaluation (F-STATE.003, F-STATE.015). `C` is the content of
@@ -247,17 +250,27 @@ impl<'p, 'w, D: Declaration, C> Access<'p, 'w, D, C> {
     }
 
     /// The cells of the map, in ascending row number and, within one row, in ascending column
-    /// number (F-STATE.009).
-    /// Rule: F-STATE.009
+    /// number (F-STATE.009): the cells that W-TERRAIN.005 creates from `terrain.map_width`,
+    /// `terrain.map_height` and `terrain.short_odd_rows`. While `terrain.short_odd_rows` is true,
+    /// a row with an odd row number holds no cell with the column number `terrain.map_width`
+    /// minus 1, and the walk leaves out that pair, a cell outside the map (W-TERRAIN.019). A
+    /// world without one of the three values has a width or a height of 0, or full rows.
+    /// Rule: F-STATE.009, W-TERRAIN.005, W-TERRAIN.019
     pub fn cells(&self) -> CellWalk
     where
-        D: Reads<MapWidth> + Reads<MapHeight>,
+        D: Reads<MapWidth> + Reads<MapHeight> + Reads<ShortOddRows>,
     {
         let world = self.world();
         let size = |value: Option<&Whole>| value.copied().unwrap_or(Whole::ZERO).max(Whole::ZERO);
         CellWalk {
-            width: size(world.get::<MapWidth>(Owner::Match)),
-            height: size(world.get::<MapHeight>(Owner::Match)),
+            map: MapShape::new(
+                size(world.get::<MapWidth>(Owner::Match)),
+                size(world.get::<MapHeight>(Owner::Match)),
+                world
+                    .get::<ShortOddRows>(Owner::Match)
+                    .copied()
+                    .unwrap_or(false),
+            ),
             next: Cell {
                 column: Whole::ZERO,
                 row: Whole::ZERO,
@@ -348,28 +361,30 @@ impl<V: StateValue> ThingWalk<V> {
 }
 
 /// The cells of a map, row by row: ascending row number and, within one row, ascending column
-/// number (F-STATE.009). The cells of a map are neither created nor removed during a walk.
+/// number (F-STATE.009). A row ends where the map ends ([`MapShape::row_end`]), one cell earlier
+/// in a row with an odd row number while `terrain.short_odd_rows` is true (W-TERRAIN.005). The
+/// cells of a map are neither created nor removed during a walk.
 pub struct CellWalk {
-    width: Whole,
-    height: Whole,
+    map: MapShape,
     next: Cell,
 }
 
 impl Iterator for CellWalk {
     type Item = Cell;
 
-    /// Rule: F-STATE.009
+    /// Rule: F-STATE.009, W-TERRAIN.005, W-TERRAIN.019
     fn next(&mut self) -> Option<Cell> {
-        if self.width <= Whole::ZERO || self.next.row >= self.height {
-            return None;
-        }
-        let cell = self.next;
-        self.next.column = self.next.column + Whole::ONE;
-        if self.next.column >= self.width {
+        while self.next.row < self.map.height() {
+            if self.next.column < self.map.row_end(self.next.row) {
+                let cell = self.next;
+                self.next.column = self.next.column + Whole::ONE;
+                return Some(cell);
+            }
+            // The row has ended: the walk goes on with the first cell of the next row.
             self.next.column = Whole::ZERO;
             self.next.row = self.next.row + Whole::ONE;
         }
-        Some(cell)
+        None
     }
 }
 

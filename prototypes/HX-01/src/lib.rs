@@ -26,3 +26,7 @@ pub mod sight_line;
 pub mod crp;
 pub mod lgraph;
 pub mod alt;
+pub mod alt_par;
+pub mod water3;
+pub mod sight_obs;
+pub mod tick_exact;

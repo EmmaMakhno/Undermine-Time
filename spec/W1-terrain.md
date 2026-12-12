@@ -4,9 +4,9 @@
 
 - Systems: `W-TERRAIN`
 - GDD sections: §3.1, §3.2, §3.4, §6.2, §8.5
-- Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md
+- Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, W2-water.md
 - Status: reviewed
-- Version: 4
+- Version: 5
 
 ## 2. Function
 
@@ -301,7 +301,16 @@ This file has no command and no event.
 
 ## 8. Interactions
 
-This file has no interaction.
+| Rule | Kind | Other rule | State value |
+|---|---|---|---|
+| W-TERRAIN.004 | is read by | F-JOBS.001 | `terrain.map_width` |
+| W-TERRAIN.004 | is read by | F-JOBS.001 | `terrain.map_height` |
+| W-TERRAIN.024 | is read by | F-JOBS.001 | `terrain.short_odd_rows` |
+| W-TERRAIN.024 | reads | F-SETUP.010 | `setup.map_kind` |
+| W-TERRAIN.024 | reads | F-SETUP.006 | `setup.player_count` |
+| W-TERRAIN.012 | changes | W-WATER.017 | `water.changed` |
+| W-TERRAIN.013 | changes | W-WATER.017 | `water.changed` |
+| W-TERRAIN.014 | changes | W-WATER.017 | `water.changed` |
 
 ## 9. Tests
 
@@ -866,3 +875,4 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Version 2, 2026-12-10: corrected after the review `docs/tasks/PP3-01b-review.md`, task `PP3-01d`: two rows of the coverage table; the limits for other rule files removed from W-TERRAIN.004 and W-TERRAIN.005, and the rule with the number 015, which stated such a limit for `terrain.material`, deleted; W-TERRAIN.019 for cells outside the map and levels outside the levels; W-TERRAIN.010, W-TERRAIN.012, W-TERRAIN.013 and W-TERRAIN.014 for entries of `terrain.rubble` at the level of an open cube and for covered rubble cubes (`Q-W1-005`); the step of W-TERRAIN.011; cases 11, 16, 19 and 20 changed and cases 22 to 25 added; status "reviewed".
 - Version 3, 2026-12-12: rewritten for hexagonal cells and the term "prism" (`docs/decisions/2026-12-12-hex-switch.md`), task `HX-08a`; status "draft". "Prism" replaces "cube" in every rule, case and row. W-TERRAIN.004, W-TERRAIN.005 and W-TERRAIN.019 changed for the width of an even row, the shorter odd rows and the order in which the cells are created; W-TERRAIN.007 defines the prism. New rules W-TERRAIN.020 (axial coordinates), W-TERRAIN.021 (the six neighbouring positions and the neighbouring cells), W-TERRAIN.022 (squared centre distance), W-TERRAIN.023 (within a radius) and W-TERRAIN.024 (shorter odd rows) with the state value `terrain.short_odd_rows`; new question `Q-W1-006`; the rules carry the open questions `Q-GEN-073`, `Q-GEN-076`, `Q-GEN-077` and `Q-GEN-081`. The coverage table follows the sentences of §3.2, §6.2 and §8.5 as task `HX-05` rewrote them. Case 7 uses balanced maps; cases 26 to 30 added.
 - Version 4, 2026-12-12: corrected after the review `docs/tasks/HX-08-review.md`, task `HX-08d`: the decision of the hex switch added to the origins of W-TERRAIN.020, W-TERRAIN.021 and W-TERRAIN.023, and the choice of the order of the neighbouring positions narrowed to the direction of the row numbers; W-TERRAIN.024 states the counts of players of §3.2, with the new question `Q-W1-007`, and the fourth match of case 30 is a balanced map; the coordinate range of W-TERRAIN.020 bounds W-TERRAIN.020 to W-TERRAIN.023, whose values are exact, and W-TERRAIN.023 compares exact values without conversion; cases 26 and 29 read the ends of the coordinate range in place of the pair (0, 511); case 28 states the 6 neighbouring cells of §3.2; `terrain.map_height` counts rows with the unit `none`; status "reviewed".
+- Version 5, 2026-12-12: task `HX-14` (exclusive): section 8 lists the interactions with `F1-numbers-time-jobs.md` (F-JOBS.001 reads `terrain.map_width`, `terrain.map_height` and `terrain.short_odd_rows`), with `F3-parameters-match-setup.md` (W-TERRAIN.024 reads `setup.map_kind` and `setup.player_count`) and with `W2-water.md` (a removal, an addition of soil and a move set `water.changed` by W-WATER.017), each with its mirror in the other file; the header names `W2-water.md` among the files this file needs. No rule and no case changed; the status stays "reviewed".
