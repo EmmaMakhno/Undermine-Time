@@ -19,3 +19,4 @@ pub mod units;
 pub mod targets;
 pub mod fog;
 pub mod sight3;
+pub mod crp;
