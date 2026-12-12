@@ -111,6 +111,88 @@ impl Population {
         Population { units, group_dir: vec![0; groups], rng }
     }
 
+    /// Task HX-21 (`docs/measurements/hex-tick-fit.md`, "Placement and movement"): `entities`
+    /// entities in the battle areas of `new`, of the mix of soldier units, workers and spies
+    /// that the report states for that count (GDD §4.4, §9.2, §10.1). Player p has T =
+    /// entities / 8 entities, W workers and spies, U soldier units holding S soldiers; its group
+    /// k of 15 holds floor((k+1) T / 15) - floor(k T / 15) entities. Range: 4.6 + 0.4 n for a
+    /// unit of n soldiers (§10.2), 5 for a worker or spy (§9.1). Base sight radius: 5.6 + 0.4 n
+    /// rounded up for a soldier unit, 5 for a worker, 10 for a spy (§10.6).
+    pub fn mix(w: &World, seed: u64, entities: usize) -> Population {
+        let g = &w.grid;
+        let (t, wk, s) = match entities {
+            2400 => (300usize, 100usize, 200usize),
+            1600 => (200, 100, 200),
+            1000 => (125, 50, 250),
+            600 => (75, 30, 270),
+            _ => panic!("entity count of the report"),
+        };
+        let u_count = t - wk;
+        let groups_per_player = AREAS * GROUPS_PER_AREA / PLAYERS;
+        let mut rng = Rng::new(seed);
+        let mut taken = vec![false; g.cells()];
+        let mut units = Vec::new();
+        let offsets = [(-8i32, -7i32), (8, -7), (-8, 7), (8, 7)];
+        let margin = 40u64;
+        // Per player: entities placed, workers and spies placed, soldier units placed.
+        let mut placed_of = [0usize; PLAYERS];
+        let mut workers_of = [0usize; PLAYERS];
+        let mut units_of = [0usize; PLAYERS];
+        let mut groups_of = [0usize; PLAYERS];
+        for a in 0..AREAS {
+            let ac = (margin + rng.below(g.width as u64 - 2 * margin)) as i32;
+            let ar = (margin + rng.below(g.height as u64 - 2 * margin)) as i32;
+            for (k, &(dc, dr)) in offsets.iter().enumerate().take(GROUPS_PER_AREA) {
+                let group = (a * GROUPS_PER_AREA + k) as u16;
+                let player = group as usize % PLAYERS;
+                let gk = groups_of[player];
+                groups_of[player] += 1;
+                let size = (gk + 1) * t / groups_per_player - gk * t / groups_per_player;
+                let centre = (ar + dr) as usize * g.width + (ac + dc) as usize;
+                let mut near: Vec<(i32, usize)> = Vec::new();
+                for row in (ar + dr - 8).max(0)..=(ar + dr + 8).min(g.height as i32 - 1) {
+                    for col in (ac + dc - 8).max(0)..=(ac + dc + 8).min(g.width as i32 - 1) {
+                        let c = row as usize * g.width + col as usize;
+                        near.push((g.hex_steps(centre, c), c));
+                    }
+                }
+                near.sort_unstable();
+                let mut placed = 0;
+                for &(_, c) in &near {
+                    if placed == size {
+                        break;
+                    }
+                    if taken[c] || w.blocked[c] != 0 {
+                        continue;
+                    }
+                    taken[c] = true;
+                    let (col, row) = g.col_row(c);
+                    let j = placed_of[player];
+                    placed_of[player] += 1;
+                    let (range10, r0) = if (j + 1) * wk / t > j * wk / t {
+                        let m = workers_of[player];
+                        workers_of[player] += 1;
+                        if m % 10 == 0 { (50u16, 10u8) } else { (50, 5) }
+                    } else {
+                        let u = units_of[player];
+                        units_of[player] += 1;
+                        let n = ((u + 1) * s / u_count - u * s / u_count) as u16;
+                        // 5.6 + 0.4 n cells, rounded up: (56 + 4 n + 9) / 10.
+                        (46 + 4 * n, ((56 + 4 * n + 9) / 10) as u8)
+                    };
+                    units.push(Unit { cell: c as u32, col: col as i16, row: row as i16, player: player as u8, range10, r0, group });
+                    placed += 1;
+                }
+                assert_eq!(placed, size, "group placed");
+            }
+        }
+        for p in 0..PLAYERS {
+            assert_eq!((placed_of[p], workers_of[p], units_of[p]), (t, wk, u_count), "mix of player");
+        }
+        let groups = AREAS * GROUPS_PER_AREA;
+        Population { units, group_dir: vec![0; groups], rng }
+    }
+
     /// One tick of walking. Every `TICKS_PER_TURN` ticks each group draws a new direction. Unit
     /// i steps in the ticks t with (t + i) mod `TICKS_PER_STEP` = 0, in its group's direction,
     /// or the next direction that is on the map, not a wall and not a cliff of 2 levels or more

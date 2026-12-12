@@ -114,6 +114,13 @@ impl SightChange {
     /// One tick: `moved` lists the units that stepped (unit, old cell), `changes` the ground
     /// changes of the tick in the order they were made. The world already holds them.
     pub fn tick(&mut self, g: &Grid, t: &mut SightTables, d: &Deltas, units: &[Unit], moved: &[(u32, u32)], changes: &[GroundChange]) {
+        self.mark_changes(g, t, d, units, moved, changes);
+        self.recompute(g, t, d, units);
+    }
+
+    /// The first part of `tick`, for task HX-21: clears `entered`, takes the steps and the
+    /// ground changes and marks the observers to compute again, without computing them.
+    pub fn mark_changes(&mut self, g: &Grid, t: &SightTables, d: &Deltas, units: &[Unit], moved: &[(u32, u32)], changes: &[GroundChange]) {
         self.entered.clear();
         for &(i, _) in moved {
             let u = &units[i as usize];
@@ -180,7 +187,54 @@ impl SightChange {
                 }
             }
         }
-        self.recompute(g, t, d, units);
+    }
+
+    /// Task HX-21: the observers marked by `mark_changes`, in ascending identifier. Each is
+    /// computed by `SightTables::observe` on `surface()` and `low()`, which jobs on several
+    /// threads may do, and then passed to `apply` in this order. The list is handed back with
+    /// `give_back`.
+    pub fn take_dirty(&mut self) -> Vec<u32> {
+        let mut list = core::mem::take(&mut self.dirty_list);
+        list.sort_unstable();
+        list
+    }
+
+    /// Task HX-21: hands back the emptied list of `take_dirty`, to keep its memory.
+    pub fn give_back(&mut self, mut list: Vec<u32>) {
+        list.clear();
+        self.dirty_list = list;
+    }
+
+    /// The ground of every cell, kept up to date by `mark_changes`.
+    pub fn surface(&self) -> &[i8] {
+        &self.surface
+    }
+
+    /// The lowest ground of every block, kept up to date by `mark_changes`.
+    pub fn low(&self) -> &[i32] {
+        &self.low
+    }
+
+    /// Task HX-21: takes the computation of observer `i` (its marked cells `new`, own cell first,
+    /// and what it read) exactly as `recompute` does: new cells are counted before the old ones
+    /// are removed. On return `new` holds the observer's old cells.
+    pub fn apply(&mut self, i: usize, u: &Unit, new: &mut Vec<u32>, rd: Read) {
+        self.dirty[i] = false;
+        let base = u.player as usize * self.cells;
+        for &c in new.iter() {
+            let x = &mut self.counts[base + c as usize];
+            if *x == 0 {
+                self.entered.push((u.player, c));
+            }
+            *x += 1;
+        }
+        for &c in &self.lists[i] {
+            self.counts[base + c as usize] -= 1;
+        }
+        core::mem::swap(&mut self.lists[i], new);
+        self.read[i] = rd;
+        self.at[i] = u.cell;
+        self.recomputed += 1;
     }
 
     fn recompute(&mut self, g: &Grid, t: &mut SightTables, d: &Deltas, units: &[Unit]) {

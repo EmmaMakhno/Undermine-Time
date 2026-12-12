@@ -1,5 +1,6 @@
 //! Timing binary of task HX-01. Usage: `hx-01 <scenario> <shape> <side> <runs>` with scenario
-//! one of water, routes, sight, memory, determinism and shape one of square, hex.
+//! one of water, routes, sight, memory, determinism and shape one of square, hex. Task HX-21
+//! adds `tickfit` and `tickfit-direct` (`src/tickfit.rs`).
 use hx_01_hex_vs_square::grid::{Grid, Shape};
 use hx_01_hex_vs_square::params::Params;
 use hx_01_hex_vs_square::path::Search;
@@ -18,6 +19,8 @@ use hx_01_hex_vs_square::units::{Population, PLAYERS};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
+
+mod tickfit;
 
 /// Counts the bytes allocated by the binary, so that task HX-19 can report the bytes of a
 /// structure: the growth of the count while the structure is cloned.
@@ -492,6 +495,17 @@ fn run_still_water(g: Grid, p: &Params, r: usize) {
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let p = params();
+    // Task HX-21: `tickfit <side> <entities> <threads> <runs>`, `tickfit-direct <side> <entities>`.
+    if a[1] == "tickfit" {
+        let n = |k: usize| a[k].parse::<usize>().unwrap();
+        tickfit::run(&p, n(2), n(3), n(4), n(5));
+        return;
+    }
+    if a[1] == "tickfit-direct" {
+        let n = |k: usize| a[k].parse::<usize>().unwrap();
+        tickfit::run_direct(&p, n(2), n(3));
+        return;
+    }
     let shape = if a[2] == "hex" { Shape::Hex } else { Shape::Square };
     let side: usize = a[3].parse().unwrap();
     let runs: usize = a[4].parse().unwrap();
