@@ -6,7 +6,7 @@
 - GDD sections: §5.5, §10.1, §10.2, §10.3
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md
 - Status: reviewed
-- Version: 2
+- Version: 3
 
 ## 2. Function
 
@@ -405,7 +405,17 @@ This file has no command and no event.
 
 ## 8. Interactions
 
-This file has no interaction.
+| Rule | Kind | Other rule | State value |
+|---|---|---|---|
+| U-UNIT.002 | is read by | U-MOVE.008 | `unit.owner` |
+| U-UNIT.002 | is read by | U-MOVE.017 | `unit.owner` |
+| U-UNIT.004 | is read by | U-MOVE.007 | `unit.melee_soldiers` |
+| U-UNIT.004 | is read by | U-MOVE.007 | `unit.ranged_soldiers` |
+| U-UNIT.004 | is read by | U-MOVE.007 | `unit.magic_soldiers` |
+| U-UNIT.004 | is read by | U-MOVE.027 | `unit.melee_soldiers` |
+| U-UNIT.004 | is read by | U-MOVE.027 | `unit.ranged_soldiers` |
+| U-UNIT.004 | is read by | U-MOVE.027 | `unit.magic_soldiers` |
+| U-UNIT.013 | is changed by | U-MOVE.014 | `unit.hit_points` |
 
 ## 9. Tests
 
@@ -930,3 +940,4 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 
 - Version 1, 2026-12-10: first version, task `PP3-02a`.
 - Version 2, 2026-12-10: corrected after the review `docs/tasks/PP3-02b-review.md`, task `PP3-02d`: U-UNIT.005 split into U-UNIT.005 for a creation and U-UNIT.019 for a change, and U-UNIT.005 extended to the owner, the hit points and the identifier of a unit that is not created; new rules U-UNIT.020 (the hit points after a change of the soldier counts) and U-UNIT.021 (no raise at 0 hit points); U-UNIT.007 names the maximum hit points of a worker and of a spy; U-UNIT.008 for every unit; U-UNIT.008, U-UNIT.009 and U-UNIT.013 for an amount below 0; U-UNIT.013 for every unit, for damage without a damage type and with damage factors; the origin of U-UNIT.018; nine coverage rows changed; four new choices and two changed choices; cases 4 and 5 changed, cases 27 to 33 new; status "reviewed".
+- Version 3, 2026-12-12: task `HX-14` (exclusive): section 8 lists the interactions with `U2-movement.md`: U-MOVE.008 and U-MOVE.017 read `unit.owner`, U-MOVE.007 and U-MOVE.027 read `unit.melee_soldiers`, `unit.ranged_soldiers` and `unit.magic_soldiers` through the size of U-UNIT.004, and U-MOVE.014 changes `unit.hit_points` by U-UNIT.013, each with its mirror in `U2-movement.md`. No rule and no case changed; the status stays "reviewed".

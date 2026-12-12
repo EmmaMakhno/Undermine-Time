@@ -1131,6 +1131,20 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Recommendation: Option 2. It needs the fewest searches of the measured options, loses no hits to changes of target, and matches the sentence of §10.11 "When that enemy dies, it picks the next by the same rule". No option fits 0.15 ms per tick with the methods measured so far; option 2 with the fastest search (method C of `docs/measurements/hex-targets.md`) is the next one to measure.
 - Decision:
 
+### Q-GEN-085: Does the route of a unit go around enemy units, or only around the terrain?
+
+- Status: open
+- Asked: 2026-12-12, task HX-10 (step d, difference 7 of `docs/tasks/HX-10-review.md`)
+- Rules: U-MOVE.024, U-MOVE.027, U-MOVE.032
+- Parameters: `unit.detour.wait_time`, `unit.detour.distance_max`
+- GDD says: §10.5: "A unit's route is a fastest route: no other route between the same two cells takes less time" and "enemy units block each other, as on wall tops (§5.1)". §19.4: the server computes one tick in at most 2.5 ms. The GDD does not say whether the fastest route counts the cells that enemy units hold. Version 2 of `U2-movement.md` counted them. Then the map over which a route is searched differs for every player whose enemies differ (8 maps in a match of 8 players without teams, 2 in a match of two teams) and changes in every tick: with 2,400 units, up to 240 units change cell per tick, which changes up to 480 held cells. The review counted, from the measured cost of 0.058 ms to rebuild one block of 8 × 8 cells of the fastest exact method, between 0.46 ms and 195 ms per tick for keeping those maps up to date, against a share of 0.35 ms for that work; no measured method keeps them within the tick.
+- Options:
+  1. The route counts the terrain, the structures and the water, and no unit. A unit whose next cell an enemy unit holds waits; after 1 s of waiting (provisional) it searches a short way around the enemy units within 5 cells of it (provisional, counted in steps between cells) that rejoins its route, and takes it; if there is none, it waits another second and tries again. Effect: units walk the fastest way over the terrain toward an enemy line and step around a blocking enemy when they meet it; a corridor that enemy units fill is found closed only on arrival, and a unit whose goal cell an enemy unit holds waits next to it until the enemy leaves or the player gives a new order. Cost: one map for all players, as measured; a search around enemies covers at most 91 cells.
+  2. The route counts the cells that enemy units hold, as in version 2. Effect: a unit plans its way around enemy units from the start and changes its route whenever an enemy unit steps into it. Cost: no measured method fits the tick (0.46 ms to 195 ms per tick for the upkeep alone, by the review's count).
+  3. The route counts no unit, and a unit whose next cell an enemy unit holds waits as long as the enemy holds it; it searches again only when the player gives a new order. Effect: two columns of enemies that meet in a corridor stand until one side dies or the player orders them around; the player has to steer every unit around a blocking enemy.
+- Recommendation: Option 1. It keeps the fastest route over the terrain that the owner asked for (`docs/decisions/2026-12-12-hex-switch.md`, section 6), it is the only option whose cost fits the measured method, and a blocked unit does not stand still for ever as in option 3. U-MOVE.024, U-MOVE.027 and U-MOVE.032 are written for it.
+- Decision:
+
 ## F1-numbers-time-jobs.md
 
 `Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer stated the decided rule; task `PP1-22` corrected them. `Q-F1-006` and `Q-F1-007` were recorded by task `PP1-08`, which builds the tick loop: the code is built for the recommended option of each, and since task `HX-12` the rules F-TICK.024 and F-TICK.008 state it. `Q-F1-008` was handed on by the correction of task `PP1-11` (`docs/tasks/PP1-11.md`, section "Correction after review") and recorded by task `HX-12`, which writes F-JOBS.003 and F-JOBS.007 for its recommended option.
@@ -1750,7 +1764,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W1-terrain.md
 
-`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`, `Q-W1-006` by task `HX-08a` for hexagonal cells, and `Q-W1-007` by task `HX-08d` from difference 2 of `docs/tasks/HX-08-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a. Task `HX-08a` wrote "prism" for "cube" in this section (`docs/decisions/2026-12-12-hex-switch.md`, section 2).
+`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`, `Q-W1-006` by task `HX-08a` for hexagonal cells, and `Q-W1-007` by task `HX-08d` from difference 2 of `docs/tasks/HX-08-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). Task `HX-08a` wrote "prism" for "cube" in this section (`docs/decisions/2026-12-12-hex-switch.md`, section 2).
 
 ### Q-W1-001: What is the depth of a deposit at level 0 or above level 0?
 
@@ -1846,7 +1860,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W2-water.md
 
-`Q-W2-001` to `Q-W2-004` were recorded by task `PP3-03a`. The file `W2-water.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a. Task `HX-09` step a rewrote the file for hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`); the questions name the volume of one cell at one level a prism (`Q-GEN-076`) and hold for hexagonal cells as written, a prism touching the prisms of its 6 neighbouring cells, the prism above and the prism below. The measurement `docs/measurements/PP2-01.md` that they cite was made on square cells; `Q-W2-001` also gives the times measured for rule C on hexagonal cells (task `HX-09` step d).
+`Q-W2-001` to `Q-W2-004` were recorded by task `PP3-03a`. The file `W2-water.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). Task `HX-09` step a rewrote the file for hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`); the questions name the volume of one cell at one level a prism (`Q-GEN-076`) and hold for hexagonal cells as written, a prism touching the prisms of its 6 neighbouring cells, the prism above and the prism below. The measurement `docs/measurements/PP2-01.md` that they cite was made on square cells; `Q-W2-001` also gives the times measured for rule C on hexagonal cells (task `HX-09` step d).
 
 ### Q-W2-001: Which cell-to-cell rule moves water?
 
@@ -2283,7 +2297,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## U2-movement.md
 
-`Q-U2-001` to `Q-U2-009` were recorded by task `PP3-04a`. Five of them carry questions of the prototype of task `PP2-02` (`docs/tasks/PP2-02.md`, `PP2-02-Q1`, `PP2-02-Q3`, `PP2-02-Q8`, `PP2-02-Q9`) and the gap `GD-03` of `PLAN.md` Part 1.2. The file `U2-movement.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a.
+`Q-U2-001` to `Q-U2-009` were recorded by task `PP3-04a`. Five of them carry questions of the prototype of task `PP2-02` (`docs/tasks/PP2-02.md`, `PP2-02-Q1`, `PP2-02-Q3`, `PP2-02-Q8`, `PP2-02-Q9`) and the gap `GD-03` of `PLAN.md` Part 1.2. The file `U2-movement.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). `Q-U2-001` and `Q-U2-004` are answered by `docs/decisions/2026-12-12-hex-switch.md`; the others are open. `Q-U2-010` was recorded by task `HX-10` step a, `Q-U2-011` and `Q-U2-012` by step d.
 
 ### Q-U2-001: Do units step diagonally, and which diagonal steps can they walk?
 
@@ -2408,8 +2422,34 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Rules: U-MOVE.018, U-MOVE.027
 - GDD says: §10.5: "A unit's route is a fastest route: no other route between the same two cells takes less time". The owner's decision of 2026-12-12 (`docs/decisions/2026-12-12-hex-switch.md`, section 6) answers `Q-U2-004` for the route of a unit. Version 1 of `U2-movement.md` let every unit of a command that is not taller than the first unit search only to the 8th place of the route of the first unit and follow that route from there (the join). Such a unit takes a route that can be slower than its own fastest route. The measurement of task `HX-22` (`docs/measurements/hex-routes-exact.md`, point 4) found that one search backward from the goal serves the 50 units of a command in 3.4 to 4.8 ms, the time of about 3 to 11 single searches.
 - Options:
-  1. Each unit of the command searches its own fastest route to the goal. Effect: every unit arrives as early as the terrain allows, as §10.5 states; units that start side by side walk side by side, and their routes meet near the goal (case 35 of `U2-movement.md`). A program can serve all units of one command with one search backward from the goal.
+  1. Each unit of the command searches its own fastest route to the goal. Effect: every unit arrives as early as the terrain allows, as §10.5 states; units that start side by side walk side by side, and their routes meet near the goal (case 35 of `U2-movement.md`). A program can serve all units of one command that have the same size with one search backward from the goal; the route depends on the size of a unit through the passing rule and the ducking factor of §5.5 (case 38 of `U2-movement.md`).
   2. Each unit follows the route of the first unit where that costs it no time, and takes its own fastest route otherwise. Effect: units of one command walk one behind another where routes of the same time allow it; every unit still arrives as early as with option 1.
   3. The join of version 1 stays. Effect: units of one command walk one behind another along one route; a unit that starts away from the first unit can arrive later than on its own fastest route, against the sentence of §10.5 quoted above, so the GDD would have to change.
 - Recommendation: Option 1. It is the one option stated by §10.5 without a new rule, and the measured method of `HX-22` serves it. U-MOVE.018 and U-MOVE.027 are written for it.
+- Decision:
+
+### Q-U2-011: Does the goal of a command `move` name a cell only, or a cell and a level?
+
+- Status: open
+- Asked: 2026-12-12, task HX-10 (step d, difference 6 of `docs/tasks/HX-10-review.md`)
+- Rules: U-MOVE.016, U-MOVE.017, U-MOVE.027
+- GDD says: §10.5: "Units can travel by land, through tunnels". §17.3: "Tunnels provide concealed movement and access routes." §18.5: "Selection and orders work in every view." and "A unit ordered to a cell on another level finds its own path through tunnel mouths and ramps." A level view cuts the world at one of the levels −7 to +7. Version 2 of `U2-movement.md` gave the command `move` a cell only and sent every unit to the ground place of that cell; a unit could pass through a tunnel but never stop in one by an order.
+- Options:
+  1. The goal is the place that the player selects: in the surface view the ground of a cell, in a level view the cell at the cut level. The unit walks to the walkable place of the goal cell at that level; if the cell has none at that level, to its ground place. Effect: a player can send units into a tunnel and keep them there hidden, below an enemy base or below a wall; an order given in the surface view works as before.
+  2. The goal is a cell, and the unit walks to its ground place, as in version 2. Effect: units pass through tunnels but stop only on the surface; a tunnel cannot hold a hidden force, against §17.3.
+  3. The goal is a cell, and the unit walks to the walkable place of that cell that it reaches soonest. Effect: a unit ordered to a cell above a tunnel sometimes stops in the tunnel and sometimes on the surface, and the player cannot choose which.
+- Recommendation: Option 1. It is the reading of "a unit ordered to a cell on another level" of §18.5, and the player decides where the unit stops. U-MOVE.016, U-MOVE.017 and U-MOVE.027 are written for it.
+- Decision:
+
+### Q-U2-012: Where does a unit go when it cannot reach its goal?
+
+- Status: open
+- Asked: 2026-12-12, task HX-10 (step d, difference 13 of `docs/tasks/HX-10-review.md`)
+- Rules: U-MOVE.028, U-MOVE.031
+- GDD says: §10.5 states no goal that cannot be reached; "Movement must account for terrain state." Version 2 of `U2-movement.md` sent the unit to the place nearest the goal by hex distance among all places that this unit can reach, and among equally near places to the one it reaches soonest. Finding that place needs a search over every place the unit can reach: on the largest map, 512 × 512 cells, up to 262,144 places and more with tunnels, about 57 to 68 ms per search by the measured cost per place (an estimate, not measured), 23 to 27 times the whole tick of 2.5 ms (§19.4), once for every unit of the command. An order into an enemy's walled zone with closed gates is such an order.
+- Options:
+  1. The unit goes to the place of its own area nearest to the goal: the game looks at the cells around the goal in rings, the goal cell first, then the cells 1 step away, then 2 steps away, and so on; within one ring in the order of rows, then columns, and within one cell from the lowest level up; it takes the first place that lies in the area of the unit's start, the set of places joined to it by steps over the terrain that count no unit and no opening height. Effect: a unit ordered into a walled zone walks to the wall at the point nearest the goal and stops; of two equally near places it takes the one in the upper row, even if it would reach the other sooner; a unit too tall for the only low gate or tunnel that leads to the goal stops at once where it stands. Cost: one look-up per tested place, no search over the whole area.
+  2. As in version 2: the place nearest the goal among the places that this unit can reach, and the one reached soonest among equally near places. Effect: a unit too tall for a low gate still walks to the nearest point it can reach; the cost (about 57 to 68 ms per search on the largest map) does not fit the tick.
+  3. The unit does not move, and its order ends at once. Effect: a player who orders units into an enemy zone with closed gates sees them stand still and has to pick a reachable cell.
+- Recommendation: Option 1. It moves the unit as close to the goal as the terrain allows, at a cost that fits the tick. U-MOVE.028 and U-MOVE.031 are written for it.
 - Decision:

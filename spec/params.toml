@@ -2667,3 +2667,23 @@ origin = "PLAN.md Part 1.1, system U-MOVE: the largest count of places that the 
 question = "Q-U2-004"
 range = ["100", "20000"]
 note = "Withdrawn by task HX-10 step a (docs/decisions/2026-12-12-hex-switch.md, section 6): routes are fastest routes, and version 2 of U2-movement.md cites this entry in no rule. GDD §23 holds no row for it, so the withdrawal changes no row of §23. Earlier note: If this search does not reach the join place, the unit searches its own route to the goal (U-MOVE.018). The value of the prototype of task PP2-02."
+
+[unit.detour.wait_time]
+value = "1"
+unit = "s"
+status = "provisional"
+gdd = "§10.5"
+origin = "PLAN.md Part 1.1, system U-MOVE: the time that a unit waits before a place that an enemy unit holds before it makes a detour search"
+question = "Q-GEN-085"
+range = ["0", "5"]
+note = "Converted to ticks by part (a) of F-TICK.003. A unit whose next place an enemy unit holds waits this long, then makes the detour search of U-MOVE.032; if the detour search finds no route, it waits this long again. Written for the recommended option of Q-GEN-085 by task HX-10 step d."
+
+[unit.detour.distance_max]
+value = "5"
+unit = "cells"
+status = "provisional"
+gdd = "§10.5"
+origin = "PLAN.md Part 1.1, system U-MOVE: the largest hex distance from a waiting unit of a place that its detour search enters"
+question = "Q-GEN-085"
+range = ["2", "10"]
+note = "A hex distance (U-MOVE.026), a whole number of at least 1. The detour search of U-MOVE.032 enters only places whose cell lies at most this far from the cell of the waiting unit, and leads to the place of the route at this hex distance. Written for the recommended option of Q-GEN-085 by task HX-10 step d."
