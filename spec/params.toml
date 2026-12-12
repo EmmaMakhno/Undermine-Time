@@ -43,15 +43,16 @@ gdd = "§3.1"
 gdd_rows = ['Levels']
 gdd_text = 'to +7'
 
-[terrain.cube.volume]
+[terrain.prism.volume]
 formula_only = true
-unit = "cubes"
+unit = "prisms"
 status = "decided"
 gdd = "§3.2"
-gdd_rows = ['Cube']
-formula = 'cube = the volume of one cell at one level'
+gdd_rows = ['Prism']
+formula = 'prism = the volume of one cell at one level'
 derived_from = []
-note = "A definition. The row holds no number."
+question = "Q-GEN-076"
+note = "A definition. The row holds no number. A prism is a solid with a hexagonal top, a hexagonal bottom and six rectangular sides (docs/decisions/2026-12-12-hex-switch.md, section 2)."
 
 [terrain.level.height_fraction]
 value = "0.618"
@@ -70,7 +71,7 @@ status = "provisional"
 gdd = "§3.2"
 gdd_rows = ['Smallest map']
 gdd_text = '128 cells'
-note = "Cells on each side of the smallest map."
+note = "Cells along a row of the smallest map, and rows of the smallest map."
 
 [map.size.side_max]
 value = "512"
@@ -79,7 +80,7 @@ status = "provisional"
 gdd = "§3.2"
 gdd_rows = ['Largest map']
 question = "Q-F3-001"
-note = "Cells on each side of the largest map. The owner chose 512 on 2026-12-10 (Q-F3-001) until measured server speed and memory set it (§21)."
+note = "Cells along a row of the largest map, and rows of the largest map. The owner chose 512 on 2026-12-10 (Q-F3-001) until measured server speed and memory set it (§21). A symmetric map for 4 players has an odd number of rows, at most 511 (§3.2, Q-GEN-077)."
 gdd_text = '512 cells'
 
 [match.player.count_min]
@@ -107,16 +108,7 @@ status = "provisional"
 gdd = "§6.3"
 gdd_rows = ['Soil pile slope']
 gdd_text = 'at most 1 level'
-note = "Levels by which a soil surface may stand above each of the 4 neighbouring cells along the grid."
-
-[soil.pile.diagonal_slope_max]
-value = "2"
-unit = "levels"
-status = "provisional"
-gdd = "§6.3"
-gdd_rows = ['Soil pile slope']
-gdd_text = '2 levels'
-note = "Levels by which a soil surface may stand above each of the 4 diagonal neighbouring cells."
+note = "Levels by which a soil surface may stand above each of the 6 neighbouring cells, the cells that share a side with its cell (§3.2)."
 
 [soil.slide.tick_count_max]
 value = "500"
@@ -258,14 +250,15 @@ gdd = "§5.1"
 gdd_rows = ['Wall thickness']
 gdd_text = '1 cell'
 
-[tower.footprint.side]
-value = "2"
+[tower.footprint.cells]
+value = "4"
 unit = "cells"
 status = "provisional"
 gdd = "§5.1"
 gdd_rows = ['Tower footprint']
-gdd_text = '2 cells'
-note = "Cells on each side of the square that a tower stands on."
+gdd_text = '4 cells'
+question = "Q-GEN-071"
+note = "Cells that a tower stands on: a rhombus, two cells along a row and two along one of the slanted directions, turned in any of 3 directions."
 
 [gate.passage.depth]
 value = "1"
@@ -457,14 +450,14 @@ gdd_text = '10%'
 note = "Percent of tower fire that a siege brute takes."
 
 [structure.wall.level_hit_points]
-value = "1400"
+value = "930"
 unit = "hit points per level"
 status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Wall hit points']
-gdd_text = '1,400 per level'
-question = "Q-GEN-021"
-note = "Counted for each cell of a wall (§5.7, rule 1)."
+gdd_text = '930 per level'
+question = "Q-GEN-072"
+note = "Counted for each cell of a wall (§5.7, rule 1). Set against the breach table for two brutes: two Melee-magic-ranged brutes break one cell of a 4-level wall in 62 s."
 
 [structure.wall.repair_time_factor]
 value = "2"
@@ -481,11 +474,11 @@ unit = "units"
 status = "provisional"
 gdd = "§5.7"
 gdd_rows = ['Attackers on one cell of a straight wall']
-gdd_results = ['3 units']
-formula = 'the cell straight in front of the wall cell and the two cells diagonal to it'
+gdd_results = ['2 units']
+formula = 'the neighbouring cells of the wall cell on one side of a straight wall: 6 neighbouring cells, less the 2 wall cells, divided between the 2 sides'
 derived_from = []
-question = "Q-GEN-021"
-note = "A result of two rules: a unit attacks a structure only from a touching cell, diagonal cells included, and one unit stands on one cell. Counted for each side of the wall."
+question = "Q-GEN-072"
+note = "A result of two rules: a unit attacks a structure only from a cell that shares a side with it, and one unit stands on one cell. Counted for each side of a straight wall; where the wall steps between directions, 3 units stand on one side and 1 on the other."
 
 [zone.unwalled.radius]
 value = "5"
@@ -505,7 +498,7 @@ gdd = "§6.5"
 gdd_rows = ['Undermining support zone']
 gdd_text = '1 cell wide'
 question = "Q-GEN-023"
-note = "Width of the ring around the footprint that belongs to the support zone."
+note = "Width of the ring around the footprint that belongs to the support zone: the cells that share a side with the footprint. The support zone of a tower holds 14 cells, that of a wall cell 7."
 
 [undermining.roof.thickness]
 formula_only = true
@@ -539,42 +532,42 @@ note = "The limits between the states lie at 2/3 and 1/3 of the maximum hit poin
 # GDD §23: Digging, piles, water
 # ----------------------------------------------------------------------
 
-[excavation.soil.cube_time]
+[excavation.soil.prism_time]
 value_missing = true
 unit = "s"
 status = "provisional"
 gdd = "§6.2"
-gdd_rows = ['Time to dig a cube of soil; to mine a cube of stone, ore, crystal']
+gdd_rows = ['Time to dig a prism of soil; to mine a prism of stone, ore, crystal']
 
-[excavation.stone.cube_time]
+[excavation.stone.prism_time]
 value_missing = true
 unit = "s"
 status = "provisional"
 gdd = "§6.2"
-gdd_rows = ['Time to dig a cube of soil; to mine a cube of stone, ore, crystal']
+gdd_rows = ['Time to dig a prism of soil; to mine a prism of stone, ore, crystal']
 
-[excavation.ore.cube_time]
+[excavation.ore.prism_time]
 value_missing = true
 unit = "s"
 status = "provisional"
 gdd = "§6.2"
-gdd_rows = ['Time to dig a cube of soil; to mine a cube of stone, ore, crystal']
+gdd_rows = ['Time to dig a prism of soil; to mine a prism of stone, ore, crystal']
 
-[excavation.crystal.cube_time]
+[excavation.crystal.prism_time]
 value_missing = true
 unit = "s"
 status = "provisional"
 gdd = "§6.2"
-gdd_rows = ['Time to dig a cube of soil; to mine a cube of stone, ore, crystal']
+gdd_rows = ['Time to dig a prism of soil; to mine a prism of stone, ore, crystal']
 
-[worker.carry.cubes_max]
+[worker.carry.prisms_max]
 value = "1"
-unit = "cubes"
+unit = "prisms"
 status = "decided"
 gdd = "§6.2"
 gdd_rows = ['Load a worker carries']
-gdd_text = '1 cube of soil'
-note = "A worker carries one cube of soil, or one load of a resource, per trip."
+gdd_text = '1 prism of soil'
+note = "A worker carries one prism of soil, or one load of a resource, per trip."
 
 [worker.load.resource_amount]
 value_missing = true
@@ -591,7 +584,7 @@ status = "provisional"
 gdd = "§6.2"
 gdd_rows = ['Shoring']
 gdd_text = '1 timber'
-note = "Per cube removed under ground."
+note = "Per prism removed under ground."
 
 [building.flood.damage_percent]
 value = "50"
@@ -758,14 +751,14 @@ gdd = "§8.2"
 gdd_rows = ['Barren fertility']
 gdd_text = '0.1'
 
-[farm.field.side]
-value = "3"
+[farm.field.cells]
+value = "9"
 unit = "cells"
 status = "provisional"
 gdd = "§8.2"
 gdd_rows = ['Farm']
-gdd_text = '3 cells'
-note = "Cells on each side of the square field of one farm."
+gdd_text = '9 cells'
+note = "Cells of the field of one farm: a rhombus, three cells along a row and three along one of the slanted directions."
 
 [farm.field.workers]
 value = "1"
@@ -894,14 +887,14 @@ note = "Growth multiplier. Replaces the orchard seed multiplier."
 
 [deposit.size.surface_amount]
 value = "10"
-unit = "cubes"
+unit = "prisms"
 status = "provisional"
 gdd = "§8.5"
 gdd_rows = ['Deposit size at level \(-d\)']
 gdd_text = '= 10'
 formula = 'size at level -d = S_0 * 2^d'
 question = "Q-GEN-004"
-note = "Constant S_0. Every cube yields one load."
+note = "Constant S_0. Every prism yields one load."
 
 [deposit.size.depth_factor]
 value = "2"
@@ -920,7 +913,7 @@ status = "provisional"
 gdd = "§8.6"
 gdd_rows = ['Mining research effects']
 gdd_text = 'faster mining −30%'
-note = "Percent by which the time to mine a cube changes."
+note = "Percent by which the time to mine a prism changes."
 
 [mine.research.prospecting_radius]
 value = "2"
@@ -1488,14 +1481,14 @@ note = "Time one spy takes."
 
 [spy.explosive.volume]
 value = "343"
-unit = "cubes"
+unit = "prisms"
 status = "decided"
 gdd = "§12.4"
 gdd_rows = ['Spy explosive']
-gdd_text = '343 blast cubes per spy'
+gdd_text = '343 blast prisms per spy'
 formula = 'V_0 = 7^3'
 question = "Q-GEN-065"
-note = "Blast cubes per spy."
+note = "Blast prisms per spy."
 
 [spy.charge.side_max]
 value = "7"
@@ -1503,9 +1496,9 @@ unit = "cells"
 status = "provisional"
 gdd = "§12.4"
 gdd_rows = ['Charge shape']
-gdd_text = '7 cells wide and deep'
+gdd_text = '7 cells wide'
 question = "Q-GEN-065"
-note = "Largest width and largest depth in cells of the box of a charge; spy.charge.height_max limits its height. A number that the proposal chose (docs/decisions/2026-12-10-gdd-change-proposal.md)."
+note = "Largest width in cells along a row, and largest depth in rows, of the box of a charge; spy.charge.height_max limits its height. A number that the proposal chose (docs/decisions/2026-12-10-gdd-change-proposal.md)."
 
 [spy.charge.height_max]
 value = "7"
@@ -2481,7 +2474,7 @@ status = "provisional"
 gdd = "§3.2"
 origin = "PLAN.md Part 1.3, risk RT-05: the side of the square of cells whose drawn ground Godot builds again as one piece"
 question = "Q-V2-001"
-note = "A change of one cube makes Godot build again at most four chunks (V-TERRAIN.009). The prototype PP2-04 measured chunks of this side: 1.15 chunks and 6.05 ms on one thread per dug cube, the mean of 6 runs. The value is the recommended option of Q-V2-001."
+note = "A change of one prism makes Godot build again at most four chunks (V-TERRAIN.009). The prototype PP2-04 measured chunks of this side: 1.15 chunks and 6.05 ms on one thread per dug prism, the mean of 6 runs. The value is the recommended option of Q-V2-001."
 
 [terrain.grey.lowest_fraction]
 value = "0.15"
@@ -2571,16 +2564,16 @@ status = "provisional"
 gdd = "§18.6"
 origin = "PLAN.md Part 1.2, gap GP-01: the share of the water grey in the colour of ground under water"
 question = "Q-V2-005"
-note = "Ground that borders a cube full of water shows the moving water pattern at this share, so a tunnel full of water reads as flooded (V-TERRAIN.022). The value is the recommended option of Q-V2-005."
+note = "Ground that borders a prism full of water shows the moving water pattern at this share, so a tunnel full of water reads as flooded (V-TERRAIN.022). The value is the recommended option of Q-V2-005."
 
 [terrain.water.flow_speed]
 value = "0.5"
 unit = "cells per second"
 status = "provisional"
 gdd = "§18.6"
-origin = "PLAN.md Part 1.2, gap GP-01: the speed at which the water pattern moves in the flow direction of a cube"
+origin = "PLAN.md Part 1.2, gap GP-01: the speed at which the water pattern moves in the flow direction of a prism"
 question = "Q-V2-005"
-note = "A speed of drawing only: water in the simulation moves whole cubes (§7.1). The value is the recommended option of Q-V2-005."
+note = "A speed of drawing only: water in the simulation moves whole prisms (§7.1). The value is the recommended option of Q-V2-005."
 
 # ----------------------------------------------------------------------
 # Numbers of the route search that no row of GDD §23 states (file U2)
@@ -2594,7 +2587,7 @@ gdd = "§10.5"
 origin = "PLAN.md Part 1.1, system U-MOVE: the weight of the estimate of the remaining walking time in the route search"
 question = "Q-U2-004"
 range = ["100", "150"]
-note = "Percent of the time to walk the octile distance to the goal at flat speed (U-MOVE.026). At 100 the search finds the fastest route; above 100 it finds a route that can be slower and searches fewer places. Task PP2-02 measured 110: routes 6.6 percent slower on average than the fastest, 1.1 percent of the places searched."
+note = "Percent of the time to walk the hex distance to the goal at flat speed (U-MOVE.026): the number of steps between neighbouring cells on a map without obstacles. At 100 the search finds the fastest route; above 100 it finds a route that can be slower and searches fewer places. Task PP2-02 measured 110: routes 6.6 percent slower on average than the fastest, 1.1 percent of the places searched."
 
 [unit.route.node_max]
 value = "20000"
@@ -2625,3 +2618,13 @@ origin = "PLAN.md Part 1.1, system U-MOVE: the largest count of places that the 
 question = "Q-U2-004"
 range = ["100", "20000"]
 note = "If this search does not reach the join place, the unit searches its own route to the goal (U-MOVE.018). The value of the prototype of task PP2-02."
+
+[unit.route.block_size]
+value = "16"
+unit = "cells"
+status = "provisional"
+gdd = "§10.5"
+origin = "docs/decisions/2026-12-12-hex-switch.md"
+question = "Q-GEN-075"
+range = ["8", "64"]
+note = "Cells along a row, and rows, of one group of cells of the route search (§10.5). The search runs over these groups and joins routes stored inside each group, so a route can be longer than the shortest route. The value measured in docs/measurements/hex-vs-square.md."

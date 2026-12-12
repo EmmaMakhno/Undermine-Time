@@ -159,21 +159,21 @@ Terrain elevation is bounded to −7 through +7. Structures, the units on them, 
 
 ## 3.2 Terrain representation
 
-The simulation divides the world into cells: square columns of the map, each split into the 15 levels of §3.1. A cube is the volume of one cell at one level (§6.2). A level is not as tall as a cell is wide: a level's height is \(1/\varphi\approx0.618\) of a cell's width (provisional), where \(\varphi=(1+\sqrt5)/2\approx1.618\) is the golden ratio. A level is about 1.4 m tall, the height of a 1-soldier figure being 1.28 levels (§18.2), so a cell is about 2.27 m wide. A slope of 1 level per cell, which piles and ramps have (§6.3), therefore rises at \(\arctan(1/\varphi)\approx31.7°\), close to the 32° at which dry sand comes to rest. The simulation counts whole cells and whole levels; the ratio is used only to draw the world (§19.4).
+The simulation divides the world into cells: hexagonal columns of the map, each split into the 15 levels of §3.1. The hexagons stand with a corner up and a corner down, so the cells form straight rows from left to right. The rows are numbered from 0, and every odd row is shifted half a cell to the right. Each cell shares a side with 6 neighbouring cells, and all 6 lie at the same distance. In this document a cell next to another cell, or touching it, shares a side with it. The cells form straight lines in 3 directions: along the rows, and along the two slanted directions at 60° to the rows. A cell's width is the distance between the centres of two neighbouring cells; rows lie \(\sqrt3/2\approx0.866\) cell widths apart. A radius or a range in cells is the straight distance between the centres of two cells, measured in cell widths (`Q-GEN-073`). The volume of one cell at one level is a prism: a solid with a hexagonal top, a hexagonal bottom and six rectangular sides (`Q-GEN-076`). A prism touches 8 others across a face: the prisms of the 6 neighbouring cells at the same level, the prism above it and the prism below it. A level is not as tall as a cell is wide: a level's height is \(1/\varphi\approx0.618\) of a cell's width (provisional), where \(\varphi=(1+\sqrt5)/2\approx1.618\) is the golden ratio. A level is about 1.4 m tall, the height of a 1-soldier figure being 1.28 levels (§18.2), so a cell is about 2.27 m wide. A slope of 1 level per cell, which piles and ramps have (§6.3), therefore rises at \(\arctan(1/\varphi)\approx31.7°\), close to the 32° at which dry sand comes to rest. The simulation counts whole cells and whole levels; the ratio is used only to draw the world (§19.4).
 
-**Map size.** The map's width and height in cells are set independently, in steps of one cell, at match setup. A unit crosses a map at 2 cells/s (§10.5), so a map 200 cells wide takes 100 s to cross. The smallest map is 128 cells on each side (provisional). The largest map is 512 cells on each side (provisional), until measured server speed and memory set it (§21), since the server simulates every cube.
+**Map size.** The map's width in cells along a row and its height in rows are set independently, in steps of one cell and one row, at match setup. A unit crosses a map at 2 cells/s (§10.5), so a map 200 cells wide takes 100 s to cross. A map of 200 rows also takes 100 s to cross: rows lie 0.866 cell widths apart, and a unit crossing them moves along the zig-zag between them, one row per step. The smallest map is 128 cells along a row and as many rows (provisional). The largest map is 512 cells along a row and as many rows (provisional), until measured server speed and memory set it (§21), since the server simulates every prism.
 
-**Map generation.** The map generator offers two kinds of map. On a symmetric map, every player's share of the map has the same terrain, wild sources and water. On a balanced map, the shares differ in shape, but each holds identical amounts of every resource, the lodes and the pockets (§15.5) included, and identical water: the inflow of its springs and streams and the volume of its ponds and reservoirs (§7.1). A player's share is the cells closer to its entry point (§5.8, Start) than to any other player's. The generator places the stone that sets the population target (§9.2). Every generated map has a number. The players see it and can enter it at match setup. The generator makes the same map again from that number together with the kind of map, the width, the height and the count of players, which are chosen at match setup; the same number with another of these four gives another map.
+**Map generation.** The map generator offers two kinds of map. On a symmetric map, every player's share of the map has the same terrain, wild sources and water. The shares are made equal by a half turn about the map's centre (2 players), or by mirroring across the middle row and the middle column (2 or 4 players). For the mirror across the middle column, every odd row has one cell fewer than the even rows. Each symmetry allows only some heights, and on a symmetric map match setup offers only those (`Q-GEN-077`). With full rows, a half turn needs an even number of rows, and a mirror across the middle row needs an odd number. With the shorter odd rows, a half turn and a mirror across the middle row both need an odd number of rows. A map for 4 players needs both mirrors and therefore has an odd number of rows, for example 511. On a balanced map, the shares differ in shape, but each holds identical amounts of every resource, the lodes and the pockets (§15.5) included, and identical water: the inflow of its springs and streams and the volume of its ponds and reservoirs (§7.1). A player's share is the cells whose centres lie closer to its entry point (§5.8, Start) than to any other player's. The generator places the stone that sets the population target (§9.2). Every generated map has a number. The players see it and can enter it at match setup. The generator makes the same map again from that number together with the kind of map, the width, the height and the count of players, which are chosen at match setup; the same number with another of these four gives another map.
 
 Each cell holds, for each level:
 
 - Material: soil, stone, metal ore, time crystal, or open space (§6.2).
-- For a cube that is rubble: the stone and metal it records (§6.3).
+- For a prism that is rubble: the stone and metal it records (§6.3).
 - Water: full or dry (§7.1).
 - Occupancy by a building, wall, or tunnel.
 - Each player's map state: black, fog, or visible (§10.6).
 
-Each surface cell also holds its fertility (§8.2), timber stock (§8.4), and surface condition: ordinary, farmland, or mud (§7.5). A surface cell full of water is a channel cell (§7.2); this follows from its water and is not stored separately. Structural support is not stored either: it follows from the cubes of each column (§6.5).
+Each surface cell also holds its fertility (§8.2), timber stock (§8.4), and surface condition: ordinary, farmland, or mud (§7.5). A surface cell full of water is a channel cell (§7.2); this follows from its water and is not stored separately. Structural support is not stored either: it follows from the prisms of each column (§6.5).
 
 Movement speed follows from slope (§10.5), mud, and water (§7.3), so cells store no separate movement cost.
 
@@ -337,7 +337,7 @@ Towers and gates act as nodes and walls as edges in a geometric network.
 
 The result is a system of connected fortifications that can form polygons and enclosed areas.
 
-**On the grid.** A wall is 1 cell thick. A segment at an angle to the grid fills every cell its straight line touches, so a diagonal wall has no gaps at its corners. A segment has no greatest length. A tower stands on 2 × 2 cells. A gate is 1 cell deep. All three sizes are provisional.
+**On the grid.** A wall is 1 cell thick. A segment fills the cells of the straight line between its two nodes, each cell sharing a side with the next, so a wall has no gaps in any direction. Along the rows and along the two slanted directions a wall is a straight line of cells; at other angles it steps between those directions. A segment has no greatest length. A tower stands on 4 cells in the shape of a rhombus, two cells along a row and two along one of the slanted directions, turned in any of 3 directions (`Q-GEN-071`). A gate is 1 cell deep. All three sizes are provisional.
 
 **Walking on walls.** Units walk along the tops of walls. They reach a wall top from a tower it connects to: the units manning a tower, the unit at its top and the housed units in its lower levels (§10.4), can step out onto its walls to fight and patrol, and go back in. A unit on a wall stands at the wall's height, so it sees farther (§10.6) and looks over the ground on both sides. A tower whose garrison has stepped out cannot fire until a soldier takes the top position again (§4.4).
 
@@ -524,7 +524,7 @@ Towers, walls, gates and every other building are structures. A structure has hi
 
 **Ordinary units against structures.** Structures do not have damage-type resistances. Instead, every unit deals 25% of its normal damage to a structure. A wall of soldiers attacking a wall is slow.
 
-**Attacking from a touching cell.** A unit attacks a structure only from a cell that touches it, diagonal cells included. Attacks on units keep their range (§10.2). One unit stands on one cell (§10.5), so at most 3 units attack one cell of a straight wall from each side: the cell straight in front of it and the two cells diagonal to it. Workers build and repair from the same cells (§9.1).
+**Attacking from a touching cell.** A unit attacks a structure only from a cell that shares a side with it. Attacks on units keep their range (§10.2). One unit stands on one cell (§10.5). A wall cell has 6 neighbouring cells, 2 of which are wall cells, so at most 4 units attack one cell of a wall. They stand 2 on each side of a straight wall, or 3 on one side and 1 on the other where the wall steps between directions. Workers build and repair from the same cells (§9.1).
 
 **Siege brutes.** A unit containing at least one Melee, one Magic, and one Ranged soldier is a siege brute. Melee-magic-ranged is the smallest siege brute. 2 Melee · 2 Magic · 2 Ranged is the largest. A siege brute:
 
@@ -535,7 +535,7 @@ These bonuses apply only against structures. Against units, a siege brute fights
 
 **Tower protection targets.** The 10% value is set to meet two targets:
 
-1. **Breach:** three brutes attacking the same cell of a wall survive the fire of the two towers at the ends of its segment long enough to destroy the cell.
+1. **Breach:** two brutes attacking the same cell of a wall survive the fire of the two towers at the ends of its segment long enough to destroy the cell (`Q-GEN-072`).
 2. **Ladder:** a ladder survives long enough for many units to cross.
 
 The survival time of a brute under fire from two towers is
@@ -544,20 +544,20 @@ The survival time of a brute under fire from two towers is
 T_s=\frac{H_b}{2\,t\,D_g\,(1-r)^k}
 \]
 
-where \(H_b\) is the brute's hit points, \(t=0.1\) is the tower damage fraction, \(D_g\) is the damage per second of one tower's garrison, \(r=0.33\), and \(k\) is the number of brute soldiers resisting the garrison's damage type (1 for a Melee-magic-ranged brute, 2 for a 2 Melee · 2 Magic · 2 Ranged brute). Three brutes breach a wall within that time if the hit points of the cell they attack are at most \(3\,D_b\,T_s\), where \(D_b\) is one brute's damage per second against structures.
+where \(H_b\) is the brute's hit points, \(t=0.1\) is the tower damage fraction, \(D_g\) is the damage per second of one tower's garrison, \(r=0.33\), and \(k\) is the number of brute soldiers resisting the garrison's damage type (1 for a Melee-magic-ranged brute, 2 for a 2 Melee · 2 Magic · 2 Ranged brute). Two brutes breach a wall within that time if the hit points of the cell they attack are at most \(2\,D_b\,T_s\), where \(D_b\) is one brute's damage per second against structures.
 
 Example with soldiers of 100 hit points dealing 10 damage per second:
 
-| Brute | Each tower's garrison | Brute survives | Wall hit points 3 brutes can breach |
+| Brute | Each tower's garrison | Brute survives | Wall hit points 2 brutes can breach |
 |---|---|---|---|
-| Melee-magic-ranged | 1 soldier | 224 s | 20,000 |
-| Melee-magic-ranged | 3 soldiers | 75 s | 6,700 |
-| Melee-magic-ranged | 6 soldiers | 37 s | 3,400 |
-| 2 Melee · 2 Magic · 2 Ranged | 1 soldier | 668 s | 120,000 |
-| 2 Melee · 2 Magic · 2 Ranged | 3 soldiers | 223 s | 40,000 |
-| 2 Melee · 2 Magic · 2 Ranged | 6 soldiers | 111 s | 20,000 |
+| Melee-magic-ranged | 1 soldier | 224 s | 13,000 |
+| Melee-magic-ranged | 3 soldiers | 75 s | 4,500 |
+| Melee-magic-ranged | 6 soldiers | 37 s | 2,200 |
+| 2 Melee · 2 Magic · 2 Ranged | 1 soldier | 668 s | 80,000 |
+| 2 Melee · 2 Magic · 2 Ranged | 3 soldiers | 223 s | 27,000 |
+| 2 Melee · 2 Magic · 2 Ranged | 6 soldiers | 111 s | 13,000 |
 
-As a ladder, a Melee-magic-ranged brute under fire from two single-soldier garrisons stands for 224 s. Units crossing a 4-level wall take 4.0 s each, so 55 of them cross before it falls. Wall hit points per level must be set against this table so that a wall the attacker can climb is also one in which three brutes can breach a cell.
+As a ladder, a Melee-magic-ranged brute under fire from two single-soldier garrisons stands for 224 s. Units crossing a 4-level wall take 4.0 s each, so 55 of them cross before it falls. Wall hit points per level must be set against this table so that a wall the attacker can climb is also one in which two brutes can breach a cell.
 
 Consequence: a defender cannot hold a wall against brutes with towers alone. Heavy tower garrisons shorten a brute's survival, so they force the attacker to bring larger brutes or more of them, but the decisive defence is units that kill the brutes at the wall.
 
@@ -582,9 +582,9 @@ The cells of the wall that were destroyed become rubble (§6.3), which records t
 
 **Breach and ladder rules.**
 
-1. **Wall hit points.** A wall has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. The hit points are counted for each cell of the wall, whatever the length of its segment. Three matched brutes then break a wall as tall as their own ladder reaches in about one minute: three Melee-magic-ranged brutes break one cell of a 4-level wall (5,600 hit points) in 62 s, and three 2 Melee · 2 Magic · 2 Ranged brutes break one cell of a 7-level wall (9,800 hit points) in 54 s. When soldier damage changes (§10.2), wall hit points per level change in the same proportion.
+1. **Wall hit points.** A wall has 930 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second (`Q-GEN-072`). The hit points are counted for each cell of the wall, whatever the length of its segment. Two matched brutes then break a wall as tall as their own ladder reaches in about one minute: two Melee-magic-ranged brutes break one cell of a 4-level wall (3,720 hit points) in 62 s, and two 2 Melee · 2 Magic · 2 Ranged brutes break one cell of a 7-level wall (6,510 hit points) in 54 s. When soldier damage changes (§10.2), wall hit points per level change in the same proportion.
 2. **Blocking.** A unit cannot pass through an enemy unit standing in a breach. A breach is one unit wide, so one defending unit standing in it stops the attack through it until the attacker kills that unit. A player's own units and its teammates' units pass each other in a breach (§5.8).
-3. **Repair.** Defender workers rebuild the destroyed cells of a wall from the rubble on site. The rubble returns the recycling fraction \(q\approx63\%\) of the stone and metal it still records (§8.7); the rest of the cost of the destroyed part comes from the player's stock. Rubble that was recycled or dug away returns nothing. Repair uses up the rubble's record, and the cells turn back into plain cubes of their material. Repair by one worker takes provisionally twice as long as the breach took to make; with several workers that time divides by their number (§9.1). Repair cannot proceed while an enemy unit stands in the breach.
+3. **Repair.** Defender workers rebuild the destroyed cells of a wall from the rubble on site. The rubble returns the recycling fraction \(q\approx63\%\) of the stone and metal it still records (§8.7); the rest of the cost of the destroyed part comes from the player's stock. Rubble that was recycled or dug away returns nothing. Repair uses up the rubble's record, and the cells turn back into plain prisms of their material. Repair by one worker takes provisionally twice as long as the breach took to make; with several workers that time divides by their number (§9.1). Repair cannot proceed while an enemy unit stands in the breach.
 4. **Breaching is heard only if seen.** The first brute strike that a defender's unit or a structure with sight sees puts the defender in the under-attack state and plays the attack alert (§18.8). A wall has no sight of its own (§5.1), so brutes at an unwatched segment breach it without warning.
 
 **Ladders against breaches.** The two follow the two ways real armies took walled places. Escalade, going over the wall by ladder, was fast and could surprise a garrison, but the attackers climbed one at a time, could not fight while climbing, and reached the top in small numbers that the defenders could kill before the rest arrived. A breach, made by battering or mining, took long work in plain view, so the defenders knew where the attack would come and gathered there; but once open, the attackers could pour through in strength, fighting as they went.
@@ -605,7 +605,7 @@ The cells of the wall that were destroyed become rubble (§6.3), which records t
 
 Consequence: at a watched wall, ladders give no warning until raised in sight and a breach warns from the first hit, but at an unwatched stretch both are silent, so a breach there combines surprise with a lasting route. A defender who wants warning must keep units on the wall tops or towers in sight of every segment. Ladders are the tool for surprise, for raids, for stretching a defender across several points, and for walls the attacker wants to capture intact. A breach is the tool for a full assault against a defender who already knows an attack is coming, for walls too tall to climb, and for keeping a lasting route in and out. A defender facing ladders must be everywhere at once; a defender facing a breach knows where to stand but must hold it.
 
-Consequence: units that cross by a ladder can attack the same cell of the wall from the far side. With 3 attackers on each side of a cell, attacking from both sides breaks the cell twice as fast.
+Consequence: units that cross by a ladder can attack the same cell of the wall from the far side. With 2 attackers on each side of a cell of a straight wall, attacking from both sides breaks the cell twice as fast.
 
 Consequence: a player who wants to break a fortification needs siege brutes, which need one soldier of each type, a combining center, and production of all three base types (§11.2). Fortification networks force the attacker to build a combined-arms army. Towers do only 10% damage to siege brutes, so a defender answers them mainly with units: Melee-magic-ranged loses to every unit of 4 or more soldiers, but 2 Melee · 2 Magic · 2 Ranged loses to no unit and must be worn down by numbers, undermining, or spies.
 
@@ -684,7 +684,7 @@ Workers can excavate tunnels to:
 - Redirect water.
 - Undermine structures.
 
-A tunnel's cost is the cubes dug to make it, length × width × height, and 1 timber for each of those cubes (§6.2). Its width in cells is the number of units that can stand side by side in it.
+A tunnel's cost is the prisms dug to make it, length × width × height, and 1 timber for each of those prisms (§6.2). Its width in cells is the number of units that can stand side by side in it.
 
 **Workers in tunnels.** Workers pass each other in a tunnel of any width, so a narrow tunnel never blocks digging or hauling.
 
@@ -692,13 +692,13 @@ Tunnel height limits which units can use a tunnel. The gate passing rule and duc
 
 ## 6.2 Digging and mining
 
-**Excavation** means digging and mining together: removing any cube of ground, soil or not.
+**Excavation** means digging and mining together: removing any prism of ground, soil or not.
 
-**Only soil is dug.** Workers dig soil: ordinary ground, farmland, and rubble of soil (§6.3). Dug soil stays soil wherever it is put. Stone, metal ore, and time crystals cannot be dug. A worker removes a cube of them only by mining it, under that resource's gathering rules (§8.1, §8.5), and mining one full cube takes much longer than digging a cube of soil. A mined cube becomes the resource, and its place becomes open space. The time to dig a cube of soil and to mine a cube of each resource are open (§21).
+**Only soil is dug.** Workers dig soil: ordinary ground, farmland, and rubble of soil (§6.3). Dug soil stays soil wherever it is put. Stone, metal ore, and time crystals cannot be dug. A worker removes a prism of them only by mining it, under that resource's gathering rules (§8.1, §8.5), and mining one full prism takes much longer than digging a prism of soil. A mined prism becomes the resource, and its place becomes open space. The time to dig a prism of soil and to mine a prism of each resource are open (§21).
 
-**One load per trip.** A cube is the volume of one cell at one level (§3.2). A worker carries one load at a time: one cube of dug soil to a pile site (§6.3), or one load of a resource to the nearest building that stores it (§8.1). A mined cube yields one load (§8.5), and food and timber are carried in loads of the same size. The size of a load in resource units is open (§21). Carrying, at 2 cells/s, moves \(N/L\) loads per second for \(N\) workers on a route of \(L\) cells.
+**One load per trip.** A prism is the volume of one cell at one level (§3.2). A worker carries one load at a time: one prism of dug soil to a pile site (§6.3), or one load of a resource to the nearest building that stores it (§8.1). A mined prism yields one load (§8.5), and food and timber are carried in loads of the same size. The size of a load in resource units is open (§21). Carrying, at 2 cells/s, moves \(N/L\) loads per second for \(N\) workers on a route of \(L\) cells.
 
-**Shoring.** Removing a cube that has ground above it, by digging or by mining, costs 1 timber (provisional). The timber shores the space, so the sides and roof of dug space underground never slide or cave in by the pile rule (§6.3). Removing a cube with open sky above it costs no timber.
+**Shoring.** Removing a prism that has ground above it, by digging or by mining, costs 1 timber (provisional). The timber shores the space, so the sides and roof of dug space underground never slide or cave in by the pile rule (§6.3). Removing a prism with open sky above it costs no timber.
 
 Consequence: tunnels run through soil. A route blocked by stone, ore, or crystal is either mined through slowly, which pays out the resource on the way, or dug around. Geology is hidden until a tunnel reaches it (§18.5), so a player does not know in advance whether a planned route is soil.
 
@@ -728,13 +728,13 @@ Excavated material can be:
 
 Dug soil is soil. It is the same material wherever it is dug and wherever it is put; no separate material exists for dug or moved soil. Fill is soil placed to raise ground.
 
-**Rubble.** When a wall, tower or other structure is destroyed, the cube at the surface of each cell it stood on becomes rubble, whatever its material: soil, stone, metal ore or time crystal. A rubble cube is a cube that is drawn as rubble and records the stone and metal of the structure that stood there; it keeps its material. Rubble adds no volume: the structure's material does not become cubes. A rubble cube can be built on like the plain cube of its material; a building placed on rubble keeps the record under it, to be recycled once the building is gone. A worker of any player given a recycle order mines the rubble cube (§8.7): the worker recovers the fraction \(q\approx63\%\) of the stone and metal it records, and the cube turns back into a plain cube of its material, in look and in rules, with no change of volume. A dig order moves a rubble cube of soil as plain soil, and its record is lost. A rubble cube of stone, metal ore or time crystal cannot be dug (§6.2); a worker that mines it gains its resource, and its record is lost (`Q-GEN-042`).
+**Rubble.** When a wall, tower or other structure is destroyed, the prism at the surface of each cell it stood on becomes rubble, whatever its material: soil, stone, metal ore or time crystal. A rubble prism is a prism that is drawn as rubble and records the stone and metal of the structure that stood there; it keeps its material. Rubble adds no volume: the structure's material does not become prisms. A rubble prism can be built on like the plain prism of its material; a building placed on rubble keeps the record under it, to be recycled once the building is gone. A worker of any player given a recycle order mines the rubble prism (§8.7): the worker recovers the fraction \(q\approx63\%\) of the stone and metal it records, and the prism turns back into a plain prism of its material, in look and in rules, with no change of volume. A dig order moves a rubble prism of soil as plain soil, and its record is lost. A rubble prism of stone, metal ore or time crystal cannot be dug (§6.2); a worker that mines it gains its resource, and its record is lost (`Q-GEN-042`).
 
 Excavated material keeps its volume. A block dug out occupies the same volume wherever it is put, so the game has no loose or compacted state and no compaction step.
 
 **Moving dug soil.** Workers carry dug soil out of a tunnel through its mouth to a pile site. A worker carrying soil through water moves at the water speed (§7.3).
 
-**Piles.** Deposited soil piles up. Soil is checked against all 8 cells next to it. It stands at most 1 level higher than a neighbouring cell along the grid, and at most 2 levels higher than a diagonal neighbour (provisional). Soil above that slides one cube at a time to the lowest such neighbour, and keeps sliding until every slope meets the limit. Checking the diagonal neighbours too keeps piles round instead of diamond-shaped. A pile therefore spreads as it grows: a pile 3 levels high reaches 2 cells out from its top in every grid direction. Slides are processed in a fixed order and at most a fixed number in each update of terrain settling (§19.4), so a large slide spreads over several updates and is seen sliding for several seconds.
+**Piles.** Deposited soil piles up. Soil is checked against all 6 cells next to it. It stands at most 1 level higher than any neighbouring cell (provisional). Soil above that slides one prism at a time to the lowest such neighbour, and keeps sliding until every slope meets the limit. Because all 6 neighbours lie at the same distance, one limit gives a pile the same slope in all 6 directions; its outline is a hexagon. A pile therefore spreads as it grows: a pile 3 levels high reaches 2 cells out from its top in each of the 6 directions. Slides are processed in a fixed order and at most a fixed number in each update of terrain settling (§19.4), so a large slide spreads over several updates and is seen sliding for several seconds.
 
 **Every soil surface obeys the pile rule.** The rule applies to the soil at the top of every column under open sky, not only to deposited soil: the side of a pit or trench dug from the surface cannot stand steeper than the limit, and soil above it slides in. Stone, metal ore and time crystal never slide, and neither does anything under shored space (§6.2). Consequence: an open trench in soil can be walked down and up in steps of 1 level (§10.5), so a trench stops an army only when it is filled with water or lined by walls.
 
@@ -766,25 +766,25 @@ Consequence: extensive digging changes the surface for every player, as an oppor
 
 **Ramps onto walls.** Soil piled against a wall up to the wall's height is a ramp. Units walk up it at hill speed (§10.5) and step onto the wall top, as from a tower (§5.1). The ramp's slope follows the pile rule of §6.3, so a ramp to a wall of height \(H\) reaches \(H\) cells out from the wall.
 
-Consequence: a ramp is another way across a wall, beside gates, ladders (§5.6), breaches (§5.7), gliders (§13.5), and spy phasing (§12.2). It is slow, because every cube must be carried to the wall, and anyone who sees the pile growing knows where the attack will come. No wall is too tall for it, it needs no siege brute, and it lasts until the defender digs it away.
+Consequence: a ramp is another way across a wall, beside gates, ladders (§5.6), breaches (§5.7), gliders (§13.5), and spy phasing (§12.2). It is slow, because every prism must be carried to the wall, and anyone who sees the pile growing knows where the attack will come. No wall is too tall for it, it needs no siege brute, and it lasts until the defender digs it away.
 
 ## 6.5 Undermining
 
 Excavation beneath or near a building removes structural support.
 
-**Support zone and roof.** A structure's support zone is the cells of its footprint and every cell next to the footprint, diagonals included: a ring one cell wide all around it (provisional). A tower on 2 × 2 cells (§5.1) has a support zone of 4 × 4 cells. In each column of the support zone, the roof is the top \(H\) cubes of ground below the surface the structure stands on, where \(H\) is the structure's height in levels (provisional). A gate has its own support zone. For a wall, support is counted for each cell of the wall: the support zone of a wall cell is that cell and the 8 cells around it, and a wall cell whose last supporting column breaks collapses alone.
+**Support zone and roof.** A structure's support zone is the cells of its footprint and every cell that shares a side with the footprint: a ring one cell wide all around it (provisional). A tower on 4 cells (§5.1) has a support zone of 14 cells. In each column of the support zone, the roof is the top \(H\) prisms of ground below the surface the structure stands on, where \(H\) is the structure's height in levels (provisional). A gate has its own support zone. For a wall, support is counted for each cell of the wall: the support zone of a wall cell is that cell and the 6 cells around it, and a wall cell whose last supporting column breaks collapses alone.
 
-**Support column.** A column of the support zone supports the structure while every cube in it from the bottom of the roof down to level −7 is solid: soil, stone, metal ore, time crystal, or part of a structure such as an underground wall (§5.3). One open cube anywhere below the roof breaks the column, whether or not solid ground lies between that cube and the roof.
+**Support column.** A column of the support zone supports the structure while every prism in it from the bottom of the roof down to level −7 is solid: soil, stone, metal ore, time crystal, or part of a structure such as an underground wall (§5.3). One open prism anywhere below the roof breaks the column, whether or not solid ground lies between that prism and the roof.
 
 **Collapse by undermining.** A structure stands while at least one column of its support zone supports it. A single column left standing holds the whole structure up. When the last supporting column breaks, the structure collapses at once.
 
-**What falls.** In each column of the support zone, the solid cubes above the open cubes drop into them, so the column keeps all its material and its surface sinks by the number of open cubes it held. Nothing disappears. An ordinary building, wall cell, gate or sluice that collapses is destroyed and leaves rubble (§6.3) on the cells where it stood.
+**What falls.** In each column of the support zone, the solid prisms above the open prisms drop into them, so the column keeps all its material and its surface sinks by the number of open prisms it held. Nothing disappears. An ordinary building, wall cell, gate or sluice that collapses is destroyed and leaves rubble (§6.3) on the cells where it stood.
 
 **Towers sink.** A collapse does not destroy a tower by itself. The tower sinks by as many levels as the ground under its footprint sank (the most that any of its four cells sank), keeps its height, its garrison and its housed units, and goes on working. It loses \(1/7\) of its maximum hit points, 14.285%, for each level it sinks (provisional), whatever its height. A tower whose top ends below the level of the ground around its support zone is destroyed.
 
-**Collapse by explosives.** A spy charge (§12.4) blows out cubes of ground, which count as open cubes under the same rule. A charge that breaks the last supporting column brings the structure down at once.
+**Collapse by explosives.** A spy charge (§12.4) blows out prisms of ground, which count as open prisms under the same rule. A charge that breaks the last supporting column brings the structure down at once.
 
-Consequence: an attacker undermines by digging out a layer under the whole support zone, deeper than the structure is tall, or by digging out everything but one column and blowing that column with a charge of 1 blast cube. A taller structure needs a deeper layer. A structure so tall that its roof reaches level −7 has no ground below its roof and cannot be undermined; it can still be destroyed by attack and by spy charges. A defender extends walls deep (§5.3), whose underground part keeps its columns solid, and watches for tunnels.
+Consequence: an attacker undermines by digging out a layer under the whole support zone, deeper than the structure is tall, or by digging out everything but one column and blowing that column with a charge of 1 blast prism. A taller structure needs a deeper layer. A structure so tall that its roof reaches level −7 has no ground below its roof and cannot be undermined; it can still be destroyed by attack and by spy charges. A defender extends walls deep (§5.3), whose underground part keeps its columns solid, and watches for tunnels.
 
 Buildings move through structural states:
 
@@ -843,7 +843,7 @@ The simulation is discrete: water moves between neighbouring cells toward lower 
 
 Water must have finite volume. Diverting water into one channel reduces the amount available elsewhere.
 
-**Whole levels.** Water is counted in whole cubes: each cube of open space is either full of water or dry, and the depth of water is a whole number of levels (provisional). Water never rises above the water level of its source by flowing: a spring, stream, pond or reservoir fills the cells connected to it only up to its own level. Only a pump lifts water higher (§7.9). An inflow or a sluice flow that is a fraction of a cube per second is counted up until a whole cube has built up, and that cube then moves.
+**Whole levels.** Water is counted in whole prisms: each prism of open space is either full of water or dry, and the depth of water is a whole number of levels (provisional). Water never rises above the water level of its source by flowing: a spring, stream, pond or reservoir fills the cells connected to it only up to its own level. Only a pump lifts water higher (§7.9). An inflow or a sluice flow that is a fraction of a prism per second is counted up until a whole prism has built up, and that prism then moves.
 
 **Renewal.** Springs and streams add water at a fixed inflow per second that the map sets. Ponds and reservoirs hold only the water that flows into them. Whether a map's water is scarce or abundant is a map trait that the map generator sets (§3.2).
 
@@ -1044,7 +1044,7 @@ where \(Y_{\max}\) is the yield of a standard farm on fresh land and \(m\) is th
 
 \(F_0\) is the fertility when the method starts. All three methods change fertility by a fixed percentage per minute, so fertility follows an exponential curve.
 
-**Farm size.** A farm is a fixed field of 3 × 3 cells worked by one worker (provisional). It may lie at any distance from a granary; its worker carries the food to the nearest granary, one load per trip (§6.2). In the yield formula, \(F\) is the average fertility of the farm's 9 cells. A farm cell under water produces nothing while it is flooded and loses no fertility (§7.7). The value of \(Y_{\max}\) is open (§21).
+**Farm size.** A farm is a fixed field of 9 cells in the shape of a rhombus, three cells along a row and three along one of the slanted directions, worked by one worker (provisional). It may lie at any distance from a granary; its worker carries the food to the nearest granary, one load per trip (§6.2). In the yield formula, \(F\) is the average fertility of the farm's 9 cells. A farm cell under water produces nothing while it is flooded and loses no fertility (§7.7). The value of \(Y_{\max}\) is open (§21).
 
 **Fresh land, compared.** Yields as a multiple of a standard farm on fresh land:
 
@@ -1171,7 +1171,7 @@ Stone is obtained from finite deposits. The quarry extracts, cuts, dresses, and 
 
 Mines extract metal ore (§8.6). Deposits have finite quantities. Every stone outcropping and every metal outcropping sits on a lode, and further deposits lie in pockets fully underground (§15.5).
 
-**Deposit size.** A deposit is a group of cubes, and every mined cube yields the same amount of its resource: one load (§6.2). Deposits are small at the surface and grow geometrically with depth: a deposit at level \(-d\) is \(S_0\,2^{d}\) cubes, so one at −7 has 128 times as many cubes as a surface deposit and lasts 128 times as long. \(S_0=10\) cubes, so a deposit at −7 is 1,280 cubes; \(S_0\) and the ratio of 2 per level are provisional. Consequence: deep mining pays, at the cost of excavation, shoring timber, carrying the dug soil, and flooding risk (§6, §7.6).
+**Deposit size.** A deposit is a group of prisms, and every mined prism yields the same amount of its resource: one load (§6.2). Deposits are small at the surface and grow geometrically with depth: a deposit at level \(-d\) is \(S_0\,2^{d}\) prisms, so one at −7 has 128 times as many prisms as a surface deposit and lasts 128 times as long. \(S_0=10\) prisms, so a deposit at −7 is 1,280 prisms; \(S_0\) and the ratio of 2 per level are provisional. Consequence: deep mining pays, at the cost of excavation, shoring timber, carrying the dug soil, and flooding risk (§6, §7.6).
 
 Stone can be recovered through recycling, but not without loss.
 
@@ -1179,7 +1179,7 @@ Stone can be recovered through recycling, but not without loss.
 
 Metal is obtained from ore through processing.
 
-The mine extracts ore, smelts it into metal, and stores the metal, up to its storage maximum (§8.1). Mining and metal research happens at the university; each mine adds a parallel slot for it (§11.3). Two mining items exist, for stone and metal, each researched once (provisional): **faster mining**, after which mining a cube takes 30% less time; and **prospecting**, after which every underground cell within 2 cells of an open cell in the player's sight shows its material and deposit (§18.5). More items may follow (§21).
+The mine extracts ore, smelts it into metal, and stores the metal, up to its storage maximum (§8.1). Mining and metal research happens at the university; each mine adds a parallel slot for it (§11.3). Two mining items exist, for stone and metal, each researched once (provisional): **faster mining**, after which mining a prism takes 30% less time; and **prospecting**, after which every underground cell within 2 cells of an open cell in the player's sight shows its material and deposit (§18.5). More items may follow (§21).
 
 Metal deposits are finite, but metal can be recovered from destroyed or dismantled buildings.
 
@@ -1193,7 +1193,7 @@ M_{n+1}=qM_n,\qquad q=1-\frac1e\approx0.632
 
 Recycling 100 of a material returns 63. Recycling those 63 again returns 40. Each cycle loses the fraction \(1/e\), the same share that any exponential decay in the game loses in one time constant.
 
-**How to recycle.** A worker ordered to rubble, a dismantled building, or a scrapped glider mines it like a deposit (§6.2) and carries the recovered material to storage. It recovers the fraction \(q\) of the stone and metal in it. Mining rubble by a recycle order removes no cube: the rubble cube turns back into a plain cube of its material (§6.3). Any player's workers can recycle rubble.
+**How to recycle.** A worker ordered to rubble, a dismantled building, or a scrapped glider mines it like a deposit (§6.2) and carries the recovered material to storage. It recovers the fraction \(q\) of the stone and metal in it. Mining rubble by a recycle order removes no prism: the rubble prism turns back into a plain prism of its material (§6.3). Any player's workers can recycle rubble.
 
 Recycling never creates an infinite material loop.
 
@@ -1248,7 +1248,7 @@ Their functions include:
 - Maintaining infrastructure.
 - Supporting agricultural and mining operations.
 
-**Workers on one structure.** Any number of workers can build or repair one structure. Each works from a cell that touches it, diagonal cells included, so up to 3 workers work on one cell of a straight wall from each side (§5.7). The time divides by the number of workers.
+**Workers on one structure.** Any number of workers can build or repair one structure. Each works from a cell that shares a side with it, so up to 2 workers work on one cell of a straight wall from each side (§5.7). The time divides by the number of workers.
 
 **Hit points and fighting.** A worker has 100 hit points (provisional) and can attack when ordered to, at a single's range of 5 cells (§10.2). Its damage is the highest at which a worker still loses a one-on-one fight to every soldier unit: just below a single's 10 per second, 9 per second as a starting value (provisional). Its damage has no damage type, so no resistance reduces it. Without an order to attack, a worker under attack runs away (§9.4).
 
@@ -1498,7 +1498,7 @@ One unit of any size holds the top position of each tower and fires its weapon (
 
 Units can travel by land, through tunnels, through channels where appropriate, and by glider.
 
-Every unit moves 2 cells per second on flat ground, whatever its size. A step to a neighbouring cell 1 level higher or lower can be walked; a difference of 2 levels or more is a cliff, which no path crosses. Going uphill a unit moves at \(1/\varphi\approx61.8\%\) of its flat speed, 1.236 cells per second, and going downhill at \(\varphi\approx161.8\%\), 3.236 cells per second (provisional; \(\varphi\) as in §3.2). The two factors multiply to 1. Over equal distances up and down, the average speed is \(2/\sqrt5\approx89.4\%\) of flat speed, 1.789 cells per second.
+Every unit moves 2 cells per second on flat ground, whatever its size. A step to a neighbouring cell 1 level higher or lower can be walked; a difference of 2 levels or more is a cliff, which no path crosses. Every step goes to one of the 6 neighbouring cells and is one cell width long. A route that does not run along a row or a slanted direction steps between two of them and is up to 15.5% longer than the straight distance. A unit's route is found by a search over groups of 16 cells along a row by 16 rows, so it can be longer than the shortest route (provisional, `Q-GEN-075`). Going uphill a unit moves at \(1/\varphi\approx61.8\%\) of its flat speed, 1.236 cells per second, and going downhill at \(\varphi\approx161.8\%\), 3.236 cells per second (provisional; \(\varphi\) as in §3.2). The two factors multiply to 1. Over equal distances up and down, the average speed is \(2/\sqrt5\approx89.4\%\) of flat speed, 1.789 cells per second.
 
 **Room on open ground.** Each unit stands on one cell, whatever its size, and a cell holds at most one standing unit. A player's own units and its teammates' units pass through each other's cells but do not stop there; enemy units block each other, as on wall tops (§5.1). Whether units larger than a given size take more than one cell and block by size is open (§21).
 
@@ -1520,7 +1520,7 @@ Teammates share sight: each sees what any of them sees (§5.8).
 R_{\mathrm{sight}}=R_0+h
 \]
 
-map cells, where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's height above the ground it looks at: the level of the ground the observer stands on, plus the height of the tower level or wall top it stands on, minus the level of the ground in the cell looked at. Where that ground is as high as the observer or higher, \(h=0\): the observer sees out to \(R_0\) toward it and no farther. Each level the observer stands above the ground it looks at adds one cell of sight radius toward that ground. Higher ground between the observer and a cell hides that cell (Blocking, below). Example: a unit standing on level −5 in a cavern sees farther across floors at −6 and −7; a unit on +6 gains nothing toward a rise of +7 in front of it and does not see past it.
+map cells, measured between cell centres in cell widths (§3.2, `Q-GEN-073`), where \(R_0\) is the base sight radius of the observer's type and \(h\) is the observer's height above the ground it looks at: the level of the ground the observer stands on, plus the height of the tower level or wall top it stands on, minus the level of the ground in the cell looked at. Where that ground is as high as the observer or higher, \(h=0\): the observer sees out to \(R_0\) toward it and no farther. Each level the observer stands above the ground it looks at adds one cell of sight radius toward that ground. Because rows lie 0.866 cell widths apart, a sight radius of \(R\) cell widths reaches \(R\) cells along a row and about \(1.155\,R\) rows across the rows. Higher ground between the observer and a cell hides that cell (Blocking, below). Example: a unit standing on level −5 in a cavern sees farther across floors at −6 and −7; a unit on +6 gains nothing toward a rise of +7 in front of it and does not see past it.
 
 **Base sight radii.** Workers have \(R_0=5\) and spies 10, twice a worker's. A soldier unit sees 1 cell beyond its range (§10.2): \(R_0=5.6+0.4\,n\), 6 for 1 soldier, 6.8 for 3, 8 for 6. Towers see \(6+h\) (§4.3). Buildings that do not fire see 5 cells, as far as the workers who staff them. Building sight follows three rules:
 
@@ -1530,14 +1530,14 @@ map cells, where \(R_0\) is the base sight radius of the observer's type and \(h
 
 Towers follow only their own rule, not the three above: a tower with a unit in its top position sees its full \(6+h\), beyond the walls too (§4.3), and a tower with no unit there sees nothing, in the zone or not, whoever is housed inside. Walls never have sight (§5.1).
 
-**Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one.
+**Blocking.** Terrain and structures that rise above the straight line between observer and target block sight. A higher observer looks over walls that block a lower one. The simulation decides this with one comparison per cell: each cell on the line from the observer takes the highest slope seen so far from the cell before it on that line, and compares its own height with that slope once. At the edge of a shadow behind a hill or a wall, a cell can therefore be seen or hidden one cell earlier or later than the exact straight line gives (`Q-GEN-074`).
 
 **Hidden positions.**
 
 - Units inside a structure, such as workers and soldiers in a tower's lower levels, are not visible. The enemy sees only the structure. A tower's garrison is visible. A spy inside an enemy structure is the exception (§12.2).
 - Units underground are not visible from the surface. An underground observer sees through open space only, out to its sight radius by the rule above. An underground cell's material and deposit become known when an open cell beside it is in sight (§18.5).
 
-**Map states.** For each player, every surface cell and every underground cube is in one of three states:
+**Map states.** For each player, every surface cell and every underground prism is in one of three states:
 
 | State | Meaning | What the player sees |
 |---|---|---|
@@ -1816,7 +1816,7 @@ A converted unit stays converted until an enemy spy converts it back.
 
 ## 12.4 Explosive sabotage
 
-Each newly recruited spy starts with a fixed volume of explosive, \(V_0=7^3=343\) blast cubes. One blast cube is one cube of the world (§3.2). The spy divides it into charges of the shapes that this section allows. The total of all charges a spy ever sets cannot exceed \(V_0\), and the explosive cannot be replenished: a new spy is the only way to get more.
+Each newly recruited spy starts with a fixed volume of explosive, \(V_0=7^3=343\) blast prisms. One blast prism is one prism of the world (§3.2). The spy divides it into charges of the shapes that this section allows. The total of all charges a spy ever sets cannot exceed \(V_0\), and the explosive cannot be replenished: a new spy is the only way to get more.
 
 A charge is set in one of three ways:
 
@@ -1826,17 +1826,17 @@ A charge is set in one of three ways:
 
 **Stasis bombs.** A spy can also make stasis bombs. A stasis bomb stops time for every unit within its radius for a duration: soldiers, workers, spies, and mutants alike are held in place. Units held in stasis can still be damaged, so a stasis bomb holds enemies still while other units attack them. It costs 1 time crystal per second per cell of area, drawn from the player's time towers through the spy's crystal link (§12.2): a stasis covering \(A\) cells for \(T\) seconds costs \(A\,T\) crystals.
 
-**Charge shapes.** A charge has a shape: a box of whole cubes, \(a\) cells wide, \(b\) cells deep and \(c\) levels high. The player chooses each of the three numbers from 1 to 7 (provisional limit, `Q-GEN-065`) and places the box in the world as an excavation volume is drawn (§18.9); the box must hold the cube in which the spy sets the charge. A charge uses \(a\,b\,c\) blast cubes and destroys exactly the cubes of its box. No number is rounded: a column 3 cells wide, 3 cells deep and 7 levels high uses 63 blast cubes and destroys those 63 cubes. A charge whose box holds more cubes than the spy has blast cubes left cannot be set. A spy's full 343 cubes clear a block 7 cells wide, 7 cells deep, and 7 levels high: enough to bring down the largest structure and cave in a whole area. A charge of 1 cube clears one cube.
+**Charge shapes.** A charge has a shape: a box of whole prisms, \(a\) cells wide along a row, \(b\) rows deep and \(c\) levels high. The player chooses each of the three numbers from 1 to 7 (provisional limit, `Q-GEN-065`) and places the box in the world as an excavation volume is drawn (§18.9); the box must hold the prism in which the spy sets the charge. A charge uses \(a\,b\,c\) blast prisms and destroys exactly the prisms of its box. No number is rounded: a column 3 cells wide along a row, 3 rows deep and 7 levels high uses 63 blast prisms and destroys those 63 prisms. A charge whose box holds more prisms than the spy has blast prisms left cannot be set. A spy's full 343 prisms clear a box 7 cells wide along a row, 7 rows deep, and 7 levels high: enough to bring down the largest structure and cave in a whole area. A charge of 1 prism clears one prism.
 
-**Regular blast.** The cubes inside the box become open space. Their material is thrown out and lands as soil above ground: on the surface of the cells around the footprint of the box, one cube on each cell of the ring of cells next to the footprint, in a fixed order, then on the next ring outward, until every cube has landed (`Q-GEN-066`). It then settles by the pile rule (§6.3). Stone, metal ore and time crystal in the blast become soil too. Each structure loses the part of it inside the blast, and the support rule (§6.5) then decides whether the rest stands. The regular blast needs no research.
+**Regular blast.** The prisms inside the box become open space. Their material is thrown out and lands as soil above ground: on the surface of the cells around the footprint of the box, one prism on each cell of the ring of cells next to the footprint, in a fixed order, then on the next ring outward, until every prism has landed (`Q-GEN-066`). It then settles by the pile rule (§6.3). Stone, metal ore and time crystal in the blast become soil too. Each structure loses the part of it inside the blast, and the support rule (§6.5) then decides whether the rest stands. The regular blast needs no research.
 
-**Warp explosion.** The warp explosion is a researched spy ability, the fourth after stasis bombs (§12.2, `Q-GEN-070`). A warp charge has a shape like every charge and uses the same blast cubes. Its explosion costs 1 time crystal, whatever its shape, drawn through the spy's crystal link (§12.2). When the player sets the charge, it chooses a target place in its own zone of control (§5.8). The cubes inside the box become open space, and nothing lands around the blast. The material arrives as soil at the target: the cubes of each column of the box are put down on the surface of the matching cell of a footprint of the same width and depth, and the soil then settles by the pile rule (§6.3). Stone, metal ore and time crystal in the blast become soil too, and a structure loses the part of it inside the blast, as in a regular blast. If, at the moment of the explosion, the target footprint does not lie wholly in the player's zone of control or holds a structure, the charge explodes as a regular blast and the crystal is not spent (`Q-GEN-067`).
+**Warp explosion.** The warp explosion is a researched spy ability, the fourth after stasis bombs (§12.2, `Q-GEN-070`). A warp charge has a shape like every charge and uses the same blast prisms. Its explosion costs 1 time crystal, whatever its shape, drawn through the spy's crystal link (§12.2). When the player sets the charge, it chooses a target place in its own zone of control (§5.8). The prisms inside the box become open space, and nothing lands around the blast. The material arrives as soil at the target: the prisms of each column of the box are put down on the surface of the matching cell of a footprint of the same width along a row and depth in rows, and the soil then settles by the pile rule (§6.3). Stone, metal ore and time crystal in the blast become soil too, and a structure loses the part of it inside the blast, as in a regular blast. If, at the moment of the explosion, the target footprint does not lie wholly in the player's zone of control or holds a structure, the charge explodes as a regular blast and the crystal is not spent (`Q-GEN-067`).
 
 A spy can spend its explosive as one large charge or many small ones, each a regular blast or, once researched, a warp explosion.
 
 This is especially effective when combined with undermining.
 
-For example, workers dig out everything below a tower's roof except one column (§6.5), and a spy blows that column with a charge of 1 blast cube. The tower's ground gives way at once.
+For example, workers dig out everything below a tower's roof except one column (§6.5), and a spy blows that column with a charge of 1 blast prism. The tower's ground gives way at once.
 
 ## 12.5 Building conversion
 
@@ -2234,7 +2234,7 @@ The building types are listed below. Every type except the city center must be r
 | Combining center | Black hexagon; each face connects by a tube to one barracks, two of each type; university stacks on top; produces combined units; only place to forge siege brutes |
 | University | The only research building; recruits spies; stacks on top of the combining center (§11.3, §12.1) |
 | Launchpad top | Built on top of a tower; lets the tower build, store, and launch gliders, one stored per level of height (§13.6) |
-| Farm | Field of 3 × 3 cells worked by one worker, at any distance from a granary; standard, intensive, or permaculture (§8.2) |
+| Farm | Field of 9 cells in a rhombus worked by one worker, at any distance from a granary; standard, intensive, or permaculture (§8.2) |
 | Granary | Food building: receives food from farms, stores food, adds an agricultural research slot; storage maximum |
 | Mine | Extracts metal ore, smelts it, stores metal, adds a mining research slot; storage maximum |
 | Quarry | Extracts, cuts, and stores stone; storage maximum |
@@ -2431,7 +2431,7 @@ Within that grey, terrain uses a stylized material system with clearly distingui
 - Metal ore.
 - Time crystal.
 - Excavated ground.
-- Rubble: a surface cube of any material that records stone and metal (§6.3).
+- Rubble: a surface prism of any material that records stone and metal (§6.3).
 - Fertile farmland.
 - Depleted farmland.
 - Water.
@@ -2457,7 +2457,7 @@ Black cells never show through in any setting.
 
 Consequence: a player can follow a tunnel raid and a surface fight on one screen. An enemy tunnel shows through only once the player has seen it.
 
-**Level views.** A level view cuts the world horizontally at one elevation and removes everything above the cut. The cut level is drawn sharp, with the cell grid shown. The player picks the cut with the number keys:
+**Level views.** A level view cuts the world horizontally at one elevation and removes everything above the cut. The cut level is drawn sharp, with the grid of hexagonal cells shown in lines thinner than the outlines of the unit symbols (§18.2) and in a colour that differs from theirs. The player picks the cut with the number keys:
 
 - **1 to 7** cut at level −1 to −7.
 - **Holding U with 1 to 7** cuts at level +1 to +7.
@@ -2531,13 +2531,13 @@ The attack alert, a sound, plays when a player enters the under-attack state (§
 
 ## 18.9 Drawing walls, tunnels, and excavations
 
-Long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by cell. Every drawing tool shows a ghost of the result before the player confirms it, labelled with its dimensions, its number of cubes or wall levels, its resource cost, shoring timber included (§6.2), and its pile site with the pile it will make. Cells the order cannot use show red. Cells whose geology is still unknown (§18.5) show as unknown, and the cost covers only the cells that are known. Holding Shift adds the shape to the end of the worker queue instead of replacing it. Escape cancels; Backspace removes the last point placed.
+Long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by cell. Every drawing tool shows a ghost of the result before the player confirms it, labelled with its dimensions, its number of prisms or wall levels, its resource cost, shoring timber included (§6.2), and its pile site with the pile it will make. Cells the order cannot use show red. Cells whose geology is still unknown (§18.5) show as unknown, and the cost covers only the cells that are known. Holding Shift adds the shape to the end of the worker queue instead of replacing it. Escape cancels; Backspace removes the last point placed.
 
 **Walls.** The player clicks points along the line the wall should follow. Each click places a node (§5.1): a tower, or a gate if the player holds G while clicking. Clicking an existing node connects to it instead of placing one. Walls join the nodes in order. Clicking the first node closes the loop; Enter or a double click ends an open line. While drawing, the mouse wheel sets the height of the segment being drawn, and the wheel with Ctrl sets its depth underground (§5.3). Each segment keeps its own height (§5.2), which the player can change afterwards by selecting segments and using the wheel again.
 
 **Tunnels.** The player first sets the tunnel's width and height with the bracket keys; the preview shows which unit sizes fit through it (§6.1). The player then clicks the start, on the surface for a new mouth or on an existing tunnel, and clicks points along the route. The number keys (§18.5) set the level of the next point; between two points at different levels the tunnel slopes evenly. Enter ends the tunnel.
 
-**Excavation volumes.** In a level view, the player drags a rectangle on the cut level to set the \(x\) and \(y\) size, then moves the mouse up or down, or uses the wheel, to set the depth \(z\) in levels downward from the cut. The ghost is labelled with its size and volume, for example 8 × 5 × 3 = 120 cubes. Workers dig every soil cell in the volume. Stone, ore, and crystal cells are left in place unless the player turns on mining for the order (§6.2), in which case the workers mine them and their loads go to storage. The same tool, with F held, fills a volume with soil instead (§6.3). A trench dug to water fills and becomes a channel (§7.2).
+**Excavation volumes.** In a level view, the player drags a rectangle on the cut level, then moves the mouse up or down, or uses the wheel, to set the depth \(z\) in levels downward from the cut. The volume holds every cell whose centre lies in the rectangle: \(x\) cells along each row and \(y\) rows. The ghost is labelled with its size and volume, for example 8 × 5 × 3 = 120 prisms. Workers dig every soil cell in the volume. Stone, ore, and crystal cells are left in place unless the player turns on mining for the order (§6.2), in which case the workers mine them and their loads go to storage. The same tool, with F held, fills a volume with soil instead (§6.3). A trench dug to water fills and becomes a channel (§7.2).
 
 Consequence: a player can lay out a ring of walls, a tunnel to an enemy foundation, or a basement for an underground building (§6.6) in one action, and sees its full cost and its pile before committing a worker.
 
@@ -2884,7 +2884,7 @@ The following details need to be settled before the specification becomes a fina
 
 ## Design decisions
 
-- The largest map width and height (§3.2), 512 cells on each side provisional, set by measured server speed and memory.
+- The largest map width and height (§3.2), 512 cells along a row and as many rows provisional, set by measured server speed and memory.
 - Population the map's stone allows, 300 per player provisional, to be confirmed by measuring how many units a low-performance computer can simulate (§9.2).
 - Research items beyond those listed in §8, §11.3, §12 and §13 (§11.3).
 - Fight results with hits: every fight table of this document, computed again with the provisional \(t_{\mathrm{hit}}\) and \(t_{\mathrm{strike}}\) and each time one of them changes (§10.2).
@@ -2897,13 +2897,13 @@ The following details need to be settled before the specification becomes a fina
 
 - Food, timber and metal cost of merging (§11.2), and the extra timber of a brute's ladder (§5.6).
 - Hit points of towers, gates, sluices, and buildings (§5.7, §7.8); ordinary damage to structures (25%), siege brute damage (4×), and brute protection from towers (10%) (§5.7).
-- Wall hit points per level (1,400) and repair time (2× the breach time) (§5.7).
+- Wall hit points per level (930) and repair time (2× the breach time) (§5.7).
 - Support ring (1 cell), roof thickness (the structure's height), tower sinking damage (1/7 per level), and the limits between structural states (§6.5).
 - Pump flow rate, and whether it depends on the lift height (§7.9).
 - Yield of a standard farm on fresh land, \(Y_{\max}\), and farm size (§8.2).
 - Timber a permaculture farm yields every 15 minutes (§8.2).
 - Most timber one cell can hold, \(B_{\max}\) (§8.4).
-- Surface deposit size \(S_0\) (10 cubes), and the ratio of 2 per level of depth (§8.5).
+- Surface deposit size \(S_0\) (10 prisms), and the ratio of 2 per level of depth (§8.5).
 - Effects of the agricultural and mining research items (§8.3, §8.6); forestry research multipliers (§8.4); cost and duration of every research item (§11.3).
 - Mutant damage taken (25%), derived from a target such as the share of mutants that reach the maker's time tower against a given defence (§10.10).
 - Crystal cost of a time tower, which also caps crystal storage in city centers (§15.7).
@@ -2925,15 +2925,15 @@ The following details need to be settled before the specification becomes a fina
 - Time a spy seen acting stays shown as a spy (§12.2).
 - Number and speed of time worms (§15.8).
 - Rewind allowance per player (§15.4).
-- Time to dig a cube of soil and to mine a cube of stone, ore, and crystal (§6.2).
+- Time to dig a prism of soil and to mine a prism of stone, ore, and crystal (§6.2).
 - Size of a load in resource units (§6.2).
-- Soil pile slope, 1 level per cell along the grid and 2 per diagonal cell (§6.3); shoring timber per underground cube (§6.2).
+- Soil pile slope, 1 level above each neighbouring cell (§6.3); shoring timber per underground prism (§6.2).
 - Level height as a fraction of cell width, and the hill speed factors (§3.2, §10.5).
-- Smallest map, 128 cells on each side (§3.2).
-- Wall thickness (1 cell), tower footprint (2 × 2 cells) and gate depth (1 cell) (§5.1).
+- Smallest map, 128 cells along a row and as many rows (§3.2).
+- Wall thickness (1 cell), tower footprint (4 cells in a rhombus, `Q-GEN-071`) and gate depth (1 cell) (§5.1).
 - Gate closing time, 3 s (§5.5).
 - Ladder climbing speed, 90% up and 110% down (§5.6).
-- Attackers on one cell of a wall, 3 from each side (§5.7).
+- Attackers on one cell of a straight wall, 2 from each side (§5.7).
 - Damage to an ordinary building that water covers completely, 50% (§6.6); height in levels of each ordinary building (§16).
 - Water counted in whole levels (§7.1); gravitational acceleration \(g\) (7.0 levels per second squared) and discharge coefficient \(C_d\) (0.6) of a sluice (§7.8).
 - Fall without damage, 1 level (§10.5).
@@ -3013,12 +3013,12 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Parameter | Value | Status | Section |
 |---|---|---|---|
 | Levels | 15, from −7 to +7 | settled | §3.1 |
-| Cube | volume of one cell at one level | settled | §3.2 |
+| Prism | volume of one cell at one level | settled | §3.2 |
 | Level height | \(1/\varphi\) of a cell's width, about 0.618 | provisional | §3.2 |
-| Smallest map | 128 cells on each side | provisional | §3.2 |
-| Largest map | 512 cells on each side | provisional | §3.2 |
+| Smallest map | 128 cells along a row and as many rows | provisional | §3.2 |
+| Largest map | 512 cells along a row and as many rows | provisional | §3.2 |
 | Players in a match | 2 to 8 | settled | §5.8 |
-| Soil pile slope | at most 1 level above a neighbour along the grid, 2 levels above a diagonal neighbour | provisional | §6.3 |
+| Soil pile slope | at most 1 level above each neighbouring cell | provisional | §6.3 |
 | Soil slides per update of terrain settling | 500 | provisional | §19.4 |
 | Simulation ticks | 20 per second | provisional | §19.4 |
 | Server speed requirement | 20 times real time, with no rendering | settled | §19.4 |
@@ -3034,7 +3034,7 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Tower housing | levels not below water + 1, and none when the top position is below water; also the most soldiers and workers the tower holds in its lower levels | settled | §4.4 |
 | Wall cost | \(\beta\) × tower cost at the same height | \(\beta\) open | §5.2 |
 | Wall thickness | 1 cell | provisional | §5.1 |
-| Tower footprint | 2 cells on each side | provisional | §5.1 |
+| Tower footprint | 4 cells in a rhombus | provisional | §5.1 |
 | Gate depth | 1 cell | provisional | §5.1 |
 | Underground wall depth cost | \(\beta\,C\left(e^{D/a}-1\right)\) on top of the surface cost; \(D\) counted from the surface the wall is built on | settled form | §5.3 |
 | Gate cost | tower cost at the same height | settled | §5.5 |
@@ -3049,9 +3049,9 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Damage by ordinary units to structures | 25% | provisional | §5.7 |
 | Siege brute damage to structures | full damage per complete Melee-Magic-Ranged set, 4× ordinary | provisional | §5.7 |
 | Tower damage to siege brutes | 10% | provisional | §5.7 |
-| Wall hit points | 1,400 per level | provisional | §5.7 |
+| Wall hit points | 930 per level | provisional | §5.7 |
 | Wall repair time | 2× the time to breach it, for one worker | provisional | §5.7 |
-| Attackers on one cell of a straight wall | 3 units from each side | provisional | §5.7 |
+| Attackers on one cell of a straight wall | 2 units from each side | provisional | §5.7 |
 | Unwalled zone radius | 5 cells | settled | §5.8 |
 | Undermining support zone | the footprint and a ring 1 cell wide | provisional | §6.5 |
 | Roof thickness | the structure's height in levels | provisional | §6.5 |
@@ -3062,10 +3062,10 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 
 | Parameter | Value | Status | Section |
 |---|---|---|---|
-| Time to dig a cube of soil; to mine a cube of stone, ore, crystal | — | open | §6.2 |
-| Load a worker carries | 1 cube of soil or one load of a resource | settled | §6.2 |
+| Time to dig a prism of soil; to mine a prism of stone, ore, crystal | — | open | §6.2 |
+| Load a worker carries | 1 prism of soil or one load of a resource | settled | §6.2 |
 | Size of a load | — | open | §6.2 |
-| Shoring | 1 timber per cube removed under ground | provisional | §6.2 |
+| Shoring | 1 timber per prism removed under ground | provisional | §6.2 |
 | Flooded building | an ordinary building loses 50% of maximum hit points once per flooding, when water covers it completely; towers, walls and gates lose none | provisional | §6.6 |
 | Water depth | steps of 1 level; never above the level of its source unless a pump lifts it | provisional | §7.1 |
 | Movement in water | 2× land speed | settled | §7.3 |
@@ -3083,7 +3083,7 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Farm yield factor | standard 1, intensive 2, permaculture 0.6 capped at 2 | settled | §8.2 |
 | Fertility change | standard −1%, intensive −2%, permaculture +2% per minute | settled | §8.2 |
 | Barren fertility | 0.1 | settled | §8.2 |
-| Farm | a square 3 cells on each side, worked by 1 worker | provisional | §8.2 |
+| Farm | a rhombus of 9 cells, worked by 1 worker | provisional | §8.2 |
 | Yield of a standard farm on fresh land \(Y_{\max}\) | — | open | §8.2 |
 | Permaculture timber interval | every 15 minutes | settled | §8.2 |
 | Permaculture timber amount | — | open | §8.2 |
@@ -3093,7 +3093,7 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Most timber per cell \(B_{\max}\) | — | open | §8.4 |
 | Burned fertility | \(B/B_h\), \(B_h\approx0.25\,B_{\max}\) | settled | §8.4 |
 | Forestry research multipliers | fertilization 1.39, irrigation 1.3, orchard seed 1.2, clones 1.4 | provisional | §8.4 |
-| Deposit size at level \(-d\) | \(S_0\,2^d\) cubes; \(S_0\) = 10 | provisional | §8.5 |
+| Deposit size at level \(-d\) | \(S_0\,2^d\) prisms; \(S_0\) = 10 | provisional | §8.5 |
 | Mining research effects | faster mining −30% time, prospecting 2 cells | provisional | §8.6 |
 | Market price movement \(\lambda\) | — | open | §8.8 |
 | Price factors of a trade embargo | 1.5× for the destroyer, multiplied for each embargo; 0.5× for the player who declared, until the saving equals the loss; on buying prices, for 10 minutes | provisional | §8.8 |
@@ -3153,8 +3153,8 @@ Every number the rules use, in one place. Status: **settled** means decided by d
 | Cloaking | 1 crystal per second | settled | §12.2 |
 | Phasing | \(t(t+1)/2\) crystals for \(t\) seconds inside one solid | settled | §12.2 |
 | Spy conversion time, units and buildings | — | open | §12.3, §12.5 |
-| Spy explosive | 343 blast cubes per spy | settled | §12.4 |
-| Charge shape | a box of whole cubes, at most 7 cells wide and deep and at most 7 levels high | provisional | §12.4 |
+| Spy explosive | 343 blast prisms per spy | settled | §12.4 |
+| Charge shape | a box of whole prisms, at most 7 cells wide along a row and as many rows deep, and at most 7 levels high | provisional | §12.4 |
 | Warp explosion | 1 crystal for each warp charge | settled | §12.4 |
 | Glider cost | 25 timber, 25 food, 25 metal per soldier | provisional | §13.6 |
 | Glider speed \(v_g\) | 4 cells per second | provisional | §13.3 |

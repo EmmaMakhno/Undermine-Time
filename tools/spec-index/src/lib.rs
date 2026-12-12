@@ -170,7 +170,7 @@ pub const ALLOWED_UNITS: &[&str] = &[
     "cells per soldier",
     "levels",
     "degrees",
-    "cubes",
+    "prisms",
     "hit points",
     "hit points per level",
     "hit points per second",

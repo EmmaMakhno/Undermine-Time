@@ -955,7 +955,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: open
 - Asked: 2026-12-12, task HX-04 (`docs/hex-switch-plan.md`, section 2)
 - Rules: none yet
-- Parameters: `tower.footprint.side`, `undermining.support.ring_width`
+- Parameters: `tower.footprint.cells`, `undermining.support.ring_width`
 - GDD says: §5.1: "A tower stands on 2 × 2 cells" (provisional). With hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`) no 2 × 2 square exists. A hexagonal cell holds 0.866 of the ground of a square cell of the same width. §6.5 sets the support zone as the footprint and a ring one cell wide around it.
 - Options:
   1. 4 cells in a rhombus: two cells along a row and two along one of the slanted directions, turned in any of 3 directions. Effect: the same number of cells as today, 13 % less ground; support zone 14 cells instead of 16; a tower touches 10 cells from which units attack it.
@@ -1020,7 +1020,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: open
 - Asked: 2026-12-12, task HX-04 (`docs/decisions/2026-12-12-hex-switch.md`, section 2)
 - Rules: every rule that uses the term
-- Parameters: `terrain.cube.volume`, `excavation.soil.cube_time`, `excavation.stone.cube_time`, `excavation.ore.cube_time`, `excavation.crystal.cube_time`, `worker.carry.cubes_max`
+- Parameters: `terrain.prism.volume`, `excavation.soil.prism_time`, `excavation.stone.prism_time`, `excavation.ore.prism_time`, `excavation.crystal.prism_time`, `worker.carry.prisms_max`
 - GDD says: §3.2 calls it a cube. With hexagonal cells it is a hexagonal prism. The interface shows it in labels such as "8 × 5 × 3 = 120 cubes" (§18.9).
 - Options:
   1. prism. Effect: the exact name of the shape; the label reads "120 prisms".

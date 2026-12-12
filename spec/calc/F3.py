@@ -412,8 +412,8 @@ def scaled_amount_per_tick_raw(rate_per_second, factor):
 
 
 SCALED_DURATIONS = [
-    "excavation.soil.cube_time", "excavation.stone.cube_time", "excavation.ore.cube_time",
-    "excavation.crystal.cube_time", "worker.production.time", "soldier.melee.production_time",
+    "excavation.soil.prism_time", "excavation.stone.prism_time", "excavation.ore.prism_time",
+    "excavation.crystal.prism_time", "worker.production.time", "soldier.melee.production_time",
     "soldier.ranged.production_time", "soldier.magic.production_time", "spy.production.time",
     "unit.forge.soldier_time", "research.item.time", "glider.build.time",
     "forest.growth.harvest_time", "farm.permaculture.timber_interval",
