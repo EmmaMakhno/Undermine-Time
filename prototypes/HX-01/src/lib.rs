@@ -19,3 +19,5 @@ pub mod units;
 pub mod targets;
 pub mod fog;
 pub mod sight3;
+pub mod sight_tree;
+pub mod sight_line;
