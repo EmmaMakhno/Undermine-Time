@@ -1,6 +1,6 @@
-//! The build of case 70 of `F1-numbers-time-jobs.md`: a parallel probe whose job makes a draw of
-//! F-TICK.025 is given to a test build of the library (A-CI.006), and the build produces no
-//! program. The test builds a test repository that holds the library `crates/sim` of this
+//! The builds of cases 70 and 99 of `F1-numbers-time-jobs.md`: a parallel probe whose job makes a
+//! draw of F-TICK.025, and a parallel probe whose job writes a value of another cell, are given to
+//! a test build of the library (A-CI.006), and the build produces no program. Each test builds a test repository that holds the library `crates/sim` of this
 //! repository, its parameter file, and the probe files of the directory `probes` next to this
 //! file, with Cargo in a target directory of its own.
 
@@ -19,6 +19,12 @@ const DRAWING_PROBE: &str = "draw_in_job";
 
 /// The probe file of the rule that draws before its jobs start.
 const COMPARED_PROBE: &str = "draw_before_jobs";
+
+/// The probe file of the job that writes a value of another cell (case 99).
+const WRITING_PROBE: &str = "write_other_cell";
+
+/// The probe file of the rule that writes its own cell and reports the change of another cell.
+const REPORTING_PROBE: &str = "write_own_cell";
 
 fn crate_directory() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -47,9 +53,10 @@ fn copy_directory(from: &Path, to: &Path) {
 
 /// A test repository with the library `crates/sim`, the parameter file `spec/params.toml` and
 /// the probe files of `crates/sim/tests/jobs/probes` in the directory of the probe files of the
-/// library.
-fn test_repository() -> PathBuf {
-    let base = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("jobs-builds");
+/// library. Each test names its own directory `name`, so that two tests that run at the same
+/// time build in different directories.
+fn test_repository(name: &str) -> PathBuf {
+    let base = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
     let repository = base.join("repository");
     let _ = fs::remove_dir_all(&repository);
     let simulation = repository.join("crates").join("sim");
@@ -126,7 +133,7 @@ fn build(repository: &Path, probe: &str) -> (bool, String) {
 // Case 70 of F1-numbers-time-jobs.md.
 #[test]
 fn a_job_that_draws_is_not_built() {
-    let repository = test_repository();
+    let repository = test_repository("jobs-builds");
 
     // The second probe: its job draws through the pass of its rule and through the work of its
     // cell. The interface of a job gives a job no way to draw, so the build fails.
@@ -151,5 +158,38 @@ fn a_job_that_draws_is_not_built() {
     assert!(
         built,
         "the build of the probe {COMPARED_PROBE} fails:\n{errors}"
+    );
+}
+
+// Rule: F-JOBS.003, F-JOBS.007
+// Case 99 of F1-numbers-time-jobs.md.
+#[test]
+fn a_job_that_writes_another_cell_is_not_built() {
+    let repository = test_repository("jobs-builds-case-99");
+
+    // The second probe: its job writes the number of the east cell through the work of its cell
+    // and through the world. The interface of a job gives a job no way to write a value of another
+    // cell, so the build fails.
+    let (built, errors) = build(&repository, WRITING_PROBE);
+    let probe_file = format!("{WRITING_PROBE}.rs");
+    assert!(
+        !built && errors.contains(&probe_file) && errors.contains("write_cell"),
+        "the build of the probe {WRITING_PROBE} does not fail at its writes:\n{errors}"
+    );
+    // Both ways to write are rejected: the work of a cell offers no write of another cell, and
+    // the world is lent to the job for reading only.
+    assert!(
+        errors.contains("E0599") && errors.contains("E0596"),
+        "{errors}"
+    );
+    let programs_built = i128::from(built);
+    assert_eq!(programs_built, expected_number(99, "programs_built"));
+
+    // The same rule, which writes its own cell and reports the change of the east cell, is built:
+    // the failure above comes from the writes of another cell.
+    let (built, errors) = build(&repository, REPORTING_PROBE);
+    assert!(
+        built,
+        "the build of the probe {REPORTING_PROBE} fails:\n{errors}"
     );
 }

@@ -388,9 +388,9 @@ fn the_results_of_a_square_root_that_the_gdd_states() {
 // Case 33 of F1-numbers-time-jobs.md.
 #[test]
 fn the_format_holds_the_largest_quantities_of_the_gdd() {
-    let deposit_cubes = 1280;
-    assert_eq!(deposit_cubes, expected_number(33, "deposit_cubes"));
-    let deposit = fixed_of_whole(deposit_cubes as i64);
+    let deposit_prisms = 1280;
+    assert_eq!(deposit_prisms, expected_number(33, "deposit_prisms"));
+    let deposit = fixed_of_whole(deposit_prisms as i64);
     assert_eq!(raw(deposit), expected_number(33, "deposit_raw"));
     let match_ticks = Whole::new(10_800) * Whole::new(parameter_number("sim.tick.rate"));
     assert_eq!(

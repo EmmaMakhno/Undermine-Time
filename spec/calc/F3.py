@@ -330,20 +330,25 @@ def players_valid(setup, values):
     return len(set(setup["teams"])) > 1
 
 
-# F-SETUP.005 (e): the half turn about the centre of the map makes two shares. A symmetric map for
-# that count of players is made by the half turn with full rows, which needs an even number of rows;
-# a symmetric map for every other count is made by both mirrors with shorter odd rows, which needs
-# an odd number of rows (W-TERRAIN.024, Q-W1-006). A count of the geometry, no number of the game.
+# F-SETUP.005 (e), (f), (g): the half turn about the centre of the map makes two shares, and the
+# mirror across the middle row and the mirror across the middle column make four shares together. A
+# symmetric map for two players is made by the half turn with full rows, which needs an even number
+# of rows; a symmetric map for four players is made by both mirrors with shorter odd rows, which needs
+# an odd number of rows (W-TERRAIN.024, Q-W1-006); a symmetric map for every other count of players
+# is rejected (Q-W1-007). Counts of the geometry, no numbers of the game.
 SHARES_OF_HALF_TURN = 2
+SHARES_OF_BOTH_MIRRORS = 4
 
 
 def height_parity_valid(setup):
-    """F-SETUP.005 (e)"""
+    """F-SETUP.005 (e), (f), (g)"""
     if setup["map_kind"] != "symmetric":
         return True
     if setup["player_count"] == SHARES_OF_HALF_TURN:
         return setup["map_height"] % 2 == 0
-    return setup["map_height"] % 2 == 1
+    if setup["player_count"] == SHARES_OF_BOTH_MIRRORS:
+        return setup["map_height"] % 2 == 1
+    return False
 
 
 def map_valid(setup, values):
@@ -454,10 +459,22 @@ def is_scaled(identifier):
 # F-SETUP: surrender, pauses, the match clock
 # ----------------------------------------------------------------------
 
+def pause_match_setup(kinds, surrendered_player="neutral"):
+    """Section 9 of F3, "The pause match": the base setup with the kinds of players of the case, one
+    team for each player, and with map_kind balanced for more than two players (F-SETUP.005 (g))."""
+    count = len(kinds)
+    changes = dict(player_count=count, player_kinds=list(kinds), teams=list(range(count)),
+                   surrendered_player=surrendered_player)
+    if count > SHARES_OF_HALF_TURN:
+        changes["map_kind"] = "balanced"
+    return base_setup(**changes)
+
+
 class Match:
     """The state values of F3 that the cases of surrender and pauses read, on a server without clients."""
 
     def __init__(self, kinds, pause_max, surrendered_player="neutral"):
+        assert started(pause_match_setup(kinds, surrendered_player)) == 1
         self.count = len(kinds)
         self.humans = kinds.count("human")
         self.pause_max = pause_max
@@ -566,6 +583,7 @@ class Pause:
     """F-SETUP.029, F-SETUP.033, F-SETUP.046, F-SETUP.049: a match that is paused on a server with clients."""
 
     def __init__(self, kinds, pause_player, pause_max, values, used=None, gone=(), out=()):
+        assert started(pause_match_setup(kinds)) == 1
         self.kinds = kinds
         self.humans = kinds.count("human")
         self.pause_max = pause_max
@@ -1810,9 +1828,15 @@ show(55, "pauses_used_of_player_1_in_third_replay", replay.used[1])
 show(55, "pauses_used_of_player_0_in_third_replay", replay.used[0])
 show(55, "pauses_started_in_third_replay", replay.started)
 
-# Case 56: F-SETUP.005 (e), the height of a symmetric map
-FOUR_56 = dict(player_count=4, player_kinds=["human"] * 4, teams=[0, 1, 2, 3])
-THREE_56 = dict(player_count=3, player_kinds=["human"] * 3, teams=[0, 1, 2])
+# Case 56: F-SETUP.005 (e), (f), (g), the height of a symmetric map
+def players_56(count):
+    return dict(player_count=count, player_kinds=["human"] * count, teams=list(range(count)))
+
+
+FOUR_56 = players_56(4)
+THREE_56 = players_56(3)
+FIVE_56 = players_56(5)
+EIGHT_56 = players_56(8)
 show(56, "started_with_even_height_one_below_smallest_odd", started(base_setup(map_height=SIDE_LOW, **FOUR_56)))
 show(56, "started_with_smallest_odd_height", started(base_setup(map_height=SIDE_LOW + 1, **FOUR_56)))
 show(56, "started_with_even_height_one_above_smallest_odd", started(base_setup(map_height=SIDE_LOW + 2, **FOUR_56)))
@@ -1823,6 +1847,11 @@ show(56, "started_with_balanced_map_and_even_height", started(base_setup(map_hei
 show(56, "started_with_balanced_map_and_odd_height", started(base_setup(map_height=SIDE_LOW + 1, map_kind="balanced", **FOUR_56)))
 show(56, "started_with_three_players_and_even_height", started(base_setup(map_height=SIDE_LOW, **THREE_56)))
 show(56, "started_with_three_players_and_odd_height", started(base_setup(map_height=SIDE_LOW + 1, **THREE_56)))
+show(56, "started_with_three_players_on_balanced_map", started(base_setup(map_height=SIDE_LOW, map_kind="balanced", **THREE_56)))
+show(56, "started_with_five_players_and_even_height", started(base_setup(map_height=SIDE_LOW, **FIVE_56)))
+show(56, "started_with_five_players_and_odd_height", started(base_setup(map_height=SIDE_LOW + 1, **FIVE_56)))
+show(56, "started_with_five_players_on_balanced_map", started(base_setup(map_height=SIDE_LOW + 1, map_kind="balanced", **FIVE_56)))
+show(56, "started_with_eight_players_and_odd_height", started(base_setup(map_height=SIDE_LOW + 1, **EIGHT_56)))
 show(56, "started_with_two_players_and_even_height", started(base_setup(map_height=SIDE_LOW)))
 show(56, "started_with_two_players_and_odd_height", started(base_setup(map_height=SIDE_LOW + 1)))
 show(56, "started_with_two_players_and_largest_even_height", started(base_setup(map_height=SIDE_HIGH)))
