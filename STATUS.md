@@ -791,7 +791,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-10` | `U2-movement.md` and `U2.py` for hex cells, with hierarchical route search and area numbers: steps a, b, d (`docs/tasks/HX-10.md`) | open | | |
 | `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | open | | |
 | `HX-12` | `F1-numbers-time-jobs.md` and `F1.py`: regions and reach with 6 neighbours: steps a, b, d (`docs/tasks/HX-12.md`) | open | | |
-| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | open | | |
+| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | in work (step a, session HX-13a agent, 2026-12-12T06:57Z) | | |
 | `HX-14` | `spec/changes.md` lines, version raises, spec-index run and tests (`docs/tasks/HX-14.md`) | open | | |
 | `HX-15` | Tests first: `crates/sim/tests/` from the corrected F1 and the renamed parameters (`docs/tasks/HX-15.md`) | open | | |
 | `HX-16` | Code: `crates/sim/src/` regions, parallel jobs and map state for hex cells (`docs/tasks/HX-16.md`) | open | | |
