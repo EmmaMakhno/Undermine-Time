@@ -1006,7 +1006,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: answered
 - Asked: 2026-12-12, task HX-04 (`docs/measurements/hex-vs-square.md`, second measurement)
 - Rules: U-MOVE.016 to U-MOVE.020
-- Parameters: `unit.route.node_max`, new `unit.route.block_size`
+- Parameters: `unit.route.node_max`, `unit.route.time`; the entry `unit.route.block_size` that option 1 needed was withdrawn by task HX-07
 - GDD says: §10.5: units find a route around obstacles. `U2-movement.md` finds the shortest route by a search over single cells. On a map of 512 cells the second measurement timed 1,000 searches: 657 to 746 ms over single cells, 94.4 ms over blocks of 16 × 16 cells. One tick has room for about 8 searches.
 - Options:
   1. The search runs over blocks of 16 × 16 cells and joins routes stored inside each block. Effect: about 7 times faster; routes are on average 6.4 % longer than the shortest route, in the worst measured case 32.7 % longer; units sometimes take a visibly longer way around a hill or wall.
@@ -1041,6 +1041,57 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. Match setup accepts every height and makes the generated map one row shorter where the symmetry needs it. Effect: the setup screen stays as today; the map can have one row fewer than the player chose, which the screen states.
   3. Match setup accepts every height and fills the missing symmetry by a row of closed ground (stone at the map edge). Effect: the map has the chosen height; one edge row on one side is unusable, and the shares stay equal.
 - Recommendation: Option 1. The player gets the map that the screen shows, and no row is lost or filled without the player seeing it.
+- Decision:
+
+### Q-GEN-078: Is the map length that sets a glider's segment time measured in cell widths?
+
+- Status: open
+- Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D1)
+- Rules: none yet
+- Parameters: `glider.move.speed`
+- GDD says: §13.2: the duration \(T\) of one altitude segment is exactly the time a glider takes to fly the map's longer side, from one edge to the opposite edge. §13.3: \(T=D_{\mathrm{map}}/4\), where \(D_{\mathrm{map}}\) was "the larger of the map's width and height", and a glider flies 4 cells per second, measured in cell widths. Since the switch to hexagonal cells (§3.2) the width counts cells along a row and the height counts rows, and rows lie 0.866 cell widths apart. A map 128 cells wide and 512 rows high is 443.4 cell widths high.
+- Options:
+  1. \(D_{\mathrm{map}}\) is the larger of the width and the height, both in cell widths: the width is the number of cells along a row, the height the number of rows times 0.866. Effect: a segment lasts exactly the edge-to-edge flight that §13.2 states; on the map of 128 cells by 512 rows a segment lasts 110.9 s; on a map with as many rows as cells along a row nothing changes, because the width is the larger.
+  2. \(D_{\mathrm{map}}\) is the larger of the number of cells along a row and the number of rows. Effect: on a map with more rows than cells along a row, a segment lasts up to 15.5 % longer than the edge-to-edge flight, 128 s on the map of 128 cells by 512 rows, so gliders reach farther on tall maps than on wide maps of the same size in metres.
+- Recommendation: Option 1. It keeps the calibration of §13.2: the first segment crosses the map's longer side and no more.
+- Decision:
+
+### Q-GEN-079: How does the rectangle of the excavation tool select hexagonal cells?
+
+- Status: open
+- Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D2)
+- Rules: none yet
+- GDD says: §18.9: the player drags a rectangle on the cut level; "the volume holds every cell whose centre lies in the rectangle: \(x\) cells along each row and \(y\) rows", and the ghost is labelled, for example, "8 × 5 × 3 = 120 prisms". §12.4 places the box of a charge in the same way. Every odd row is shifted half a cell (§3.2), so a rectangle of free size holds a number of centres on the even rows that can differ by one from the number on the odd rows: a rectangle 7.5 cell widths wide can hold 8 centres on each even row and 7 on each odd row. The label \(x \times y \times z\) is then not the number of prisms.
+- Options:
+  1. The rectangle snaps as the player drags it: its top and bottom sides lie halfway between two rows and its width is a whole number \(x\) of cell widths; a cell belongs to the volume when its centre lies inside the rectangle or on its left side. Effect: every row holds exactly \(x\) cells, the label \(x \times y \times z\) is the number of prisms, and the selected cells form a block with a zig-zag left and right edge, as rows of hexagons do.
+  2. The volume is a rhombus of \(x\) cells along a row and \(y\) cells along a slanted direction. Effect: the label is exact and the edges are straight lines of cells, but the shape leans at 60° on the screen and does not follow the dragged rectangle.
+  3. The rectangle has a free size, and the label shows the counted number of prisms in place of \(x \times y \times z\). Effect: the tool follows the mouse exactly; the rows of one volume hold different numbers of cells, and a charge box can no longer be stated as \(a\,b\,c\).
+- Recommendation: Option 1. The ghost follows the dragged rectangle, the label stays exact, and the charge shapes of §12.4 keep their count \(a\,b\,c\).
+- Decision:
+
+### Q-GEN-080: In how many orientations can a farm be placed?
+
+- Status: open
+- Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D5)
+- Rules: none yet
+- Parameters: `farm.field.cells`
+- GDD says: §8.2 (since task HX-05): "A farm is a fixed field of 9 cells in the shape of a rhombus, three cells along a row and three along one of the slanted directions". A rhombus on hexagonal cells has its sides along two of the 3 directions of §3.2, so it has 3 orientations: the row and the first slanted direction, the row and the second, and the two slanted directions. The sentence allows the first two. `docs/hex-switch-plan.md`, section 2, row "Farm", states "3 by 3 along two axes", which allows all 3. §5.1 lets a tower stand in any of the 3 orientations (`Q-GEN-071`).
+- Options:
+  1. Any of the 3 orientations. Effect: a farm fits the same places as a tower of the same shape; the player turns it at placement as a tower.
+  2. Only the 2 orientations with a side along a row. Effect: a farm always has two edges along the rows; a field between two slanted walls fits only if one of its sides runs along a row.
+- Recommendation: Option 1. Farm and tower follow one rule, and no orientation of the rhombus is left out without a reason in play.
+- Decision:
+
+### Q-GEN-081: On a map whose odd rows are one cell shorter, which row does the map's width count?
+
+- Status: open
+- Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D6)
+- Rules: F-SETUP.001, F-SETUP.005
+- GDD says: §3.2: the map's width is counted "in cells along a row"; for the mirror across the middle column every odd row has one cell fewer than the even rows. The width of such a map can then mean the number of cells of an even row or of an odd row. §13.3, the smallest map (128) and the largest map (512) use the width.
+- Options:
+  1. The width is the number of cells of an even row; each odd row has one cell fewer. Effect: a map set to 512 has even rows of 512 cells and odd rows of 511, so no row exceeds the largest map; the smallest map has rows of 128 and 127 cells.
+  2. The width is the number of cells of an odd row; each even row has one cell more. Effect: a map set to 512 has even rows of 513 cells, one more than the largest map allows.
+- Recommendation: Option 1. No row of a map is longer than the width that match setup shows, and the largest map stays at 512 cells along a row.
 - Decision:
 
 ## F1-numbers-time-jobs.md

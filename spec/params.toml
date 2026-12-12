@@ -258,7 +258,7 @@ gdd = "§5.1"
 gdd_rows = ['Tower footprint']
 gdd_text = '4 cells'
 question = "Q-GEN-071"
-note = "Cells that a tower stands on: a rhombus, two cells along a row and two along one of the slanted directions, turned in any of 3 directions."
+note = "Cells that a tower stands on: a rhombus, two cells along one of the 3 directions and two along another, in any of the 3 orientations."
 
 [gate.passage.depth]
 value = "1"
@@ -758,7 +758,8 @@ status = "provisional"
 gdd = "§8.2"
 gdd_rows = ['Farm']
 gdd_text = '9 cells'
-note = "Cells of the field of one farm: a rhombus, three cells along a row and three along one of the slanted directions."
+question = "Q-GEN-080"
+note = "Cells of the field of one farm: a rhombus, three cells along one of the 3 directions and three along another, in any of the 3 orientations."
 
 [farm.field.workers]
 value = "1"
@@ -1210,6 +1211,17 @@ gdd_rows = ['Largest step a unit walks']
 gdd_text = '1 level'
 note = "Largest difference in level between two neighbouring cells that a unit walks. A larger difference is a cliff."
 
+[unit.route.time]
+formula_only = true
+unit = "s"
+status = "decided"
+gdd = "§10.5"
+gdd_rows = ['Route of a unit']
+formula = 'route time = the least total step time of any route between the same two cells'
+derived_from = []
+question = "Q-GEN-075"
+note = "A definition. The row holds no number. A unit's route is a fastest route (docs/decisions/2026-12-12-hex-switch.md, section 6); a faster search method is allowed only if it returns routes of the same time."
+
 [unit.move.uphill_percent]
 value = "61.8"
 unit = "percent"
@@ -1557,8 +1569,9 @@ status = "provisional"
 gdd = "§13.3"
 gdd_rows = ['Glider speed \(v_g\)']
 gdd_text = '4 cells per second'
-formula = 'T = D_map / v_g, D_map = the larger of the width and the height of the map'
-note = "Constant v_g."
+formula = 'T = D_map / v_g, D_map = the larger of the width and the height of the map, both in cell widths (GDD §13.3)'
+question = "Q-GEN-078"
+note = "Constant v_g. The height of the map in cell widths is its number of rows times the square root of 3 divided by 2 (GDD §3.2)."
 
 [glider.launch.altitude_offset]
 value = "1"
@@ -2618,13 +2631,3 @@ origin = "PLAN.md Part 1.1, system U-MOVE: the largest count of places that the 
 question = "Q-U2-004"
 range = ["100", "20000"]
 note = "If this search does not reach the join place, the unit searches its own route to the goal (U-MOVE.018). The value of the prototype of task PP2-02."
-
-[unit.route.block_size]
-value = "16"
-unit = "cells"
-status = "provisional"
-gdd = "§10.5"
-origin = "docs/decisions/2026-12-12-hex-switch.md"
-question = "Q-GEN-075"
-range = ["8", "64"]
-note = "Cells along a row, and rows, of one group of cells of the route search (§10.5). The search runs over these groups and joins routes stored inside each group, so a route can be longer than the shortest route. The value measured in docs/measurements/hex-vs-square.md."
