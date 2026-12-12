@@ -1,16 +1,17 @@
-//! Cases 87 to 92 of `F1-numbers-time-jobs.md`: the range of the offset and of the multipliers
-//! of the random generator, and the parameters that are at least 1. A test parameter file is
+//! Cases 87 to 92, 100 to 102 and 104 to 106 of `F1-numbers-time-jobs.md`: the range of the
+//! offset, of the multipliers and of the shifts of the random generator, and the parameters that
+//! are at least 1. A test parameter file is
 //! given as the texts of the entries, which `TickParameters::read` reads as the build reads the
 //! file; build_failures is 1 where the reading returns the failure of the build.
 
 use sim::tick::parameters::{
-    FIRST_MULTIPLIER, FIRST_SHIFT, REGION_SIZE, SLIDE_TICK_COUNT_MAX, SLOW_UPDATE_INTERVAL,
-    STATE_OFFSET, THIRD_SHIFT, TICK_RATE,
+    FIRST_MULTIPLIER, FIRST_SHIFT, REGION_SIZE, SECOND_SHIFT, SLIDE_TICK_COUNT_MAX,
+    SLOW_UPDATE_INTERVAL, STATE_OFFSET, THIRD_SHIFT, TICK_RATE,
 };
 use sim::tick::{ParameterFailure, Pass, Rule, Schedule, Step, TickParameterTexts, TickParameters};
 
-use crate::common::{compute, id, test_texts, tick_loop_with};
-use crate::support::{expected_number, parameter_text};
+use crate::common::{compute, id, random_state, test_texts, tick_loop_with};
+use crate::support::{expected_number, parameter_number, parameter_text};
 
 fn build_failures(texts: &TickParameterTexts) -> i128 {
     i128::from(TickParameters::read(texts).is_err())
@@ -109,6 +110,122 @@ fn an_offset_with_a_fraction_and_a_shift_below_zero_stop_the_build() {
         TickParameters::read(&shift),
         Err(ParameterFailure::Whole(FIRST_SHIFT, _))
     ));
+}
+
+// Rule: F-TICK.024
+// Case 100 of F1-numbers-time-jobs.md.
+#[test]
+fn a_shift_of_the_random_generator_one_step_below_zero() {
+    let first = TickParameterTexts {
+        first_shift: b"-1",
+        ..test_texts()
+    };
+    let second = TickParameterTexts {
+        second_shift: b"-1",
+        ..test_texts()
+    };
+    let third = TickParameterTexts {
+        third_shift: b"-1",
+        ..test_texts()
+    };
+    for (texts, identifier) in [
+        (&first, FIRST_SHIFT),
+        (&second, SECOND_SHIFT),
+        (&third, THIRD_SHIFT),
+    ] {
+        assert_eq!(
+            TickParameters::read(texts),
+            Err(ParameterFailure::ShiftBelowZero(identifier))
+        );
+    }
+    assert_eq!(
+        build_failures(&first),
+        expected_number(100, "build_failures")
+    );
+    assert_eq!(
+        build_failures(&second),
+        expected_number(100, "build_failures_of_second_shift")
+    );
+    assert_eq!(
+        build_failures(&third),
+        expected_number(100, "build_failures_of_third_shift")
+    );
+}
+
+/// The `random.state` of the start of cases 101 and 104 to 106.
+const SHIFT_CASE_STATE: u64 = 1234567;
+
+/// The build of a test parameter file in which `sim.random.first_shift` has the decimal text
+/// `shift`, and the number of one draw of F-TICK.024 from `random.state` = 1234567 with the
+/// parameters of that build; no draw if the build fails.
+fn build_and_draw_with_first_shift(shift: &'static [u8]) -> (i128, Option<i128>) {
+    let texts = TickParameterTexts {
+        first_shift: shift,
+        ..test_texts()
+    };
+    match TickParameters::read(&texts) {
+        Ok(parameters) => {
+            let mut state = random_state(SHIFT_CASE_STATE);
+            (0, Some(state.draw(parameters.random()) as i128))
+        }
+        Err(_) => (1, None),
+    }
+}
+
+// Rule: F-TICK.024
+// Case 101 of F1-numbers-time-jobs.md.
+#[test]
+fn a_shift_of_the_random_generator_at_zero() {
+    let (failures, draw) = build_and_draw_with_first_shift(b"0");
+    assert_eq!(failures, expected_number(101, "build_failures"));
+    assert_eq!(
+        draw.unwrap(),
+        expected_number(101, "draw_with_first_shift_0")
+    );
+}
+
+// Rule: F-TICK.024
+// Case 102 of F1-numbers-time-jobs.md.
+#[test]
+fn a_shift_of_the_random_generator_one_step_above_zero() {
+    let (failures, _) = build_and_draw_with_first_shift(b"1");
+    assert_eq!(failures, expected_number(102, "build_failures"));
+}
+
+/// The shift of case `case`, which is `sim.number.bit_count` plus `step` (−1, 0 or +1), checked
+/// against the expected number `shift` of the case, the build of a test parameter file with that
+/// shift as `sim.random.first_shift`, and the draw of the case.
+fn shift_near_the_bit_count(case: u32, step: i64) {
+    let shift = parameter_number("sim.number.bit_count") + step;
+    assert_eq!(i128::from(shift), expected_number(case, "shift"));
+    let text: &'static str = shift.to_string().leak();
+    let (failures, draw) = build_and_draw_with_first_shift(text.as_bytes());
+    assert_eq!(failures, expected_number(case, "build_failures"));
+    assert_eq!(
+        draw.unwrap(),
+        expected_number(case, "draw_with_first_shift")
+    );
+}
+
+// Rule: F-TICK.024
+// Case 104 of F1-numbers-time-jobs.md.
+#[test]
+fn a_shift_of_the_random_generator_one_step_below_the_bit_count() {
+    shift_near_the_bit_count(104, -1);
+}
+
+// Rule: F-TICK.024
+// Case 105 of F1-numbers-time-jobs.md.
+#[test]
+fn a_shift_of_the_random_generator_at_the_bit_count() {
+    shift_near_the_bit_count(105, 0);
+}
+
+// Rule: F-TICK.024
+// Case 106 of F1-numbers-time-jobs.md.
+#[test]
+fn a_shift_of_the_random_generator_one_step_above_the_bit_count() {
+    shift_near_the_bit_count(106, 1);
 }
 
 // Rule: F-TICK.035

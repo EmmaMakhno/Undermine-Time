@@ -49,9 +49,9 @@ fn computed_ticks(duration: Fixed) -> i128 {
 // Case 33 of F1-numbers-time-jobs.md.
 #[test]
 fn the_format_holds_the_ticks_of_a_match_of_three_hours() {
-    let deposit_cubes = 1280;
-    assert_eq!(deposit_cubes, expected_number(33, "deposit_cubes"));
-    let deposit = Fixed::from_whole(whole(deposit_cubes as i64));
+    let deposit_prisms = 1280;
+    assert_eq!(deposit_prisms, expected_number(33, "deposit_prisms"));
+    let deposit = Fixed::from_whole(whole(deposit_prisms as i64));
     assert_eq!(raw(deposit), expected_number(33, "deposit_raw"));
     let match_ticks =
         ticks_of_parameter_duration(exact("10800"), TimeUnit::Second, &test_parameters());

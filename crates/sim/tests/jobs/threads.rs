@@ -1,50 +1,59 @@
-//! Cases 67 and 69 of `F1-numbers-time-jobs.md`: jobs read the state from before their start
-//! (F-JOBS.003), and the state is the same with a thread count of 1 and of 16 (F-JOBS.001,
+//! Cases 67 and 69 of `F1-numbers-time-jobs.md`: jobs read the state from before their start and
+//! the neighbouring cells across the bounds of the regions (F-JOBS.003), and the state is the same with a thread count of 1 and of 16 (F-JOBS.001,
 //! F-JOBS.005). One more test runs the jobs in every order that a runner can choose.
 
 use sim::jobs::{JobRunner, OneThread};
 
 use crate::common::{
     FIRST_MAP_HEIGHT, FIRST_MAP_WIDTH, Grid, InOrder, NoJob, Reversed, Threads, Twice,
-    add_neighbours_once, region_size,
+    add_neighbours_once, case_67_cells, cell, region_size,
 };
 use crate::support::expected_number;
 
-// Rule: F-JOBS.003
+// The case also names F-JOBS.002, the region number of each cell that it reads.
+// Rule: F-JOBS.003, F-JOBS.002
 // Case 67 of F1-numbers-time-jobs.md.
 #[test]
-fn jobs_read_the_state_from_before_their_start() {
-    let size = region_size() as usize;
+fn jobs_read_the_state_from_before_their_start_and_the_neighbouring_cells_across_the_bounds() {
+    let size = region_size();
     let mut grid = Grid::of_case_67();
-    // One thread, one job after the other: the job of region 1 starts after the job of region 0
-    // has ended and still reads the numbers of region 0 from before the start.
+    let regions = grid.regions();
+    assert_eq!(regions.count().get(), 4);
+    // One thread, the jobs one after the other in ascending region number: a job that starts
+    // after another has ended still reads the numbers of that region from before the start.
     let reports = add_neighbours_once(&mut grid, &InOrder);
     assert_eq!(reports, 0);
-    assert_eq!(
-        i128::from(grid.first[size - 2].get()),
-        expected_number(67, "value_of_cell_before_last_of_region_0")
-    );
-    assert_eq!(
-        i128::from(grid.first[size - 1].get()),
-        expected_number(67, "value_of_last_cell_of_region_0")
-    );
-    assert_eq!(
-        i128::from(grid.first[size].get()),
-        expected_number(67, "value_of_first_cell_of_region_1")
-    );
-    assert_eq!(
-        i128::from(grid.first[size + 1].get()),
-        expected_number(67, "value_of_second_cell_of_region_1")
-    );
-    // Every cell was written once, by the job of its own region.
+    for (letter, (column, row), _) in case_67_cells(size) {
+        assert_eq!(
+            i128::from(grid.first_at(column, row).get()),
+            expected_number(67, &format!("value_of_{letter}")),
+            "value_of_{letter}"
+        );
+    }
+    // The case states the region numbers of the cells A, D, K and H.
+    for letter in ['a', 'd', 'k', 'h'] {
+        let (_, (column, row), _) = case_67_cells(size)
+            .into_iter()
+            .find(|(found, _, _)| *found == letter)
+            .unwrap();
+        let name = format!("region_of_{letter}");
+        assert_eq!(
+            i128::from(regions.region_of(cell(column, row)).get()),
+            expected_number(67, &name),
+            "{name}"
+        );
+    }
+    // Every cell was written once, by the job of its own region, for the cell that the job was
+    // going through.
     assert_eq!(grid.writers.len(), grid.first.len());
+    assert_eq!(grid.cells_written_outside_own_region(), 0);
     assert_eq!(
-        grid.cells_written_outside_own_region() as i128,
-        expected_number(67, "cells_written_outside_own_region")
+        grid.other_cells_written as i128,
+        expected_number(67, "cells_written_other_than_the_cell_gone_through")
     );
 }
 
-/// The state values after each of `count` evaluations of the probe of case 67 with `runner`, on
+/// The state values after each of `count` evaluations of the neighbour probe with `runner`, on
 /// the first map of case 63 with every cell holding its column number plus its row number.
 fn evaluations(runner: &dyn JobRunner, count: usize) -> Vec<Grid> {
     let mut grid = Grid::new(FIRST_MAP_WIDTH, FIRST_MAP_HEIGHT, |column, row| {

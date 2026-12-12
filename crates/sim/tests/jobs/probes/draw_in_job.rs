@@ -13,7 +13,7 @@ use crate::jobs::{CellWork, MapCell, OneThread, ParallelRule};
 use crate::num::Whole;
 use crate::tick::Pass;
 
-/// The map of case 67: one row of whole numbers.
+/// A map of one row of whole numbers.
 pub struct Row {
     pub cells: Vec<Whole>,
 }

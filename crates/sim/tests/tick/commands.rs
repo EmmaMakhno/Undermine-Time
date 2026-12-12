@@ -1,4 +1,4 @@
-//! Cases 43 to 47, 84, 85, 96 and 97 of `F1-numbers-time-jobs.md`: commands of match
+//! Cases 43 to 47, 84, 85, 96, 97 and 103 of `F1-numbers-time-jobs.md`: commands of match
 //! recordings, arrival numbers, the order of the commands of one tick and of the rules of one
 //! command, the stamp of a command of a client, and commands that reach the server while a tick
 //! is computed, which the server program holds until the tick has ended.
@@ -544,17 +544,63 @@ fn a_follower_of_a_rule_that_is_not_a_rule_of_the_command() {
     assert_eq!(list.entries.len(), expected.len());
 }
 
-// Rule: F-TICK.008
+/// The content of a command of case 103: its place of receipt.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Receipt {
+    First,
+    Second,
+    Third,
+}
+
+fn any_receipt(_: &Receipt) -> bool {
+    true
+}
+
+/// Each command of case 103 adds its place of receipt to a list.
+fn add_receipt(pass: &mut Pass<'_, Vec<Receipt>, Receipt>, command: &StoredCommand<Receipt>) {
+    pass.world.push(command.content);
+}
+
+// The order of two commands of one player with the same arrival number is the order in which
+// they stand in `command.stored` (Q-F1-007): only a changed match recording holds two such
+// commands.
+// Rule: F-TICK.008, F-TICK.007
+// Case 103 of F1-numbers-time-jobs.md.
 #[test]
-fn two_commands_of_one_player_with_the_same_arrival_number_keep_the_order_in_which_they_were_stored()
- {
-    // Q-F1-007, recommended option 1: only a changed match recording holds two such commands.
-    let schedule = counting_schedule();
-    let mut log = Log::default();
-    let mut tick_loop = tick_loop_at::<Kind>(1, 0, 0);
-    assert_eq!(tick_loop.receive(recorded(1, 0, 3, Kind::Second)), Ok(()));
-    assert_eq!(tick_loop.receive(recorded(1, 0, 3, Kind::First)), Ok(()));
-    compute(&mut tick_loop, &schedule, &mut log, 1);
-    let applied: Vec<Kind> = log.entries.iter().map(|entry| entry.content).collect();
-    assert_eq!(applied, vec![Kind::Second, Kind::First]);
+fn two_commands_of_one_player_with_the_same_arrival_number() {
+    let schedule = Schedule::new(vec![
+        Rule::of_command(id("F-TICK.008"), any_receipt, add_receipt).as_probe(),
+    ])
+    .unwrap();
+    // A match of 1 player with the player number 0; `sim.tick` = 6; `command.stored` is empty.
+    let mut tick_loop = tick_loop_at::<Receipt>(1, 6, 0);
+    assert!(tick_loop.stored().is_empty());
+    for (arrival, receipt) in [
+        (1, Receipt::First),
+        (0, Receipt::Second),
+        (1, Receipt::Third),
+    ] {
+        let command = StoredCommand {
+            stamp: whole(7),
+            player: whole(0),
+            arrival: whole(arrival),
+            content: receipt,
+        };
+        assert_eq!(tick_loop.receive(Arrival::FromRecording(command)), Ok(()));
+    }
+    let mut list = Vec::new();
+    compute(&mut tick_loop, &schedule, &mut list, 1);
+    assert_eq!(tick_loop.tick(), whole(7));
+    for (receipt, name) in [
+        (Receipt::First, "position_of_first_received_command"),
+        (Receipt::Second, "position_of_second_received_command"),
+        (Receipt::Third, "position_of_third_received_command"),
+    ] {
+        assert_eq!(
+            position(&list, &receipt),
+            expected_number(103, name),
+            "{name}"
+        );
+    }
+    assert_eq!(list.len(), 3);
 }

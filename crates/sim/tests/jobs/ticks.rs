@@ -1,7 +1,7 @@
 //! Parallel rules in a tick: cases 95, 70 and 72 of `F1-numbers-time-jobs.md`. A job reads what an
 //! earlier step of the same tick changed (F-JOBS.003); a job makes no draw (F-JOBS.006); and two
-//! runs of the same match with the probe of case 67 have the same state after every tick, with 1
-//! thread and with 16 (F-TICK.031, F-JOBS.005). One more test: a job reads the parameters of its
+//! runs of the same match with the neighbour probe of case 67 have the same state after every
+//! tick, with 1 thread and with 16 (F-TICK.031, F-JOBS.005). One more test: a job reads the parameters of its
 //! rule (F-JOBS.003).
 
 use sim::jobs::{CellWork, JobRunner, MapCell, OneThread, ParallelRule};
@@ -54,17 +54,17 @@ fn store_first_in_match(world: &mut TickWorld, cell: MapCell, written: Written) 
     store_first(&mut world.grid, cell, written);
 }
 
-/// The parallel probe of case 67 on the map of a [`TickWorld`].
+/// The neighbour probe of case 67 on the map of a [`TickWorld`].
 const ADD_NEIGHBOURS_IN_MATCH: ParallelRule<TickWorld, Written, ()> =
     ParallelRule::new(add_neighbours_in_match, store_first_in_match);
 
-/// The probe of case 67 as a rule of `step_water`: every cell becomes its own number plus the
-/// numbers of its left and right neighbours in the row. It makes no report.
+/// The neighbour probe of case 67 as a rule of `step_water`: every cell becomes its own number
+/// plus the numbers of its neighbouring cells. It makes no report.
 fn add_neighbours_in_step(pass: &mut Pass<'_, TickWorld, ()>) {
     let runner = runner_of(pass.world.threads);
     let (width, height) = (whole(pass.world.grid.width), whole(pass.world.grid.height));
     ADD_NEIGHBOURS_IN_MATCH.evaluate(pass, width, height, runner.as_ref(), |_, _| {
-        unreachable!("the probe of case 67 makes no report")
+        unreachable!("the neighbour probe makes no report")
     });
 }
 
@@ -92,9 +92,10 @@ fn copy_in_step(pass: &mut Pass<'_, Grid, ()>) {
     COPY_FIRST_TO_SECOND.evaluate(pass, width, height, &Threads(2), |_, _| {});
 }
 
-/// The probe of case 95 in `step_work`: it adds 5 to the first cell of region 0.
+/// The probe of case 95 in `step_work`: it adds 5 to the cell (0, 0), the first cell of region 0.
 fn add_five_in_step(pass: &mut Pass<'_, Grid, ()>) {
-    pass.world.first[0] = pass.world.first[0].plus(whole(5));
+    let index = pass.world.index(0, 0).unwrap();
+    pass.world.first[index] = pass.world.first[index].plus(whole(5));
 }
 
 // Rule: F-JOBS.003
@@ -110,13 +111,13 @@ fn a_job_reads_what_an_earlier_step_of_the_same_tick_changed() {
     .unwrap();
     let mut tick_loop = tick_loop_at::<()>(1, 0, 1234567);
     tick_loop.compute_tick(&schedule, &mut grid);
-    // The first cell of region 0 is the cell with the column number 0 and the row number 0.
+    // The first cell of region 0 is the cell (0, 0).
     assert_eq!(
         grid.regions().region_of(MapCell::new(whole(0), whole(0))),
         whole(0)
     );
     assert_eq!(
-        i128::from(grid.second[0].get()),
+        i128::from(grid.second[grid.index(0, 0).unwrap()].get()),
         expected_number(95, "value_read_by_job")
     );
 }
@@ -210,7 +211,7 @@ fn accept(_: &()) -> bool {
 }
 
 /// One run of the match of case 72 with the jobs on `threads` threads: the probes of case 54 (a
-/// draw below 1000 in `step_movement` and in `step_combat`), the probe of case 67 in
+/// draw below 1000 in `step_movement` and in `step_combat`), the neighbour probe of case 67 in
 /// `step_water`, and a probe that applies the commands of case 47. The state after every tick:
 /// the world, `sim.tick`, `random.state` and the count of stored commands.
 fn run_match(threads: usize) -> Vec<(TickWorld, i64, u64, usize)> {
