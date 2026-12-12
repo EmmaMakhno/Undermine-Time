@@ -101,7 +101,7 @@ Sources: Red Blob Games, "Hexagonal Grids" (https://www.redblobgames.com/grids/h
 
 ## A3. Measurement
 
-`docs/measurements/hex-vs-square.md`: water 1.23, routes 0.93, sight 2.24, memory 1.00, snapshot 1.00, determinism passed; the 2.5 ms limit failed on both grids by the counting fixed beforehand.
+`docs/measurements/hex-vs-square.md`. First measurement: water 1.23, routes 0.93, sight 2.24, memory 1.00, snapshot 1.00, determinism passed; the 2.5 ms limit failed on both grids: no-go. Second measurement, with sight by one comparison per cell and hierarchical route search for both grids: water 1.46, routes 0.64, sight 1.04, memory 0.98; hex 2.241 ms per tick at 512 cells: go, with the limits stated in that file.
 
 ## A4. Can each rule be restated for hex?
 
