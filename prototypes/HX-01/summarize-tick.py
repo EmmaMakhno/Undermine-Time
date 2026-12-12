@@ -50,9 +50,11 @@ def main(path):
         print("state hashes, %d entities: %s" % (e, ", ".join(sorted(hs))))
     print()
     keys = ["orders_per_tick", "searches_per_tick", "join_per_tick", "found_per_tick", "blocks_per_tick", "steps_per_tick", "broken_per_tick", "observers_per_tick", "water_moves_per_tick", "water_bodies_per_tick", "water_prisms_per_tick", "targeted_per_tick", "fog_entries"]
+    # Task HX-28: counts printed by `tick ... fast`.
+    keys += ["water_taken_per_tick", "water_reformed_per_tick", "water_distance_per_tick", "areas_full_per_tick", "seeds_per_tick"]
     for e in sorted(hashes, reverse=True):
         r = runs[(e, 1)][0]
-        print("work, %d entities: %s" % (e, " ".join("%s=%s" % (k, r[k]) for k in keys)))
+        print("work, %d entities: %s" % (e, " ".join("%s=%s" % (k, r[k]) for k in keys if k in r)))
 
 
 if __name__ == "__main__":

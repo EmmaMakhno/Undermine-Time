@@ -3,7 +3,9 @@
 # process. Before each run the 1-minute load average must be below 0.5; the script checks again
 # every 60 s, and after 3 hours of waiting in total it runs anyway. Each run holds the lock
 # /tmp/hx-measure.lock. Run from prototypes/HX-01 after `cargo build --release`.
+# Task HX-28: MODE=fast runs the water and the upkeep of task HX-28 (`tick ... fast`).
 ROUNDS=${ROUNDS:-5}
+MODE=${MODE:-}
 START=$(date +%s)
 LIMIT=$((3 * 3600))
 for round in $(seq 1 "$ROUNDS"); do
@@ -16,6 +18,6 @@ for round in $(seq 1 "$ROUNDS"); do
       sleep 60
     done
     echo "round=$round utc=$(date -u +%H:%M:%S) load_checked=$load"
-    flock /tmp/hx-measure.lock ./target/release/tick $case
+    flock /tmp/hx-measure.lock ./target/release/tick $case $MODE
   done
 done

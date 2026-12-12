@@ -1,7 +1,8 @@
 //! Timing binary of task HX-27 (`docs/measurements/hex-tick-exact.md`): one run of the tick loop
 //! of `src/tick_exact.rs` with every exact method. Usage, from `prototypes/HX-01`:
-//! `tick <entities> <threads> [ticks]`: 100 warm-up ticks, then `ticks` measured ticks (600 by
-//! default), on the map of 512 x 512 cells; prints one line with the mean, 99th-percentile and
+//! `tick <entities> <threads> [ticks] [fast]`: 100 warm-up ticks, then `ticks` measured ticks (600
+//! by default), on the map of 512 x 512 cells; with `fast`, the water and the upkeep of task HX-28
+//! (`Config::fast`); prints one line with the mean, 99th-percentile and
 //! slowest tick, the mean of each part, the counts of the work done and the state hash.
 //! Values of the rules are read from `spec/params.toml`.
 use hx_01_hex_vs_square::tick_exact::{Config, Host, Sim, Times, WARMUP};
@@ -125,12 +126,13 @@ fn ms(ns: u64) -> f64 {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
-        eprintln!("usage: tick <entities> <threads> [ticks]");
+        eprintln!("usage: tick <entities> <threads> [ticks] [fast]");
         std::process::exit(2);
     }
     let entities: usize = args[1].parse().unwrap();
     let threads: usize = args[2].parse().unwrap();
-    let ticks: usize = args.get(3).map_or(600, |s| s.parse().unwrap());
+    let fast = args[3..].iter().any(|a| a == "fast");
+    let ticks: usize = args[3..].iter().find(|a| *a != "fast").map_or(600, |s| s.parse().unwrap());
     let text = std::fs::read_to_string("../../spec/params.toml").expect("spec/params.toml");
     let cfg = Config {
         side: SIDE,
@@ -139,6 +141,7 @@ fn main() {
         slow_interval: param(&text, "sim.slow_update.interval") as u32,
         join_step: param(&text, "unit.route.join_step_count") as usize,
         every_body: false,
+        fast,
     };
     let load = std::fs::read_to_string("/proc/loadavg").unwrap_or_default();
     let load1 = load.split_whitespace().next().unwrap_or("?").to_string();
@@ -164,7 +167,8 @@ fn main() {
     let c = sim.counts;
     let d = |a: u64, b: u64| (a - b) as f64 / n;
     println!(
-        "tick entities={} threads={} ticks={} load1_before={} build_s={:.2} mean_ms={:.4} p99_ms={:.4} max_ms={:.4} upkeep_ms={:.4} routes_ms={:.4} walking_ms={:.4} water_ms={:.4} sight_ms={:.4} targets_ms={:.4} orders_per_tick={:.3} searches_per_tick={:.3} join_per_tick={:.3} found_per_tick={:.3} blocks_per_tick={:.2} steps_per_tick={:.2} broken_per_tick={:.3} observers_per_tick={:.2} water_moves_per_tick={:.2} water_bodies_per_tick={:.3} water_prisms_per_tick={:.1} targeted_per_tick={:.1} fog_entries={} state_hash={:016x}",
+        "tick fast={} entities={} threads={} ticks={} load1_before={} build_s={:.2} mean_ms={:.4} p99_ms={:.4} max_ms={:.4} upkeep_ms={:.4} routes_ms={:.4} walking_ms={:.4} water_ms={:.4} sight_ms={:.4} targets_ms={:.4} orders_per_tick={:.3} searches_per_tick={:.3} join_per_tick={:.3} found_per_tick={:.3} blocks_per_tick={:.2} steps_per_tick={:.2} broken_per_tick={:.3} observers_per_tick={:.2} water_moves_per_tick={:.2} water_bodies_per_tick={:.3} water_prisms_per_tick={:.1} targeted_per_tick={:.1} water_taken_per_tick={:.3} water_reformed_per_tick={:.1} water_distance_per_tick={:.3} areas_full_per_tick={:.3} seeds_per_tick={:.2} fog_entries={} state_hash={:016x}",
+        fast as u8,
         entities,
         threads,
         ticks,
@@ -191,6 +195,11 @@ fn main() {
         d(c.water_bodies, c0.water_bodies),
         d(c.water_prisms, c0.water_prisms),
         d(c.targeted, c0.targeted),
+        d(c.water_taken, c0.water_taken),
+        d(c.water_reformed, c0.water_reformed),
+        d(c.water_distance, c0.water_distance),
+        d(c.areas_full, c0.areas_full),
+        d(c.seeds, c0.seeds),
         sim.fog_entries(),
         sim.state_hash()
     );

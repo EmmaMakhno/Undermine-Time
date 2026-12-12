@@ -38,7 +38,7 @@ impl Host for Threads {
 }
 
 fn config(side: usize, entities: usize, every_body: bool) -> Config {
-    Config { side, entities, levels: LEVELS, slow_interval: 4, join_step: 8, every_body }
+    Config { side, entities, levels: LEVELS, slow_interval: 4, join_step: 8, every_body, fast: false }
 }
 
 /// The overlay copy of `alt_par.rs`, updated with its jobs (blocks and landmarks taken one at a

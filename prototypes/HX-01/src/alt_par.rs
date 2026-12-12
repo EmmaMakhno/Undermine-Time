@@ -72,6 +72,8 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Reverse;
 
+pub mod keep;
+
 const NONE: u32 = u32::MAX;
 /// Value of a landmark that cannot be reached.
 pub const INF: u32 = u32::MAX;

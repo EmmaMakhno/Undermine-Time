@@ -24,6 +24,8 @@ use crate::terrain::{self, World};
 use crate::units::{Population, Unit, PLAYERS};
 use crate::water::Spring;
 use crate::water3::Water3;
+use crate::water_keep::WaterKeep;
+use crate::alt_par::keep::AreaKeep;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cell::UnsafeCell;
@@ -270,6 +272,10 @@ pub struct Config {
     pub join_step: usize,
     /// Every-body probe of the water (tests only).
     pub every_body: bool,
+    /// Task HX-28: the water of `water_keep.rs` (bodies kept between updates) and the upkeep of
+    /// `alt_par::keep` (area numbers kept, seeds of the propagation only where an edge became
+    /// faster) instead of `water3.rs` and the upkeep of task HX-27. Both give the same state.
+    pub fast: bool,
 }
 
 /// Time of each part of one tick and of the whole tick, in nanoseconds.
@@ -300,6 +306,13 @@ pub struct Counts {
     pub water_moves: u64,
     pub water_bodies: u64,
     pub water_prisms: u64,
+    /// Task HX-28: bodies taken, prisms visited by searches that formed a body again in full,
+    /// searches for distances, upkeeps that numbered every area again, seeds of the propagation.
+    pub water_taken: u64,
+    pub water_reformed: u64,
+    pub water_distance: u64,
+    pub areas_full: u64,
+    pub seeds: u64,
     pub fog_entries: u64,
     pub targeted: u64,
 }
@@ -334,6 +347,9 @@ pub struct Sim {
     pub lg: LGraph,
     pub alt: Alt,
     pub water: Water3,
+    /// Task HX-28 (`Config::fast`).
+    pub keep: Option<WaterKeep>,
+    pub area_keep: Option<AreaKeep>,
     pub springs: Vec<Spring>,
     pub lt: LineTrees,
     pub ot: ObsTables,
@@ -520,6 +536,8 @@ impl Sim {
         let alt = Alt::new(&lg, BLOCK, LANDMARKS);
         let mut water = Water3::new(&w);
         water.every_body = cfg.every_body;
+        let keep = if cfg.fast { Some(WaterKeep::new(&w)) } else { None };
+        let area_keep = if cfg.fast { Some(AreaKeep::new(&alt)) } else { None };
         let lt = LineTrees::new(SIGHT_R_MAX);
         let ot = ObsTables::new(&lt, side);
         let surface: Vec<u8> = (0..cells).map(|c| w.ground(c) as u8).collect();
@@ -545,6 +563,8 @@ impl Sim {
             lg,
             alt,
             water,
+            keep,
+            area_keep,
             springs,
             lt,
             ot,
@@ -614,14 +634,29 @@ impl Sim {
     pub fn step(&mut self, host: &dyn Host) -> Times {
         let mut t = Times::default();
         let t0 = host.now();
-        self.water.new_log();
-        self.upkeep(host);
+        match &mut self.keep {
+            Some(k) => k.new_log(),
+            None => self.water.new_log(),
+        }
+        if self.cfg.fast {
+            self.upkeep_fast(host);
+        } else {
+            self.upkeep(host);
+        }
         let t1 = host.now();
         self.routes(host);
         let t2 = host.now();
         self.walk();
         let t3 = host.now();
-        if self.tick % self.cfg.slow_interval as usize == 0 {
+        if self.tick % self.cfg.slow_interval as usize == 0 && self.keep.is_some() {
+            let k = self.keep.as_mut().unwrap();
+            let (m, b, p, d) = (k.moves, k.taken, k.reformed_prisms, k.distance_searches);
+            k.update(&mut self.w, &mut self.springs);
+            self.counts.water_moves += k.moves - m;
+            self.counts.water_taken += k.taken - b;
+            self.counts.water_reformed += k.reformed_prisms - p;
+            self.counts.water_distance += k.distance_searches - d;
+        } else if self.tick % self.cfg.slow_interval as usize == 0 {
             let (m, b, p) = (self.water.moves, self.water.bodies, self.water.body_prisms);
             self.water.update(&mut self.w, &mut self.springs);
             self.counts.water_moves += self.water.moves - m;
@@ -706,7 +741,10 @@ impl Sim {
                 self.w.solid[c] &= !(1 << (gr - 1));
             }
             debug_assert_eq!(self.w.ground(c), gr + dz);
-            self.water.touch(c);
+            match &mut self.keep {
+                Some(k) => k.touch(c),
+                None => self.water.touch(c),
+            }
             self.ground_changes.push((c as u32, (gr + dz) as i8));
             self.col_changes.push((c as u32, old));
             let p = self.lg.change_surface(c, dz as i8);
@@ -742,6 +780,70 @@ impl Sim {
             });
         }
         alt.put_lm(lm);
+        counts.blocks_rebuilt += blocks.len() as u64;
+    }
+
+    /// Part 1 with the upkeep of `alt_par::keep` (task HX-28): the same terrain changes, block
+    /// rebuilds as jobs, area numbers kept where the test of `keep.rs` allows, and the landmark
+    /// propagation as jobs from the slots whose edges became faster.
+    fn upkeep_fast(&mut self, host: &dyn Host) {
+        self.ground_changes.clear();
+        self.col_changes.clear();
+        self.bcells.clear();
+        for _ in 0..CHANGES_PER_TICK {
+            let (c, dz) = self.draw_change();
+            let old = Column::of(&self.w, c);
+            let gr = self.w.ground(c);
+            if dz > 0 {
+                self.w.solid[c] |= 1 << gr;
+            } else {
+                self.w.solid[c] &= !(1 << (gr - 1));
+            }
+            match &mut self.keep {
+                Some(k) => k.touch(c),
+                None => self.water.touch(c),
+            }
+            self.ground_changes.push((c as u32, (gr + dz) as i8));
+            self.col_changes.push((c as u32, old));
+            let p = self.lg.change_surface(c, dz as i8);
+            self.bcells.push(p);
+        }
+        let Sim { alt, lg, work, block_out, bcells, counts, area_keep, .. } = self;
+        let plan = alt.plan_update_keep(lg, bcells);
+        let blocks = &plan.blocks;
+        while block_out.len() < blocks.len() {
+            block_out.push(BlockData::default());
+        }
+        {
+            let (alt_r, lg_r, work_r, out_r, blocks_r): (&Alt, &LGraph, &Slots<ThreadWork>, &Slots<BlockData>, &[u32]) = (alt, lg, work, block_out, blocks);
+            each(host, blocks_r.len(), 1, &|tid, j| {
+                let tw = unsafe { work_r.get(tid) };
+                alt_r.block_data(lg_r, blocks_r[j] as usize, &mut tw.local, unsafe { out_r.get(j) });
+            });
+        }
+        let mut outs: Vec<BlockData> = (0..blocks.len()).map(|j| core::mem::take(block_out.at(j))).collect();
+        let comps = alt.install_blocks(blocks, &mut outs);
+        let ak = area_keep.as_mut().unwrap();
+        let full0 = ak.full;
+        alt.update_areas_keep(ak, blocks, &plan.slots, &comps, &outs);
+        counts.areas_full += ak.full - full0;
+        let seeds = alt.seeds_keep(&plan, &outs);
+        for (j, d) in outs.into_iter().enumerate() {
+            *block_out.at(j) = d;
+        }
+        counts.seeds += seeds.len() as u64;
+        if !seeds.is_empty() {
+            let mut lm = alt.take_lm();
+            {
+                let view = alt_par::Alt::lm_view(&mut lm);
+                let (alt_r, work_r, seeds_r): (&Alt, &Slots<ThreadWork>, &[u32]) = (alt, work, &seeds);
+                each(host, alt_r.k, 1, &|tid, i| {
+                    let tw = unsafe { work_r.get(tid) };
+                    alt_r.repair_one(&view, i, seeds_r, &mut tw.repair);
+                });
+            }
+            alt.put_lm(lm);
+        }
         counts.blocks_rebuilt += blocks.len() as u64;
     }
 
@@ -1049,12 +1151,18 @@ impl Sim {
         self.sight_compute(host);
         // Fog memory: column changes of this tick (terrain, then water), then cells seen.
         let cells = self.g.cells();
-        let water_log = core::mem::take(&mut self.water.log);
+        let water_log = match &mut self.keep {
+            Some(k) => core::mem::take(&mut k.log),
+            None => core::mem::take(&mut self.water.log),
+        };
         for &(c, wold) in &water_log {
             let c = c as usize;
             self.col_changes.push((c as u32, Column { solid: self.w.solid[c], water: wold, blocked: self.w.blocked[c] }));
         }
-        self.water.log = water_log;
+        match &mut self.keep {
+            Some(k) => k.log = water_log,
+            None => self.water.log = water_log,
+        }
         for &(c, old) in &self.col_changes {
             let c = c as usize;
             for p in 0..PLAYERS {
