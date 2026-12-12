@@ -783,7 +783,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-02` | Plan: go or no-go decision with the measured numbers, final design decisions, ordered task list (`docs/hex-switch-plan.md`) | done (the owner ordered the switch on 2026-12-12, `docs/decisions/2026-12-12-hex-switch.md`; the go by the thresholds holds only for the recorded set and the later route method; task list `HX-03` to `HX-18`; GDD wording in `docs/decisions/2026-12-12-hex-gdd-change-proposal.md`; the differences of `HX-03` corrected) | this commit | 1 |
 | `HX-03` | Review of `HX-01` and `HX-02` by a session that reads no conversation of them (`docs/tasks/HX-03.md`) | done, 14 differences, 14 corrected (`docs/tasks/HX-03-review.md`) | this commit | 2 |
 | `HX-04` | Record the owner's order to perform the switch, the term "prism", and the questions `Q-GEN-071` to `Q-GEN-076` with recommended options (`docs/tasks/HX-04.md`) | waiting for the owner (questions `Q-GEN-071` to `Q-GEN-076` written for the recommended option; check O) | this commit | 1 |
-| `HX-05` | Reword the GDD for hex cells and the term "prism"; §23 rows and `spec/params.toml` in the same commit (`docs/tasks/HX-05.md`) | open | | |
+| `HX-05` | Reword the GDD for hex cells and the term "prism"; §23 rows and `spec/params.toml` in the same commit (`docs/tasks/HX-05.md`) | in work (session HX-05 agent, 2026-12-12 06:20 UTC) | | |
 | `HX-06` | Review of `HX-05` (`docs/tasks/HX-06.md`) | open | | |
 | `HX-07` | Glossary entries for hex cells and "prism"; correction of the differences of `HX-06` in `GDD.md` (`docs/tasks/HX-07.md`) | open | | |
 | `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | open | | |
