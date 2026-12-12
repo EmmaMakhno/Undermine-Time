@@ -307,3 +307,97 @@ Points 1 to 4 and 7 of the pass condition of the first run hold unchanged: at le
 8. **Verdict.** A case passes if points 4, 5 and 6 pass. For each case that fails, the report names the part that costs the time and the next change to measure.
 
 The quiet-machine rule of the first run holds unchanged: before each timed run the 1-minute load average is below 0.5, checked again at most every 60 s, the 3-hour limit included; each timed run holds `/tmp/hx-measure.lock`; the load before each run is reported.
+
+### What was built in the third run
+
+Code commit `187e8eb`. The modules of the first and second runs are unchanged: `tick <entities> <threads> fast` gives the state hashes of the second run (checked for 1,000 entities on 4 threads: `f1d853b9269ced18`), and their tests pass. New:
+
+- **`src/alt_par/rules.rs`** (a child module of `alt_par.rs`, so that it reads the overlay without changing it): the size classes, the step times with ducking, the class tables, the search of a group, the substitute place and the detour search. The search of a group works as follows (the module comment gives the proof of each step).
+  1. **Reduced times.** Each step x → y counts its time minus HALF × (floor of y − floor of x), with HALF half the time of a flat step. Toward one target this changes the remaining time of a place by an amount that depends only on the place, so the test of U-MOVE.027(d) gives the same answer with reduced times, and every step that touches no opening has the same reduced time in both directions, as the kept pairs of the overlay require.
+  2. **One search per size class and target.** The searches of one tick with the same class and the same target form a group (U-MOVE.027(a) allows one computation of the remaining times for them). Inside the block of each start place, a search from the start gives its time to each boundary slot of the block; inside the block of the target, a search gives the time of each boundary slot to the target. Then a search runs backward from the target over the overlay, with keys g + h, where h of a node is the largest of the hex distance of its cell to the box of the start cells times ONE and, for 4 landmarks, the distance of its landmark value to the interval of the start values. h is consistent, so each node is closed with its remaining time. The search stops when the smallest key exceeds the largest upper bound of the remaining time of a start.
+  3. **Remaining times inside a block.** When the route first enters a block, a search inside the block toward the boundary slots that the search of step 2 reached (with their values) and toward the target gives a value r for each place of the block. r is the time of a real chain to the target, so it is never below the remaining time, and it equals the remaining time on every place of a fastest route of a start of the group. These values are kept for the rest of the group.
+  4. **The route.** From the start place, the next place is the first neighbouring place in the order of U-MOVE.003 whose step is possible and whose step time plus r equals r of the current place (U-MOVE.027(d)). With step 3 this gives the same places as the remaining times themselves. A neighbour whose hex distance to the target times ONE is too large fails the test without a search.
+  5. **Class tables.** For a class that cannot pass an opening or ducks in one, every block holding such an opening keeps the times of that class between every two of its boundary slots, in both directions; the upkeep computes them again, as jobs, when it rebuilds the block. All other blocks use the kept pairs of the overlay.
+  6. **Substitute place (U-MOVE.028).** The cells around the goal cell in rings of ascending hex distance, each ring in ascending row number, then column number, the places of a cell in ascending level; the first place with the area number of the start place.
+  7. **Detour search (U-MOVE.032).** Dijkstra's search from the detour target over the places within hex distance D of the unit's cell, with the search steps of the rule and the held places of that moment, then U-MOVE.027(d) from the unit's place.
+- **`src/tick_exact/rules.rs`**: the tick of the third run (`Sim::step_rules`), switched on by `tick ... rules`: the upkeep of the second run with the class tables as jobs, the routes in their three sub-parts, the walking with held places, waits and detours, and the state hash of workload point 8.
+- **`src/route_ref.rs`**: the reference of pass-condition point 6. It shares no search code with the new method: Dijkstra's search over every place of the map with the true step times (not reduced), the substitute place by sorting every place of the map, the detour search over every place.
+- **`tests/tick_rules.rs`**: the tests of point 6, and a fourth test: 120 groups of 6 start places chosen at random near openings and lakes, each route compared with the reference for all three size classes.
+- **`src/bin/tick.rs`**: the argument `rules`, and a second output line `rules ...` with the sub-parts and the work counts. **`measure-tick.sh`**: `MODE=rules`. **`summarize-rules.py`**: the sub-parts and counts per case.
+
+**Profile.** Before the timed runs, `valgrind --tool=callgrind` on a development build, 2,400 entities, 1 thread, 200 ticks: the search of the groups took 13.8 % of the instructions of the run. Within it, the backward search over the overlay (step 2) took about 55 %, the remaining times inside blocks (step 3) about 26 % and the searches from the start places about 17 %. Sight took about 34 % of the instructions, the largest part, as in the second run.
+A second profile with the release build (debug information on, same run) gave the same split: the search of the groups 1,392 million of 10,096 million instructions, of which the remaining times inside blocks 358 million, the searches from start places and target 230 million, and the rest the backward search over the overlay and the route building, spread over many lines (heap operations about 80 million, bound checks of slices about 110 million). No change was made after the profile: no single line or function of the route search holds more than about a quarter of its time, and sight, not the routes, is the largest part of the case that fails (see the result).
+
+**Deviations from the text fixed before the measurement.** None. U-MOVE.015, the room search of U-MOVE.020 and the wait of U-MOVE.024(c) are left out as workload points 6 and 7 state.
+
+### Results of the third run
+
+**Exactness (point 6): pass.** `cargo test --release --test tick_rules` (all other tests of the prototype pass as well):
+
+| Test | Routes compared with the reference | Of which | Result |
+|---|---|---|---|
+| 256 × 256 cells, 1,000 entities, three size classes, 150 ticks, every route of every tick | 1,494 order searches, 29 U-MOVE.019 searches, 60 detour searches (59 with a route) | 40 with the target in another area (substitute place), 11 empty, 944 of a size class other than size 1 | equal place for place; area numbers equal the labelling of the whole map after every tick |
+| 512 × 512 cells, 1,000 entities, 700 ticks, every route of every 20th tick | 80 order, 7 U-MOVE.019, 7 detour searches (5 with a route) | 58 of a size class other than size 1 | equal; state hash `0a616da045750c38` |
+| 512 × 512 cells, 2,400 entities, 700 ticks, every route of every 20th tick | 200 order, 12 U-MOVE.019, 18 detour searches (10 with a route) | | equal; state hash `17c761382d84ee46` |
+| 120 groups of 6 start places at random near openings and lakes, each for the three size classes | 720 routes | 158 with the goal in another area, 16 empty, 159 that differ between size 1 and another size class | equal |
+| State hash of the 256 × 256 test on 1, 2 and 4 threads | | | the same |
+
+The 30 timed runs (5 rounds of the 6 cases, in the order of the first run) took place from 09:51:11 to about 09:56:30 UTC on 2026-12-12, each under the lock, with `MODE=rules sh measure-tick.sh` (code commit `187e8eb`). Before every run the 1-minute load average was below 0.5 (0.25 to 0.48; list per case below). Raw output: `prototypes/HX-01/results-tick-rules.txt`.
+
+Times in ms per tick, as in the first run. Mean tick: median of the 5 run means (lowest – highest run). 99th-percentile and slowest tick: median over the runs (highest run). Parts: medians of the part means.
+
+| Entities | Threads | Mean tick | 99th percentile | Slowest tick | Upkeep | Routes | Walking | Water | Sight | Targets | Same state hash | Verdict | Load before the 5 runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2,400 | 1 | 2.544 (2.374 – 2.667) | 7.046 (7.372) | 14.710 (19.019) | 0.594 | 0.365 | 0.050 | 0.101 | 1.253 | 0.179 | yes | **fail** | 0.33, 0.39, 0.28, 0.27, 0.38 |
+| 2,400 | 2 | 2.102 (1.970 – 2.474) | 6.170 (6.711) | 9.680 (10.925) | 0.431 | 0.343 | 0.051 | 0.099 | 1.003 | 0.182 | yes | pass | 0.38, 0.44, 0.28, 0.27, 0.43 |
+| 2,400 | 4 | 1.830 (1.783 – 2.153) | 5.527 (9.120) | 8.408 (23.484) | 0.349 | 0.360 | 0.051 | 0.103 | 0.818 | 0.159 | yes | pass | 0.38, 0.44, 0.42, 0.27, 0.43 |
+| 1,000 | 1 | 2.238 (2.040 – 2.286) | 10.968 (11.107) | 31.207 (35.740) | 0.749 | 0.553 | 0.028 | 0.095 | 0.716 | 0.087 | yes | pass | 0.25, 0.44, 0.42, 0.33, 0.26 |
+| 1,000 | 2 | 1.652 (1.558 – 1.770) | 7.398 (8.415) | 19.474 (21.417) | 0.528 | 0.382 | 0.028 | 0.093 | 0.553 | 0.076 | yes | pass | 0.25, 0.48, 0.46, 0.33, 0.26 |
+| 1,000 | 4 | 1.411 (1.295 – 1.661) | 6.011 (6.410) | 13.836 (17.462) | 0.429 | 0.278 | 0.027 | 0.098 | 0.493 | 0.089 | yes | pass | 0.39, 0.48, 0.46, 0.38, 0.40 |
+
+**Determinism (point 5): pass.** All 15 runs of 2,400 entities give the state hash `17c761382d84ee46`, all 15 runs of 1,000 entities `0a616da045750c38`, the hashes of the exactness tests on 512 × 512 cells (the same 700 ticks).
+
+Sub-parts (ms per tick, medians over the runs). Tables: the class tables within the upkeep. Plan: sub-part (i), substitute places and grouping. Orders: (ii). Again: (iii), U-MOVE.019 searches. Detours: the detour searches within the walking.
+
+| Entities | Threads | Tables | Plan | Orders | Again | Detours |
+|---|---|---|---|---|---|---|
+| 2,400 | 1 | 0.001 | 0.014 | 0.258 | 0.085 | 0.006 |
+| 2,400 | 2 | 0.001 | 0.014 | 0.249 | 0.075 | 0.006 |
+| 2,400 | 4 | 0.001 | 0.015 | 0.261 | 0.079 | 0.006 |
+| 1,000 | 1 | 0.048 | 0.006 | 0.496 | 0.046 | 0.004 |
+| 1,000 | 2 | 0.039 | 0.006 | 0.326 | 0.046 | 0.004 |
+| 1,000 | 4 | 0.037 | 0.006 | 0.220 | 0.049 | 0.004 |
+
+Work per measured tick (the same on every thread count):
+
+| Entities | Order searches | U-MOVE.019 searches | Groups | Target in another area | Route empty | Waits | Detour searches (with a route) | Class tables | Nodes closed | Block remaining times | Route places | Searches inside blocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2,400 | 8.000 | 0.417 | 0.770 | 0.377 | 0.000 | 2.648 | 0.620 (0.357) | 0.000 | 570.3 | 11.43 | 742.9 | 20.61 |
+| 1,000 | 3.335 | 0.117 | 1.317 | 0.097 | 0.000 | 1.358 | 0.320 (0.252) | 0.522 | 1,334.1 | 22.24 | 313.1 | 37.38 |
+
+The map holds 417 openings, 139 of each height 1, 2 and 3. With 2,400 entities there is one size class and no class table; with 1,000 entities three size classes, with class tables of 1,662,976 bytes in total. "Route empty" counts searches whose target lies in the start area but cannot be reached by the size class, and searches whose substitute place is the start place or unreachable; none occurred in the measured ticks (the tests reached such cases, see above).
+
+**Largest passing entity count per thread count** (point 7): 1 thread: 1,000; 2 and 4 threads: 2,400.
+
+### Result of the third run
+
+**5 of 6 cases pass; 2,400 entities on 1 thread fails** (2.544 ms, 0.044 ms above 2.5 ms; its runs lie between 2.374 and 2.667 ms). Every route equals the route of the rules place for place in every test, and the state hash is the same on 1, 2 and 4 threads.
+
+| Routes, ms per tick | 2,400 × 1 | 2,400 × 2 | 2,400 × 4 | 1,000 × 1 | 1,000 × 2 | 1,000 × 4 |
+|---|---|---|---|---|---|---|
+| Second run (fastest time, shared route of a group) | 0.233 | 0.201 | 0.185 | 0.127 | 0.117 | 0.111 |
+| Third run (route rules) | 0.365 | 0.343 | 0.360 | 0.553 | 0.382 | 0.278 |
+
+What the numbers say:
+
+1. **The route rules cost 0.13 – 0.17 ms per tick more with 2,400 entities and 0.17 – 0.43 ms more with 1,000.** With 2,400 entities the 8 order searches per tick fall into 0.77 groups per tick (one size class; the entities of one order share their target), so one group search serves about 10 entities, and the jobs of the groups give no gain from more threads (0.343 – 0.365 ms on every thread count). With 1,000 entities the three size classes split each order into about 3 groups, each with its own overlay search (1,334 nodes closed per tick against 570); these groups run as jobs, so the routes fall from 0.553 ms on 1 thread to 0.278 ms on 4.
+2. **The class tables cost little**: 0.04 – 0.05 ms per tick with 1,000 entities, 0.52 tables per tick.
+3. **Waits and detours are rare and cheap**: 1.4 – 2.6 waits and 0.3 – 0.6 detour searches per tick, 0.004 – 0.006 ms.
+4. **Sight is still the largest part** in every case with 2,400 entities: 1.253 ms of the 2.544 ms on 1 thread. Sight, upkeep, water and targets of 2,400 × 1 are 0.18 ms slower in sum (2.127 against 1.950 ms) than in the second run with the same code for those parts. In part this comes from the work (the walking differs, so 276.8 observers and 534.5 target computations per tick against 272.9 and 493.8). The machine itself may also have been slower. That second cause was not measured; it is unverified.
+5. **The 99th-percentile tick lies above 2.5 ms in every case** (5.5 – 11.0 ms); with 1,000 entities on 1 thread it rose to 11.0 ms and the slowest tick to 31 ms. An order tick there computes about 3 groups on one thread. The slowest ticks were not attributed to a part, as in the earlier runs.
+
+**Part that costs the time, and next change**, for 2,400 entities on 1 thread: sight (1.25 ms, half of the tick); it is the part to change next, as the second run already stated (finding the observers to compute, the counts and the fog memory over map regions). Within the routes (0.365 ms), by the profile: the backward search over the overlay about 55 %, the remaining times inside blocks about 26 %, the searches from the start places about 17 %. A route change to measure is a search inside a block over precomputed step lists of the block (this search serves both of the last two shares), which keeps every result. A faster method with other routes is excluded by the task.
+
+### Commands of the third run
+
+From `prototypes/HX-01`: `cargo build --release`, then `MODE=rules sh measure-tick.sh > results-tick-rules.txt`, `python3 summarize-tick.py results-tick-rules.txt` and `python3 summarize-rules.py results-tick-rules.txt`. One run: `flock /tmp/hx-measure.lock target/release/tick <entities> <threads> rules`. Tests: `cargo test --release --test tick_rules`. Profile: `valgrind --tool=callgrind target/release/tick 2400 1 200 rules` with `CARGO_PROFILE_RELEASE_DEBUG=true`.
