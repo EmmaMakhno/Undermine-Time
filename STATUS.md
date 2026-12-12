@@ -773,6 +773,15 @@ A defect found outside a task is added under "Defects outside tasks" and is not 
 | Task | Work | State | Commit | Sessions |
 |---|---|---|---|---|
 
+## `HX` — Hexagonal cells (owner's request of 2026-12-12)
+
+The owner asked for a measured decision whether the world changes from square cells to hexagonal cells, and for its execution if the decision is "go". `docs/hex-switch-plan.md` holds the plan, the task list and the rollback point.
+
+| Task | Work | State | Commit | Sessions |
+|---|---|---|---|---|
+| `HX-01` | Research and measurement: inventory of every dependence on square cells, design options for hexagonal cells, measurement prototype square against hex, rule-expressibility review (`docs/measurements/hex-switch-research.md`, `docs/measurements/hex-vs-square.md`) | in work (session session_01BsZbzUej3jQuZ7c3pg7a38, 2026-12-12T02:30Z) | | |
+| `HX-02` | Plan: go or no-go decision with the measured numbers, final design decisions, ordered task list (`docs/hex-switch-plan.md`) | open | | |
+
 ## Defects outside tasks
 
 | Found by | Defect | State |
