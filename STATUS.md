@@ -797,7 +797,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-16` | Code: `crates/sim/src/` regions, parallel jobs and map state for hex cells (`docs/tasks/HX-16.md`) | open | | |
 | `HX-17` | Prototype upkeep: mark the square-grid prototypes in `PP2-08`'s task file (`docs/tasks/HX-17.md`) | open | | |
 | `HX-18` | Build checks on `main`: workspace build and tests, `aarch64-unknown-none` build, spec-index tests (`docs/tasks/HX-18.md`) | open | | |
-| `HX-19` | Measure on hex the speed rules missing from the specification: target finding by block lists, fog memory as changes, water on a still map, sight recomputed only on change (`docs/tasks/HX-19.md`) | open | | |
+| `HX-19` | Measure on hex the speed rules missing from the specification: target finding by block lists, fog memory as changes, water on a still map, sight recomputed only on change (`docs/tasks/HX-19.md`) | in work (session HX-19 agent, 2026-12-12T06:15Z) | | |
 | `HX-20` | Record the speed rules for the unwritten rule files (`U4`, `U5`, `W6`, `S5`, `T1`, `N2`) as lines in their task files or as defect lines (`docs/tasks/HX-20.md`) | open | | |
 
 ## Defects outside tasks
