@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 use crate::num::Whole;
 use crate::tick::{Pass, TickParameters};
 
-use super::regions::{MapCell, Region, Regions};
+use super::regions::{MapCell, MapShape, Region, Regions};
 use super::runner::{Job, JobRunner};
 
 /// A report of a job (F-JOBS.007): a change that the job cannot write, because the changed value
@@ -39,6 +39,7 @@ pub struct Report<R> {
 /// that cell lies in the region of the job or not.
 pub struct CellWork<'a, V, R> {
     cell: MapCell,
+    map: MapShape,
     parameters: &'a TickParameters,
     written: &'a mut Vec<(MapCell, V)>,
     reports: &'a mut Vec<Report<R>>,
@@ -48,6 +49,23 @@ impl<V, R> CellWork<'_, V, R> {
     /// The cell that the job is going through.
     pub fn cell(&self) -> MapCell {
         self.cell
+    }
+
+    /// The shape of the map whose cells the jobs of the rule go through: `terrain.map_width`,
+    /// `terrain.map_height` and `terrain.short_odd_rows` (W-TERRAIN.004, W-TERRAIN.024).
+    pub fn map(&self) -> MapShape {
+        self.map
+    }
+
+    /// The neighbouring cells of the cell that the job is going through, in the order of
+    /// W-TERRAIN.021: east, west, upper right, upper left, lower right, lower left, where the
+    /// four positions in the row above and in the row below depend on whether the row number of
+    /// the cell is even or odd. A position that is a cell outside the map (W-TERRAIN.019) is left
+    /// out. The job may read the values of these cells, in its own region or in another region
+    /// (F-JOBS.003); a change of one of them is a report (F-JOBS.007).
+    /// Rule: F-JOBS.003, W-TERRAIN.021
+    pub fn neighbouring_cells(&self) -> impl Iterator<Item = MapCell> + use<V, R> {
+        self.map.neighbouring_cells(self.cell)
     }
 
     /// The parameters that the rule of the job holds when it is evaluated, for reading: the
@@ -117,6 +135,7 @@ struct RegionJob<'w, W, V, R> {
     world: &'w W,
     parameters: &'w TickParameters,
     region: Region,
+    map: MapShape,
     work: fn(&W, &mut CellWork<'_, V, R>),
     written: Vec<(MapCell, V)>,
     reports: Vec<Report<R>>,
@@ -125,7 +144,8 @@ struct RegionJob<'w, W, V, R> {
 
 impl<W, V, R> RegionJob<'_, W, V, R> {
     /// Goes through the cells of the region in ascending row number and, within one row, in
-    /// ascending column number, and does the work of each cell. The job reads only the world and
+    /// ascending column number, and does the work of each cell; a cell outside the map
+    /// (W-TERRAIN.019) belongs to no region and is not gone through (F-JOBS.001). The job reads only the world and
     /// the parameters that it was given, writes only into its own lists, and makes no draw
     /// (F-JOBS.006). A job that has ended does nothing.
     /// Rule: F-JOBS.003, F-JOBS.006
@@ -136,6 +156,7 @@ impl<W, V, R> RegionJob<'_, W, V, R> {
         for cell in self.region.cells() {
             let mut work = CellWork {
                 cell,
+                map: self.map,
                 parameters: self.parameters,
                 written: &mut self.written,
                 reports: &mut self.reports,
@@ -202,8 +223,8 @@ fn merge<W, V, R>(
 }
 
 impl<W: Sync, V: Send, R: Send> ParallelRule<W, V, R> {
-    /// Divides the map `width` cells wide and `height` cells high into regions of
-    /// `sim.job.region_size` cells of `parameters` and the work of the rule into one job for each
+    /// Divides the map `map` into regions of `sim.job.region_size` cells of `parameters` and the
+    /// work of the rule into one job for each
     /// region (F-JOBS.001), has `runner` run the jobs (F-JOBS.005), and merges their results when
     /// all have ended (F-JOBS.004). Every job reads `world` as it is when this function is
     /// called, with every change that the earlier steps and rules of the tick made, and
@@ -218,11 +239,10 @@ impl<W: Sync, V: Send, R: Send> ParallelRule<W, V, R> {
         &self,
         world: &mut W,
         parameters: &TickParameters,
-        width: Whole,
-        height: Whole,
+        map: MapShape,
         runner: &dyn JobRunner,
     ) -> Reports<R> {
-        let regions = Regions::new(width, height, parameters);
+        let regions = Regions::of_map(map, parameters);
         let read: &W = world;
         let mut jobs: Vec<RegionJob<'_, W, V, R>> = regions
             .iter()
@@ -230,6 +250,7 @@ impl<W: Sync, V: Send, R: Send> ParallelRule<W, V, R> {
                 world: read,
                 parameters,
                 region,
+                map,
                 work: self.work,
                 written: Vec::new(),
                 reports: Vec::new(),
@@ -250,12 +271,10 @@ impl<W: Sync, V: Send, R: Send> ParallelRule<W, V, R> {
         merge(world, self.store, results)
     }
 
-    /// Runs the rule on `world` outside the tick loop, with the parameters `parameters`: divides
-    /// the map `width` cells wide and `height` cells high into regions of `sim.job.region_size`
-    /// cells (F-JOBS.001), runs the jobs with `runner` and merges their results (F-JOBS.003 to
-    /// F-JOBS.005), and then applies the reports one after another in the order of the merged
-    /// list with `apply`, before it returns; no report is kept after the rule has ended
-    /// (F-JOBS.007). `apply` receives the world, which the jobs have given up.
+    /// Runs the rule on `world` outside the tick loop, with the parameters `parameters`, on a
+    /// map `width` cells wide and `height` cells high whose rows are all full
+    /// (`terrain.short_odd_rows` is false): the same as [`ParallelRule::run_on_map`] with
+    /// [`MapShape::full`].
     /// Rule: F-JOBS.001, F-JOBS.003, F-JOBS.004, F-JOBS.005, F-JOBS.007
     pub fn run(
         &self,
@@ -264,19 +283,39 @@ impl<W: Sync, V: Send, R: Send> ParallelRule<W, V, R> {
         width: Whole,
         height: Whole,
         runner: &dyn JobRunner,
+        apply: impl FnMut(&mut W, Report<R>),
+    ) {
+        self.run_on_map(
+            world,
+            parameters,
+            MapShape::full(width, height),
+            runner,
+            apply,
+        );
+    }
+
+    /// Runs the rule on `world` outside the tick loop, with the parameters `parameters`: divides
+    /// the map `map` into regions of `sim.job.region_size` cells (F-JOBS.001), runs the jobs with
+    /// `runner` and merges their results (F-JOBS.003 to F-JOBS.005), and then applies the reports
+    /// one after another in the order of the merged list with `apply`, before it returns; no
+    /// report is kept after the rule has ended (F-JOBS.007). `apply` receives the world, which
+    /// the jobs have given up.
+    /// Rule: F-JOBS.001, F-JOBS.003, F-JOBS.004, F-JOBS.005, F-JOBS.007
+    pub fn run_on_map(
+        &self,
+        world: &mut W,
+        parameters: &TickParameters,
+        map: MapShape,
+        runner: &dyn JobRunner,
         mut apply: impl FnMut(&mut W, Report<R>),
     ) {
-        let reports = self.run_and_merge(world, parameters, width, height, runner);
+        let reports = self.run_and_merge(world, parameters, map, runner);
         reports.apply_in_order(|report| apply(world, report));
     }
 
-    /// Evaluates the rule in a step of a tick: divides the map `width` cells wide and `height`
-    /// cells high into regions of `sim.job.region_size` cells (F-JOBS.001), runs the jobs with
-    /// `runner`, each of which reads the parameters of `pass`, and merges their results
-    /// (F-JOBS.003 to F-JOBS.005), and then applies the reports one after another in the order of
-    /// the merged list with `apply`, in the same step; no report is kept after the rule has ended
-    /// (F-JOBS.007). The jobs receive no `Pass`; `apply` receives it, so a rule that applies a
-    /// report draws, if it draws, after its jobs have ended (F-JOBS.006, F-TICK.026).
+    /// Evaluates the rule in a step of a tick on a map `width` cells wide and `height` cells high
+    /// whose rows are all full (`terrain.short_odd_rows` is false): the same as
+    /// [`ParallelRule::evaluate_on_map`] with [`MapShape::full`].
     /// Rule: F-JOBS.001, F-JOBS.003, F-JOBS.004, F-JOBS.005, F-JOBS.006, F-JOBS.007
     pub fn evaluate<C>(
         &self,
@@ -284,12 +323,30 @@ impl<W: Sync, V: Send, R: Send> ParallelRule<W, V, R> {
         width: Whole,
         height: Whole,
         runner: &dyn JobRunner,
+        apply: impl FnMut(&mut Pass<'_, W, C>, Report<R>),
+    ) {
+        self.evaluate_on_map(pass, MapShape::full(width, height), runner, apply);
+    }
+
+    /// Evaluates the rule in a step of a tick: divides the map `map` into regions of
+    /// `sim.job.region_size` cells (F-JOBS.001), runs the jobs with `runner`, each of which reads
+    /// the parameters of `pass`, and merges their results (F-JOBS.003 to F-JOBS.005), and then
+    /// applies the reports one after another in the order of the merged list with `apply`, in the
+    /// same step; no report is kept after the rule has ended (F-JOBS.007). The jobs receive no
+    /// `Pass`; `apply` receives it, so a rule that applies a report draws, if it draws, after its
+    /// jobs have ended (F-JOBS.006, F-TICK.026).
+    /// Rule: F-JOBS.001, F-JOBS.003, F-JOBS.004, F-JOBS.005, F-JOBS.006, F-JOBS.007
+    pub fn evaluate_on_map<C>(
+        &self,
+        pass: &mut Pass<'_, W, C>,
+        map: MapShape,
+        runner: &dyn JobRunner,
         mut apply: impl FnMut(&mut Pass<'_, W, C>, Report<R>),
     ) {
         // The parameters do not change during a match; the jobs read a copy of those of the pass,
         // because the pass gives its world to the jobs at the same time.
         let parameters = *pass.parameters();
-        let reports = self.run_and_merge(pass.world, &parameters, width, height, runner);
+        let reports = self.run_and_merge(pass.world, &parameters, map, runner);
         reports.apply_in_order(|report| apply(pass, report));
     }
 }

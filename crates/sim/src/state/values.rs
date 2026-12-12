@@ -106,6 +106,19 @@ impl StateValue for MapHeight {
     type Data = Whole;
 }
 
+/// `terrain.short_odd_rows`, true if every row with an odd row number holds one cell fewer than a
+/// row with an even row number (`W1-terrain.md`, W-TERRAIN.024): while it is true, a row with an
+/// odd row number has no cell with the column number `terrain.map_width` minus 1 (W-TERRAIN.005,
+/// W-TERRAIN.019). [`crate::jobs::MapShape`] holds it beside the width and the height.
+pub struct ShortOddRows;
+
+impl StateValue for ShortOddRows {
+    const NAME: &'static str = "terrain.short_odd_rows";
+    const PART: Part = Part::Reversible;
+    const OWNER: OwnerKind = OwnerKind::Match;
+    type Data = bool;
+}
+
 /// The entries of these values in the state registry (F-STATE.002).
 pub const ENTRIES: &[RegistryEntry] = &[
     RegistryEntry::of::<SimTick>(),
@@ -116,4 +129,5 @@ pub const ENTRIES: &[RegistryEntry] = &[
     RegistryEntry::of::<PlayerCount>(),
     RegistryEntry::of::<MapWidth>(),
     RegistryEntry::of::<MapHeight>(),
+    RegistryEntry::of::<ShortOddRows>(),
 ];

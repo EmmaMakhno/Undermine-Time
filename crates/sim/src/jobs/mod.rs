@@ -1,8 +1,14 @@
 //! Parallel jobs (`spec/F1-numbers-time-jobs.md`, system `F-JOBS`, GDD §19.3 and §19.4).
 //!
 //! A rule whose statement says that its work is parallel divides its work into jobs, one job
-//! for each region of the map (F-JOBS.001). [`Regions`] divides the map into square regions of
-//! `sim.job.region_size` cells and numbers them row by row (F-JOBS.001, F-JOBS.002).
+//! for each region of the map (F-JOBS.001). [`Regions`] divides the map into regions of
+//! `sim.job.region_size` columns and `sim.job.region_size` rows of hexagonal cells and numbers
+//! them row by row (F-JOBS.001, F-JOBS.002). [`MapShape`] states which pairs of a column number
+//! and a row number are cells of the map, the shorter odd rows of `terrain.short_odd_rows`
+//! included (W-TERRAIN.005, W-TERRAIN.019, W-TERRAIN.024); a region holds only cells of the map.
+//! [`MapShape::neighbouring_cells`] and [`CellWork::neighbouring_cells`] give the six
+//! neighbouring cells of a cell, which depend on whether its row number is even or odd
+//! (W-TERRAIN.021).
 //!
 //! A [`ParallelRule`] holds the work of one cell: a function that reads the world as it is when
 //! the first job of the rule starts and the parameters of the rule and, for the cell that the
@@ -19,12 +25,12 @@
 //! keeps none: no public function returns the list (F-JOBS.007). The state after the merge and
 //! the merged list are the same for every thread count and every order of the jobs.
 //!
-//! Task PP1-11.
+//! Tasks PP1-11 and HX-16.
 
 mod parallel;
 mod regions;
 mod runner;
 
 pub use parallel::{CellWork, ParallelRule, Report};
-pub use regions::{MapCell, Region, Regions};
+pub use regions::{MapCell, MapShape, NEIGHBOURING_POSITIONS, Region, Regions};
 pub use runner::{Job, JobRunner, OneThread};
