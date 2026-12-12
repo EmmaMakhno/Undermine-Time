@@ -64,6 +64,8 @@ const FNV0: u64 = 0xcbf2_9ce4_8422_2325;
 
 /// Task HX-29: the tick loop with the route rules of `spec/U2-movement.md` version 4.
 pub mod rules;
+/// Task HX-30: part 5 (sight) with the observer computation of `sight_keep.rs`.
+pub mod sight;
 
 // ---------------------------------------------------------------------------------------------
 // Jobs.
@@ -406,6 +408,8 @@ pub struct Sim {
     /// Task HX-29: the state of the route rules (`Sim::new_rules`), None for tasks HX-27 and
     /// HX-28.
     pub rules: Option<alloc::boxed::Box<rules::RulesState>>,
+    /// Task HX-30: the state of the sight of `Sim::new_sight`, None for tasks HX-27 to HX-29.
+    pub sight_keep: Option<alloc::boxed::Box<sight::SightKeep>>,
 }
 
 /// The cell of map `g` of a position of `lg`.
@@ -613,6 +617,7 @@ impl Sim {
             counts: Counts::default(),
             run_hash: FNV0,
             rules: None,
+            sight_keep: None,
             pop,
         };
         for i in 0..n {

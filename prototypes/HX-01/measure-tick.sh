@@ -5,6 +5,7 @@
 # /tmp/hx-measure.lock. Run from prototypes/HX-01 after `cargo build --release`.
 # Task HX-28: MODE=fast runs the water and the upkeep of task HX-28 (`tick ... fast`).
 # Task HX-29: MODE=rules runs the route rules of task HX-29 (`tick ... rules`, implies fast).
+# Task HX-30: MODE=sight runs the sight of task HX-30 (`tick ... sight`, implies rules).
 ROUNDS=${ROUNDS:-5}
 MODE=${MODE:-}
 START=$(date +%s)

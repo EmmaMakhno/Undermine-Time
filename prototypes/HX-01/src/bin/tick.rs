@@ -7,8 +7,12 @@
 //! With `rules` (task HX-29, implies `fast`): the route rules of `spec/U2-movement.md` version 4
 //! (`Sim::new_rules`); the line then also holds the times inside the routes and the walking and
 //! the counts of the route rules.
+//! With `sight` (task HX-30, implies `rules`): the sight of `src/tick_exact/sight.rs`
+//! (`Sim::new_sight`); a third line `sight ...` holds the steps of the sight, and a fourth line
+//! `slow ...` the parts of the 1 % slowest measured ticks.
 //! Values of the rules are read from `spec/params.toml`.
-use hx_01_hex_vs_square::tick_exact::rules::{RulesCfg, SubTimes};
+use hx_01_hex_vs_square::tick_exact::rules::{RuleCounts, RulesCfg, SubTimes};
+use hx_01_hex_vs_square::tick_exact::sight::{SightCounts, SightTimes};
 use hx_01_hex_vs_square::tick_exact::{Config, Host, Sim, Times, WARMUP};
 use std::cell::UnsafeCell;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -123,6 +127,22 @@ impl Drop for Pool {
 
 // ---------------------------------------------------------------------------------------------
 
+/// Task HX-30: the work of one measured tick, for the slowest ticks.
+#[derive(Clone, Copy, Default)]
+struct Work {
+    water: bool,
+    observers: u64,
+    same_cell: u64,
+    changed: u64,
+    blocks: u64,
+    areas_full: u64,
+    seeds: u64,
+    searches: u64,
+    groups: u64,
+    closed: u64,
+    detours: u64,
+}
+
 fn ms(ns: u64) -> f64 {
     ns as f64 / 1e6
 }
@@ -135,9 +155,10 @@ fn main() {
     }
     let entities: usize = args[1].parse().unwrap();
     let threads: usize = args[2].parse().unwrap();
-    let rules = args[3..].iter().any(|a| a == "rules");
+    let sight = args[3..].iter().any(|a| a == "sight");
+    let rules = sight || args[3..].iter().any(|a| a == "rules");
     let fast = rules || args[3..].iter().any(|a| a == "fast");
-    let ticks: usize = args[3..].iter().find(|a| *a != "fast" && *a != "rules").map_or(600, |s| s.parse().unwrap());
+    let ticks: usize = args[3..].iter().find(|a| *a != "fast" && *a != "rules" && *a != "sight").map_or(600, |s| s.parse().unwrap());
     let text = std::fs::read_to_string("../../spec/params.toml").expect("spec/params.toml");
     let cfg = Config {
         side: SIDE,
@@ -160,7 +181,11 @@ fn main() {
             detour_max: param(&text, "unit.detour.distance_max") as i32,
             check: false,
         };
-        Sim::new_rules(cfg, rc, threads)
+        if sight {
+            Sim::new_sight(cfg, rc, threads)
+        } else {
+            Sim::new_rules(cfg, rc, threads)
+        }
     } else {
         Sim::new(cfg, threads)
     };
@@ -173,10 +198,32 @@ fn main() {
     let r0 = if rules { Some(sim.rules_counts()) } else { None };
     let mut all: Vec<Times> = Vec::with_capacity(ticks);
     let mut subs: Vec<SubTimes> = Vec::with_capacity(ticks);
+    let mut sights: Vec<SightTimes> = Vec::with_capacity(ticks);
+    // Task HX-30, not timed: the counts of each measured tick, for the slowest ticks.
+    let mut per_tick: Vec<Work> = Vec::with_capacity(ticks);
+    let s0 = sim.sight_keep.as_ref().map(|s| s.sc);
     for _ in 0..ticks {
+        let (cb, rb, sb, tick) = if sight { (sim.counts, sim.rules_counts(), sim.sight_keep.as_ref().unwrap().sc, sim.tick) } else { (sim.counts, RuleCounts::default(), SightCounts::default(), sim.tick) };
         all.push(sim.step(&pool));
         if rules {
             subs.push(sim.rules.as_ref().unwrap().sub);
+        }
+        if sight {
+            sights.push(sim.sight_keep.as_ref().unwrap().sub);
+            let (ca, ra, sa) = (sim.counts, sim.rules_counts(), sim.sight_keep.as_ref().unwrap().sc);
+            per_tick.push(Work {
+                water: tick % cfg.slow_interval as usize == 0,
+                observers: ca.observers - cb.observers,
+                same_cell: sa.same_cell - sb.same_cell,
+                changed: sa.changed - sb.changed,
+                blocks: ca.blocks_rebuilt - cb.blocks_rebuilt,
+                areas_full: ca.areas_full - cb.areas_full,
+                seeds: ca.seeds - cb.seeds,
+                searches: (ra.order_searches + ra.again_searches) - (rb.order_searches + rb.again_searches),
+                groups: ra.groups - rb.groups,
+                closed: ra.closed - rb.closed,
+                detours: ra.detours - rb.detours,
+            });
         }
     }
     drop(pool);
@@ -261,5 +308,82 @@ fn main() {
             sim.rules.as_ref().unwrap().ru.table_bytes(),
             sim.state_hash()
         );
+    }
+    if sight {
+        let sc = sim.sight_keep.as_ref().unwrap().sc;
+        let s0 = s0.unwrap();
+        let o = (c.observers - c0.observers) as f64;
+        let st = |f: fn(&SightTimes) -> u64| sights.iter().map(|x| ms(f(x))).sum::<f64>() / n;
+        println!(
+            "sight entities={} threads={} find_ms={:.4} compute_ms={:.4} diff_cpu_ms={:.4} count_ms={:.4} fog_ms={:.4} observers={:.2} same_cell={:.2} unchanged={:.2} batches={:.2} changed_per_observer={:.1} state_hash={:016x}",
+            entities,
+            threads,
+            st(|x| x.find),
+            st(|x| x.compute),
+            st(|x| x.diff),
+            st(|x| x.count),
+            st(|x| x.fog),
+            o / n,
+            (sc.same_cell - s0.same_cell) as f64 / n,
+            (sc.unchanged - s0.unchanged) as f64 / n,
+            (sc.batches - s0.batches) as f64 / n,
+            (sc.changed - s0.changed) as f64 / o,
+            sim.state_hash()
+        );
+        // The 1 % slowest measured ticks (the ticks above the 99th percentile, 6 of 600).
+        let k = ticks - (ticks * 99).div_ceil(100);
+        let mut idx: Vec<usize> = (0..ticks).collect();
+        idx.sort_by_key(|&i| core::cmp::Reverse(all[i].total));
+        let slow = &idx[..k.max(1)];
+        let m = slow.len() as f64;
+        let pm = |f: &dyn Fn(usize) -> f64| slow.iter().map(|&i| f(i)).sum::<f64>() / m;
+        println!(
+            "slow entities={} threads={} ticks={} total_ms={:.4} upkeep_ms={:.4} routes_ms={:.4} walking_ms={:.4} water_ms={:.4} sight_ms={:.4} targets_ms={:.4} tables_ms={:.4} plan_ms={:.4} orders_ms={:.4} again_ms={:.4} detours_ms={:.4} find_ms={:.4} compute_ms={:.4} count_ms={:.4} fog_ms={:.4} water_ticks={} observers={:.1} same_cell={:.1} changed={:.1} blocks={:.2} areas_full={:.2} seeds={:.1} searches={:.2} groups={:.2} closed={:.1} detour_searches={:.2} all_water_ticks_ms={:.4} all_order_ticks_ms={:.4} all_areas_full_ticks_ms={:.4} areas_full_ticks={} which={}",
+            entities,
+            threads,
+            slow.len(),
+            pm(&|i| ms(all[i].total)),
+            pm(&|i| ms(all[i].upkeep)),
+            pm(&|i| ms(all[i].routes)),
+            pm(&|i| ms(all[i].walking)),
+            pm(&|i| ms(all[i].water)),
+            pm(&|i| ms(all[i].sight)),
+            pm(&|i| ms(all[i].targets)),
+            pm(&|i| ms(subs[i].tables)),
+            pm(&|i| ms(subs[i].plan)),
+            pm(&|i| ms(subs[i].orders)),
+            pm(&|i| ms(subs[i].again)),
+            pm(&|i| ms(subs[i].detours)),
+            pm(&|i| ms(sights[i].find)),
+            pm(&|i| ms(sights[i].compute)),
+            pm(&|i| ms(sights[i].count)),
+            pm(&|i| ms(sights[i].fog)),
+            slow.iter().filter(|&&i| per_tick[i].water).count(),
+            pm(&|i| per_tick[i].observers as f64),
+            pm(&|i| per_tick[i].same_cell as f64),
+            pm(&|i| per_tick[i].changed as f64),
+            pm(&|i| per_tick[i].blocks as f64),
+            pm(&|i| per_tick[i].areas_full as f64),
+            pm(&|i| per_tick[i].seeds as f64),
+            pm(&|i| per_tick[i].searches as f64),
+            pm(&|i| per_tick[i].groups as f64),
+            pm(&|i| per_tick[i].closed as f64),
+            pm(&|i| per_tick[i].detours as f64),
+            mean_of(&all, &per_tick, |w| w.water),
+            mean_of(&all, &per_tick, |w| w.groups > 0),
+            mean_of(&all, &per_tick, |w| w.areas_full > 0),
+            per_tick.iter().filter(|w| w.areas_full > 0).count(),
+            slow.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(",")
+        );
+    }
+}
+
+/// Mean tick time of the measured ticks whose work meets `f`.
+fn mean_of(all: &[Times], w: &[Work], f: fn(&Work) -> bool) -> f64 {
+    let v: Vec<f64> = all.iter().zip(w.iter()).filter(|(_, w)| f(w)).map(|(t, _)| ms(t.total)).collect();
+    if v.is_empty() {
+        0.0
+    } else {
+        v.iter().sum::<f64>() / v.len() as f64
     }
 }

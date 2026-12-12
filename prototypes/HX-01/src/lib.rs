@@ -29,6 +29,7 @@ pub mod alt;
 pub mod alt_par;
 pub mod water3;
 pub mod sight_obs;
+pub mod sight_keep;
 pub mod tick_exact;
 pub mod water_keep;
 pub mod route_ref;

@@ -401,3 +401,53 @@ What the numbers say:
 ### Commands of the third run
 
 From `prototypes/HX-01`: `cargo build --release`, then `MODE=rules sh measure-tick.sh > results-tick-rules.txt`, `python3 summarize-tick.py results-tick-rules.txt` and `python3 summarize-rules.py results-tick-rules.txt`. One run: `flock /tmp/hx-measure.lock target/release/tick <entities> <threads> rules`. Tests: `cargo test --release --test tick_rules`. Profile: `valgrind --tool=callgrind target/release/tick 2400 1 200 rules` with `CARGO_PROFILE_RELEASE_DEBUG=true`.
+
+## Fourth run: sight (task `HX-30`, 2026-12-12)
+
+This section measures the six cases again after part 5 of the tick (sight and fog memory) was changed to a method that does less work and gives the same sets, counts and fog memory (task `HX-30`). Everything above this section is unchanged.
+
+Terms used here, in addition to those above:
+
+- An **observer computation** is the computation of the two sets of one observer by the line tree (part 5 of the first run): the cells where it sees a unit, and the cells whose ground it sees.
+- The **reach** of an observer computation is the largest radius it looks at (`sight_obs::ObsTables::observe`); the cells of the line tree within that reach are the cells it reads.
+- A **batch** is up to 8 observer computations whose observers stand in rows of the same parity, so that they use the same line tree; a **lane** is one observer of a batch.
+- The **bit sets** of an observer are its two sets stored as bits over the 64 × 64 cells around its cell.
+- A **difference** of an observer is a cell whose unit count or ground count changes when the new sets of the observer replace its old sets.
+
+### Cases, workload and pass condition of the fourth run
+
+Fixed before any timed run of this task, and taken unchanged from the third run: the six cases (entities 2,400 and 1,000; thread count N = 1, 2 and 4; 100 ticks of warm-up and 600 measured ticks), the workload of the third run with its route rules (`tick <entities> <threads> rules`), the pass condition of the third run (points 1 to 8; a case passes on time if its median mean tick is at most 2.5 ms), and the quiet-machine rule (1-minute load below 0.5 before each run, checked again at most every 60 s; `flock /tmp/hx-measure.lock`). One run: `tick <entities> <threads> sight`; the argument `sight` selects the sight of this task and keeps every other part of `rules`.
+
+Exactness condition of this task, in addition to point 6 of the third run:
+
+1. After every tick of the tick scenario on 256 × 256 cells (1,000 entities, 150 ticks), the new sight gives the same ground set and eye-to-eye set of every observer, the same per-player counts of both sets, the same cells seen by each player, and the same fog memory of every player and cell as the sight of the third run; and the sets of every observer equal the observer computed in full on the present map.
+2. On the map of 512 × 512 cells (1,000 and 2,400 entities, 700 ticks), the same comparisons, without the computation in full, after every 20th tick.
+3. The state hash of every run equals the hash of the third run for its entity count: `17c761382d84ee46` for 2,400 entities and `0a616da045750c38` for 1,000, on 1, 2 and 4 threads.
+
+A faster method with a different result fails, whatever its time.
+
+### Profile before the change
+
+Measured on the code of the third run with 2,400 entities on 1 thread, before any change. Clock times of the four steps of part 5 from a temporary timer (development run under the lock at a load of 0.61 to 0.85, so the values are high; the timer was removed afterwards), and instruction counts of `valgrind --tool=callgrind` over 100 warm-up and 200 measured ticks:
+
+| Step of part 5 | Time ms per tick | Finding |
+|---|---|---|
+| Finding the observers to compute | 0.015 | 276.8 observers per tick; 84.9 of them stand in the cell of their last computation (marked by a terrain change), the rest stepped. |
+| Observer computations (jobs) | 0.75 – 0.85 | About 32,000 instructions per observer: reading the ground and slope of each cell within the reach (443.6 cells on average) about 5,200; the horizon of each node (1,040.9 nodes on average) about 12,000; the test of each cell and writing the list about 8,000. |
+| Set differences and per-player counts (main thread) | 0.50 | The whole new list is counted and the whole old list removed: 183.8 cells per list, 2 × 2 counts per cell, about 100,000 count changes per tick in arrays of 4 MB each, 5 ns per change. |
+| Fog memory | 0.013 | |
+
+The counts and the observer computations cost the time; finding the observers and the fog memory together cost less than 0.03 ms and were left on one thread.
+
+### What was built in the fourth run
+
+New code in `prototypes/HX-01`; the modules of the first three runs give the same results as before (`tick ... rules` gives the hashes of the third run):
+
+- **`src/sight_keep.rs`**: the observer computation in batches, with the proofs in its comments.
+  1. **Batches of 8 observers.** The horizon of a node is the larger of its parent's horizon and its cell's slope; the line tree depends only on the parity of the observer's row. The 8 observers of a batch follow the same nodes in the same order, and the horizons of a node for the 8 lanes are taken together, as 8 numbers of 16 bits side by side. Slope ranks lie below 2^15 (checked when the tables are built). A lane whose reach is smaller than the largest reach of its batch also computes nodes beyond its reach; their horizons are never read for that lane.
+  2. **The target test of 8 lanes together**: the limit R0 + max(0, eye − ground) of §10.6, the reach, the eye-to-eye test and the ground test for the 8 lanes of one cell, with the 128-bit instructions of SSE2 on x86-64 and a portable version elsewhere; a test compares both on 200,000 random cases.
+  3. **Bit sets.** The test writes the two sets as bits over the 64 × 64 cells around the observer instead of a list.
+  4. **Differences.** The old bit sets are moved to the window of the new cell and compared word by word; only cells whose count changes become entries. The cells of a line tree lie at most 26 columns from the observer, so this holds while the column changed by at most 5 and the row by at most 31; a step changes each by at most 1. If the observer moved farther (never in the scenario), every new cell is added and then every old cell removed, the order of work of the third run.
+- **`src/tick_exact/sight.rs`**: part 5 with `sight_keep.rs` (`Sim::new_sight`). Finding the observers and the fog memory are the code of the third run. The observers to compute are sorted by row parity, reach and identifier and cut into batches; each batch is one job, which also computes the differences of its observers. The main thread applies the differences in ascending observer identifier, as the third run applied the lists. Within one observer, the cells whose ground came into sight are listed in ascending cell number instead of the order of the tree; that list only drops fog entries and marks cells as seen, after all column changes of the tick are kept, so the order changes nothing.
+- **`src/bin/tick.rs`**: the argument `sight`, a line `sight ...` with the steps of part 5 and its counts, and a line `slow ...` with the parts of the 1 % slowest measured ticks (the 6 of 600 above the 99th percentile) and the work done in them. **`measure-tick.sh`**: `MODE=sight`. **`summarize-sight.py`**: the steps of part 5 and the slowest ticks per case.
+- **`tests/tick_sight.rs`**: exactness conditions 1 to 3 (the hashes on 256 × 256 cells for 1, 2 and 4 threads, on 512 × 512 cells for 4 threads; the timed runs give them for every thread count), the comparison of the two versions of the target test, and a test of the differences: for 20,000 random pairs of old and new bit sets, kept, moved by one cell, moved by up to 4 cells and moved far, with values outside the used words that must be ignored, the differences give the same counts and the same cells whose ground came into sight as adding every new cell and then removing every old cell.

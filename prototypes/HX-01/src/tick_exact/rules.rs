@@ -230,7 +230,11 @@ impl Sim {
             self.counts.water_distance += k.distance_searches - d;
         }
         let t4 = host.now();
-        self.sight(host);
+        if self.sight_keep.is_some() {
+            self.sight_keep(host);
+        } else {
+            self.sight(host);
+        }
         let t5 = host.now();
         self.targets(host);
         let t6 = host.now();
