@@ -238,3 +238,131 @@ impl SightTables {
         examined
     }
 }
+
+/// Index offsets of the table entries for one map width, and for each table the entry index of
+/// every offset (column, row) within the tables' square, for task HX-19.
+pub struct Deltas {
+    width: usize,
+    delta: Vec<Vec<isize>>,
+    side: i32,
+    index: Vec<Vec<u32>>,
+}
+
+/// What one observer's computation read: its reach, the half side `wide` of the window of
+/// blocks whose lowest ground it read, the count of table entries it examined and its table.
+#[derive(Clone, Copy, Default)]
+pub struct Read {
+    pub reach: i32,
+    pub wide: i32,
+    pub end: u32,
+    pub table: u8,
+}
+
+impl SightTables {
+    /// Added for task HX-19; `compute` is unchanged.
+    pub fn deltas(&self, width: usize) -> Deltas {
+        // Offsets lie within the square of side 2 r_max + 5 that `new` builds the tables on;
+        // the index covers twice that side, centred on the observer.
+        let h = 2 * self.r_max + 5;
+        let side = 2 * h + 1;
+        let mut index = Vec::new();
+        for tb in &self.tables {
+            let mut ix = vec![u32::MAX; (side * side) as usize];
+            for (i, e) in tb.iter().enumerate() {
+                let k = (e.drow as i32 + h) * side + (e.dcol as i32 + h);
+                ix[k as usize] = i as u32;
+            }
+            index.push(ix);
+        }
+        Deltas {
+            width,
+            delta: self
+                .tables
+                .iter()
+                .map(|tb| tb.iter().map(|e| e.drow as isize * width as isize + e.dcol as isize).collect())
+                .collect(),
+            side,
+            index,
+        }
+    }
+
+    /// One observer of `compute`, for task HX-19: pushes to `out` the cells it marks, its own
+    /// cell first, exactly as `compute` marks them. `surface` is the ground of every cell and
+    /// `low` the lowest ground of every block of 16 x 16 cells, both kept up to date by the
+    /// caller. Returns what the computation read.
+    pub fn observe(&mut self, g: &Grid, surface: &[i8], low: &[i32], d: &Deltas, cell: usize, r0: i32, out: &mut Vec<u32>) -> Read {
+        debug_assert_eq!(d.width, g.width);
+        const B: i32 = 16;
+        let scale: i64 = if self.shape == Shape::Hex { 4 } else { 1 };
+        let (wd, ht) = (g.width as i32, g.height as i32);
+        let bw = (wd + B - 1) / B;
+        let eye = surface[cell] as i32 + 1;
+        let (oc, or) = g.col_row(cell);
+        let wide = (r0 + eye).min(self.r_max) + 1;
+        let mut lowest = i32::MAX;
+        for by in ((or - wide).max(0) / B)..=((or + wide).min(ht - 1) / B) {
+            for bx in ((oc - wide).max(0) / B)..=((oc + wide).min(wd - 1) / B) {
+                lowest = lowest.min(low[(by * bw + bx) as usize]);
+            }
+        }
+        let reach = (r0 + (eye - lowest).max(0)).min(self.r_max);
+        let t = if self.shape == Shape::Hex { (or & 1) as usize } else { 0 };
+        let table = &self.tables[t];
+        let end = self.upto[t][reach as usize];
+        out.push(cell as u32);
+        let margin = reach * 6 / 5 + 2;
+        let inside = oc >= margin && or >= margin && oc + margin < wd && or + margin < ht;
+        let dl = &d.delta[t];
+        for i in 0..end {
+            let e = table[i];
+            let c = if inside {
+                (cell as isize + dl[i]) as usize
+            } else {
+                let (c, r) = (oc + e.dcol as i32, or + e.drow as i32);
+                if c < 0 || r < 0 || c >= wd || r >= ht {
+                    self.hn[i] = i32::MAX / 4;
+                    self.hd[i] = 1;
+                    continue;
+                }
+                r as usize * g.width + c as usize
+            };
+            let tg = surface[c] as i32;
+            let (sn, sd) = (tg - eye, e.depth as i32);
+            let (pn, pd) = if e.parent == u32::MAX {
+                (i32::MIN / 4, 1)
+            } else {
+                (self.hn[e.parent as usize], self.hd[e.parent as usize])
+            };
+            if sn as i64 * pd as i64 >= pn as i64 * sd as i64 {
+                self.hn[i] = sn;
+                self.hd[i] = sd;
+                let h = (eye - tg).max(0) as i64;
+                let rr = r0 as i64 + h;
+                if (e.d2 as i64) <= scale * rr * rr {
+                    out.push(c as u32);
+                }
+            } else {
+                self.hn[i] = pn;
+                self.hd[i] = pd;
+            }
+        }
+        Read { reach, wide, end: end as u32, table: t as u8 }
+    }
+
+    /// True if the computation of an observer at `cell` that returned `rd` read the ground of
+    /// cell `c`: `c` is the observer's own cell or one of the table entries it examined.
+    pub fn examined(&self, g: &Grid, d: &Deltas, cell: usize, rd: &Read, c: usize) -> bool {
+        if c == cell {
+            return true;
+        }
+        let (oc, or) = g.col_row(cell);
+        let (cc, cr) = g.col_row(c);
+        let (dc, dr) = (cc - oc, cr - or);
+        let h = (d.side - 1) / 2;
+        if dc < -h || dc > h || dr < -h || dr > h {
+            return false;
+        }
+        let i = d.index[rd.table as usize][((dr + h) * d.side + dc + h) as usize];
+        i != u32::MAX && i < rd.end
+    }
+}

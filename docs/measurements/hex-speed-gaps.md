@@ -66,3 +66,81 @@ All scenarios run on the largest map, 512 × 512 hex cells (§3.2, row "Map size
 ## Machine and build
 
 The same machine and compiler as `docs/measurements/hex-vs-square.md`: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, a shared virtual machine; 16,087 MiB; rustc 1.97.0 pinned by `rust-toolchain.toml`; `cargo build --release` of `prototypes/HX-01` (optimisation level 3, abort on panic).
+
+## What was built
+
+Commands: `cd prototypes/HX-01 && sh measure3.sh > results3.txt && python3 summarize3.py results3.txt`. The raw output is `prototypes/HX-01/results3.txt`. Code added to the prototype, hex only:
+
+- `src/units.rs`: the 2,400 units, their groups and their walking, as counted above.
+- `src/targets.rs`: target search, direct and through block lists, and the blast query.
+- `src/fog.rs`: fog memory as full copies and as changes.
+- `src/sight3.rs`: sight computed again only on change, with per-player counts per cell. It uses two methods added to `src/sight2.rs`: `observe`, which computes one observer exactly as `compute` does, and `examined`, which tells whether a computation read a given cell. `compute` itself is unchanged.
+- `src/water.rs`: `touch_all_water` (the direct method of scenario 3), `still_scenario` (its map), and the switch `sort_lists`, which is off in every measured run (see scenario 3 below).
+- `tests/speed_gaps.rs`: the fast methods of scenarios 1 and 4 give the same results as the direct methods on a map of 256 × 256 cells; a copy of the sight test that drops the ground changes fails, so the test detects a missing change. `tests/water_order.rs`: the diagnosis of scenario 3.
+
+`cargo test --release` passes (9 tests) and `cargo build --release --lib --target aarch64-unknown-none` passes.
+
+## Results
+
+Times are "median (lowest run – highest run)" of 5 runs, in ms, on 512 × 512 hex cells.
+
+| Scenario | Direct | Fast | Direct / fast | Threshold, fast | Same result in every run | Verdict |
+|---|---|---|---|---|---|---|
+| 1. Targets, per tick | 9.885 (9.498 – 10.261) | 0.354 (0.348 – 0.366) | 28 | ≤ 0.15 | yes (hash `374cb498941a6e92`) | **fail** (time) |
+| 1. Blast query, per query | 0.00277 (0.00270 – 0.00279) | 0.00008 (0.00008 – 0.00009) | 35 | ≤ 0.01 | yes (hash `3dd45c1f7e692bcd`) | pass |
+| 2. Fog memory, per tick | 0.0243 (0.0225 – 0.0247) | 0.0102 (0.0097 – 0.0110) | 2.4 | ≤ 0.05 | yes (hash `cf13bb10b17beab8`) | pass |
+| 2. Fog memory, bytes at the end | 10,485,760 | 281,792 (2.69 %) | 37 | ≤ 10 % of direct | yes | pass |
+| 3. Still water, per tick | 2.068 (2.036 – 2.273) | 0.0223 (0.0198 – 0.0377) | 93 | ≤ 0.154 | **no**: still map `5b4e0202e6090e85` against `22bc2463214c9925`, moving map `a068a49d5f0e97e5` against `88c6e1f4a6308ce5` | **fail** (result) |
+| 4. Sight on change, per tick | 9.378 (8.820 – 10.093) | 2.012 (1.930 – 2.172) | 4.7 | ≤ 1.332 | yes (hash `eb163232042d152a`) | **fail** (time) |
+
+Every run of every scenario gave the same hashes as the other runs of that method, so each method is deterministic run to run.
+
+Work done, from the same runs (equal in all 5 runs):
+
+| Value | Number |
+|---|---|
+| Targets found in 200 ticks (unit-ticks with a target) | 156,139 of 480,000 |
+| Units found by 1,000 blast queries | 1,733 |
+| Observers computed per tick by sight on change | 439.2 of 2,400 (up to 240 for steps into another cell, the rest for the 5 dug prisms) |
+| Bytes of the state of sight on change: counts (2 bytes per player and cell), visible lists, ground copy, block lists | 9,462,192 |
+| (player, cell) pairs entering sight per tick | 381.6 |
+| (player, cell) pairs seen at least once at the end | 94,115 |
+| Fog memory entries at the end (cells changed after their player last saw them) | 984 |
+| Of the fast fog bytes: one bit per player and cell | 262,144 |
+| Prisms moved by water in 300 updates, still map: direct / fast | 8,184 / 8,185 |
+| Prisms moved by water in 300 updates, moving map: direct / fast | 25,076 / 25,178 |
+
+**Total per tick (threshold 3):**
+
+| Part | ms per tick |
+|---|---|
+| Second measurement, hex | 2.241 |
+| minus its sight part (300 of 2,000 observers in full) | −1.332 |
+| plus sight on change | +2.012 |
+| plus water above 0.154 (still water 0.022) | +0.000 |
+| plus targets | +0.354 |
+| plus one blast query | +0.0001 |
+| plus fog memory | +0.010 |
+| Total | **3.285**, against 2.5: **fail** |
+
+As in the second measurement, the total leaves out the rebuilding of route blocks after terrain changes, which that report estimates at 0.36 ms per tick on hex; with it the total is 3.65 ms.
+
+## Result
+
+**Does not fit**, by the thresholds committed in `be1f559`. Scenarios 2 (fog memory) and the blast query pass. Scenario 1 fails on time (0.354 ms against 0.15), scenario 3 fails because the fast water method does not give the same result as the direct one, scenario 4 fails on time (2.012 ms against 1.332), and the total of 3.285 ms exceeds 2.5 ms.
+
+What the numbers say, so that `HX-20` and the rule files can use them:
+
+1. **Targets.** Block lists make the search 28 times faster than comparing every pair and give the same targets. 0.354 ms per tick is 0.15 µs per search with every one of 2,400 units searching in every tick, in a placement that puts 80 units of 4 players in each of 30 battle areas, so that a third of all unit-ticks have a target. The counting overstates: a unit that has a target and keeps it in range does not need a new search in every tick, and units that stand far from every enemy block find none at once. Neither saving was measured.
+2. **Fog memory as changes** passes: 2.69 % of the bytes of full copies, and less time per tick than the copies (0.010 against 0.024 ms). Most of its bytes are the bit per player and cell (262,144 bytes); the 984 entries take the rest. The entries grow with the number of cells that change while their player does not see them. In the worst case, every cell changed after each of 8 players saw it, they would number 8 × 262,144 and take more bytes than the copies; how many a long match reaches was not measured.
+3. **Still water.** Forming only the changed bodies costs 0.022 ms per tick against 2.068 ms for forming every body, but the water does not end the same: on the still map the first difference appears in the 18th timed update, in the spring's basin, with the same count of prisms moved up to then (696). Cause, found after the measurement: candidate C pairs the i-th donor with the i-th receiver of each level in the order in which the flood fill met them, and that order depends on the prism from which the body is formed. The direct method forms a body from its prism in the lowest column of the map; the fast method from its prism in the lowest changed column. With donors and receivers sorted by prism index before pairing (`sort_lists`, `tests/water_order.rs`, run after the measurement and not part of the thresholds), both methods give the same water on the still map and on the moving map for 300 updates. The rule file `W2-water.md` (`HX-09`) must therefore state a pairing order that does not depend on where the body is formed, for example ascending prism index, before it can state that only changed bodies are formed again. That the sorted rule gives the same result on every map is not shown; it held on these two maps.
+4. **Sight on change** gives the same visible cells as full computation and is 4.7 times faster, but it computes 439 observers per tick, not the 300 that the second measurement counted: every one of the 2,400 units walks without pause (up to 240 steps per tick), and the 5 prisms dug per tick lie near the groups, where each makes about 40 observers compute again. Per computed observer it costs 4.6 µs, against 3.9 µs per observer in the full computation; the difference is the upkeep of the counts.
+5. **The total** exceeds 2.5 ms by 0.785 ms. The counting overstates in the ways stated above and in the second measurement (8 full route searches per tick, all units walking and searching in every tick). This report does not change that counting after seeing the numbers; a later task can measure the workload of `PP2-02` instead.
+
+## Values not measured
+
+- Tower target search (§4.3): towers search as units do, with range \(6+h\); their number was not modelled.
+- Teams (§5.8): all 7 other players count as enemies, which is the largest number of enemies per search.
+- The growth of fog memory entries over a whole match, and their size in snapshots (§15.2, §19.5).
+- The order of bodies within one water update: when two bodies touch, the body formed first changes what the second finds. With sorted lists no difference appeared on the two maps; a map built to test this case was not run.
+- The owner's PC, the build machine, and a 64-bit ARM processor (only the build for `aarch64-unknown-none` was checked).

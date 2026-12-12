@@ -67,6 +67,10 @@ pub struct Water {
     recv: Vec<Vec<u32>>,
     pub moves: u64,
     pub body_cubes: u64,
+    /// Task HX-19, diagnosis only (false in every measured scenario): sort the donors and the
+    /// receivers of each level by prism index before they are paired, so that the pairing does
+    /// not depend on the prism from which the body was formed.
+    pub sort_lists: bool,
 }
 
 const SPRING_FLAG: u32 = 1 << 31;
@@ -83,6 +87,7 @@ impl Water {
             recv: vec![Vec::new(); l + 1],
             moves: 0,
             body_cubes: 0,
+            sort_lists: false,
         }
     }
     pub fn touch(&mut self, w: &World, c: usize) {
@@ -173,6 +178,14 @@ impl Water {
                         }
                     }
                 }
+                if self.sort_lists {
+                    for v in self.donors.iter_mut() {
+                        v.sort_unstable();
+                    }
+                    for v in self.recv.iter_mut() {
+                        v.sort_unstable();
+                    }
+                }
                 if !any_recv {
                     continue;
                 }
@@ -244,5 +257,48 @@ pub fn scenario(grid: crate::grid::Grid, l: usize) -> (World, Vec<Spring>) {
     let sc = (b0r + bs / 2) * wd + b0c + bs;
     w.carve(sc, 5, 5);
     springs.push(Spring { col: sc, k: 5, inflow: 20, owed: 0, emitted: 0 });
+    (w, springs)
+}
+
+impl Water {
+    /// Task HX-19, direct method of the still-water scenario: every column that holds water is
+    /// examined in the next update, so every body of water is formed again.
+    pub fn touch_all_water(&mut self, w: &World) {
+        for c in 0..w.grid.cells() {
+            if w.water[c] != 0 {
+                self.act.add(c);
+            }
+        }
+    }
+}
+
+/// Task HX-19, still-water scenario (`docs/measurements/hex-speed-gaps.md`, scenario 3): stone
+/// ground with its top at level index 5; four lakes of 128 x 128 cells, 3 levels deep, full to
+/// the brim; one spring of 20 prisms per update on the rim of a separate empty basin of 48 x 48
+/// cells, 4 levels deep. Needs a map of at least 512 x 512 cells.
+pub fn still_scenario(grid: crate::grid::Grid, l: usize) -> (World, Vec<Spring>) {
+    let mut w = World::new(grid, l);
+    for c in 0..grid.cells() {
+        w.set_ground(c, 5);
+    }
+    let wd = grid.width;
+    for &(c0, r0) in &[(40usize, 40usize), (320, 40), (40, 320), (320, 320)] {
+        for row in r0..r0 + 128 {
+            for col in c0..c0 + 128 {
+                let c = row * wd + col;
+                w.carve(c, 3, 5);
+                w.fill(c, 3, 5);
+            }
+        }
+    }
+    let (b0, bs) = (232usize, 48usize);
+    for row in b0..b0 + bs {
+        for col in b0..b0 + bs {
+            w.carve(row * wd + col, 2, 5);
+        }
+    }
+    let sc = (b0 + bs / 2) * wd + b0 + bs;
+    w.carve(sc, 5, 5);
+    let springs = alloc::vec![Spring { col: sc, k: 5, inflow: 20, owed: 0, emitted: 0 }];
     (w, springs)
 }

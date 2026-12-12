@@ -15,3 +15,7 @@ pub mod path2;
 pub mod hpa;
 pub mod terrain;
 pub mod water;
+pub mod units;
+pub mod targets;
+pub mod fog;
+pub mod sight3;
