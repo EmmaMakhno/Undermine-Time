@@ -5,8 +5,8 @@
 - Systems: `W-TERRAIN`
 - GDD sections: §3.1, §3.2, §3.4, §6.2, §8.5
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md
-- Status: draft
-- Version: 3
+- Status: reviewed
+- Version: 4
 
 ## 2. Function
 
@@ -46,7 +46,7 @@ The terrain is the ground of the match: a map of hexagonal cells in straight row
 | §3.2 | The largest map is 512 cells along a row and | Other file: `F3-parameters-match-setup.md` states the largest width and height of a map, F-SETUP.005 |
 | §3.2 | The map generator offers two kinds of map. | Other file: `F3-parameters-match-setup.md` states the kind of map as a setup value, F-SETUP.001 and F-SETUP.010 |
 | §3.2 | On a symmetric map, every player's share of the map | Other file: `W7-map-generation.md` states the symmetric map |
-| §3.2 | The shares are made equal by a half turn about | Question: Q-W1-006 (the sentence does not say which of the two ways a symmetric map for 2 players takes, and only the mirror across the middle column shortens the odd rows; W-TERRAIN.024 is written for the recommended option; `W7-map-generation.md` states how the generator makes the shares equal) |
+| §3.2 | The shares are made equal by a half turn about | Question: Q-W1-006 and Q-W1-007 (the sentence does not say which of its ways a symmetric map for 2 players takes, and only the mirror across the middle column shortens the odd rows; it names symmetric maps for 2 and for 4 players only; W-TERRAIN.024 is written for the recommended options; `W7-map-generation.md` states how the generator makes the shares equal) |
 | §3.2 | For the mirror across the middle column, every odd row | W-TERRAIN.004, W-TERRAIN.005, W-TERRAIN.024 |
 | §3.2 | The mirror across the middle column allows every height. | Explanation: a consequence of W-TERRAIN.005 with shorter odd rows: the mirror maps each row onto itself, whatever the count of rows |
 | §3.2 | The half turn and the mirror across the middle row | Other file: `F3-parameters-match-setup.md` states the heights that match setup accepts for each kind of map and count of players (`Q-GEN-077`); W-TERRAIN.004 takes the height that match setup accepted |
@@ -118,7 +118,7 @@ The terrain is the ground of the match: a map of hexagonal cells in straight row
 | Name | Type | Unit | Range | Start | Kind |
 |---|---|---|---|---|---|
 | `terrain.map_width` | whole number (F-FIX.001), one for the match: the count of cells of a row with an even row number | cells | param:map.size.side_min to param:map.size.side_max | set by W-TERRAIN.004 | reversible |
-| `terrain.map_height` | whole number (F-FIX.001), one for the match: the count of rows | cells | param:map.size.side_min to param:map.size.side_max | set by W-TERRAIN.004 | reversible |
+| `terrain.map_height` | whole number (F-FIX.001), one for the match: the count of rows | none | param:map.size.side_min to param:map.size.side_max | set by W-TERRAIN.004 | reversible |
 | `terrain.short_odd_rows` | true or false, one for the match: true if every row with an odd row number holds one cell fewer than a row with an even row number | none | true or false | set by W-TERRAIN.024 | reversible |
 | `terrain.material` | list of param:terrain.level.count materials, each one of: soil, stone, metal ore, time crystal, open space; the entry at the position i, counted from 0, is the material of the prism at the level param:terrain.level.min plus i (W-TERRAIN.007); one for each cell | none | each entry soil, stone, metal ore, time crystal or open space | set by W-TERRAIN.005 | reversible |
 | `terrain.rubble` | ordered map (F-STATE.007) from a level, a whole number (F-FIX.001), to a record of two fixed-point numbers (F-FIX.002), the stone and the metal; one for each cell | stone and metal | keys param:terrain.level.min to param:terrain.level.max; each number 0 or more | set by W-TERRAIN.005 | reversible |
@@ -253,36 +253,37 @@ Question: Q-GEN-081
 
 ### W-TERRAIN.020
 
-The axial coordinates of the cell with the column number x and the row number y are the two whole numbers q and r (F-FIX.001): r is y, and q is x minus the whole quotient of y and two (F-FIX.008). They are defined for every pair of a column number and a row number, a cell outside the map (W-TERRAIN.019) included. With them, every row with an odd row number lies half a cell width to the right of the rows with an even row number: the centre of a cell lies q plus one half of r cell widths to the right of the centre of the cell (0, 0) along the rows, and r rows below it. The axial coordinates are computed when a rule reads them and are no state value.
+The axial coordinates of the cell with the column number x and the row number y are the two whole numbers q and r (F-FIX.001): r is y, and q is x minus the whole quotient of y and two (F-FIX.008). The coordinate range is the set of pairs of a column number and a row number each of which is 0 minus param:map.size.side_max or above and param:map.size.side_max or below, the parameter read as a whole number (F-FIX.021); it holds every cell of a map (F-SETUP.005) and every neighbouring position of such a cell (W-TERRAIN.021), a cell outside the map (W-TERRAIN.019) included. The axial coordinates are defined for every pair of the coordinate range, and their values are exact (F-FIX.018). A rule reads them for no pair outside the coordinate range. With them, every row with an odd row number lies half a cell width to the right of the rows with an even row number: the centre of a cell lies q plus one half of r cell widths to the right of the centre of the cell (0, 0) along the rows, and r rows below it. The axial coordinates are computed when a rule reads them and are no state value.
 
-Origin: GDD §3.2
+Origin: GDD §3.2; docs/decisions/2026-12-12-hex-switch.md
 
 ### W-TERRAIN.021
 
-The neighbouring positions of the cell with the column number x and the row number y are six pairs of a column number and a row number, in this order: east, west, upper right, upper left, lower right, lower left. In axial coordinates (W-TERRAIN.020) they differ from the cell by (+1, 0), (−1, 0), (+1, −1), (0, −1), (0, +1) and (−1, +1) in (q, r). In column numbers and row numbers: east is (x plus 1, y) and west is (x minus 1, y); if y is even, upper right is (x, y minus 1), upper left (x minus 1, y minus 1), lower right (x, y plus 1) and lower left (x minus 1, y plus 1); if y is odd, upper right is (x plus 1, y minus 1), upper left (x, y minus 1), lower right (x plus 1, y plus 1) and lower left (x, y plus 1). The neighbouring cells of a cell are those of its neighbouring positions that are cells of the map, in the same order; a neighbouring position that is a cell outside the map (W-TERRAIN.019) is no neighbouring cell. A cell shares a side with each of its neighbouring cells and with no other cell of the map. The neighbouring positions and the neighbouring cells are computed when a rule reads them and are no state value.
+The neighbouring positions of the cell with the column number x and the row number y, a pair of the coordinate range of W-TERRAIN.020, are six pairs of a column number and a row number, in this order: east, west, upper right, upper left, lower right, lower left. In axial coordinates (W-TERRAIN.020) they differ from the cell by (+1, 0), (−1, 0), (+1, −1), (0, −1), (0, +1) and (−1, +1) in (q, r). In column numbers and row numbers: east is (x plus 1, y) and west is (x minus 1, y); if y is even, upper right is (x, y minus 1), upper left (x minus 1, y minus 1), lower right (x, y plus 1) and lower left (x minus 1, y plus 1); if y is odd, upper right is (x plus 1, y minus 1), upper left (x, y minus 1), lower right (x plus 1, y plus 1) and lower left (x, y plus 1). The neighbouring cells of a cell are those of its neighbouring positions that are cells of the map, in the same order; a neighbouring position that is a cell outside the map (W-TERRAIN.019) is no neighbouring cell. A cell shares a side with each of its neighbouring cells and with no other cell of the map. The column numbers and the row numbers of the neighbouring positions are formed exactly (F-FIX.018). The neighbouring positions and the neighbouring cells are computed when a rule reads them and are no state value.
 
-Origin: GDD §3.2
+Origin: GDD §3.2; docs/decisions/2026-12-12-hex-switch.md
 
 ### W-TERRAIN.022
 
-The squared centre distance of a cell A and a cell B is the whole number dq multiplied by dq, plus dq multiplied by dr, plus dr multiplied by dr, where dq is the axial coordinate q of B minus that of A, and dr is the axial coordinate r of B minus that of A (W-TERRAIN.020). Its values are exact (F-FIX.018). It is the square of the straight distance between the centres of the two cells, measured in cell widths: the six neighbouring positions of a cell (W-TERRAIN.021) have the squared centre distance 1 from it. It is defined for every two pairs of a column number and a row number, cells outside the map included, and it is computed when a rule reads it and is no state value.
+The squared centre distance of a cell A and a cell B is the whole number dq multiplied by dq, plus dq multiplied by dr, plus dr multiplied by dr, where dq is the axial coordinate q of B minus that of A, and dr is the axial coordinate r of B minus that of A (W-TERRAIN.020). Its values are exact (F-FIX.018): no difference, product or sum of the formula is limited. It is the square of the straight distance between the centres of the two cells, measured in cell widths: the six neighbouring positions of a cell (W-TERRAIN.021) have the squared centre distance 1 from it. It is defined for every two pairs of the coordinate range of W-TERRAIN.020, cells outside the map included, and it is computed when a rule reads it and is no state value.
 
 Origin: GDD §3.2
 Question: Q-GEN-073
 
 ### W-TERRAIN.023
 
-A cell B lies within the radius R of a cell A, for a radius R in cells that is a whole number or a fixed-point number (F-FIX.001, F-FIX.002), if R is 0 or above 0 and the squared centre distance of A and B (W-TERRAIN.022) is at most the exact value of R multiplied by R. That product is formed exactly from the value of R and is not rounded (F-FIX.005 does not apply), and a whole number R is not converted (F-FIX.020 does not apply). For a radius below 0, no cell lies within it. A cell B whose squared centre distance from A is above the product does not lie within the radius R of A.
+A cell B lies within the radius R of a cell A, for two pairs A and B of the coordinate range of W-TERRAIN.020 and a radius R in cells that is a whole number or a fixed-point number (F-FIX.001, F-FIX.002), if R is 0 or above 0 and the squared centre distance of A and B (W-TERRAIN.022) is at most the exact value of R multiplied by R. That product is formed exactly from the value of R and is neither rounded (F-FIX.005 does not apply) nor limited. The comparison is made between the two exact values: neither the squared centre distance nor a whole number R is converted to a fixed-point number (F-FIX.002 and F-FIX.020 do not apply). For a radius below 0, no cell lies within it. A cell B whose squared centre distance from A is above the product does not lie within the radius R of A.
 
-Origin: GDD §3.2
+Origin: GDD §3.2; docs/decisions/2026-12-12-hex-switch.md
 Question: Q-GEN-073
 
 ### W-TERRAIN.024
 
-Match setup evaluates this rule in act (h) of F-SETUP.002, as a follower of W-TERRAIN.004 (F-TICK.023). The rule sets `terrain.short_odd_rows` to true if `setup.map_kind` (F-SETUP.010) is symmetric and `setup.player_count` (F-SETUP.006) is not two, and to false otherwise.
+Match setup evaluates this rule in act (h) of F-SETUP.002, as a follower of W-TERRAIN.004 (F-TICK.023). The rule sets `terrain.short_odd_rows` to true if `setup.map_kind` (F-SETUP.010) is symmetric and `setup.player_count` (F-SETUP.006) is not two, and to false otherwise. A symmetric map for two players is made by the half turn around the centre of the map and keeps full rows (Q-W1-006); a symmetric map for four players is made by both mirrors and has the shorter odd rows. §3.2 names a symmetric map for no other count of players, and match setup accepts a symmetric map for two and for four players only (Q-W1-007); `F3-parameters-match-setup.md` states that rejection. So in a match the rule sets true exactly for a symmetric map for four players.
 
 Origin: GDD §3.2
 Question: Q-W1-006
+Question: Q-W1-007
 Question: Q-GEN-081
 
 ## 6. Parameters
@@ -292,6 +293,7 @@ Question: Q-GEN-081
 - param:terrain.level.count
 - param:deposit.size.surface_amount
 - param:deposit.size.depth_factor
+- param:map.size.side_max
 
 ## 7. Commands and events
 
@@ -305,7 +307,7 @@ This file has no interaction.
 
 A probe, a test parameter file, a test build and a raw value in a name are those that section 9 of `F1-numbers-time-jobs.md` and section 9 of `F2-state-snapshots.md` define. The setup test parameter file, the base setup and the computer setup are those that section 9 of `F3-parameters-match-setup.md` defines.
 
-**The terrain test parameter file.** It is the setup test parameter file in which `map.size.side_min` is 1 cell. The number 1 is a starting value of the cases; it lets a case start a match on a map of a few cells.
+**The terrain test parameter file.** It is the setup test parameter file in which `map.size.side_min` is 1 cell. The number 1 is a starting value of the cases; it lets a case start a match on a map of a few cells. `map.size.side_max` keeps the 256 cells of the setup test parameter file, so the coordinate range of W-TERRAIN.020 is, in a terrain build, the pairs whose column number and row number each lie from −256 to 256.
 
 **The terrain build.** A terrain build is a test build that holds the rules of `F1-numbers-time-jobs.md`, of `F2-state-snapshots.md`, of `F3-parameters-match-setup.md` and of this file, the probes of its case, and no rule of another rule file. It is built with the terrain test parameter file, with the further values that the case states. No rule of `W7-map-generation.md` is part of it, so every cell holds the values of W-TERRAIN.006 until a probe changes them.
 
@@ -321,7 +323,7 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 
 **Cells and levels in a case.** The cell (x, y) is the cell with the column number x and the row number y. A level is written with its sign, as in the GDD: −3 is the level 0 minus 3.
 
-**What a test counts.** A material is written as a number: soil 0, stone 1, metal ore 2, time crystal 3, open space 4. A surface condition is written as a number: ordinary 0, farmland 1, mud 2. In a name, `x_y` names the cell (x, y), `at_z` the level z and `minus_z` the level 0 minus z. A name `material_x_y_at_z` is the material of the prism of the cell (x, y) at the level z. `elevation_x_y` is the terrain elevation of W-TERRAIN.009. `soil_prisms_x_y`, `ground_prisms_x_y` and `open_prisms_x_y` count prisms of the cell (x, y); `soil_prisms`, `stone_prisms`, `metal_ore_prisms`, `time_crystal_prisms` and `open_prisms` count prisms of the whole map. `rubble_entries_x_y` is the count of entries of `terrain.rubble` of the cell, and `rubble_stone_x_y_at_z` and `rubble_metal_x_y_at_z` are the two numbers of the record of the prism. `fertility_x_y`, `timber_x_y` and `condition_x_y` are `terrain.fertility`, `terrain.timber` and `terrain.surface_condition` of the cell. `cells` is the count of cells of the map, and `highest_column` and `highest_row` are the highest column number and the highest row number of a cell. `level_count` is the count of levels of W-TERRAIN.001; `material_entries` is the count of entries of `terrain.material` of the cell (2, 1); `lowest_prism_level` and `highest_prism_level` are the lowest and the highest level at which the cell (2, 1) has a prism. A name that starts with `depth_of_level` is the depth of W-TERRAIN.003, and a name that starts with `deposit_size` is the deposit size of W-TERRAIN.017. A name that starts with `build_failures` is 1 if the build fails and produces no program, and 0 if it produces a program. A name that starts with `started` is 1 if match setup starts a match, and 0 if it rejects the setup. True is written as 1 and false as 0. In a name of the cases 26 to 30, `minus_1` in place of x or y names the number −1. `axial_q_x_y` and `axial_r_x_y` are the axial coordinates of W-TERRAIN.020. `position_k_column_x_y` and `position_k_row_x_y` are the column number and the row number of the k-th neighbouring position of the cell (x, y) in the order of W-TERRAIN.021, counted from 1. `neighbouring_cells_x_y` is the count of neighbouring cells of the cell (x, y), and `neighbouring_cell_k_column_x_y` and `neighbouring_cell_k_row_x_y` are the column number and the row number of its k-th neighbouring cell, counted from 1. `squared_distance_x_y_to_u_v` is the squared centre distance of W-TERRAIN.022 of the cell (x, y) and the cell (u, v). `within_x_y_to_u_v_radius_` followed by a radius is 1 if the cell (u, v) lies within that radius of the cell (x, y) by W-TERRAIN.023, and 0 if not; in it, `2` is the whole number 2, `2_minus_unit` and `2_plus_unit` are 2 minus and 2 plus the smallest unit of F-FIX.002, `1_75` is 1.75, `0` is the whole number 0, and `minus_unit` and `plus_unit` are 0 minus and 0 plus the smallest unit. `highest_column_in_row_1` is the highest column number of a cell whose row number is 1.
+**What a test counts.** A material is written as a number: soil 0, stone 1, metal ore 2, time crystal 3, open space 4. A surface condition is written as a number: ordinary 0, farmland 1, mud 2. In a name, `x_y` names the cell (x, y), `at_z` the level z and `minus_z` the level 0 minus z. A name `material_x_y_at_z` is the material of the prism of the cell (x, y) at the level z. `elevation_x_y` is the terrain elevation of W-TERRAIN.009. `soil_prisms_x_y`, `ground_prisms_x_y` and `open_prisms_x_y` count prisms of the cell (x, y); `soil_prisms`, `stone_prisms`, `metal_ore_prisms`, `time_crystal_prisms` and `open_prisms` count prisms of the whole map. `rubble_entries_x_y` is the count of entries of `terrain.rubble` of the cell, and `rubble_stone_x_y_at_z` and `rubble_metal_x_y_at_z` are the two numbers of the record of the prism. `fertility_x_y`, `timber_x_y` and `condition_x_y` are `terrain.fertility`, `terrain.timber` and `terrain.surface_condition` of the cell. `cells` is the count of cells of the map, and `highest_column` and `highest_row` are the highest column number and the highest row number of a cell. `level_count` is the count of levels of W-TERRAIN.001; `material_entries` is the count of entries of `terrain.material` of the cell (2, 1); `lowest_prism_level` and `highest_prism_level` are the lowest and the highest level at which the cell (2, 1) has a prism. A name that starts with `depth_of_level` is the depth of W-TERRAIN.003, and a name that starts with `deposit_size` is the deposit size of W-TERRAIN.017. A name that starts with `build_failures` is 1 if the build fails and produces no program, and 0 if it produces a program. A name that starts with `started` is 1 if match setup starts a match, and 0 if it rejects the setup. True is written as 1 and false as 0. In a name of the cases 26 to 30, `minus_` followed by a number in place of x or y names 0 minus that number: `minus_1` is −1. `axial_q_x_y` and `axial_r_x_y` are the axial coordinates of W-TERRAIN.020. `position_k_column_x_y` and `position_k_row_x_y` are the column number and the row number of the k-th neighbouring position of the cell (x, y) in the order of W-TERRAIN.021, counted from 1. `neighbouring_cells_x_y` is the count of neighbouring cells of the cell (x, y), and `neighbouring_cells_of_inner_cell` is the same count for the cell (2, 2) of case 28, whose six neighbouring positions are all cells of the map; `neighbouring_cell_k_column_x_y` and `neighbouring_cell_k_row_x_y` are the column number and the row number of its k-th neighbouring cell, counted from 1. `squared_distance_x_y_to_u_v` is the squared centre distance of W-TERRAIN.022 of the cell (x, y) and the cell (u, v). `within_x_y_to_u_v_radius_` followed by a radius is 1 if the cell (u, v) lies within that radius of the cell (x, y) by W-TERRAIN.023, and 0 if not; in it, `2` is the whole number 2, `2_minus_unit` and `2_plus_unit` are 2 minus and 2 plus the smallest unit of F-FIX.002, `1_75` is 1.75, `0` is the whole number 0, and `minus_unit` and `plus_unit` are 0 minus and 0 plus the smallest unit. `highest_column_in_row_1` is the highest column number of a cell whose row number is 1.
 
 ### Case 1: the levels of a cell
 
@@ -393,17 +395,17 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Start: three terrain matches with `map_kind` balanced, the first with `map_width` 130 and `map_height` 250, the second with `map_width` 250 and `map_height` 130, the third with `map_width` 1 and `map_height` 1
 - Action: match setup is evaluated for each match, and in the first match 3 ticks are computed. The test reads `terrain.map_width`, `terrain.map_height`, the count of cells and the highest column number and row number of a cell: in the first match after the tick 3, in the other two after match setup
 - Expected: terrain.map_width = 130 cells; computed W1.py
-- Expected: terrain.map_height = 250 cells; computed W1.py
+- Expected: terrain.map_height = 250 rows; computed W1.py
 - Expected: cells = 32500 cells; computed W1.py
 - Expected: highest_column = 129; computed W1.py
 - Expected: highest_row = 249; computed W1.py
 - Expected: map_width_of_second_match = 250 cells; computed W1.py
-- Expected: map_height_of_second_match = 130 cells; computed W1.py
+- Expected: map_height_of_second_match = 130 rows; computed W1.py
 - Expected: cells_of_second_match = 32500 cells; computed W1.py
 - Expected: highest_column_of_second_match = 249; computed W1.py
 - Expected: highest_row_of_second_match = 129; computed W1.py
 - Expected: map_width_of_third_match = 1 cells; computed W1.py
-- Expected: map_height_of_third_match = 1 cells; computed W1.py
+- Expected: map_height_of_third_match = 1 rows; computed W1.py
 - Expected: cells_of_third_match = 1 cells; computed W1.py
 - Expected: highest_column_of_third_match = 0; computed W1.py
 - Expected: highest_row_of_third_match = 0; computed W1.py
@@ -697,7 +699,7 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 
 - Rules: W-TERRAIN.020
 - Start: the geometry match with the geometry probe
-- Action: 1 tick is computed. The geometry probe reads the axial coordinates of the cells (0, 0), (3, 1), (3, 2), (0, 3) and (4, 4), and of the pairs (−1, −1) and (0, 511), two cells outside the map
+- Action: 1 tick is computed. The geometry probe reads the axial coordinates of the cells (0, 0), (3, 1), (3, 2), (0, 3) and (4, 4), and of the pairs (−1, −1), (0, 255), (−256, −256) and (256, 256), cells outside the map; the last two are the two ends of the coordinate range of W-TERRAIN.020 in a terrain build
 - Expected: axial_q_0_0 = 0; computed W1.py
 - Expected: axial_r_0_0 = 0; computed W1.py
 - Expected: axial_q_3_1 = 3; computed W1.py
@@ -710,8 +712,12 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Expected: axial_r_4_4 = 4; computed W1.py
 - Expected: axial_q_minus_1_minus_1 = 0; computed W1.py
 - Expected: axial_r_minus_1_minus_1 = -1; computed W1.py
-- Expected: axial_q_0_511 = -255; computed W1.py
-- Expected: axial_r_0_511 = 511; computed W1.py
+- Expected: axial_q_0_255 = -127; computed W1.py
+- Expected: axial_r_0_255 = 255; computed W1.py
+- Expected: axial_q_minus_256_minus_256 = -128; computed W1.py
+- Expected: axial_r_minus_256_minus_256 = -256; computed W1.py
+- Expected: axial_q_256_256 = 128; computed W1.py
+- Expected: axial_r_256_256 = 256; computed W1.py
 
 ### Case 27: the neighbouring positions of a cell in an even row and of a cell in an odd row
 
@@ -753,6 +759,7 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Expected: neighbouring_cells_0_1 = 5; computed W1.py
 - Expected: neighbouring_cells_4_4 = 3; computed W1.py
 - Expected: neighbouring_cells_2_2 = 6; computed W1.py
+- Expected: neighbouring_cells_of_inner_cell = 6; GDD §3.2
 - Expected: neighbouring_cells_0_2 = 3; computed W1.py
 - Expected: neighbouring_cell_1_column_0_0 = 1; computed W1.py
 - Expected: neighbouring_cell_1_row_0_0 = 0; computed W1.py
@@ -769,7 +776,7 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 
 - Rules: W-TERRAIN.022, W-TERRAIN.023
 - Start: the geometry match with the geometry probe. The radii are the whole numbers 2 and 0, and the fixed-point numbers 1.75, 2 minus the smallest unit of F-FIX.002, 2 plus the smallest unit, 0 minus the smallest unit, and the smallest unit
-- Action: 1 tick is computed. The geometry probe reads the squared centre distance of the cell (2, 1) and each of its six neighbouring positions, and of the pairs of cells that the names state, the cell (0, 511) outside the map included; and for the pairs and the radii that the names state, whether the second cell lies within the radius of the first
+- Action: 1 tick is computed. The geometry probe reads the squared centre distance of the cell (2, 1) and each of its six neighbouring positions, and of the pairs of cells that the names state, the pairs (0, 255), (−256, −256) and (256, 256) outside the map included; and for the pairs and the radii that the names state, whether the second cell lies within the radius of the first
 - Expected: squared_distance_2_1_to_3_1 = 1; computed W1.py
 - Expected: squared_distance_2_1_to_1_1 = 1; computed W1.py
 - Expected: squared_distance_2_1_to_3_0 = 1; computed W1.py
@@ -781,7 +788,8 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Expected: squared_distance_0_0_to_1_1 = 3; computed W1.py
 - Expected: squared_distance_0_0_to_4_4 = 28; computed W1.py
 - Expected: squared_distance_4_0_to_0_4 = 28; computed W1.py
-- Expected: squared_distance_0_0_to_0_511 = 195841; computed W1.py
+- Expected: squared_distance_0_0_to_0_255 = 48769; computed W1.py
+- Expected: squared_distance_minus_256_minus_256_to_256_256 = 458752; computed W1.py
 - Expected: within_0_0_to_2_0_radius_2 = 1; computed W1.py
 - Expected: within_0_0_to_2_0_radius_2_minus_unit = 0; computed W1.py
 - Expected: within_0_0_to_2_0_radius_2_plus_unit = 1; computed W1.py
@@ -796,7 +804,7 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 ### Case 30: shorter odd rows
 
 - Rules: W-TERRAIN.004, W-TERRAIN.005, W-TERRAIN.019, W-TERRAIN.021, W-TERRAIN.024
-- Start: four terrain matches with `map_width` 5 and the geometry probe. The first: `map_kind` symmetric, `player_count` 4 with the `player_kinds` human, human, human, human and the `teams` 0, 1, 2, 3, and `map_height` 5, with the operation probe, which removes, in this order, the prism of the cell (4, 1) at 0 and the prism of the cell (3, 1) at 0. The second: as the first with `map_kind` balanced and without the operation probe. The third: the base setup with `map_height` 4. The fourth: as the second with `map_kind` symmetric, `player_count` 3 with the `player_kinds` human, human, human and the `teams` 0, 1, 2
+- Start: four terrain matches with `map_width` 5 and the geometry probe. The first: `map_kind` symmetric, `player_count` 4 with the `player_kinds` human, human, human, human and the `teams` 0, 1, 2, 3, and `map_height` 5, with the operation probe, which removes, in this order, the prism of the cell (4, 1) at 0 and the prism of the cell (3, 1) at 0. The second: as the first with `map_kind` balanced and without the operation probe. The third: the base setup with `map_height` 4. The fourth: as the second with `player_count` 3, the `player_kinds` human, human, human and the `teams` 0, 1, 2
 - Action: match setup is evaluated for each match, and 1 tick is computed. The test reads `terrain.short_odd_rows`, the count of cells, the highest column number of a cell in the row 1, and the count of neighbouring cells of the cells (4, 0) and (3, 1); in the first match also the prisms of the map and the cell (3, 1)
 - Expected: short_odd_rows = 1; computed W1.py
 - Expected: cells = 23 cells; computed W1.py
@@ -813,11 +821,11 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Expected: highest_column_in_row_1_of_third_match = 4; computed W1.py
 - Expected: neighbouring_cells_4_0_of_third_match = 3; computed W1.py
 - Expected: neighbouring_cells_3_1_of_third_match = 6; computed W1.py
-- Expected: short_odd_rows_of_fourth_match = 1; computed W1.py
-- Expected: cells_of_fourth_match = 23 cells; computed W1.py
-- Expected: highest_column_in_row_1_of_fourth_match = 3; computed W1.py
-- Expected: neighbouring_cells_4_0_of_fourth_match = 2; computed W1.py
-- Expected: neighbouring_cells_3_1_of_fourth_match = 5; computed W1.py
+- Expected: short_odd_rows_of_fourth_match = 0; computed W1.py
+- Expected: cells_of_fourth_match = 25 cells; computed W1.py
+- Expected: highest_column_in_row_1_of_fourth_match = 4; computed W1.py
+- Expected: neighbouring_cells_4_0_of_fourth_match = 3; computed W1.py
+- Expected: neighbouring_cells_3_1_of_fourth_match = 6; computed W1.py
 - Expected: soil_prisms = 183 prisms; computed W1.py
 - Expected: elevation_3_1 = -1 levels; computed W1.py
 
@@ -829,6 +837,7 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Q-W1-004 (written for the recommended option)
 - Q-W1-005 (written for the recommended option)
 - Q-W1-006 (written for the recommended option)
+- Q-W1-007 (written for the recommended option)
 - Q-GEN-073 (written for the recommended option)
 - Q-GEN-076 (written for the recommended option)
 - Q-GEN-077 (written for the recommended option)
@@ -848,7 +857,7 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 | The deposit size is formed exactly from the decimal texts of its two parameters and then rounded down | W-TERRAIN.017 | With the values of `params.toml`, 10 prisms and the ratio 2, the exact product is a whole number at every level, so neither the rounding nor the form of the factor changes a deposit. Another value comes only from a changed set, which only a match without a human player holds (F-PARAM.008) |
 | The terrain stores a deposit as its prisms, and no count of a deposit | W-TERRAIN.017 | A player sees and mines the prisms; the count of prisms of a deposit is the count that `W7-map-generation.md` places |
 | The build stops for level parameters that are no whole numbers or that leave out level 0, and for deposit parameters below 0 | W-TERRAIN.002, W-TERRAIN.018 | A failed build never reaches a player. The level parameters have the status `decided` and cannot be changed for a match (F-PARAM.005) |
-| The six neighbouring positions of a cell are taken in the order east, west, upper right, upper left, lower right, lower left, and an upper position has the row number of the cell minus 1 | W-TERRAIN.021 | The order and the names of the directions change no cell that is a neighbouring cell; no rule of this file depends on the order. A rule of another file whose result depends on the order in which it reads the neighbouring cells states that order and its effect in its own file |
+| An upper neighbouring position has the row number of the cell minus 1: the centre of a cell with a higher row number lies below the centre of a cell with a lower row number | W-TERRAIN.020, W-TERRAIN.021 | Which end of the map holds the row 0 changes no set of neighbouring cells and no squared centre distance; it changes only the names "upper" and "lower" and the side on which the view draws the row 0 |
 | A removal, an addition of soil and a move set the timber stock and the surface condition after they have changed the material | W-TERRAIN.016 | The removal, the addition or the move is one part of one rule; no other rule is evaluated between the two changes |
 
 ## 12. Change history
@@ -856,3 +865,4 @@ A probe, a test parameter file, a test build and a raw value in a name are those
 - Version 1, 2026-12-10: first version, task `PP3-01a`.
 - Version 2, 2026-12-10: corrected after the review `docs/tasks/PP3-01b-review.md`, task `PP3-01d`: two rows of the coverage table; the limits for other rule files removed from W-TERRAIN.004 and W-TERRAIN.005, and the rule with the number 015, which stated such a limit for `terrain.material`, deleted; W-TERRAIN.019 for cells outside the map and levels outside the levels; W-TERRAIN.010, W-TERRAIN.012, W-TERRAIN.013 and W-TERRAIN.014 for entries of `terrain.rubble` at the level of an open cube and for covered rubble cubes (`Q-W1-005`); the step of W-TERRAIN.011; cases 11, 16, 19 and 20 changed and cases 22 to 25 added; status "reviewed".
 - Version 3, 2026-12-12: rewritten for hexagonal cells and the term "prism" (`docs/decisions/2026-12-12-hex-switch.md`), task `HX-08a`; status "draft". "Prism" replaces "cube" in every rule, case and row. W-TERRAIN.004, W-TERRAIN.005 and W-TERRAIN.019 changed for the width of an even row, the shorter odd rows and the order in which the cells are created; W-TERRAIN.007 defines the prism. New rules W-TERRAIN.020 (axial coordinates), W-TERRAIN.021 (the six neighbouring positions and the neighbouring cells), W-TERRAIN.022 (squared centre distance), W-TERRAIN.023 (within a radius) and W-TERRAIN.024 (shorter odd rows) with the state value `terrain.short_odd_rows`; new question `Q-W1-006`; the rules carry the open questions `Q-GEN-073`, `Q-GEN-076`, `Q-GEN-077` and `Q-GEN-081`. The coverage table follows the sentences of §3.2, §6.2 and §8.5 as task `HX-05` rewrote them. Case 7 uses balanced maps; cases 26 to 30 added.
+- Version 4, 2026-12-12: corrected after the review `docs/tasks/HX-08-review.md`, task `HX-08d`: the decision of the hex switch added to the origins of W-TERRAIN.020, W-TERRAIN.021 and W-TERRAIN.023, and the choice of the order of the neighbouring positions narrowed to the direction of the row numbers; W-TERRAIN.024 states the counts of players of §3.2, with the new question `Q-W1-007`, and the fourth match of case 30 is a balanced map; the coordinate range of W-TERRAIN.020 bounds W-TERRAIN.020 to W-TERRAIN.023, whose values are exact, and W-TERRAIN.023 compares exact values without conversion; cases 26 and 29 read the ends of the coordinate range in place of the pair (0, 511); case 28 states the 6 neighbouring cells of §3.2; `terrain.map_height` counts rows with the unit `none`; status "reviewed".
