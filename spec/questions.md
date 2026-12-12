@@ -1094,6 +1094,19 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Recommendation: Option 1. No row of a map is longer than the width that match setup shows, and the largest map stays at 512 cells along a row.
 - Decision:
 
+### Q-GEN-082: Should soil piles be round rather than six-sided?
+
+- Status: open
+- Asked: 2026-12-12, by the session of the hex switch (difference D7 of `docs/tasks/HX-06-review.md`)
+- Rules: none yet
+- Parameters: `soil.pile.slope_max`
+- GDD says: §6.3: soil stands at most 1 level higher than each of its 6 neighbouring cells. A pile therefore falls by 1 level per cell along the 6 directions (31.7°) and has 6 flat faces between them, which rise at about 35.5°. The drawn ground smooths the edges of prisms (§18, `V2-terrain-water-drawing.md`).
+- Options:
+  1. Keep the limit against the 6 neighbours. Effect: a pile is a six-sided pyramid; one check of 6 cells per prism of soil; the drawing rounds its edges.
+  2. Also limit the height against every cell within 3 cell widths by the straight distance (at most 1 level per cell width, rounded down). Effect: the outline has 12 faces and is closer to a circle; slopes between the 6 directions fall to about 28° to 32°; each check reads 36 cells instead of 6, and a pile spreads over about 10 % more ground.
+- Recommendation: Option 1. Levels are whole numbers, so no limit makes a pile round; option 2 costs 6 times the checks for a shape the drawing already softens.
+- Decision:
+
 ## F1-numbers-time-jobs.md
 
 `Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer stated the decided rule; task `PP1-22` corrected them. `Q-F1-006` and `Q-F1-007` were recorded by task `PP1-08`, which builds the tick loop: the code is built for the recommended option of each, and the rules F-TICK.024 and F-TICK.008 do not yet state it.
