@@ -27,7 +27,7 @@ Four terms are used in this file:
 
 | File | Content | Written by |
 |---|---|---|
-| `README.md` | This file | tasks `PP0-02`, `PP1-18`, `PP1-19` and `PP1-18s` |
+| `README.md` | This file | tasks `PP0-02`, `PP1-18`, `PP1-19`, `PP1-18s` and `HX-14` |
 | `glossary.md` | Every term, defined once | sessions |
 | `params.toml` | Every number, defined once. The code reads this file | sessions |
 | `index.md` | For each rule: where it is stated, which tests prove it, which source files implement it | the tool `tools/spec-index`; never by hand |
@@ -308,7 +308,7 @@ One row can have several entries. One entry without `gdd_text` and `gdd_results`
 8. A number that the value cell states outside its formulas is marked by no entry, or by more than one. A number that is not a parameter is marked by a line of the list `NOT_A_PARAMETER` of the test, which holds the row, the part of the cell and the reason. The list has one line: the numerator 1 of "1/3 of its maximum hit points".
 9. The value cell of a row holds a formula, and no entry that cites the row has the key `formula`.
 
-A formula in a cell is the text between `\(` and `\)`. A number in a cell is a run of digits, with an optional decimal part. `1,400` is read as 1400. The minus sign `−` before a number makes it negative. Digits after `_` are a subscript and are not a number. Numbers written as words ("one cube") are not read. A number inside a formula need not be marked; if an entry holds it, `gdd_text` marks it.
+A formula in a cell is the text between `\(` and `\)`. A number in a cell is a run of digits, with an optional decimal part. `1,400` is read as 1400. The minus sign `−` before a number makes it negative. Digits after `_` are a subscript and are not a number. Numbers written as words ("one prism") are not read. A number inside a formula need not be marked; if an entry holds it, `gdd_text` marks it.
 
 The test file also proves that each of the seven changes of finding 15 of `docs/tasks/PP0-02-review.md` fails: two values of one row exchanged (three cases), another number of the same cell (two cases), a changed unit, and a new table without `gdd_rows`.
 
@@ -342,7 +342,7 @@ A unit that starts with `percent` is allowed only for an identifier that ends wi
 
 Five more last words fix the unit: `time` allows `s` and `minutes`; `interval` allows `s`, `minutes` and `ticks`; `radius` allows `cells`; `speed` allows `cells per second`; `hit_points` allows `hit points` and `hit points per level`.
 
-**Units.** `unit` holds one text of this list: `none`, `not stated in GDD`, `percent`, `percent per minute`, `percent per second`, `percent per level`, `s`, `minutes`, `ticks`, `ticks per second`, `cells`, `cells per second`, `cells per soldier`, `levels`, `degrees`, `cubes`, `hit points`, `hit points per level`, `hit points per second`, `damage per second`, `hits per second`, `soldiers`, `workers`, `spies`, `units`, `worms`, `gliders`, `population`, `players`, `slides per update`, `loads`, `levels per second squared`, `resources`, `food`, `timber`, `stone`, `metal`, `crystals`, `crystals per second`. `none` is for a number without unit. `not stated in GDD` is for a number whose unit the GDD does not give. A session that needs a new unit adds it to the list `ALLOWED_UNITS` of the tool and to this paragraph in the same commit.
+**Units.** `unit` holds one text of this list: `none`, `not stated in GDD`, `percent`, `percent per minute`, `percent per second`, `percent per level`, `s`, `minutes`, `ticks`, `ticks per second`, `cells`, `cells per second`, `cells per soldier`, `levels`, `degrees`, `prisms`, `hit points`, `hit points per level`, `hit points per second`, `damage per second`, `hits per second`, `soldiers`, `workers`, `spies`, `units`, `worms`, `gliders`, `population`, `players`, `slides per update`, `loads`, `levels per second squared`, `resources`, `food`, `timber`, `stone`, `metal`, `crystals`, `crystals per second`. `none` is for a number without unit. `not stated in GDD` is for a number whose unit the GDD does not give. A session that needs a new unit adds it to the list `ALLOWED_UNITS` of the tool and to this paragraph in the same commit.
 
 ## 6. `questions.md` and `changes.md`
 
