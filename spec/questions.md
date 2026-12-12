@@ -992,13 +992,25 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 ### Q-GEN-074: Which method decides whether a unit sees a cell?
 
 - Status: open
-- Asked: 2026-12-12, task HX-04 (`docs/measurements/hex-vs-square.md`, second measurement)
+- Asked: 2026-12-12, task HX-04 (`docs/measurements/hex-vs-square.md`, second measurement); restated 2026-12-12 after task HX-23 (`docs/measurements/hex-sight-exact.md`)
 - Rules: none yet
-- GDD says: §10.6: terrain blocks sight; a cell is seen when nothing higher stands between the eye and it. §19.4 requires the game to run 20 times as fast as real time. The second measurement timed sight for 2,000 observers on hexagonal cells: 40.7 ms by drawing the full line to every cell, 8.9 ms by the method of option 1.
+- GDD says: §10.6: terrain blocks sight; a cell is seen when nothing higher stands between the eye and it. §19.4 requires the game to run 20 times as fast as real time. Timed for 2,000 observers on hexagonal cells: 40.7 ms by drawing the full line to every cell, 10.6 ms by the method of option 2, 8.6 ms by the method of option 1 (the last two in alternating runs on a shared machine).
 - Options:
-  1. Each cell takes the highest slope seen so far from the cell before it on the line from the eye, and compares itself once. Effect: 4.6 times faster than option 2; 5.0 % of the cells seen or hidden differ from option 2, all at the edges of shadows behind hills and walls; a unit standing just behind a ridge can be seen one cell earlier or later.
-  2. The full straight line from the eye to every cell is checked. Effect: the exact answer; the measured cost does not fit the time of one tick at the largest map.
-- Recommendation: Option 1. The difference lies only at shadow edges, and option 2 does not fit the speed of §19.4.
+  1. Exact: every cell on the straight hex line from the eye is checked, computed through a stored tree of all lines from an observer, in which lines that share their first cells share the work. Effect: the same answer as checking each line in full, in every cell; slightly faster than option 2; 140 KB of stored tables.
+  2. Each cell takes the highest slope seen so far from the cell before it on the line, and compares itself once. Effect: 5.0 % of the cells seen or hidden differ from the exact line, all at shadow edges; a unit just behind a ridge can be seen one cell earlier or later.
+- Recommendation: Option 1. It is exact and costs no more than option 2.
+- Decision:
+
+### Q-GEN-084: Do two units always see each other both ways?
+
+- Status: open
+- Asked: 2026-12-12, task HX-23 (`docs/measurements/hex-sight-exact.md`, symmetry)
+- Rules: none yet
+- GDD says: §10.6: an observer sees a cell if the straight line between them is not blocked; the observer's height above the cell's ground adds to the radius. With the line from the eye (1 level above the observer's ground) to the target's ground, 178 of 2,523 enemy pairs in the measured scenario (7.1 %) see one way only because of the line: a unit is seen by an enemy it cannot see. A further 595 pairs see one way because §10.6 gives the higher observer a larger radius, which the rule intends.
+- Options:
+  1. Eye to eye for units. A unit sees another unit if the line from its eye to the other unit's eye is clear; the ground of a cell keeps the line from the eye to the ground. Effect: no unit sees another one way because of the line; one-sided sight remains only where the radius favours the higher unit; a unit standing behind a low ridge is seen although the ground it stands on is hidden. Cost: one more lookup per cell.
+  2. Keep the line from the eye to the target's ground. Effect: 7.1 % of enemy pairs that see each other see one way only; a player is shot at by a unit that the player cannot see.
+- Recommendation: Option 1. A player who is attacked by a unit that the player cannot see reads it as a fault of the game.
 - Decision:
 
 ### Q-GEN-075: May a route be longer than the shortest route?
