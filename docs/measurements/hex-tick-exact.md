@@ -451,3 +451,86 @@ New code in `prototypes/HX-01`; the modules of the first three runs give the sam
 - **`src/tick_exact/sight.rs`**: part 5 with `sight_keep.rs` (`Sim::new_sight`). Finding the observers and the fog memory are the code of the third run. The observers to compute are sorted by row parity, reach and identifier and cut into batches; each batch is one job, which also computes the differences of its observers. The main thread applies the differences in ascending observer identifier, as the third run applied the lists. Within one observer, the cells whose ground came into sight are listed in ascending cell number instead of the order of the tree; that list only drops fog entries and marks cells as seen, after all column changes of the tick are kept, so the order changes nothing.
 - **`src/bin/tick.rs`**: the argument `sight`, a line `sight ...` with the steps of part 5 and its counts, and a line `slow ...` with the parts of the 1 % slowest measured ticks (the 6 of 600 above the 99th percentile) and the work done in them. **`measure-tick.sh`**: `MODE=sight`. **`summarize-sight.py`**: the steps of part 5 and the slowest ticks per case.
 - **`tests/tick_sight.rs`**: exactness conditions 1 to 3 (the hashes on 256 × 256 cells for 1, 2 and 4 threads, on 512 × 512 cells for 4 threads; the timed runs give them for every thread count), the comparison of the two versions of the target test, and a test of the differences: for 20,000 random pairs of old and new bit sets, kept, moved by one cell, moved by up to 4 cells and moved far, with values outside the used words that must be ignored, the differences give the same counts and the same cells whose ground came into sight as adding every new cell and then removing every old cell.
+
+**Deviations from the text fixed before the timed runs.** None.
+
+### Results of the fourth run
+
+**Exactness: pass.** `cargo test --release --test tick_sight` (all other tests of the prototype pass as well):
+
+| Test | Compared | Result |
+|---|---|---|
+| 256 × 256 cells, 1,000 entities, 150 ticks, after every tick | both sets of every observer, both per-player counts, cells seen, fog memory of every player and cell, against the third run (1 thread against 3 threads); the sets of every observer against the observer computed in full on the present map; 24,205 observer computations, 848,424 difference entries, 440 fog entries at the end | equal; same state hash |
+| 256 × 256 cells, 1,000 entities, 150 ticks, 1, 2 and 4 threads | state hash | equal to the third run |
+| 512 × 512 cells, 1,000 and 2,400 entities, 700 ticks, after every 20th tick and after the last | the same comparisons as on 256 × 256 cells, without the computation in full | equal; hashes `0a616da045750c38` and `17c761382d84ee46` |
+| Target test of 8 lanes, 200,000 random cases | SSE2 version against the portable version | equal |
+| Differences, 20,000 random pairs of bit sets | counts and cells whose ground came into sight, against adding every new cell and then removing every old cell | equal |
+
+The 30 timed runs (5 rounds of the 6 cases, in the order of the first run) took place from 10:34:14 to about 10:38:20 UTC on 2026-12-12, each under the lock, with `MODE=sight sh measure-tick.sh` (code commit `fb192c1`). Before every run the 1-minute load average was below 0.5 (0.18 to 0.49; list per case below). Raw output: `prototypes/HX-01/results-tick-sight.txt`.
+
+Times in ms per tick, as in the first run. Mean tick: median of the 5 run means (lowest – highest run). 99th-percentile and slowest tick: median over the runs (highest run). Parts: medians of the part means.
+
+| Entities | Threads | Mean tick | 99th percentile | Slowest tick | Upkeep | Routes | Walking | Water | Sight | Targets | Same state hash | Verdict | Load before the 5 runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2,400 | 1 | 2.236 (2.099 – 2.551) | 6.803 (7.815) | 14.284 (14.605) | 0.573 | 0.362 | 0.053 | 0.098 | 0.965 | 0.181 | yes | pass | 0.22, 0.41, 0.49, 0.28, 0.44 |
+| 2,400 | 2 | 1.767 (1.665 – 1.859) | 5.634 (6.131) | 9.881 (10.963) | 0.435 | 0.355 | 0.051 | 0.099 | 0.662 | 0.166 | yes | pass | 0.22, 0.46, 0.49, 0.34, 0.44 |
+| 2,400 | 4 | 1.463 (1.377 – 1.828) | 5.040 (7.126) | 10.070 (17.971) | 0.343 | 0.356 | 0.048 | 0.096 | 0.460 | 0.149 | yes | pass | 0.36, 0.46, 0.22, 0.34, 0.21 |
+| 1,000 | 1 | 2.022 (1.937 – 2.072) | 10.554 (12.084) | 29.652 (45.170) | 0.728 | 0.559 | 0.028 | 0.089 | 0.542 | 0.080 | yes | pass | 0.36, 0.46, 0.22, 0.34, 0.21 |
+| 1,000 | 2 | 1.497 (1.420 – 1.583) | 7.540 (8.182) | 20.870 (23.804) | 0.519 | 0.401 | 0.028 | 0.091 | 0.373 | 0.080 | yes | pass | 0.36, 0.18, 0.22, 0.39, 0.21 |
+| 1,000 | 4 | 1.148 (1.031 – 1.198) | 4.809 (5.473) | 12.807 (15.780) | 0.428 | 0.278 | 0.023 | 0.085 | 0.266 | 0.074 | yes | pass | 0.41, 0.18, 0.28, 0.39, 0.27 |
+
+**Determinism (point 5): pass.** All 15 runs of 2,400 entities give the state hash `17c761382d84ee46`, all 15 runs of 1,000 entities `0a616da045750c38`: the hashes of the third run, so the new sight leaves the state of every run unchanged.
+
+Steps of part 5 (ms per tick, medians over the runs). Compute: reach, batches, observer computations and differences, on the clock. Differences: the time of the differences inside the jobs, summed over the threads (thread time, part of compute). Counts: applying the differences on the main thread.
+
+| Entities | Threads | Find | Compute | of it differences (thread time) | Counts | Fog memory | Sight, fourth run | Sight, third run |
+|---|---|---|---|---|---|---|---|---|
+| 2,400 | 1 | 0.015 | 0.793 | 0.141 | 0.142 | 0.013 | 0.965 | 1.253 |
+| 2,400 | 2 | 0.015 | 0.475 | 0.170 | 0.157 | 0.015 | 0.662 | 1.003 |
+| 2,400 | 4 | 0.015 | 0.285 | 0.182 | 0.165 | 0.015 | 0.460 | 0.818 |
+| 1,000 | 1 | 0.009 | 0.433 | 0.072 | 0.084 | 0.012 | 0.542 | 0.716 |
+| 1,000 | 2 | 0.009 | 0.254 | 0.086 | 0.096 | 0.014 | 0.373 | 0.553 |
+| 1,000 | 4 | 0.008 | 0.152 | 0.088 | 0.092 | 0.014 | 0.266 | 0.493 |
+
+Work per measured tick (the same on every thread count): 2,400 entities: 276.8 observer computations in 35.5 batches, 84.9 of them at the cell of the last computation, 37.0 without any difference, 55.0 difference entries per observer computed (the third run counted and removed 2 × 183.8 cells per observer); 1,000 entities: 120.2 observer computations in 15.9 batches, 38.4 at the same cell, 16.0 without any difference, 61.4 entries per observer. Instruction counts (`valgrind --tool=callgrind`, 2,400 entities, 1 thread, 300 ticks): about 17,500 instructions per observer computation (third run about 32,000), of which about 8,300 for reading the ground and the two slope ranks of each cell, 1,600 for the horizons (one eighth of a batch) and 4,000 for the target test and the bit sets; the differences about 2,700 per observer.
+
+**Largest passing entity count per thread count** (point 7): 1, 2 and 4 threads: 2,400.
+
+### Slowest ticks of the fourth run
+
+The 1 % slowest ticks of a run are the 6 of its 600 measured ticks above the 99th percentile. Mean of each part over those 6 ticks, first run of each case (ms; the line `slow` of `results-tick-sight.txt`, `summarize-sight.py`):
+
+| Entities | Threads | Tick | Upkeep | Routes | of it order searches | Walking | Water | Sight | Targets | Ticks with a water update | Groups searched | Route searches |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2,400 | 1 | 8.962 | 4.636 | 2.224 | 2.021 | 0.067 | 0.261 | 1.555 | 0.221 | 3 | 1.33 | 14.00 |
+| 2,400 | 2 | 6.640 | 3.113 | 2.315 | 2.226 | 0.052 | 0.252 | 0.716 | 0.192 | 3 | 1.00 | 13.67 |
+| 2,400 | 4 | 11.656 | 3.405 | 3.969 | 3.604 | 0.072 | 0.342 | 0.738 | 3.130 | 4 | 1.00 | 13.67 |
+| 1,000 | 1 | 16.924 | 4.180 | 11.831 | 11.637 | 0.037 | 0.056 | 0.703 | 0.117 | 1 | 2.33 | 5.83 |
+| 1,000 | 2 | 10.829 | 3.100 | 7.088 | 6.914 | 0.033 | 0.053 | 0.470 | 0.086 | 1 | 2.83 | 7.17 |
+| 1,000 | 4 | 8.744 | 2.962 | 5.298 | 5.109 | 0.039 | 0.000 | 0.366 | 0.080 | 0 | 2.83 | 7.33 |
+
+The last three columns are means over the 6 ticks: water updates are counted as ticks; group searches and route searches (order and U-MOVE.019) per tick, against means over all measured ticks of 0.77 groups and 8.42 searches (2,400 entities) and 1.32 groups and 3.45 searches (1,000). Measured ticks 66 and 584 are among the slowest in every first run with 2,400 entities, and ticks 574, 594, 66 and 542 in every first run with 1,000, because the workload is the same on every thread count. With 2,400 entities on 4 threads the targets took 3.1 ms in the slow ticks of the first run, against 0.15 ms on average; this did not recur in the medians over all runs (0.77 ms), and its cause was not found. In the first runs, the 6 slowest ticks need 3.0 to 4.6 ms of upkeep (medians over all runs 1.6 to 5.6 ms) against a mean of 0.34 to 0.73 ms over all ticks, and 2.0 to 11.6 ms of order searches against a mean of 0.22 to 0.50 ms. Sight takes 0.37 to 1.56 ms in them, 1.1 to 1.6 times its mean.
+
+Which step of the upkeep: a development run after the timed runs (temporary timer per upkeep step, removed afterwards; 2,400 and 1,000 entities on 1 thread; load 0.63, so the times are high) showed the upkeep of the slow ticks made of the landmark propagation (11.9, 6.6 and 5.4 ms in measured ticks 66, 7 and 302 with 2,400 entities; 13.6 and 11.0 ms in ticks 66 and 3 with 1,000) and of numbering every area again (1.2 to 1.5 ms in ticks 66 and 312 with 2,400 entities, 66 and 542 with 1,000). The remaining slow ticks (584 and 12 with 2,400 entities; 574 and 594 with 1,000) have an upkeep of 0.4 to 0.8 ms and are slow by their order searches. Over all ticks of that run the landmark propagation took 0.18 ms (2,400) and 0.28 ms (1,000) of the mean upkeep, the block rebuilds 0.32 ms.
+
+### Result of the fourth run
+
+**6 of 6 cases pass**, against 5 of 6 in the third run. With the sight of this task, 2,400 entities on 1 thread take 2.236 ms (third run 2.544 ms, fail); one of its 5 runs lay above 2.5 ms (2.551 ms), the median lies 0.26 ms below. The state of every run is that of the third run.
+
+| Sight, ms per tick | 2,400 × 1 | 2,400 × 2 | 2,400 × 4 | 1,000 × 1 | 1,000 × 2 | 1,000 × 4 |
+|---|---|---|---|---|---|---|
+| Third run | 1.253 | 1.003 | 0.818 | 0.716 | 0.553 | 0.493 |
+| Fourth run | 0.965 | 0.662 | 0.460 | 0.542 | 0.373 | 0.266 |
+
+What the numbers say:
+
+1. **The counts fell from about 0.50 ms to 0.14 ms per tick** (2,400 entities, 1 thread): only 55 difference entries per observer computed are applied, against 2 × 184 cells counted and removed in the third run.
+2. **The observer computations take about 45 % fewer instructions**, but their time fell less: compute (with the differences) takes 0.79 ms on 1 thread, the observer computations alone about 0.65 ms against 0.75 – 0.85 ms in the profile before the change. Reading the ground and the slope ranks of each cell, one lane at a time, is now the largest share.
+3. **Sight now gains from more threads** (0.965, 0.662, 0.460 ms on 1, 2, 4 threads), because the differences moved into the jobs; the counts (0.14 – 0.17 ms) and finding the observers stay on the main thread.
+4. **The slowest ticks are not made by sight.** In them the landmark propagation of the upkeep or the order searches take several milliseconds. The 99th-percentile tick stays above 2.5 ms in every case (4.8 – 10.6 ms).
+
+**Next change to measure**, if a margin or the 99th-percentile tick matters: the landmark propagation of the upkeep (largest part of the slowest ticks, up to 13.6 ms in one tick), then the order searches of an order tick (up to 11.6 ms with 1,000 entities on 1 thread; the search inside a block over precomputed step lists named by the third run was not built in this task), then, within sight, the counts as one job per player on 2 and 4 threads.
+
+### Commands of the fourth run
+
+From `prototypes/HX-01`: `cargo build --release`, then `MODE=sight sh measure-tick.sh > results-tick-sight.txt`, `python3 summarize-tick.py results-tick-sight.txt`, `python3 summarize-rules.py results-tick-sight.txt` and `python3 summarize-sight.py results-tick-sight.txt`. One run: `flock /tmp/hx-measure.lock target/release/tick <entities> <threads> sight`. Tests: `cargo test --release --test tick_sight`. Profile: `valgrind --tool=callgrind target/release/tick 2400 1 200 sight` with `CARGO_PROFILE_RELEASE_DEBUG=true`.
