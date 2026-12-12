@@ -31,6 +31,7 @@ The owner is asked these questions in `spec/questions.md` and the work continues
 | `Q-GEN-074` Sight method | One comparison per cell, with the horizon taken from the predecessor on the line |
 | `Q-GEN-075` Route search | Hierarchical search over blocks of 16 × 16 cells |
 | `Q-GEN-076` Name of the volume of one cell at one level | prism |
+| `Q-GEN-077` Map height that the chosen symmetry does not allow (added by the correction of review `HX-03`) | Match setup offers only the heights that the chosen kind of map and number of players allow |
 
 ## 4. Claims of other sessions
 

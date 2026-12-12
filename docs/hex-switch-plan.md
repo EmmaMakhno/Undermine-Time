@@ -10,25 +10,32 @@ The commit of `main` before the first change of this work is `3a014ab` ("Revert 
 
 **First measurement (thresholds `e506530`): no-go.** Sight on hex cost 2.24 times sight on square, and the per-tick total at 512 cells was 104 ms on hex and 86 ms on square against 2.5 ms. The cause was the prototype's methods, not the grid: sight walked every line in full, and routes ran a flat search with a counting of 1,000 searches per second.
 
-**Second measurement (owner's order of 2026-12-12, thresholds `ba0bbaf`): go.** The prototype was rebuilt with methods used for large maps: sight with one comparison per cell (each cell takes its horizon from its predecessor on the line from the observer) and hierarchical route search (HPA*). Both grids run the same code.
+**Second measurement (owner's order of 2026-12-12, thresholds `ba0bbaf`): go for the recorded set and the later route method only.** The prototype was rebuilt with methods used for large maps: sight with one comparison per cell (each cell takes its horizon from its predecessor on the line from the observer) and hierarchical route search (HPA*). Both grids run the same code. Two facts restrict the go:
+
+- Water failed the ratio threshold in 3 of the 4 sets of 5 runs of review `HX-03` (1.526, 1.510, 1.653; the fourth gave 1.439). The go by the thresholds holds for the recorded set only.
+- The route method fixed in `ba0bbaf` is the flat search `path2.rs`; it fails the per-tick threshold on both grids (5.3 – 6.0 ms on hex). The hierarchical search that passes is not named in `ba0bbaf`. It was written after the times of `path2.rs` had been seen, by the owner's order to research how other strategy games solve route search (`docs/measurements/hex-vs-square.md`, "Deviation from the thresholds of `ba0bbaf`").
+
+**The owner's order.** On 2026-12-12 the owner ordered the switch performed (`docs/decisions/2026-12-12-hex-switch.md`, section 1). The order was given before the facts of review `HX-03` were known; section 5 of that file records them. The work continues by that order, and the facts are reported to the owner with its result.
 
 | Scenario | Square | Hex | Ratio | Threshold 1.5 |
 |---|---|---|---|---|
-| Water, ms per tick | 0.105 | 0.154 | 1.46 | pass |
+| Water, ms per tick (recorded set) | 0.105 | 0.154 | 1.46 | pass; 1.526 in the review run: fail |
 | Routes, ms for 1,000 searches | 147.6 | 94.4 | 0.64 | pass |
 | Sight, ms for 2,000 observers | 8.52 | 8.88 | 1.04 | pass |
-| Memory per map | 51.6 MB | 50.1 MB | 0.98 | pass |
+| Memory per map | 51.6 MB | 50.1 MB | 0.97 | pass |
 | Snapshot entry per changed cell | 9 bytes | 9 bytes | 1.00 | pass |
 | Determinism | yes | yes | — | pass |
-| Per-tick total at 512 cells, ms | 2.564 | 2.241 | — | hex passes 2.5 |
+| Per-tick total at 512 cells, ms (recorded set) | 2.564 | 2.241 | — | hex passes 2.5 |
 
 **Blockers:** none. The rule review (`docs/measurements/hex-switch-research.md`, A4) found every rule restatable.
 
 **Limits of the go**, from `docs/measurements/hex-vs-square.md`:
 
-- Rebuilding route blocks after terrain changes was not in the counted total. It would add about 0.36 ms per tick on hex and 0.68 ms on square, giving 2.60 ms and 3.24 ms. The speed at 512 cells is therefore marginal for both grids with this prototype, and hex is the cheaper of the two.
-- Water on hex costs 1.2 to 1.5 times water on square depending on the run; the measured 1.46 is near the threshold.
+- Rebuilding route blocks after terrain changes was not in the counted total. Five changes per tick add at least 0.36 ms on hex and 0.68 ms on square, counting one block per change; up to about 0.5 ms on hex with the block times of the review run; more where a change at a block's edge also rebuilds the neighbouring block. The totals are then at least 2.60 ms on hex and at least 3.24 ms on square. The speed at 512 cells is therefore marginal for both grids with this prototype, and hex is the cheaper of the two.
+- Water on hex measured 1.23 to 1.65 times water on square across 9 sets of 5 runs. The 5 sets of `HX-01` passed the threshold of 1.5 (1.23 in the first measurement, 1.46 recorded, 1.36 for three extra sets together); 3 of the 4 sets of review `HX-03` failed it (1.526, 1.510, 1.653; the fourth gave 1.439). The code did not change, so the spread comes from the shared machine. Water costs about 0.19 ms per tick on hex, 8 % of the 2.5 ms limit.
+- With 2,400 units the sight term is 340/2,000 of a full computation, not 300/2,000: at most 240 moving units change cell per tick (§10.5), plus 100 observers for terrain changes. This gives 2.42 ms (recorded set) and 2.58 ms (review run) on hex.
 - The sight method differs from the exact line in 5.0 % of visible marks on hex (3.2 % on square).
+- The hierarchical route search returns routes that take on average 1.064 times (hex) and 1.043 times (square) the time of the fastest route, and up to 1.327 times (hex) and 1.324 times (square) in the worst measured case. A unit can walk a route up to a third longer than needed, which the player sees. Question `Q-GEN-075` asks the owner whether to accept this.
 
 ## 2. Final design decisions
 
@@ -40,7 +47,7 @@ The commit of `main` before the first change of this work is `3a014ab` ("Revert 
 | Neighbours | 6 side neighbours, order east, west, upper right, upper left, lower right, lower left | — |
 | Distance | Hex distance (|dq| + |dr| + |dq + dr|) / 2, whole numbers | Euclidean distance for routes: needs square roots. |
 | Radii (sight, range, zone, prospecting) | Euclidean distance between centres in whole numbers: (2 dq + dr)² + 3 dr² ≤ 4 R² | Hex distance: a radius would be a hexagon, not a circle. |
-| Straight line | Cube-coordinate line with nudge (+1, +2, −3) at scale 1,024 n, division-free | Nudge with equal parts: leaves ties (defect found in the first measurement). |
+| Straight line | Cube-coordinate line with nudge (+1, +2, −3) at scale 1,024 n, division-free; each part of the nudge is smaller than 1/(2 n) of a cell, where n is the number of steps | A nudge of 1/(2 n) cell or more on any coordinate: moves cells that are not ties (defect found in the first measurement, nudge (+1, +1, −2) at scale 3 n). The rule file that states the line (U2 or the sight file) states the condition. |
 | Cell width | Distance between the centres of two side neighbours; level height stays 1/φ of it, slope 31.7° | Equal area with today's square: slope would fall to 29.9°. |
 | Tower footprint | 4 hexes in a rhombus, in one of 3 orientations | 3-hex triangle: 25 % less ground and support; 7-hex flower: 75 % more ground. (`Q-GEN` question, recommended option.) |
 | Farm | 9 hexes in a rhombus (3 by 3 along two axes) | 7-hex flower: 22 % less land, changes food per area. |
@@ -52,9 +59,9 @@ The commit of `main` before the first change of this work is `3a014ab` ("Revert 
 | Support zone | Footprint plus its side neighbours: 14 columns for a tower, 7 for a wall cell | — |
 | Water | Connected-body rule over 8 face neighbours (6 side, 2 vertical) | — |
 | Sight method | Horizon from the predecessor on the line, one comparison per cell, block minimum ground bound | Walk of every line: 4 to 5 times slower; XDraw two-predecessor horizon: not yet measured. |
-| Route search | Hierarchical search over blocks of 16 × 16 cells with stored routes inside blocks, area numbers | Flat A* with node limit: fails 8 searches per tick on both grids. |
+| Route search | Hierarchical search over blocks of 16 × 16 cells with stored routes inside blocks, area numbers; routes on average 6.4 % and at worst 32.7 % slower than the fastest route on hex (`Q-GEN-075`) | Flat A* with node limit: fails 8 searches per tick on both grids. This search, the method fixed in `ba0bbaf`, was rejected after its times were seen. |
 | Drawing tools | Excavation and charge boxes select the hexes whose centres lie in a screen rectangle: columns × rows × levels | Axial parallelogram: does not follow the screen. |
-| Map symmetry | Point symmetry and row mirror; column mirror with every odd row one cell shorter | 3- and 6-fold rotations: do not keep a rectangle. |
+| Map symmetry | Half turn and row mirror; column mirror with every odd row one cell shorter. With full rows the half turn needs an even number of rows and the row mirror an odd number; with every odd row one cell shorter, the column mirror holds for any number of rows, and the half turn and the row mirror need an odd number. A 4-player map with both mirrors needs an odd number of rows, for example 511. Question `Q-GEN-077` asks how match setup treats a height the chosen symmetry does not allow. | 3- and 6-fold rotations: do not keep a rectangle. |
 | Drawn ground | A new smoothing rule for hex prisms; chunks stay ranges of columns and rows | Surface nets of V-TERRAIN.006: rests on a cubic lattice. |
 
 ## 3. Ordered task list
@@ -64,7 +71,7 @@ Task codes continue the `HX` group. Check letters follow `CLAUDE.md` rule 7. Tas
 | Wave | Task | Work | Writes | Reads | Check | Depends on |
 |---|---|---|---|---|---|---|
 | 0 | `HX-03` | Review of `HX-01` and `HX-02` by a session that reads no conversation of them | `docs/tasks/HX-03-review.md` | the two measurement files, this plan, `prototypes/HX-01/` | R | — |
-| 1 | `HX-04` | Record the owner's decision and the questions: `docs/decisions/<date>-hex-switch.md`; questions `Q-GEN` on tower footprint, breach balance, sight radius meaning and sight method in `spec/questions.md` (exclusive task) | `docs/decisions/`, `spec/questions.md` | this plan | O | `HX-03` |
+| 1 | `HX-04` | Record the owner's decision and the questions: `docs/decisions/<date>-hex-switch.md`; questions `Q-GEN` on tower footprint, breach balance, sight radius meaning (more cells per radius, a larger share of the map, a different reach in rows and in columns), sight method and route quality of the hierarchical search (`Q-GEN-075`) in `spec/questions.md` (exclusive task). The correction of review `HX-03` adds `Q-GEN-077` on map height and symmetry | `docs/decisions/`, `spec/questions.md` | this plan | O | `HX-03` |
 | 2 | `HX-05` | Reword the GDD sections of section 4 with the approved wording; §23 rows and `spec/params.toml` in the same commit (exclusive task) | `GDD.md`, `spec/params.toml` | `docs/decisions/2026-12-12-hex-gdd-change-proposal.md` | R by `HX-06` | `HX-04` |
 | 2 | `HX-06` | Review of `HX-05` | `docs/tasks/HX-06-review.md` | `GDD.md`, the proposal | R | `HX-05` |
 | 3 | `HX-07` | Glossary: the entries of section 4 (exclusive task) | `spec/glossary.md` | `GDD.md` | R | `HX-06` |
@@ -86,7 +93,8 @@ The rule files not yet written (`W3`, `W4`, `S1`, `S2`, `U4`, `X1`, `E2`, `W7`, 
 
 The new wording is drafted in `docs/decisions/2026-12-12-hex-gdd-change-proposal.md`.
 
-- **GDD sections:** §3.2, §3.3 (wording only), §4.4, §5.1, §5.7, §6.3, §6.5, §8.2, §9.1, §10.5, §10.6, §12.4, §18.5, §18.9, §19.4 (one example), §19.7 (one test), §23 (rows of pile slope, tower footprint, support zone, farm, charge shape, attack from touching cells).
+- **GDD sections:** §3.2 (cells, map size, the distance that sets a player's share, map symmetry), §5.1, §5.7, §6.3, §6.5, §8.2, §9.1, §10.5, §10.6, §12.4, §16 (catalog row of the farm, GDD:2237), §18.5, §18.9, Playtesting values (pile slope and tower footprint, GDD:2930 and GDD:2933), §23 (rows of smallest map, largest map, pile slope, tower footprint, support zone, farm, charge shape). Every entry has wording in the proposal.
+- **GDD sections whose wording holds:** §3.3 (GDD:192, "each terrain cell beneath the building footprint"), §4.4 (GDD:292, "a cell of the tower's footprint or next to it"), §19.4 (GDD:2652, "1/65,536 of a cell") and §19.7 (GDD:2695, hill speed 22.36 cells). Each still holds on hex: "next to" means sharing a side, by the glossary term neighbouring cell; a cell is the unit of length, by the glossary term cell; the hill-speed test runs along a row. They are not changed.
 - **Rules:** W-TERRAIN.004, .005, .019; W-WATER.004 to .013; U-MOVE.001 to .004, .006, .016 to .020, .023, .025 to .029; V-TERRAIN.001, .002, .004 to .009, .011, .013, .014, .017, .019, .021; F-JOBS.001 to .004, .007; F-STATE.009, F-SNAP.023; F-SETUP.001, .005; N-FFI.009; E-RES.011. Identifiers are kept.
 - **Parameters:** `soil.pile.diagonal_slope_max` withdrawn; `soil.pile.slope_max` note; `tower.footprint.side` becomes `tower.footprint.cells` (4); `farm.field.side` becomes `farm.field.cells` (9); `structure.attack.units_per_side` formula; `undermining.support.ring_width` note (14 columns); the wall hit points per level, which §5.7 sets against the breach table; `unit.route.estimate_weight_percent` note (hex distance); `unit.route.node_max`, `join_step_count`, `join_node_max` re-measured; new `unit.route.block_size` (16).
 - **Glossary:** cell, cell outside the map, neighbouring cell, diagonal step (withdrawn), octile distance (replaced by hex distance), estimate, face neighbour, water face, flow direction, group of the shape grid, quad, chunk, region, region number, pile, soil pile slope, support zone, tower, farm, charge shape, attacking from a touching cell, wall thickness, open triangle; new: hex distance, axial coordinates, offset coordinates, predecessor (of a cell in sight), block (of the route search).
@@ -95,8 +103,9 @@ The new wording is drafted in `docs/decisions/2026-12-12-hex-gdd-change-proposal
 
 | Risk | Check |
 |---|---|
-| Speed at 512 cells is marginal once route blocks are rebuilt after terrain changes (2.60 ms estimated on hex) | Task `PP5-05`'s speed test and `AL3` measure the complete game; if it fails, the largest map shrinks (§3.2 lets measured speed set it) or block rebuilds are spread over ticks. |
-| Water near the 1.5 ratio | `PR1` water tasks measure the final rule on hex only; the threshold that matters then is `RT-01` (1.0 ms on 256 cells), which hex passes by a factor of 6. |
+| Speed at 512 cells is marginal once route blocks are rebuilt after terrain changes (at least 2.60 ms on hex), or once sight counts 340 observers per tick for 2,400 units (2.42 ms recorded, 2.58 ms in the review run) | Task `PP5-05`'s speed test and `AL3` measure the complete game; if it fails, the largest map shrinks (§3.2 lets measured speed set it) or block rebuilds are spread over ticks. |
+| Water measured 1.23 to 1.65 times square across 9 sets; 3 of the 4 review sets exceeded the 1.5 ratio | `PR1` water tasks measure the final rule on hex only; the threshold that matters then is `RT-01` (1.0 ms on 256 cells), which hex passes by a factor of 6. |
+| Hierarchical routes take on average 1.064 times and at worst 1.327 times the time of the fastest route on hex | Question `Q-GEN-075`: accept these route lengths, or require a refinement step and measure its cost; `HX-10` states the method in `U2-movement.md`. |
 | Sight approximation differs from the exact line in 5 % of marks | Question for the owner; the U4 or sight rule file states the method as the rule. |
 | Balance numbers move: 4 attackers per wall cell instead of 6, breach table, support zone 14, pile shape | Questions `Q-GEN` with recommendations before `HX-05`; §19.7 tests recomputed by the scripts, never by hand. |
 | The unit symbols include a diamond and the combining center is a hexagon (§18.2, §8.7): confusion with the hex grid | `HX-11` states the level-view grid lines in a colour and width distinct from symbols; owner check O on the first picture. |
