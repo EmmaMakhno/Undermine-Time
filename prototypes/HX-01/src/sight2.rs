@@ -27,6 +27,7 @@ struct Entry {
     d2: u32,
 }
 
+#[derive(Clone)]
 pub struct SightTables {
     shape: Shape,
     /// One table for a square grid; two (even and odd observer row) for hex.

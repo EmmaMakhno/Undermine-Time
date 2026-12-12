@@ -113,21 +113,29 @@ impl Blocks {
 /// The fast method: `out[i]` = target of unit i, or `NONE`.
 pub fn fast(units: &[Unit], blocks: &Blocks, width: i32, height: i32, out: &mut Vec<u32>) {
     out.clear();
-    for u in units {
-        let (uc, ur, r) = (u.col as i32, u.row as i32, u.range10 as i64);
-        let mut best = (i64::MAX, NONE);
-        blocks.around(uc, ur, u.range10 as i32, width, height, |j| {
-            let e = &units[j as usize];
-            if e.player == u.player {
-                return;
-            }
-            let d = d4(uc, ur, e.col as i32, e.row as i32);
-            if within10(d, r) && (d < best.0 || (d == best.0 && j < best.1)) {
-                best = (d, j);
-            }
-        });
-        out.push(best.1);
+    for i in 0..units.len() {
+        out.push(fast_one(units, blocks, i, width, height));
     }
+}
+
+/// The fast method for unit `i` alone: its target, or `NONE`. It reads the units and the block
+/// lists and writes nothing, so that task HX-21 can run it as jobs over ranges of units.
+#[inline]
+pub fn fast_one(units: &[Unit], blocks: &Blocks, i: usize, width: i32, height: i32) -> u32 {
+    let u = &units[i];
+    let (uc, ur, r) = (u.col as i32, u.row as i32, u.range10 as i64);
+    let mut best = (i64::MAX, NONE);
+    blocks.around(uc, ur, u.range10 as i32, width, height, |j| {
+        let e = &units[j as usize];
+        if e.player == u.player {
+            return;
+        }
+        let d = d4(uc, ur, e.col as i32, e.row as i32);
+        if within10(d, r) && (d < best.0 || (d == best.0 && j < best.1)) {
+            best = (d, j);
+        }
+    });
+    best.1
 }
 
 /// Blast query, direct: every unit of any player whose centre lies within `radius10` tenths of

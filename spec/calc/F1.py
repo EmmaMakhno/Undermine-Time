@@ -478,14 +478,59 @@ def region_number(x, y, width):
     return (y // size) * region_columns(width) + x // size
 
 
-def probe_step(cells):
-    """F-JOBS.003: every cell becomes itself plus its two neighbours of the row, all read before the step."""
-    return [
-        cells[i] + (cells[i - 1] if i > 0 else 0) + (cells[i + 1] if i + 1 < len(cells) else 0)
-        for i in range(len(cells))
-    ]
+def map_cells(width, height, odd_rows_shorter=False):
+    """The cells (column number, row number) of a map: rows with an even row number hold width cells, rows with an
+    odd row number hold width cells, or width minus 1 cells on a map whose odd rows are one cell shorter (Q-GEN-081)."""
+    return {
+        (x, y)
+        for y in range(height)
+        for x in range(width - (1 if odd_rows_shorter and y % 2 == 1 else 0))
+    }
 
 
+def cells_of_region(number, width, height, odd_rows_shorter=False):
+    """F-JOBS.001: the cells of the map that the region with this number holds."""
+    return {
+        cell
+        for cell in map_cells(width, height, odd_rows_shorter)
+        if region_number(cell[0], cell[1], width) == number
+    }
+
+
+def neighbouring_cells(x, y):
+    """The 6 neighbouring cells of the cell (x, y) in offset coordinates, every odd row shifted half a cell to the
+    right: east, west, upper right, upper left, lower right, lower left. They are the cells whose axial coordinates
+    (q = x minus y divided by 2 and rounded down, r = y) differ by (+1, 0), (-1, 0), (+1, -1), (0, -1), (0, +1) and
+    (-1, +1)."""
+    if y % 2 == 0:
+        return [(x + 1, y), (x - 1, y), (x, y - 1), (x - 1, y - 1), (x, y + 1), (x - 1, y + 1)]
+    return [(x + 1, y), (x - 1, y), (x + 1, y - 1), (x, y - 1), (x + 1, y + 1), (x, y + 1)]
+
+
+def axial(x, y):
+    return (x - y // 2, y)
+
+
+def check_neighbours():
+    """The offsets of neighbouring_cells agree with the axial differences of the glossary entry "axial coordinates"."""
+    differences = {(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)}
+    for y in (4, 5):
+        q, r = axial(10, y)
+        found = {(axial(*cell)[0] - q, axial(*cell)[1] - r) for cell in neighbouring_cells(10, y)}
+        if found != differences:
+            raise ValueError("neighbouring_cells does not match the axial coordinates")
+
+
+check_neighbours()
+
+
+def neighbour_probe(numbers, cells):
+    """The neighbour probe of section 9 (F-JOBS.003): every cell becomes its own number plus the numbers of those of
+    its neighbouring cells that the map has, every number read before the probe starts."""
+    return {
+        cell: numbers.get(cell, 0) + sum(numbers.get(other, 0) for other in neighbouring_cells(*cell) if other in cells)
+        for cell in cells
+    }
 
 
 def multiply_by_whole(raw, whole):
@@ -687,7 +732,7 @@ show(32, "average_hill_speed_percent", rounded(value_of(divide(fixed_of_whole(2)
 
 # Case 33
 DEPOSIT = 1280
-show(33, "deposit_cubes", DEPOSIT)
+show(33, "deposit_prisms", DEPOSIT)
 show(33, "deposit_raw", fixed_of_whole(DEPOSIT))
 show(33, "match_ticks", ticks_of_duration(3 * 60 * SECONDS_PER_MINUTE))
 show(33, "fits", 1 if fixed_of_whole(DEPOSIT) < LARGEST and ticks_of_duration(10800) < LARGEST else 0)
@@ -863,6 +908,10 @@ show(63, "region_of_last_cell", region_number(99, 69, 100))
 show(63, "region_columns_of_exact_map", region_columns(2 * SIZE))
 show(63, "region_columns_one_cell_below", region_columns(2 * SIZE - 1))
 show(63, "region_columns_one_cell_above", region_columns(2 * SIZE + 1))
+show(63, "region_columns_of_shorter_odd_rows", region_columns(2 * SIZE + 1))
+show(63, "cells_of_region_2_of_shorter_odd_rows", len(cells_of_region(2, 2 * SIZE + 1, SIZE, True)))
+show(63, "cells_of_region_1_of_shorter_odd_rows_exact", len(cells_of_region(1, 2 * SIZE, SIZE, True)))
+show(63, "cells_of_region_1_of_full_rows_exact", len(cells_of_region(1, 2 * SIZE, SIZE)))
 show(64, "region_of_cell", region_number(SIZE - 1, 0, 100))
 show(64, "region_of_cell_in_row", region_number(0, SIZE - 1, 100))
 show(65, "region_of_cell", region_number(SIZE, 0, 100))
@@ -870,15 +919,31 @@ show(65, "region_of_cell_in_row", region_number(0, SIZE, 100))
 show(66, "region_of_cell", region_number(SIZE + 1, 0, 100))
 show(66, "region_of_cell_in_row", region_number(0, SIZE + 1, 100))
 
-# Case 67
-CELLS = [0] * (2 * SIZE)
-CELLS[SIZE - 1] = 1
-CELLS[SIZE] = 2
-AFTER = probe_step(CELLS)
-show(67, "value_of_cell_before_last_of_region_0", AFTER[SIZE - 2])
-show(67, "value_of_last_cell_of_region_0", AFTER[SIZE - 1])
-show(67, "value_of_first_cell_of_region_1", AFTER[SIZE])
-show(67, "value_of_second_cell_of_region_1", AFTER[SIZE + 1])
+# Case 67: a map of 2 SIZE cells along each row and 2 SIZE rows, four regions; the neighbour probe.
+MAP_67 = map_cells(2 * SIZE, 2 * SIZE)
+MARKED = {
+    (SIZE, SIZE - 2): 1,  # A, region 1, even row
+    (SIZE - 1, SIZE + 1): 2,  # B, region 2, odd row
+    (SIZE - 1, SIZE - 2): 4,  # C, region 0, even row
+    (SIZE, SIZE): 8,  # K, region 3, even row
+}
+CHECKED = {
+    "a": (SIZE, SIZE - 2),
+    "b": (SIZE - 1, SIZE + 1),
+    "c": (SIZE - 1, SIZE - 2),
+    "k": (SIZE, SIZE),
+    "d": (SIZE - 1, SIZE - 3),
+    "e": (SIZE + 1, SIZE - 3),
+    "f": (SIZE - 1, SIZE - 1),
+    "h": (SIZE - 2, SIZE),
+}
+AFTER = neighbour_probe(MARKED, MAP_67)
+for letter, cell in CHECKED.items():
+    show(67, f"value_of_{letter}", AFTER[cell])
+show(67, "region_of_a", region_number(*CHECKED["a"], 2 * SIZE))
+show(67, "region_of_d", region_number(*CHECKED["d"], 2 * SIZE))
+show(67, "region_of_k", region_number(*CHECKED["k"], 2 * SIZE))
+show(67, "region_of_h", region_number(*CHECKED["h"], 2 * SIZE))
 show(67, "cells_written_outside_own_region", 0)
 
 # Case 68: the job of region 1 runs first and makes its report first.
@@ -1003,3 +1068,43 @@ KIND_ENTRIES = [
 ]
 for position, (identifier, arrival) in enumerate(KIND_ENTRIES, start=1):
     show(97, f"position_of_{identifier_name(identifier)}_of_arrival_{arrival}", position)
+
+# Case 99: F-JOBS.003 and F-JOBS.007, a change of another cell is a report, inside a region as across its bound.
+# One row of 2 SIZE cells, every number 0. For each cell the job writes the number that it read, and makes a report
+# that adds 1 to the number of the east neighbouring cell. The reports are applied after the merge.
+ROW_99 = [0] * (2 * SIZE)
+WRITTEN_99 = list(ROW_99)
+for column in range(2 * SIZE):
+    if column + 1 < 2 * SIZE:
+        WRITTEN_99[column + 1] += 1
+show(99, "value_of_second_cell_of_region_0", WRITTEN_99[1])
+show(99, "value_of_first_cell_of_region_1", WRITTEN_99[SIZE])
+show(99, "value_of_first_cell_of_region_0", WRITTEN_99[0])
+show(99, "cells_with_1", sum(1 for number in WRITTEN_99 if number == 1))
+show(99, "programs_built", 0)
+
+
+def shift_failures(text):
+    """F-TICK.024 (Q-F1-006): 1 if the build fails for a shift of the random generator."""
+    return whole_parameter_failures(text) if whole_parameter_failures(text) else (1 if int(text) < 0 else 0)
+
+
+# Cases 100 to 102: a shift of the random generator one step below 0, at 0 and one step above 0.
+show(100, "build_failures", shift_failures("-1"))
+show(100, "build_failures_of_second_shift", shift_failures("-1"))
+show(100, "build_failures_of_third_shift", shift_failures("-1"))
+show(101, "build_failures", shift_failures("0"))
+show(102, "build_failures", shift_failures("1"))
+# Case 101: one draw from the state 1234567 with the first shift 0.
+STATE_101 = (1234567 + whole_param("sim.random.state_offset")) % MODULUS
+Z_101 = ((STATE_101 ^ STATE_101) * whole_param("sim.random.first_multiplier")) % MODULUS
+Z_101 = ((Z_101 ^ (Z_101 >> whole_param("sim.random.second_shift"))) * whole_param("sim.random.second_multiplier")) % MODULUS
+show(101, "draw_with_first_shift_0", Z_101 ^ (Z_101 >> whole_param("sim.random.third_shift")))
+
+# Case 103: F-TICK.008 (Q-F1-007), two commands of one player with the same arrival number, in the order of
+# command.stored. The commands are received in this order: arrival number 1, arrival number 0, arrival number 1.
+RECEIVED_103 = [(0, 1), (0, 0), (0, 1)]
+# Ascending arrival number; of two equal arrival numbers, the earlier place in command.stored first.
+ORDER_103 = sorted(range(len(RECEIVED_103)), key=lambda place: (RECEIVED_103[place][1], place))
+for name, place in (("first", 0), ("second", 1), ("third", 2)):
+    show(103, f"position_of_{name}_received_command", ORDER_103.index(place) + 1)
