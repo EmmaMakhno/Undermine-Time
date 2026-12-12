@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 891 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 903 entries.
 
 ## Entries
 
@@ -196,7 +196,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **checked source text** — Every file of Rust source text in the directories of the five Rust parts of the repository and in the directory `tools/build-check`, build scripts included, and every file of GDScript source text in the directory `godot`. The checks of rule lines read it. (§19.7; `A1-automated-build.md`)
 
-**chunk (of the drawn ground)** — A range of columns and a range of rows of cells of the map whose drawn ground and water faces Godot builds as one piece. When a value of the drawn terrain of a cell changes, Godot builds again the chunks of that cell and of its 6 neighbouring cells, at most four chunks, and draws the chunk as it was until the new build is complete. (§3.2; `V2-terrain-water-drawing.md`)
+**chunk (of the drawn ground)** — A range of columns and a range of rows of cells of the map whose drawn ground and water faces Godot builds as one piece. When a value of the drawn terrain of a cell changes, Godot builds again the chunks of that cell and of its 6 neighbouring cells, at most four chunks, from a copy of the drawn terrain, and draws each chunk as it was until all chunks built for the changes of that frame are complete; then it replaces them together. (§3.2; `V2-terrain-water-drawing.md`)
 
 **city center** — A building that anchors the zone of control, recruits workers, carries out research until the player builds a first university, accepts every gathered ordinary resource, and time crystals while the player has no time tower, and stores a bare minimum of each, and houses population. It is the only building that needs no research, and each player's first city center costs nothing. (§5.8, §15.7, §16)
 
@@ -418,7 +418,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **drawn level height** — The height at which Godot draws one level, in cell widths: the value of the parameter of the level height, 1/φ written with three decimal places. Only drawing applies it. (§3.2, §19.4; `V2-terrain-water-drawing.md`)
 
-**drawn terrain** — What the game process holds of the terrain of a match for its player, from the views it receives: the map state of each surface cell and of each prism and, for what is not black, as last seen, its material, rubble, water and flow direction, and the terrain elevation, surface condition and fertility of the cell. It is no state value; Godot draws the terrain from it alone. (§3.2, §10.6; `V2-terrain-water-drawing.md`)
+**drawn terrain** — What the game process holds of the terrain of a match for its player, from the views it receives: the width and the height of the map and whether its odd rows are one cell shorter, the map state of each surface cell and of each prism and, for what is not black, as last seen, its material, rubble, water and flow direction, and the terrain elevation, surface condition and fertility of the cell. It is no state value; Godot draws the terrain from it alone. (§3.2, §10.6; `V2-terrain-water-drawing.md`)
 
 **drop-off** — A worker carries what it gathers to the nearest building that stores that resource: a city center or one of the resource's own buildings. Time crystals go to the nearest of the player's time towers; only a player with no time tower drops crystals at a city center. If that building is full, the worker goes on to the next nearest, and so on. (§8.1, §15.7)
 
@@ -628,6 +628,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **`godot/`** — The Godot project: scenes, meshes, materials, shaders, animation, audio, user interface, camera, input. (§19.3)
 
+**Godot floating-point number** — A binary floating-point number of double precision, as the scripts of the Godot project hold it. The drawing of the terrain computes its coordinates in such numbers and hands meshes and shaders the nearest numbers of single precision. It is never used by the simulation. (§3.2, §19.4; `V2-terrain-water-drawing.md`)
+
 **godot-rust** — A maintained project that lets Rust code register classes and functions that Godot calls directly. (§19.2)
 
 **grace period** — The first 60 s of a portal, during which crossing is harmless. After it, a unit that crosses loses 1% of its maximum hit points for each second since the grace period ended. (§15.8)
@@ -650,7 +652,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **group (of the shape grid)** — Six prisms of the shape grid: the prisms of three cells that are neighbouring positions of each other, at two consecutive levels. The three cells share one corner, and that corner and the lower level name the group. A group with at least one crossing edge has one vertex of the drawn ground. (§3.2; `V2-terrain-water-drawing.md`)
 
-**grid line (of a level view)** — A thin light line along a side of the hexagon of a cell of the map, which a level view draws at its cut level in front of everything below the cut. Its colour is a fixed light grey mixed with the grey behind it, lighter than every ground and with no hue. (§18.5; `V2-terrain-water-drawing.md`)
+**grid line (of a level view)** — A thin light line along a side of the hexagon of a cell of the map, which a level view draws in its grid plane, over the ground and the water and under the unit symbols and buildings. Its colour is a fixed light grey mixed with the grey behind it, lighter than every ground and with no hue. (§18.5; `V2-terrain-water-drawing.md`)
+
+**grid plane (of a level view)** — The horizontal plane at the top of the cut level of a level view, or of the highest level that a view of several levels shows, in which the view draws its grid lines and in which the pointer picks a cell. The style "All levels" and the surface view have none. (§18.5; `V2-terrain-water-drawing.md`)
 
 **grouping** — One way to regroup the soldiers of a selected group into new units. The merge interface lists every allowed grouping, ranked by intelligence. (§10.8)
 
@@ -1110,6 +1114,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **pocket** — A deposit of stone, of metal ore or of time crystal that lies fully underground, with no outcropping above it. Its size follows the deposit rule for its level. The map generator places the pockets at random and gives every player's share the same number of pockets of each material at each level (`Q-GEN-059`). A pocket is found by a tunnel that reaches it or by prospecting. (§15.5)
 
+**pointer line** — The half-line from the camera through the place of the pointer on the screen, in the coordinates in which Godot draws the match. Where it meets the grid plane of a level view lies the point under the pointer, whose cell is the cell under the pointer. (§18.5; `V2-terrain-water-drawing.md`)
+
 **population** — The count of a player's soldiers, workers and spies. Each counts as one, and a combined unit counts as the number of soldiers it is made of. (§9.2)
 
 **population cap** — The sum of the housing of a player's towers and city centers. A player cannot recruit while population exceeds it. (§4.4, §9.3)
@@ -1341,6 +1347,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **several levels at once** — A level view of two or more levels together, shown while the player holds their number keys for 1 s (provisional). Every other level is hidden entirely. (§18.5)
 
 **shape grid** — The prisms from which Godot builds the drawn ground: the prisms of the map, the prisms of one ring of cells outside the map, and the prisms of one level below the lowest level and of one level above the highest. Each prism of it is solid or open. (§3.2; `V2-terrain-water-drawing.md`)
+
+**shape neighbour (of a prism of the shape grid)** — One of the prisms of the shape grid that share a face with a prism of the shape grid: the prism directly above it, the prism directly below it, and the prisms at its level in its 6 neighbouring positions. Unlike a face neighbour, it can be a prism of a cell outside the map or of the level below the lowest or above the highest level. (§3.2; `V2-terrain-water-drawing.md`)
 
 **share (of a map)** — The cells of a map that are closer to one player's entry point than to any other player's. (§3.2)
 
@@ -1710,7 +1718,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **value type** — One of the five kinds of value that a tagged value can hold: `whole`, `fixed`, `truth`, `text` and `list`. Its type number is its position in this list, counted from 0. (§19.3; `N1-protocol-server-bridge.md`)
 
-**vertex (of a group)** — The one point of the drawn ground that a group of the shape grid with at least one crossing edge has: the mean of the midpoints of its crossing edges, raised where the group holds the ceiling of a low underground run. The vertices of the groups around the face between two prisms are the vertices of their ground face. (§3.2, §18.2; `V2-terrain-water-drawing.md`)
+**vertex (of a group)** — The one point of the drawn ground that a group of the shape grid with at least one crossing edge has: the mean of the midpoints of its crossing edges, raised where the group holds the ceiling of a low underground run. It is formed from whole sums in a fixed order, so every chunk places a shared vertex at the same point. The vertices of the groups around the face between two prisms are the vertices of their ground face. (§3.2, §18.2; `V2-terrain-water-drawing.md`)
 
 **victory** — In a match of two players, eliminating the enemy wins. In a match of more than two, the match ends when every player that is not eliminated is a teammate of every other player that is not eliminated, or when one player is left; those players win, and with them every eliminated player that is a teammate of all of them (`Q-GEN-062`). (§5.8)
 

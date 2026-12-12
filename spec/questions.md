@@ -2011,7 +2011,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## V2-terrain-water-drawing.md
 
-`Q-V2-001` to `Q-V2-007` were recorded by task `PP4-03a`, and `Q-V2-008` by task `HX-11a`, which rewrote `Q-V2-001` for hexagonal cells and wrote "prism" for "cube" in the others. The file `V2-terrain-water-drawing.md` is written for the recommended option of each (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
+`Q-V2-001` to `Q-V2-007` were recorded by task `PP4-03a`, `Q-V2-008` by task `HX-11a`, and `Q-V2-009` and `Q-V2-010` by step d of task `HX-11`. Task `HX-11a` also rewrote `Q-V2-001` for hexagonal cells and wrote "prism" for "cube" in the others. The file `V2-terrain-water-drawing.md` is written for the recommended option of each (`docs/decisions/2026-12-10-specification-model.md`). No form has shown them; they are open.
 
 ### Q-V2-001: How does Godot smooth the ground that it draws from the prisms?
 
@@ -2118,6 +2118,31 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
   2. Thin dark lines, the grey 0 at half strength. Effect: the lines read well on high, light levels and poorly on low, dark levels and on the dark fill, where the cells of unknown ground cannot be told apart.
   3. Lines in one hue, for example a pale blue. Effect: the lines read on every level; a hue on the ground contradicts "Hue is left to the unit symbols" of §18.4, and a player can confuse the lines with a player colour.
 - Recommendation: Option 1. It shows the grid on every level and on unknown ground, keeps the ground free of hue as §18.4 requires, and leaves the grey of each level readable. The values are provisional; the owner judges the look in the art test of gap `GP-01`.
+- Decision:
+
+### Q-V2-009: In which level views are grid lines drawn, and at which level?
+
+- Status: open
+- Asked: 2026-12-12, task HX-11 step d, from difference 6 of `docs/tasks/HX-11-review.md`
+- Rules: V-TERRAIN.029, V-TERRAIN.031
+- GDD says: §18.5: "A level view cuts the world horizontally at one elevation and removes everything above the cut. The cut level is drawn sharp, with the grid of hexagonal cells shown in lines thinner than the outlines of the unit symbols (§18.2)". §18.5 also has a view of several levels at once: "holding 2, 3 and 4 shows levels −2, −3 and −4. Every other level is hidden entirely; the levels shown keep their greyscale by elevation (§18.4)", and the style "All levels": "Every open underground cell at once, with no cut." The GDD ties the grid to "the cut level" and does not say which level of a view of several levels is the cut level, nor whether the style "All levels" has one. The level under the grid is also the level whose cell is under the pointer, so the answer decides to which level a digging order given in such a view applies.
+- Options:
+  1. A view of several levels at once draws one grid, at the top of the highest level that it shows (level −2 when the player holds 2, 3 and 4; level +4 when the player holds U with 2, 3 and 4), and the pointer picks the cells of that level. The style "All levels" draws no grid, because it has no cut, and the surface view draws none. Effect: one set of lines on the screen in every view; in a view of several levels, the lines lie on the level nearest to the camera, and the deeper levels show through between them; in the style "All levels" the player reads the depths from the ground colour alone, as §18.5 says, and gives orders in a single-level view.
+  2. A view of several levels at once draws a grid at the top of each level that it shows; the style "All levels" draws none. Effect: every level shown carries its own grid; with a camera that does not look straight down the grids of the levels lie beside each other and the hexagons of three levels cross each other on the screen; the pointer still needs one level, which this option does not name.
+  3. As option 1, and the style "All levels" draws a grid at the top of the highest open underground cell under each point. Effect: the grid follows the tunnels in the style "All levels"; where tunnels at different depths overlap, the grid jumps from level to level along their edges.
+- Recommendation: Option 1. It keeps one grid on the screen, which §18.5 describes as the grid of the cut level, it names one level for the cells under the pointer, and it follows "with no cut" for the style "All levels".
+- Decision:
+
+### Q-V2-010: Are the grid lines drawn over the unit symbols and buildings, or under them?
+
+- Status: open
+- Asked: 2026-12-12, task HX-11 step d, from difference 7 of `docs/tasks/HX-11-review.md`
+- Rules: V-TERRAIN.029
+- GDD says: §18.5: the grid of the cut level is "shown in lines thinner than the outlines of the unit symbols (§18.2) and in a colour that differs from theirs". The grid lies at the top of the cut level, and the units, buildings, walls and foundations of the cut level stand below that plane, so a picture that draws the grid in front of everything below the cut draws the lines across the units. The GDD does not say whether a grid line passes over a unit symbol or under it.
+- Options:
+  1. The grid lines are drawn over the ground and the water, and under every figure: unit symbols, buildings, walls and foundations cover the lines. Effect: a unit symbol and its outline read whole in every level view; between the figures the lines show every hexagon of the cut level; where a building covers several cells, the lines of those cells are hidden under it.
+  2. The grid lines are drawn over everything, figures included. Effect: every hexagon reads on the whole screen, also under a building; each unit symbol has thin light lines across it, which cross its outline and its player colour.
+- Recommendation: Option 1. It keeps the unit symbols readable, which is why §18.5 makes the lines thinner than their outlines and of another colour, and the hexagons stay visible wherever no figure stands.
 - Decision:
 
 ## E1-resources.md
