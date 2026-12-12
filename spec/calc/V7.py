@@ -124,6 +124,8 @@ class SetupScreen:
         self.map_kind = 1
         self.width = limits["side_min"]
         self.height = limits["side_min"]
+        if self.parity_heights():  # V-MENU.026, V-MENU.077
+            self.receive_parity_height(self.height)
         self.map_number = random.draw(0, limits["number_max"])
         self.speed = 1
         self.pause_orders = False
@@ -156,6 +158,7 @@ class SetupScreen:
         self.set_count(self.clamp(value, self.limits["count_min"], self.limits["count_max"]))
 
     def set_count(self, new):
+        before = self.parity_heights()
         old = self.count
         if new > old:  # V-MENU.012
             for row in range(old, new):
@@ -174,7 +177,52 @@ class SetupScreen:
                 self.kind[0] = "Computer"
             self.teams = [team if team < new else row for row, team in enumerate(self.teams)]
         self.count = new
+        self.after_choice(before)
         self.fill_rows()
+        self.rejected_notice = False
+
+    # V-MENU.077: the half turn about the centre of the map makes two shares. A symmetric map for that
+    # count of players needs an even height, every other symmetric map an odd height (F-SETUP.005,
+    # parts (e) and (f); W-TERRAIN.024). A count of the geometry, no number of the game.
+    SHARES_OF_HALF_TURN = 2
+
+    def parity_heights(self):
+        """V-MENU.077 applies while the map kind selector shows "Symmetric"."""
+        return self.map_kind == 1
+
+    def parity(self):
+        """0: the height field holds even numbers; 1: odd numbers."""
+        return 0 if self.count == self.SHARES_OF_HALF_TURN else 1
+
+    def parity_limits(self):
+        low, high = self.limits["side_min"], self.limits["side_max"]
+        want = self.parity()
+        return (low if low % 2 == want else low + 1), (high if high % 2 == want else high - 1)
+
+    def receive_parity_height(self, value):
+        low, high = self.parity_limits()
+        if low > high:
+            self.height = low
+        elif value < low:
+            self.height = low
+        elif value > high:
+            self.height = high
+        else:
+            self.height = value if value % 2 == self.parity() else value + 1
+
+    def height_step(self):
+        return 2 if self.parity_heights() else 1
+
+    def after_choice(self, before):
+        """V-MENU.077: the height field receives its number when the person chooses "Symmetric" or
+        changes the count of players while the selector shows "Symmetric"."""
+        if self.parity_heights():
+            self.receive_parity_height(self.height)
+
+    def choose_map_kind(self, entry):
+        before = self.parity_heights()
+        self.map_kind = entry
+        self.after_choice(before)
         self.rejected_notice = False
 
     def type_width(self, text):
@@ -186,7 +234,10 @@ class SetupScreen:
     def type_height(self, text):
         value = whole_number_text(text)
         if value is not None:
-            self.height = self.clamp(value, self.limits["side_min"], self.limits["side_max"])
+            if self.parity_heights():
+                self.receive_parity_height(value)
+            else:
+                self.height = self.clamp(value, self.limits["side_min"], self.limits["side_max"])
             self.rejected_notice = False
 
     # V-MENU.020
@@ -257,6 +308,9 @@ class SetupScreen:
 
     def start_enabled(self):
         limits_ok = self.limits["count_min"] <= self.limits["count_max"] and self.limits["side_min"] <= self.limits["side_max"]
+        if self.parity_heights():
+            low, high = self.parity_limits()
+            limits_ok = limits_ok and low <= high
         persons_ok = self.mode == "computer" or not self.free_rows()
         return limits_ok and not self.one_team() and not self.waiting and persons_ok
 
@@ -506,7 +560,7 @@ show(14, "sent_human_entries", kinds.count("human"))
 
 # Case 15: map kind, speed, check box and selectors
 screen, bridge, random = base_screen()
-screen.map_kind = 2
+screen.choose_map_kind(2)
 screen.speed = 3
 screen.pause_orders = True
 screen.recorded = 3
@@ -533,6 +587,7 @@ show(17, "map_width_after_typing_one_more", screen.width)
 show(17, "map_height", screen.height)
 
 screen, bridge, random = base_screen()
+screen.choose_map_kind(2)  # "Balanced": V-MENU.077 does not apply
 screen.type_height(str(LIMITS["side_max"]))
 screen.type_height(str(LIMITS["side_max"] + 1))
 show(18, "map_height_after_typing_one_more", screen.height)
@@ -1335,3 +1390,50 @@ lobby.host_started()
 show(64, "started_without_you_notice", lobby.notice() == "The match started without you.")
 show(64, "waiting_notice", lobby.notice() == "You wait for a free row.")
 show(64, "shown_lobby_screen", lobby.screen == "lobby screen")
+
+# Case 67: V-MENU.077, the height field of a symmetric map
+LOW, HIGH = LIMITS["side_min"], LIMITS["side_max"]
+screen, bridge, random = base_screen()
+screen.type_count("3")
+show(67, "map_height_with_three_players", screen.height)
+screen.type_count("4")
+show(67, "map_height_after_four_players", screen.height)
+show(67, "height_step_with_four_players", screen.height_step())
+ODD_INSIDE = str(LOW + 3)
+TYPED_67 = [
+    ("map_height_after_typing_an_even_number", str(LOW + 2)),
+    ("map_height_after_typing_side_min", str(LOW)),
+    ("map_height_after_typing_an_odd_number", ODD_INSIDE),
+    ("map_height_after_typing_the_smallest_odd_number", str(LOW + 1)),
+    ("map_height_after_typing_the_even_number_below_the_largest_odd_number", str(HIGH - 2)),
+    (None, ODD_INSIDE),
+    ("map_height_after_typing_the_largest_odd_number", str(HIGH - 1)),
+    (None, ODD_INSIDE),
+    ("map_height_after_typing_side_max", str(HIGH)),
+    (None, ODD_INSIDE),
+    ("map_height_after_typing_one_above_side_max", str(HIGH + 1)),
+    (None, ODD_INSIDE),
+    ("map_height_after_a_text_that_is_no_whole_number_text", "x"),
+]
+for name, text in TYPED_67:
+    screen.type_height(text)
+    if name:
+        show(67, name, screen.height)
+show(67, "start_enabled", screen.start_enabled())
+screen.type_height(str(HIGH))
+screen.choose_map_kind(2)
+show(67, "map_height_after_balanced", screen.height)
+show(67, "height_step_with_balanced", screen.height_step())
+screen.type_height(str(HIGH))
+show(67, "map_height_after_typing_side_max_on_balanced", screen.height)
+screen.choose_map_kind(1)
+show(67, "map_height_after_symmetric_again", screen.height)
+screen.type_count("2")
+show(67, "height_step_with_two_players", screen.height_step())
+show(67, "map_height_after_two_players", screen.height)
+screen.type_height(str(LOW + 1))
+show(67, "map_height_after_typing_an_odd_number_with_two_players", screen.height)
+screen, bridge, random = base_screen(overrides={"side_max": LOW})
+screen.type_count("4")
+show(67, "map_height_with_no_odd_height", screen.height)
+show(67, "start_enabled_with_no_odd_height", screen.start_enabled())

@@ -6,7 +6,7 @@
 - GDD sections: §5.8, §19.3, §19.6, §19.8
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, A1-automated-build.md
 - Status: reviewed
-- Version: 7
+- Version: 8
 
 ## 2. Function
 
@@ -853,7 +853,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 17: the seat table
 
 - Rules: N-SERVER.008, N-SERVER.014
-- Start: a server on the test transport with the welcomed clients 0, 1 and 2. Client 0 sends the client setup with `player_count` 4, the `player_kinds` computer, human, human, computer, the `teams` 2, 0, 2, 1 and the seats 1, 0. After the tick 1, client 0 sends the `command` of case 4
+- Start: a server on the test transport with the welcomed clients 0, 1 and 2. Client 0 sends the client setup with `player_count` 4, the `player_kinds` computer, human, human, computer, the `teams` 2, 0, 2, 1, the `map_height` 129, an odd number of rows as part (f) of F-SETUP.005 requires for a symmetric map of four players, and the seats 1, 0. After the tick 1, client 0 sends the `command` of case 4
 - Action: the `setup` is handled and 2 ticks are computed. The test reads the player number in the views of each client and the player number of the stored command; the two positions are those of the two `view` protocol messages that the server sends after the tick 2
 - Expected: player_number_in_views_of_client_0 = 2; computed N1.py
 - Expected: player_number_in_views_of_client_1 = 1; computed N1.py
@@ -1197,7 +1197,7 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 ### Case 40: the caller table
 
 - Rules: N-FFI.003
-- Start: three caller tables that each lack one of the three function pointers. A fourth caller table with all three. The match has a map of one row whose width is 2 times `sim.job.region_size`, so that it has two regions, and a parallel probe (F-JOBS.001), as the cases of `F1-numbers-time-jobs.md` state them. The C program replaces the function `malloc` of its C library by a function that counts the bytes it hands out
+- Start: three caller tables that each lack one of the three function pointers. A fourth caller table with all three. The match has a map of 2 S cells and one row, so that it has two regions (F-JOBS.001), and the neighbour probe, where S, a map of w cells and h rows and the neighbour probe are those of section 9 of `F1-numbers-time-jobs.md`. The C program replaces the function `malloc` of its C library by a function that counts the bytes it hands out
 - Action: `ut_match_create` with each of the first three. With the fourth: two matches are created from the same setup; in the first, one tick is computed with a `run_jobs` that calls the job numbers in ascending order, and in the second with one that calls them in descending order; the bytes of `ut_snapshot_save` of the two matches are compared; both matches are destroyed. bytes_taken_through_malloc_by_library counts the bytes that the counting function handed out during the calls of the library
 - Expected: matches_created_without_allocate = 0; computed N1.py
 - Expected: matches_created_without_release = 0; computed N1.py
@@ -1625,3 +1625,4 @@ A probe and a test parameter file are those that section 9 of `F1-numbers-time-j
 - Version 5, 2026-12-10: status "reviewed" after the third closing review `docs/tasks/PP1-05i-review.md`, task `PP1-05i`, which found no open difference. No rule and no case changed.
 - Version 6, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. Status "draft" until the closing review. Changed rules: N-PROTO.010 (the named values of a setup follow F-SETUP.001), N-SERVER.011 (the argument `player`), N-SERVER.012 (new order of the acts: the views, the reading of the pause, the pauses, the rewind with the views of its replayed ticks, the waiting commands), N-SERVER.013 (the pace of the replayed ticks), N-SERVER.014 and N-SERVER.016 (views and events of replayed ticks), N-SERVER.017 and N-BRIDGE.008 (the moment of a waiting removal), N-SERVER.020, N-SERVER.021 (the end of a connection and a pause, `match.departed`), N-SERVER.022 (the agreement set, the block sets, the kept messages) and N-SERVER.024. Changed cases: 4, 21, 24, 26, 35, 50, 52 and 53. The coverage table follows the sentences of the changed GDD. `Q-F2-005` and `Q-F3-015` in section 10.
 - Version 7, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). N-SERVER.024 makes the reading of F-SETUP.028 and the wait for the pause after the tick in which a rule ended the match, before the reading of F-SNAP.009, and handles the waiting direct requests and reports of an ended connection before that wait; the other waiting byte sequences still wait until after the removal (difference 7 of `PP1-21c`); for the place of a recorded act of F-SETUP.050 its acts (c), (d) and (e) count as those of N-SERVER.012 (difference 5 of `PP1-21c`). New case 61. The coverage table follows the sentences of §5.8 that `PP1-21d` changed or added (differences 3, 4, 12, 13, 14 and 20 of `PP1-21b`).
+- Version 8, 2026-12-12: step a of task `HX-13`: case 40 names the map of 2 S cells and one row and the neighbour probe of section 9 of `F1-numbers-time-jobs.md` (version 19), in place of the one-row map and the parallel probe of a case of version 17 that no longer exists (defect line of `HX-12`, difference 4 of `docs/tasks/HX-12-review.md`); case 17 starts with `map_height` 129, because part (f) of F-SETUP.005 (version 7 of `F3-parameters-match-setup.md`) rejects a symmetric map for four players with an even height. No rule changed; the status stays "reviewed".
