@@ -19,3 +19,5 @@ pub mod units;
 pub mod targets;
 pub mod fog;
 pub mod sight3;
+pub mod targets2;
+pub mod targets_keep;

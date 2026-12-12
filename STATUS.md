@@ -786,12 +786,12 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-05` | Reword the GDD for hex cells and the term "prism"; §23 rows and `spec/params.toml` in the same commit (`docs/tasks/HX-05.md`) | waiting for review (GDD reworded for hexagonal cells and the term prism; §23 and `spec/params.toml` together; wall hit points 930 per level by `Q-GEN-072`; check R is `HX-06`) | ac19ed4 | 1 |
 | `HX-06` | Review of `HX-05` (`docs/tasks/HX-06.md`) | done, 9 differences (`docs/tasks/HX-06-review.md`) | this commit | 1 |
 | `HX-07` | Glossary entries for hex cells and "prism"; correction of the differences of `HX-06` in `GDD.md` (`docs/tasks/HX-07.md`) | done (9 differences of `HX-06` disposed; questions `Q-GEN-078` to `Q-GEN-081`; glossary for hexagonal cells and "prism"; check R and T) | this commit | 1 |
-| `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | open | | |
-| `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | open | | |
+| `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | in work (step a, session HX-08a agent, 2026-12-12T06:57Z) | | |
+| `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | in work (step a, session HX-09a agent, 2026-12-12T06:58Z) | | |
 | `HX-10` | `U2-movement.md` and `U2.py` for hex cells, with hierarchical route search and area numbers: steps a, b, d (`docs/tasks/HX-10.md`) | open | | |
-| `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | open | | |
+| `HX-11` | `V2-terrain-water-drawing.md` and `V2.py` for hex prisms: steps a, b, d (`docs/tasks/HX-11.md`) | in work (step a, session HX-11a agent, 2026-12-12T06:57Z) | | |
 | `HX-12` | `F1-numbers-time-jobs.md` and `F1.py`: regions and reach with 6 neighbours: steps a, b, d (`docs/tasks/HX-12.md`) | step a done, waiting for step b | this commit | 1 |
-| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | open | | |
+| `HX-13` | `F2`, `F3`, `N1`, `E1`, `U1`, `V7`, `A1`, `A6`: wording of cell, map and prism; numbers of their scripts (`docs/tasks/HX-13.md`) | in work (step a, session HX-13a agent, 2026-12-12T06:57Z) | | |
 | `HX-14` | `spec/changes.md` lines, version raises, spec-index run and tests (`docs/tasks/HX-14.md`) | open | | |
 | `HX-15` | Tests first: `crates/sim/tests/` from the corrected F1 and the renamed parameters (`docs/tasks/HX-15.md`) | open | | |
 | `HX-16` | Code: `crates/sim/src/` regions, parallel jobs and map state for hex cells (`docs/tasks/HX-16.md`) | open | | |
@@ -802,7 +802,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-21` | Make one tick fit 2.5 ms on hexagonal cells: entity count of units against soldiers, parallel jobs on 1, 2 and 4 cores, largest map 512, 384 and 256 cells (`docs/tasks/HX-21.md`) | done (27 of 36 cases pass; largest passing: 1 core 512 cells with 1,000 entities, 2 and 4 cores 512 cells with 1,600 entities; 2,400 entities fail at 512 cells on every core count (2.595 ms on 4 cores); every parallel and fast result equals the direct one-core result; shared machine; `docs/measurements/hex-tick-fit.md`, cases `52a5f06`) | this commit | 1 |
 | `HX-22` | Shortest routes at the speed of the block search: overlay of blocks with exact times between all boundary cells (`docs/tasks/HX-22.md`); owner's decision on `Q-GEN-075` | in work (session HX-22 agent, 2026-12-12T06:43Z) | | |
 | `HX-23` | Exact sight at the speed of the approximate method: tree of exact lines, radial sweep, symmetry of seeing (`docs/tasks/HX-23.md`) | in work (session HX-23 agent, 2026-12-12T06:46Z) | | |
-| `HX-24` | Target finding within 0.15 ms per tick with the same targets as the rule; question on keeping a target (`docs/tasks/HX-24.md`) | in work (session HX-24 agent, 2026-12-12T06:47Z) | | |
+| `HX-24` | Target finding within 0.15 ms per tick with the same targets as the rule; question on keeping a target (`docs/tasks/HX-24.md`) | done (does not fit: every method of group 1 gives the rule's targets in every tick, fastest C 0.184 ms per tick against 0.15; B16 0.333, A 0.353, B 0.454, AB 0.412; parallel jobs 0.245 ms on 2 threads, slower on 4 on the loaded shared machine; keeping the target 0.237 ms with 947 instead of 2,400 searches per tick and 12 times fewer target changes; question `Q-GEN-083`, option 2 recommended; `docs/measurements/hex-targets.md`, thresholds `58b5567`) | this commit | 1 |
 
 ## Defects outside tasks
 
