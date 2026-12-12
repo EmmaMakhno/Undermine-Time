@@ -6,7 +6,7 @@
 - GDD sections: §8.1
 - Needs: F1-numbers-time-jobs.md, F2-state-snapshots.md, F3-parameters-match-setup.md, W1-terrain.md, U1-units.md
 - Status: draft
-- Version: 1
+- Version: 2
 
 ## 2. Function
 
@@ -28,11 +28,11 @@ Resources pay for everything a player builds, recruits and researches. This file
 | §8.1 | Workers gather from wild sources on the map, | E-RES.002, E-RES.010, E-RES.011, E-RES.017 |
 | §8.1 | Foraging \| Food | E-RES.015, E-RES.016, E-RES.017, E-RES.018, E-RES.020 |
 | §8.1 | Wild forest \| Timber | E-RES.019 |
-| §8.1 | Stone outcroppings \| Stone | Other file: `E4-mining-recycling.md` states the mining of a stone outcropping, a cube of which yields one load (§6.2), and `W7-map-generation.md` places the outcroppings |
+| §8.1 | Stone outcroppings \| Stone | Other file: `E4-mining-recycling.md` states the mining of a stone outcropping, a prism of which yields one load (§6.2), and `W7-map-generation.md` places the outcroppings |
 | §8.1 | Metal outcroppings \| Metal | Other file: `E4-mining-recycling.md` states the mining of a metal outcropping and the smelting of its ore, and `W7-map-generation.md` places the outcroppings |
 | §8.1 | Time crystal outcroppings \| Time crystals | Other file: `T1-crystals-rewind.md` states the time crystal outcroppings and the storage of the crystals gathered there (§15.5, §15.7) |
 | §8.1 | Wild sources pay for a player's first research | E-RES.008, E-RES.013, E-RES.017 |
-| §8.1 | How much each wild source holds is open | Question: Q-E1-002 (the amount of a foraging source, and that a wild forest holds the timber stock of its cells and an outcropping its cubes; E-RES.016 is written for the recommended option); Q-E1-003 holds the regrowth, and its recommended option needs no rule |
+| §8.1 | How much each wild source holds is open | Question: Q-E1-002 (the amount of a foraging source, and that a wild forest holds the timber stock of its cells and an outcropping its prisms; E-RES.016 is written for the recommended option); Q-E1-003 holds the regrowth, and its recommended option needs no rule |
 | §8.1 | Each ordinary resource has one building that extracts | E-RES.003, E-RES.014 |
 | §8.1 | There are no separate processing or storage buildings. | E-RES.003 |
 | §8.1 | Every resource building has a storage maximum, and | E-RES.004, E-RES.006, E-RES.008, E-RES.009 |
@@ -122,7 +122,7 @@ Question: Q-E1-010
 
 ### E-RES.011
 
-The drop-off distance from a worker to a building is the length of the shortest route on which the worker can walk from its position to the building, as `U2-movement.md` states routes and their lengths; a building to which the worker has no route has no drop-off distance. The drop-off target of a worker for a resource is, among its drop-off buildings for that resource (E-RES.010) that have a drop-off distance from it, the one with the smallest drop-off distance, and of several with the same drop-off distance the one with the smallest identifier. A worker that has a route to none of its drop-off buildings for the resource has no drop-off target for it. The drop-off target is computed when a rule reads it, and it is no state value; `U3-workers-unit-behaviour.md` states when a worker reads it and how the worker carries its load there.
+The drop-off time from a worker to a building is the time of the fastest route on which the worker can walk from its position to the building, as `U2-movement.md` states routes and the time of a route: no other route between the same two places takes less time (§10.5). A building to which the worker has no route has no drop-off time. The drop-off target of a worker for a resource is, among its drop-off buildings for that resource (E-RES.010) that have a drop-off time from it, the one with the smallest drop-off time, and of several with the same drop-off time the one with the smallest identifier. A worker that has a route to none of its drop-off buildings for the resource has no drop-off target for it. The drop-off target is computed when a rule reads it, and it is no state value; `U3-workers-unit-behaviour.md` states when a worker reads it and how the worker carries its load there.
 
 Origin: GDD §8.1
 Question: Q-E1-006
@@ -227,7 +227,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 
 **The resource match.** It is the terrain match in a resource build: the base setup with the players 0 and 1, `map_width` 3 and `map_height` 2, unless the case states other setup values. Its server is started without clients (F-SETUP.036). No thing exists before the first probe of a case, so the things that the probes create receive the identifiers 1, 2, 3 and onward in the order of creation (F-STATE.010).
 
-**The probes of this file.** The rules of other rule files that create buildings and state their building type, the player to whom they belong, their construction and their destruction, the routes of a worker, when a building is full for time crystals, and when a worker delivers, gathers or starts a timer do not exist yet (`S1-buildings.md`, `S4-structure-damage.md`, `U2-movement.md`, `U3-workers-unit-behaviour.md`, `T1-crystals-rewind.md`). The cases use probes in their place, and the test in code of a case that uses one of these probes is written when those files exist. (a) The building probe is evaluated in `step_work` of the tick 1. It creates the buildings that the case lists, one after another in the order of the case, each as a thing with the building type, the player and the state of construction that the case states: a building for which the case states no player belongs to the player 0, a building of "no player" belongs to no player, and a building for which the case states no state of construction is complete. For each storing building it applies E-RES.005, and it then sets the amounts of `storage.stock` that the case states. (b) The worker probe is evaluated in `step_work` of the tick 1 after the building probe. It creates the workers that the case lists, each as the creating probe (a) of section 9 of `U1-units.md` creates a worker, with the `unit.owner` that the case states, 0 where it states none, and with the maximum hit points of part (f) of that section. (c) The route probe gives, for each worker and each building that the case names together, the drop-off distance in cells that the case states, or no route, in place of the rules of `U2-movement.md`; a worker has no route to a building that the case does not name for it. (d) The crystal probe makes full for time crystals each time tower and each city center that the case states as full for time crystals, in place of `T1-crystals-rewind.md`; every other building is not full for time crystals. (e) The resource operation probe is evaluated in `step_work` of the tick 1 after the worker probe. It applies the deliveries (E-RES.012), the payments (E-RES.013), the gatherings of food (E-RES.017), the destructions and the readings of a drop-off target that the case lists, one after another in the order of the case. A destruction destroys the building as a rule of `S4-structure-damage.md` does, and the building stays a thing. A reading of a drop-off target reads the drop-off target (E-RES.011) of the worker for the resource that the case names, at that point of the list. (f) The reading probe is evaluated in `step_work` of the tick 1 after every other probe of the case and reads the values that the case names. (g) The foraging probe is evaluated in act (h) of F-SETUP.002 as a follower of E-RES.015 (F-TICK.023). It places a foraging source (E-RES.016) on each cell that the case names for it, and it then sets `forage.food` of each cell for which the case states an amount to that amount. (h) The timer probe is evaluated in `step_work` of the tick 1. It starts a timer from the gathering time that the case names (E-RES.018, E-RES.019), as a rule of `U3-workers-unit-behaviour.md` does, and reads the count of ticks of the timer.
+**The probes of this file.** The rules of other rule files that create buildings and state their building type, the player to whom they belong, their construction and their destruction, the routes of a worker, when a building is full for time crystals, and when a worker delivers, gathers or starts a timer do not exist yet (`S1-buildings.md`, `S4-structure-damage.md`, `U2-movement.md`, `U3-workers-unit-behaviour.md`, `T1-crystals-rewind.md`). The cases use probes in their place, and the test in code of a case that uses one of these probes is written when those files exist. (a) The building probe is evaluated in `step_work` of the tick 1. It creates the buildings that the case lists, one after another in the order of the case, each as a thing with the building type, the player and the state of construction that the case states: a building for which the case states no player belongs to the player 0, a building of "no player" belongs to no player, and a building for which the case states no state of construction is complete. For each storing building it applies E-RES.005, and it then sets the amounts of `storage.stock` that the case states. (b) The worker probe is evaluated in `step_work` of the tick 1 after the building probe. It creates the workers that the case lists, each as the creating probe (a) of section 9 of `U1-units.md` creates a worker, with the `unit.owner` that the case states, 0 where it states none, and with the maximum hit points of part (f) of that section. (c) The route probe gives, for each worker and each building that the case names together, the drop-off time in ticks that the case states, or no route, in place of the rules of `U2-movement.md`; a worker has no route to a building that the case does not name for it. (d) The crystal probe makes full for time crystals each time tower and each city center that the case states as full for time crystals, in place of `T1-crystals-rewind.md`; every other building is not full for time crystals. (e) The resource operation probe is evaluated in `step_work` of the tick 1 after the worker probe. It applies the deliveries (E-RES.012), the payments (E-RES.013), the gatherings of food (E-RES.017), the destructions and the readings of a drop-off target that the case lists, one after another in the order of the case. A destruction destroys the building as a rule of `S4-structure-damage.md` does, and the building stays a thing. A reading of a drop-off target reads the drop-off target (E-RES.011) of the worker for the resource that the case names, at that point of the list. (f) The reading probe is evaluated in `step_work` of the tick 1 after every other probe of the case and reads the values that the case names. (g) The foraging probe is evaluated in act (h) of F-SETUP.002 as a follower of E-RES.015 (F-TICK.023). It places a foraging source (E-RES.016) on each cell that the case names for it, and it then sets `forage.food` of each cell for which the case states an amount to that amount. (h) The timer probe is evaluated in `step_work` of the tick 1. It starts a timer from the gathering time that the case names (E-RES.018, E-RES.019), as a rule of `U3-workers-unit-behaviour.md` does, and reads the count of ticks of the timer.
 
 **What a test reads.** A resource in a name is `food`, `timber`, `stone`, `metal` or `crystals`, and a number in a name is the identifier of a building or of a worker, or the number of a player, of a cell or of an operation of the case. `stock_r_n` is the amount of the resource r in `storage.stock` of the building n, and `stock_entries_n` is the count of entries of `storage.stock` of the building n, 0 for a building without it; `stores_r_n` is 1 if `storage.stock` of the building n has an entry for the resource r, and 0 otherwise. `max_r_n`, `room_r_n` and `full_r_n` are the storage maximum (E-RES.006), the room (E-RES.007) and the fullness (E-RES.007) of the building n for the resource r, the last 1 for full and 0 for not full. `stock_r_player_p`, `storage_r_player_p` and `storage_full_r_player_p` are the stock and the storage of the player p (E-RES.008) and the fullness of its storage (E-RES.009), the last 1 for full and 0 for not full. A name that starts with `target` holds the identifier of a drop-off target (E-RES.011), and 0 for no drop-off target: `target_r_worker_w` is read by the reading probe, and `target_r_reading_k` by the k-th reading of a drop-off target of the resource operation probe. `stored_k` and `given_back_k` are the stored amount and the amount given back of the k-th delivery of the case, `covered_k` is 1 if the k-th payment of the case is covered and 0 otherwise, and `taken_k` is the amount that the k-th gathering of the case takes. `forage_food_x_y` is `forage.food` of the cell (x, y), and `foraging_sources` the count of cells of the map whose `forage.food` is above 0. A name that starts with `ticks` is the count of ticks of the timer probe. A name that starts with `build_failures` is 1 if the build fails and produces no program, and 0 if it produces a program.
 
@@ -335,7 +335,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 8: the nearest drop-off building
 
 - Rules: E-RES.010, E-RES.011
-- Start: the resource match. The building probe creates 1 a city center, 2 a granary and 3 a granary of the player 0, 4 a granary of the player 1, and 5 a lumber mill of the player 0 whose construction is not complete. The worker probe creates the worker 6 of the player 0. The route probe gives the worker 6 the drop-off distances 12 cells to 1, 8 cells to 2, 8 cells to 3, 2 cells to 4 and 3 cells to 5
+- Start: the resource match. The building probe creates 1 a city center, 2 a granary and 3 a granary of the player 0, 4 a granary of the player 1, and 5 a lumber mill of the player 0 whose construction is not complete. The worker probe creates the worker 6 of the player 0. The route probe gives the worker 6 the drop-off times 12 ticks to 1, 8 ticks to 2, 8 ticks to 3, 2 ticks to 4 and 3 ticks to 5
 - Action: the tick 1 is computed, and the reading probe reads the drop-off targets of the worker 6
 - Expected: target_food_worker_6 = 2; computed E1.py
 - Expected: target_timber_worker_6 = 1; computed E1.py
@@ -344,7 +344,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 9: a full building is left out
 
 - Rules: E-RES.010, E-RES.011
-- Start: the resource match. The building probe creates 1 a city center with 20 food, 2 a granary with 200 food and 3 a granary with 100 food, all of the player 0. The worker probe creates the worker 4. The route probe gives the worker 4 the drop-off distances 3 cells to 1, 5 cells to 2 and 9 cells to 3
+- Start: the resource match. The building probe creates 1 a city center with 20 food, 2 a granary with 200 food and 3 a granary with 100 food, all of the player 0. The worker probe creates the worker 4. The route probe gives the worker 4 the drop-off times 3 ticks to 1, 5 ticks to 2 and 9 ticks to 3
 - Action: the tick 1 is computed, and the reading probe reads the drop-off targets of the worker 4
 - Expected: target_food_worker_4 = 3; computed E1.py
 - Expected: target_timber_worker_4 = 1; computed E1.py
@@ -352,7 +352,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 10: a building without a route
 
 - Rules: E-RES.011
-- Start: the resource match. The building probe creates 1 a city center and 2 a granary of the player 0. The worker probe creates the worker 3 of the player 0 and the worker 4 of the player 1. The route probe gives the worker 3 no route to 1 and the drop-off distance 40 cells to 2, and gives the worker 4 no route
+- Start: the resource match. The building probe creates 1 a city center and 2 a granary of the player 0. The worker probe creates the worker 3 of the player 0 and the worker 4 of the player 1. The route probe gives the worker 3 no route to 1 and the drop-off time 40 ticks to 2, and gives the worker 4 no route
 - Action: the tick 1 is computed, and the reading probe reads the drop-off targets of both workers
 - Expected: target_food_worker_3 = 2; computed E1.py
 - Expected: target_timber_worker_3 = 0; computed E1.py
@@ -361,7 +361,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 11: time crystals go to a time tower
 
 - Rules: E-RES.010, E-RES.011
-- Start: the resource match. The building probe creates 1 a city center of the player 0, 2 a time tower of the player 0, 3 a time tower of the player 0 whose construction is not complete, 4 a city center of the player 1 and 5 a time tower of the player 1 whose construction is not complete. The worker probe creates the worker 6 of the player 0 and the worker 7 of the player 1. The route probe gives the worker 6 the drop-off distances 3 cells to 1, 10 cells to 2 and 6 cells to 3, and the worker 7 the drop-off distances 5 cells to 4 and 2 cells to 5
+- Start: the resource match. The building probe creates 1 a city center of the player 0, 2 a time tower of the player 0, 3 a time tower of the player 0 whose construction is not complete, 4 a city center of the player 1 and 5 a time tower of the player 1 whose construction is not complete. The worker probe creates the worker 6 of the player 0 and the worker 7 of the player 1. The route probe gives the worker 6 the drop-off times 3 ticks to 1, 10 ticks to 2 and 6 ticks to 3, and the worker 7 the drop-off times 5 ticks to 4 and 2 ticks to 5
 - Action: the tick 1 is computed, and the reading probe reads the drop-off targets of both workers for time crystals
 - Expected: target_crystals_worker_6 = 2; computed E1.py
 - Expected: target_crystals_worker_7 = 4; computed E1.py
@@ -369,7 +369,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 12: a full time tower
 
 - Rules: E-RES.010, E-RES.011
-- Start: the resource match. The building probe creates 1 a city center and 2 a time tower of the player 0, and the crystal probe makes the time tower 2 full for time crystals. The worker probe creates the worker 3. The route probe gives the worker 3 the drop-off distances 3 cells to 1 and 10 cells to 2
+- Start: the resource match. The building probe creates 1 a city center and 2 a time tower of the player 0, and the crystal probe makes the time tower 2 full for time crystals. The worker probe creates the worker 3. The route probe gives the worker 3 the drop-off times 3 ticks to 1 and 10 ticks to 2
 - Action: the tick 1 is computed, and the reading probe reads the drop-off targets of the worker 3
 - Expected: target_crystals_worker_3 = 0; computed E1.py
 - Expected: target_food_worker_3 = 1; computed E1.py
@@ -392,7 +392,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 14: the rest of a load goes to the next nearest building
 
 - Rules: E-RES.007, E-RES.010, E-RES.011, E-RES.012
-- Start: the resource match. The building probe creates 1 a city center and 2 a granary with 196 food, both of the player 0. The worker probe creates the worker 3. The route probe gives the worker 3 the drop-off distances 9 cells to 1 and 4 cells to 2
+- Start: the resource match. The building probe creates 1 a city center and 2 a granary with 196 food, both of the player 0. The worker probe creates the worker 3. The route probe gives the worker 3 the drop-off times 9 ticks to 1 and 4 ticks to 2
 - Action: the tick 1 is computed. The resource operation probe applies, in this order: a reading of the drop-off target of the worker 3 for food; a delivery of 10 food by the worker 3 at the granary 2; a reading of the drop-off target of the worker 3 for food; a delivery of 6 food by the worker 3 at the city center 1. The reading probe reads the stocks
 - Expected: target_food_reading_1 = 2; computed E1.py
 - Expected: stored_1 = 4 food; computed E1.py
@@ -441,7 +441,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 18: a destroyed building loses its stock
 
 - Rules: E-RES.004, E-RES.014
-- Start: the resource match. The building probe creates 1 a granary with 120 food and 2 a granary with 30 food, both of the player 0. The worker probe creates the worker 3. The route probe gives the worker 3 the drop-off distances 2 cells to 1 and 8 cells to 2
+- Start: the resource match. The building probe creates 1 a granary with 120 food and 2 a granary with 30 food, both of the player 0. The worker probe creates the worker 3. The route probe gives the worker 3 the drop-off times 2 ticks to 1 and 8 ticks to 2
 - Action: the tick 1 is computed. The resource operation probe applies a destruction of the granary 1, and the reading probe reads the stocks and the drop-off target of the worker 3
 - Expected: stock_food_1 = 0 food; computed E1.py
 - Expected: stock_food_player_0 = 30 food; computed E1.py
@@ -498,8 +498,8 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ### Case 23: foraging sources whose ground changes
 
 - Rules: E-RES.020
-- Start: the resource match. The foraging probe sets `forage.food` of each of the six cells of the map to 25 food. Every cell holds the column of W-TERRAIN.006, whose surface cube lies at level 0
-- Action: the operation probe of W1 applies in `step_terrain` of the tick 1, in this order: a removal of the cube of the cell (0, 0) at level 0; a removal of the cube of the cell (1, 0) at level −3; an addition of soil to the cube of the cell (2, 0) at level +1; a move of the cube of the cell (0, 1) at level 0 to the cube of the cell (1, 1) at level +1. The test reads the cells after the tick 1
+- Start: the resource match. The foraging probe sets `forage.food` of each of the six cells of the map to 25 food. Every cell holds the column of W-TERRAIN.006, whose surface prism lies at level 0
+- Action: the operation probe of W1 applies in `step_terrain` of the tick 1, in this order: a removal of the prism of the cell (0, 0) at level 0; a removal of the prism of the cell (1, 0) at level −3; an addition of soil to the prism of the cell (2, 0) at level +1; a move of the prism of the cell (0, 1) at level 0 to the prism of the cell (1, 1) at level +1. The test reads the cells after the tick 1
 - Expected: forage_food_0_0 = 0 food; computed E1.py
 - Expected: forage_food_1_0 = 25 food; computed E1.py
 - Expected: forage_food_2_0 = 0 food; computed E1.py
@@ -558,7 +558,7 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 
 | Choice | Rule | Why a player cannot see or use the difference |
 |---|---|---|
-| Of several drop-off buildings with the same drop-off distance, the one with the smallest identifier is the drop-off target | E-RES.011 | The two buildings are equally far from the worker, so its trip takes the same time and the load enters the stock of the same player either way; a player cannot order which of two equal buildings a worker prefers |
+| Of several drop-off buildings with the same drop-off time, the one with the smallest identifier is the drop-off target | E-RES.011 | The fastest routes to the two buildings take the same time, so the trip of the worker takes the same time and the load enters the stock of the same player either way; a player cannot order which of two equal buildings a worker prefers |
 | A payment takes the resources of its list in the order food, timber, stone, metal | E-RES.013 | Each resource is taken from the entries of that resource only, and the payment is covered before any amount is taken, so the order changes no amount |
 | The stock and the storage of a player, the fullness of its storage and the drop-off target are computed each time a rule reads them and are not stored | E-RES.008, E-RES.009, E-RES.011 | A stored value would hold the same number as the computed one, because each follows from `storage.stock`, the buildings and the routes alone |
 | A room below 0 is replaced by 0 | E-RES.007 | A delivery never raises an amount above the storage maximum (E-RES.012), so no rule of a match makes a room below 0; such a stock exists only in a state that a probe of a test or a restored byte sequence (N-FFI.009) sets, and the rule keeps two programs equal there |
@@ -569,3 +569,4 @@ A probe, a test parameter file and "raw" in a name are those that section 9 of `
 ## 12. Change history
 
 - Version 1, 2026-12-11: first version, task `PP3-05a`.
+- Version 2, 2026-12-12: step a of task `HX-13`, for the decision that a route is a fastest route (`docs/decisions/2026-12-12-hex-switch.md`, section 6) and for the term prism (section 2 of the same decision). E-RES.011 states the drop-off time, the time of the fastest route, in place of the drop-off distance, the length of the shortest route; the route probe of section 9 gives drop-off times in ticks; the row of section 11 for E-RES.011 follows. Two coverage rows of §8.1 and case 23 say prism in place of cube. No expected number changed.

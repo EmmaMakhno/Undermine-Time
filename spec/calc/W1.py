@@ -94,7 +94,10 @@ def depth(z):
 
 
 def short_odd_rows(map_kind, player_count):
-    """W-TERRAIN.024: shorter odd rows on a symmetric map whose player count is not two."""
+    """W-TERRAIN.024: shorter odd rows on a symmetric map whose player count is not two.
+
+    Match setup accepts a symmetric map for two and for four players only (Q-W1-007),
+    so in a match this is a symmetric map for four players."""
     return map_kind == "symmetric" and player_count != 2
 
 
@@ -108,8 +111,19 @@ def cell_coordinates(width, height, short=False):
     ]
 
 
+# Starting value of the cases: map.size.side_max of the setup test parameter file
+# (section 9 of F3-parameters-match-setup.md), which the terrain test parameter file keeps.
+SIDE_MAX_OF_TEST_FILE = 256
+
+
+def in_coordinate_range(x, y, side_max=SIDE_MAX_OF_TEST_FILE):
+    """W-TERRAIN.020: the coordinate range, from 0 minus side_max to side_max."""
+    return -side_max <= x <= side_max and -side_max <= y <= side_max
+
+
 def axial(x, y):
-    """W-TERRAIN.020: q is x minus the whole quotient of y and two (rounded down); r is y."""
+    """W-TERRAIN.020: q is x minus the whole quotient of y and two (rounded down); r is y; exact."""
+    assert in_coordinate_range(x, y), (x, y)
     return x - (y // 2), y
 
 
@@ -675,7 +689,8 @@ def cell_name(x, y):
 
 
 # Case 26: the axial coordinates of a cell
-for x, y in ((0, 0), (3, 1), (3, 2), (0, 3), (4, 4), (-1, -1), (0, 511)):
+for x, y in ((0, 0), (3, 1), (3, 2), (0, 3), (4, 4), (-1, -1), (0, 255),
+             (-SIDE_MAX_OF_TEST_FILE, -SIDE_MAX_OF_TEST_FILE), (SIDE_MAX_OF_TEST_FILE, SIDE_MAX_OF_TEST_FILE)):
     q, r = axial(x, y)
     show(26, f"axial_q_{cell_name(x, y)}", q)
     show(26, f"axial_r_{cell_name(x, y)}", r)
@@ -690,6 +705,7 @@ for x, y in ((2, 2), (2, 1)):
 terrain = Terrain(5, 5, map_kind="balanced")
 for x, y in ((0, 0), (4, 1), (0, 1), (4, 4), (2, 2), (0, 2)):
     show(28, f"neighbouring_cells_{x}_{y}", len(terrain.neighbouring_cells(x, y)))
+show(28, "neighbouring_cells_of_inner_cell", len(terrain.neighbouring_cells(2, 2)))
 for x, y in ((0, 0), (4, 1)):
     for k, (px, py) in enumerate(terrain.neighbouring_cells(x, y), start=1):
         show(28, f"neighbouring_cell_{k}_column_{x}_{y}", px)
@@ -698,7 +714,10 @@ for x, y in ((0, 0), (4, 1)):
 # Case 29: the squared centre distance and the radius
 for b in neighbouring_positions(2, 1):
     show(29, f"squared_distance_2_1_to_{cell_name(*b)}", squared_centre_distance((2, 1), b))
-for a, b in (((0, 0), (0, 2)), ((0, 0), (2, 0)), ((0, 0), (1, 1)), ((0, 0), (4, 4)), ((4, 0), (0, 4)), ((0, 0), (0, 511))):
+LOWER_END = (-SIDE_MAX_OF_TEST_FILE, -SIDE_MAX_OF_TEST_FILE)
+UPPER_END = (SIDE_MAX_OF_TEST_FILE, SIDE_MAX_OF_TEST_FILE)
+for a, b in (((0, 0), (0, 2)), ((0, 0), (2, 0)), ((0, 0), (1, 1)), ((0, 0), (4, 4)), ((4, 0), (0, 4)), ((0, 0), (0, 255)),
+             (LOWER_END, UPPER_END)):
     show(29, f"squared_distance_{cell_name(*a)}_to_{cell_name(*b)}", squared_centre_distance(a, b))
 show(29, "within_0_0_to_2_0_radius_2", within_radius((0, 0), (2, 0), 2))
 show(29, "within_0_0_to_2_0_radius_2_minus_unit", within_radius((0, 0), (2, 0), 2 - SMALLEST_UNIT))
@@ -716,7 +735,7 @@ matches = (
     ("", Terrain(5, 5, map_kind="symmetric", player_count=4)),
     ("_of_second_match", Terrain(5, 5, map_kind="balanced", player_count=4)),
     ("_of_third_match", Terrain(5, 4, map_kind="symmetric", player_count=2)),
-    ("_of_fourth_match", Terrain(5, 5, map_kind="symmetric", player_count=3)),
+    ("_of_fourth_match", Terrain(5, 5, map_kind="balanced", player_count=3)),
 )
 for suffix, terrain in matches:
     show(30, f"short_odd_rows{suffix}", 1 if terrain.short else 0)
