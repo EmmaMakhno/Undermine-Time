@@ -992,13 +992,25 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 ### Q-GEN-074: Which method decides whether a unit sees a cell?
 
 - Status: open
-- Asked: 2026-12-12, task HX-04 (`docs/measurements/hex-vs-square.md`, second measurement)
+- Asked: 2026-12-12, task HX-04 (`docs/measurements/hex-vs-square.md`, second measurement); restated 2026-12-12 after task HX-23 (`docs/measurements/hex-sight-exact.md`)
 - Rules: none yet
-- GDD says: §10.6: terrain blocks sight; a cell is seen when nothing higher stands between the eye and it. §19.4 requires the game to run 20 times as fast as real time. The second measurement timed sight for 2,000 observers on hexagonal cells: 40.7 ms by drawing the full line to every cell, 8.9 ms by the method of option 1.
+- GDD says: §10.6: terrain blocks sight; a cell is seen when nothing higher stands between the eye and it. §19.4 requires the game to run 20 times as fast as real time. Timed for 2,000 observers on hexagonal cells: 40.7 ms by drawing the full line to every cell, 10.6 ms by the method of option 2, 8.6 ms by the method of option 1 (the last two in alternating runs on a shared machine).
 - Options:
-  1. Each cell takes the highest slope seen so far from the cell before it on the line from the eye, and compares itself once. Effect: 4.6 times faster than option 2; 5.0 % of the cells seen or hidden differ from option 2, all at the edges of shadows behind hills and walls; a unit standing just behind a ridge can be seen one cell earlier or later.
-  2. The full straight line from the eye to every cell is checked. Effect: the exact answer; the measured cost does not fit the time of one tick at the largest map.
-- Recommendation: Option 1. The difference lies only at shadow edges, and option 2 does not fit the speed of §19.4.
+  1. Exact: every cell on the straight hex line from the eye is checked, computed through a stored tree of all lines from an observer, in which lines that share their first cells share the work. Effect: the same answer as checking each line in full, in every cell; slightly faster than option 2; 140 KB of stored tables.
+  2. Each cell takes the highest slope seen so far from the cell before it on the line, and compares itself once. Effect: 5.0 % of the cells seen or hidden differ from the exact line, all at shadow edges; a unit just behind a ridge can be seen one cell earlier or later.
+- Recommendation: Option 1. It is exact and costs no more than option 2.
+- Decision:
+
+### Q-GEN-084: Do two units always see each other both ways?
+
+- Status: open
+- Asked: 2026-12-12, task HX-23 (`docs/measurements/hex-sight-exact.md`, symmetry)
+- Rules: none yet
+- GDD says: §10.6: an observer sees a cell if the straight line between them is not blocked; the observer's height above the cell's ground adds to the radius. With the line from the eye (1 level above the observer's ground) to the target's ground, 178 of 2,523 enemy pairs in the measured scenario (7.1 %) see one way only because of the line: a unit is seen by an enemy it cannot see. A further 595 pairs see one way because §10.6 gives the higher observer a larger radius, which the rule intends.
+- Options:
+  1. Eye to eye for units. A unit sees another unit if the line from its eye to the other unit's eye is clear; the ground of a cell keeps the line from the eye to the ground. Effect: no unit sees another one way because of the line; one-sided sight remains only where the radius favours the higher unit; a unit standing behind a low ridge is seen although the ground it stands on is hidden. Cost: one more lookup per cell.
+  2. Keep the line from the eye to the target's ground. Effect: 7.1 % of enemy pairs that see each other see one way only; a player is shot at by a unit that the player cannot see.
+- Recommendation: Option 1. A player who is attacked by a unit that the player cannot see reads it as a fault of the game.
 - Decision:
 
 ### Q-GEN-075: May a route be longer than the shortest route?
@@ -1006,7 +1018,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: answered
 - Asked: 2026-12-12, task HX-04 (`docs/measurements/hex-vs-square.md`, second measurement)
 - Rules: U-MOVE.016 to U-MOVE.020
-- Parameters: `unit.route.node_max`, new `unit.route.block_size`
+- Parameters: `unit.route.node_max`, `unit.route.time`; the entry `unit.route.block_size` that option 1 needed was withdrawn by task HX-07
 - GDD says: §10.5: units find a route around obstacles. `U2-movement.md` finds the shortest route by a search over single cells. On a map of 512 cells the second measurement timed 1,000 searches: 657 to 746 ms over single cells, 94.4 ms over blocks of 16 × 16 cells. One tick has room for about 8 searches.
 - Options:
   1. The search runs over blocks of 16 × 16 cells and joins routes stored inside each block. Effect: about 7 times faster; routes are on average 6.4 % longer than the shortest route, in the worst measured case 32.7 % longer; units sometimes take a visibly longer way around a hill or wall.
@@ -1043,9 +1055,85 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Recommendation: Option 1. The player gets the map that the screen shows, and no row is lost or filled without the player seeing it.
 - Decision:
 
+### Q-GEN-078: Is the map length that sets a glider's segment time measured in cell widths?
+
+- Status: open
+- Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D1)
+- Rules: none yet
+- Parameters: `glider.move.speed`
+- GDD says: §13.2: the duration \(T\) of one altitude segment is exactly the time a glider takes to fly the map's longer side, from one edge to the opposite edge. §13.3: \(T=D_{\mathrm{map}}/4\), where \(D_{\mathrm{map}}\) was "the larger of the map's width and height", and a glider flies 4 cells per second, measured in cell widths. Since the switch to hexagonal cells (§3.2) the width counts cells along a row and the height counts rows, and rows lie 0.866 cell widths apart. A map 128 cells wide and 512 rows high is 443.4 cell widths high.
+- Options:
+  1. \(D_{\mathrm{map}}\) is the larger of the width and the height, both in cell widths: the width is the number of cells along a row, the height the number of rows times 0.866. Effect: a segment lasts exactly the edge-to-edge flight that §13.2 states; on the map of 128 cells by 512 rows a segment lasts 110.9 s; on a map with as many rows as cells along a row nothing changes, because the width is the larger.
+  2. \(D_{\mathrm{map}}\) is the larger of the number of cells along a row and the number of rows. Effect: on a map with more rows than cells along a row, a segment lasts up to 15.5 % longer than the edge-to-edge flight, 128 s on the map of 128 cells by 512 rows, so gliders reach farther on tall maps than on wide maps of the same size in metres.
+- Recommendation: Option 1. It keeps the calibration of §13.2: the first segment crosses the map's longer side and no more.
+- Decision:
+
+### Q-GEN-079: How does the rectangle of the excavation tool select hexagonal cells?
+
+- Status: open
+- Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D2)
+- Rules: none yet
+- GDD says: §18.9: the player drags a rectangle on the cut level; "the volume holds every cell whose centre lies in the rectangle: \(x\) cells along each row and \(y\) rows", and the ghost is labelled, for example, "8 × 5 × 3 = 120 prisms". §12.4 places the box of a charge in the same way. Every odd row is shifted half a cell (§3.2), so a rectangle of free size holds a number of centres on the even rows that can differ by one from the number on the odd rows: a rectangle 7.5 cell widths wide can hold 8 centres on each even row and 7 on each odd row. The label \(x \times y \times z\) is then not the number of prisms.
+- Options:
+  1. The rectangle snaps as the player drags it: its top and bottom sides lie halfway between two rows and its width is a whole number \(x\) of cell widths; a cell belongs to the volume when its centre lies inside the rectangle or on its left side. Effect: every row holds exactly \(x\) cells, the label \(x \times y \times z\) is the number of prisms, and the selected cells form a block with a zig-zag left and right edge, as rows of hexagons do.
+  2. The volume is a rhombus of \(x\) cells along a row and \(y\) cells along a slanted direction. Effect: the label is exact and the edges are straight lines of cells, but the shape leans at 60° on the screen and does not follow the dragged rectangle.
+  3. The rectangle has a free size, and the label shows the counted number of prisms in place of \(x \times y \times z\). Effect: the tool follows the mouse exactly; the rows of one volume hold different numbers of cells, and a charge box can no longer be stated as \(a\,b\,c\).
+- Recommendation: Option 1. The ghost follows the dragged rectangle, the label stays exact, and the charge shapes of §12.4 keep their count \(a\,b\,c\).
+- Decision:
+
+### Q-GEN-080: In how many orientations can a farm be placed?
+
+- Status: open
+- Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D5)
+- Rules: none yet
+- Parameters: `farm.field.cells`
+- GDD says: §8.2 (since task HX-05): "A farm is a fixed field of 9 cells in the shape of a rhombus, three cells along a row and three along one of the slanted directions". A rhombus on hexagonal cells has its sides along two of the 3 directions of §3.2, so it has 3 orientations: the row and the first slanted direction, the row and the second, and the two slanted directions. The sentence allows the first two. `docs/hex-switch-plan.md`, section 2, row "Farm", states "3 by 3 along two axes", which allows all 3. §5.1 lets a tower stand in any of the 3 orientations (`Q-GEN-071`).
+- Options:
+  1. Any of the 3 orientations. Effect: a farm fits the same places as a tower of the same shape; the player turns it at placement as a tower.
+  2. Only the 2 orientations with a side along a row. Effect: a farm always has two edges along the rows; a field between two slanted walls fits only if one of its sides runs along a row.
+- Recommendation: Option 1. Farm and tower follow one rule, and no orientation of the rhombus is left out without a reason in play.
+- Decision:
+
+### Q-GEN-081: On a map whose odd rows are one cell shorter, which row does the map's width count?
+
+- Status: open
+- Asked: 2026-12-12, task HX-07 (`docs/tasks/HX-06-review.md`, difference D6)
+- Rules: F-SETUP.001, F-SETUP.005
+- GDD says: §3.2: the map's width is counted "in cells along a row"; for the mirror across the middle column every odd row has one cell fewer than the even rows. The width of such a map can then mean the number of cells of an even row or of an odd row. §13.3, the smallest map (128) and the largest map (512) use the width.
+- Options:
+  1. The width is the number of cells of an even row; each odd row has one cell fewer. Effect: a map set to 512 has even rows of 512 cells and odd rows of 511, so no row exceeds the largest map; the smallest map has rows of 128 and 127 cells.
+  2. The width is the number of cells of an odd row; each even row has one cell more. Effect: a map set to 512 has even rows of 513 cells, one more than the largest map allows.
+- Recommendation: Option 1. No row of a map is longer than the width that match setup shows, and the largest map stays at 512 cells along a row.
+- Decision:
+
+### Q-GEN-082: Should soil piles be round rather than six-sided?
+
+- Status: open
+- Asked: 2026-12-12, by the session of the hex switch (difference D7 of `docs/tasks/HX-06-review.md`)
+- Rules: none yet
+- Parameters: `soil.pile.slope_max`
+- GDD says: §6.3: soil stands at most 1 level higher than each of its 6 neighbouring cells. A pile therefore falls by 1 level per cell along the 6 directions (31.7°) and has 6 flat faces between them, which rise at about 35.5°. The drawn ground smooths the edges of prisms (§18, `V2-terrain-water-drawing.md`).
+- Options:
+  1. Keep the limit against the 6 neighbours. Effect: a pile is a six-sided pyramid; one check of 6 cells per prism of soil; the drawing rounds its edges.
+  2. Also limit the height against every cell within 3 cell widths by the straight distance (at most 1 level per cell width, rounded down). Effect: the outline has 12 faces and is closer to a circle; slopes between the 6 directions fall to about 28° to 32°; each check reads 36 cells instead of 6, and a pile spreads over about 10 % more ground.
+- Recommendation: Option 1. Levels are whole numbers, so no limit makes a pile round; option 2 costs 6 times the checks for a shape the drawing already softens.
+
+### Q-GEN-083: When does a soldier unit choose its target again?
+
+- Status: open
+- Asked: 2026-12-12, task HX-24 (`docs/measurements/hex-targets.md`)
+- Rules: none yet (`U4-combat.md`, not yet written)
+- GDD says: §10.11: a soldier unit without an order attacks enemy units in its range; it picks the one it beats one-on-one with the most hit points kept, among equals the closest; "When that enemy dies, it picks the next by the same rule." The section does not say whether the unit changes its target when an enemy that ranks higher comes into range before the target dies, nor what it does when the target stops being visible. §10.2: a strike is broken off, and its hit does not land, when the unit receives another target before the strike ends. Tasks HX-19 and HX-24 measured the nearest enemy chosen again in every tick, on the largest map (512 × 512 cells) with 2,400 units in 30 battles: the fastest method that gives the same targets costs 0.184 ms per tick, and the share of the tick for target finding is 0.15 ms.
+- Options:
+  1. The unit chooses again in every tick: it always attacks the enemy in range that the order of §10.11 ranks first, and changes target as soon as another enemy ranks higher. Effect: a unit always fights the best enemy within its range; in the measured battles the units changed target 21,818 times in 10 s of game time, and each change during a strike loses that strike's hit; the player sees units turn from one enemy to the next while the enemies move around them. Cost: no measured method fits 0.15 ms per tick (fastest 0.184 ms).
+  2. The unit keeps its target until the target dies, stops being visible, or leaves the range (a unit that chases its target by §10.11 keeps it while it chases), and only then chooses by the order of §10.11. Effect: units finish one enemy before they turn to another, as in most strategy games; in the measured battles the units changed target 1,830 times in 10 s, 12 times fewer than under option 1, and in half of the cases in which a unit had a target it was another unit than under option 1; an enemy that walks up to a unit busy with another enemy is not attacked by that unit until the first target is gone. Cost: 2,400 searches per tick fall to 947; measured 0.237 ms per tick with the slower of the measured searches; with the fastest search not yet measured.
+  3. The unit chooses again in every 4th tick (`sim.slow_update.interval`) and keeps its target in the ticks between. Effect: a unit changes target at most 5 times per second and reacts to a new enemy up to 0.2 s late; changes during a strike still lose hits. Cost: not measured; about a quarter of the searches of option 1.
+- Recommendation: Option 2. It needs the fewest searches of the measured options, loses no hits to changes of target, and matches the sentence of §10.11 "When that enemy dies, it picks the next by the same rule". No option fits 0.15 ms per tick with the methods measured so far; option 2 with the fastest search (method C of `docs/measurements/hex-targets.md`) is the next one to measure.
+- Decision:
+
 ## F1-numbers-time-jobs.md
 
-`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer stated the decided rule; task `PP1-22` corrected them. `Q-F1-006` and `Q-F1-007` were recorded by task `PP1-08`, which builds the tick loop: the code is built for the recommended option of each, and the rules F-TICK.024 and F-TICK.008 do not yet state it.
+`Q-F1-001` to `Q-F1-003` were recorded by task `PP1-01a`, and `Q-F1-004` and `Q-F1-005` by task `PP1-01d` from the reviews of the file. The file `F1-numbers-time-jobs.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). The owner answered all five on 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`): `Q-F1-003` with option 3 and `Q-F1-004` with an answer of the owner's own, so F-TICK.029 and F-FIX.017 no longer stated the decided rule; task `PP1-22` corrected them. `Q-F1-006` and `Q-F1-007` were recorded by task `PP1-08`, which builds the tick loop: the code is built for the recommended option of each, and since task `HX-12` the rules F-TICK.024 and F-TICK.008 state it. `Q-F1-008` was handed on by the correction of task `PP1-11` (`docs/tasks/PP1-11.md`, section "Correction after review") and recorded by task `HX-12`, which writes F-JOBS.003 and F-JOBS.007 for its recommended option.
 
 ### Q-F1-001: When two players give commands in the same tick, whose command is applied first?
 
@@ -1137,6 +1225,18 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   1. The two commands are applied in the order in which they stand in `command.stored`, which is the order in which the server received them. Effect: the order is fixed and the same on every replay; a changed recording plays as it is written.
   2. The server rejects the second command when it receives it, as it rejects a command whose player number is not a player number of the match. Effect: the order needs no rule, and a changed recording loses the commands that repeat an arrival number.
 - Recommendation: Option 1. It keeps the order fixed, as §19.4 requires, follows the order of arrival that §19.4 names, and rejects no command that the rules accept today. The code of task `PP1-08` (`crates/sim/src/tick/command.rs`) is built for this option.
+- Decision:
+
+### Q-F1-008: May a parallel job write a value of another cell of its own region, or only a value of the cell that it is going through?
+
+- Status: open
+- Asked: 2026-12-11, task PP1-11 (correction after the review `docs/tasks/PP1-11-review.md`, difference 1); recorded on 2026-12-12 by task HX-12
+- Rules: F-JOBS.003, F-JOBS.004, F-JOBS.007
+- GDD says: §19.4: "Parallel jobs write separate data. A job — for example the water flow of one map region — reads the state as it is at the moment at which the jobs of its rule start, with what the earlier steps of the same tick changed, and writes only its own region. No job reads what another job of the same rule writes. The results merge in a fixed order. The outcome is therefore the same with 1 thread or 16". A job goes through the cells of its region one after another (F-JOBS.003). Version 17 of `F1-numbers-time-jobs.md` let a job write "only values of the cells of its own region" and called a change that a job cannot write, "because the changed value is not a value of a cell of its own region", a report, which names the cell that the job is going through (F-JOBS.007). Neither rule stated whether a job may write a value of a cell of its own region other than the cell that it is going through, for example the east neighbouring cell. The two ways have different effects: a written value becomes a state value at the merge, region by region (F-JOBS.004), and a report is applied after the merge, in the order of the cell that it names (F-JOBS.007). A region is a range of 32 columns and 32 rows (`sim.job.region_size`, provisional, set by measurement). On hexagonal cells (§3.2) the neighbouring cells of a cell in the first column of a region lie in the region to the left for a cell of an even row (the upper left and lower left neighbours) and not for a cell of an odd row; in the last column of a region the reverse holds. So which neighbours lie across a bound depends on the row.
+- Options:
+  1. A job writes only values of the cell that it is going through. Every change of another cell, in the region of the job or in another region, is a report. Effect: a change that a cell makes to a neighbour, for example water that flows into the next cell, takes effect after the merge in the same way whether the neighbour lies in the same region or across the bound of a region, on an even row as on an odd row. The outcome on the map is the same for every region size, so the measurement that sets `sim.job.region_size` changes nothing that a player sees. Every such change passes through the list of reports, which is sorted once in each evaluation of the rule; this costs computing time on large maps and changes nothing in play.
+  2. A job writes values of every cell of its own region. A change of a cell of another region is a report. Effect: a change of a neighbour inside the region becomes a state value at the merge, before the reports, and the same change across the bound of a region is applied after the merge. If a cell writes the new value of its east neighbour and the neighbour then writes its own new value, the later value replaces the earlier one inside a region, while across a bound the report is applied on top of the value that the neighbour wrote. Water that flows into the next cell could then be lost inside a region and kept at the bound of a region, so the water of a map would behave differently along every 32nd column and row, and on hexagonal cells differently on even and odd rows of those columns; a change of the region size would move these lines. Each parallel rule would have to state its changes so that this cannot happen. Fewer reports are sorted, which saves computing time.
+- Recommendation: Option 1. It keeps the outcome of a parallel rule independent of the bounds of the regions, which F-JOBS.003 and section 11 of the file state and on which the free choice of `sim.job.region_size` by measurement relies; its cost is computing time only. F-JOBS.003 states that a job writes only values of the cell that it is going through, and F-JOBS.007 that a report is a change of a value that is not a value of that cell. The code of task `PP1-11` (`crates/sim/src/jobs/parallel.rs`, `CellWork`) is built for this option.
 - Decision:
 
 ## F2-state-snapshots.md
@@ -1650,7 +1750,7 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 
 ## W1-terrain.md
 
-`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, and `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open.
+`Q-W1-001` to `Q-W1-004` were recorded by task `PP3-01a`, `Q-W1-005` by task `PP3-01d` from difference 6 of `docs/tasks/PP3-01b-review.md`, and `Q-W1-006` by task `HX-08a` for hexagonal cells. The file `W1-terrain.md` is written for the recommended option of each (`docs/decisions/2026-12-09-pipeline.md`, item 3). They are open. Task `HX-08a` wrote "prism" for "cube" in this section (`docs/decisions/2026-12-12-hex-switch.md`, section 2).
 
 ### Q-W1-001: What is the depth of a deposit at level 0 or above level 0?
 
@@ -1658,12 +1758,12 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Asked: 2026-12-10, task PP3-01a
 - Rules: W-TERRAIN.003, W-TERRAIN.017
 - Parameters: `deposit.size.surface_amount`, `deposit.size.depth_factor`
-- GDD says: §8.5: "Deposits are small at the surface and grow geometrically with depth: a deposit at level \(-d\) is \(S_0\,2^{d}\) cubes, so one at −7 has 128 times as many cubes as a surface deposit". \(S_0\) is 10 cubes. §3.1: the levels run from −7 to +7, and level 0 is the nominal ground surface. The formula names levels at and below 0. The GDD does not state the size of a deposit at a level above 0, where an outcropping on a hill lies (§15.5: every stone and metal outcropping sits on a lode), and it does not say whether the depth is counted from level 0 or from the terrain surface of the cell.
+- GDD says: §8.5: "Deposits are small at the surface and grow geometrically with depth: a deposit at level \(-d\) is \(S_0\,2^{d}\) prisms, so one at −7 has 128 times as many prisms as a surface deposit". \(S_0\) is 10 prisms. §3.1: the levels run from −7 to +7, and level 0 is the nominal ground surface. The formula names levels at and below 0. The GDD does not state the size of a deposit at a level above 0, where an outcropping on a hill lies (§15.5: every stone and metal outcropping sits on a lode), and it does not say whether the depth is counted from level 0 or from the terrain surface of the cell.
 - Options:
-  1. The depth of a level below 0 is the count of levels from it up to level 0, and the depth of level 0 and of every level above 0 is 0. Effect: a deposit at level 0 or on a hill holds 10 cubes; a lode grows only below level 0, to 1,280 cubes at −7; a deposit is as large under a hill as under flat ground at the same level.
-  2. The formula holds for every level, so that a deposit at level +z holds \(S_0\) divided by \(2^{z}\) cubes, rounded down. Effect: a deposit holds 5 cubes at +1, 2 at +2, 1 at +3 and none from +4 up; an outcropping on a high hill holds almost nothing.
-  3. The depth is counted from the terrain elevation of the cell at the start of the match, not from level 0. Effect: a lode under a hill of +5 holds at −7 a deposit of \(10 \cdot 2^{12}\) = 40,960 cubes, 32 times the 1,280 cubes of §8.5; the size of a deposit depends on the hill above it.
-- Recommendation: Option 1. It keeps every number of §8.5 (10 cubes at the surface, 1,280 at −7, the ratio 128), and "a surface deposit" reads as the deposit at level 0. W-TERRAIN.003 and W-TERRAIN.017 are written for it. Option 2 changes W-TERRAIN.003 for the levels above 0, and option 3 makes the depth a value of each cell.
+  1. The depth of a level below 0 is the count of levels from it up to level 0, and the depth of level 0 and of every level above 0 is 0. Effect: a deposit at level 0 or on a hill holds 10 prisms; a lode grows only below level 0, to 1,280 prisms at −7; a deposit is as large under a hill as under flat ground at the same level.
+  2. The formula holds for every level, so that a deposit at level +z holds \(S_0\) divided by \(2^{z}\) prisms, rounded down. Effect: a deposit holds 5 prisms at +1, 2 at +2, 1 at +3 and none from +4 up; an outcropping on a high hill holds almost nothing.
+  3. The depth is counted from the terrain elevation of the cell at the start of the match, not from level 0. Effect: a lode under a hill of +5 holds at −7 a deposit of \(10 \cdot 2^{12}\) = 40,960 prisms, 32 times the 1,280 prisms of §8.5; the size of a deposit depends on the hill above it.
+- Recommendation: Option 1. It keeps every number of §8.5 (10 prisms at the surface, 1,280 at −7, the ratio 128), and "a surface deposit" reads as the deposit at level 0. W-TERRAIN.003 and W-TERRAIN.017 are written for it. Option 2 changes W-TERRAIN.003 for the levels above 0, and option 3 makes the depth a value of each cell.
 - Decision:
 
 ### Q-W1-002: What happens to the fertility, the timber stock and the surface condition of a cell when its terrain surface rises or falls?
@@ -1671,50 +1771,63 @@ The question of this group was raised by the corrections of `spec/A1-automated-b
 - Status: open
 - Asked: 2026-12-10, task PP3-01a
 - Rules: W-TERRAIN.016
-- GDD says: §3.2: "Each surface cell also holds its fertility (§8.2), timber stock (§8.4), and surface condition: ordinary, farmland, or mud (§7.5)." The three values belong to the cell, not to one of its cubes. §6.2: workers dig ordinary ground, farmland and rubble of soil. §7.5: "A worker dries a mud cell at once by laying soil on it." §8.2: "Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn (§8.4) restores it." The GDD does not say what happens to the trees and the timber stock of a cell, to its farmland and to its fertility when the top cube of the cell is dug away, when soil is laid on it, or when soil slides onto it or away from it.
+- GDD says: §3.2: "Each surface cell also holds its fertility (§8.2), timber stock (§8.4), and surface condition: ordinary, farmland, or mud (§7.5)." The three values belong to the cell, not to one of its prisms. §6.2: workers dig ordinary ground, farmland and rubble of soil. §7.5: "A worker dries a mud cell at once by laying soil on it." §8.2: "Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn (§8.4) restores it." The GDD does not say what happens to the trees and the timber stock of a cell, to its farmland and to its fertility when the top prism of the cell is dug away, when soil is laid on it, or when soil slides onto it or away from it.
 - Options:
-  1. When the terrain elevation of a cell changes, its timber stock becomes 0 and its surface condition becomes ordinary; its fertility keeps its value. A cube removed or added below the surface changes none of the three. Effect: digging the top of a forest cell or covering it with soil destroys its trees and their timber; a farm cell that is dug down or covered is no longer farmland; laying soil on mud dries it at once, as §7.5 states; depleted land stays depleted when it is dug down or covered, so earthwork does not restore land.
-  2. The three values keep their values whatever happens to the cubes. Effect: trees, farmland and mud move up and down with the surface; laying soil on mud does not dry it, which contradicts §7.5.
-  3. When the terrain elevation of a cell changes, its timber stock becomes 0, its surface condition becomes ordinary and its fertility becomes 1, the value of fresh land. Effect: a player restores depleted land by digging one cube and filling it again, which contradicts §8.2, by which only permaculture and slash and burn restore land.
+  1. When the terrain elevation of a cell changes, its timber stock becomes 0 and its surface condition becomes ordinary; its fertility keeps its value. A prism removed or added below the surface changes none of the three. Effect: digging the top of a forest cell or covering it with soil destroys its trees and their timber; a farm cell that is dug down or covered is no longer farmland; laying soil on mud dries it at once, as §7.5 states; depleted land stays depleted when it is dug down or covered, so earthwork does not restore land.
+  2. The three values keep their values whatever happens to the prisms. Effect: trees, farmland and mud move up and down with the surface; laying soil on mud does not dry it, which contradicts §7.5.
+  3. When the terrain elevation of a cell changes, its timber stock becomes 0, its surface condition becomes ordinary and its fertility becomes 1, the value of fresh land. Effect: a player restores depleted land by digging one prism and filling it again, which contradicts §8.2, by which only permaculture and slash and burn restore land.
 - Recommendation: Option 1. It agrees with §7.5 and with §8.2. W-TERRAIN.016 is written for it.
 - Decision:
 
-### Q-W1-003: Does a rubble cube keep its record when it slides or drops?
+### Q-W1-003: Does a rubble prism keep its record when it slides or drops?
 
 - Status: open
 - Asked: 2026-12-10, task PP3-01a
 - Rules: W-TERRAIN.014
-- GDD says: §6.3: "A rubble cube is a cube that is drawn as rubble and records the stone and metal of the structure that stood there; it keeps its material." "A building placed on rubble keeps the record under it, to be recycled once the building is gone." "A dig order moves a rubble cube of soil as plain soil, and its record is lost." Soil at the top of every column under open sky slides by the pile rule (§6.3). In a collapse "the solid cubes above the open cubes drop into them, so the column keeps all its material [...] Nothing disappears" (§6.5). The GDD does not say whether a rubble cube that slides by the pile rule or drops in a collapse keeps its record.
+- GDD says: §6.3: "A rubble prism is a prism that is drawn as rubble and records the stone and metal of the structure that stood there; it keeps its material." "A building placed on rubble keeps the record under it, to be recycled once the building is gone." "A dig order moves a rubble prism of soil as plain soil, and its record is lost." Soil at the top of every column under open sky slides by the pile rule (§6.3). In a collapse "the solid prisms above the open prisms drop into them, so the column keeps all its material [...] Nothing disappears" (§6.5). The GDD does not say whether a rubble prism that slides by the pile rule or drops in a collapse keeps its record.
 - Options:
-  1. The record moves with its cube: the cube at its new place is a rubble cube with the same record, and its old place holds no record. Effect: rubble that slides down a slope or drops in a collapse can still be recycled where it lands; a slide or a collapse loses no stone and no metal.
-  2. A cube that slides or drops loses its record. Effect: a collapse under rubble, or a slide of rubble of soil, destroys the stone and metal that the rubble records; a player who wants them recycles the rubble before undermining it.
-- Recommendation: Option 1. §6.5 says that nothing disappears in a collapse, and §6.3 names only the dig order as a way to lose the record of a cube of soil. W-TERRAIN.014 is written for it.
+  1. The record moves with its prism: the prism at its new place is a rubble prism with the same record, and its old place holds no record. Effect: rubble that slides down a slope or drops in a collapse can still be recycled where it lands; a slide or a collapse loses no stone and no metal.
+  2. A prism that slides or drops loses its record. Effect: a collapse under rubble, or a slide of rubble of soil, destroys the stone and metal that the rubble records; a player who wants them recycles the rubble before undermining it.
+- Recommendation: Option 1. §6.5 says that nothing disappears in a collapse, and §6.3 names only the dig order as a way to lose the record of a prism of soil. W-TERRAIN.014 is written for it.
 - Decision:
 
-### Q-W1-004: Can the last cube of ground of a cell, at level −7, be removed, and what is the terrain elevation of the cell then?
+### Q-W1-004: Can the last prism of ground of a cell, at level −7, be removed, and what is the terrain elevation of the cell then?
 
 - Status: open
 - Asked: 2026-12-10, task PP3-01a
 - Rules: W-TERRAIN.009, W-TERRAIN.012
-- GDD says: §3.1: "Terrain elevation is bounded to −7 through +7." §6.2: "Excavation means digging and mining together: removing any cube of ground, soil or not." §8.5: a deposit at −7 is 1,280 cubes and "lasts 128 times as long" as a surface deposit. §5.3 and §6.5 count down to level −7. The terrain elevation of a cell is the level of its highest cube of ground (W-TERRAIN.009). A cell whose cubes are all removed, the cube at −7 included, has no cube of ground, and its terrain elevation would lie below −7. The GDD does not say whether such a cell can exist.
+- GDD says: §3.1: "Terrain elevation is bounded to −7 through +7." §6.2: "Excavation means digging and mining together: removing any prism of ground, soil or not." §8.5: a deposit at −7 is 1,280 prisms and "lasts 128 times as long" as a surface deposit. §5.3 and §6.5 count down to level −7. The terrain elevation of a cell is the level of its highest prism of ground (W-TERRAIN.009). A cell whose prisms are all removed, the prism at −7 included, has no prism of ground, and its terrain elevation would lie below −7. The GDD does not say whether such a cell can exist.
 - Options:
-  1. Every cube of ground can be removed. Below level −7 lies the bottom of the world, which is no cube and never changes. A cell without a cube of ground has the terrain elevation −8, and units and water rest on the bottom of the world there. Effect: every cube of a deposit at −7 can be mined, from a tunnel or from an open pit; the lowest terrain elevation is −8, one level below the bound of §3.1, which would then say "−8 through +7" for a cell without ground.
-  2. The cube at level −7 of a cell cannot be removed while every other cube of that cell is open space; every other cube of ground can be removed. Effect: the terrain elevation stays within −7 to +7; the cubes of a deposit at −7 under an open pit cannot be mined, and a deposit at −7 is mined in full only from a tunnel under a roof of ground.
-  3. No cube at level −7 can be removed: level −7 is the solid bottom of the world. Effect: the terrain elevation stays within −7 to +7; no cube at −7 can be mined, so the deepest deposit that pays out lies at −6, with 640 cubes, and the 1,280 cubes of §8.5 cannot be reached.
-- Recommendation: Option 1. Every deposit of §8.5 can be mined in full, and a removal needs no exception. W-TERRAIN.009 and W-TERRAIN.012 are written for it. Option 2 or 3 adds an exception to W-TERRAIN.012 and leaves W-TERRAIN.009 without a cell that has no cube of ground.
+  1. Every prism of ground can be removed. Below level −7 lies the bottom of the world, which is no prism and never changes. A cell without a prism of ground has the terrain elevation −8, and units and water rest on the bottom of the world there. Effect: every prism of a deposit at −7 can be mined, from a tunnel or from an open pit; the lowest terrain elevation is −8, one level below the bound of §3.1, which would then say "−8 through +7" for a cell without ground.
+  2. The prism at level −7 of a cell cannot be removed while every other prism of that cell is open space; every other prism of ground can be removed. Effect: the terrain elevation stays within −7 to +7; the prisms of a deposit at −7 under an open pit cannot be mined, and a deposit at −7 is mined in full only from a tunnel under a roof of ground.
+  3. No prism at level −7 can be removed: level −7 is the solid bottom of the world. Effect: the terrain elevation stays within −7 to +7; no prism at −7 can be mined, so the deepest deposit that pays out lies at −6, with 640 prisms, and the 1,280 prisms of §8.5 cannot be reached.
+- Recommendation: Option 1. Every deposit of §8.5 can be mined in full, and a removal needs no exception. W-TERRAIN.009 and W-TERRAIN.012 are written for it. Option 2 or 3 adds an exception to W-TERRAIN.012 and leaves W-TERRAIN.009 without a cell that has no prism of ground.
 - Decision:
 
-### Q-W1-005: Does a rubble cube keep its record when soil comes to lie on top of it?
+### Q-W1-005: Does a rubble prism keep its record when soil comes to lie on top of it?
 
 - Status: open
 - Asked: 2026-12-10, task PP3-01d
 - Rules: W-TERRAIN.010, W-TERRAIN.013, W-TERRAIN.014
-- GDD says: §6.3: "When a wall, tower or other structure is destroyed, the cube at the surface of each cell it stood on becomes rubble", and "A rubble cube can be built on like the plain cube of its material; a building placed on rubble keeps the record under it, to be recycled once the building is gone." §18.4 lists "Rubble: a surface cube of any material that records stone and metal". Soil comes to lie on top of a cube when a worker lays dug soil there (§6.2, §6.3), when soil slides onto it by the pile rule (§6.3), and when cubes drop in a collapse (§6.5: "Nothing disappears"). The GDD does not say whether a rubble cube that soil covers keeps the stone and metal it records.
+- GDD says: §6.3: "When a wall, tower or other structure is destroyed, the prism at the surface of each cell it stood on becomes rubble", and "A rubble prism can be built on like the plain prism of its material; a building placed on rubble keeps the record under it, to be recycled once the building is gone." §18.4 lists "Rubble: a surface prism of any material that records stone and metal". Soil comes to lie on top of a prism when a worker lays dug soil there (§6.2, §6.3), when soil slides onto it by the pile rule (§6.3), and when prisms drop in a collapse (§6.5: "Nothing disappears"). The GDD does not say whether a rubble prism that soil covers keeps the stone and metal it records.
 - Options:
-  1. A covered rubble cube keeps its record. Effect: rubble under a pile of dug soil, under soil that slid onto it or under the ground that dropped in a collapse still holds its stone and metal; once a player digs away the soil above it, a worker can recycle it. Burying rubble hides it and destroys nothing, as a building placed on rubble does.
-  2. A rubble cube loses its record when a cube of ground comes to lie directly on top of it. Effect: one cube of soil laid on rubble destroys the stone and metal it records, and so does a slide of soil onto rubble; a player denies an enemy the recycling of rubble by covering it. Soil and a building on rubble then differ: under a building the record stays.
-  3. Soil cannot be laid on a rubble cube, and soil does not slide onto one. Effect: rubble stays at the surface until it is recycled or dug; a pile site and a slide have to avoid rubble, which changes the shape of piles beside destroyed structures and needs an exception in the pile rule.
-- Recommendation: Option 1. It treats soil on rubble as §6.3 treats a building on rubble, it agrees with "Nothing disappears" of §6.5, and no rule needs an exception. W-TERRAIN.010, W-TERRAIN.013 and W-TERRAIN.014 are written for it. Option 2 adds to W-TERRAIN.013 and W-TERRAIN.014 the removal of the record of the cube below; option 3 makes the pile rule and the pile sites of other rule files avoid rubble. With option 1 the glossary entry "rubble" ("A cube at the surface") is corrected to say that a covered rubble cube stays one.
+  1. A covered rubble prism keeps its record. Effect: rubble under a pile of dug soil, under soil that slid onto it or under the ground that dropped in a collapse still holds its stone and metal; once a player digs away the soil above it, a worker can recycle it. Burying rubble hides it and destroys nothing, as a building placed on rubble does.
+  2. A rubble prism loses its record when a prism of ground comes to lie directly on top of it. Effect: one prism of soil laid on rubble destroys the stone and metal it records, and so does a slide of soil onto rubble; a player denies an enemy the recycling of rubble by covering it. Soil and a building on rubble then differ: under a building the record stays.
+  3. Soil cannot be laid on a rubble prism, and soil does not slide onto one. Effect: rubble stays at the surface until it is recycled or dug; a pile site and a slide have to avoid rubble, which changes the shape of piles beside destroyed structures and needs an exception in the pile rule.
+- Recommendation: Option 1. It treats soil on rubble as §6.3 treats a building on rubble, it agrees with "Nothing disappears" of §6.5, and no rule needs an exception. W-TERRAIN.010, W-TERRAIN.013 and W-TERRAIN.014 are written for it. Option 2 adds to W-TERRAIN.013 and W-TERRAIN.014 the removal of the record of the prism below; option 3 makes the pile rule and the pile sites of other rule files avoid rubble. With option 1 the glossary entry "rubble" ("A prism at the surface") is corrected to say that a covered rubble prism stays one.
+- Decision:
+
+### Q-W1-006: Which symmetric maps have odd rows one cell shorter?
+
+- Status: open
+- Asked: 2026-12-12, task HX-08a
+- Rules: W-TERRAIN.005, W-TERRAIN.024
+- GDD says: §3.2: "The shares are made equal by a half turn about the map's centre (2 players), or by mirroring across the middle row and the middle column (2 or 4 players). For the mirror across the middle column, every odd row has one cell fewer than the even rows". "A map for 4 players needs both mirrors and therefore has an odd number of rows, for example 511." The section does not say which of the two ways a symmetric map for 2 players takes, nor what a symmetric map for 3 or for 5 to 8 players takes (§5.8 allows 2 to 8 players). The terrain makes its cells in match setup (`W1-terrain.md`, W-TERRAIN.005) before the map generator places anything, so it must know from the setup values alone whether the odd rows are one cell shorter. Match setup offers only the heights that the symmetry allows (`Q-GEN-077`): with full rows a half turn needs an even number of rows; with shorter odd rows every symmetry needs an odd number.
+- Options:
+  1. A symmetric map for 2 players is made by the half turn and keeps full rows; every other symmetric map is made by both mirrors and has shorter odd rows; a balanced map keeps full rows. Effect: a symmetric 2-player map has 128 to 512 rows in steps of 2 and every row holds the full width; the two players' shares are turned copies of each other, and a 2-player map can be 512 by 512 cells. A symmetric map for 4 players has 129 to 511 rows and odd rows of 1 cell fewer. The map shape follows from the kind of map and the count of players, which the setup screen shows.
+  2. Every symmetric map is made by both mirrors and has shorter odd rows. Effect: one shape for every symmetric map; a symmetric 2-player map has an odd number of rows, at most 511, and the shares of 2 players are mirror images; the half turn of §3.2 is never used.
+  3. The map number chooses between the half turn and the mirrors for a symmetric 2-player map. Effect: two maps of the same size and count of players can differ in shape and in the heights they allow; match setup cannot offer the heights before the number is known, and the cells can only be made after the generator has chosen.
+- Recommendation: Option 1. It uses each symmetry of §3.2 for the count of players that the sentence names first, keeps every row of a 2-player map full, and lets match setup know the shape from the kind of map and the count of players alone, as `Q-GEN-077` requires. Whether match setup accepts a symmetric map for 3 or for 5 to 8 players is stated by `F3-parameters-match-setup.md`; W-TERRAIN.024 gives such a map the shorter odd rows of the mirrors.
 - Decision:
 
 ## W2-water.md

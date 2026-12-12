@@ -1,6 +1,6 @@
 # Glossary
 
-First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Corrected on 2026-12-10 by task `PP1-21a` for the changes that `docs/decisions/2026-12-10-gdd-changes-applied.md` records: 5 entries removed, 32 added, and the entries that restate a changed rule corrected. The review `docs/tasks/PP1-21b-review.md` read these changes, and task `PP1-21d` corrected what it found: the entries "breach", "charge shape", "closed ring", "direct request", "idle time after construction", "loss (of a raided player)", "pause", "pause queue", "ruins (of a time tower)", "setup", "soil slide", "test parameter file", "trade embargo" and "warp explosion", the entry "slides per tick", renamed "slides per update", three rows of the section "Symbols", and the place of the entry "foundation build", and added the entry "recorded act" for F-SETUP.050. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list". Task `PP4-02a` added 11 entries for terms that `A6-statistics-crash-reports.md` defines ("crash notice", "crash report", "date stamp", "end screen", "panic", "panic hook", "statistics build", "statistics file", "statistics value", "user data folder", "worker tick"). Task `PP3-02a` added 8 entries for terms that `U1-units.md` defines or uses ("damage per second", "damage taken", "kind (of a unit)", "maximum hit points", "owner (of a unit)", "resisting soldiers", "soldier count", "soldier unit"), each of which names that file as its source, and the entry "whole quotient" for the term of F-FIX.008 that `U1-units.md` uses. Task `PP3-02d` added the entry "damage factor" and corrected the entries "damage taken" and "maximum hit points" for the corrections of `U1-units.md`. Task `PP4-01a` added 24 entries for terms that `V7-menus-setup-screen.md` defines ("action list", "capture (of a key)", "computer row", "default key combination", "host mode", "host row", "in-match menu", "input action", "join screen", "joined person", "key combination", "key screen", "lobby screen", "local match", "local mode", "main menu", "match scene", "modifier key", "network match", "person row", "player row", "settings file", "settings screen", "setup screen"); each of them names that file as its source. Task `PP3-01d` added the entry "cell outside the map" for W-TERRAIN.019 of `W1-terrain.md`. Task `PP4-02d` added the entry "dig face" for `A6-statistics-crash-reports.md` and corrected the entries "crash report", "end screen", "panic", "panic hook", "statistics file" and "statistics value" of that file. Task `PP4-01d` added 17 entries for terms that the review `docs/tasks/PP4-01b-review.md` of `V7-menus-setup-screen.md` found missing or that its corrections use ("computer mode", "entry (of a screen)", "free (of a person row)", "held (of an input action)", "hosted match", "in front (of a screen)", "joined match", "kind selector", "match against the computer", "menu pause", "notice (of a screen)", "person", "screen (of the game)", "team number", "team selector", "waiting person", "waiting start"), removed the entries "local match" and "local mode", which "match against the computer" and "computer mode" replace, and corrected the entries "capture (of a key)", "computer row", "host mode", "in-match menu", "input action", "joined person", "match scene", "network match", "person row", "player row" and "setup screen". Task `PP3-05a` added 17 entries for terms that `E1-resources.md` defines ("amount (of a resource)", "covered (of a payment)", "delivery (of a resource)", "drop-off building", "drop-off distance", "drop-off target", "foraging source", "full (for a resource)", "gathering (of food)", "gathering time", "payment (of a player)", "resource number", "room (of a storing building)", "stock (of a player)", "storage (of a player)", "storing building", "usable building"); each of them names that file as its source. Task `PP4-03a` added 29 entries for terms that `V2-terrain-water-drawing.md` defines ("chunk (of the drawn ground)", "crossing edge", "dark fill", "direction toward the sun", "drawing coordinates", "drawn elevation", "drawn ground", "drawn level height", "drawn terrain", "excavated mark", "flow direction", "front face (of a triangle)", "grey (of a colour)", "ground grey", "group (of the shape grid)", "level grey", "light factor", "open (of a cube of the shape grid)", "pattern coordinates", "pattern (of the ground)", "pattern value", "quad", "shape grid", "solid (of a cube of the shape grid)", "underground (of a cube of the shape grid)", "underground run", "vertex (of a group)", "water face", "water grey"); each of them names that file as its source. Task `PP3-03a` added 10 entries for terms that `W2-water.md` defines ("body of water", "counted inflow", "displaced cube of water", "donor (of a body of water)", "dry open cube", "face neighbour (of a cube)", "full cube", "inflow source", "receiver cube", "receiving level"); each of them names that file as its source. Task `PP3-04a` added 31 entries for terms that `U2-movement.md` defines or uses ("amount per tick", "centre (of a unit)", "diagonal step", "ducking count", "ducking factor", "estimate (of a place)", "flat amount", "ground place", "half (of a step)", "hill factor", "hold (a place)", "join place", "join search", "lead unit", "move order", "movement factor", "mud factor", "neighbouring cell", "next place", "node limit", "octile distance", "opening", "opening height", "place", "room search", "route", "route search", "stand (of a unit)", "step (of a unit)", "step limit", "step time"); each of them names that file as its source.
+First version, task `PP0-07`, corrected after the review `docs/tasks/PP0-07-review.md`. Corrected on 2026-12-09 for the changes that `docs/decisions/2026-12-09-gdd-changes-applied.md` records, and again by task `PP1-00d` for the differences of the review `docs/tasks/PP1-00c-review.md` and for the changes of `GDD.md` that `docs/decisions/2026-12-09-gdd-review-corrections.md` records. Source: `GDD.md`. Corrected on 2026-12-10 by task `PP1-21a` for the changes that `docs/decisions/2026-12-10-gdd-changes-applied.md` records: 5 entries removed, 32 added, and the entries that restate a changed rule corrected. The review `docs/tasks/PP1-21b-review.md` read these changes, and task `PP1-21d` corrected what it found: the entries "breach", "charge shape", "closed ring", "direct request", "idle time after construction", "loss (of a raided player)", "pause", "pause queue", "ruins (of a time tower)", "setup", "soil slide", "test parameter file", "trade embargo" and "warp explosion", the entry "slides per tick", renamed "slides per update", three rows of the section "Symbols", and the place of the entry "foundation build", and added the entry "recorded act" for F-SETUP.050. Task `PP1-01a` added 15 entries for terms that `F1-numbers-time-jobs.md` defines; each of them names that file as its source, because the GDD does not define the term. Task `PP1-01d` added 10 entries for terms that the reviews of that file found missing ("follower (of a rule)", "game time", "probe", "report (of a job)", "soil slide", "terrain settling", "test parameter file", "timer", "whole cube root", "working value") and corrected the entries "arrival number", "job (of a tick)" and "region number". Task `PP1-01h` corrected the entries "follower (of a rule)" and "test parameter file". Task `PP1-02a` added 13 entries for terms that `F2-state-snapshots.md` defines ("difference snapshot", "full snapshot", "identifier", "kept ticks", "ordered map", "replayed tick", "rewind number", "snapshot interval", "snapshot tick", "state entry", "state registry", "state value", "thing"). Task `PP1-02d` added 10 entries for terms that the reviews of that file found missing or that its corrections use ("collection", "declaration (of a rule)", "event", "hash map", "key (of a state entry)", "list", "owner (of a state entry)", "state (of a snapshot)", "test build", "walk") and corrected the entries "ledger", "replayed tick", "snapshot tick", "state registry" and "thing". Task `PP1-02f` added 3 entries for terms of the corrections that followed the closing review of that file ("equal (of two values of a state entry)", "event list (of a tick)", "span") and corrected the entry "test build". Task `PP1-03a` added 16 entries for terms that `A1-automated-build.md` defines ("build match", "change (to the repository)", "check (of the automated build)", "covered (of a kind of command)", "implemented (of a rule)", "machine (of a run)", "parameter file of a run", "record (of the determinism test)", "rejected collection types", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "test repository", "token", "window (of the speed test)"). Task `PP1-03d` added 22 entries for terms that the reviews of that file found missing or that its corrections use ("case line", "check program", "checked source text", "comment block (of a function)", "count file", "determinism case", "kind (of a command)", "list of applied kinds", "machine file", "match file", "probe file", "record mode", "release settings", "report (of a run)", "speed match", "speed mode", "speed test", "test function", "test in code", "time limit (of a run)", "workflow files", "written form (of a value)") and corrected the entries "automated build", "build match", "covered (of a kind of command)", "implemented (of a rule)", "record (of the determinism test)", "rule line", "run (of the automated build)", "scripted match", "source text of the simulation", "window (of the speed test)". Task `PP1-04a` added 14 entries for terms that `F3-parameters-match-setup.md` defines ("base value", "changed set (of a setup)", "computer player", "direct request", "human player", "map number", "match setup", "parameter set (of a match)", "scaled duration", "scaled rate", "seed (of a match)", "setup", "speed factor", "value check"); each of them names that file as its source. Task `PP1-04d` added 4 entries for terms that the reviews of that file found missing or that its corrections use ("foundation build", "parameter file of a build", "resume", "text message") and corrected the entries "base value", "direct request", "map number", "seed (of a match)" and "setup". Task `PP1-04f` corrected the entries "base value", "direct request" and "seed (of a match)" after the closing review `docs/tasks/PP1-04e-review.md`. Task `PP1-05a` added 25 entries for terms that `N1-protocol-server-bridge.md` defines ("bridge", "C interface", "caller table", "command registry", "connection", "connection number", "due time", "headless server program", "kind number", "match pointer", "named value", "protocol build", "protocol message", "protocol version", "rewind count", "seat", "seat table", "tagged value", "test transport", "tick duration", "transport", "value type", "view entry", "view event list", "welcomed (of a connection)"); the count of entries in the paragraph "Order" was 653 while the section held 657 entries, and it now states the count of the section. Task `PP1-05d` added 14 entries for terms that the reviews of that file found missing or that its version 2 defines ("byte sequence", "depth (of a list)", "event function", "event registry", "failure value", "frame (of the bridge)", "in-process transport", "match server", "network transport", "random source of the operating system", "setup connection", "status (of a function of the C interface)", "test clock", "type number") and corrected the entries "command registry", "connection number", "`crates/server`", "headless server program", "tick duration", "transport" and "view event list". Task `PP4-02a` added 11 entries for terms that `A6-statistics-crash-reports.md` defines ("crash notice", "crash report", "date stamp", "end screen", "panic", "panic hook", "statistics build", "statistics file", "statistics value", "user data folder", "worker tick"). Task `PP3-02a` added 8 entries for terms that `U1-units.md` defines or uses ("damage per second", "damage taken", "kind (of a unit)", "maximum hit points", "owner (of a unit)", "resisting soldiers", "soldier count", "soldier unit"), each of which names that file as its source, and the entry "whole quotient" for the term of F-FIX.008 that `U1-units.md` uses. Task `PP3-02d` added the entry "damage factor" and corrected the entries "damage taken" and "maximum hit points" for the corrections of `U1-units.md`. Task `PP4-01a` added 24 entries for terms that `V7-menus-setup-screen.md` defines ("action list", "capture (of a key)", "computer row", "default key combination", "host mode", "host row", "in-match menu", "input action", "join screen", "joined person", "key combination", "key screen", "lobby screen", "local match", "local mode", "main menu", "match scene", "modifier key", "network match", "person row", "player row", "settings file", "settings screen", "setup screen"); each of them names that file as its source. Task `PP3-01d` added the entry "cell outside the map" for W-TERRAIN.019 of `W1-terrain.md`. Task `PP4-02d` added the entry "dig face" for `A6-statistics-crash-reports.md` and corrected the entries "crash report", "end screen", "panic", "panic hook", "statistics file" and "statistics value" of that file. Task `PP4-01d` added 17 entries for terms that the review `docs/tasks/PP4-01b-review.md` of `V7-menus-setup-screen.md` found missing or that its corrections use ("computer mode", "entry (of a screen)", "free (of a person row)", "held (of an input action)", "hosted match", "in front (of a screen)", "joined match", "kind selector", "match against the computer", "menu pause", "notice (of a screen)", "person", "screen (of the game)", "team number", "team selector", "waiting person", "waiting start"), removed the entries "local match" and "local mode", which "match against the computer" and "computer mode" replace, and corrected the entries "capture (of a key)", "computer row", "host mode", "in-match menu", "input action", "joined person", "match scene", "network match", "person row", "player row" and "setup screen". Task `PP3-05a` added 17 entries for terms that `E1-resources.md` defines ("amount (of a resource)", "covered (of a payment)", "delivery (of a resource)", "drop-off building", "drop-off distance", "drop-off target", "foraging source", "full (for a resource)", "gathering (of food)", "gathering time", "payment (of a player)", "resource number", "room (of a storing building)", "stock (of a player)", "storage (of a player)", "storing building", "usable building"); each of them names that file as its source. Task `PP4-03a` added 29 entries for terms that `V2-terrain-water-drawing.md` defines ("chunk (of the drawn ground)", "crossing edge", "dark fill", "direction toward the sun", "drawing coordinates", "drawn elevation", "drawn ground", "drawn level height", "drawn terrain", "excavated mark", "flow direction", "front face (of a triangle)", "grey (of a colour)", "ground grey", "group (of the shape grid)", "level grey", "light factor", "open (of a cube of the shape grid)", "pattern coordinates", "pattern (of the ground)", "pattern value", "quad", "shape grid", "solid (of a cube of the shape grid)", "underground (of a cube of the shape grid)", "underground run", "vertex (of a group)", "water face", "water grey"); each of them names that file as its source. Task `PP3-03a` added 10 entries for terms that `W2-water.md` defines ("body of water", "counted inflow", "displaced cube of water", "donor (of a body of water)", "dry open cube", "face neighbour (of a cube)", "full cube", "inflow source", "receiver cube", "receiving level"); each of them names that file as its source. Task `PP3-04a` added 31 entries for terms that `U2-movement.md` defines or uses ("amount per tick", "centre (of a unit)", "diagonal step", "ducking count", "ducking factor", "estimate (of a place)", "flat amount", "ground place", "half (of a step)", "hill factor", "hold (a place)", "join place", "join search", "lead unit", "move order", "movement factor", "mud factor", "neighbouring cell", "next place", "node limit", "octile distance", "opening", "opening height", "place", "room search", "route", "route search", "stand (of a unit)", "step (of a unit)", "step limit", "step time"); each of them names that file as its source. Task `HX-07` changed the glossary for hexagonal cells and the term "prism" (`docs/decisions/2026-12-12-hex-switch.md`): it renamed the entry "cube" to "prism" and wrote "prism" for "cube" in every entry where the word meant the volume of one cell at one level, entry names included; it added the entries "axial coordinates", "hex distance", "offset coordinates" and "predecessor (of a cell in sight)"; it marked the entries "diagonal step" and "octile distance" withdrawn; it corrected the entries "attacking from a touching cell", "cell", "charge shape", "chunk (of the drawn ground)", "D_map", "estimate (of a place)", "excavation volume", "face neighbour (of a prism)", "farm", "flow direction", "map size", "neighbouring cell", "open triangle", "pile", "region", "route", "sight radius", "soil pile slope", "structure hit points", "support zone", "tower", "wall hit points", "wall thickness" and "water face"; and it marked the entries "crossing edge", "group (of the shape grid)", "quad" and "vertex (of a group)" as restating the method for square cells until task `HX-11` corrects them. Task `HX-08a` added the entries "neighbouring position", "shorter odd rows" and "squared centre distance" for `W1-terrain.md` and corrected the entry "cell outside the map", which `W1` introduced.
 
 This file holds one entry for each term that the GDD defines or uses as a fixed concept, and for each quantity that the GDD names. Each definition restates the GDD and adds no rule. The sections in brackets are the GDD sections that define the term or state the rule restated; where the term itself occurs in a different section, the entry says so.
 
@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 881 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 888 entries.
 
 ## Entries
 
@@ -26,7 +26,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **active spy** — A spy that is converting a unit or a building. A spy sees every enemy spy within its sight that is doing so; a spy that is not converting is recognised only by inspection or within one cell. (§12.2)
 
-**addition of soil** — The change of an open cube to a cube of soil. Dug soil that a worker lays down, at a pile site or as fill, arrives in the terrain by additions of soil. (§6.2; `W1-terrain.md`)
+**addition of soil** — The change of an open prism to a prism of soil. Dug soil that a worker lays down, at a pile site or as fill, arrives in the terrain by additions of soil. (§6.2; `W1-terrain.md`)
 
 **aerial transport** — Gliders transporting individual units from launchpad tops. (§17.4)
 
@@ -58,7 +58,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **attack round** — One hit of each of a unit's attacks. (§10.3)
 
-**attacking from a touching cell** — A unit attacks a structure only from a cell that touches it, diagonal cells included. One unit stands on one cell, so at most 3 units attack one cell of a straight wall from each side. Attacks on units keep their range. (§5.7)
+**attacking from a touching cell** — A unit attacks a structure only from a cell that shares a side with it. One unit stands on one cell, so at most 4 units attack one cell of a wall: 2 on each side of a straight wall, or 3 on one side and 1 on the other where the wall steps between directions. Workers build and repair from the same cells. Attacks on units keep their range. (§5.7, §9.1)
 
 **auto-merge** — The player's choice that applies the best grouping from the merge interface. (§10.8)
 
@@ -67,6 +67,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **automatic assignment** — The rule that gives work to the free workers of a player, so that the player's economy produces as much as it can. It counts the supply of each resource every 2 s (provisional) and whenever a worker becomes free, sends free workers to open jobs and to the resource needed most, and rebalances. It never changes what the player ordered and builds nothing by itself. (§9.4)
 
 **automatic detection** — A spy recognises, without inspecting, any spy that comes within one cell of it. (§12.2)
+
+**axial coordinates** — The pair (q, r) that the rules compute from the offset coordinates of a cell for distances, straight lines and rings: r is the row number, and q is the column number minus the row number divided by 2 and rounded down. The 6 neighbouring cells of a cell differ from it in (q, r) by (+1, 0), (−1, 0), (0, +1), (0, −1), (+1, −1) and (−1, +1). (§3.2; `docs/hex-switch-plan.md`, section 2)
 
 **backfilling** — Filling a tunnel or an undermined foundation, which restores the ground there and makes a broken support column solid again. Any cell that can be excavated can be filled. (§6.3, §6.5)
 
@@ -98,7 +100,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **black market** — A research after which what a sabotaging spy gathers builds up as stock that the spy's owner can buy at the nonplayer market price with no slippage. The stock stays available while that spy lives and keeps working in the enemy's zone. (§12.2)
 
-**blast cube** — The unit of explosive volume. One blast cube is one cube of the world: a charge uses as many blast cubes as its box holds cubes and destroys exactly those cubes. (§12.4)
+**blast prism** — The unit of explosive volume. One blast prism is one prism of the world: a charge uses as many blast prisms as its box holds prisms and destroys exactly those prisms. (§12.4)
 
 **block (of messages)** — A player's choice to receive no message of another player, to all players or to the team, until the player removes the block. The blocked player is not told (`Q-F3-018`). (§5.8)
 
@@ -108,7 +110,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **B_max** — The most timber one cell can hold. Its value is open. (§8.4)
 
-**body of water** — A set of full cubes joined through their faces, each to the next. One update of the flow forms each body once and moves water from its highest cubes to the receiver cubes with the lowest receiving levels, so that water flows toward lower hydraulic head, collects in depressions and fills connected underground spaces. (§7.1; `W2-water.md`)
+**body of water** — A set of full prisms joined through their faces, each to the next. One update of the flow forms each body once and moves water from its highest prisms to the receiver prisms with the lowest receiving levels, so that water flows toward lower hydraulic head, collects in depressions and fills connected underground spaces. (§7.1; `W2-water.md`)
 
 **breach** — The opening that a destroyed cell of a wall leaves, one unit wide: the cell whose hit points reached 0. Its size m is the number of soldiers in the largest siege brute that damaged the destroyed cell, and it limits which units pass and at what speed. Wall cells that were destroyed side by side are one breach. Until it is repaired, a breach puts the cells of its open triangles outside the zone of control, except the cells within 5 cells of a city center or time tower of the ring. A breach does not end the enclosure of its ring. (§5.7, §5.8)
 
@@ -154,9 +156,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **case line** — A comment line of the form `// Case <number> of <file name>.` that stands directly below a rule line in the comment block of a test function. It names the test case of a rule file that the test function proves. (`spec/README.md`, section 15; `A1-automated-build.md`)
 
-**cell** — A square column of the map, split into the 15 levels. A level's height is 1/φ, about 0.618, of a cell's width (provisional): a level is about 1.4 m tall and a cell about 2.27 m wide. (§3.2)
+**cell** — A hexagonal column of the map, split into the 15 levels. The hexagons stand with a corner up and a corner down and form straight rows from left to right; the rows are numbered from 0, and every odd row is shifted half a cell to the right. A cell shares a side with 6 neighbouring cells, all at the same distance, and the cells form straight lines in 3 directions: along the rows and along the two slanted directions at 60° to the rows. A cell's width is the distance between the centres of two neighbouring cells; rows lie √3/2, about 0.866, cell widths apart. A level's height is 1/φ, about 0.618, of a cell's width (provisional): a level is about 1.4 m tall and a cell about 2.27 m wide. (§3.2)
 
-**cell outside the map** — A pair of a column number and a row number for which match setup creates no cell. It has no cube and no terrain elevation, and a removal, an addition of soil, a move or a record that names it, or a level outside the levels, changes nothing. (§3.2; `W1-terrain.md`)
+**cell outside the map** — A pair of a column number and a row number for which match setup creates no cell; on a map with shorter odd rows, the pair with an odd row number and the highest column number of an even row is one. It has no prism and no terrain elevation, and a removal, an addition of soil, a move or a record that names it, or a level outside the levels, changes nothing. (§3.2; `W1-terrain.md`)
 
 **cell-to-cell flow rule** — The rule by which water moves between neighbouring cells toward lower hydraulic head, collects in depressions, and fills connected underground spaces. The exact rule is open and is chosen by measured speed in Phase 4. (§7.1, §21)
 
@@ -176,7 +178,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **charge** — A part of a spy's explosive with a charge shape, set as a timed mine, a proximity mine, or an instant detonation. It explodes as a regular blast or, once researched, as a warp explosion. Also written "spy charge". (§12.4)
 
-**charge shape** — The box of whole cubes that a charge destroys: a cells wide, b cells deep and c levels high, a and b each from 1 to 7 cells and c from 1 to 7 levels (provisional limits, `Q-GEN-065`). A charge uses a·b·c blast cubes. No number is rounded. (§12.4)
+**charge shape** — The box of whole prisms that a charge destroys: a cells wide along a row, b rows deep and c levels high, a and b each from 1 to 7 and c from 1 to 7 levels (provisional limits, `Q-GEN-065`). The player places the box as an excavation volume is drawn. A charge uses a·b·c blast prisms. No number is rounded. (§12.4, §18.9)
 
 **chasing** — A soldier unit without an order follows an enemy that moves out of its range. Inside its player's zone of control it follows anywhere. Outside the zone it follows only while the enemy stays within the unit's sight radius of the cell where the chase began, and then returns to that cell. (§10.11)
 
@@ -186,7 +188,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **checked source text** — Every file of Rust source text in the directories of the five Rust parts of the repository and in the directory `tools/build-check`, build scripts included, and every file of GDScript source text in the directory `godot`. The checks of rule lines read it. (§19.7; `A1-automated-build.md`)
 
-**chunk (of the drawn ground)** — A square of cells of the map whose drawn ground and water faces Godot builds as one piece. When a value of the drawn terrain of a cell changes, Godot builds again the chunks of that cell and of the cells beside it, and draws the chunk as it was until the new build is complete. (§3.2; `V2-terrain-water-drawing.md`)
+**chunk (of the drawn ground)** — A range of columns and a range of rows of cells of the map whose drawn ground and water faces Godot builds as one piece. When a value of the drawn terrain of a cell changes, Godot builds again the chunks of that cell and of the cells beside it, and draws the chunk as it was until the new build is complete. (§3.2; `V2-terrain-water-drawing.md`)
 
 **city center** — A building that anchors the zone of control, recruits workers, carries out research until the player builds a first university, accepts every gathered ordinary resource, and time crystals while the player has no time tower, and stores a bare minimum of each, and houses population. It is the only building that needs no research, and each player's first city center costs nothing. (§5.8, §15.7, §16)
 
@@ -204,9 +206,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **closing time** — The time a gate takes to close: T_close = 3 s (provisional). It is the number that testing changes; the opening time follows from it. (§5.5)
 
-**collapse by explosives** — A spy charge blows out cubes of ground, which count as open cubes under the rule of collapse by undermining. A charge that breaks the last supporting column brings the structure down at once. (§6.5)
+**collapse by explosives** — A spy charge blows out prisms of ground, which count as open prisms under the rule of collapse by undermining. A charge that breaks the last supporting column brings the structure down at once. (§6.5)
 
-**collapse by undermining** — A structure stands while at least one column of its support zone supports it. When the last supporting column breaks, the structure collapses at once. In each column of the support zone the solid cubes above the open cubes drop into them. An ordinary building, wall cell, gate or sluice that collapses is destroyed and leaves rubble; a tower sinks. For a wall, support is counted for each cell of the wall. (§6.5)
+**collapse by undermining** — A structure stands while at least one column of its support zone supports it. When the last supporting column breaks, the structure collapses at once. In each column of the support zone the solid prisms above the open prisms drop into them. An ordinary building, wall cell, gate or sluice that collapses is destroyed and leaves rubble; a tower sinks. For a wall, support is counted for each cell of the wall. (§6.5)
 
 **collection** — A state value that holds several entries: a list or an ordered map. The world state holds no other kind of collection. (§19.4; `F2-state-snapshots.md`)
 
@@ -268,7 +270,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **countdown** — The 5 minutes (provisional) that start when a player has no city center and no time tower. At the start of a match the countdown starts only when the player's starting glider has landed. If the player has not completed a new city center when it ends, the player is eliminated; completing a city center or a time tower stops it. It runs on game time, is part of the reversible state, and is scaled by the match speed. (§5.8)
 
-**counted inflow** — The water that a spring or a stream has counted up from its inflow and that has not yet moved as a whole cube. When each update adds its inflow, at most one cube of the counted inflow kept from the update before counts; the rest is dropped (`Q-W2-004`). (§7.1; `W2-water.md`)
+**counted inflow** — The water that a spring or a stream has counted up from its inflow and that has not yet moved as a whole prism. When each update adds its inflow, at most one prism of the counted inflow kept from the update before counts; the rest is dropped (`Q-W2-004`). (§7.1; `W2-water.md`)
 
 **counter-conversion** — The owner converting a converted building back. (§12.5)
 
@@ -296,7 +298,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **`crates/sim-ffi`** — The Rust library with a C interface: about ten C functions over `sim`. It is unused on PC and kept compiling for the console path. (§19.3)
 
-**crossing edge** — An edge of a group of the shape grid that joins the centre of a solid cube to the centre of an open cube. The vertex of a group is the mean of the midpoints of its crossing edges. (§3.2; `V2-terrain-water-drawing.md`)
+**crossing edge** — An edge of a group of the shape grid that joins the centre of a solid prism to the centre of an open prism. The vertex of a group is the mean of the midpoints of its crossing edges. The entry restates the method of the version of `V2-terrain-water-drawing.md` written for square cells; task `HX-11` writes the drawn ground for hexagonal prisms and corrects this entry (`docs/hex-switch-plan.md`, section 2, row "Drawn ground"). (§3.2; `V2-terrain-water-drawing.md`)
 
 **crystal** — Short form of **Time Crystal**. (§15.1)
 
@@ -309,8 +311,6 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **crystal storage** — Time crystals are stored only in the player's time towers, except while a player has none, and except the crystals each spy holds for its abilities. A player with no time tower stores crystals in city centers until there are enough to build one, and city centers together hold at most the crystal cost of a time tower. When a time tower is destroyed, its crystals lie in its ruins. (§15.7, §12.2)
 
 **crystals needed** — The number of time crystals a mutant must eat before it reverts: one for each second between its making and its arrival at the time tower it targets. (§10.10)
-
-**cube** — The volume of one cell at one level. A worker carries one cube of dug soil at a time. (§3.2, §6.2)
 
 **cut level** — The level at which a level view cuts the world. It is drawn sharp, with the cell grid shown. (§18.5)
 
@@ -344,9 +344,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **depleted land** — Land whose fertility is below 1. (§8.2)
 
-**deposit** — A group of cubes of a resource material in the terrain. Every mined cube yields one load. (§8.5)
+**deposit** — A group of prisms of a resource material in the terrain. Every mined prism yields one load. (§8.5)
 
-**deposit size** — The number of cubes of a deposit. A deposit at level −d is S_0 2^d cubes, so one at −7 has 128 times as many as a surface deposit. S_0 = 10 cubes; S_0 and the ratio of 2 per level are provisional. (§8.5)
+**deposit size** — The number of prisms of a deposit. A deposit at level −d is S_0 2^d prisms, so one at −7 has 128 times as many as a surface deposit. S_0 = 10 prisms; S_0 and the ratio of 2 per level are provisional. (§8.5)
 
 **depth (of a level)** — For a level below 0, the count of levels from it up to level 0; for level 0 and for every level above 0, 0 (`Q-W1-001`). The deposit size at a level grows with its depth. (§3.1, §8.5; `W1-terrain.md`)
 
@@ -366,13 +366,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **determinism test** — The test, run on every change, in which the same recorded match runs on Windows, macOS and Linux, and the state at every tick compares equal across all three. (§19.7)
 
-**diagonal step** — A step of a unit to a cell that touches its cell only at a corner. It is the square root of 2 cells long, and a unit takes it only if it could step into both cells beside it. (§10.5; `U2-movement.md`)
+**diagonal step** — Withdrawn: since the switch to hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`) every step of a unit goes to one of the 6 neighbouring cells, each of which shares a side with its cell, and the GDD has no diagonal step. The version of `U2-movement.md` written for square cells used the term for a step to a cell that touched its cell only at a corner, the square root of 2 cells long; task `HX-10` removes it from that file. (§10.5; `U2-movement.md`)
 
 **difference snapshot** — A snapshot that holds only the state entries that differ from the state of the snapshot before it, and the names and owners of the state entries that no longer exist. Every snapshot that the server keeps, except the oldest, is a difference snapshot. (§19.5; `F2-state-snapshots.md`)
 
 **dig face** — The places from which the workers of one digging job dig at the same time. A worker of that job that finds every place taken waits for a free one. The GDD uses the term in §21 and gives no defining sentence; `X1-digging-tunnels.md` states the places and the wait. The statistics value `statistics.dig_wait_ticks` counts the wait. (§21; `A6-statistics-crash-reports.md`)
 
-**digging** — The removal of a cube of soil by a worker. Only soil is dug: ordinary ground, farmland, and rubble. (§6.2)
+**digging** — The removal of a prism of soil by a worker. Only soil is dug: ordinary ground, farmland, and rubble. (§6.2)
 
 **direct request** — What a client sends to the server and the server handles itself, without the simulation: it is not stamped, not stored and not applied in a tick, and it changes no state value. There are four: `resume`, `message`, `block` and `unblock`. A direct request that reaches the server while a tick, a replayed tick or a rewind is computed, or while the server takes the waiting commands, waits, and the server handles it directly after that time; every other direct request is handled when it reaches the server (F-SETUP.032). (§5.8; `F3-parameters-match-setup.md`)
 
@@ -382,13 +382,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **disguise** — The enemy sees a spy as one of the enemy's own workers. (§12.2)
 
-**displaced cube of water** — A ground cube whose water entry is still true: a full cube that an addition of soil or a moved cube filled. In the same tick its water goes to the lowest dry open cube, no higher than the cube, that touches the cube or the water joined to it, or, where there is none, leaves the map (`Q-W2-003`). (§7.1, §7.7; `W2-water.md`)
+**displaced prism of water** — A ground prism whose water entry is still true: a full prism that an addition of soil or a moved prism filled. In the same tick its water goes to the lowest dry open prism, no higher than the prism, that touches the prism or the water joined to it, or, where there is none, leaves the map (`Q-W2-003`). (§7.1, §7.7; `W2-water.md`)
 
-**D_map** — The larger of the map's width and height. (§13.3)
+**D_map** — The larger of the map's width and height, both in cell widths: the width is its number of cells along a row, and the height is its number of rows times √3/2, about 0.866 (`Q-GEN-078`). (§13.3)
 
 **`docs/unit-symbols.html`** — The file that draws every type symbol by size. (§18.2)
 
-**donor (of a body of water)** — What gives one cube of water in one move of the flow: a donor cube, which is any cube of the body, or a donor place, which is one whole cube of the counted inflow of a spring or a stream whose cube belongs to the body. A donor cube becomes dry; a donor place lowers the counted inflow by one cube. (§7.1; `W2-water.md`)
+**donor (of a body of water)** — What gives one prism of water in one move of the flow: a donor prism, which is any prism of the body, or a donor place, which is one whole prism of the counted inflow of a spring or a stream whose prism belongs to the body. A donor prism becomes dry; a donor place lowers the counted inflow by one prism. (§7.1; `W2-water.md`)
 
 **drainage channel** — A channel dug to lower ground as a countermeasure against flooding. (§7.6)
 
@@ -398,17 +398,17 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **draw** — One use of the seeded random generator: it changes the state of the generator and gives one number. (§19.3; `F1-numbers-time-jobs.md`)
 
-**drawing coordinates** — The coordinates of the three-dimensional scene in which Godot draws a match. The Godot axis Y points up, one unit of length is one cell width, and the top of a ground cube at level 0 lies at Y equal to 0. Only drawing uses them; the simulation counts whole cells and whole levels. (§3.2, §19.4; `V2-terrain-water-drawing.md`)
+**drawing coordinates** — The coordinates of the three-dimensional scene in which Godot draws a match. The Godot axis Y points up, one unit of length is one cell width, and the top of a ground prism at level 0 lies at Y equal to 0. Only drawing uses them; the simulation counts whole cells and whole levels. (§3.2, §19.4; `V2-terrain-water-drawing.md`)
 
 **drawing tool** — An interface tool with which long walls, tunnels, and dug volumes are drawn as shapes, not ordered cell by cell. (§18.9)
 
 **drawn elevation** — The level up to which Godot draws the ground of a cell: the terrain elevation that the drawn terrain holds for the cell, level 0 for a cell whose surface cell is black, and the level below the lowest level for a cell outside the map. (§3.2, §10.6; `V2-terrain-water-drawing.md`)
 
-**drawn ground** — The smoothed surface that Godot draws from the cubes of the shape grid: one quad on each side that a solid cube shares with an open cube. (§3.2; `V2-terrain-water-drawing.md`)
+**drawn ground** — The smoothed surface that Godot draws from the prisms of the shape grid: one quad on each side that a solid prism shares with an open prism. (§3.2; `V2-terrain-water-drawing.md`)
 
 **drawn level height** — The height at which Godot draws one level, in cell widths: the value of the parameter of the level height, 1/φ written with three decimal places. Only drawing applies it. (§3.2, §19.4; `V2-terrain-water-drawing.md`)
 
-**drawn terrain** — What the game process holds of the terrain of a match for its player, from the views it receives: the map state of each surface cell and of each cube and, for what is not black, as last seen, its material, rubble, water and flow direction, and the terrain elevation, surface condition and fertility of the cell. It is no state value; Godot draws the terrain from it alone. (§3.2, §10.6; `V2-terrain-water-drawing.md`)
+**drawn terrain** — What the game process holds of the terrain of a match for its player, from the views it receives: the map state of each surface cell and of each prism and, for what is not black, as last seen, its material, rubble, water and flow direction, and the terrain elevation, surface condition and fertility of the cell. It is no state value; Godot draws the terrain from it alone. (§3.2, §10.6; `V2-terrain-water-drawing.md`)
 
 **drop-off** — A worker carries what it gathers to the nearest building that stores that resource: a city center or one of the resource's own buildings. Time crystals go to the nearest of the player's time towers; only a player with no time tower drops crystals at a city center. If that building is full, the worker goes on to the next nearest, and so on. (§8.1, §15.7)
 
@@ -418,7 +418,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **drop-off target** — The drop-off building with the smallest drop-off distance from a worker, and of several at the same drop-off distance the one with the smallest identifier. A worker that has a route to none of its drop-off buildings has no drop-off target. (§8.1; `E1-resources.md`)
 
-**dry open cube** — An open cube that holds no water. (§7.1; `W2-water.md`)
+**dry open prism** — An open prism that holds no water. (§7.1; `W2-water.md`)
 
 **drying** — The change of mud cells to dry ground over 90 s, the cells beside the banks first and the centre line last. A worker dries a mud cell at once by laying soil on it. (§7.5)
 
@@ -462,7 +462,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **escalade** — Going over a wall by ladder. The GDD uses the word for real armies. (§5.7)
 
-**estimate (of a place)** — The time that a route search adds for the rest of the way from a place to the goal: the octile distance walked at flat speed, weighted by the estimate weight. (§10.5; `U2-movement.md`)
+**estimate (of a place)** — The time that a route search adds for the rest of the way from a place to the goal: the hex distance walked at flat speed, weighted by the estimate weight. (§10.5; `U2-movement.md`)
 
 **even flow** — Damage dealt continuously at the damage per second, which is what hits approach as t_hit becomes short. Every fight result that the GDD states is computed for it. (§10.2)
 
@@ -474,29 +474,29 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **event registry** — The list, held by the library `crates/sim`, of every event that a rule reports, each with its name and with the names and value types of its content values in their order. The build compares it with the sections "Commands and events" of the rule files. (§19.3; `N1-protocol-server-bridge.md`)
 
-**excavated mark** — The mark of a quad of the drawn ground whose open cube is underground. Godot draws the pattern of excavated ground over the pattern of such a quad, so that a tunnel wall shows both its material and that it was dug. (§18.4; `V2-terrain-water-drawing.md`)
+**excavated mark** — The mark of a quad of the drawn ground whose open prism is underground. Godot draws the pattern of excavated ground over the pattern of such a quad, so that a tunnel wall shows both its material and that it was dug. (§18.4; `V2-terrain-water-drawing.md`)
 
-**excavation** — Digging and mining together: removing any cube of ground, soil or not. (§6.2)
+**excavation** — Digging and mining together: removing any prism of ground, soil or not. (§6.2)
 
-**excavation volume** — A volume the player sets in a level view by dragging a rectangle on the cut level and then setting the depth. Workers dig every soil cell in it. With F held, the same tool fills a volume with soil. (§18.9)
+**excavation volume** — A volume the player sets in a level view by dragging a rectangle on the cut level and then setting the depth z in levels. The rectangle snaps so that its top and bottom sides lie halfway between two rows and its width is a whole number x of cell widths; the volume holds every cell whose centre lies inside the rectangle or on its left side, so each of its y rows holds x cells (`Q-GEN-079`). Workers dig every soil cell in it. With F held, the same tool fills a volume with soil. (§18.9)
 
-**explosive** — The fixed volume V_0 = 343 blast cubes that each new spy starts with. The spy divides it into charges. It cannot be replenished. (§12.4)
+**explosive** — The fixed volume V_0 = 343 blast prisms that each new spy starts with. The spy divides it into charges. It cannot be replenished. (§12.4)
 
 **F_0** — The fertility of a farm cell when a farming method starts. All three methods change fertility by a fixed percentage per minute, so fertility follows an exponential curve from F_0. (§8.2)
 
 **face** — One of the six sides of the combining center. Each face connects by a tube to one barracks, and any face takes any type. (§11.2)
 
-**face neighbour (of a cube)** — One of the cubes that share a face with a cube: the cube directly above it, the cube directly below it, and the cubes at its level in the four cells beside its cell along the grid. Cubes of two cells that touch only at a corner are no face neighbours, and a cell outside the map holds none. (§7.1; `W2-water.md`)
+**face neighbour (of a prism)** — One of the 8 prisms that share a face with a prism: the prism directly above it, the prism directly below it, and the prisms at its level in the 6 neighbouring cells. A cell outside the map holds none. (§3.2, §7.1; `W2-water.md`)
 
 **failure value** — The value that a function of the C interface returns when it does not do what its rule states: 1 for a function that returns a status, and the value that the rule of the function states for each other function. (§19.3; `N1-protocol-server-bridge.md`)
 
 **fall damage** — A fall of 1 level does no damage (provisional). A unit that falls or jumps 2 levels or more loses 5% of its maximum hit points for each level it falls, the first level included. (§10.5)
 
-**farm** — A fixed field of 3 × 3 cells worked by one worker (provisional) that produces food by one of three methods. It may lie at any distance from a granary; its worker carries the food to the nearest granary. (§8.2, §16)
+**farm** — A fixed field of 9 cells in the shape of a rhombus, three cells along one of the 3 directions and three along another, in any of the 3 orientations, worked by one worker (provisional, `Q-GEN-080`), that produces food by one of three methods. It may lie at any distance from a granary; its worker carries the food to the nearest granary. (§8.2, §16)
 
 **farming method** — One of three methods the player chooses for each farm: standard, intensive, or permaculture. (§8.2)
 
-**faster mining** — A mining research item after which mining a cube takes 30% less time (provisional). (§8.6)
+**faster mining** — A mining research item after which mining a prism takes 30% less time (provisional). (§8.6)
 
 **feeding** — Connected barracks produce their units and send them through their tubes into the combining center. (§11.2)
 
@@ -534,7 +534,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **flooding** — Diverting water into tunnels, underground production facilities, underground resource deposits, underground defensive structures, or underground infiltration routes, so that their cells fill with water. (§7.6)
 
-**flow direction** — The direction in which the water of a cube full of water moves, as the drawn terrain holds it: none, toward one of the four neighbouring cells, upward or downward. Godot moves the water pattern of the cube in this direction. (§18.6; `V2-terrain-water-drawing.md`)
+**flow direction** — The direction in which the water of a prism full of water moves, as the drawn terrain holds it: none, toward one of the 6 neighbouring cells, upward or downward. Godot moves the water pattern of the prism in this direction. (§18.6; `V2-terrain-water-drawing.md`)
 
 **flow rate (of a sluice)** — The quantity Q that the orifice equation gives for an open sluice. Symbol Q. (§7.8)
 
@@ -564,11 +564,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **fresh land** — Land with fertility 1. (§8.2)
 
-**front face (of a triangle)** — The side of a triangle of the drawn ground or of a water face that faces the open cube or the open neighbour; the other side is its back face. Godot draws the front face only. (§3.2; `V2-terrain-water-drawing.md`)
-
-**full cube** — An open cube full of water. Every other cube is dry. (§3.2, §7.1; `W2-water.md`)
+**front face (of a triangle)** — The side of a triangle of the drawn ground or of a water face that faces the open prism or the open neighbour; the other side is its back face. Godot draws the front face only. (§3.2; `V2-terrain-water-drawing.md`)
 
 **full (for a resource)** — A storing building is full for an ordinary resource when its room for that resource is 0. The storage of a player is full for that resource when each usable storing building of the player that stores it is full for it, and also when the player has no such building. (§8.1; `E1-resources.md`)
+
+**full prism** — An open prism full of water. Every other prism is dry. (§3.2, §7.1; `W2-water.md`)
 
 **full size** — A unit size of 1 soldier, or a size that is a multiple of 3. (§5.5)
 
@@ -596,7 +596,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **geology** — The material of an underground cell and any deposit in it. It is hidden until discovered: it becomes known when an open cell beside it is in sight of one of the player's units, and before that the cell is black. In a drawing tool, cells whose geology is still unknown show as unknown. (§6.2, §18.5, §18.9)
 
-**ghost** — The preview of the result that every drawing tool shows before the player confirms it, labelled with its dimensions, its number of cubes or wall levels, its resource cost, shoring timber included, and its pile site with the pile it will make. (§18.9)
+**ghost** — The preview of the result that every drawing tool shows before the player confirms it, labelled with its dimensions, its number of prisms or wall levels, its resource cost, shoring timber included, and its pile site with the pile it will make. (§18.9)
 
 **glider** — Hang-glider-style equipment that carries one controllable unit through the air. It must be launched from the top of a tower and has a resource cost. (§13.1)
 
@@ -628,13 +628,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **greyscale ground** — The ground's lightness states its elevation: darkest grey at Z = −7 and lightest grey at Z = +7, in 15 even steps. Neither end is pure black or white. Within that grey, terrain materials and states are shown by surface pattern, not hue. (§18.4)
 
-**ground cube** — A cube whose material is soil, stone, metal ore or time crystal: every cube that is not open space. §6.2 writes "cube of ground", and §6.5 calls such a cube solid. (§6.2, §6.5; `W1-terrain.md`)
-
 **ground grey** — The grey of a point of the drawn ground: the level grey of its quad, made lighter or darker by the pattern of the quad, and then multiplied by the light factor. Under water the water grey is mixed into it. (§18.4; `V2-terrain-water-drawing.md`)
 
 **ground place** — The place of a cell at its terrain elevation. Units walk from ground place to ground place; a building, a tower, a wall segment or a closed gate closes the ground place of its cell to units. (§10.5; `U2-movement.md`)
 
-**group (of the shape grid)** — Eight cubes of the shape grid that form a block two cubes wide, two cubes long and two levels high. A group with at least one crossing edge has one vertex of the drawn ground. (§3.2; `V2-terrain-water-drawing.md`)
+**ground prism** — A prism whose material is soil, stone, metal ore or time crystal: every prism that is not open space. §6.2 writes "prism of ground", and §6.5 calls such a prism solid. (§6.2, §6.5; `W1-terrain.md`)
+
+**group (of the shape grid)** — Eight prisms of the shape grid that form a block two prisms wide, two prisms long and two levels high. A group with at least one crossing edge has one vertex of the drawn ground. The entry restates the method of the version of `V2-terrain-water-drawing.md` written for square cells; task `HX-11` writes the drawn ground for hexagonal prisms and corrects this entry (`docs/hex-switch-plan.md`, section 2, row "Drawn ground"). (§3.2; `V2-terrain-water-drawing.md`)
 
 **grouping** — One way to regroup the soldiers of a selected group into new units. The merge interface lists every allowed grouping, ranked by intelligence. (§10.8)
 
@@ -659,6 +659,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **held (of an input action)** — While the match scene stands in front: from an input event that acts as the input action to the release of the key of its key combination. A release of a modifier key ends no hold, and every hold ends when another screen comes to stand in front. (§18.5; `V7-menus-setup-screen.md`)
 
 **held water** — The water a closed sluice holds on its upstream side. It remains part of the finite volume. (§7.8)
+
+**hex distance** — The number of steps between two cells along neighbouring cells on open ground, which is also the length of that way in cell widths: (|dq| + |dr| + |dq + dr|) / 2, where dq and dr are the differences of the axial coordinates of the two cells. It is a whole number. It replaces the octile distance of square cells. (§3.2, §10.5; `docs/hex-switch-plan.md`, section 2)
 
 **hexagon (symbol step)** — The third step of the symbol shape: the share of soldiers in complete Melee-Magic-Ranged sets moves the outline toward a regular hexagon. (§18.2)
 
@@ -718,7 +720,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **in-process transport** — The transport that is part of `crates/godot-bridge`. It has one connection, between the in-process server and the bridge of the same game process. (§19.6; `N1-protocol-server-bridge.md`)
 
-**inflow source** — A spring or a stream: an entry of the water sources that names a cube of the map, its source cube, to which water is added at a fixed inflow per second that the map sets. It fills the cubes connected to it only up to the level of its source cube, and while its source cube is a ground cube it adds no water (`Q-W2-004`). Ponds and reservoirs are not inflow sources. (§7.1; `W2-water.md`)
+**inflow source** — A spring or a stream: an entry of the water sources that names a prism of the map, its source prism, to which water is added at a fixed inflow per second that the map sets. It fills the prisms connected to it only up to the level of its source prism, and while its source prism is a ground prism it adds no water (`Q-W2-004`). Ponds and reservoirs are not inflow sources. (§7.1; `W2-water.md`)
 
 **initial height** — The constant H_0 of the tower cost function. Its value is open. Symbol H_0. (§4.2)
 
@@ -824,7 +826,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **list of applied kinds** — The list into which the server program of the Linux machine writes the kind of each command that it applies in `step_commands` of a tick that is not a replayed tick, while it computes the build match. (§19.7; `A1-automated-build.md`)
 
-**load** — What a worker carries in one trip: one cube of dug soil, or one load of a resource. A mined cube yields one load, and food and timber are carried in loads of the same size. The size of a load in resource units is open. (§6.2)
+**load** — What a worker carries in one trip: one prism of dug soil, or one load of a resource. A mined prism yields one load, and food and timber are carried in loads of the same size. The size of a load in resource units is open. (§6.2)
 
 **lobby screen** — The screen that the game of a joined person shows from the welcome of the server to the first view of the match: the setup values that the host has chosen, none of which can be changed there, and the entry "Leave". (§5.8, §19.6; `V7-menus-setup-screen.md`)
 
@@ -854,9 +856,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **map number** — The whole number of a generated map. The players see it and can enter it at match setup. It is a setup value. The map follows from the map number together with the kind, the width, the height and the count of players of the setup, and not from the seed of the match; the same number with another of these four gives another map. (§3.2; `F3-parameters-match-setup.md`)
 
-**map size** — The map's width and height in cells, set independently in steps of one cell at match setup. The smallest map is 128 cells on each side, and the largest is 512 cells on each side (both provisional). (§3.2)
+**map size** — The map's width in cells along a row and its height in rows, set independently in steps of one cell and one row at match setup. On a map whose odd rows are one cell shorter, the width is the number of cells of an even row (`Q-GEN-081`). The smallest map is 128 cells along a row and as many rows, and the largest is 512 cells along a row and as many rows (both provisional). (§3.2)
 
-**map state** — The state of each surface cell and each underground cube for each player: black, fog, or visible. (§10.6)
+**map state** — The state of each surface cell and each underground prism for each player: black, fog, or visible. (§10.6)
 
 **map's total stone** — All the stone on the map. It limits every player's population and the length and height of walls together, and it sets the largest possible population. Map generation places enough stone for about 300 population per player if spent on towers only (provisional). (§9.2)
 
@@ -902,11 +904,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **metal** — An ordinary resource obtained from metal ore through processing. The mine extracts ore, smelts it, and stores the metal. (§8.6)
 
-**metal ore** — A terrain material that cannot be dug; a worker removes a cube of it only by mining it. Mines extract it and smelt it into metal. (§3.2, §6.2, §8.6)
+**metal ore** — A terrain material that cannot be dug; a worker removes a prism of it only by mining it. Mines extract it and smelt it into metal. (§3.2, §6.2, §8.6)
 
 **mine (building)** — The metal building. It extracts metal ore, smelts it into metal, stores the metal up to its storage maximum, and adds a parallel slot for mining and metal research. (§8.6)
 
-**mining** — The removal of a cube of stone, metal ore, or time crystal by a worker, under that resource's gathering rules. A mined cube becomes the resource, its place becomes open space, and mining takes much longer than digging. (§6.2)
+**mining** — The removal of a prism of stone, metal ore, or time crystal by a worker, under that resource's gathering rules. A mined prism becomes the resource, its place becomes open space, and mining takes much longer than digging. (§6.2)
 
 **mining and metal research** — Research related to stone and metal. It happens at the university, and each mine adds a parallel slot for it. It holds two items, each researched once: faster mining and prospecting. More items may follow. (§8.6)
 
@@ -920,7 +922,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **module** — A part of Godot that is compiled into the engine itself, so it needs no runtime loading. (§19.8)
 
-**move (of a cube)** — The change that puts the material of a ground cube into an open cube and leaves open space where the ground cube was. A slide by the pile rule and the drop of a collapse are moves. A rubble cube keeps its record in a move (`Q-W1-003`). (§6.3, §6.5; `W1-terrain.md`)
+**move (of a prism)** — The change that puts the material of a ground prism into an open prism and leaves open space where the ground prism was. A slide by the pile rule and the drop of a collapse are moves. A rubble prism keeps its record in a move (`Q-W1-003`). (§6.3, §6.5; `W1-terrain.md`)
 
 **move order** — What a unit does with its route: none; move, to walk to the goal cell that its player named; or room, to walk to the nearest place that no other unit holds. (§10.5; `U2-movement.md`)
 
@@ -946,7 +948,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **natural recovery** — Land does not recover fertility on its own. An unfarmed cell keeps the fertility it was left at until permaculture or slash and burn restores it. (§8.2)
 
-**neighbouring cell** — For the movement of units, each cell of the map that touches a cell at a side or at a corner. A cell at the edge of the map has fewer neighbouring cells. (§10.5; `U2-movement.md`)
+**neighbouring cell** — Each of the 6 cells that share a side with a cell; all 6 lie one cell width from it. The GDD calls a cell next to another cell, or touching it, a neighbouring cell. A cell at the edge of the map has fewer neighbouring cells. (§3.2, §10.5; `U2-movement.md`)
+
+**neighbouring position** — One of the six pairs of a column number and a row number that lie next to a cell, in the order east, west, upper right, upper left, lower right, lower left; an upper position has the row number of the cell minus 1. A neighbouring position that is a cell of the map is a neighbouring cell; one that is a cell outside the map is not. (§3.2; `W1-terrain.md`)
 
 **network match** — A hosted match or a joined match: a match whose server runs on the network transport. (§19.6; `V7-menus-setup-screen.md`)
 
@@ -982,15 +986,17 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **occupancy** — What a cell holds for each level about what is built or made there: occupancy by a building, wall, or tunnel. (§3.2)
 
-**octile distance** — The length of the shortest way between two cells on open ground with diagonal steps: the larger difference of the column and row numbers minus the smaller, plus the smaller times the square root of 2. (§10.5; `U2-movement.md`)
+**octile distance** — Withdrawn: the distance of square cells with diagonal steps, which the hex distance replaces since the switch to hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`). Task `HX-10` removes it from `U2-movement.md`. (§10.5; `U2-movement.md`)
+
+**offset coordinates** — The pair of a column number and a row number that names a cell in the state, in snapshots and in the protocol. The row number counts rows from 0; the column number counts the cells of the row from 0; every odd row is shifted half a cell to the right. Cells are ordered row by row. (§3.2; `docs/hex-switch-plan.md`, section 2)
 
 **open** — The mark for something not yet decided. §21 lists every open item. (How to read this document, §23)
 
-**open cube** — A cube whose material is open space. (§3.2, §6.5; `W1-terrain.md`)
+**open (of a prism of the shape grid)** — Drawn as space: a prism of the shape grid that is not solid. A seen open prism, a prism of a cell outside the map, a prism above the highest level and a black prism above the drawn elevation of its cell are open. (§3.2; `V2-terrain-water-drawing.md`)
 
-**open (of a cube of the shape grid)** — Drawn as space: a cube of the shape grid that is not solid. A seen open cube, a cube of a cell outside the map, a cube above the highest level and a black cube above the drawn elevation of its cell are open. (§3.2; `V2-terrain-water-drawing.md`)
+**open prism** — A prism whose material is open space. (§3.2, §6.5; `W1-terrain.md`)
 
-**open triangle** — For a breach and a city center or time tower inside the breached ring: the triangle whose corners are the centre of that city center or time tower and the centres of the two standing wall cells, towers or gates between which the wall is missing. Until the breach is repaired, every cell of the enclosed area whose centre lies in or on an open triangle is outside the zone of control, except the cells within 5 cells of a city center or time tower of the ring (`Q-GEN-047`). (§5.8)
+**open triangle** — For a breach and a city center or time tower inside the breached ring: the triangle whose corners are the centre of that city center or time tower and the centres of the two standing wall cells, towers or gates between which the wall is missing. Until the breach is repaired, every cell of the enclosed area whose centre lies in or on an open triangle is outside the zone of control, except the cells within 5 cells, measured between cell centres in cell widths, of a city center or time tower of the ring (`Q-GEN-047`). (§5.8)
 
 **open zone** — The ground that a zone covered, after its player has no city center and no time tower. Enemies can build there, and so can the player. (§5.8)
 
@@ -1060,7 +1066,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **phasing** — A researched spy ability to pass through solids. It costs t(t + 1)/2 crystals for t seconds inside one solid. (§12.2)
 
-**pile** — Deposited soil. Soil stands at most 1 level higher than a neighbouring cell along the grid and at most 2 levels higher than a diagonal neighbour (provisional); soil above that slides one cube at a time to the lowest such neighbour. (§6.3)
+**pile** — Deposited soil. Soil stands at most 1 level higher than any of its 6 neighbouring cells (provisional); soil above that slides one prism at a time to the lowest such neighbour. The outline of a pile is a hexagon. (§6.3)
 
 **pile rule** — The slope limit of a pile, applied to the soil at the top of every column under open sky, deposited or not. Stone, metal ore and time crystal never slide, and neither does anything under shored space. (§6.3)
 
@@ -1094,9 +1100,13 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **portal** — What a cell gets when a time worm touches it. A unit that touches a portal teleports to a random other portal. Portals last 100 s. The first 60 s are a grace period, in which crossing is harmless; after that, a unit that crosses loses 1% of its maximum hit points for each second since the grace period ended. (§15.8)
 
+**predecessor (of a cell in sight)** — For an observer and a cell around it, the neighbouring cell one step nearer the observer through which the straight line from the observer's cell to the cell passes. Under the sight method of §10.6, a cell takes its horizon, the steepest slope toward any ground between it and the observer, from its predecessor and compares its own height with it once (`Q-GEN-074`). (§10.6; `docs/measurements/hex-vs-square.md`)
+
 **price** — The value p_i of resource i at the nonplayer market. Selling a resource lowers its price and buying one raises it, exponentially in the amount traded, at a rate set by λ. (§8.8)
 
 **priority list** — The order of priority that the player sets among kinds of work: building, digging, and each of the five resources. The automatic assignment uses it between resources of equal supply and among the resources whose supply is below 0, and the player can switch a kind of work off in it (`Q-GEN-052`). The switch order sends a worker to the kind of work at its top. (§9.4)
+
+**prism** — The volume of one cell at one level: a solid with a hexagonal top, a hexagonal bottom and six rectangular sides. A prism touches 8 others across a face: the prisms of the 6 neighbouring cells at the same level, the prism above it and the prism below it. A worker carries one prism of dug soil at a time. The term replaces "cube" (`Q-GEN-076`, `docs/decisions/2026-12-12-hex-switch.md`, section 2). (§3.2, §6.2)
 
 **probe** — A rule that exists only in a test case of a rule file. It does what the case states and nothing else. (`F1-numbers-time-jobs.md`, section 9)
 
@@ -1124,7 +1134,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **pump flow rate** — The rate at which a pump lifts water. It is open, as is whether it depends on the lift height. (§7.9, §21)
 
-**quad** — One four-sided face of the drawn ground on the side that a solid and an open cube of the shape grid share: the four vertices around that side, drawn as two triangles. The solid cube is its ground cube and the open cube its open cube. (§3.2; `V2-terrain-water-drawing.md`)
+**quad** — One four-sided face of the drawn ground on the side that a solid and an open prism of the shape grid share: the four vertices around that side, drawn as two triangles. The solid prism is its ground prism and the open prism its open prism. The entry restates the method of the version of `V2-terrain-water-drawing.md` written for square cells; task `HX-11` writes the drawn ground for hexagonal prisms and corrects this entry (`docs/hex-switch-plan.md`, section 2, row "Drawn ground"). (§3.2; `V2-terrain-water-drawing.md`)
 
 **quarry** — The stone building. It extracts, cuts, dresses, and stores stone up to its storage maximum. (§8.5)
 
@@ -1152,31 +1162,31 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **rebalancing** — The change of one free worker from the resource with the highest supply to the resource with the lowest, at a count of the automatic assignment at which the two supplies differ by more than 20 loads (provisional). At most one worker changes at each count (`Q-GEN-050`). (§9.4)
 
-**receiver cube** — A dry open cube that is a face neighbour of a cube of a body of water. One update of the flow fills the receiver cubes of a body one cube each, the lowest receiving level first, for as long as each cube of water that moves comes from a higher level. (§7.1; `W2-water.md`)
+**receiver prism** — A dry open prism that is a face neighbour of a prism of a body of water. One update of the flow fills the receiver prisms of a body one prism each, the lowest receiving level first, for as long as each prism of water that moves comes from a higher level. (§7.1; `W2-water.md`)
 
-**receiving level** — The level of a receiver cube, or that level minus 1 where the cube directly below it is a dry open cube. A cube of water moves only to a receiver cube whose receiving level lies below the level of the cube, so water runs over an edge into a lower open space beside it. (§7.1; `W2-water.md`)
+**receiving level** — The level of a receiver prism, or that level minus 1 where the prism directly below it is a dry open prism. A prism of water moves only to a receiver prism whose receiving level lies below the level of the prism, so water runs over an edge into a lower open space beside it. (§7.1; `W2-water.md`)
 
 **recommendation** — For each counted enemy unit, the unit with the fewest soldiers that beats it in the fight model of §10.2, with ties broken by the most hit points kept. (§10.7)
 
 **record mode** — The mode of the program `crates/server` in which it writes the records of the determinism test. A server that is not started in the record mode writes no record. (§19.7; `A1-automated-build.md`)
 
-**record (of a rubble cube)** — The stone and the metal that a rubble cube records, from the structures that stood on it. A record given to a cube that already holds one is added to it. (§3.2, §6.3; `W1-terrain.md`)
+**record (of a rubble prism)** — The stone and the metal that a rubble prism records, from the structures that stood on it. A record given to a prism that already holds one is added to it. (§3.2, §6.3; `W1-terrain.md`)
 
 **record (of the determinism test)** — What the server program writes in its record mode at the end of match setup, before it receives the first command, and after every tick that it computes, replayed ticks included: the tick number and every state entry of the world state, each with its name, its owner and its value in its written form, in ascending order of the keys. The test of a determinism case writes the same records. The lists of records of the three machines are compared. (§19.7; `A1-automated-build.md`)
 
 **recorded act** — An act that a server started with clients makes outside a step and that changes a state value without a stored command: an end of a connection that sets `match.departed` of a player who has surrendered, or a command `pause` that the server handles during a pause or during the shown replay of a rewind and does not reject. A match recording holds each recorded act with its kind, the player number and its place: the last tick after which, the act of the server after that tick in which, and during a rewind the count of replayed ticks after which the server made it. A server started without clients makes each recorded act at its place. (§5.8; `F3-parameters-match-setup.md`)
 
-**recycling** — The recovery of stone and metal by a worker who mines a ruin, rubble, a dismantled building, or a scrapped glider like a deposit. Mining rubble by a recycle order removes no cube: the rubble cube turns back into a plain cube of its material. (§8.7)
+**recycling** — The recovery of stone and metal by a worker who mines a ruin, rubble, a dismantled building, or a scrapped glider like a deposit. Mining rubble by a recycle order removes no prism: the rubble prism turns back into a plain prism of its material. (§8.7)
 
 **recycling fraction** — The fraction of material that each recycling cycle recovers: q = 1 − 1/e ≈ 0.632. (§8.7)
 
-**region** — A square part of the map that one job of a tick writes. The division of the map into regions does not depend on the thread count. (§19.4; `F1-numbers-time-jobs.md`)
+**region** — A part of the map, a range of columns and a range of rows, that one job of a tick writes. The division of the map into regions does not depend on the thread count. (§19.4; `F1-numbers-time-jobs.md`)
 
 **region number** — The whole number of a region, counted row by row from 0. The values that the jobs wrote become state values in ascending region number; the reports of the jobs are ordered by the cell that each report names. (§19.4; `F1-numbers-time-jobs.md`)
 
 **regrouping** — Rearranging the soldiers of a selected group of units into new units, by merging units, splitting them, or both. (§10.8)
 
-**regular blast** — The explosion of a charge in which the cubes inside its box become open space and their material lands as soil above ground, on the surface of the cells around the footprint of the box (`Q-GEN-066`). It needs no research. (§12.4)
+**regular blast** — The explosion of a charge in which the prisms inside its box become open space and their material lands as soil above ground, on the surface of the cells around the footprint of the box (`Q-GEN-066`). It needs no research. (§12.4)
 
 **rejected collection types** — The names of collection types that the source text of the simulation must not hold: `HashMap`, `HashSet` and `HashTable`, also at the end of a longer name. (§19.4; `A1-automated-build.md`)
 
@@ -1186,7 +1196,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **release settings** — The settings of the Rust compiler that the profile named `release` of the file `Cargo.toml` at the root of the repository states. The programs that players receive, every build of the five Rust parts in a run and every test build are made with them. (§19.4; `A1-automated-build.md`)
 
-**removal (of a cube)** — The change of a ground cube to open space. Digging, mining and the blast of a charge remove cubes. A removed rubble cube loses its record. (§6.2; `W1-terrain.md`)
+**removal (of a prism)** — The change of a ground prism to open space. Digging, mining and the blast of a charge remove prisms. A removed rubble prism loses its record. (§6.2; `W1-terrain.md`)
 
 **renewal** — How water sources get water: springs and streams add water at a fixed inflow per second that the map sets, and ponds and reservoirs hold only the water that flows into them. (§7.1)
 
@@ -1196,7 +1206,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **replayed tick** — A tick that the server computes again during a rewind, after the restored snapshot and up to the tick to which the rewind goes. In a replayed tick no value of the ledger changes. The server sends every player its view and the events of each replayed tick at the speed of play; this is the shown replay. (§15.4, §19.5; `F2-state-snapshots.md`)
 
-**report (of a job)** — A change that a job of a tick cannot write, because the changed value does not belong to a cell of its region. The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
+**report (of a job)** — A change that a job of a tick cannot write, because the changed value is not a value of the cell that the job is going through: a value of another cell, in the region of the job or in another region, or a value that belongs to no cell (`Q-F1-008`). The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
 
 **report (of a run)** — The lines of text that the check program of the Linux machine writes for a run: the result, one line for each check that failed, the entries without a value, and, for each comparison of records that found a difference, its first difference: the comparison of the build match first, then the determinism cases in the order of the names of their rule files and of their case numbers. Not to be confused with "report (of a job)". (§19.7; `A1-automated-build.md`)
 
@@ -1238,7 +1248,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **rewind number** — The position of a rewind among the rewinds that were carried out in a match, counted from 1. Each command that a rewind discards is kept with the rewind number of that rewind. (§19.5; `F2-state-snapshots.md`)
 
-**roof** — In each column of a structure's support zone, the top H cubes of ground below the surface the structure stands on, where H is the structure's height in levels (provisional). (§6.5)
+**roof** — In each column of a structure's support zone, the top H prisms of ground below the surface the structure stands on, where H is the structure's height in levels (provisional). (§6.5)
 
 **room (of a storing building)** — The storage maximum of a storing building for an ordinary resource minus the amount of that resource that it holds, and 0 where this difference is below 0. (§8.1; `E1-resources.md`)
 
@@ -1246,11 +1256,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **rounding** — The second step of the symbol shape: the leftover Magic share moves the outline toward a circle. (§18.2)
 
-**route** — The list of places through which a unit walks to its goal, each one step from the place before it. (§10.5; `U2-movement.md`)
+**route** — The list of places through which a unit walks to its goal, each one step from the place before it. A unit's route is a fastest route: no other route between the same two cells takes less time (`Q-GEN-075`, `docs/decisions/2026-12-12-hex-switch.md`, section 6). (§10.5; `U2-movement.md`)
 
 **route search** — The search that finds the route of a unit: it adds up the step times of the steps it tries and an estimate of the time to the goal, closes at most a limit of places, and leads to the place nearest the goal when it cannot reach the goal. (§10.5; `U2-movement.md`)
 
-**rubble** — A cube at the surface that is drawn as rubble and records the stone and metal of a destroyed structure that stood there. It keeps its material: soil, stone, metal ore or time crystal. It adds no volume. A recycle order recovers the fraction q of the record, and the cube turns back into a plain cube of its material. A dig order moves a rubble cube of soil as plain soil, and its record is lost; a rubble cube of another material cannot be dug, and mining it gives its resource and loses the record (`Q-GEN-042`). (§6.3, §8.7)
+**rubble** — A prism at the surface that is drawn as rubble and records the stone and metal of a destroyed structure that stood there. It keeps its material: soil, stone, metal ore or time crystal. It adds no volume. A recycle order recovers the fraction q of the record, and the prism turns back into a plain prism of its material. A dig order moves a rubble prism of soil as plain soil, and its record is lost; a rubble prism of another material cannot be dug, and mining it gives its resource and loses the record (`Q-GEN-042`). (§6.3, §8.7)
 
 **ruins (of a time tower)** — The time crystals that a time tower held when it was destroyed: the crystals it stored and the crystals of its building cost (`Q-GEN-044`). They lie on the surface of the cells of its footprint; where the ground was dug away they fall onto the same footprint. A time tower can be built on them while the footprint is flat and they hold more than the crystal cost of a time tower; its builder captures them. Workers of any player can mine them: mining all of them takes as long as building a time tower, and a part of them takes that part of the time (`Q-GEN-045`). No other building can be placed on them (`Q-GEN-046`). (§5.8, §15.7)
 
@@ -1262,7 +1272,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Rust** — The language used for every rule that decides an outcome. (§19.2)
 
-**S_0** — The number of cubes of a deposit at the surface, level 0, in the deposit size S_0 2^d: 10 cubes (provisional). (§8.5)
+**S_0** — The number of prisms of a deposit at the surface, level 0, in the deposit size S_0 2^d: 10 prisms (provisional). (§8.5)
 
 **sabotage (research)** — A research after which a spy working under disguise destroys what it gathers, so nothing reaches the enemy's economy. (§12.2)
 
@@ -1308,7 +1318,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **several levels at once** — A level view of two or more levels together, shown while the player holds their number keys for 1 s (provisional). Every other level is hidden entirely. (§18.5)
 
-**shape grid** — The cubes from which Godot builds the drawn ground: the cubes of the map, the cubes of one ring of cells outside the map, and the cubes of one level below the lowest level and of one level above the highest. Each cube of it is solid or open. (§3.2; `V2-terrain-water-drawing.md`)
+**shape grid** — The prisms from which Godot builds the drawn ground: the prisms of the map, the prisms of one ring of cells outside the map, and the prisms of one level below the lowest level and of one level above the highest. Each prism of it is solid or open. (§3.2; `V2-terrain-water-drawing.md`)
 
 **share (of a map)** — The cells of a map that are closer to one player's entry point than to any other player's. (§3.2)
 
@@ -1316,7 +1326,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **shared timeline** — The one timeline of the match, which every player's rewinds affect together. (§15.2)
 
-**shoring** — Removing a cube that has ground above it, by digging or by mining, costs 1 timber (provisional). The timber shores the space, so the sides and roof of dug space underground never slide or cave in by the pile rule. Removing a cube with open sky above it costs no timber. (§6.2)
+**shoring** — Removing a prism that has ground above it, by digging or by mining, costs 1 timber (provisional). The timber shores the space, so the sides and roof of dug space underground never slide or cave in by the pile rule. Removing a prism with open sky above it costs no timber. (§6.2)
+
+**shorter odd rows** — The form of a map on which every row with an odd row number holds one cell fewer than a row with an even row number, so that the map can be mirrored across its middle column. The width of such a map is the number of cells of an even row (`Q-GEN-081`). A symmetric map for more than 2 players has shorter odd rows (`Q-W1-006`). (§3.2; `W1-terrain.md`)
 
 **shown replay** — The part of a rewind that the players watch: the server restores the last snapshot before the moment to which the rewind goes and shows every player the game time from that snapshot up to that moment, at most 10 s, at the speed of play (`Q-F2-005`). No player gives orders during it; a player can pause and send messages. The match clock does not run during it. (§15.4, §19.5)
 
@@ -1324,7 +1336,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **sight** — Short form of **sight radius**. (§10.6)
 
-**sight radius** — The distance in map cells out to which an observer sees: R_sight = R_0 + h, where h is the observer's height above the ground it looks at and never below 0. Short form: "sight". (§10.6)
+**sight radius** — The distance out to which an observer sees, measured between cell centres in cell widths (`Q-GEN-073`): R_sight = R_0 + h, where h is the observer's height above the ground it looks at and never below 0. A sight radius of R reaches R cells along a row and about 1.155 R rows across the rows. Short form: "sight". (§3.2, §10.6)
 
 **simulation** — The Rust rules that decide every outcome. It is discrete and deterministic. (§3.2, §19.2)
 
@@ -1364,9 +1376,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **soil** — The material that workers dig: ordinary ground, farmland, and rubble. Dug soil stays soil wherever it is put. (§6.2, §6.3)
 
-**soil pile slope** — The limit on a soil surface: at most 1 level above a neighbouring cell along the grid and at most 2 levels above a diagonal neighbour (provisional). (§6.3, §23)
+**soil pile slope** — The limit on a soil surface: at most 1 level above each of the 6 neighbouring cells (provisional). A slope of 1 level per cell rises at about 31.7° along a row or a slanted direction; the faces of a pile between those directions rise at about 35.5°. (§3.2, §6.3, §23)
 
-**soil slide** — One move of one cube of soil to a neighbouring cell by the pile rule. Soil slides are terrain settling: they are processed only in update ticks, at most the slides per update in each. (§6.3, §19.4)
+**soil slide** — One move of one prism of soil to a neighbouring cell by the pile rule. Soil slides are terrain settling: they are processed only in update ticks, at most the slides per update in each. (§6.3, §19.4)
 
 **soldier** — One Melee, Ranged or Magic fighter. (§10.1)
 
@@ -1378,7 +1390,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **solid** — Walls, gates, towers, buildings and unexcavated ground each count as a solid for phasing. A body of connected ground counts as one solid. (§12.2)
 
-**solid (of a cube of the shape grid)** — Drawn as ground: a seen ground cube, a cube of a cell of the map one level below the lowest level, and a black cube at or below the drawn elevation of its cell. A black cube is drawn solid whatever it holds, so the drawn ground shows no shape that the player has not seen. (§3.2, §10.6; `V2-terrain-water-drawing.md`)
+**solid (of a prism of the shape grid)** — Drawn as ground: a seen ground prism, a prism of a cell of the map one level below the lowest level, and a black prism at or below the drawn elevation of its cell. A black prism is drawn solid whatever it holds, so the drawn ground shows no shape that the player has not seen. (§3.2, §10.6; `V2-terrain-water-drawing.md`)
 
 **source text of the simulation** — Three groups of files of Rust source text: the files of the directory `crates/sim`, the build script included, except the files of the directories `crates/sim/tests` and `crates/sim/probes`; the files that the build of the library generates; and the files of the directory `src` of each library outside the repository that the library `crates/sim` depends on. A file belongs to it whether or not the compiler reads it for one build. (§19.4; `A1-automated-build.md`)
 
@@ -1411,6 +1423,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **spy charge** — Same concept as **charge**. (§6.5)
 
 **spy sight** — A spy has base sight radius 10. The spy's owner sees through the spy at the spy's full sight radius; the enemy, who takes the spy for a worker, sees through it only at a worker's sight radius. A spy inside any building sees the enemy units inside that building, and a spy inside a tower also gives its owner that tower's sight. (§12.2)
+
+**squared centre distance** — The square of the straight distance between the centres of two cells, in cell widths: dq·dq + dq·dr + dr·dr, where dq and dr are the differences of the axial coordinates of the two cells. A cell lies within a radius R of another cell when their squared centre distance is at most R·R (`Q-GEN-073`). (§3.2; `W1-terrain.md`)
 
 **stack (buildings)** — The combining center with the university on top of it. Undermining the combining center destroys the whole stack. (§11.2)
 
@@ -1476,19 +1490,19 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **structure height** — The height of a structure. A tower's height is measured from its foundation, and a wall has its own geometry and height. It is a separate property from terrain elevation, and it has no maximum, so structures occupy heights above +7. The GDD also writes "building height". (§3.1, §3.4)
 
-**structure hit points** — The hit points of a structure, which rise with its height. A wall has 1,400 per level, provisional, counted for each cell of the wall; those of towers, gates, and other buildings are open, and those of sluices are stated in §7.8, where they are open. (§5.7, §7.8)
+**structure hit points** — The hit points of a structure, which rise with its height. A wall has 930 per level, provisional (`Q-GEN-072`), counted for each cell of the wall; those of towers, gates, and other buildings are open, and those of sluices are stated in §7.8, where they are open. (§5.7, §7.8)
 
 **subterranean building** — A research item that allows ordinary buildings in excavated space. (§11.3, §6.6)
 
 **supply (of a resource)** — What the automatic assignment counts for food, timber, stone, metal and time crystals, in loads: stock plus delivered minus demand. Stock is the amount in the player's storage, delivered the amount carried into storage in the last 60 s (provisional), demand the cost of everything the player has queued and not yet paid. The resource with the lowest supply is the resource needed most. (§9.4)
 
-**support column** — A column of the support zone in which every cube from the bottom of the roof down to level −7 is solid: soil, stone, metal ore, time crystal, or part of a structure. One open cube anywhere below the roof breaks the column. (§6.5)
+**support column** — A column of the support zone in which every prism from the bottom of the roof down to level −7 is solid: soil, stone, metal ore, time crystal, or part of a structure. One open prism anywhere below the roof breaks the column. (§6.5)
 
-**support zone** — The cells of a structure's footprint and every cell next to the footprint, diagonals included: a ring one cell wide all around it (provisional). A gate has its own support zone. For a wall, the support zone of each wall cell is that cell and the 8 cells around it. (§6.5)
+**support zone** — The cells of a structure's footprint and every cell that shares a side with the footprint: a ring one cell wide all around it (provisional). A tower on 4 cells has a support zone of 14 cells. A gate has its own support zone. For a wall, the support zone of each wall cell is that cell and the 6 cells around it. (§6.5)
 
 **surface condition** — A property of each surface cell: ordinary, farmland, or mud. (§3.2)
 
-**surface cube** — The ground cube of a cell with the highest level. Its level is the terrain elevation of the cell. (§3.1; `W1-terrain.md`)
+**surface prism** — The ground prism of a cell with the highest level. Its level is the terrain elevation of the cell. (§3.1; `W1-terrain.md`)
 
 **surface view** — The default view, which shows the world from above with ground opaque except where the see-through setting makes it transparent. (§18.5)
 
@@ -1584,7 +1598,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **total flight time** — T_total = N_H T, where N_H is the number of altitude segments and T is the edge-to-edge flight duration. Tower height determines it. (§13.2)
 
-**tower** — A structure that is a primary node of the fortification network. It provides an elevated firing position, tower range, one top position, housing, population cap, sight, and, with a launchpad top, glider launches. It stands on 2 × 2 cells (provisional). (§4.1, §5.1)
+**tower** — A structure that is a primary node of the fortification network. It provides an elevated firing position, tower range, one top position, housing, population cap, sight, and, with a launchpad top, glider launches. It stands on 4 cells in the shape of a rhombus, in any of 3 orientations (provisional, `Q-GEN-071`). (§4.1, §5.1)
 
 **tower cost** — The resource investment R that reaches tower height H: R(H) = C(e^((H−H_0)/a) − 1), where H_0 is the initial height, a controls the rate of height increase, and C controls the investment scale. The curve applies to each resource. (§4.2)
 
@@ -1630,7 +1644,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **tube** — A physical passage that connects a barracks to a face of the combining center and carries its units into the center. (§11.1)
 
-**tunnel** — A passage that workers excavate. Its cost is the cubes dug to make it, length × width × height, and 1 timber for each of those cubes; its width is the number of units that can stand side by side in it, and its height limits which units can use it. (§6.1)
+**tunnel** — A passage that workers excavate. Its cost is the prisms dug to make it, length × width × height, and 1 timber for each of those prisms; its width is the number of units that can stand side by side in it, and its height limits which units can use it. (§6.1)
 
 **type** — Short form of **base unit type**. (§10.1)
 
@@ -1644,9 +1658,9 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **underground building** — An ordinary building in excavated space, allowed after the subterranean building research. The space must be open, its floor flat, and the building must fit under the ceiling. (§6.6)
 
-**underground (of a cube of the shape grid)** — Said of an open cube of the shape grid at or below the drawn elevation of its cell, such as a tunnel, a chamber or a shaft; an open cube above it is in the open air. A quad whose open cube is underground carries the excavated mark. (§18.4; `V2-terrain-water-drawing.md`)
+**underground (of a prism of the shape grid)** — Said of an open prism of the shape grid at or below the drawn elevation of its cell, such as a tunnel, a chamber or a shaft; an open prism above it is in the open air. A quad whose open prism is underground carries the excavated mark. (§18.4; `V2-terrain-water-drawing.md`)
 
-**underground run** — Consecutive underground open cubes of one cell with a solid cube directly below the lowest and directly above the highest. Its height is its count of cubes. Where the drawn height of an opening of that rated height is greater, Godot raises the drawn ceiling of the run by the difference. (§18.2; `V2-terrain-water-drawing.md`)
+**underground run** — Consecutive underground open prisms of one cell with a solid prism directly below the lowest and directly above the highest. Its height is its count of prisms. Where the drawn height of an opening of that rated height is greater, Godot raises the drawn ceiling of the run by the difference. (§18.2; `V2-terrain-water-drawing.md`)
 
 **underground transport** — Movement through tunnels, which provide concealed movement and access routes. Its capacity depends on tunnel dimensions, and flooding can obstruct or disable it. (§17.3)
 
@@ -1674,7 +1688,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **value type** — One of the five kinds of value that a tagged value can hold: `whole`, `fixed`, `truth`, `text` and `list`. Its type number is its position in this list, counted from 0. (§19.3; `N1-protocol-server-bridge.md`)
 
-**vertex (of a group)** — The one point of the drawn ground that a group of the shape grid with at least one crossing edge has: the mean of the midpoints of its crossing edges, raised where the group holds the ceiling of a low underground run. (§3.2, §18.2; `V2-terrain-water-drawing.md`)
+**vertex (of a group)** — The one point of the drawn ground that a group of the shape grid with at least one crossing edge has: the mean of the midpoints of its crossing edges, raised where the group holds the ceiling of a low underground run. The entry restates the method of the version of `V2-terrain-water-drawing.md` written for square cells; task `HX-11` writes the drawn ground for hexagonal prisms and corrects this entry (`docs/hex-switch-plan.md`, section 2, row "Drawn ground"). (§3.2, §18.2; `V2-terrain-water-drawing.md`)
 
 **victory** — In a match of two players, eliminating the enemy wins. In a match of more than two, the match ends when every player that is not eliminated is a teammate of every other player that is not eliminated, or when one player is left; those players win, and with them every eliminated player that is a teammate of all of them (`Q-GEN-062`). (§5.8)
 
@@ -1702,11 +1716,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **wall cost** — The cost of a wall of height H: C_wall(H) = β C_tower(H), where 0 < β < 1. The value of β is open. (§5.2)
 
-**wall hit points** — A wall has 1,400 hit points per level, provisional and set against soldiers of 100 hit points dealing 10 damage per second. The hit points are counted for each cell of the wall, whatever the length of its segment. When soldier damage changes, wall hit points per level change in the same proportion. (§5.7)
+**wall hit points** — A wall has 930 hit points per level, provisional (`Q-GEN-072`) and set against soldiers of 100 hit points dealing 10 damage per second. The hit points are counted for each cell of the wall, whatever the length of its segment. When soldier damage changes, wall hit points per level change in the same proportion. (§5.7)
 
 **wall segment** — One wall between two nodes. Its height is chosen per segment, independent of the towers or gates at its ends. Short form: "segment". (§5.1, §5.2)
 
-**wall thickness** — A wall is 1 cell thick (provisional). A segment at an angle to the grid fills every cell its straight line touches. (§5.1)
+**wall thickness** — A wall is 1 cell thick (provisional). A segment fills the cells of the straight line between its two nodes, each cell sharing a side with the next, so a wall has no gap in any direction; at an angle other than the 3 directions of the cells it steps between them. (§5.1)
 
 **wall top** — The top of a wall, along which units walk. It is one unit wide and fits a unit of any size. (§5.1)
 
@@ -1714,11 +1728,11 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **warp charge** — A charge that explodes as a warp explosion. (§12.4)
 
-**warp explosion** — A researched spy ability, the fourth after stasis bombs (`Q-GEN-070`). The cubes inside the box of the charge become open space, and their material arrives as soil at a target place in the player's own zone of control, on a footprint of the same width and depth. It costs 1 time crystal for each warp charge. If the target footprint does not lie wholly in the zone or holds a structure, the charge explodes as a regular blast and the crystal is not spent (`Q-GEN-067`). (§12.4)
+**warp explosion** — A researched spy ability, the fourth after stasis bombs (`Q-GEN-070`). The prisms inside the box of the charge become open space, and their material arrives as soil at a target place in the player's own zone of control, on a footprint of the same width and depth. It costs 1 time crystal for each warp charge. If the target footprint does not lie wholly in the zone or holds a structure, the charge explodes as a regular blast and the crystal is not spent (`Q-GEN-067`). (§12.4)
 
-**water** — Water is counted in whole cubes: each cube of open space is either full of water or dry, and the depth of water is a whole number of levels (provisional). Water never rises above the water level of its source. (§7.1)
+**water** — Water is counted in whole prisms: each prism of open space is either full of water or dry, and the depth of water is a whole number of levels (provisional). Water never rises above the water level of its source. (§7.1)
 
-**water face** — A square side of a cube full of water that faces an open neighbour of the shape grid not full of water. Godot draws it clear, so that what lies behind it shows through, with the moving water pattern. (§18.4, §18.6; `V2-terrain-water-drawing.md`)
+**water face** — A face of a prism full of water, one of its 6 rectangular sides or its hexagonal top or bottom, that faces an open neighbour of the shape grid not full of water. Godot draws it clear, so that what lies behind it shows through, with the moving water pattern. (§18.4, §18.6; `V2-terrain-water-drawing.md`)
 
 **water grey** — The grey of the water pattern at a point, read at its flowing pattern coordinates and multiplied by the light factor. (§18.4, §18.6; `V2-terrain-water-drawing.md`)
 
@@ -1864,7 +1878,7 @@ These words each name two different things in the GDD. The entries above separat
 - **view**: the part of the world that the server sends to a client (§19.6), and a way of showing the world on screen (§18.5). The entries are "view" and "view (on screen)".
 - **conversion**: a spy converting a unit (§12.3) or a building (§12.5), and a siege brute converting itself into a ladder (§5.6).
 - **load**: what a worker carries in one trip (§6.2), and what a trade carrier carries (§8.8).
-- **solid**: a thing a spy phases through (§12.2), and the state of a cube that is not open space (§6.5).
+- **solid**: a thing a spy phases through (§12.2), and the state of a prism that is not open space (§6.5).
 - **pause**: a stop of the match that a player calls (§5.8). The pause after a rewind request no longer exists.
 - **hit**: one delivery of damage by a unit (§10.2), and a mutant's blow on a structure (§10.10). The entries are "hit" and "mutant hit".
 - **reach**: the height that a ladder reaches (§5.6), and the sources to which the automatic assignment sends a worker (§9.4). The entries are "reach (of a ladder)" and "reach (of the automatic assignment)".
@@ -1987,7 +2001,7 @@ Each row gives a symbol of a GDD formula, the quantity it stands for, the entry 
 | t_h | harvest age | harvest age | §8.4 |
 | B_h | timber any cell holds at harvest age | B_h | §8.4 |
 | F_burn | fertility after burning | burned fertility | §8.4 |
-| S_0 | cubes of a deposit at the surface, 10 | S_0 | §8.5 |
+| S_0 | prisms of a deposit at the surface, 10 | S_0 | §8.5 |
 | d | depth of a deposit, at level −d | deposit size | §8.5 |
 | q | recycling fraction, 1 − 1/e | recycling fraction | §8.7 |
 | M_n, M_{n+1} | material left after n and after n + 1 recycling cycles | recycling fraction | §8.7 |
@@ -2006,15 +2020,15 @@ Each row gives a symbol of a GDD formula, the quantity it stands for, the entry 
 | R_sight | sight radius | sight radius | §10.6 |
 | n | number of spies in a combo spy | combo spy; conversion speed | §12.1 |
 | t | seconds inside one solid | phasing | §12.2 |
-| V_0 | explosive of a new spy, 343 blast cubes | explosive | §12.4 |
-| a, b, c | width and depth in cells and height in levels of the box of a charge | charge shape | §12.4 |
+| V_0 | explosive of a new spy, 343 blast prisms | explosive | §12.4 |
+| a, b, c | width in cells along a row, depth in rows and height in levels of the box of a charge | charge shape | §12.4 |
 | A, T | cells of area and seconds of a stasis | stasis bomb | §12.4 |
 | T | edge-to-edge flight duration | edge-to-edge flight duration | §13.2 |
 | N_H | number of altitude segments | altitude segment | §13.2 |
 | T_total | total flight time | total flight time | §13.2 |
 | v_g | horizontal glider speed, 4 cells per second | horizontal glider speed | §13.3 |
 | D_segment | horizontal distance covered in each segment | D_segment | §13.3 |
-| D_map | larger of the map's width and height | D_map | §13.3 |
+| D_map | larger of the map's width and height, both in cell widths | D_map | §13.3 |
 | Z(t) | glider altitude at time t | altitude function | §13.4 |
 | Z_launch | elevation of the launch tower's top | altitude function | §13.4 |
 | Z, E_wall | glider altitude and elevation of a wall's top | wall clearance | §13.5 |
@@ -2029,7 +2043,7 @@ Each row gives a symbol of a GDD formula, the quantity it stands for, the entry 
 | y | r'/(m' + r'), the height of the side points of the kite | kite | §18.2 |
 | t | leftover Magic share, g'/(m' + g' + r') | rounding | §18.2 |
 | h | share of soldiers in complete sets, 3k/(m + g + r) | hexagon (symbol step) | §18.2 |
-| x, y, z | size and depth of an excavation volume | excavation volume | §18.9 |
+| x, y, z | cells along a row, rows, and depth in levels of an excavation volume | excavation volume | §18.9 |
 | t | tick to which the server rewinds | replay | §19.5 |
 
 ## Statements of the GDD that disagree
@@ -2039,8 +2053,8 @@ The first version of this file listed ten pairs of statements that could not bot
 | # | The pair, as it was | Settled by | The GDD now states |
 |---|---|---|---|
 | 1 | §8.2: permaculture is the only way to bring depleted land back. §8.4: burning forest restores land. | SW-13 | §8.2 names both ways: permaculture and slash and burn. |
-| 2 | §8.5: S_0 is provisional. §21 and §23: S_0 is open. | SW-04 | S_0 = 10 cubes, provisional, in §8.5, §21 and §23. |
-| 3 | §6.3: rubble is dug and moved as spoil. §8.7: rubble is mined like a deposit. | TD-04 | Rubble is a soil cube with a record of stone and metal; a recycle order recovers the record, and a dig order moves the cube and loses it (§6.3, §8.7). |
+| 2 | §8.5: S_0 is provisional. §21 and §23: S_0 is open. | SW-04 | S_0 = 10 prisms, provisional, in §8.5, §21 and §23. |
+| 3 | §6.3: rubble is dug and moved as spoil. §8.7: rubble is mined like a deposit. | TD-04 | Rubble is a soil prism with a record of stone and metal; a recycle order recovers the record, and a dig order moves the prism and loses it (§6.3, §8.7). |
 | 4 | §3.2: spoil is a material beside soil. §6.2: spoil is a kind of soil. | TD-04, SW-14 | No material "spoil" exists; dug soil is soil (§3.2, §6.2, §6.3). |
 | 5 | §5.7: three ways to damage a structure. Reading guide: six. | SW-15 | §5.7 lists six ways. |
 | 6 | §15.4: every crystal spent on a request stays spent. §15.4: simultaneous requests that are dropped are refunded. | SW-16 | "Stays spent" applies to a request that goes ahead; dropped requests are refunded and do not count against the allowance (§15.4). |
