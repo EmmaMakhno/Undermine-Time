@@ -784,7 +784,7 @@ The owner asked for a measured decision whether the world changes from square ce
 | `HX-03` | Review of `HX-01` and `HX-02` by a session that reads no conversation of them (`docs/tasks/HX-03.md`) | done, 14 differences, 14 corrected (`docs/tasks/HX-03-review.md`) | this commit | 2 |
 | `HX-04` | Record the owner's order to perform the switch, the term "prism", and the questions `Q-GEN-071` to `Q-GEN-076` with recommended options (`docs/tasks/HX-04.md`) | waiting for the owner (questions `Q-GEN-071` to `Q-GEN-076` written for the recommended option; check O) | this commit | 1 |
 | `HX-05` | Reword the GDD for hex cells and the term "prism"; §23 rows and `spec/params.toml` in the same commit (`docs/tasks/HX-05.md`) | waiting for review (GDD reworded for hexagonal cells and the term prism; §23 and `spec/params.toml` together; wall hit points 930 per level by `Q-GEN-072`; check R is `HX-06`) | ac19ed4 | 1 |
-| `HX-06` | Review of `HX-05` (`docs/tasks/HX-06.md`) | open | | |
+| `HX-06` | Review of `HX-05` (`docs/tasks/HX-06.md`) | in work (session HX-06 agent, 2026-12-12 06:34 UTC) | | |
 | `HX-07` | Glossary entries for hex cells and "prism"; correction of the differences of `HX-06` in `GDD.md` (`docs/tasks/HX-07.md`) | open | | |
 | `HX-08` | `W1-terrain.md` and `W1.py` for hex cells: steps a, b, d (`docs/tasks/HX-08.md`) | open | | |
 | `HX-09` | `W2-water.md` and `W2.py` for hex cells, with the rule that only changed bodies of water are formed again: steps a, b, d (`docs/tasks/HX-09.md`) | open | | |
