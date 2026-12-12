@@ -219,21 +219,21 @@ impl Grid {
                 let (bq, br) = self.axial(b);
                 let (aq, ar, bq, br) = (aq as i64, ar as i64, bq as i64, br as i64);
                 let (as_, bs) = (-aq - ar, -bq - br);
-                let scale = 3 * n;
+                // Coordinates are scaled by M n with M = 1024. The nudge (+1, +2, -3) differs on
+                // all three coordinates, so no rounding error ties (Red Blob Games uses
+                // (1e-6, 2e-6, -3e-6)). First version: a nudge (+1, +1, -2) at scale 3 n,
+                // which left ties between q and r unbroken (see the report).
+                const M: i64 = 1024;
+                let scale = M * n;
                 let two = 2 * scale;
-                // Division-free form (second version, see docs/measurements/hex-vs-square.md):
-                // for each cube coordinate keep the quotient and remainder of (2 v + scale)
-                // divided by 2 scale. One step adds 6 times the coordinate difference, at most
-                // 2 scale in size, so the quotient moves by at most 1. The rounding error of a
-                // coordinate, times 2, is |scale - remainder|.
                 let start = |a0: i64, nudge: i64| {
-                    let v = 2 * (3 * a0 * n + nudge) + scale;
+                    let v = 2 * (M * a0 * n + nudge) + scale;
                     (v.div_euclid(two), v.rem_euclid(two))
                 };
                 let (mut qq, mut qr) = start(aq, 1);
-                let (mut rq_, mut rr_) = start(ar, 1);
-                let (mut sq, mut sr) = start(as_, -2);
-                let (dq6, dr6, ds6) = (6 * (bq - aq), 6 * (br - ar), 6 * (bs - as_));
+                let (mut rq_, mut rr_) = start(ar, 2);
+                let (mut sq, mut sr) = start(as_, -3);
+                let (dq6, dr6, ds6) = (2 * M * (bq - aq), 2 * M * (br - ar), 2 * M * (bs - as_));
                 let adv = |q: &mut i64, r: &mut i64, d: i64| {
                     *r += d;
                     if *r >= two {
@@ -248,7 +248,7 @@ impl Grid {
                     adv(&mut qq, &mut qr, dq6);
                     adv(&mut rq_, &mut rr_, dr6);
                     adv(&mut sq, &mut sr, ds6);
-                    let (mut rq, mut rr, rs) = (qq, rq_, sq);
+                    let (mut rq, mut rr, mut rs) = (qq, rq_, sq);
                     let dq = (scale - qr).abs();
                     let dr = (scale - rr_).abs();
                     let ds = (scale - sr).abs();
@@ -256,7 +256,10 @@ impl Grid {
                         rq = -rr - rs;
                     } else if dr > ds {
                         rr = -rq - rs;
+                    } else {
+                        rs = -rq - rr;
                     }
+                    let _ = rs;
                     let c = match self.from_axial(rq as i32, rr as i32) {
                         Some(c) => c,
                         None => return false,

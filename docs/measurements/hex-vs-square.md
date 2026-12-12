@@ -113,3 +113,61 @@ After the first result the owner asked for the code to be reworked with the meth
    - routes: 8 full route searches per tick. Task `PP2-02` gives each of 2,400 units (8 players at the population target of 300, §9.2) a new order every 15 s on average: 160 orders per second, 8 per tick. Each order is counted as a full search between two random cells anywhere on the map, although `PP2-02` sends 70 % of orders less than 40 cells and lets units of a group share one route;
    - sight: the time of a full computation for 2,000 observers multiplied by 300/2,000. A unit moves at most 0.1 cell per tick (§10.5, §19.4), so a moving observer changes cell at most once in 10 ticks: at most 200 of 2,000 observers per tick. Up to 100 more are counted for the 5 terrain changes per tick of `PP2-02`.
 3. **Result:** go only if every ratio passes and point 2 passes.
+
+## Second measurement: what was built
+
+Commands: `cd prototypes/HX-01 && sh measure2.sh > results2.txt && python3 summarize2.py results2.txt`; raw output `prototypes/HX-01/results2.txt`. Same machine, compiler and map as the first measurement. Both grids run the same code; only the neighbour tables differ.
+
+- **Sight, one comparison per cell** (`src/sight2.rs`), as fixed above, with two further bounds that keep the result exact: (a) an observer visits cells only out to R0 plus its eye minus the lowest ground of the 16 × 16 blocks around it (§10.6: h is never larger), and (b) an observer farther from the map edge than its reach uses precomputed index offsets and needs no edge check. Both bounds left the visible cells unchanged (the same state hash before and after each).
+- **Routes, hierarchical search** (`src/hpa.rs`, HPA*, Botea, Müller and Schaeffer 2004; the paper could not be read from this session, its link answers 404, so the method is stated in the code in full). The map is split into blocks of 16 × 16 cells. Each unbroken run of crossing steps between two neighbouring blocks, split where a block holds separate areas, gives one crossing node pair. Within each block the cheapest route between every two of its nodes is stored. A search runs over this graph (6,248 nodes on hex, 9,372 on square), then copies the stored routes and searches only inside the start and goal blocks. The area numbers of the cells refuse searches between unconnected areas. The flat search with the changes listed above (`src/path2.rs`) was also measured: 657 – 746 ms on hex and 957 – 1,035 ms on square for 1,000 searches, which is not enough for 8 searches per tick.
+- **Not changed:** water and memory layout.
+
+**A defect of the first measurement found here.** The hex line's tie-break nudge was (+1, +1, −2): equal on q and r, so a line passing exactly between two cells could pick a wrong cell, in one checked case the observer's own cell. The nudge is now (+1, +2, −3) at a scale of 1,024 n, as Red Blob Games uses distinct values, and the test `hex_line_predecessor_is_one_step_nearer` checks every line within 26 cells for both row parities. The first-measurement sight on hex, run again with the corrected line, takes 41.4 – 42.0 ms (state hash `6b2514457a02e74b`), so its no-go stands unchanged.
+
+## Second measurement: results
+
+Times are "mean (lowest – highest)" of 5 runs, in ms, 512 × 512 cells.
+
+| Scenario | Square | Hex | Hex / square | Threshold 1 (≤ 1.5) |
+|---|---|---|---|---|
+| 1. Water, mean per tick | 0.1052 (0.0970 – 0.1270) | 0.1538 (0.1432 – 0.1688) | 1.46 | pass |
+| 2. Routes, 1,000 hierarchical searches | 147.6 (125.2 – 168.9) | 94.4 (87.2 – 103.0) | 0.64 | pass |
+| 3. Sight, 2,000 observers | 8.52 (8.22 – 8.96) | 8.88 (8.62 – 9.65) | 1.04 | pass |
+| 4. Memory per map | 49,020,928 bytes (187 per cell) plus 631,444 stored route cells (2.5 MB) | 49,020,928 bytes (187 per cell) plus 276,354 stored route cells (1.1 MB) | 0.98 | pass |
+| 4. Snapshot entry of a changed cell | 9 bytes | 9 bytes | 1.00 | pass |
+| 5. Determinism | 1 state hash in 5 runs, each scenario | 1 state hash in 5 runs, each scenario | — | pass |
+
+Work done and quality:
+
+| Value | Square | Hex |
+|---|---|---|
+| Routes found (goal in the same connected area, 968 of 1,000 pairs) | 968 | 968 |
+| Routes found by the flat search with the node limit, first measurement | 851 | 824 |
+| Route time against the fastest route (flat search, no limit, exact estimate): mean / worst | 1.043 / 1.324 | 1.064 / 1.327 |
+| Places closed by the searches inside blocks / graph nodes closed, 1,000 searches | 2,584,789 / 419,305 | 1,861,777 / 333,037 |
+| Building the block graph, whole map | 122 – 160 ms | 65 – 80 ms |
+| Sight: cells examined | 1,153,516 | 1,087,000 |
+| Sight: cells marked visible / by the exact walk of every line | 317,578 / 316,202 | 346,563 / 348,126 |
+| Sight: marks that differ from the exact walk | 10,074 (3.2 %) | 17,243 (5.0 %) |
+
+**Water spread.** The water code is the same as in the first measurement, where the ratio was 1.23. Three more sets of 5 runs each, outside the measurement and for information only, give 1.36 (square 0.1178 ms, runs 0.0957 – 0.2162; hex 0.1596 ms, runs 0.1339 – 0.2006). Water on hex costs 1.2 to 1.5 times water on square on this shared machine; 8 face neighbours against 6 predict 1.33.
+
+**Speed at the largest map (threshold 2):**
+
+| Part | Square, ms per tick | Hex, ms per tick |
+|---|---|---|
+| Water | 0.105 | 0.154 |
+| Routes: 8 searches | 1.180 | 0.755 |
+| Sight: 300 of 2,000 observers | 1.278 | 1.332 |
+| Total | 2.564 | 2.241 |
+| Against 2.5 ms | fail | **pass** |
+
+## Second measurement: result
+
+**Go**, by the thresholds committed in `ba0bbaf`: every ratio is at most 1.5 and the hex total is 2.241 ms against 2.5 ms.
+
+Three facts limit what the result means:
+
+1. **Rebuilding blocks after terrain changes is not in the counted total.** A terrain change alters the stored routes of the block that holds it. Building the whole graph takes 0.063 – 0.078 ms per block on hex and 0.119 – 0.156 ms on square, measured. Five changes per tick (`PP2-02`), each in another block, would add about 0.36 ms on hex and 0.68 ms on square: hex 2.60 ms and square 3.24 ms, both above 2.5 ms. This cost was not foreseen when the counting was written and is stated here so that the margin is not overstated. It concerns both grids; hex needs fewer nodes per block and rebuilds faster.
+2. **The counting still overstates routes and sight.** It counts 8 full searches between random cells per tick, where `PP2-02` sends 70 % of orders less than 40 cells and lets the units of a group share one route.
+3. **The sight result is an approximation of the exact line.** 3.2 % (square) and 5.0 % (hex) of the visible marks differ from the walk of every line. If the specification adopts this method, a rule file must state it as the rule of §10.6, or a method with smaller error (a horizon interpolated from two predecessors, as XDraw does) must be measured.

@@ -54,3 +54,32 @@ fn distances() {
     assert!(h.within(0, 10, 1));
     assert!(!h.within(0, 20, 1));
 }
+
+#[test]
+fn hex_line_predecessor_is_one_step_nearer() {
+    let side = 57usize;
+    let g = Grid::new(Shape::Hex, side, side);
+    for par in [0usize, 1] {
+        let orow = (side / 2) & !1 | par;
+        let o = orow * side + side / 2;
+        for t in 0..g.cells() {
+            if t == o || !g.within(o, t, 26) { continue; }
+            let n = g.hex_steps(o, t);
+            let mut last = usize::MAX;
+            let mut ok = true;
+            let mut prev = o;
+            g.line(o, t, |c, i, _| {
+                assert_eq!(g.hex_steps(o, c), i as i32, "step i lies i steps from the observer");
+                assert_eq!(g.hex_steps(prev, c), 1, "consecutive cells touch");
+                prev = c;
+                last = c;
+                true
+            });
+            if n >= 2 {
+                let d = g.hex_steps(o, last);
+                if d != n - 1 { ok = false; }
+                assert!(ok, "par {} target {:?} n {} last {:?} d {}", par, g.col_row(t), n, g.col_row(last), d);
+            }
+        }
+    }
+}

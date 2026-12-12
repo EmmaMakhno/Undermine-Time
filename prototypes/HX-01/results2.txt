@@ -1,0 +1,54 @@
+no_std build aarch64-unknown-none: ok
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+water Square 512 run 0 ms 0.1037 count 25600 hash e1ac18ec50bd249c
+water Square 512 run 1 ms 0.1005 count 25600 hash e1ac18ec50bd249c
+water Square 512 run 2 ms 0.0980 count 25600 hash e1ac18ec50bd249c
+water Square 512 run 3 ms 0.0970 count 25600 hash e1ac18ec50bd249c
+water Square 512 run 4 ms 0.1270 count 25600 hash e1ac18ec50bd249c
+water Hex 512 run 0 ms 0.1539 count 25170 hash 435f7e7419923fc9
+water Hex 512 run 1 ms 0.1517 count 25170 hash 435f7e7419923fc9
+water Hex 512 run 2 ms 0.1432 count 25170 hash 435f7e7419923fc9
+water Hex 512 run 3 ms 0.1688 count 25170 hash 435f7e7419923fc9
+water Hex 512 run 4 ms 0.1512 count 25170 hash 435f7e7419923fc9
+  hpa nodes 9372, build 159.5 ms (0.1558 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0425, worst 1.3244, local places closed 2584789, graph nodes closed 419305, route cells 266906, stored route cells 631444
+hpa Square 512 run 0 ms 147.5986 count 968 hash 26d730604ccd0533
+  hpa nodes 9372, build 122.1 ms (0.1192 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0425, worst 1.3244, local places closed 2584789, graph nodes closed 419305, route cells 266906, stored route cells 631444
+hpa Square 512 run 1 ms 125.2311 count 968 hash 26d730604ccd0533
+  hpa nodes 9372, build 127.1 ms (0.1241 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0425, worst 1.3244, local places closed 2584789, graph nodes closed 419305, route cells 266906, stored route cells 631444
+hpa Square 512 run 2 ms 140.0119 count 968 hash 26d730604ccd0533
+  hpa nodes 9372, build 139.9 ms (0.1366 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0425, worst 1.3244, local places closed 2584789, graph nodes closed 419305, route cells 266906, stored route cells 631444
+hpa Square 512 run 3 ms 168.9308 count 968 hash 26d730604ccd0533
+  hpa nodes 9372, build 148.7 ms (0.1452 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0425, worst 1.3244, local places closed 2584789, graph nodes closed 419305, route cells 266906, stored route cells 631444
+hpa Square 512 run 4 ms 156.0335 count 968 hash 26d730604ccd0533
+  hpa nodes 6248, build 78.0 ms (0.0762 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0637, worst 1.3269, local places closed 1861777, graph nodes closed 333037, route cells 305399, stored route cells 276354
+hpa Hex 512 run 0 ms 102.9841 count 968 hash 0fe1b434927c4827
+  hpa nodes 6248, build 71.6 ms (0.0699 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0637, worst 1.3269, local places closed 1861777, graph nodes closed 333037, route cells 305399, stored route cells 276354
+hpa Hex 512 run 1 ms 89.7035 count 968 hash 0fe1b434927c4827
+  hpa nodes 6248, build 79.6 ms (0.0777 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0637, worst 1.3269, local places closed 1861777, graph nodes closed 333037, route cells 305399, stored route cells 276354
+hpa Hex 512 run 2 ms 92.6874 count 968 hash 0fe1b434927c4827
+  hpa nodes 6248, build 64.7 ms (0.0632 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0637, worst 1.3269, local places closed 1861777, graph nodes closed 333037, route cells 305399, stored route cells 276354
+hpa Hex 512 run 3 ms 87.2029 count 968 hash 0fe1b434927c4827
+  hpa nodes 6248, build 73.6 ms (0.0719 ms per block), reached 968 of 1000 (fastest route exists for 968), route time / fastest: mean 1.0637, worst 1.3269, local places closed 1861777, graph nodes closed 333037, route cells 305399, stored route cells 276354
+hpa Hex 512 run 4 ms 99.5974 count 968 hash 0fe1b434927c4827
+  sight2 cells examined 1153516, visible marks 317578 (exact walk 316202), marks that differ 10074, table build 0.35 ms
+sight2 Square 512 run 0 ms 8.6416 count 1153516 hash 37d7351f496cda51
+  sight2 cells examined 1153516, visible marks 317578 (exact walk 316202), marks that differ 10074, table build 0.27 ms
+sight2 Square 512 run 1 ms 8.9647 count 1153516 hash 37d7351f496cda51
+  sight2 cells examined 1153516, visible marks 317578 (exact walk 316202), marks that differ 10074, table build 0.23 ms
+sight2 Square 512 run 2 ms 8.4126 count 1153516 hash 37d7351f496cda51
+  sight2 cells examined 1153516, visible marks 317578 (exact walk 316202), marks that differ 10074, table build 0.25 ms
+sight2 Square 512 run 3 ms 8.3780 count 1153516 hash 37d7351f496cda51
+  sight2 cells examined 1153516, visible marks 317578 (exact walk 316202), marks that differ 10074, table build 0.22 ms
+sight2 Square 512 run 4 ms 8.2151 count 1153516 hash 37d7351f496cda51
+  sight2 cells examined 1087000, visible marks 346563 (exact walk 348126), marks that differ 17243, table build 0.93 ms
+sight2 Hex 512 run 0 ms 9.6518 count 1087000 hash aaa800e1509004f8
+  sight2 cells examined 1087000, visible marks 346563 (exact walk 348126), marks that differ 17243, table build 0.84 ms
+sight2 Hex 512 run 1 ms 8.6460 count 1087000 hash aaa800e1509004f8
+  sight2 cells examined 1087000, visible marks 346563 (exact walk 348126), marks that differ 17243, table build 0.79 ms
+sight2 Hex 512 run 2 ms 8.7889 count 1087000 hash aaa800e1509004f8
+  sight2 cells examined 1087000, visible marks 346563 (exact walk 348126), marks that differ 17243, table build 0.79 ms
+sight2 Hex 512 run 3 ms 8.6248 count 1087000 hash aaa800e1509004f8
+  sight2 cells examined 1087000, visible marks 346563 (exact walk 348126), marks that differ 17243, table build 0.79 ms
+sight2 Hex 512 run 4 ms 8.6858 count 1087000 hash aaa800e1509004f8
+memory Square 512 bytes_per_cell 187 map_bytes 49020928 snapshot_bytes_per_changed_cell 9
+memory Hex 512 bytes_per_cell 187 map_bytes 49020928 snapshot_bytes_per_changed_cell 9

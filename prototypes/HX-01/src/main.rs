@@ -5,6 +5,9 @@ use hx_01_hex_vs_square::params::Params;
 use hx_01_hex_vs_square::path::Search;
 use hx_01_hex_vs_square::rng::Rng;
 use hx_01_hex_vs_square::sight::{self, Observer};
+use hx_01_hex_vs_square::sight2::SightTables;
+use hx_01_hex_vs_square::path2::Walk;
+use hx_01_hex_vs_square::hpa::Hpa;
 use hx_01_hex_vs_square::terrain::{self, World};
 use hx_01_hex_vs_square::water::{self, Water};
 use std::time::Instant;
@@ -111,6 +114,100 @@ fn run_sight(g: Grid, p: &Params) -> (f64, u64, u64) {
     (ms, tests, h)
 }
 
+fn run_routes2(g: Grid, p: &Params) -> (f64, u64, u64) {
+    let w = terrain::hills(g, p.levels as usize, 7);
+    let ps = pairs(&w, 1000, 11);
+    let t0 = Instant::now();
+    let mut s = Walk::new(&w);
+    let build = t0.elapsed().as_secs_f64() * 1000.0;
+    let mut reached = 0u64;
+    let mut h = 0u64;
+    let t = Instant::now();
+    for &(a, b) in &ps {
+        if let Some(c) = s.run(&g, a, b, p.node_max, p.estimate_weight_percent as i64) {
+            reached += 1;
+            h = h.wrapping_mul(31).wrapping_add(c as u64);
+        }
+    }
+    let ms = t.elapsed().as_secs_f64() * 1000.0;
+    eprintln!("  routes2 reached {} of 1000, refused by area {}, places closed {}, area build {:.2} ms", reached, s.refused, s.closed_total, build);
+    (ms, reached, h ^ s.closed_total)
+}
+
+fn run_hpa(g: Grid, p: &Params) -> (f64, u64, u64) {
+    let w = terrain::hills(g, p.levels as usize, 7);
+    let ps = pairs(&w, 1000, 11);
+    let walk = Walk::new(&w);
+    let t0 = Instant::now();
+    let mut h = Hpa::new(&walk, &g, 16);
+    let build = t0.elapsed().as_secs_f64() * 1000.0;
+    let blocks = (g.width / 16) * (g.height / 16);
+    let mut flat = Walk::new(&w);
+    let mut reached = 0u64;
+    let mut hash = 0u64;
+    let mut costs = Vec::new();
+    let t = Instant::now();
+    for &(a, b) in &ps {
+        let c = h.run(&walk, &g, a, b, p.node_max, p.estimate_weight_percent as i64);
+        if let Some(c) = c {
+            reached += 1;
+            hash = hash.wrapping_mul(31).wrapping_add(c as u64);
+        }
+        costs.push(c);
+    }
+    let ms = t.elapsed().as_secs_f64() * 1000.0;
+    // Route quality against the flat search with no node limit and an exact estimate.
+    let (mut both, mut ratio_sum, mut worst, mut flat_found) = (0u64, 0f64, 0f64, 0u64);
+    for (k, &(a, b)) in ps.iter().enumerate() {
+        if let Some(f) = flat.run(&g, a, b, u32::MAX, 100) {
+            flat_found += 1;
+            if let Some(c) = costs[k] {
+                both += 1;
+                let r = c as f64 / f as f64;
+                ratio_sum += r;
+                if r > worst { worst = r; }
+            }
+        }
+    }
+    eprintln!("  hpa nodes {}, build {:.1} ms ({:.4} ms per block), reached {} of 1000 (fastest route exists for {}), route time / fastest: mean {:.4}, worst {:.4}, local places closed {}, graph nodes closed {}, route cells {}, stored route cells {}",
+        h.node_count(), build, build / blocks as f64, reached, flat_found, ratio_sum / both as f64, worst, h.local_closed, h.graph_closed, h.route_cells, h.pool_len());
+    (ms, reached, hash)
+}
+
+fn observers(g: Grid) -> Vec<Observer> {
+    let mut rng = Rng::new(13);
+    let radii = [5, 6, 7, 8, 10];
+    (0..2000)
+        .map(|i| Observer {
+            cell: rng.below(g.cells() as u64) as usize,
+            player: (i % 8) as u8,
+            r0: radii[rng.below(5) as usize],
+        })
+        .collect()
+}
+
+fn run_sight2(g: Grid, p: &Params) -> (f64, u64, u64) {
+    let w = terrain::hills(g, p.levels as usize, 7);
+    let obs = observers(g);
+    let t0 = Instant::now();
+    let mut tables = SightTables::new(g.shape, 26);
+    let build = t0.elapsed().as_secs_f64() * 1000.0;
+    let mut seen = Vec::new();
+    let t = Instant::now();
+    let examined = tables.compute(&w, &obs, 8, &mut seen);
+    let ms = t.elapsed().as_secs_f64() * 1000.0;
+    // Agreement with the exact walk of every line (measurement 1).
+    let mut exact = Vec::new();
+    sight::compute(&w, &obs, 8, &mut exact);
+    let differ = seen.iter().zip(exact.iter()).filter(|(a, b)| a != b).count();
+    let visible: u64 = seen.iter().map(|&s| s as u64).sum();
+    let visible_exact: u64 = exact.iter().map(|&s| s as u64).sum();
+    eprintln!("  sight2 cells examined {}, visible marks {} (exact walk {}), marks that differ {}, table build {:.2} ms", examined, visible, visible_exact, differ, build);
+    let mut h = 0xcbf2_9ce4_8422_2325u64;
+    hx_01_hex_vs_square::rng::fnv(&mut h, &seen);
+    (ms, examined, h)
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let p = params();
@@ -121,7 +218,9 @@ fn main() {
     match a[1].as_str() {
         "memory" => {
             let w = World::new(g, p.levels as usize);
-            let per_cell = w.bytes_per_cell() + Water::bytes_per_cell(p.levels as usize) + Search::bytes_per_cell();
+            // Terrain, water rule, bordered walk map and hierarchical search, per cell. The
+            // stored routes and the graph of the hierarchical search are reported by `hpa`.
+            let per_cell = w.bytes_per_cell() + Water::bytes_per_cell(p.levels as usize) + Walk::bytes_per_cell() + 32;
             let map = per_cell * g.cells();
             // A snapshot entry of a changed column: column index (4 bytes) plus its masks.
             let snap = 4 + w.bytes_per_cell();
@@ -133,6 +232,9 @@ fn main() {
                     "water" => run_water(g, &p),
                     "routes" => run_routes(g, &p),
                     "sight" => run_sight(g, &p),
+                    "routes2" => run_routes2(g, &p),
+                    "hpa" => run_hpa(g, &p),
+                    "sight2" => run_sight2(g, &p),
                     _ => panic!("scenario"),
                 };
                 println!("{} {:?} {} run {} ms {:.4} count {} hash {:016x}", name, shape, side, r, ms, count, hash);

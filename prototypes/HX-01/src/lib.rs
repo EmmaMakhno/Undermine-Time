@@ -10,5 +10,8 @@ pub mod params;
 pub mod path;
 pub mod rng;
 pub mod sight;
+pub mod sight2;
+pub mod path2;
+pub mod hpa;
 pub mod terrain;
 pub mod water;
