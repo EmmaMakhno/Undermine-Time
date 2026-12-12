@@ -2409,7 +2409,7 @@ value = "32"
 unit = "cells"
 status = "provisional"
 gdd = "§19.4"
-origin = "PLAN.md Part 1.1, system F-JOBS: the side of the square map region that one parallel job writes"
+origin = "PLAN.md Part 1.1, system F-JOBS: the count of columns and the count of rows of the map region that one parallel job writes"
 range = ["8", "128"]
 note = "The result of a tick does not depend on this value (F-JOBS.003), so no player can see it. Task PP2-01 measures the fastest value."
 

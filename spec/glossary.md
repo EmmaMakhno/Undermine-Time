@@ -1204,7 +1204,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **replayed tick** — A tick that the server computes again during a rewind, after the restored snapshot and up to the tick to which the rewind goes. In a replayed tick no value of the ledger changes. The server sends every player its view and the events of each replayed tick at the speed of play; this is the shown replay. (§15.4, §19.5; `F2-state-snapshots.md`)
 
-**report (of a job)** — A change that a job of a tick cannot write, because the changed value does not belong to a cell of its region. The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
+**report (of a job)** — A change that a job of a tick cannot write, because the changed value is not a value of the cell that the job is going through: a value of another cell, in the region of the job or in another region, or a value that belongs to no cell (`Q-F1-008`). The rule of the job applies the reports after the merge, in the order of the cells that they name. (§19.4; `F1-numbers-time-jobs.md`)
 
 **report (of a run)** — The lines of text that the check program of the Linux machine writes for a run: the result, one line for each check that failed, the entries without a value, and, for each comparison of records that found a difference, its first difference: the comparison of the build match first, then the determinism cases in the order of the names of their rule files and of their case numbers. Not to be confused with "report (of a job)". (§19.7; `A1-automated-build.md`)
 

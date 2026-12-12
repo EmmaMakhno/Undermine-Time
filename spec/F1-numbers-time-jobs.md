@@ -5,12 +5,12 @@
 - Systems: `F-FIX`, `F-TICK`, `F-JOBS`
 - GDD sections: §19.3, §19.4
 - Needs: none
-- Status: reviewed
-- Version: 17
+- Status: draft
+- Version: 18
 
 ## 2. Function
 
-The simulation computes every number of a match with whole numbers and fixed-point numbers, so that the same commands give the same match on every computer. It advances in ticks, applies the commands of the players at the start of the tick they are stamped with, and evaluates the rules of all systems in one fixed order of steps. It draws every random number from one generator whose state a rewind restores. It divides the work of a step among parallel jobs in a way that gives the same result for every thread count. A player sees none of this directly: the player sees that a rewind and a match recording repeat the match exactly.
+The simulation computes every number of a match with whole numbers and fixed-point numbers, so that the same commands give the same match on every computer. It advances in ticks, applies the commands of the players at the start of the tick they are stamped with, and evaluates the rules of all systems in one fixed order of steps. It draws every random number from one generator whose state a rewind restores. It divides the work of a step among parallel jobs, one for each region of the map, a range of columns and a range of rows of hexagonal cells, in a way that gives the same result for every thread count. A player sees none of this directly: the player sees that a rewind and a match recording repeat the match exactly.
 
 ## 3. Coverage of the GDD
 
@@ -271,9 +271,10 @@ Origin: GDD §19.4
 
 ### F-TICK.008
 
-In `step_commands` of the tick with the tick number n, the commands of `command.stored` whose stamp equals n are applied one after another, each completely before the next, in this order. First by player: the first player is the player whose player number equals the remainder of n divided by the count of players (F-FIX.008); the other players follow in ascending player number, and the player with the player number 0 follows the player with the highest player number. Then, for the commands of one player, in ascending arrival number. The player numbers are the whole numbers from 0 to the count of players minus 1; the count of players is the count at the start of the match and includes eliminated players. The count of players and the player numbers are values that match setup sets and that `F3-parameters-match-setup.md` lists. The commands of an eliminated player are applied in this order like the commands of every other player; the rule that rejects the command of an eliminated player in `step_commands` is a rule of `S5-zone-victory.md`.
+In `step_commands` of the tick with the tick number n, the commands of `command.stored` whose stamp equals n are applied one after another, each completely before the next, in this order. First by player: the first player is the player whose player number equals the remainder of n divided by the count of players (F-FIX.008); the other players follow in ascending player number, and the player with the player number 0 follows the player with the highest player number. Then, for the commands of one player, in ascending arrival number; two commands of one player with the same arrival number are applied in the order in which they stand in `command.stored`. The player numbers are the whole numbers from 0 to the count of players minus 1; the count of players is the count at the start of the match and includes eliminated players. The count of players and the player numbers are values that match setup sets and that `F3-parameters-match-setup.md` lists. The commands of an eliminated player are applied in this order like the commands of every other player; the rule that rejects the command of an eliminated player in `step_commands` is a rule of `S5-zone-victory.md`.
 
 Origin: GDD §19.4
+Question: Q-F1-007
 
 ### F-TICK.009
 
@@ -367,9 +368,10 @@ Origin: GDD §19.4
 
 ### F-TICK.024
 
-A draw changes `random.state` and gives one drawn number. `random.state`, the drawn number and every value of the parts are exact numbers from 0 to M minus 1, where M is two to the power param:sim.number.bit_count; they are not whole numbers of F-FIX.001 and are not limited. Xor is the exclusive or of the bits of two such numbers. (a) `random.state` becomes the remainder of (`random.state` plus param:sim.random.state_offset) divided by M. (b) The value z starts as the new `random.state`. (c) The value z becomes the remainder of the product of (z xor (z divided by two to the power param:sim.random.first_shift, rounded down)) and param:sim.random.first_multiplier, divided by M. (d) The value z becomes the remainder of the product of (z xor (z divided by two to the power param:sim.random.second_shift, rounded down)) and param:sim.random.second_multiplier, divided by M. (e) The drawn number is z xor (z divided by two to the power param:sim.random.third_shift, rounded down). The build reads the offset and the two multipliers as numbers from 0 to M minus 1, and it fails and produces no program if one of them lies outside this range. No rule uses the drawn number directly: a rule draws by F-TICK.025 or by F-TICK.036.
+A draw changes `random.state` and gives one drawn number. `random.state`, the drawn number and every value of the parts are exact numbers from 0 to M minus 1, where M is two to the power param:sim.number.bit_count; they are not whole numbers of F-FIX.001 and are not limited. Xor is the exclusive or of the bits of two such numbers. (a) `random.state` becomes the remainder of (`random.state` plus param:sim.random.state_offset) divided by M. (b) The value z starts as the new `random.state`. (c) The value z becomes the remainder of the product of (z xor (z divided by two to the power param:sim.random.first_shift, rounded down)) and param:sim.random.first_multiplier, divided by M. (d) The value z becomes the remainder of the product of (z xor (z divided by two to the power param:sim.random.second_shift, rounded down)) and param:sim.random.second_multiplier, divided by M. (e) The drawn number is z xor (z divided by two to the power param:sim.random.third_shift, rounded down). The build reads the offset and the two multipliers as numbers from 0 to M minus 1, and it fails and produces no program if one of them lies outside this range. The build reads the three shifts as whole numbers (F-FIX.021), and it fails and produces no program if one of them is below 0. No rule uses the drawn number directly: a rule draws by F-TICK.025 or by F-TICK.036.
 
 Origin: GDD §19.3
+Question: Q-F1-006
 
 ### F-TICK.025
 
@@ -434,31 +436,34 @@ Origin: GDD §19.4
 
 ### F-JOBS.001
 
-A rule whose statement says that its work is parallel has its work divided into jobs, one job for each region. A region is a square of the map with a side of param:sim.job.region_size cells. The regions lie side by side, starting at the cell with the column number 0 and the row number 0; a region at the highest column numbers or the highest row numbers of the map holds only the cells that the map has. The count of region columns is the width of the map in cells divided by param:sim.job.region_size, rounded up, and the count of region rows is the height of the map in cells divided by param:sim.job.region_size, rounded up. The width and the height of the map are values that `W1-terrain.md` lists. The division does not depend on the thread count.
+A rule whose statement says that its work is parallel has its work divided into jobs, one job for each region. A cell is named by its offset coordinates: the column number x and the row number y, whole numbers that start at 0, where every row with an odd row number is shifted half a cell to the right. A region is the set of the cells of the map whose column number lies in one range of param:sim.job.region_size consecutive column numbers and whose row number lies in one range of param:sim.job.region_size consecutive row numbers. The ranges of column numbers lie side by side from the column number 0, and the ranges of row numbers lie side by side from the row number 0. A region holds only the cells that the map has: a cell outside the map, at the highest column numbers, at the highest row numbers or at the end of a row that is one cell shorter, belongs to no region and to no job. The count of region columns is the exact quotient of the width of the map and param:sim.job.region_size, rounded up, and the count of region rows is the exact quotient of the height of the map and param:sim.job.region_size, rounded up (F-FIX.007). The width of the map is the count of cells of a row with an even row number, and the height of the map is the count of rows; both are values that `W1-terrain.md` lists. The division does not depend on the thread count.
 
-Origin: GDD §19.4
+Origin: GDD §19.4, §3.2
+Question: Q-GEN-081
 
 ### F-JOBS.002
 
-The region number of the region that holds the cell with the column number x and the row number y is: the whole quotient of y and param:sim.job.region_size, multiplied by the count of region columns, plus the whole quotient of x and param:sim.job.region_size (F-FIX.008). Column numbers and row numbers are whole numbers that start at 0.
+The region number of the region that holds the cell with the column number x and the row number y (F-JOBS.001) is: the whole quotient of y and param:sim.job.region_size, multiplied by the count of region columns, plus the whole quotient of x and param:sim.job.region_size (F-FIX.008). The formula holds for every row number, even or odd.
 
-Origin: GDD §19.4
+Origin: GDD §19.4, §3.2
 
 ### F-JOBS.003
 
-A job reads the state values as they are at the moment at which the first job of its rule starts, with the changes that the earlier steps and the earlier rules of the same tick made, and it writes only values of the cells of its own region. A job goes through the cells of its region in ascending row number and, within one row, in ascending column number. A value that a job writes can be read only after the merge of F-JOBS.004. The value that a job writes for a cell depends only on the values read and on parameters, and not on the bounds of the regions.
+A job reads the state values as they are at the moment at which the first job of its rule starts, with the changes that the earlier steps and the earlier rules of the same tick made. It can read the values of every cell of the map, in its own region or in another region, the neighbouring cells of the cell that it is going through included. It writes only values of the cell that it is going through. A job goes through the cells of its region in ascending row number and, within one row, in ascending column number. A value that a job writes can be read only after the merge of F-JOBS.004. The value that a job writes for a cell depends only on the values read, on parameters and on the column number and the row number of the cell, and not on the bounds of the regions.
 
 Origin: GDD §19.4
+Question: Q-F1-008
 
 ### F-JOBS.007
 
-A report is a change that a job cannot write, because the changed value is not a value of a cell of its own region. A job makes a report for the cell of its region that it is going through, and the report names that cell and the change. After the merge of F-JOBS.004, the parallel rule applies the reports one after another in the order of the merged list, in the same step, and the list is then empty: no report is kept after the rule has ended.
+A report is a change that a job cannot write, because the changed value is not a value of the cell that the job is going through: a value of another cell, in the region of the job or in another region, or a value that belongs to no cell. A job makes a report for the cell that it is going through, and the report names that cell and the change. After the merge of F-JOBS.004, the parallel rule applies the reports one after another in the order of the merged list, in the same step, and the list is then empty: no report is kept after the rule has ended.
 
 Origin: GDD §19.4
+Question: Q-F1-008
 
 ### F-JOBS.004
 
-When all jobs of a rule have ended, their results are merged. The values written become state values, region by region in ascending region number. The reports of all jobs are placed in one list in ascending row number of the cell that each report names and, within one row, in ascending column number of that cell; the reports of one cell stand in the order in which the job made them.
+When all jobs of a rule have ended, their results are merged. The values written become state values, region by region in ascending region number, and within one region in the order in which the job wrote them. The reports of all jobs are placed in one list in ascending row number of the cell that each report names and, within one row, in ascending column number of that cell; the reports of one cell stand in the order in which the job made them.
 
 Origin: GDD §19.4
 
@@ -537,6 +542,8 @@ This file has no command and no event.
 In the cases, "raw" in a name marks the raw value of a fixed-point number (F-FIX.002).
 
 A probe is a rule that exists only in a test. It does what the line `Start:` of its case states and nothing else, and it is evaluated in the step that the case names.
+
+The cases of `F-JOBS` name a cell by its offset coordinates (x, y): the column number x and the row number y, whole numbers that start at 0; every row with an odd row number is shifted half a cell to the right (F-JOBS.001). S stands for the value of `sim.job.region_size`. A map of w cells and h rows has the cells (x, y) with y from 0 to h minus 1 and x from 0 to w minus 1; on a map whose odd rows are one cell shorter, a row with an odd row number has the cells with x from 0 to w minus 2. The neighbouring cells of the cell (x, y) are six pairs, in this order: (x + 1, y), (x − 1, y), and then, for an even y, (x, y − 1), (x − 1, y − 1), (x, y + 1), (x − 1, y + 1), and for an odd y, (x + 1, y − 1), (x, y − 1), (x + 1, y + 1), (x, y + 1). They are the cells whose axial coordinates differ from those of (x, y) by the six differences that the glossary entry "axial coordinates" lists; a pair for which the map has no cell is left out. The neighbour probe is a parallel probe: each cell holds one whole number, and the job of each region writes, for each cell of its region, the number of the cell plus the numbers of its neighbouring cells, all read before the probe starts (F-JOBS.003).
 
 A test parameter file is a copy of `params.toml` with two kinds of difference and no other. First, `sim.slow_update.interval` is 4 ticks and `soil.slide.tick_count_max` is 500 soil slides per update, in every test parameter file. Second, the entries that the case names have the values that the case states; a value that the case states for one of the two entries stands in place of 4 or of 500. A case that names one of the two entries with the value 4 or 500 states the value that the file holds without it. A case that names a test parameter file builds the program with that file. A case that names no parameter file builds the program with the test parameter file in which the case names no entry. A program is built with `params.toml` only where the line `Start:` names "`params.toml` as it is", which only case 62 does. The numbers 4 and 500 are the values that the owner's answers to Q-F1-002 and Q-F1-003 gave the two entries on 2026-12-10. They are starting values of the cases and stay as they are when a measurement changes the two entries. In a case of the build, build_failures is 1 if the build fails and produces no program, and 0 if it produces a program.
 
@@ -863,9 +870,9 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 ### Case 33: the format holds the largest quantities of the GDD
 
 - Rules: F-FIX.001, F-FIX.002, F-FIX.020, F-FIX.012, F-TICK.003
-- Start: the whole number 1280, which §8.5 states as the count of cubes of a deposit at level −7; a match of 3 hours, 10800 s; a tower cost whose exponent (§4.2) is the fixed-point number 22
-- Action: the count of cubes is converted to a fixed-point number; the duration is converted to ticks; the exponential of 22 is computed. fits is 1 if deposit_raw and match_ticks are below the largest whole number
-- Expected: deposit_cubes = 1280 cubes; GDD §8.5
+- Start: the whole number 1280, which §8.5 states as the count of prisms of a deposit at level −7; a match of 3 hours, 10800 s; a tower cost whose exponent (§4.2) is the fixed-point number 22
+- Action: the count of prisms is converted to a fixed-point number; the duration is converted to ticks; the exponential of 22 is computed. fits is 1 if deposit_raw and match_ticks are below the largest whole number
+- Expected: deposit_prisms = 1280 prisms; GDD §8.5
 - Expected: deposit_raw = 5497558138880; computed F1.py
 - Expected: match_ticks = 216000 ticks; computed F1.py
 - Expected: fits = 1; computed F1.py
@@ -1190,8 +1197,8 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 ### Case 63: the regions of a map
 
 - Rules: F-JOBS.001, F-JOBS.002
-- Start: a map 100 cells wide and 70 cells high. Second map: a map whose width is 2 times `sim.job.region_size`. Third and fourth map: maps whose width is 1 cell below and 1 cell above the width of the second map
-- Action: the map is divided into regions
+- Start: a map of 100 cells and 70 rows, every row full. Second map: a map of 2 S cells and S rows. Third and fourth map: maps of 2 S − 1 and of 2 S + 1 cells and S rows. Fifth map: a map of 2 S + 1 cells and S rows whose odd rows are one cell shorter. Sixth map: a map of 2 S cells and S rows whose odd rows are one cell shorter
+- Action: each map is divided into regions. region_of_last_cell is the region number of the cell (99, 69) of the first map. The cells of a region are counted
 - Expected: region_columns = 4; computed F1.py
 - Expected: region_rows = 3; computed F1.py
 - Expected: regions = 12; computed F1.py
@@ -1199,11 +1206,15 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Expected: region_columns_of_exact_map = 2; computed F1.py
 - Expected: region_columns_one_cell_below = 2; computed F1.py
 - Expected: region_columns_one_cell_above = 3; computed F1.py
+- Expected: cells_of_region_1_of_full_rows_exact = 1024; computed F1.py
+- Expected: region_columns_of_shorter_odd_rows = 3; computed F1.py
+- Expected: cells_of_region_2_of_shorter_odd_rows = 16; computed F1.py
+- Expected: cells_of_region_1_of_shorter_odd_rows_exact = 1008; computed F1.py
 
 ### Case 64: a cell one step below the edge of a region
 
 - Rules: F-JOBS.002
-- Start: the first map of case 63; the cell with the column number `sim.job.region_size` minus 1 and the row number 0; the cell with the column number 0 and the row number `sim.job.region_size` minus 1
+- Start: the first map of case 63; the cell (S − 1, 0); the cell (0, S − 1), whose row number is odd
 - Action: the region number of each cell
 - Expected: region_of_cell = 0; computed F1.py
 - Expected: region_of_cell_in_row = 0; computed F1.py
@@ -1211,7 +1222,7 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 ### Case 65: a cell at the edge of a region
 
 - Rules: F-JOBS.002
-- Start: the first map of case 63; the cell with the column number `sim.job.region_size` and the row number 0; the cell with the column number 0 and the row number `sim.job.region_size`
+- Start: the first map of case 63; the cell (S, 0); the cell (0, S), whose row number is even
 - Action: the region number of each cell
 - Expected: region_of_cell = 1; computed F1.py
 - Expected: region_of_cell_in_row = 4; computed F1.py
@@ -1219,26 +1230,34 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 ### Case 66: a cell one step above the edge of a region
 
 - Rules: F-JOBS.002
-- Start: the first map of case 63; the cell with the column number `sim.job.region_size` plus 1 and the row number 0; the cell with the column number 0 and the row number `sim.job.region_size` plus 1
+- Start: the first map of case 63; the cell (S + 1, 0); the cell (0, S + 1), whose row number is odd
 - Action: the region number of each cell
 - Expected: region_of_cell = 1; computed F1.py
 - Expected: region_of_cell_in_row = 4; computed F1.py
 
-### Case 67: jobs read the state from before their start
+### Case 67: jobs read the state from before their start, and the neighbouring cells across the bounds of the regions
 
 - Rules: F-JOBS.003
-- Start: a map of one row whose width is 2 times `sim.job.region_size`, so that it has two regions. Every cell holds one whole number: the last cell of region 0 holds 1, the first cell of region 1 holds 2, every other cell holds 0. A parallel probe sets every cell to its own number plus the numbers of its left and right neighbours in the row
-- Action: the probe is evaluated once, with one thread and one job after the other
-- Expected: value_of_cell_before_last_of_region_0 = 1; computed F1.py
-- Expected: value_of_last_cell_of_region_0 = 3; computed F1.py
-- Expected: value_of_first_cell_of_region_1 = 3; computed F1.py
-- Expected: value_of_second_cell_of_region_1 = 2; computed F1.py
+- Start: a map of 2 S cells and 2 S rows, every row full, so that it has the regions 0, 1, 2 and 3. Every cell holds the whole number 0, except four cells: A = (S, S − 2) holds 1, B = (S − 1, S + 1) holds 2, C = (S − 1, S − 2) holds 4 and K = (S, S) holds 8. The neighbour probe. The cells D = (S − 1, S − 3), E = (S + 1, S − 3), F = (S − 1, S − 1) and H = (S − 2, S) are read after the probe
+- Action: the probe is evaluated once, with one thread and the jobs one after the other in ascending region number. Each value is the number of the cell after the probe; each region is the region number of the cell (F-JOBS.002)
+- Expected: value_of_a = 5; computed F1.py
+- Expected: value_of_b = 10; computed F1.py
+- Expected: value_of_c = 5; computed F1.py
+- Expected: value_of_k = 10; computed F1.py
+- Expected: value_of_d = 5; computed F1.py
+- Expected: value_of_e = 0; computed F1.py
+- Expected: value_of_f = 13; computed F1.py
+- Expected: value_of_h = 0; computed F1.py
+- Expected: region_of_a = 1; computed F1.py
+- Expected: region_of_d = 0; computed F1.py
+- Expected: region_of_k = 3; computed F1.py
+- Expected: region_of_h = 2; computed F1.py
 - Expected: cells_written_outside_own_region = 0; computed F1.py
 
 ### Case 68: the merge puts the reports in the order of their cells
 
 - Rules: F-JOBS.004, F-JOBS.007
-- Start: a map of two rows whose width is 2 times `sim.job.region_size`, so that it has the regions 0 and 1. A parallel probe: the job of region 1 makes one report for the cell with the column number `sim.job.region_size` plus 8 and the row number 0; the job of region 0 makes two reports, one after the other, for the cell with the column number 0 and the row number 1. The probe applies each report by adding its name to a list. The embedding program starts the job of region 1 first
+- Start: a map of 2 S cells and two rows, every row full, so that it has the regions 0 and 1. A parallel probe: the job of region 1 makes one report for the cell (S + 8, 0); the job of region 0 makes two reports, one after the other, for the cell (0, 1). The probe applies each report by adding its name to a list. The embedding program starts the job of region 1 first
 - Action: the probe is evaluated once. Each position is the position of the report in the list, counted from 1. reports_kept_after_the_rule is the count of reports that exist after the probe has ended
 - Expected: position_of_report_of_column_cell = 1; computed F1.py
 - Expected: position_of_report_of_row_cell_first = 2; computed F1.py
@@ -1248,7 +1267,7 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 ### Case 69: the same state with a thread count of 1 and of 16
 
 - Rules: F-JOBS.001, F-JOBS.005
-- Start: the first map of case 63, every cell with the whole number of its column number plus its row number; the probe of case 67
+- Start: the first map of case 63, every cell with the whole number of its column number plus its row number; the neighbour probe
 - Action: the probe is evaluated 10 times with 1 thread, and from the same start 10 times with 16 threads. state_differences is the count of state values that differ between the two runs
 - Expected: state_differences = 0; computed F1.py
 
@@ -1440,7 +1459,7 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 ### Case 95: a job reads what an earlier step of the same tick changed
 
 - Rules: F-JOBS.003
-- Start: the map of case 67 with the whole number 0 in every cell. A probe in `step_work` adds 5 to the first cell of region 0. A parallel probe in `step_water` copies the number of each cell into a second number of the same cell
+- Start: the map of case 67 with the whole number 0 in every cell. A probe in `step_work` adds 5 to the cell (0, 0), the first cell of region 0. A parallel probe in `step_water` copies the number of each cell into a second number of the same cell
 - Action: one tick is computed. value_read_by_job is the second number of the first cell of region 0
 - Expected: value_read_by_job = 5; computed F1.py
 
@@ -1469,6 +1488,50 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Expected: position_of_f_tick_003_of_arrival_1 = 3; computed F1.py
 - Expected: position_of_f_fix_004_of_arrival_1 = 4; computed F1.py
 
+### Case 99: a change of another cell is a report, inside a region as across its bound
+
+- Rules: F-JOBS.003, F-JOBS.007
+- Start: a map of 2 S cells and one row, so that it has the regions 0 and 1; every cell holds the whole number 0. A parallel probe: for each cell, the job writes the number that it read for the cell, and makes one report that adds 1 to the number of the cell (x + 1, 0), the east neighbouring cell, if the map has that cell. The probe applies each report by adding 1 to the number of the cell that the change names. A second parallel probe whose job writes the number of the cell (x + 1, 0) is given to the build
+- Action: the first probe is evaluated once. cells_with_1 is the count of cells whose number is 1 afterwards. programs_built is the count of programs that the build produces from the second probe: the interface of a job gives a job no way to write a value of another cell, so the build of the second probe fails
+- Expected: value_of_first_cell_of_region_0 = 0; computed F1.py
+- Expected: value_of_second_cell_of_region_0 = 1; computed F1.py
+- Expected: value_of_first_cell_of_region_1 = 1; computed F1.py
+- Expected: cells_with_1 = 63; computed F1.py
+- Expected: programs_built = 0; computed F1.py
+
+### Case 100: a shift of the random generator one step below 0
+
+- Rules: F-TICK.024
+- Start: a test parameter file in which `sim.random.first_shift` has the decimal text "-1"; a second file in which `sim.random.second_shift` has the text "-1"; a third file in which `sim.random.third_shift` has the text "-1"
+- Action: the build builds the program with each file
+- Expected: build_failures = 1; computed F1.py
+- Expected: build_failures_of_second_shift = 1; computed F1.py
+- Expected: build_failures_of_third_shift = 1; computed F1.py
+
+### Case 101: a shift of the random generator at 0
+
+- Rules: F-TICK.024
+- Start: a test parameter file in which `sim.random.first_shift` has the decimal text "0"; `random.state` = 1234567
+- Action: the build builds the program; one draw of F-TICK.024. In part (c), z xor (z divided by two to the power 0) is 0
+- Expected: build_failures = 0; computed F1.py
+- Expected: draw_with_first_shift_0 = 0; computed F1.py
+
+### Case 102: a shift of the random generator one step above 0
+
+- Rules: F-TICK.024
+- Start: a test parameter file in which `sim.random.first_shift` has the decimal text "1"
+- Action: the build builds the program
+- Expected: build_failures = 0; computed F1.py
+
+### Case 103: two commands of one player with the same arrival number
+
+- Rules: F-TICK.008, F-TICK.007
+- Start: a match of 1 player with the player number 0; `sim.tick` = 6; `command.stored` is empty. The server receives three commands of a match recording, each with the stamp 7 and the player number 0, in this order: the first with the arrival number 1, the second with the arrival number 0, the third with the arrival number 1. Each command adds its place of receipt (first, second or third) to a list
+- Action: one tick is computed, the tick with the tick number 7. Each position is the position of the command in the list, counted from 1
+- Expected: position_of_first_received_command = 2; computed F1.py
+- Expected: position_of_second_received_command = 1; computed F1.py
+- Expected: position_of_third_received_command = 3; computed F1.py
+
 ## 10. Questions for the owner
 
 - Q-F1-001
@@ -1478,18 +1541,20 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Q-F1-005
 - Q-F1-006 (written for the recommended option)
 - Q-F1-007 (written for the recommended option)
+- Q-F1-008 (written for the recommended option)
 - Q-A1-002 (written for the recommended option)
+- Q-GEN-081 (written for the recommended option)
 
 ## 11. Choices of the specification
 
 | Choice | Rule | Why a player cannot see or use the difference |
 |---|---|---|
-| A whole number has 64 bits, and a fixed-point number has 32 bits after the point. §19.4 names 1/65,536, which is 16 bits, as an example | F-FIX.001, F-FIX.002 | The smallest unit is below one billionth of a cell, of a resource or of a hit point. A player sees whole resources, whole hit points and positions on a screen, so no number that a player reads differs. The largest fixed-point number is above 2 billion, more than any amount a player can hold: the largest deposit is 1,280 cubes (case 33) |
+| A whole number has 64 bits, and a fixed-point number has 32 bits after the point. §19.4 names 1/65,536, which is 16 bits, as an example | F-FIX.001, F-FIX.002 | The smallest unit is below one billionth of a cell, of a resource or of a hit point. A player sees whole resources, whole hit points and positions on a screen, so no number that a player reads differs. The largest fixed-point number is above 2 billion, more than any amount a player can hold: the largest deposit is 1,280 prisms (case 33) |
 | A result beyond the largest or smallest number is replaced by that limit, after each single operation | F-FIX.018, F-FIX.003, F-FIX.005, F-FIX.019, F-FIX.020 | No quantity of a match reaches 2 billion. A cost that reaches the limit is above every stock a player can hold, so the purchase fails with or without the limit |
 | A whole number is converted to a fixed-point number before it is added to one, subtracted or compared with one | F-FIX.002, F-FIX.003 | The two readings differ only for a whole number above 2 billion, which no quantity of a match reaches |
 | The default rounding goes to the nearest number, and a tie goes away from 0 | F-FIX.004, F-FIX.019, F-FIX.005, F-FIX.006 | One rounding moves a result by at most half a smallest unit. The rounding is the same for a value and for its negative, so a movement toward lower coordinates and one toward higher coordinates are rounded alike and no side of the map is favoured |
 | A division by 0 gives the largest number, the smallest number or 0 | F-FIX.006, F-FIX.008 | No formula of the GDD divides by a quantity that can be 0 in a match; the rule only keeps two programs equal if a later rule has a defect |
-| A parameter whose decimal text holds a decimal point is a fixed-point number, and every other parameter is a whole number; a percentage is always a fixed-point ratio. Decimal text that the format cannot hold exactly is rounded to the nearest fixed-point number; a value beyond the limits, a missing value, a fraction in a count, and an offset or a multiplier of the random generator that is below 0 or above 2 to the power 64 minus 1 stop the build | F-FIX.009, F-FIX.010, F-FIX.021, F-FIX.022, F-TICK.024 | A whole number and the fixed-point number of the same value give the same result in every sum, product and quotient. The converted value differs from the text by at most half a smallest unit. A failed build never reaches a player |
+| A parameter whose decimal text holds a decimal point is a fixed-point number, and every other parameter is a whole number; a percentage is always a fixed-point ratio. Decimal text that the format cannot hold exactly is rounded to the nearest fixed-point number; a value beyond the limits, a missing value, a fraction in a count, an offset or a multiplier of the random generator that is below 0 or above 2 to the power 64 minus 1, and a shift of the random generator below 0 (`Q-F1-006`) stop the build | F-FIX.009, F-FIX.010, F-FIX.021, F-FIX.022, F-TICK.024 | A whole number and the fixed-point number of the same value give the same result in every sum, product and quotient. The converted value differs from the text by at most half a smallest unit. A failed build never reaches a player |
 | The method of the exponential and of the natural logarithm: the working unit, the count of terms, the order of the operations | F-FIX.011, F-FIX.012, F-FIX.013 | Any method with the error of F-FIX.015 and F-FIX.016 gives results that differ by at most a few smallest units, below anything a player reads. The method is fixed so that all machines give the same bits |
 | The square root is rounded down; the square root of a number below 0 is 0; the natural logarithm of 0 or of a number below 0 is the smallest fixed-point number | F-FIX.013, F-FIX.014 | The rounding moves a result by less than one smallest unit. No formula of the GDD takes the root of a number below 0 or the logarithm of a number that is not above 0: §4.2 and §8.8 take the logarithm of 1 plus a quantity that is not below 0 |
 | The error bounds of the exponential and of the natural logarithm | F-FIX.015, F-FIX.016 | The bounds are below anything a player reads; they state what a later rule can rely on |
@@ -1506,7 +1571,8 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 | Update ticks are the ticks whose number is a whole multiple of the interval, and water flow and terrain settling update in the same ticks | F-TICK.027 | Another phase moves every update by less than one interval and changes no speed in game time |
 | The tick rate, the update interval, the limit of soil slides and the region size are 1 or more; a lower value stops the build | F-TICK.035 | A failed build never reaches a player |
 | The speed requirement holds for every window of the length of the snapshot interval | F-TICK.030 | The requirement is about the time of computing. No player sees that time: §19.4 states that the replay of a rewind is shown at the speed of play, and that the requirement is the measure by which the largest map and the population are set. A window of another length changes only which slow part of a match fails the measurement |
-| Regions are squares of 32 cells, numbered row by row | F-JOBS.001, F-JOBS.002 | F-JOBS.003 and F-JOBS.004 make the result of a parallel rule independent of the bounds of the regions, so the size and the numbering change only the time of computing |
+| Regions are ranges of 32 columns and 32 rows (`sim.job.region_size`), numbered row by row; on hexagonal cells such a region is not a square, it is 32 cell widths wide and about 27.7 cell widths high | F-JOBS.001, F-JOBS.002 | F-JOBS.003 and F-JOBS.004 make the result of a parallel rule independent of the bounds of the regions, so the size, the shape and the numbering change only the time of computing |
+| The values that a job writes for its cell become state values in the order in which the job wrote them | F-JOBS.004 | Each value belongs to the cell that the job went through, and one job goes through each cell, so no value of another job comes between them |
 | A job goes through its cells row by row, and the reports of all jobs are ordered by the cell of each report | F-JOBS.003, F-JOBS.004, F-JOBS.007 | The order of the reports is then the same for every region size and every thread count. Another fixed order changes only which of two reports of one tick is applied first |
 | A job makes no draw | F-JOBS.006 | A rule that needs random numbers for parallel work draws them before its jobs start; the outcomes look the same to a player |
 
@@ -1529,3 +1595,4 @@ A test parameter file is a copy of `params.toml` with two kinds of difference an
 - Version 15, 2026-12-10: brought in line with the owner's answers of 2026-12-10 (`docs/decisions/2026-12-10-form-answers.md`, `docs/decisions/2026-12-10-gdd-changes-applied.md`) by the change procedure, task `PP1-22`. F-TICK.029 processes soil slides in update ticks only and states that a soil slide is terrain settling (`Q-F1-003`, option 3). F-FIX.017, the whole cube root, is withdrawn, because a charge destroys exactly its box (`Q-F1-004`); cases 80 to 83 are removed. F-TICK.030 carries the line `Question:` of `Q-A1-002`. Cases 59 to 61 are computed in update ticks; case 62 computes the longest time of a window, which §19.4 no longer states; case 79 names a copy of `params.toml` in which the interval has no value. The coverage table follows the sentences of §19.3 and §19.4 as they stand; two rows of section 11 changed. The status is "draft" until the closing review `PP1-21e`.
 - Version 16, 2026-12-10: corrected after the reviews `docs/tasks/PP1-21b-review.md` and `docs/tasks/PP1-21c-review.md`, task `PP1-21d`, and set to "reviewed" (`docs/decisions/2026-12-10-faster-procedure.md`, section 2). The introduction of section 9 no longer says that the two entries of the update interval and of the soil slides have no value, and names case 62 as the only case built with `params.toml` as it is (difference 1 of `PP1-21c`). F-TICK.022 names the acts of the server of F-SETUP.045, F-SETUP.046, F-SETUP.047, F-SETUP.049 and F-SETUP.051 as a fourth exception (difference 3 of `PP1-21c`). Case 57 gives the 5 updates of one second the source "GDD §19.4", and the new case 98 holds the 2,500 soil slides of one second (difference 2 of `PP1-21c`). The soil slides are counted "per update", the unit of `soil.slide.tick_count_max` (difference 23 of `PP1-21b`).
 - Version 17, 2026-12-10: section 10 lists the questions `Q-F1-006` and `Q-F1-007`, which task `PP1-08` recorded while it built the tick loop (`spec/README.md`, section 10.7). No rule, no case and no number changed; the rules F-TICK.024 and F-TICK.008 do not yet state the recommended options and carry no line `Question:`, and a line at the end of the defects table of `STATUS.md` hands them to the specification lane.
+- Version 18, 2026-12-12: rewritten for hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`, `docs/hex-switch-plan.md` section 2), task `HX-12` step a, by the change procedure; status "draft" until step d. F-JOBS.001 names a cell by its offset coordinates and states a region as a range of columns and a range of rows, the width of the map as the count of cells of an even row, and the cells of a row that is one cell shorter (`Q-GEN-081`). F-JOBS.002 holds for even and odd rows. F-JOBS.003 lets a job read every cell, its neighbouring cells across a bound included, and write only the cell that it is going through, and F-JOBS.007 makes every change of another cell a report (`Q-F1-008`, from the defect line of `PP1-11`). F-JOBS.004 states the order of the values that one job writes. F-TICK.024 fails the build for a shift below 0 (`Q-F1-006`), and F-TICK.008 orders two commands of one player with the same arrival number by `command.stored` (`Q-F1-007`). Section 9 defines the offset coordinates and the neighbouring cells of the cases and the neighbour probe; cases 33, 63 to 69 and 95 changed; cases 99 to 103 are new. Case 33 counts prisms (`Q-GEN-076`). Two rows of section 11 changed and one is new.
