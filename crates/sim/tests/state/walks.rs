@@ -3,12 +3,14 @@
 //! `F2-state-snapshots.md` (F-STATE.007, F-STATE.009, F-STATE.011, F-STATE.014, F-STATE.016),
 //! and three walks during which an entry is added in the place of an entry that the walk has not
 //! reached (F-STATE.016, difference 3 of `docs/tasks/PP1-09-review.md`). A probe writes what it
-//! reaches into `probe.list`, or the test records it outside the program.
+//! reaches into `probe.list`, or the test records it outside the program. The walk of the cells
+//! of a map whose odd rows are one cell shorter reads its expected numbers from case 30 of
+//! `W1-terrain.md` (F-STATE.009, W-TERRAIN.005; task HX-26).
 
 use std::cell::RefCell;
 
 use sim::num::Whole;
-use sim::state::values::{MapHeight, MapWidth, NextIdentifier, PlayerCount, SimTick};
+use sim::state::values::{MapHeight, MapWidth, NextIdentifier, PlayerCount, ShortOddRows, SimTick};
 use sim::state::{Access, List, Owner, RegistryEntry, StepRule, WorldInTick, step_rule};
 use sim::tick::{Rule, Step};
 
@@ -16,7 +18,7 @@ use crate::probes::{
     Match, PLAYERS, ProbeList, ProbeMap, ProbeNamed, ProbeRowMap, ProbeThing, ProbeThingValue,
     ProbeValue, whole,
 };
-use crate::support::{count, expected, position};
+use crate::support::{count, expected, expected_of_terrain, position};
 
 thread_local! {
     /// What the probes of the running test reached, in the order of their walks; the test reads
@@ -164,7 +166,7 @@ fn a_list_keeps_the_order_of_adding_and_a_map_the_order_of_its_keys() {
 
 sim::declaration! {
     struct CellDeclaration {
-        reads: [MapWidth, MapHeight, ProbeList],
+        reads: [MapWidth, MapHeight, ShortOddRows, ProbeList],
         changes: [ProbeList],
     }
 }
@@ -187,21 +189,20 @@ impl StepRule<()> for CellProbe {
 
 const CELL_RULE: Rule<WorldInTick, ()> = step_rule::<CellProbe, ()>();
 
-// Rule: F-STATE.009
-// Case 8 of F2-state-snapshots.md.
-#[test]
-fn a_rule_acts_on_the_cells_row_by_row() {
+/// A match with the probe of case 8 on a map of `width` cells and `height` rows, with
+/// `terrain.short_odd_rows` = `short_odd_rows`, the three values that `W1-terrain.md` lists
+/// (W-TERRAIN.004, W-TERRAIN.024), after one tick: the cells in the order of the walk.
+fn walked_cells(width: i64, height: i64, short_odd_rows: bool) -> Vec<Vec<Whole>> {
     let mut game = Match::new(
         PLAYERS,
         &[
             RegistryEntry::of::<ProbeList>(),
             RegistryEntry::of::<MapWidth>(),
             RegistryEntry::of::<MapHeight>(),
+            RegistryEntry::of::<ShortOddRows>(),
         ],
         vec![CELL_RULE],
     );
-    // A map 3 cells wide and 2 cells high.
-    let (width, height) = (3, 2);
     assert!(
         game.world
             .set_in_setup::<MapWidth>(Owner::Match, whole(width))
@@ -210,9 +211,22 @@ fn a_rule_acts_on_the_cells_row_by_row() {
         game.world
             .set_in_setup::<MapHeight>(Owner::Match, whole(height))
     );
+    assert!(
+        game.world
+            .set_in_setup::<ShortOddRows>(Owner::Match, short_odd_rows)
+    );
     game.compute(1);
+    game.list()
+}
 
-    let list = game.list();
+// Rule: F-STATE.009
+// Case 8 of F2-state-snapshots.md.
+#[test]
+fn a_rule_acts_on_the_cells_row_by_row() {
+    // A map of 3 cells and 2 rows, as section 9 of `F1-numbers-time-jobs.md` defines it: each of
+    // the two rows holds 3 cells (`terrain.short_odd_rows` = false).
+    let (width, height) = (3, 2);
+    let list = walked_cells(width, height, false);
     assert_eq!(count(list.len()), i128::from(width * height));
     for row in 0..height {
         for column in 0..width {
@@ -222,6 +236,74 @@ fn a_rule_acts_on_the_cells_row_by_row() {
                 "column {column}, row {row}"
             );
         }
+    }
+}
+
+/// The cells that W-TERRAIN.005 creates on a map of `width` cells and `height` rows, in the
+/// order in which it creates them: ascending row number and, within one row, ascending column
+/// number (F-STATE.009). A row with an odd row number holds no cell with the column number
+/// `width` minus 1 if `short_odd_rows` is true.
+fn cells_of_map(width: i64, height: i64, short_odd_rows: bool) -> Vec<Vec<Whole>> {
+    let mut cells = Vec::new();
+    for row in 0..height {
+        let row_width = if short_odd_rows && row % 2 == 1 {
+            width - 1
+        } else {
+            width
+        };
+        for column in 0..row_width {
+            cells.push(vec![whole(column), whole(row)]);
+        }
+    }
+    cells
+}
+
+/// The highest column number of a cell in the row 1 among the cells `cells`.
+fn highest_column_in_row_1(cells: &[Vec<Whole>]) -> i128 {
+    let highest = cells
+        .iter()
+        .filter(|cell| cell[1] == Whole::ONE)
+        .map(|cell| cell[0])
+        .max()
+        .expect("the map has a cell in the row 1");
+    i128::from(highest.get())
+}
+
+// The walk of the cells goes through the cells that W-TERRAIN.005 creates, row by row, and on a
+// map whose odd rows are one cell shorter it leaves out the last column of every odd row. The
+// four matches of case 30 of `W1-terrain.md` have `map_width` 5; their `map_height` is 5, 5, 4
+// and 5. W-TERRAIN.024, which sets `terrain.short_odd_rows` from the setup values, has no code
+// yet: the test gives each map the value `short_odd_rows` that the case expects for its match.
+// Rule: F-STATE.009, W-TERRAIN.005, W-TERRAIN.019, W-TERRAIN.024
+// Case 30 of W1-terrain.md.
+#[test]
+fn a_rule_acts_on_the_cells_of_a_map_with_shorter_odd_rows_row_by_row() {
+    let width = 5;
+    for (height, suffix) in [
+        (5, ""),
+        (5, "_of_second_match"),
+        (4, "_of_third_match"),
+        (5, "_of_fourth_match"),
+    ] {
+        let short_odd_rows = expected_of_terrain(30, &format!("short_odd_rows{suffix}")) == 1;
+        let list = walked_cells(width, height, short_odd_rows);
+        assert_eq!(
+            count(list.len()),
+            expected_of_terrain(30, &format!("cells{suffix}")),
+            "cells{suffix}"
+        );
+        assert_eq!(
+            highest_column_in_row_1(&list),
+            expected_of_terrain(30, &format!("highest_column_in_row_1{suffix}")),
+            "highest_column_in_row_1{suffix}"
+        );
+        // Each cell of the map once, in ascending row number and, within one row, in ascending
+        // column number; no cell outside the map (W-TERRAIN.019).
+        assert_eq!(
+            list,
+            cells_of_map(width, height, short_odd_rows),
+            "the walk{suffix}"
+        );
     }
 }
 

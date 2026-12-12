@@ -1,12 +1,17 @@
 //! What the tests of the state store share: the expected numbers of the cases, which the tests
-//! read from `spec/F2-state-snapshots.md` so that no expected number is copied by hand, and the
-//! position of an entry in a sequence.
+//! read from `spec/F2-state-snapshots.md`, and for the walk of the cells of a map with shorter odd
+//! rows from `spec/W1-terrain.md`, so that no expected number is copied by hand, and the position
+//! of an entry in a sequence.
 
 use std::fs;
 use std::path::PathBuf;
 
 /// The file whose cases the tests prove.
 const RULE_FILE: &str = "spec/F2-state-snapshots.md";
+
+/// The rule file of the terrain, whose case 30 states the cells of a map with shorter odd rows
+/// (W-TERRAIN.005, W-TERRAIN.024) that the walk of F-STATE.009 goes through.
+const TERRAIN_FILE: &str = "spec/W1-terrain.md";
 
 /// The directory of the repository.
 pub fn repository_directory() -> PathBuf {
@@ -15,9 +20,20 @@ pub fn repository_directory() -> PathBuf {
 
 /// The expected number `name` of case `case` of `F2-state-snapshots.md`, a whole number.
 pub fn expected(case: u32, name: &str) -> i128 {
-    let path = repository_directory().join(RULE_FILE);
-    let text = fs::read_to_string(&path)
-        .unwrap_or_else(|error| panic!("cannot read {RULE_FILE}: {error}"));
+    expected_in(RULE_FILE, case, name)
+}
+
+/// The expected number `name` of case `case` of `W1-terrain.md`, a whole number; a unit after
+/// the number, as in "23 cells", is left out.
+pub fn expected_of_terrain(case: u32, name: &str) -> i128 {
+    expected_in(TERRAIN_FILE, case, name)
+}
+
+/// The expected number `name` of case `case` of the rule file `file`, a whole number.
+fn expected_in(file: &str, case: u32, name: &str) -> i128 {
+    let path = repository_directory().join(file);
+    let text =
+        fs::read_to_string(&path).unwrap_or_else(|error| panic!("cannot read {file}: {error}"));
     let heading = format!("### Case {case}:");
     let mut inside = false;
     for line in text.lines() {
@@ -42,7 +58,7 @@ pub fn expected(case: u32, name: &str) -> i128 {
             });
         }
     }
-    panic!("case {case} of {RULE_FILE} has no expected number {name}");
+    panic!("case {case} of {file} has no expected number {name}");
 }
 
 /// The position, counted from 1, of `entry` in `sequence`.
