@@ -4,6 +4,7 @@
 # every 60 s, and after 3 hours of waiting in total it runs anyway. Each run holds the lock
 # /tmp/hx-measure.lock. Run from prototypes/HX-01 after `cargo build --release`.
 # Task HX-28: MODE=fast runs the water and the upkeep of task HX-28 (`tick ... fast`).
+# Task HX-29: MODE=rules runs the route rules of task HX-29 (`tick ... rules`, implies fast).
 ROUNDS=${ROUNDS:-5}
 MODE=${MODE:-}
 START=$(date +%s)

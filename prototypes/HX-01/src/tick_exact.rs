@@ -62,6 +62,9 @@ pub const CHANGE_SEED: u64 = 29;
 pub const ORDER_SEED: u64 = 43;
 const FNV0: u64 = 0xcbf2_9ce4_8422_2325;
 
+/// Task HX-29: the tick loop with the route rules of `spec/U2-movement.md` version 4.
+pub mod rules;
+
 // ---------------------------------------------------------------------------------------------
 // Jobs.
 
@@ -400,6 +403,9 @@ pub struct Sim {
     pub counts: Counts,
     /// Running hash of every route time found and every target, per tick.
     pub run_hash: u64,
+    /// Task HX-29: the state of the route rules (`Sim::new_rules`), None for tasks HX-27 and
+    /// HX-28.
+    pub rules: Option<alloc::boxed::Box<rules::RulesState>>,
 }
 
 /// The cell of map `g` of a position of `lg`.
@@ -606,6 +612,7 @@ impl Sim {
             obs_out: Slots::new(Vec::new()),
             counts: Counts::default(),
             run_hash: FNV0,
+            rules: None,
             pop,
         };
         for i in 0..n {
@@ -632,6 +639,9 @@ impl Sim {
 
     /// One tick. Returns the time of each part.
     pub fn step(&mut self, host: &dyn Host) -> Times {
+        if self.rules.is_some() {
+            return self.step_rules(host);
+        }
         let mut t = Times::default();
         let t0 = host.now();
         match &mut self.keep {
@@ -1294,6 +1304,7 @@ impl Sim {
             }
         }
         fnv(&mut h, &self.run_hash.to_le_bytes());
+        self.rules_hash(&mut h);
         h
     }
 

@@ -4,7 +4,11 @@
 //! by default), on the map of 512 x 512 cells; with `fast`, the water and the upkeep of task HX-28
 //! (`Config::fast`); prints one line with the mean, 99th-percentile and
 //! slowest tick, the mean of each part, the counts of the work done and the state hash.
+//! With `rules` (task HX-29, implies `fast`): the route rules of `spec/U2-movement.md` version 4
+//! (`Sim::new_rules`); the line then also holds the times inside the routes and the walking and
+//! the counts of the route rules.
 //! Values of the rules are read from `spec/params.toml`.
+use hx_01_hex_vs_square::tick_exact::rules::{RulesCfg, SubTimes};
 use hx_01_hex_vs_square::tick_exact::{Config, Host, Sim, Times, WARMUP};
 use std::cell::UnsafeCell;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -131,8 +135,9 @@ fn main() {
     }
     let entities: usize = args[1].parse().unwrap();
     let threads: usize = args[2].parse().unwrap();
-    let fast = args[3..].iter().any(|a| a == "fast");
-    let ticks: usize = args[3..].iter().find(|a| *a != "fast").map_or(600, |s| s.parse().unwrap());
+    let rules = args[3..].iter().any(|a| a == "rules");
+    let fast = rules || args[3..].iter().any(|a| a == "fast");
+    let ticks: usize = args[3..].iter().find(|a| *a != "fast" && *a != "rules").map_or(600, |s| s.parse().unwrap());
     let text = std::fs::read_to_string("../../spec/params.toml").expect("spec/params.toml");
     let cfg = Config {
         side: SIDE,
@@ -146,16 +151,33 @@ fn main() {
     let load = std::fs::read_to_string("/proc/loadavg").unwrap_or_default();
     let load1 = load.split_whitespace().next().unwrap_or("?").to_string();
     let t = Instant::now();
-    let mut sim = Sim::new(cfg, threads);
+    let mut sim = if rules {
+        let rc = RulesCfg {
+            height_base: param(&text, "unit.height.base") as u32,
+            per_level: param(&text, "unit.height.soldiers_per_level") as u32,
+            size_max: param(&text, "unit.size.soldiers_max") as u32,
+            wait_ticks: (param(&text, "unit.detour.wait_time") * param(&text, "sim.tick.rate")) as u32,
+            detour_max: param(&text, "unit.detour.distance_max") as i32,
+            check: false,
+        };
+        Sim::new_rules(cfg, rc, threads)
+    } else {
+        Sim::new(cfg, threads)
+    };
     let build_s = t.elapsed().as_secs_f64();
     let pool = Pool::new(threads);
     for _ in 0..WARMUP {
         sim.step(&pool);
     }
     let c0 = sim.counts;
+    let r0 = if rules { Some(sim.rules_counts()) } else { None };
     let mut all: Vec<Times> = Vec::with_capacity(ticks);
+    let mut subs: Vec<SubTimes> = Vec::with_capacity(ticks);
     for _ in 0..ticks {
         all.push(sim.step(&pool));
+        if rules {
+            subs.push(sim.rules.as_ref().unwrap().sub);
+        }
     }
     drop(pool);
     let n = ticks as f64;
@@ -203,4 +225,41 @@ fn main() {
         sim.fog_entries(),
         sim.state_hash()
     );
+    if let Some(r0) = r0 {
+        let r = sim.rules_counts();
+        let sm = |f: fn(&SubTimes) -> u64| subs.iter().map(|x| ms(f(x))).sum::<f64>() / n;
+        let op = sim.rules.as_ref().unwrap().openings;
+        println!(
+            "rules entities={} threads={} tables_ms={:.4} plan_ms={:.4} orders_ms={:.4} again_ms={:.4} detours_ms={:.4} order_searches={:.3} again_searches={:.3} groups={:.3} other_area={:.4} start_is_target={:.4} unreached={:.4} routes_found={:.3} waits={:.3} detours={:.4} detours_found={:.4} tables={:.3} closed={:.1} block_times={:.2} places={:.1} exhausted={:.4} local_searches={:.2} openings_g1={} openings_g2={} openings_g3={} classes={} table_bytes={} state_hash={:016x}",
+            entities,
+            threads,
+            sm(|x| x.tables),
+            sm(|x| x.plan),
+            sm(|x| x.orders),
+            sm(|x| x.again),
+            sm(|x| x.detours),
+            d(r.order_searches, r0.order_searches),
+            d(r.again_searches, r0.again_searches),
+            d(r.groups, r0.groups),
+            d(r.other_area, r0.other_area),
+            d(r.start_is_target, r0.start_is_target),
+            d(r.unreached, r0.unreached),
+            d(r.routes_found, r0.routes_found),
+            d(r.waits, r0.waits),
+            d(r.detours, r0.detours),
+            d(r.detours_found, r0.detours_found),
+            d(r.tables, r0.tables),
+            d(r.closed, r0.closed),
+            d(r.block_times, r0.block_times),
+            d(r.places, r0.places),
+            d(r.exhausted, r0.exhausted),
+            d(r.local_searches, r0.local_searches),
+            op[1],
+            op[2],
+            op[3],
+            sim.rules.as_ref().unwrap().ru.classes.len(),
+            sim.rules.as_ref().unwrap().ru.table_bytes(),
+            sim.state_hash()
+        );
+    }
 }
