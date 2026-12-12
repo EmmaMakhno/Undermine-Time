@@ -14,7 +14,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **Disagreements.** The first version of this file listed ten pairs of statements of the GDD that disagreed. The owner's answers of 2026-12-09 settled all ten; the section "Statements of the GDD that disagree" records how. A session that finds a new pair adds it there and records a question in `spec/questions.md`.
 
-**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 888 entries.
+**Order.** The entries are in alphabetical order. Capital letters and punctuation are ignored, and a hyphen counts as a space. Entries are compared word by word, so "launch tower" comes before "launchpad top". Digits come before letters, and Greek letters come after the Latin letters. There are 891 entries.
 
 ## Entries
 
@@ -110,7 +110,7 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 
 **B_max** — The most timber one cell can hold. Its value is open. (§8.4)
 
-**body of water** — A set of full prisms joined through their faces, each to the next. One update of the flow forms each body once and moves water from its highest prisms to the receiver prisms with the lowest receiving levels, so that water flows toward lower hydraulic head, collects in depressions and fills connected underground spaces. (§7.1; `W2-water.md`)
+**body of water** — A set of full prisms joined through their faces, each to the next, and joined to no other full prism. The flow of an update forms the bodies once, from the full prisms at its start, and moves water in each body that is due, from its highest prisms to the receiver prisms with the lowest receiving levels, so that water flows toward lower hydraulic head, collects in depressions and fills connected underground spaces. (§7.1; `W2-water.md`)
 
 **breach** — The opening that a destroyed cell of a wall leaves, one unit wide: the cell whose hit points reached 0. Its size m is the number of soldiers in the largest siege brute that damaged the destroyed cell, and it limits which units pass and at what speed. Wall cells that were destroyed side by side are one breach. Until it is repaired, a breach puts the cells of its open triangles outside the zone of control, except the cells within 5 cells of a city center or time tower of the ring. A breach does not end the enclosure of its ring. (§5.7, §5.8)
 
@@ -167,6 +167,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **centre (of a unit)** — The point at which a unit is between two cells: the middle of the cell of its place, moved toward the middle of the cell of its next place by the share of its step that it has walked. Rules of other files read it as the position of the unit. (§10.5; `U2-movement.md`)
 
 **change (to the repository)** — A commit that becomes the newest commit of the branch `main` of the repository. The automated build makes one run for every change. It is not a change of a rule, which `spec/changes.md` records. (§19.7; `A1-automated-build.md`)
+
+**changed cell (of the flow of water)** — A cell in which the entry of water of a prism or the material of a prism changed since the start of the flow of the previous update, a cell of the source prism of a spring or a stream whose counted inflow reached one prism, or a cell in which a move of the same flow, made earlier in that flow, changed the water of a prism. Each cell keeps a flag for the first two kinds until the next flow starts. (`docs/decisions/2026-12-12-hex-switch.md`; `W2-water.md`)
 
 **changed set (of a setup)** — The setup value `parameter_changes`: a list of pairs, each of the identifier of an entry of the parameter file and a decimal text. It gives one match other values for entries whose status is not `decided`. (§23; `F3-parameters-match-setup.md`)
 
@@ -431,6 +433,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **ducking factor** — e^(−k) for the ducking count k of a unit in an opening: the factor by which the amount per tick of a unit in the cell of the opening is multiplied. (§5.5; `U2-movement.md`)
 
 **ducking speed** — The speed of a unit with k soldiers more than the largest unit that passes the gate at normal speed: v = v_0 e^(−k). The formula is the rule; its results are 36.79% for one soldier over and 13.53% for two, written rounded as 37% and 14%. (§5.5)
+
+**due (of a body of water)** — Said of a body of water that has a prism in a changed cell or in a neighbouring cell of a changed cell when the flow of an update reaches it. The flow moves water only in due bodies; a body that is not due would make no move, so the water is the same as when the flow moves water in every body. (`docs/decisions/2026-12-12-hex-switch.md`; `W2-water.md`)
 
 **due time** — The reading of the real-time clock at which a server that is started with clients starts its next tick. It rises by one tick duration with each tick. It is no state value. (§19.6; `N1-protocol-server-bridge.md`)
 
@@ -1107,6 +1111,8 @@ This file holds one entry for each term that the GDD defines or uses as a fixed 
 **priority list** — The order of priority that the player sets among kinds of work: building, digging, and each of the five resources. The automatic assignment uses it between resources of equal supply and among the resources whose supply is below 0, and the player can switch a kind of work off in it (`Q-GEN-052`). The switch order sends a worker to the kind of work at its top. (§9.4)
 
 **prism** — The volume of one cell at one level: a solid with a hexagonal top, a hexagonal bottom and six rectangular sides. A prism touches 8 others across a face: the prisms of the 6 neighbouring cells at the same level, the prism above it and the prism below it. A worker carries one prism of dug soil at a time. The term replaces "cube" (`Q-GEN-076`, `docs/decisions/2026-12-12-hex-switch.md`, section 2). (§3.2, §6.2)
+
+**prism order** — The order of prisms by ascending row number, then by ascending column number, then by ascending level. The rules of water take prisms in this order and break ties between equal prisms by it. (§7.1; `W2-water.md`)
 
 **probe** — A rule that exists only in a test case of a rule file. It does what the case states and nothing else. (`F1-numbers-time-jobs.md`, section 9)
 
