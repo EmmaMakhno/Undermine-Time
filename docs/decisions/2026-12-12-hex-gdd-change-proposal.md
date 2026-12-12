@@ -1,6 +1,6 @@
 # Proposal: GDD wording for hexagonal cells
 
-This file drafts the new wording of every GDD sentence that the switch to hexagonal cells changes (`docs/hex-switch-plan.md`, section 4). It is a proposal: task `HX-05` applies it only after task `HX-04` records the owner's decision and the answers to the questions of the plan. Section numbers stay as they are. By the owner's order of 2026-12-12 (`docs/decisions/2026-12-12-hex-switch.md`, section 2) every use of "cube" for the volume of one cell at one level becomes "prism" in every section, including the sentences not listed here; "cube" stays only where it means the third power of a number. Each entry gives the present sentence and the proposed sentence; sentences not listed stay as they are.
+This file drafts the new wording of every GDD sentence that the switch to hexagonal cells changes (`docs/hex-switch-plan.md`, section 4, which lists the same sections and names the sections whose wording holds). It is a proposal: task `HX-05` applies it only after task `HX-04` records the owner's decision and the answers to the questions of the plan. Section numbers stay as they are. By the owner's order of 2026-12-12 (`docs/decisions/2026-12-12-hex-switch.md`, section 2) every use of "cube" for the volume of one cell at one level becomes "prism" in every section, including the sentences not listed here; "cube" stays only where it means the third power of a number. Each entry gives the present sentence and the proposed sentence; sentences not listed stay as they are.
 
 ## §3.2 Terrain representation
 
@@ -16,7 +16,15 @@ Present: "**Map size.** The map's width and height in cells are set independentl
 
 Proposed: "**Map size.** The map's width in cells along a row and its height in rows are set independently … A unit crosses a map at 2 cells/s (§10.5), so a map 200 cells wide takes 100 s to cross; a map of 200 rows also takes 100 s, because rows lie 0.866 cell widths apart and a unit crossing them moves along the zig-zag between them."
 
-Added after "Map generation": "On a symmetric map the shares are made equal by a half turn about the map's centre (2 players) or by mirroring across the middle row and the middle column (2 or 4 players); for the mirror across the middle column, every odd row has one cell fewer than the even rows."
+Present (GDD:164): "The smallest map is 128 cells on each side (provisional). The largest map is 512 cells on each side (provisional), until measured server speed and memory set it (§21), since the server simulates every cube."
+
+Proposed: "The smallest map is 128 cells along a row and 128 rows (provisional). The largest map is 512 cells along a row and 512 rows (provisional), until measured server speed and memory set it (§21), since the server simulates every prism."
+
+Present (GDD:166): "A player's share is the cells closer to its entry point (§5.8, Start) than to any other player's."
+
+Proposed: "A player's share is the cells whose centres lie closer to its entry point (§5.8, Start) than to any other player's, measured as the straight distance between cell centres."
+
+Added after "Map generation": "On a symmetric map the shares are made equal by a half turn about the map's centre (2 players) or by mirroring across the middle row and the middle column (2 or 4 players); for the mirror across the middle column, every odd row has one cell fewer than the even rows. A half turn needs an even number of rows if every row is full, and an odd number if every odd row is one cell shorter; a mirror across the middle row needs an odd number of rows. A 4-player map with both mirrors therefore has an odd number of rows." (How match setup treats a height that the chosen symmetry does not allow: question `Q-GEN-077`.)
 
 ## §5.1 On the grid
 
@@ -32,13 +40,13 @@ Proposed: "A unit attacks a structure only from a cell that shares a side with i
 
 Present: "1. **Breach:** three brutes attacking the same cell of a wall survive the fire of the two towers at the ends of its segment long enough to destroy the cell." and "Three brutes breach a wall within that time if the hit points of the cell they attack are at most 3 D_b T_s".
 
-Proposed: "two brutes" and "2 D_b T_s", with the table column "Wall hit points 2 brutes can breach": 13,400; 4,500; 2,200; 80,000; 26,700; 13,400 (recomputed in `docs/measurements/hex-switch-research.md`, A4). The ladder line stays: 224 s and 55 units. "Wall hit points per level must be set against this table so that a wall the attacker can climb is also one in which two brutes can breach a cell."
+Proposed: "two brutes" and "2 D_b T_s", with the table column "Wall hit points 2 brutes can breach": 13,000; 4,500; 2,200; 80,000; 27,000; 13,000, rounded to two significant figures as the GDD rounds the column for three brutes (exact values in `docs/measurements/hex-switch-research.md`, A4). The ladder line stays: 224 s and 55 units. "Wall hit points per level must be set against this table so that a wall the attacker can climb is also one in which two brutes can breach a cell."
 
 ## §6.3 Piles
 
 Present: "Soil is checked against all 8 cells next to it. It stands at most 1 level higher than a neighbouring cell along the grid, and at most 2 levels higher than a diagonal neighbour (provisional). … Checking the diagonal neighbours too keeps piles round instead of diamond-shaped. A pile therefore spreads as it grows: a pile 3 levels high reaches 2 cells out from its top in every grid direction."
 
-Proposed: "Soil is checked against all 6 cells next to it. It stands at most 1 level higher than any neighbouring cell (provisional). … Because all 6 neighbours lie at the same distance, one limit keeps piles round. A pile therefore spreads as it grows: a pile 3 levels high reaches 2 cells out from its top in each of the 6 directions."
+Proposed: "Soil is checked against all 6 cells next to it. It stands at most 1 level higher than any neighbouring cell (provisional). … Because all 6 neighbours lie at the same distance, one limit gives a pile the same slope in all 6 directions; its outline is a hexagon. A pile therefore spreads as it grows: a pile 3 levels high reaches 2 cells out from its top in each of the 6 directions."
 
 ## §6.5 Support zone
 
@@ -68,7 +76,7 @@ Proposed: unchanged, with the added sentence: "Every step goes to one of the 6 n
 
 ## §10.6 Sight radius
 
-Added: "A sight radius is measured between the centres of cells, in cell widths." (Question for the owner, `docs/hex-switch-plan.md` section 5: whether radii keep their number of cells or their ground distance.)
+Added: "A sight radius is measured between the centres of cells, in cell widths." (Question `Q-GEN-073`: a radius of R cell widths covers the same ground as today, 1.155 times as many cells and 1.155 times the share of a map of the same cell count.)
 
 ## §12.4 Charge shapes
 
@@ -76,16 +84,34 @@ Present: "a box of whole prisms, a cells wide, b cells deep and c levels high".
 
 Proposed: "a box of whole prisms, a cells along a row, b rows deep and c levels high".
 
+## §16 Building and infrastructure catalog
+
+Present (row "Farm", GDD:2237): "Field of 3 × 3 cells worked by one worker, at any distance from a granary; standard, intensive, or permaculture (§8.2)".
+
+Proposed: "Field of 9 cells in a rhombus worked by one worker, at any distance from a granary; standard, intensive, or permaculture (§8.2)".
+
 ## §18.5 and §18.9
 
 §18.5, present: "The cut level is drawn sharp, with the cell grid shown." Proposed: "The cut level is drawn sharp, with the hexagonal cell grid shown in lines thinner than and coloured apart from the unit symbols (§18.2)."
 
 §18.9, present: "the player drags a rectangle on the cut level to set the x and y size". Proposed: "the player drags a rectangle on the cut level; the volume holds every cell whose centre lies in it, x cells along each row and y rows". The label example becomes "8 × 5 × 3 = 120 prisms".
 
+## Playtesting values
+
+Present (GDD:2930): "Soil pile slope, 1 level per cell along the grid and 2 per diagonal cell (§6.3); shoring timber per underground cube (§6.2)."
+
+Proposed: "Soil pile slope, 1 level per neighbouring cell (§6.3); shoring timber per underground prism (§6.2)."
+
+Present (GDD:2933): "Wall thickness (1 cell), tower footprint (2 × 2 cells) and gate depth (1 cell) (§5.1)."
+
+Proposed: "Wall thickness (1 cell), tower footprint (4 cells in a rhombus) and gate depth (1 cell) (§5.1)."
+
 ## §23 rows
 
 | Row | Present | Proposed |
 |---|---|---|
+| Smallest map (GDD:3018) | 128 cells on each side | 128 cells along a row and 128 rows |
+| Largest map (GDD:3019) | 512 cells on each side | 512 cells along a row and 512 rows |
 | Soil pile slope | at most 1 level above a neighbour along the grid, 2 levels above a diagonal neighbour | at most 1 level above each of the 6 neighbours |
 | Tower footprint | 2 cells on each side | 4 cells in a rhombus |
 | Undermining support zone | the footprint and a ring 1 cell wide | unchanged (14 cells for a tower) |

@@ -11,8 +11,8 @@ Terms used below. A **hex** is a hexagonal prism cell: a hexagon-shaped column o
 | § | What it states | How it depends on the grid |
 |---|---|---|
 | §3.2 (GDD:162) | Cells are "square columns"; level height 1/φ of cell width; 31.7° slope at 1 level per cell | cell shape; meaning of "cell width" |
-| §3.2 (GDD:164) | Width and height set independently, 128 to 512 per side; 2 cells/s crosses 200 cells in 100 s | rectangular map, axis alignment |
-| §3.2 (GDD:166) | Symmetric and balanced maps; a share is the cells closer to the entry point | symmetry of the lattice, distance |
+| §3.2 (GDD:164) | Width and height set independently, 128 to 512 "cells on each side"; 2 cells/s crosses 200 cells in 100 s | rectangular map, axis alignment; on hex the height counts rows |
+| §3.2 (GDD:166) | Symmetric and balanced maps; a share is the cells closer to the entry point than to any other player's | symmetry of the lattice; the distance measure must be named |
 | §3.3 (GDD:192) | Flat-terrain test over the footprint cells | footprint shape |
 | §4.4 (GDD:292) | Tower level below water if water stands in a footprint cell or next to it | footprint, neighbours |
 | §5.1 (GDD:340) | Wall 1 cell thick; an angled segment fills every cell its line touches, no corner gaps; tower 2 × 2; gate 1 deep | line drawing, diagonals, footprint |
@@ -29,15 +29,17 @@ Terms used below. A **hex** is a hexagonal prism cell: a hexagon-shaped column o
 | §10.5 (GDD:1501) | 2 cells/s; a step to a neighbouring cell 1 level up or down | neighbour, step length |
 | §10.6 (GDD:1511–1560) | Sight radius in cells; blocking by the straight line | distance, line drawing |
 | §12.4 (GDD:1827–1839) | Stasis cost per cell of area; charge box a × b × c; soil thrown onto rings around the box footprint | rectangle, ring |
+| §16 (GDD:2237) | Catalog: farm "Field of 3 × 3 cells worked by one worker" | footprint, as GDD:1047 |
 | §13 (GLOSSARY:387, 439) | Glider segment duration from D_map, the longer side | rectangular map |
 | §18.5 (GDD:2460, 2490) | Level view drawn with the cell grid; one cell grid for all views | drawing |
 | §18.9 (GDD:2540) | Excavation: drag a rectangle; label "8 × 5 × 3 = 120 cubes" | rectangle selection |
 | §19.4 (GDD:2652) | Fixed point "1/65,536 of a cell" | cell as length unit |
 | §19.7 (GDD:2694, 2700) | Tests of undermining and hill speed | footprint, distance |
-| §23 (GDD:3021, 3037, 3056, 3086, 3157) | Rows: pile slope, tower footprint, support zone, farm, charge shape | parameters |
+| Playtesting values (GDD:2930, 2933) | "Soil pile slope, 1 level per cell along the grid and 2 per diagonal cell"; "tower footprint (2 × 2 cells)" | neighbour types, footprint, as GDD:737 and GDD:340 |
+| §23 (GDD:3018, 3019, 3021, 3037, 3056, 3086, 3157) | Rows: smallest and largest map ("cells on each side"), pile slope, tower footprint, support zone, farm, charge shape | parameters; on hex the map height counts rows |
 | §18.2 (GDD:2382) | Melee symbol "a square standing on a corner" | not the grid; a symbol |
 
-Size: 26 places in 15 sections; about 40 sentences.
+Size: 28 places; about 45 sentences. The places GDD:2237, 2930, 2933, 3018 and 3019 were added by the correction of review `HX-03` (difference D11).
 
 ### Rule files (from `spec/index.md` and the files themselves)
 
@@ -87,7 +89,7 @@ Sources: Red Blob Games, "Hexagonal Grids" (https://www.redblobgames.com/grids/h
 |---|---|---|---|
 | Orientation | pointy-top; flat-top | Pointy-top keeps straight rows left to right, so a map width counts cells along a straight line and §3.2 "width and height set independently" holds; columns zig-zag. Flat-top is the same turned 90°. Straight walls exist only along 3 axes 60° apart either way. | Pointy-top: the camera looks along rows, and a crossing of H rows takes H steps of which each advances √3/2 cell width, so the crossing time of §3.2 holds for both axes. |
 | Coordinates in the sim | offset odd-r; axial; cube | Offset keeps (column, row), the rectangle, row-major memory, the snapshot key and the protocol unchanged (F-STATE.009, F-SNAP.023, N-FFI.009). Axial makes neighbours and distance uniform but turns a rectangle into a parallelogram of indices. Cube adds a redundant third number. | Store and send offset (column, row) as today; convert to axial inside neighbour, distance and line functions. All operations are whole-number additions and comparisons; negative axial q appears and needs signed types (`i32`) and `div_euclid`. |
-| Distance, line, range, sight | hex distance; cube-lerp line; ring loops | Distance (|dq| + |dr| + |dq+dr|)/2 replaces octile and needs no √2. A line needs rounding of a three-coordinate interpolation; a fixed nudge (+1, +1, −2) breaks ties identically in every run, and a remainder form needs no division (prototype `grid.rs`). Range N holds 1 + 3N(N+1) cells. | Hex distance for routes; Euclidean distance between centres (x in half widths, y in rows: (2dq + dr)² + 3dr² ≤ 4R²) for radii stated as ground distance; the remainder-form line. |
+| Distance, line, range, sight | hex distance; cube-lerp line; ring loops | Distance (|dq| + |dr| + |dq+dr|)/2 replaces octile and needs no √2. A line needs rounding of a three-coordinate interpolation. A fixed nudge breaks ties identically in every run; the prototype uses (+1, +2, −3) at a scale of 1,024 n, where n is the number of steps of the line. The nudge moves no value that is not a tie across a rounding boundary only if each of its parts is smaller than 1/(2 n) of a cell; the first nudge, (+1, +1, −2) at a scale of 3 n, broke this condition. A remainder form needs no division (prototype `grid.rs`). Range N holds 1 + 3N(N+1) cells. | Hex distance for routes; Euclidean distance between centres (x in half widths, y in rows: (2dq + dr)² + 3dr² ≤ 4R²) for radii stated as ground distance; the remainder-form line. |
 | Footprints | tower: 3-hex triangle, 4-hex rhombus, 7-hex flower; farm: 7-hex flower, 9-hex rhombus (3 × 3 in axial) | Keeping the cell count keeps cost per cell, the support-zone work and the farm's land use. A 4-hex rhombus and a 9-hex rhombus are the axial counterparts of 2 × 2 and 3 × 3, but each has 3 orientations to choose at placement. A 7-hex flower is symmetric but has 1.75 times a tower's ground (or 0.78 times a farm's). | Tower: 4-hex rhombus, rotatable. Farm: 9-hex rhombus. Gate: 1 hex deep, as wide as its wall. A rule question for the owner, because the player sees the shape. |
 | Support zone | footprint plus ring of side neighbours | 4-hex rhombus plus ring: 4 + 10 = 14 columns (square: 16). A wall cell: 1 + 6 = 7 (square: 9). | Ring of side neighbours; consequence: undermining a tower digs 14 columns, 12.5 % fewer. |
 | Walls | line of cells between nodes; thickness 1 | A hex line is a chain of side neighbours, so a 1-hex wall never has a corner gap and "every cell the line touches" becomes "every cell of the hex line". Off-axis walls zig-zag, and some of their cells have 3 open neighbours on one side and 1 on the other. | Hex line; thickness 1. |
@@ -96,12 +98,12 @@ Sources: Red Blob Games, "Hexagonal Grids" (https://www.redblobgames.com/grids/h
 | Ramp slope | "cell width" = centre distance (flat to flat); = corner to corner; = equal-area square side | With cell width = centre distance and 1/φ kept, a slope of 1 level per cell stays 31.7°. Equal area with the square cell would make the centre distance 1.075 times the square width, and the slope arctan(1/(1.618 × 1.075)) = 29.9°. | Cell width = distance between the centres of two side neighbours; keep 1/φ and 31.7°. Consequence: a hex then covers √3/2 = 0.866 of a square cell's ground, and a map of the same cell count covers 13.4 % less ground. |
 | Water | 8 face neighbours (6 side, 2 vertical) | Conservation, fixed order and the connected-body rule carry over unchanged (measured: volume kept in every run). Cost 1.23 times square. The open question `Q-W2-001` is not changed in kind. | Keep candidate C; neighbours in a fixed order (east, west, upper pair, lower pair). |
 | Drawing tools | offset rectangle; axial parallelogram; hex range | A screen rectangle selects the hexes whose centres it holds: W columns × H rows of offset coordinates, so "8 × 5 × 3 = 120 cubes" still counts columns × rows × levels. A charge box becomes the same selection. | Offset rectangle for excavation and charges; tunnel and wall tools draw hex lines. |
-| Map generation | mirror and point symmetries of the hex lattice | A rectangular offset map has a point symmetry (2 players) and a mirror across a row (2 players); a mirror across a column needs every odd row to be one cell shorter; with both mirrors, 4 shares. 3- and 6-fold rotations of the hex lattice do not keep a rectangle. The square lattice gives the same counts for a rectangle, plus a 4-fold rotation on a square map. | Same player counts as today for symmetric maps; balanced maps for the rest; odd rows one cell shorter. |
+| Map generation | mirror and point symmetries of the hex lattice | Each symmetry of an odd-r map depends on the parity of the row count (rows numbered from 0). With full rows, a half turn about the centre (2 players) holds only for an even number of rows, and a mirror across the middle row (2 players) only for an odd number. With every odd row one cell shorter, the mirror across the middle column holds for any number of rows, and the half turn and the row mirror hold only for an odd number. A 4-player map with both mirrors therefore needs an odd number of rows, for example 511, not 512. (Checked by enumerating the cell centres of maps of 8 and 9 columns by 8 and 9 rows, review `HX-03`, difference D9.) 3- and 6-fold rotations of the hex lattice do not keep a rectangle. The square lattice gives the same player counts for a rectangle of any size, plus a 4-fold rotation on a square map. | Same player counts as today for symmetric maps; balanced maps for the rest; odd rows one cell shorter. A symmetric map limits the heights a player may choose; question `Q-GEN-077` asks how match setup treats a height the chosen symmetry does not allow. |
 | Mesh and view | surface nets on hex prisms; chunks of offset ranges; Godot hexagonal TileSet for picking | Surface nets of V-TERRAIN.006 rest on 2 × 2 × 2 groups of a cubic lattice and would need a new formulation for a triangular-prism dual lattice. Chunks can stay ranges of columns and rows. Picking: `TileMapLayer.local_to_map` with a hexagonal TileSet, or the same conversion in GDScript. | A new drawing rule set for V2; the largest single piece of work of a switch. |
 
 ## A3. Measurement
 
-`docs/measurements/hex-vs-square.md`. First measurement: water 1.23, routes 0.93, sight 2.24, memory 1.00, snapshot 1.00, determinism passed; the 2.5 ms limit failed on both grids: no-go. Second measurement, with sight by one comparison per cell and hierarchical route search for both grids: water 1.46, routes 0.64, sight 1.04, memory 0.98; hex 2.241 ms per tick at 512 cells: go, with the limits stated in that file.
+`docs/measurements/hex-vs-square.md`. First measurement: water 1.23, routes 0.93, sight 2.24, memory 1.00, snapshot 1.00, determinism passed; the 2.5 ms limit failed on both grids: no-go. Second measurement, with sight by one comparison per cell and hierarchical route search for both grids: water 1.46, routes 0.64, sight 1.04, memory 0.97; hex 2.241 ms per tick at 512 cells: go for the recorded set and the later route method only. Review `HX-03` measured water at 1.526 in its run, and the route method that passes is not the one fixed in `ba0bbaf`; that file states both facts and the other limits.
 
 ## A4. Can each rule be restated for hex?
 
@@ -111,7 +113,7 @@ Sources: Red Blob Games, "Hexagonal Grids" (https://www.redblobgames.com/grids/h
 |---|---|---|---|
 | §3.2 cells, slope 31.7° | same | cell width = centre distance; 1/φ kept | a hex covers 0.866 of a square's ground |
 | §3.2 map width and height | same | offset rows and columns | crossing 200 cells still 100 s on both axes |
-| §3.2 symmetric and balanced maps | same for 2 and 4 players | odd rows one cell shorter for the column mirror | none |
+| §3.2 symmetric and balanced maps | same for 2 and 4 players | odd rows one cell shorter for the column mirror; each symmetry needs a row count of a given parity (A2, row "Map generation") | a symmetric map limits the heights a player may choose (`Q-GEN-077`) |
 | §3.3 flat footprint | same | over the footprint hexes | none |
 | §5.1 wall 1 thick, no corner gaps | same | hex line | off-axis walls zig-zag on screen |
 | §5.1 tower 2 × 2 | changed shape, same count | 4-hex rhombus | none on cost; 3 orientations |
@@ -120,7 +122,7 @@ Sources: Red Blob Games, "Hexagonal Grids" (https://www.redblobgames.com/grids/h
 | §5.7 breach target "three brutes" | changed number | two brutes; wall hit points 2 brutes can breach = 2 D_b T_s | breach table falls to 2/3, see below |
 | §5.6 ladder numbers (4.0 s, 7.1 s, 55 units) | same | a level still counts as one cell of distance; one unit climbs at a time | none |
 | §5.8 open triangle | same | cell centres in axial-to-pixel whole numbers | none |
-| §6.3 pile 1 along / 2 diagonal | changed number | one limit, 1 level per neighbour | piles spread in 6 directions instead of 8; a pile of the same volume is rounder |
+| §6.3 pile 1 along / 2 diagonal | changed number | one limit, 1 level per neighbour | piles spread in 6 directions instead of 8; the height falls by 1 level per step in all 6 directions, so the outline of a pile is a hexagon |
 | §6.5 support zone 4 × 4 = 16 | changed number | 14 for a tower, 7 for a wall cell (9 today) | undermining a tower needs 12.5 % fewer columns dug |
 | §6.5 "the most any of its four cells sank" | same | 4 cells of the rhombus | none |
 | §7.1 flow between neighbours | same | 6 side neighbours | water spreads in 6 directions |
@@ -128,7 +130,7 @@ Sources: Red Blob Games, "Hexagonal Grids" (https://www.redblobgames.com/grids/h
 | §9.1 3 workers per side | changed number | 2 | repair and building of one wall cell 1.5 times slower at the maximum crowd |
 | §10.5 2 cells/s, step 1 level | same | every step has length 1 | paths not along the 3 axes are up to 2/√3 = 1.155 times the straight distance, against 1.082 for octile steps; no diagonal-step length or corner rule |
 | §10.5 hill-speed test 22.36 cells | same | a straight line of cells along an axis | none |
-| §10.6 sight radius | same rule, more ground | radius in centre distances | 1.155 times the ground if cells keep their count per map (measured 1.19 times the tests) |
+| §10.6 sight radius | same rule, more cells | radius in centre distances, in cell widths | With the chosen cell width (centre distance, A2 row "Ramp slope"), a radius of R cell widths covers the same ground as today and 1.155 times as many cells. A map of the same cell count covers 13.4 % less ground, so each radius covers 1.155 times the share of the map. A radius reaches R columns along a row but 1.155 R rows across rows, and a unit crosses one row per step. The measurement used equal area per cell instead, where a radius of R cells covers 1.155 times the ground (measured 1.19 times the tests); its costs depend on cell counts only. |
 | §12.4 charge box a × b × c | same | offset columns × rows × levels | none |
 | §12.4 stasis cost per cell of area | same | count of hexes in the radius | none |
 | §18.9 rectangle of an excavation | same | offset rectangle | ragged left and right edges on screen |
@@ -143,8 +145,10 @@ No rule is "not at all": every rule that cites a cell shape or count can be rest
 | Melee-magic-ranged | 1 | 223.9 s | 20,000 | 20,149 | 13,433 |
 | Melee-magic-ranged | 3 | 74.6 s | 6,700 | 6,716 | 4,478 |
 | Melee-magic-ranged | 6 | 37.3 s | 3,400 | 3,358 | 2,239 |
-| 2 · 2 · 2 | 1 | 668.3 s | 120,000 | 120,297 | 80,198 |
-| 2 · 2 · 2 | 3 | 222.8 s | 40,000 | 40,099 | 26,733 |
-| 2 · 2 · 2 | 6 | 111.4 s | 20,000 | 20,050 | 13,366 |
+| 2 · 2 · 2 | 1 | 668.3 s | 120,000 | 120,294 | 80,196 |
+| 2 · 2 · 2 | 3 | 222.8 s | 40,000 | 40,098 | 26,732 |
+| 2 · 2 · 2 | 6 | 111.4 s | 20,000 | 20,049 | 13,366 |
+
+Rounded as the GDD rounds the 3-brute column (two significant figures), the 2-brute column reads 13,000; 4,500; 2,200; 80,000; 27,000; 13,000.
 
 The ladder line (224 s, 55 units over a 4-level wall) does not change. The GDD's rule "wall hit points per level must be set so that a wall the attacker can climb is also one in which three brutes can breach a cell" would then read "two brutes", and wall hit points per level would have to fall to 2/3 to keep the same breach time, or the tower protection of 10 % would have to fall to 6.7 % (t enters T_s inversely: 0.1 × 2/3) to keep the same wall hit points.

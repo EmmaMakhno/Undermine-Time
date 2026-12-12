@@ -970,7 +970,7 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Asked: 2026-12-12, task HX-04 (`docs/measurements/hex-switch-research.md`, section A4)
 - Rules: none yet
 - Parameters: `structure.attack.units_per_side`, the wall hit points per level
-- GDD says: §5.7: a unit attacks a structure only from a cell that touches it, so at most 3 units attack one cell of a straight wall from each side, and "three brutes attacking the same cell of a wall survive the fire of the two towers at the ends of its segment long enough to destroy the cell". With hexagonal cells a wall cell shares a side with 6 cells, 2 of them wall cells, so at most 2 units attack it from each side of a straight wall (3 and 1 where the wall steps). The table of §5.7 recomputed for two brutes allows wall hit points of 13,400, 4,500, 2,200, 80,000, 26,700 and 13,400, which is 2/3 of the values for three brutes.
+- GDD says: §5.7: a unit attacks a structure only from a cell that touches it, so at most 3 units attack one cell of a straight wall from each side, and "three brutes attacking the same cell of a wall survive the fire of the two towers at the ends of its segment long enough to destroy the cell". With hexagonal cells a wall cell shares a side with 6 cells, 2 of them wall cells, so at most 2 units attack it from each side of a straight wall (3 and 1 where the wall steps). The table of §5.7 recomputed for two brutes allows wall hit points of 13,000, 4,500, 2,200, 80,000, 27,000 and 13,000, rounded as the GDD rounds the table for three brutes; this is 2/3 of the values for three brutes (exact values in `docs/measurements/hex-switch-research.md`, section A4).
 - Options:
   1. The wall hit points per level are set against the table for two brutes; the ladder line (224 s, 55 units over a 4-level wall) stays. Effect: walls have 2/3 of the hit points the three-brute table allows; a breach takes as long as today; climbing is unchanged.
   2. Tower protection t falls from 10 % to 6.7 %, so two brutes breach today's walls. Effect: towers fire less; a ladder also stands 1.5 times as long, 336 s, and 83 units climb a 4-level wall instead of 55.
@@ -982,9 +982,9 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Status: open
 - Asked: 2026-12-12, task HX-04 (`docs/hex-switch-plan.md`, section 2)
 - Rules: none yet
-- GDD says: §10.6 gives sight radii in cells; §4, §12.4 and §10 give ranges and radii in cells. A cell's width is the distance between the centres of two neighbouring cells, the same 2.27 m as today (`docs/decisions/2026-12-12-hex-gdd-change-proposal.md`, §3.2).
+- GDD says: §10.6 gives sight radii in cells; §4, §12.4 and §10 give ranges and radii in cells. A cell's width is the distance between the centres of two neighbouring cells, the same 2.27 m as today (`docs/decisions/2026-12-12-hex-gdd-change-proposal.md`, §3.2). A hexagonal cell of that width covers 0.866 of the ground of today's square cell, so a map of the same number of cells covers 13.4 % less ground. Rows lie 0.866 cell widths apart.
 - Options:
-  1. A radius is the straight distance between cell centres, in cell widths; every radius keeps its number. Effect: the seen or reached area is a circle of the same size in metres as today; it holds about 1.155 times as many cells, because each cell is smaller.
+  1. A radius is the straight distance between cell centres, in cell widths; every radius keeps its number. Effect: a radius of R cell widths covers the same ground in metres as today and about 1.155 times as many cells, because each cell is smaller. On a map of the same number of cells it covers 1.155 times the share of the map. Along a row it reaches R cells; across rows it reaches 1.155 R rows, and a unit crosses one row per step, so it reaches 1.155 R steps that way.
   2. A radius is the number of steps between neighbouring cells. Effect: the area is a hexagon; along its 6 corners it reaches as far as today, between them only 0.866 as far, and it covers 17 % less ground than option 1.
 - Recommendation: Option 1. Ranges and sight look round on the screen and keep their distance in metres.
 - Decision:
@@ -1011,7 +1011,8 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
 - Options:
   1. The search runs over blocks of 16 × 16 cells and joins routes stored inside each block. Effect: about 7 times faster; routes are on average 6.4 % longer than the shortest route, in the worst measured case 32.7 % longer; units sometimes take a visibly longer way around a hill or wall.
   2. The search runs over single cells and always finds the shortest route. Effect: units always take the shortest way; with many commands in one tick, routes arrive several ticks late.
-- Recommendation: Option 1. Option 2 does not fit the speed of §19.4 when many units receive orders at once.
+  3. The search runs over blocks as in option 1, and a refinement step then shortens each route. Effect: routes come closer to the shortest route; the cost of the step is not measured, so it is measured before the rule is written, and the speed of §19.4 may not hold.
+- Recommendation: Option 1. Option 2 does not fit the speed of §19.4 when many units receive orders at once, and the cost of option 3 is not known.
 - Decision:
 
 ### Q-GEN-076: What is the volume of one cell at one level called?
@@ -1026,6 +1027,20 @@ The questions `Q-GEN-001` to `Q-GEN-017` concern `params.toml` and GDD §23. `Q-
   2. block. Effect: a word players know from building games; "block" then cannot also name the 16 × 16 groups of cells of the route search, which need another name.
   3. hex. Effect: short; "hex" then means both the cell on the map and one level of it.
 - Recommendation: Option 1. It names one thing only and is the shape the owner described ("hexagonal-prism cells").
+- Decision:
+
+### Q-GEN-077: How does match setup treat a map height that the chosen symmetry does not allow?
+
+- Status: open
+- Asked: 2026-12-12, task HX-03 (correction of `docs/tasks/HX-03-review.md`, difference D9)
+- Rules: F-SETUP.001, F-SETUP.005, F-SETUP.010
+- Parameters: `map.size.side_min`, `map.size.side_max`
+- GDD says: §3.2: the map's width and height are set independently, in steps of one cell, at match setup; on a symmetric map every player's share has the same terrain, wild sources and water. With hexagonal cells (`docs/decisions/2026-12-12-hex-switch.md`) every second row is shifted half a cell. A half turn about the map's centre (2 players) maps the map onto itself only if the number of rows is even. A mirror across the middle row (2 players) needs an odd number of rows. A mirror across the middle column needs every odd row to be one cell shorter, and then the half turn and the row mirror also need an odd number of rows. A 4-player map with both mirrors therefore needs an odd number of rows: 511 rows, not 512.
+- Options:
+  1. Match setup offers only the heights that the chosen kind of map and number of players allow, and steps the height by 2 rows on a symmetric map. Effect: the player sees and gets exactly the map chosen; a symmetric 4-player map has at most 511 rows and at least 129; a balanced map keeps every height.
+  2. Match setup accepts every height and makes the generated map one row shorter where the symmetry needs it. Effect: the setup screen stays as today; the map can have one row fewer than the player chose, which the screen states.
+  3. Match setup accepts every height and fills the missing symmetry by a row of closed ground (stone at the map edge). Effect: the map has the chosen height; one edge row on one side is unusable, and the shares stay equal.
+- Recommendation: Option 1. The player gets the map that the screen shows, and no row is lost or filled without the player seeing it.
 - Decision:
 
 ## F1-numbers-time-jobs.md

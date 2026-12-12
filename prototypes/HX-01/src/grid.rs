@@ -175,9 +175,9 @@ impl Grid {
     /// Calls `f(cell, i, n)` for every cell of the straight line from `a` to `b`, from the
     /// first cell after `a` to the cell before `b`, where `i` counts the step and `n` is the
     /// count of steps. Square: Bresenham's line. Hex: the line of Red Blob Games ("Line
-    /// drawing"), with the linear interpolation done in whole numbers scaled by 3 n and a fixed
-    /// nudge of (+1, +1, -2) that breaks ties the same way in every run. Returns false as soon
-    /// as `f` returns false.
+    /// drawing"), with the linear interpolation done in whole numbers scaled by 1,024 n and a
+    /// fixed nudge of (+1, +2, -3) that breaks ties the same way in every run. Returns false as
+    /// soon as `f` returns false.
     pub fn line<F: FnMut(usize, i64, i64) -> bool>(&self, a: usize, b: usize, mut f: F) -> bool {
         match self.shape {
             Shape::Square => {
@@ -219,10 +219,17 @@ impl Grid {
                 let (bq, br) = self.axial(b);
                 let (aq, ar, bq, br) = (aq as i64, ar as i64, bq as i64, br as i64);
                 let (as_, bs) = (-aq - ar, -bq - br);
-                // Coordinates are scaled by M n with M = 1024. The nudge (+1, +2, -3) differs on
-                // all three coordinates, so no rounding error ties (Red Blob Games uses
-                // (1e-6, 2e-6, -3e-6)). First version: a nudge (+1, +1, -2) at scale 3 n,
-                // which left ties between q and r unbroken (see the report).
+                // Coordinates are scaled by M n with M = 1024, so a nudge of k moves a
+                // coordinate by k / (1,024 n) of a cell. Along the line a coordinate takes values
+                // 1 / n of a cell apart; when n is odd, a value that is not a tie can lie
+                // 1 / (2 n) of a cell from a rounding boundary. A nudge therefore breaks ties
+                // without moving other values across a boundary only if each of its parts is
+                // smaller than 1 / (2 n) of a cell. The largest part here, 3 / (1,024 n), meets
+                // this. Red Blob Games ("Hexagonal Grids", implementation page, section
+                // hex_linedraw) uses (+1e-6, +1e-6, -2e-6), with equal parts on q and r.
+                // First version: a nudge (+1, +1, -2) at scale 3 n. Its part on s, 2 / (3 n) of a
+                // cell, is larger than 1 / (2 n), so it moved values that were not ties across a
+                // rounding boundary (see the report).
                 const M: i64 = 1024;
                 let scale = M * n;
                 let two = 2 * scale;
