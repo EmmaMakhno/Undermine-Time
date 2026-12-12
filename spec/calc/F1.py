@@ -468,8 +468,13 @@ def slides(pending, limit, tick, interval):
 
 
 def region_columns(width):
-    """F-JOBS.001"""
+    """F-JOBS.001: the count of region columns, from terrain.map_width."""
     return round_up(Fraction(width) / param("sim.job.region_size"))
+
+
+def region_rows(height):
+    """F-JOBS.001: the count of region rows, from terrain.map_height."""
+    return round_up(Fraction(height) / param("sim.job.region_size"))
 
 
 def region_number(x, y, width):
@@ -479,8 +484,9 @@ def region_number(x, y, width):
 
 
 def map_cells(width, height, odd_rows_shorter=False):
-    """The cells (column number, row number) of a map: rows with an even row number hold width cells, rows with an
-    odd row number hold width cells, or width minus 1 cells on a map whose odd rows are one cell shorter (Q-GEN-081)."""
+    """W-TERRAIN.005: the cells (column number, row number) of a map with terrain.map_width = width and
+    terrain.map_height = height. Rows with an even row number hold width cells; rows with an odd row number hold width
+    cells, or width minus 1 cells when terrain.short_odd_rows is true (odd_rows_shorter; Q-GEN-081)."""
     return {
         (x, y)
         for y in range(height)
@@ -902,8 +908,8 @@ show(62, "ticks_of_window", ticks_of_duration(param("snapshot.save.interval")))
 # Cases 63 to 66
 SIZE = whole_param("sim.job.region_size")
 show(63, "region_columns", region_columns(100))
-show(63, "region_rows", region_columns(70))
-show(63, "regions", region_columns(100) * region_columns(70))
+show(63, "region_rows", region_rows(70))
+show(63, "regions", region_columns(100) * region_rows(70))
 show(63, "region_of_last_cell", region_number(99, 69, 100))
 show(63, "region_columns_of_exact_map", region_columns(2 * SIZE))
 show(63, "region_columns_one_cell_below", region_columns(2 * SIZE - 1))
@@ -912,6 +918,11 @@ show(63, "region_columns_of_shorter_odd_rows", region_columns(2 * SIZE + 1))
 show(63, "cells_of_region_2_of_shorter_odd_rows", len(cells_of_region(2, 2 * SIZE + 1, SIZE, True)))
 show(63, "cells_of_region_1_of_shorter_odd_rows_exact", len(cells_of_region(1, 2 * SIZE, SIZE, True)))
 show(63, "cells_of_region_1_of_full_rows_exact", len(cells_of_region(1, 2 * SIZE, SIZE)))
+# The seventh, eighth and ninth map: S cells and 2 S - 1, 2 S and 2 S + 1 rows (the three cases of the rounding up of
+# the count of region rows).
+show(63, "region_rows_one_row_below", region_rows(2 * SIZE - 1))
+show(63, "region_rows_of_exact_height", region_rows(2 * SIZE))
+show(63, "region_rows_one_row_above", region_rows(2 * SIZE + 1))
 show(64, "region_of_cell", region_number(SIZE - 1, 0, 100))
 show(64, "region_of_cell_in_row", region_number(0, SIZE - 1, 100))
 show(65, "region_of_cell", region_number(SIZE, 0, 100))
@@ -944,7 +955,9 @@ show(67, "region_of_a", region_number(*CHECKED["a"], 2 * SIZE))
 show(67, "region_of_d", region_number(*CHECKED["d"], 2 * SIZE))
 show(67, "region_of_k", region_number(*CHECKED["k"], 2 * SIZE))
 show(67, "region_of_h", region_number(*CHECKED["h"], 2 * SIZE))
-show(67, "cells_written_outside_own_region", 0)
+# F-JOBS.003: the job of a cell writes only that cell; the neighbour probe writes one value for each cell gone through.
+WRITES_67 = [(cell, cell) for number in range(4) for cell in sorted(cells_of_region(number, 2 * SIZE, 2 * SIZE))]
+show(67, "cells_written_other_than_the_cell_gone_through", sum(1 for gone, written in WRITES_67 if gone != written))
 
 # Case 68: the job of region 1 runs first and makes its report first.
 REPORTS = merged_reports([(0, SIZE + 8, "column_cell"), (1, 0, "row_cell_first"), (1, 0, "row_cell_second")])
@@ -1108,3 +1121,13 @@ RECEIVED_103 = [(0, 1), (0, 0), (0, 1)]
 ORDER_103 = sorted(range(len(RECEIVED_103)), key=lambda place: (RECEIVED_103[place][1], place))
 for name, place in (("first", 0), ("second", 1), ("third", 2)):
     show(103, f"position_of_{name}_received_command", ORDER_103.index(place) + 1)
+
+# Cases 104 to 106: the first shift one step below the bit count, at it and one step above it (F-TICK.024). A shift
+# that is not below the bit count is accepted, and the quotient of part (c) is then 0.
+for case, shift in ((104, BITS - 1), (105, BITS), (106, BITS + 1)):
+    show(case, "shift", shift)
+    show(case, "build_failures", shift_failures(str(shift)))
+    state = (1234567 + whole_param("sim.random.state_offset")) % MODULUS
+    z = ((state ^ (state // 2**shift)) * whole_param("sim.random.first_multiplier")) % MODULUS
+    z = ((z ^ (z // 2 ** whole_param("sim.random.second_shift"))) * whole_param("sim.random.second_multiplier")) % MODULUS
+    show(case, "draw_with_first_shift", z ^ (z // 2 ** whole_param("sim.random.third_shift")))
