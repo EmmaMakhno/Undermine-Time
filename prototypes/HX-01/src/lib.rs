@@ -23,3 +23,4 @@ pub mod targets2;
 pub mod targets_keep;
 pub mod sight_tree;
 pub mod sight_line;
+pub mod crp;
